@@ -1,0 +1,69 @@
+.DS_Store
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+__pycache__/
+*.py[cod]
+
+# Blender source assets are local research inputs and are not committed as Git blobs.
+blender/*.blend
+blender/working/
+*.blend1
+
+# Generated runtime artifacts that are not curated benchmark fixtures.
+data/ground_truth/
+data/cameras/
+data/observations/
+data/candidates/
+data/metrics/
+# Local pilot exports contain simulation truth and rendered frames.
+data/pilot/
+*.rrd
+
+# Phase 1 finalization local raw packages; curated summaries remain tracked.
+/data/finalization/local_run/
+/data/finalization/fresh_run/
+/data/finalization/reviewed_run_*/dataset/
+/data/finalization/reviewed_run_*/inference*/
+/data/finalization/reviewed_run_*/poison_dataset/
+/data/finalization/reviewed_run_*/reproduction/
+/data/finalization/reviewed_run_*/demo/
+/data/finalization/reviewed_run_*/evaluation*/demos/**/*.png
+# Superseded local exploratory orchestration evidence is preserved, not published.
+/data/finalization/reviewed_run_v1/evaluation/
+/data/finalization/reviewed_run_v2/evaluation/
+/data/finalization/reviewed_run_v3/evaluation*/
+/data/finalization/reviewed_run_v4/evaluation*/
+/data/finalization/reviewed_route_inventory_v1/approved_island_candidates.json
+/data/finalization/reviewed_route_inventory_v1/source_camera_catalog.json
+/data/finalization/reviewed_route_inventory_v1/supported_branch_candidates.json
+/data/finalization/reviewed_route_inventory_v1/two_sided_branch_candidate_audit.json
+/data/finalization/reviewed_branch_scope_v1/
+/data/finalization/reviewed_branch_scope_v2/
+/data/finalization/reviewed_branch_discovery_v3/
+/data/finalization/reviewed_branch_discovery_v4/
+/data/finalization/reviewed_branch_discovery_v5/
+/data/finalization/reviewed_branch_discovery_v6/
+/data/finalization/reviewed_branch_discovery_v7/
+/data/finalization/reviewed_branch_discovery_v8/
+/data/finalization/reviewed_branch_scope_inputs_v1/
+/data/finalization/reviewed_branch_scope_inputs_v2/
+/data/finalization/reviewed_branch_scope_preview_v1/
+/data/finalization/reviewed_branch_scope_proposal_v1/
+/data/finalization/reviewed_run_v6_collision/evaluation/
+/data/finalization/reviewed_run_v7_collision/evaluation/
+
+# Lightweight physical-policy checkpoint: exact locally materialized evidence paths.
+/data/scene_audit/phase1_physical_policy_approval_20261006/floor_support_details.json.gz
+/data/scene_audit/phase1_physical_policy_approval_20261006/geometry.json.gz
+/data/scene_audit/phase1_physical_policy_approval_20261006/obstacle_collider_details.json.gz
+/data/scene_audit/phase1_physical_policy_approval_20261006/source_evidence.json.gz
+/data/scene_audit/phase1_physical_policy_approval_20261006/materialization_receipt.json
+
+# Synthetic engineering RGB, complete GT, canonical runtime snapshots and debug stay local.
+/data/engineering/local_run/
+
+# Pinned local presentation dependencies; packages and generated videos are materialized locally.
+frontend/product/node_modules/
+/data/product/local_run/
