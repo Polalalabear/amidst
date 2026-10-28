@@ -133,7 +133,8 @@
           "traversability": {
             "enum": [
               "APPROVED_WALKABLE",
-              "TOPOLOGICAL_ONLY"
+              "TOPOLOGICAL_ONLY",
+              "UNKNOWN"
             ]
           },
           "basis_refs": {

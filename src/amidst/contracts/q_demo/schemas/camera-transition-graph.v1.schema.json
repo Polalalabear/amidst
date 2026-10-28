@@ -120,8 +120,7 @@
                 "mapping_basis"
               ],
               "additionalProperties": false
-            },
-            "minItems": 1
+            }
           },
           "entry_zones": {
             "type": "array",
@@ -214,7 +213,8 @@
           "path_traversability": {
             "enum": [
               "APPROVED_WALKABLE",
-              "TOPOLOGICAL_ONLY"
+              "TOPOLOGICAL_ONLY",
+              "UNKNOWN"
             ]
           },
           "path_has_unknown_state": {
