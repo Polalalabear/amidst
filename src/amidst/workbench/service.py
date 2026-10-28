@@ -28,12 +28,6 @@ from amidst.engineering.registry import content_hash
 from amidst.product.run import load_product
 from amidst.workbench.blender_association_media import AssociationScene
 from amidst.workbench.blender_motion_media import MotionScene
-from amidst.workbench.controlled_scene_api import ACTIONS as CONTROLLED_ACTIONS
-from amidst.workbench.controlled_scene_api import ControlledSceneAPI
-from amidst.workbench.controlled_scene_data import RequiredInputUnavailable, read_regular
-from amidst.workbench.controlled_scene_rgb_api import MEDIA_PATH, ControlledRGBAPI, RGBMediaError
-from amidst.workbench.controlled_scene_rgb_data import registrations as controlled_rgb_registrations
-from amidst.workbench.controlled_scene_static import LINE_FILES, STATIC_FILES, read_static
 from amidst.workbench.navigation_guidance import GuidanceIndex, mock_decide
 from amidst.workbench.operator_study import OperatorStudyStore
 from amidst.workbench.physical_review_store import PhysicalReviewStore
@@ -47,7 +41,6 @@ from amidst.workbench.product_bridge import (
 )
 from amidst.workbench.reviews import ReviewStore
 from amidst.workbench.run_jobs import SingleSyntheticRunManager
-from amidst.workbench.scene_errors import DataIntegrityError, public_reason
 from amidst.workbench.scenes import SceneAdapter, load_catalog
 from amidst.workbench.storage_probe import run_probe as run_storage_probe
 from amidst.workbench.system_ports import run_port_probe
@@ -298,8 +291,7 @@ class Workbench:
                  physical_media: PhysicalArtifacts | None = None,
                  run_jobs: SingleSyntheticRunManager | None = None,
                  operator_studies: OperatorStudyStore | None = None,
-                 unavailable_scenes: list[dict[str, Any]] | None = None,
-                 controlled_scene: ControlledSceneAPI | None = None) -> None:
+                 unavailable_scenes: list[dict[str, Any]] | None = None) -> None:
         self.catalog, self.reviews = catalog, reviews
         self.unavailable_scenes = list(unavailable_scenes or [])
         self.presentation_provider = presentation
@@ -314,7 +306,6 @@ class Workbench:
         self.physical_review_store = PhysicalReviewStore(reviews.db_path)
         self.run_jobs, self.operator_studies = run_jobs, operator_studies
         self.phase2_suite: Any = None
-        self.controlled_scene = controlled_scene or ControlledSceneAPI()
 
     def bootstrap(self) -> dict[str, Any]:
         return {"version": VERSION, "scenes": [
@@ -322,13 +313,7 @@ class Workbench:
              "product_available": self._product_bridge(s.scene_id) is not None}
             for s in self.catalog.values()
         ] + copy.deepcopy(self.unavailable_scenes),
-            "identity": "LOCAL_ROLE_SELECTION", "desktop_only": True,
-            "data_origin": "LEGACY_RUNTIME",
-            "controlled_scene_bootstrap": (
-                {"data_origin": "ACTUAL_BLENDER",
-                 "surface_ref": "/api/bootstrap?surface=workbench-v2"}
-                if isinstance(self.controlled_scene, ControlledRGBAPI)
-                else self.controlled_scene.bootstrap())}
+            "identity": "LOCAL_ROLE_SELECTION", "desktop_only": True}
 
     def _product_bridge(self, scene_id: str) -> ProductBridge | None:
         if self.product_bridge is not None and self.product_bridge.scene.scene_id == scene_id:
@@ -341,8 +326,7 @@ class Workbench:
     def session(self, payload: object) -> dict[str, Any]:
         request = SessionRequest.model_validate(payload)
         token = secrets.token_urlsafe(32)
-        self.sessions[token] = Session(
-            request.role, frozenset(self.catalog) | self.controlled_scene.scene_ids)
+        self.sessions[token] = Session(request.role, frozenset(self.catalog))
         return {"session_ref": token, "role": request.role, "version": VERSION}
 
     def _session(self, token: str) -> Session:
@@ -580,8 +564,7 @@ class Workbench:
                 return unavailable_retrieval(request.model_dump(mode="json"), scene.live_scope())
             previous = None
             if request.hypothesis is not None:
-                previous = session.blind_responses.get(scene.scene_id, {}).get(
-                    request.hypothesis.response_sha256)
+                previous = session.blind_responses.get(scene.scene_id, {}).get(request.hypothesis.response_sha256)
             integration = getattr(scene, "_blind_hypothesis", None)
             applied = integration.applied_evidence(previous) if integration and previous else []
             result = retrieval.query(request.model_dump(mode="json"), previous,
@@ -1150,14 +1133,9 @@ def _json(data: object) -> bytes:
 
 
 class Application:
-    def __init__(self, workbench: Workbench, repo: Path, *,
-                 vendor_root: Path | None = None, q_api: Any = None) -> None:
-        self.q_api = q_api  # Q-line route registration; legacy surfaces keep their adapters.
-        self.workbench, self.repo = workbench, repo.resolve()
-        self.frontend = self.repo / "frontend/workbench"
-        self.vendor_root = (
-            vendor_root or self.repo / "frontend/workbench/node_modules/three"
-        ).resolve()
+    def __init__(self, workbench: Workbench, repo: Path) -> None:
+        self.workbench, self.repo = workbench, repo
+        self.frontend = repo / "frontend/workbench"
 
     def __call__(
         self, environ: dict[str, Any], start_response: Callable[..., Any]
@@ -1165,14 +1143,6 @@ class Application:
         status = "200 OK"
         content_type = "application/json; charset=utf-8"
         additional_headers: tuple[tuple[str, str], ...] = ()
-        controlled_request = (
-            environ.get("PATH_INFO", "").removeprefix("/api/") in CONTROLLED_ACTIONS
-            or environ.get("PATH_INFO") == MEDIA_PATH
-            or (environ.get("PATH_INFO") == "/api/bootstrap"
-                and environ.get("QUERY_STRING") == "surface=workbench-v2"))
-        rgb_request = controlled_request and (
-            isinstance(self.workbench.controlled_scene, ControlledRGBAPI)
-            or environ.get("PATH_INFO") == MEDIA_PATH)
         try:
             response = self._dispatch(environ)
             if isinstance(response, BinaryResponse):
@@ -1187,54 +1157,21 @@ class Application:
                 additional_headers = response.headers
             else:
                 content_type, body = response
-        except RGBMediaError as error:
-            status = f"{error.status} {HTTPStatus(error.status).phrase}"
-            body = _json({"schema_version": "controlled-scene.error.v1", "error": {
-                "error_class": "MediaAccessError", "reason": str(error)}})
-        except DataIntegrityError as error:
-            content_type, additional_headers = "application/json; charset=utf-8", ()
-            if controlled_request:
-                status = "409 Conflict"
-                body = _json({"schema_version": "controlled-scene.error.v1", "error": {
-                    "error_class": "DataIntegrityError",
-                    "reason": public_reason(error, "DATA_INTEGRITY_REJECTED")}})
-            else:
-                status = "400 Bad Request"
-                body = _json({"error": {"code": "INVALID_OR_STALE_REQUEST",
-                                        "message": "資料無效或版本已更新，請重新載入並核對輸入。"}})
-        except RequiredInputUnavailable as error:
-            status = "503 Service Unavailable"
-            content_type, additional_headers = "application/json; charset=utf-8", ()
-            body = _json({"schema_version": "controlled-scene.error.v1", "error": {
-                "error_class": "RequiredInputUnavailable",
-                "reason": public_reason(error, "REQUIRED_INPUT_UNAVAILABLE")}})
         except (Denied, BridgeDenied, GalleryError) as error:
             status = "403 Forbidden"
             content_type, additional_headers = "application/json; charset=utf-8", ()
             body = _json({"error": {"code": str(error),
                                     "message": "此操作或資料不在目前角色範圍內。"}})
-            if rgb_request:
-                body = _json({"schema_version": "controlled-scene.error.v1", "error": {
-                    "error_class": "AccessDenied",
-                    "reason": public_reason(error, "ACCESS_DENIED")}})
-        except (ValidationError, ValueError, TypeError, KeyError) as error:
+        except (ValidationError, ValueError, TypeError, KeyError):
             status = "400 Bad Request"
             content_type, additional_headers = "application/json; charset=utf-8", ()
             body = _json({"error": {"code": "INVALID_OR_STALE_REQUEST",
                                     "message": "資料無效或版本已更新，請重新載入並核對輸入。"}})
-            if rgb_request:
-                body = _json({"schema_version": "controlled-scene.error.v1", "error": {
-                    "error_class": "InvalidRequest",
-                    "reason": public_reason(error, "INVALID_CONTROLLED_REQUEST")}})
         except (OSError, RuntimeError):
             status = "503 Service Unavailable"
             content_type, additional_headers = "application/json; charset=utf-8", ()
             body = _json({"error": {"code": "RESOURCE_UNAVAILABLE",
                                     "message": "所需資料目前無法讀取，請查看場景能力與來源狀態。"}})
-            if rgb_request:
-                body = _json({"schema_version": "controlled-scene.error.v1", "error": {
-                    "error_class": "RequiredInputUnavailable",
-                    "reason": "RGB_RESOURCE_UNAVAILABLE"}})
         start_response(status, [("Content-Type", content_type), ("Content-Length", str(len(body))),
                                 ("Cache-Control", "no-store"),
                                 ("X-Content-Type-Options", "nosniff"),
@@ -1252,59 +1189,9 @@ class Application:
                     (parsed_host.port or 80) != int(environ["SERVER_PORT"]))):
             raise Denied("HOST_DENIED")
         method, path = environ["REQUEST_METHOD"], environ.get("PATH_INFO", "/")
-        # Q-line registration only. The loopback Host guard above is shared;
-        # QAPI retains same-origin, session and scene checks for every operation.
-        if path.startswith("/api/q"):
-            if self.q_api is None:
-                return BinaryResponse(503, "application/json", (), _json({"error_code": "Q_REGISTRY_NOT_CONFIGURED"}))
-            def authorize_q(token: str, scene_id: str, *, audit: bool = False) -> None:
-                session = self.workbench._session(token)
-                if scene_id not in session.scene_ids or (audit and session.role != "research"):
-                    raise Denied("SCENE_DENIED")
-            return self.q_api.dispatch(environ, authorize_q)
-        # Q frontend assets are explicit program/fixture filenames only.
-        if method == "GET" and path.startswith("/workbench-v2/"):
-            from amidst.q1q5.api import Q_STATIC_PATHS, static_response as q_static
-            if path in Q_STATIC_PATHS:
-                return q_static(self.repo, path)
         if method == "GET":
-            if path == MEDIA_PATH:
-                query = parse_qs(environ.get("QUERY_STRING", ""), strict_parsing=True,
-                                 keep_blank_values=True)
-                if set(query) != {"token"} or len(query["token"]) != 1:
-                    raise ValueError("INVALID_MEDIA_QUERY")
-                if (environ.get("HTTP_ORIGIN") not in {None, f"http://{host}"}
-                        or environ.get("HTTP_SEC_FETCH_SITE") == "cross-site"):
-                    raise Denied("ORIGIN_DENIED")
-                api = self.workbench.controlled_scene
-                if not isinstance(api, ControlledRGBAPI):
-                    raise Denied("REAL_RGB_NOT_CONFIGURED")
-
-                def authorize(token: str, scene_id: str) -> None:
-                    if scene_id not in self.workbench._session(token).scene_ids:
-                        raise Denied("SCENE_DENIED")
-
-                return api.media(query["token"][0], authorize)
             if path == "/api/bootstrap":
-                if environ.get("QUERY_STRING") == "surface=workbench-v2":
-                    return "application/json; charset=utf-8", _json(
-                        self.workbench.controlled_scene.bootstrap())
                 return "application/json; charset=utf-8", _json(self.workbench.bootstrap())
-            if path in STATIC_FILES or path in LINE_FILES:
-                try:
-                    if path in STATIC_FILES:
-                        raw = read_static(self.repo, path)
-                    else:
-                        raw = read_regular(self.vendor_root, LINE_FILES[path])
-                except FileNotFoundError:
-                    return BinaryResponse(404, "application/json", (), _json({
-                        "error": {"code": "ASSET_NOT_MATERIALIZED"}}))
-                except DataIntegrityError as error:
-                    raise Denied("STATIC_PATH_REJECTED") from error
-                mime = "text/javascript" if path.endswith((".mjs", ".js")) else (
-                    "text/html" if path.endswith("/") else
-                    mimetypes.guess_type(path)[0] or "application/octet-stream")
-                return mime, raw
             if path == "/api/operator_study_media":
                 query = parse_qs(environ.get("QUERY_STRING", ""), strict_parsing=True)
                 if set(query) != {"session_ref", "scene_id", "study_ref", "ref"} or any(
@@ -1385,13 +1272,8 @@ class Application:
                       "/vendor/three.core.js": "build/three.core.js",
                       "/vendor/OrbitControls.js": "examples/jsm/controls/OrbitControls.js"}
             if path in vendor:
-                try:
-                    return "text/javascript", read_regular(self.vendor_root, vendor[path])
-                except FileNotFoundError:
-                    return BinaryResponse(404, "application/json", (), _json({
-                        "error": {"code": "ASSET_NOT_MATERIALIZED"}}))
-                except DataIntegrityError as error:
-                    raise Denied("STATIC_PATH_REJECTED") from error
+                root = self.repo / "frontend/workbench/node_modules/three"
+                return "text/javascript", (root / vendor[path]).read_bytes()
             raise Denied("ROUTE_DENIED")
         if method != "POST" or not path.startswith("/api/"):
             raise Denied("ROUTE_DENIED")
@@ -1405,14 +1287,6 @@ class Application:
             raise Denied("REQUEST_SIZE_DENIED")
         payload = json.loads(environ["wsgi.input"].read(length))
         action = path.removeprefix("/api/")
-        if action in CONTROLLED_ACTIONS:
-            if not isinstance(payload, dict):
-                raise ValueError("INVALID_CONTROLLED_REQUEST")
-            session = self.workbench._session(payload.get("session_ref", ""))
-            if payload.get("scene_id") not in session.scene_ids:
-                raise Denied("SCENE_DENIED")
-            return "application/json; charset=utf-8", _json(
-                self.workbench.controlled_scene.call(action, payload))
         if action.startswith("product_"):
             result = self.workbench.product_call(action.removeprefix("product_"), payload)
             return result if isinstance(result, BinaryResponse) else (
@@ -1450,9 +1324,6 @@ def configure_extensions(
     canonical_root: Path | None = None,
 ) -> None:
     """Server-owned fixed sources; invalid optional products fail closed independently."""
-    if not workbench.controlled_scene.fixture_mode:
-        workbench.controlled_scene = ControlledRGBAPI(
-            controlled_rgb_registrations((canonical_root or repo).resolve()))
     runtime = None
     from amidst.workbench.blender_association_media import AssociationMediaProvider
     from amidst.workbench.blender_motion_media import MotionMediaProvider
