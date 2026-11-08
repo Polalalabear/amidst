@@ -1,0 +1,95 @@
+{
+  "schema_version": "scale-review-manifest-v1",
+  "checkpoint_commit": "cdeee3e316e88c87ab63cdcf3acb360485f00dd6",
+  "scope": "READ_ONLY_SCALE_MEASUREMENT_AND_SOURCE_REFERENCE_REVIEW",
+  "source": {
+    "path": "blender/school_v3.blend",
+    "before": {
+      "sha256": "cd46fa03f1875145a047e7e5f882aa97e7b2376de637677bf083bdc671e6e84e",
+      "size_bytes": 468300506,
+      "mtime_ns": 1791198236746106977
+    },
+    "after": {
+      "sha256": "cd46fa03f1875145a047e7e5f882aa97e7b2376de637677bf083bdc671e6e84e",
+      "size_bytes": 468300506,
+      "mtime_ns": 1791198236746106977
+    }
+  },
+  "inputs": {
+    "config_sha256": "0a9decea55c02bc575c4ae565d8f219a186119a4f3e8f6985851add2cc168a7e",
+    "script_sha256": "8f34855eac864f52cc4aa0fabfc9d849715040b3613e16a32beda0846e8a3c1c",
+    "architectural_scale_sha256": "7e3615a3b0b4485585da9c0f7beefb96955517f7a321910fc008c041f99a3eaf",
+    "audit_sha256": "9dcb96ee41613e9e40c592d235b09fa55628eef3c4ec2e240040c58f15220d17"
+  },
+  "code_config_tests": {
+    "scripts/measure_school_scale.py": "8f34855eac864f52cc4aa0fabfc9d849715040b3613e16a32beda0846e8a3c1c",
+    "configs/school_v3_scale_measurement_v1.json": "0a9decea55c02bc575c4ae565d8f219a186119a4f3e8f6985851add2cc168a7e",
+    "tests/unit/test_school_scale_measurement.py": "93afdff334d0107a05ff84acfc27eac07a301b1a0f559733048bd784814d69c5"
+  },
+  "artifacts": {
+    "camera_references.json": {
+      "path": "data/scene_audit/school_v3_scale_calibration_20261006/camera_references.json",
+      "sha256": "e683fe0d4c223201630f8a703515b7f81c381a2a65722edbe344a6c28bf14f63",
+      "size_bytes": 12561
+    },
+    "canonical_references.json": {
+      "path": "data/scene_audit/school_v3_scale_calibration_20261006/canonical_references.json",
+      "sha256": "cf7157aa49a1b388d6ae8011f6a3b739992caa13b517a87bfa81695a8d44355b",
+      "size_bytes": 2781
+    },
+    "measurements.csv": {
+      "path": "data/scene_audit/school_v3_scale_calibration_20261006/measurements.csv",
+      "sha256": "42fd78b5cb2ede9f3b95c2dfc4ca640da135e053823b57faabf73466c7b525b8",
+      "size_bytes": 174138
+    },
+    "measurements.json": {
+      "path": "data/scene_audit/school_v3_scale_calibration_20261006/measurements.json",
+      "sha256": "cd8b333ff4683c086ddf5ce961d181af6307f6082a9252c8c1cadaac7394010e",
+      "size_bytes": 363220
+    },
+    "measurements.md": {
+      "path": "data/scene_audit/school_v3_scale_calibration_20261006/measurements.md",
+      "sha256": "467ce273fd36a14e0bcbc96279cfb83acba135c2383f04a8041678438cf059be",
+      "size_bytes": 7753
+    }
+  },
+  "validation": {
+    "pytest": {
+      "passed": 1199,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 91.34
+    },
+    "ruff": "PASS",
+    "mypy": {
+      "status": "PASS",
+      "source_files": 83
+    },
+    "measurement_script_mypy": "PASS",
+    "source_preserved": true,
+    "measurement_replay_semantics": "NATIVE_EVIDENCE_IDENTICAL_AUTHORITY_METADATA_UPDATED",
+    "architectural_scale_authority": "APPROVED",
+    "formal_benchmark_run": false,
+    "model_scaled": false,
+    "historical_artifacts_rewritten": false,
+    "csv_line_ending": "LF",
+    "csv_normalization_preserves_values": true,
+    "internal_file_links_checked": 195,
+    "diff_check": "PASS",
+    "geometry_scale_validation": "PASS",
+    "scale_validation_script_mypy": "PASS",
+    "native_geometry_preserved": true,
+    "bu_metre_conversion_pairs_checked": 285,
+    "markdown_files_checked": 17
+  },
+  "previous_report_revision": {
+    "git_commit": "7798f0cfd0b4501d0831c82b06d35ddf21d8da29",
+    "measurement_sha256": "31fbdf46bace93bb88314d9ca6a6a22ff8c4456a6598d12872d844c84d181db1",
+    "role": "HISTORICAL_PROVISIONAL_DIAGNOSTIC_RETAINED_IN_GIT"
+  },
+  "architectural_scale_authority": "APPROVED",
+  "measurement_role": "SANITY_CHECK_EVIDENCE",
+  "approval_checkpoint_commit": "7798f0cfd0b4501d0831c82b06d35ddf21d8da29",
+  "architectural_scale_config": "configs/architectural_scale_school_v3.json",
+  "approval_basis": "USER_DEFINED_RESEARCH_MODEL_SETTING"
+}
