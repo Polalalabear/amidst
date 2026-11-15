@@ -99,6 +99,38 @@ def test_immutable_session_artifacts_are_authorized_and_only_produced_refs_are_r
     d['jsonl']='mutated';assert api.responses[(TOKEN,r['session_id'])]['decisions']
 
 
+@pytest.mark.parametrize('kind,collection,hash_key',[
+    ('snapshot','snapshots','candidate_snapshot_sha256'),
+    ('evidence','evidence','evidence_sha256'),
+])
+def test_repeated_identical_artifacts_remain_readable_and_session_scoped(kind,collection,hash_key):
+    api,run=api_fixture();r=selected(api,run)
+    values=api.responses[(TOKEN,r['session_id'])][collection]
+    first=deepcopy(values[0]);values.extend([deepcopy(first),deepcopy(first)])
+    payload={'session_ref':TOKEN,'response_ref':r['session_id'],'kind':kind,'ref':first[hash_key]}
+    result=api.call('q2_artifact',payload,authorize)
+    assert result==first
+    result['schema_version']='mutated'
+    assert api.call('q2_artifact',payload,authorize)==first
+    for invalid in [payload|{'session_ref':OTHER},payload|{'ref':'foreign'}]:
+        with pytest.raises(APIError):api.call('q2_artifact',invalid,authorize)
+
+
+@pytest.mark.parametrize('kind,collection,hash_key',[
+    ('snapshot','snapshots','candidate_snapshot_sha256'),
+    ('evidence','evidence','evidence_sha256'),
+])
+def test_conflicting_artifacts_with_same_hash_remain_forbidden(kind,collection,hash_key):
+    api,run=api_fixture();r=selected(api,run)
+    values=api.responses[(TOKEN,r['session_id'])][collection]
+    first=values[0];conflict=deepcopy(first);conflict['schema_version']='conflicting'
+    values.append(conflict)
+    with pytest.raises(APIError) as exc:
+        api.call('q2_artifact',{'session_ref':TOKEN,'response_ref':r['session_id'],
+                              'kind':kind,'ref':first[hash_key]},authorize)
+    assert exc.value.code=='FORBIDDEN_DATA_SCOPE' and exc.value.status==403
+
+
 def test_same_q2_execution_is_idempotent_and_does_not_call_agent_again():
     api,run=api_fixture(agent=True);q=q2(run);q['switch_mode']='AGENT_SEQUENTIAL';payload={'request':q,'selected_observation_id':seed_id(run.bindings)}
     a=api.call('q2_select_seed',payload,authorize);b=api.call('q2_select_seed',payload,authorize)
@@ -280,14 +312,19 @@ def test_registry_loads_only_exact_pinned_safe_documents(tmp_path,monkeypatch,sc
     monkeypatch.setenv('AMIDST_Q1Q5_REGISTRY',str(path));monkeypatch.setenv('AMIDST_Q1Q5_REGISTRY_SHA256',sha(path.read_bytes()))
     api=from_environment(None,Path(__file__).parents[2]);assert api.bootstrap()['runs'][0]['run_id']==b.clock.run_id
     assert api.call('q1_camera_search',q1(run),authorize)['status']=='READY'
+    if not scoped:
+        response=api.call('q2_session',q2(run),authorize)
+        assert response['status']=='UNKNOWN' and response['reason']=='TRACKING_SCOPE_MISSING'
+        assert response['timeline']==[] and not next(b for b in api.responses.values() if b['response']==response)['decisions']
     if scoped:
         assert next(iter(api.runs.values())).bindings.graphs.tracking_scope['query_only_camera_ids']==['CAM_ENTRY']
         missing=deepcopy(config);del missing['runs'][0]['tracking_scope_ref']
         missing['content_sha256']=canonical_hash(missing,exclude=('content_sha256',));path.write_bytes(raw_json(missing))
         monkeypatch.setenv('AMIDST_Q1Q5_REGISTRY_SHA256',sha(path.read_bytes()))
-        from amidst.q1q5.graphs import GraphError
-        with pytest.raises(GraphError) as error:from_environment(None,Path(__file__).parents[2])
-        assert error.value.code=='TRACKING_SCOPE_MISSING'
+        missing_api=from_environment(None,Path(__file__).parents[2])
+        missing_response=missing_api.call('q2_session',q2(run),authorize)
+        assert missing_response['status']=='UNKNOWN' and missing_response['reason']=='TRACKING_SCOPE_MISSING'
+        assert missing_response['timeline']==[] and not next(iter(missing_api.responses.values()))['decisions']
         path.write_bytes(raw_json(config));monkeypatch.setenv('AMIDST_Q1Q5_REGISTRY_SHA256',sha(path.read_bytes()))
     from test_ollama_runtime import config as runtime_config
     runtime=tmp_path/'runtime.json';runtime.write_bytes(raw_json(runtime_config(run)))

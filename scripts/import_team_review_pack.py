@@ -20,6 +20,7 @@ from build_team_review_pack import (
     safe_file,
     sha,
 )
+from amidst.paths import artifacts_output_root  # noqa: E402
 
 
 def read_csv(raw):
@@ -100,7 +101,7 @@ def import_pack(pack,*,manifest_sha256,output,text_csv=None,review_csv=None,anno
         if not all(isinstance(row.get(column),str) for column in TEXT_COLUMNS):
             invalid.append({'file':TEXT_FILE,'id':rid,'status':'INVALID','reason':'TEXT_FIELDS_MISSING_OR_INVALID','submitted':row});continue
         result=row[TEXT_COLUMNS[8]]
-        keyword=re.match(r'關鍵字=(部分涵蓋|時間無效|解析失敗|只測解析|資料不足)(｜|$)',row[TEXT_COLUMNS[-1]])
+        keyword=re.match(r'關鍵字=(部分涵蓋|時間無效|解析失敗|只測解析|資料不足)(｜|\Z)',row[TEXT_COLUMNS[-1]])
         if (not text.strip() or row[TEXT_COLUMNS[2]] not in {'人','車','相機'} or row[TEXT_COLUMNS[7]] not in {'是','否'}
                 or (result not in {'找得到','找不到','不支援','超出時間','反問'} and not (result=='' and keyword))):
             invalid.append({'file':TEXT_FILE,'id':rid,'status':'INVALID','reason':'TEXT_FIELDS_MISSING_OR_INVALID','submitted':row});continue
@@ -187,7 +188,7 @@ def main(argv=None):
     for key in ['text-csv','review-csv','annotations']:parser.add_argument('--'+key)
     a=parser.parse_args(argv);output=Path(a.output).absolute()
     try:
-        if not output.is_relative_to((Path.home()/'amidst-artifacts').resolve()):raise PackError('LOCAL output must be under ~/amidst-artifacts')
+        if not output.is_relative_to(artifacts_output_root()):raise PackError('LOCAL output must be under the artifacts output root (AMIDST_ARTIFACTS, default local/evidence)')
         report=import_pack(a.pack,manifest_sha256=a.manifest_sha256,output=output,text_csv=a.text_csv,review_csv=a.review_csv,annotations=a.annotations)
         register_import(a.registry,report);print(json.dumps(report,ensure_ascii=False))
     except (PackError,OSError,ValueError,TypeError,KeyError) as exc:
