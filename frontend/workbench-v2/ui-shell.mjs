@@ -21,6 +21,8 @@ import {
   AUTO_SEED_LABEL, trackClassSupport, reasonChips, buildCoreTrackingViewModel, SUPPORTED_SPEEDS, ERROR_TEXT,
 } from './core-search-track-model.mjs';
 import {eventDisplayName} from './event-names.mjs';
+import {planFromParse} from './nl-spotlight-model.mjs';
+import {mountSpotlight} from './nl-spotlight-view.mjs';
 import {EVENTS, parseConfig, available, embedSrc, pageUrl, modeOf, B05B_RECORDING_ID} from './event-menu.mjs';
 
 // Same range the player uses (app.mjs playbackBounds); kept here so this module does not import the composition root.
@@ -38,6 +40,15 @@ export function frameTUs(run, cameraId, t) {
   if (!Number.isSafeInteger(t) || !Number.isSafeInteger(step) || step <= 0) return t;
   const origin = Number.isSafeInteger(per.index_grid_origin_frame) ? per.index_grid_origin_frame * step : 0;
   return t < origin ? t : origin + Math.floor((t - origin) / step) * step;
+}
+// Swap a frame picture without ever leaving the element mid-load: the new URL is fetched on a detached image first and only assigned once it
+// is available, so the visible <img> keeps the previous picture (complete, naturalWidth>0) until the new one can be painted at once.
+export function showFrameImage(img, url) {
+  if (img.getAttribute('src') === url) { img.dataset.want = url; return; }
+  if (img.dataset.want === url) return;   // already preloading this URL (paintStage runs on every tick)
+  img.dataset.want = url;
+  const pre = new Image(), apply = () => { if (img.dataset.want === url) img.src = url; };
+  pre.onload = apply; pre.onerror = apply; pre.src = url;
 }
 export function createFrameLoader(fetchFrame, apply) {
   let inflight = false, want = null, dead = false;
@@ -142,7 +153,8 @@ export function mountUi(ctx) {
     const u = new URL(url); u.search = ''; u.searchParams.set('run', run.run_id); u.searchParams.set('screen', screen);
     globalThis.location?.assign?.(u.toString());
   }
-  const topRight = el('div', undefined, 'ui-top-right'); topRight.append(sourceSelect, progChip, layoutSeg, badge);
+  const searchBtn = el('button', '⌕ 搜尋 ⌘K', 'ui-pill-link ui-nl-open', {type: 'button', 'aria-label': '用一句話查詢（⌘K）', title: '用一句話查詢（⌘K）'}); searchBtn.id = 'ui-nl-open';
+  const topRight = el('div', undefined, 'ui-top-right'); topRight.append(searchBtn, sourceSelect, progChip, layoutSeg, badge);
   const topAdmin = el('a', '後台', 'ui-pill-link', {href: 'admin.html'});
   topRight.append(topAdmin);
   top.append(topLeft, topRight);
@@ -503,7 +515,7 @@ export function mountUi(ctx) {
         const cap = el('div', undefined, 'ui-multi-cap'); cap.append(el('span', cam.cameraId, 'ui-mono'), el('span', '', 'ui-chip ui-chip-neutral'));
         const empty = el('span', presentOn() ? (synthetic ? PLAIN.syntheticFrame : PLAIN.noFrame) : (synthetic ? 'SYNTHETIC · 影像示意' : 'MISSING · 來源 RGB 未取得'), 'ui-media-note');
         tile.append(img, empty, cap); grid.append(tile); const part = {tile, img, cap, empty};
-        part.loader = createFrameLoader(fetchFrame, url => { if (url) { if (img.getAttribute('src') !== url) img.src = url; img.hidden = false; empty.hidden = true; } else { img.hidden = true; img.removeAttribute('src'); empty.hidden = false; } });
+        part.loader = createFrameLoader(fetchFrame, url => { if (url) { showFrameImage(img, url); img.hidden = false; empty.hidden = true; } else { img.hidden = true; img.removeAttribute('src'); delete img.dataset.want; empty.hidden = false; } });
         trackParts.multi.set(cam.cameraId, part);
       }
       main.append(grid);
@@ -537,7 +549,7 @@ export function mountUi(ctx) {
     const P = trackParts; if (!P.stage || !P.cur) return;
     const {kind, cam, last, t, cm, clock, chip, observed, prev} = P.cur, sh = P.shown, wallOf = us => wallClockText(cm, us) ?? `${(us / 1e6).toFixed(2)} s`;
     const url = sh?.url ?? null;
-    if (url) { if (P.img.getAttribute('src') !== url) P.img.src = url; P.img.hidden = false; } else { P.img.hidden = true; P.img.removeAttribute('src'); }
+    if (url) { showFrameImage(P.img, url); P.img.hidden = false; } else { P.img.hidden = true; P.img.removeAttribute('src'); delete P.img.dataset.want; }
     P.stage.dataset.live = String(!!cam);
     const loading = !!cam && !sh && !P.failed;
     if (url || loading) P.note.hidden = true;
@@ -826,8 +838,22 @@ export function mountUi(ctx) {
   renderCatalog();
   const initial = route.initial ?? (settings.coverAnimation ? 'cover' : nextAfterCover(settings));
   go(initial);
+  // N1 Spotlight: the parse only fills the existing query window for the user to confirm; no query is started here.
+  function applyParsedQuery(parse) {
+    const plan = planFromParse(parse, store.getState().activeRun, screen);
+    go(plan.screen);
+    const w = plan.kind === 'track' ? q2 : q1;
+    w.form.regions.clear(); for (const id of plan.regionIds) w.form.regions.add(id);
+    w.form.classLabel = plan.classLabel; w.form.colorLabel = plan.colorLabel;
+    if (plan.start && plan.end) { w.start.value = plan.start; w.end.value = plan.end; }
+    renderCatalog(); setQuery(true);
+    w.feedback.textContent = plan.notes.join('；'); w.feedback.dataset.state = plan.notes.length ? 'error' : '';
+    return plan;
+  }
+  const spotlight = ctx.api?.nlParse ? mountSpotlight({host, store, api: ctx.api, getMode: () => settings.nlParser, apply: applyParsedQuery}) : null;
+  if (spotlight) { searchBtn.addEventListener('click', () => spotlight.toggle()); disposers.push(() => spotlight.destroy()); } else searchBtn.hidden = true;
   return {
-    get screen() { return screen; }, go, setQuery,
+    get screen() { return screen; }, go, setQuery, applyParsedQuery, spotlight,
     get settings() { return settings; },
     destroy() { destroyed = true; for (const d of disposers.splice(0)) d(); closeLightbox(); host.replaceChildren(); },
   };
