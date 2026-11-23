@@ -1,6 +1,7 @@
 // Admin overview + settings panes. DOM only; figures come from admin-overview-model.mjs (bootstrap + this browser's
 // own snapshot and event log). Anything without a measured source prints 尚未量測. Settings live only in this browser.
 import {buildOverview} from './admin-overview-model.mjs';
+import {liveLlmView, liveLlmRequest, loadLiveLlm, saveLiveLlm} from './live-llm-model.mjs';
 import {NOT_MEASURED, SETTINGS_KEY, SNAPSHOT_KEY, EVENTLOG_KEY, DEFAULT_SETTINGS, EVENT_CHOICES, SPEEDS, CASES, loadSettings, saveSettings, readJson, taipeiTime} from './ui-model.mjs';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -31,10 +32,17 @@ export function mountOverview(box, {getBootstrap, storage = globalThis.localStor
     const camDots = el('div', undefined, 'ui-camdots'); for (const c of m.cameras.list) camDots.append(el('span', undefined, c.state === 'tracking' ? 'is-tracking' : c.state === 'missing' ? 'is-missing' : '', {title: c.id}));
     grid.append(
       card(el('span', '鏡頭 · CAMERAS', 'ui-stat-label'), m.cameras.total ? el('span', `${m.cameras.withData}`, 'ui-stat-value') : el('span', NOT_MEASURED, 'ui-stat-value is-unmeasured'), m.cameras.total ? camDots : el('span'), el('span', m.cameras.total ? `${m.cameras.total} 台中有資料；橘色＝目前追蹤中的鏡頭` : '尚未載入來源', 'ui-stat-note')),
-      card(el('span', '目前追蹤 · TRACKING', 'ui-stat-label'), m.tracking ? el('span', m.tracking.target, 'ui-stat-value') : el('span', '尚未追蹤', 'ui-stat-value is-unmeasured'),
-        ...(m.tracking ? [el('span', m.tracking.cameraId ?? '—', 'ui-mono ui-accent'), (() => { const r = el('div', undefined, 'row'); r.append(chipFor(m.tracking.state === 'OBSERVED' ? 'OBSERVED' : m.tracking.state === 'INFERRED' ? 'INFERRED' : 'MISSING'), el('span', '身分未確認', 'ui-chip ui-chip-neutral'), ...(m.tracking.autoSeed ? [el('span', '自動種子', 'ui-chip ui-chip-neutral')] : []), ...m.tracking.reasons.map(c => el('span', c, 'ui-chip ui-chip-neutral ui-mono'))); return r; })()] : [])),
+      // 2026-11-17 layout: target large, camera by readable name (code small), plain state chips that wrap, codes small below.
+      (() => { const t = m.tracking, c = card(el('span', '目前追蹤 · TRACKING', 'ui-stat-label')); c.classList.add('ui-track-card');
+        if (!t) { c.append(el('span', '尚未追蹤', 'ui-stat-value is-unmeasured')); return c; }
+        const camRow = el('div', undefined, 'ui-track-cam'); camRow.append(el('span', t.camera?.name ?? '—', 'ui-track-cam-name ui-accent', {title: t.camera?.title ?? ''}), ...(t.camera?.known ? [el('span', t.camera.code, 'ui-mono ui-track-code')] : []));
+        const chips = el('div', undefined, 'ui-chips ui-track-chips'); const st = chipFor(t.stateCode); st.textContent = t.stateText; st.title = t.stateCode; st.classList.add('ui-track-state');
+        chips.append(st, el('span', '身分未確認', 'ui-chip ui-chip-neutral'), ...(t.autoSeed ? [el('span', '自動種子', 'ui-chip ui-chip-neutral')] : []), ...t.reasonChips.map(r => el('span', r.text, 'ui-chip ui-chip-neutral', {title: r.code})));
+        c.append(el('span', t.target, 'ui-stat-value'), camRow, chips);
+        if (t.reasons.length) c.append(el('p', `技術代碼：${t.stateCode} · ${t.reasons.join(' · ')}`, 'ui-mono ui-track-codes'));
+        return c; })(),
       card(el('span', '最近事件 · LATEST', 'ui-stat-label'), m.latest ? el('span', m.latest.text, 'ui-stat-value is-unmeasured') : el('span', '尚無事件', 'ui-stat-value is-unmeasured'), m.latest ? el('span', taipeiTime(new Date(m.latest.at)) ?? '', 'ui-mono ui-stat-note') : el('span')),
-      (() => { const c = card(el('span', '涵蓋區域 · COVERAGE', 'ui-stat-label')); const row = el('div', undefined, 'ui-chips'); for (const r of m.regions) row.append(el('span', r.name, 'ui-chip ui-chip-observed')); c.append(m.regions.length ? row : el('span', NOT_MEASURED, 'ui-stat-value is-unmeasured')); return c; })());
+      (() => { const c = card(el('span', '涵蓋區域 · COVERAGE', 'ui-stat-label')); const row = el('div', undefined, 'ui-chips'); for (const r of m.regions) row.append(el('span', r.name, 'ui-chip ui-chip-observed', {title: r.title ?? r.id})); c.append(m.regions.length ? row : el('span', NOT_MEASURED, 'ui-stat-value is-unmeasured')); return c; })());
     top.append(grid); box.append(top);
     // detection metrics
     const met = el('section', undefined, 'ui-admin-sec'); const mh = el('div', undefined, 'row'); mh.append(el('span', '偵測數據', 'ui-h3'), el('span', '沒有實測來源的欄位顯示「尚未量測」', 'note')); met.append(mh);
@@ -75,8 +83,12 @@ export function mountOverview(box, {getBootstrap, storage = globalThis.localStor
   return {draw, destroy() { globalThis.removeEventListener('storage', on); }};
 }
 
-export function mountSettings(box, {getBootstrap, storage = globalThis.localStorage}) {
+export function mountSettings(box, {getBootstrap, storage = globalThis.localStorage, liveLlm = {load: loadLiveLlm, save: saveLiveLlm}}) {
   let draft = loadSettings(storage);
+  // 即時 LLM 決策：狀態在 live 伺服器，不進瀏覽器設定、不屬於「儲存」；每次操作立即送出，畫面一律用後端回報的狀態。
+  let live = null, liveBusy = false;
+  const liveReload = async () => { live = await liveLlm.load(); draw(); };
+  const liveSend = async body => { liveBusy = true; draw(); live = await liveLlm.save(body); liveBusy = false; draw(); };
   function seg(options, value, set) { const s = el('span', undefined, 'ui-seg'); for (const [v, label] of options) { const b = el('button', label, v === value ? 'on' : '', {type: 'button'}); b.addEventListener('click', () => { set(v); draw(); }); s.append(b); } return s; }
   function toggle(on, set) { const b = el('button', undefined, 'ui-toggle', {type: 'button', role: 'switch', 'aria-checked': String(on)}); b.addEventListener('click', () => { set(!on); draw(); }); return b; }
   function num(value, min, max, set, unit) { const i = el('input', undefined, 'ui-num', {type: 'number', min: String(min), max: String(max)}); i.value = String(value); i.addEventListener('change', () => { set(Number(i.value)); draw(); }); const w = el('span', undefined, 'row'); w.append(i, ...(unit ? [el('span', unit, 'note')] : [])); return w; }
@@ -98,7 +110,7 @@ export function mountSettings(box, {getBootstrap, storage = globalThis.localStor
         row('預設事件', '進入查看時先載入哪一個事件', seg(EVENT_CHOICES.map(e => [e.id, e.label]), draft.defaultEvent, set('defaultEvent'))),
         row('資料來源', '由伺服器宣告，這裡只顯示', el('span', boot ? `${boot.data_origin}` : 'UNKNOWN', 'badge')),
         row('封面動畫', '關掉後直接顯示選擇畫面', toggle(draft.coverAnimation, set('coverAnimation'))),
-        row('前台展示模式', '開啟時前台只顯示白話文字，技術標籤收進 ⓘ；後台不受影響', toggle(draft.presentationMode, set('presentationMode')))),
+        row('前台展示模式', '開啟時前台和後台的事件名稱只顯示短名稱（如 A4-1），技術標籤收進 ⓘ', toggle(draft.presentationMode, set('presentationMode')))),
       group('追蹤 · TRACK',
         row('預設畫面', '鎖定後用單畫面或多畫面', seg([['single', '單畫面'], ['multi', '多畫面']], draft.trackLayout, set('trackLayout'))),
         row('預設播放速度', '實際速度會顯示在播放列旁', seg(SPEEDS.map(s => [s, `${s}x`]), draft.trackSpeed, set('trackSpeed'))),
@@ -108,12 +120,20 @@ export function mountSettings(box, {getBootstrap, storage = globalThis.localStor
         row('結果上限', '結果牆最多顯示幾張', num(draft.resultLimit, 1, 200, set('resultLimit'))),
         row('查詢窗預設', '進入 case1 時查詢窗展開或收起（尚無結果時一律展開）', seg([[true, '展開'], [false, '收起']], draft.searchPanelOpen, set('searchPanelOpen'))),
         row('結果逐張淡入', '關掉則一次顯示', toggle(draft.staggerResults, set('staggerResults')))),
+      group('即時模式 · LIVE', (() => {
+        const v = liveLlmView(live), c = el('span', undefined, 'row');
+        const sw = toggle(v.checked, () => liveSend(liveLlmRequest(!v.checked, v.mode, v.model))); sw.disabled = v.disabled || liveBusy; sw.id = 'live-llm-switch';
+        const mode = seg([['review', 'LLM 覆核'], ['lead', 'LLM 主導'], ['agent', 'Agent 決策']], v.mode, m => { if (v.checked) liveSend(liveLlmRequest(true, m, v.model)); });
+        mode.querySelectorAll('button').forEach(b => { b.disabled = v.disabled || liveBusy; });
+        c.append(sw, mode); return row('即時 LLM 決策', '預設關閉；只影響即時模式的 live 伺服器，不影響這頁的「追蹤方式」。連不上 live 伺服器時顯示不可用', c);
+      })(), (() => { const s = el('div', undefined, 'ui-set-row'); const d = el('div', undefined, 'd'), v = liveLlmView(live); const st = el('span', `${v.text}${v.detail ? ` · ${v.detail}` : ''}`, `live-llm-status tone-${v.tone}`); st.id = 'live-llm-status'; st.setAttribute('role', 'status'); d.append(el('b', '狀態'), st); s.append(d); return s; })()),
       group('系統 · SYSTEM',
         row('物件偵測', '來源未宣告偵測器名稱', el('span', 'UNKNOWN', 'badge')),
+        row('一句話查詢解析方式', '搜尋框（⌘K）怎麼解析句子；API／本機模型失敗或逾時會自動退到下一種，固定句型不需要金鑰', seg([['RULES', '固定句型'], ['LOCAL', '本機模型'], ['API', 'API']], draft.nlParser, set('nlParser'))),
         row('追蹤方式', '規則串接（RULE_ONLY）或 Agent（需來源支援）', seg([['RULE_ONLY', '規則'], ['AGENT_SEQUENTIAL', 'Agent']], draft.switchMode, set('switchMode'))),
         row('場景圖', run ? `${run.scene_id} · 區域圖 ${String(run.region_graph_sha256 ?? '').slice(0, 8) || 'UNKNOWN'} · 鏡頭圖 ${String(run.camera_graph_sha256 ?? '').slice(0, 8) || 'UNKNOWN'}` : '尚未載入來源', el('span', run ? '檢視' : NOT_MEASURED, 'badge'))));
     box.append(grid);
   }
-  draw();
+  draw(); liveReload();
   return {draw, get draft() { return draft; }};
 }

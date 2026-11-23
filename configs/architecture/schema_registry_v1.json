@@ -126,6 +126,17 @@
       "status": "EXISTING_LITERAL_ONLY"
     },
     {
+      "value": "amidst.artifact-ledger.v1",
+      "source_paths": [
+        "configs/provenance/artifact_ledger_v1.json",
+        "configs/provenance/artifact_ledger_v1.schema.json",
+        "scripts/artifact_ledger.py",
+        "docs/history/ARTIFACT_LEDGER.md"
+      ],
+      "issue_ref": "#93",
+      "status": "REGISTERED_D138_ARTIFACT_LEDGER"
+    },
+    {
       "value": "amidst.contact-rq1-evaluation.v1",
       "source_paths": [
         "src/amidst/engineering/contact_rq1.py"
@@ -140,6 +151,15 @@
       ],
       "issue_ref": "#397",
       "status": "PROPOSED_REGISTRATION_ONLY"
+    },
+    {
+      "value": "amidst.local-path-map.v2",
+      "source_paths": [
+        "configs/local_path_map_v1.json",
+        "src/amidst/paths.py"
+      ],
+      "issue_ref": "#486",
+      "status": "LOCAL_PATH_MAP_ONLY"
     },
     {
       "value": "architectural-scale-v1",
@@ -363,7 +383,6 @@
     {
       "value": "local.agent.answer.v2",
       "source_paths": [
-        "frontend/workbench/phase2-suite.test.mjs",
         "src/amidst/local_agent/evidence.py"
       ],
       "issue_ref": "#307",
@@ -372,7 +391,6 @@
     {
       "value": "local.agent.case.v1",
       "source_paths": [
-        "frontend/workbench/phase2-suite.test.mjs",
         "src/amidst/local_agent/manager.py"
       ],
       "issue_ref": "#307",
@@ -595,10 +613,6 @@
       "value": "office-demo.interval-observation.v1",
       "source_paths": [
         "docs/contracts/OFFICE_INTERVAL_OBSERVATION_V1.md",
-        "frontend/workbench/fixtures/c4b-person-target-reconstruction.fixture.json",
-        "frontend/workbench/fixtures/generate_blind_hypothesis_fixtures.py",
-        "frontend/workbench/fixtures/ground-estimate-person.fixture.json",
-        "frontend/workbench/fixtures/ground-estimate.fixture.json",
         "src/amidst/engineering/hybrid_contact.py"
       ],
       "issue_ref": "#307",
@@ -655,33 +669,8 @@
       "status": "EXISTING_LITERAL_ONLY"
     },
     {
-      "value": "office-display-config.v1",
-      "source_paths": [
-        "configs/office_demo_display_v1.json"
-      ],
-      "issue_ref": "#307",
-      "status": "EXISTING_LITERAL_ONLY"
-    },
-    {
-      "value": "office-supplemental-display.v1",
-      "source_paths": [
-        "src/amidst/workbench/office_display.py"
-      ],
-      "issue_ref": "#307",
-      "status": "EXISTING_LITERAL_ONLY"
-    },
-    {
-      "value": "old",
-      "source_paths": [
-        "frontend/workbench/cross-camera.test.mjs"
-      ],
-      "issue_ref": "#307",
-      "status": "EXISTING_LITERAL_ONLY"
-    },
-    {
       "value": "operator.study.context.v1",
       "source_paths": [
-        "frontend/workbench/run-study.test.mjs",
         "src/amidst/workbench/operator_study.py"
       ],
       "issue_ref": "#307",
@@ -698,7 +687,6 @@
     {
       "value": "operator.study.report.v1",
       "source_paths": [
-        "frontend/workbench/run-study.test.mjs",
         "src/amidst/workbench/operator_study.py"
       ],
       "issue_ref": "#307",
@@ -707,17 +695,7 @@
     {
       "value": "operator.study.view.v1",
       "source_paths": [
-        "frontend/workbench/run-study.test.mjs",
         "src/amidst/workbench/operator_study.py"
-      ],
-      "issue_ref": "#307",
-      "status": "EXISTING_LITERAL_ONLY"
-    },
-    {
-      "value": "other",
-      "source_paths": [
-        "frontend/workbench/blind-hypothesis.test.mjs",
-        "frontend/workbench/ground-estimate.test.mjs"
       ],
       "issue_ref": "#307",
       "status": "EXISTING_LITERAL_ONLY"
@@ -1266,7 +1244,8 @@
     {
       "value": "q-demo.api-bootstrap.v1",
       "source_paths": [
-        "src/amidst/q1q5/api.py"
+        "src/amidst/q1q5/api.py",
+        "docs/contracts/schemas/q-demo.api-bootstrap.v1.schema.json"
       ],
       "issue_ref": "#307",
       "status": "EXISTING_LITERAL_ONLY"
@@ -2192,19 +2171,8 @@
       "status": "EXISTING_LITERAL_ONLY"
     },
     {
-      "value": "workbench.accuracy-evaluation.v1",
-      "source_paths": [
-        "frontend/workbench/accuracy-evaluation.test.mjs"
-      ],
-      "issue_ref": "#307",
-      "status": "EXISTING_LITERAL_ONLY"
-    },
-    {
       "value": "workbench.blender-association.v1",
       "source_paths": [
-        "frontend/workbench/blind-hypothesis.test.mjs",
-        "frontend/workbench/cross-camera.mjs",
-        "frontend/workbench/cross-camera.test.mjs",
         "src/amidst/workbench/blender_association.py"
       ],
       "issue_ref": "#307",
@@ -2229,7 +2197,6 @@
     {
       "value": "workbench.blender-motion.v1",
       "source_paths": [
-        "frontend/workbench/blender-motion.test.mjs",
         "src/amidst/workbench/blender_motion.py"
       ],
       "issue_ref": "#307",
@@ -2254,9 +2221,6 @@
     {
       "value": "workbench.blender-physical-review.v1",
       "source_paths": [
-        "frontend/workbench/physical-review-flow.test.mjs",
-        "frontend/workbench/physical-review-office.fixture.mjs",
-        "frontend/workbench/physical-review.test.mjs",
         "src/amidst/workbench/blender_physical_review.py"
       ],
       "issue_ref": "#307",
@@ -2273,7 +2237,6 @@
     {
       "value": "workbench.blender-physical-source.v1",
       "source_paths": [
-        "frontend/workbench/physical-review.test.mjs",
         "src/amidst/workbench/blender_physical_source.py"
       ],
       "issue_ref": "#307",
@@ -2282,7 +2245,6 @@
     {
       "value": "workbench.blender-physical.v1",
       "source_paths": [
-        "frontend/workbench/cross-camera.test.mjs",
         "src/amidst/workbench/blender_physical.py"
       ],
       "issue_ref": "#307",
@@ -2307,7 +2269,6 @@
     {
       "value": "workbench.blind-hypothesis-review-evidence.v1",
       "source_paths": [
-        "frontend/workbench/fixtures/c4b-person-target-reconstruction.fixture.json",
         "src/amidst/workbench/blind_hypothesis_integration.py"
       ],
       "issue_ref": "#307",
@@ -2317,9 +2278,6 @@
       "value": "workbench.blind-hypothesis.v1",
       "source_paths": [
         "docs/contracts/OFFICE_BLIND_HYPOTHESIS_V1.md",
-        "frontend/workbench/demo-mode.test.mjs",
-        "frontend/workbench/fixtures/blind-hypothesis.fixture.json",
-        "frontend/workbench/fixtures/c4b-person-target-reconstruction.fixture.json",
         "src/amidst/workbench/blind_hypothesis_integration.py"
       ],
       "issue_ref": "#307",
@@ -2328,7 +2286,6 @@
     {
       "value": "workbench.camera-frame-wall.v1",
       "source_paths": [
-        "frontend/workbench/workbench-layout.test.mjs",
         "src/amidst/workbench/blender_scene.py"
       ],
       "issue_ref": "#307",
@@ -2339,14 +2296,6 @@
       "source_paths": [
         "configs/engineering/workbench_v1.json",
         "src/amidst/workbench/scenes.py"
-      ],
-      "issue_ref": "#307",
-      "status": "EXISTING_LITERAL_ONLY"
-    },
-    {
-      "value": "workbench.demo-steps.v1",
-      "source_paths": [
-        "frontend/workbench/demo-steps.office.json"
       ],
       "issue_ref": "#307",
       "status": "EXISTING_LITERAL_ONLY"
@@ -2387,7 +2336,6 @@
     {
       "value": "workbench.phase2-suite.v1",
       "source_paths": [
-        "frontend/workbench/phase2-suite.test.mjs",
         "src/amidst/workbench/phase2_suite.py",
         "src/amidst/workbench/service.py"
       ],
@@ -2429,7 +2377,6 @@
     {
       "value": "workbench.synthetic-jobs.v1",
       "source_paths": [
-        "frontend/workbench/run-study.test.mjs",
         "src/amidst/workbench/run_jobs.py"
       ],
       "issue_ref": "#307",
@@ -2446,7 +2393,6 @@
     {
       "value": "workbench.synthetic-run-result.v1",
       "source_paths": [
-        "frontend/workbench/run-study.test.mjs",
         "src/amidst/workbench/run_worker.py"
       ],
       "issue_ref": "#307",
@@ -2463,8 +2409,6 @@
     {
       "value": "workbench.target-reconstruction.v1",
       "source_paths": [
-        "frontend/workbench/blind-hypothesis.test.mjs",
-        "frontend/workbench/fixtures/c4b-person-target-reconstruction.fixture.json",
         "src/amidst/workbench/target_reconstruction.py"
       ],
       "issue_ref": "#307",
@@ -2572,6 +2516,136 @@
       ],
       "issue_ref": "#486",
       "status": "LOCAL_DEPENDENCY_MANIFEST_ONLY"
+    },
+    {
+      "value": "amidst.human-track-reference.v1",
+      "source_paths": [
+        "configs/evaluation/d147_human_reference_v1.json",
+        "src/amidst/evaluation/track_recall.py"
+      ],
+      "issue_ref": "#93",
+      "status": "EVALUATION_REFERENCE_ONLY"
+    },
+    {
+      "value": "q-demo.scene-annotations.v1",
+      "source_paths": [
+        "configs/q1q5/scene_annotations_v1.json",
+        "docs/contracts/Q_CORE_SEARCH_TRACK_V1.md",
+        "src/amidst/q1q5/scene_annotations.py"
+      ],
+      "issue_ref": "#93",
+      "status": "REGISTERED_D149_SEARCH_DISPLAY_ONLY"
+    },
+    {
+      "value": "amidst.provenance-record.v1",
+      "source_paths": [
+        "scripts/provenance_record.py",
+        "docs/operations/PROVENANCE_RECORD.md"
+      ],
+      "issue_ref": "#486",
+      "status": "PROVENANCE_RECORD_ONLY"
+    },
+    {
+      "value": "q-core.agent-decision-params.v1",
+      "source_paths": [
+        "configs/q1q5/agent_decision_params_v1.json",
+        "configs/q1q5/agent_decision_params_v1_exploratory.json",
+        "docs/contracts/schemas/q-core.agent-decision-params.v1.schema.json"
+      ],
+      "issue_ref": "#489",
+      "status": "AGENT_DECISION_WP1_PARAMS_DEFAULT_OFF"
+    },
+    {
+      "value": "q-demo.nl-query-parse.v1",
+      "source_paths": [
+        "docs/contracts/NL_QUERY_PARSE_V1.md",
+        "src/amidst/q1q5/nl_query_parse.py",
+        "frontend/workbench-v2/nl-spotlight-model.test.mjs"
+      ],
+      "issue_ref": "#93",
+      "status": "N1_NL_QUERY_PARSE_FILLS_TAG_PANEL_ONLY"
+    },
+    {
+      "value": "amidst.wp5-config.v1",
+      "source_paths": [
+        "configs/agent_eval/wp5_v1.json",
+        "src/amidst/agent_eval/wp5.py"
+      ],
+      "issue_ref": "#93",
+      "status": "WP5_EVAL_CONFIG"
+    },
+    {
+      "value": "amidst.wp5-call.v1",
+      "source_paths": [
+        "src/amidst/agent_eval/wp5.py"
+      ],
+      "issue_ref": "#93",
+      "status": "WP5_EVAL_CALL_ROW"
+    },
+    {
+      "value": "amidst.wp5-summary.v1",
+      "source_paths": [
+        "src/amidst/agent_eval/wp5.py"
+      ],
+      "issue_ref": "#93",
+      "status": "WP5_EVAL_SUMMARY"
+    },
+    {
+      "value": "q-demo.agent-gateway-request.v1",
+      "source_paths": [
+        "src/amidst/q1q5/openai_gateway.py"
+      ],
+      "issue_ref": "#601",
+      "status": "RECORDED_AGENT_GATEWAY_QUEUE"
+    },
+    {
+      "value": "q-demo.agent-gateway-status.v1",
+      "source_paths": [
+        "src/amidst/q1q5/openai_gateway.py"
+      ],
+      "issue_ref": "#601",
+      "status": "RECORDED_AGENT_GATEWAY_QUEUE"
+    },
+    {
+      "value": "live-ab.a-log.v1",
+      "source_paths": [
+        "frontend/live-mode/src/operator.mjs",
+        "scripts/live_ab_score.py"
+      ],
+      "issue_ref": "#569",
+      "status": "LIVE_AB_PRIVATE_OFFLINE_EVALUATION_ONLY"
+    },
+    {
+      "value": "live-ab.b-log.v1",
+      "source_paths": [
+        "scripts/live_ab_score.py"
+      ],
+      "issue_ref": "#570",
+      "status": "LIVE_AB_PRIVATE_OFFLINE_EVALUATION_ONLY"
+    },
+    {
+      "value": "live-ab.score.v1",
+      "source_paths": [
+        "scripts/live_ab_score.py"
+      ],
+      "issue_ref": "#570",
+      "status": "LIVE_AB_PRIVATE_OFFLINE_EVALUATION_ONLY"
+    },
+    {
+      "value": "live-ab.case.v1",
+      "source_paths": [
+        "frontend/live-mode/src/recording.mjs"
+      ],
+      "issue_ref": "#596",
+      "status": "PROPOSED"
+    },
+    {
+      "value": "live-hardset.answer-table.v1",
+      "source_paths": [
+        "configs/evaluation/live_hardset_v1.json"
+      ],
+      "issue_ref": "#597",
+      "status": "LIVE_AB_PRIVATE_OFFLINE_EVALUATION_ONLY"
     }
   ]
 }

@@ -15,14 +15,16 @@ from amidst.q1q5.api import QAPI, QRun, _safe_request
 from amidst.q1q5.clock_mapping import ClockMapping, resolve_wall_range
 from amidst.q1q5.core_query import validate_track_request, _blind_for_track
 from amidst.q1q5.cross_camera_demo import Parameters, response as cross_response
-from amidst.q1q5.graphs import GraphBundle
+from amidst.q1q5.graphs import GraphBundle, load_graphs
 from amidst.q1q5.p1_workbench import P1, binary, public_png, require, server
 from amidst.q1q5.q3_parse import ParseSettings
 from amidst.q1q5.q5_controller import RuntimeBindings
 from amidst.q1q5.scene_graphs import load_scene_graphs
+from amidst.q1q5.scene_annotations import bind_annotations
 from amidst.q1q5.store import DetectionSnapshot, DocumentPin, JsonRunStore, canonical_hash
 from run_cross_camera_demo import read_pin, loads, load_run
 from demo_dependency_config import configuration, owned_path, resolve_job, install_owned_io_guard
+from demo_eightcam import RUN_ID as EIGHTCAM_RUN, TITLE as EIGHTCAM_TITLE, prepare_eightcam, source_error_code
 
 REPO = Path(__file__).resolve().parents[1]
 P1_PIN = '6e9a0a4c5494b0bffad24dea0315b903216fcf8108a0c675d749466f4cb1f1d7'
@@ -63,6 +65,32 @@ def parameters(index, values):
         'parameters': deepcopy(list(unique.values()))}, 'pset:q-demo')
 
 
+DEMO_APPROVED_ROWS = ('query_min_score', 'top_k', 'search_window_us', 'research_interval_us', 'session_max_research_rounds',
+    'switch_min_presence', 'evidence_max_observations', 'fallback_budget_ms', 'exit_rule', 'link_iou_min',
+    'link_center_dist_max_diag_ratio', 'link_max_gap_us', 'link_min_score', 'link_color_rule', 'link_ambiguity_margin')
+DEMO_APPROVAL_REF = 'user-chat:2026-11-19:coordinator-option-A (CL-B16 #620)'
+
+
+def demo_approved(params):
+    """CL-B16 (#620): the Q5 controller refuses to track unless the parameter set is APPROVED. For the 8785 recorded demo only,
+    the user (2026-11-19, coordinator conversation, option A) allowed treating the A4-1/B4-1 DEMO_DEFAULT set as APPROVED. This
+    does not change the pinned parameter files and is not a research/formal acceptance."""
+    p = deepcopy(params)
+    by = {row['name']: row for row in p['parameters']}
+    boundary = by.get('exit_boundary_inclusive')
+    require(boundary is not None and type(boundary.get('value')) is bool, 'DEMO_EXIT_BOUNDARY_MISSING')
+    for name in DEMO_APPROVED_ROWS:   # only the rows the Q5 controller checks; every other row keeps its own status
+        row = by.get(name)
+        if row is not None and row.get('status') == 'DEMO_DEFAULT' and row.get('value') is not None:
+            row['status'] = 'APPROVED'
+            row['proposal_ref'] = row.get('proposal_ref') or DEMO_APPROVAL_REF
+    rule = by.get('exit_rule')   # same rule, spelled the way the Q5 controller reads it (method + boundary_inclusive)
+    if rule is not None and rule.get('value') == 'BBOX_BOTTOM_MIDPOINT_IN_ROI':
+        rule['value'] = {'method': 'BBOX_BOTTOM_MIDPOINT', 'boundary_inclusive': boundary['value']}
+    p['approval'] = {'status': 'APPROVED', 'approval_ref': DEMO_APPROVAL_REF, 'approved_by': 'user-demo-only'}
+    return seal(p, 'pset:q-demo')
+
+
 def qrun(index, clock, graphs, params, title, source_kind):
     m = index.manifest; a = aliases(index)
     cameras = [c['camera_id'] for c in m['sampling']['per_camera']]
@@ -90,7 +118,13 @@ def scene_projection(graphs, scene_id, binding):
         doc['inputs'].append({'ref': 'demo-scene-binding:' + canonical_hash(binding), 'sha256': canonical_hash(binding)})
     seal(r, 'rgraph:r004:static'); c['region_graph_sha256'] = r['content_sha256']
     seal(c, 'cgraph:r004:static')
-    return GraphBundle(r, c)
+    if graphs.tracking_scope is None:
+        return GraphBundle(r, c)
+    # CL-B16 (#620): the graphs still carry their tracking-scope pins, so dropping the scope made every Q2 session on
+    # A4-1/B4-1 answer TRACKING_SCOPE_MISSING (rule and Agent alike). Re-attach the byte-pinned scope and re-verify it.
+    return load_graphs(r, c, region_sha256=r['content_sha256'], camera_sha256=c['content_sha256'],
+                       tracking_scope=graphs.tracking_scope, tracking_scope_sha256=graphs.tracking_scope_sha256,
+                       tracking_scope_bytes=graphs.tracking_scope_bytes)
 
 
 class Media:
@@ -143,12 +177,13 @@ class Media:
 
 
 class Demo(P1):
-    def __init__(self, artifacts, p1_bundle, state, *, job_path, job_pin, owned_root):
+    def __init__(self, artifacts, p1_bundle, state, *, job_path, job_pin, owned_root,
+                 eightcam=None, eightcam_reason='ROOT_NOT_CONFIGURED', eightcam_required=True, agent_queue=None):
         super().__init__(p1_bundle, P1_PIN, state, ui_root=REPO / 'frontend/workbench-v2')
         base = list(self.api.runs.values())[0]
         runs = [replace(base, title='B-05 · P1 v4 · SYNTHETIC RGB')]
         self.rgb = Media(self.rgb, self.authorize)
-        self.cross = {}; self.transitions = {}; self.positions = {}
+        self.cross = {}; self.transitions = {}; self.positions = {}; agent_scenes = {}
         job = resolve_job(loads(pinned(job_path, job_pin)), owned_root)
         graph = loads(read_pin(job['graph']))
         graphs = load_scene_graphs('r004')
@@ -169,10 +204,11 @@ class Demo(P1):
                 'records': DocumentPin(m['records_ref'], spec['inputs']['records']['sha256'], 'q-demo.detection-record.v1')})
             index = store.load_detection_index('index'); clock = ClockMapping(clock_doc)
             values = loads(read_pin(spec['inputs']['config']))['parameters']
-            params = parameters(index, values)
+            params = demo_approved(parameters(index, values))
             g = scene_projection(graphs, m['scene_id'], job['graph_binding'])
             run = qrun(index, clock, g, params, spec['label'] + ' · D124 · ACTUAL_BLENDER · 自動種子', 'ACTUAL_BLENDER')
             runs.append(run); key = m['scene_id'], m['run_id']; self.cross[key] = tracks; self.positions[key] = positions
+            agent_scenes[key] = (catalog, manifest['files']['provenance/camera_catalog.json'])
             rel = 'runs/' + spec['label'] + '.json'; data = loads(pinned(media_root/rel, manifest['files'][rel]))
             require(data['run_id'] == m['run_id'] and data['catalog_sha256'] == job['graph_binding']['catalog_sha256'], 'RGB_INDEX_BINDING')
             by_camera = {c: {} for c in data['camera_ids']}
@@ -184,8 +220,83 @@ class Demo(P1):
                 by_camera[f['camera_id']][f['frame_index']] = (media_root/name, pin)
             self.rgb.frames[key] = 200_000, by_camera, m['clock_id']
         self.add_static(artifacts, runs)
-        self.api = QAPI(runs, max_responses=128, max_media_refs=4096, rgb_api=self.rgb, camera_display_positions=self.positions)
+        self.eightcam_status = {'run_id': EIGHTCAM_RUN, 'status': 'UNKNOWN', 'reason': eightcam_reason}
+        if eightcam is not None:
+            try:
+                added, frames, camera_positions, eight_catalog = self.load_eightcam(eightcam, graphs)
+            except (ValueError, OSError, TypeError, KeyError) as exc:
+                if eightcam_required:
+                    raise
+                self.eightcam_status['reason'] = source_error_code(exc)
+            else:
+                key = (added.catalog['scene_id'], EIGHTCAM_RUN)
+                runs.append(added)
+                self.rgb.frames[key] = frames
+                self.positions[key] = camera_positions
+                agent_scenes[key] = eight_catalog
+                self.eightcam_status.update(status='READY', reason=None)
+        runs = [bind_annotations(run, REPO / "configs/q1q5/scene_annotations_v1.json") for run in runs]
+        if agent_queue is not None:   # #601: default off; AMIDST_RECORDED_AGENT=openai binds the OpenAI-gateway Agent (no socket in this process)
+            from amidst.q1q5.openai_gateway import configure_environment
+            runs = list(configure_environment(runs, agent_queue, service=self.agent_service(graphs, agent_scenes)))
+            if runs[0].agent_factory is not None:   # CL-B16 (#620): B-05 (runs[0]) has no Agent decision point
+                from amidst.q1q5.openai_gateway import NotApplicableAgent
+                runs[0] = replace(runs[0], agent_factory=NotApplicableAgent())
+        self.api = QAPI(runs, max_responses=512, max_media_refs=4096, rgb_api=self.rgb, camera_display_positions=self.positions)
         self.scenes = {r.catalog['scene_id'] for r in runs}
+
+    @staticmethod
+    def load_eightcam(eightcam, graphs):
+        index, clock, settings, catalog, camera_graph, frames = eightcam.load()
+        require(camera_graph == graphs.camera, 'EIGHTCAM_GRAPH_BINDING')
+        bound = scene_projection(graphs, index.manifest['scene_id'], {
+            'camera_catalog_sha256': settings['catalog_sha256'],
+            'clock_sha256': settings['clock_sha256'],
+            'run_id': EIGHTCAM_RUN,
+        })
+        params = parameters(index, settings['parameters'])
+        run = qrun(index, clock, bound, params, EIGHTCAM_TITLE, 'ACTUAL_BLENDER')
+        positions = {
+            c['camera_id']: {'xy_m': [c['camera_to_world'][0][3], c['camera_to_world'][1][3]],
+                             'basis_ref': 'calibration:'+c['camera_id'],
+                             'basis_sha256': c['calibration_sha256']}
+            for c in catalog['cameras']
+        }
+        return run, frames, positions, (catalog, settings['catalog_sha256'])
+
+    def track_decider(self, key, run):
+        """One ServiceTrackDecider per run (its answer cache makes replays free). None + reason when the Agent cannot run."""
+        from amidst.q1q5.openai_gateway import agent_status
+        from amidst.q1q5.service_agent_q5 import ServiceAgentFactory
+        from amidst.q1q5.service_agent_track import ServiceTrackDecider
+        factory = run.agent_factory
+        if not isinstance(factory, ServiceAgentFactory):
+            return None, 'AGENT_NOT_CONFIGURED'
+        ok, reason = agent_status(run)
+        if not ok:
+            return None, reason
+        cache = self.__dict__.setdefault('track_deciders', {})
+        if key not in cache:
+            cache[key] = ServiceTrackDecider(factory.transport, run.bindings.index.records, scene_context=factory.scene_context,
+                                             frame_reader=factory.frame_reader, model=factory.model)
+        return cache[key], None
+
+    def agent_service(self, graphs, agent_scenes):
+        """F3 (#657): per-run agent_service inputs. scene_context from the pinned r004 graphs + the run's catalog + D346 walls; frames from
+        the server's pinned RGB table. A run without a catalog gets no scene_context (requests say SCENE_CONTEXT_INCOMPLETE)."""
+        from amidst.q1q5.service_agent_q5 import pinned_frame_reader, r004_scene_context
+
+        def service(run):
+            key = (run.catalog['scene_id'], run.catalog['run_id'])
+            out = {}
+            if key in agent_scenes:
+                catalog, catalog_sha = agent_scenes[key]
+                ids = {x['camera_id'] for x in run.bindings.index.manifest['sampling']['per_camera']} & {c['camera_id'] for c in catalog['cameras']}
+                out['scene_context'] = r004_scene_context(graphs, catalog, catalog_sha, ids, REPO)
+            if key in self.rgb.frames:
+                out['frame_reader'] = pinned_frame_reader(self.rgb.frames[key][1])
+            return out
+        return service
 
     def add_static(self, artifacts, runs):
         report = loads(pinned(artifacts/'d129-464-r005-probe-20261105-a/report.json', REPORT_PIN))
@@ -234,6 +345,7 @@ class Demo(P1):
     def bootstrap(self):
         value = super().bootstrap()
         value['demo_integration'] = True
+        value['eightcam'] = self.eightcam_status.copy()
         for row in value['runs']:
             run = self.api.runs[(row['scene_id'], row['run_id'])]
             row['region_graph'] = run.bindings.graphs.region
@@ -250,6 +362,15 @@ class Demo(P1):
             return {'session_ref': token, 'role': payload['role']}
         key = payload.get('scene_id'), payload.get('run_id')
         if action != 'q_core_track' or key not in self.cross:
+            if action == 'q_core_track' and isinstance(payload, dict):
+                # F3 (#657): manual re-selection and Agent mode on the main screen exist for the D124 runs only; never silently ignored.
+                require('manual_seed' not in payload, 'MANUAL_SEED_UNSUPPORTED')
+                if payload.get('switch_mode') == 'AGENT_SEQUENTIAL':
+                    doc = self.api.call(action, payload, self.authorize)
+                    doc['agent'] = {'switch_mode': 'AGENT_SEQUENTIAL', 'available': False, 'unavailable_reason': 'MAIN_SCREEN_AGENT_D124_RUNS_ONLY',
+                                    'decisions': 0, 'adopted': 0, 'fallbacks': 0, 'model_calls_total': 0, 'agent_used': False}
+                    doc['output_sha256'] = canonical_hash(doc, exclude=('output_sha256', 'stats'))
+                    return doc
             return self.api.call(action, payload, self.authorize)
         _safe_request(payload); self.authorize(payload['session_ref'], key[0]); run = self.api.runs[key]; b = run.bindings
         normalized = validate_track_request(payload, region_ids=run.catalog['region_ids'],
@@ -265,11 +386,27 @@ class Demo(P1):
             require(bool(resolved.ranges) and resolved.ranges[0].range_us[0] == 0, 'AUTOMATIC_SEED_PRESET_ONLY')
             stamp = resolved.ranges[0].range_us[1]
         require(0 <= stamp <= b.clock.duration_us, 'TIME_SCOPE')
+        agent_mode = normalized.get('switch_mode') == 'AGENT_SEQUENTIAL'
+        decider, why = self.track_decider(key, run) if agent_mode else (None, None)
+        ms = normalized.get('manual_seed')
+        if ms is not None:
+            require(any(t.track_ref == ms['track_ref'] for t in self.cross[key]) and ms['at_us'] <= stamp, 'MANUAL_SEED_UNKNOWN')
         doc, _, _ = cross_response(self.cross[key], self.transitions, as_of_us=stamp,
-            parameters=self.cross_params, clock_mapping_sha256=b.clock_sha256)
+            parameters=self.cross_params, clock_mapping_sha256=b.clock_sha256, decider=decider,
+            manual=(ms['track_ref'], ms['at_us']) if ms else None)
+        if ms is not None:
+            doc['manual_seed'] = dict(ms, applied=any(r.get('reason') == 'OPERATOR_SELECTION' for r in doc['association_audit']))
+        if agent_mode:   # F3 (#657): which decisions the Agent made and whether they were adopted (association_audit has every row)
+            rows = [r for r in doc['association_audit'] if r.get('reason') == 'AGENT_SERVICE_DECISION']
+            doc['agent'] = {'switch_mode': 'AGENT_SEQUENTIAL', 'available': decider is not None, 'unavailable_reason': why,
+                            'decisions': len(rows), 'adopted': sum(1 for r in rows if r.get('adopted_track_ref')),
+                            'fallbacks': sum(1 for r in rows if r.get('fallback_reason')), 'model_calls_total': decider.calls if decider else 0,
+                            'agent_used': any(e.get('reason') == 'AGENT_ASSOCIATION_HYPOTHESIS' for e in doc['association_audit'])}
         doc['resolved_scope'] = {'scene_id': key[0], 'run_id': key[1], 'detection_index_sha256': b.index_sha256}
         doc['provenance'] = {'producer': 'demo-cross-camera-local-linker', 'gt_read': False,
-            'parameter_mode': 'DEMO_DEFAULT', 'formal_eligible': False, 'seed_policy': 'AUTOMATIC_EARLIEST_LOCAL_SEED'}
+            'parameter_mode': 'DEMO_DEFAULT', 'formal_eligible': False, 'seed_policy': 'AUTOMATIC_EARLIEST_LOCAL_SEED',
+            'replay_policy': 'D147_D148', 'seed_min_score': .3, 'continuation_min_score': .3,
+            'max_area_ratio': 12, 'same_camera_merge_gap_us': 600_000}
         if doc['single_view'] and doc['single_view'][-1]['kind'] in {'GAP', 'LOST'}:
             doc['blind'] = _blind_for_track(run, doc['sightings'], stamp, self.positions[key])
         doc['output_sha256'] = canonical_hash(doc, exclude=('output_sha256', 'stats'))
@@ -280,15 +417,24 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--config', type=Path)
     p.add_argument('--port', type=int, default=8785)
+    p.add_argument('--root-8cam', type=Path, help='Existing #529 safe bundle for A4-1-8CAM')
+    p.add_argument('--auto-root-8cam', type=Path, help='Optional launcher-discovered A4-1-8CAM bundle')
     args = p.parse_args(); config, root = configuration(args.config)
-    install_owned_io_guard(root)
+    eightcam_required = args.root_8cam is not None
+    eightcam, reason = prepare_eightcam(args.root_8cam or args.auto_root_8cam, required=eightcam_required)
+    app = None
+    install_owned_io_guard(root, approved_read_files=eightcam.read_files if eightcam else (),
+                           approved_reads_active=lambda: app is None or app.eightcam_status['status'] == 'READY')
     state_root = owned_path(root, config['state_root']); state_root.mkdir(exist_ok=True)
     state = Path(tempfile.mkdtemp(prefix='run-', dir=state_root))/'state'
     app = Demo(owned_path(root, config['artifacts_root']), owned_path(root, config['p1_bundle']), state,
-        job_path=owned_path(root, config['cross_camera_job']), job_pin=config['cross_camera_job_sha256'], owned_root=root)
+        job_path=owned_path(root, config['cross_camera_job']), job_pin=config['cross_camera_job_sha256'], owned_root=root,
+        eightcam=eightcam, eightcam_reason=reason, eightcam_required=eightcam_required,
+        agent_queue=state_root/'agent-gateway')
     with server(app, args.port) as http:
         print(json.dumps({'url': f'http://127.0.0.1:{http.server_port}/workbench-v2/',
-                          'state_root': str(state), 'runs': [r['title'] for r in app.bootstrap()['runs']]}, ensure_ascii=False), flush=True)
+                          'state_root': str(state), 'runs': [r['title'] for r in app.bootstrap()['runs']],
+                          'eightcam': app.eightcam_status}, ensure_ascii=False), flush=True)
         http.serve_forever(poll_interval=.2)
 
 

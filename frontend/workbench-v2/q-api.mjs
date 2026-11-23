@@ -44,7 +44,17 @@ export function buildQ3(run,session,text,parserMode='RULE_ONLY') {
 export function createQApi({fetchImpl=globalThis.fetch,source='SERVER',fixtureBase='/workbench-v2/fixtures/',role='research'}={}) {
   need(['SERVER',FIXTURE_ORIGIN].includes(source),'SOURCE_INVALID');
   const epoch=createEpoch(),packs=new Map(),requests=[];let origin=source,session=null,bootstrapData=null,activeJob=null;
+  // FORBIDDEN_DATA_SCOPE on a call that carries this page's session means the server forgot the session (it restarted while
+  // the page stayed open; sessions live in server memory). Not a GT-isolation refusal: renew once and resend (2026-11-17).
   async function raw(path,payload) {
+    try{return await rawOnce(path,payload);}
+    catch(error){
+      if(error.message!=='FORBIDDEN_DATA_SCOPE'||source===FIXTURE_ORIGIN||!payload||payload.session_ref==null||payload.session_ref!==session||activeJob!=null)throw error;   // a live job is bound to the old session: do not swap it underneath (#578 P3-3)
+      const renewed=await createSession();if(!renewed.ok)throw error;
+      return rawOnce(path,{...payload,session_ref:session});
+    }
+  }
+  async function rawOnce(path,payload) {
     const options=payload===undefined?{method:'GET',credentials:'same-origin',cache:'no-store'}:{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)};
     const response=await fetchImpl(path,options);const text=await response.text();
     if(!response.ok){let body;try{body=parseRaw(text);}catch{throw new Error('HTTP_'+response.status);}
@@ -134,7 +144,9 @@ export function createQApi({fetchImpl=globalThis.fetch,source='SERVER',fixtureBa
       const expected=kind==='search'?'q-core.search':'q-core.track';
       need(source==='SERVER'&&origin==='LIVE','CORE_LIVE_ONLY');
       need(session&&request?.schema_version===expected+'-request.v1'&&request.session_ref===session,'CORE_REQUEST');
-      need(Object.keys(request).every(k=>['schema_version','session_ref','scene_id','run_id','time','region_ids','feature','playback_now_us'].includes(k)),'CORE_REQUEST_FIELDS');
+      need(Object.keys(request).every(k=>['schema_version','session_ref','scene_id','run_id','time','region_ids','feature','playback_now_us',...(kind==='track'?['switch_mode','manual_seed']:[])].includes(k)),'CORE_REQUEST_FIELDS');   // F3 #657: track only
+      if(kind==='track'&&'switch_mode' in request)need(['RULE_ONLY','AGENT_SEQUENTIAL'].includes(request.switch_mode),'CORE_REQUEST_FIELDS');
+      if(kind==='track'&&'manual_seed' in request)need(typeof request.manual_seed?.track_ref==='string'&&Number.isSafeInteger(request.manual_seed?.at_us)&&request.manual_seed.at_us>=0&&Object.keys(request.manual_seed).length===2,'CORE_REQUEST_FIELDS');
       noPrivate(request);
       const run=bootstrapData?.runs.find(r=>r.scene_id===request.scene_id&&r.run_id===request.run_id);
       need(run&&run.clock_mapping?.content_sha256&&Array.isArray(request.region_ids)&&request.region_ids.every(x=>typeof x==='string'),'CORE_REQUEST_SCOPE');
@@ -247,6 +259,15 @@ export function createQApi({fetchImpl=globalThis.fetch,source='SERVER',fixtureBa
     try{need(source!==FIXTURE_ORIGIN,'FIXTURE_HAS_NO_RGB');const data=parseRaw(await raw('/api/q_media_grant',{session_ref:session,media_token}));const tile=data.tiles?.[0];need(tile?.status==='READY'&&/^\/api\/controlled_scene_media\?token=[A-Za-z0-9_-]{43}$/.test(tile.media_url),'MEDIA_URL');return {ok:true,data:freezeDeep(data)};}
     catch(error){return apiError(error.message);}
   }
-  return Object.freeze({bootstrap,createSession,query,coreSearch,coreTrack,artifact,replay,frames,mediaGrant,initialRequest,seedCandidates,startSession,pollSession,stopSession,manualSeed,activeJob:()=>activeJob,
+  // N1 Spotlight (docs/contracts/NL_QUERY_PARSE_V1.md): the server returns the fixed parse shape; this never executes a query.
+  async function nlParse(run,text,mode='RULES') {
+    try {
+      need(run&&typeof text==='string'&&['API','LOCAL','RULES'].includes(mode),'NL_PARSE_REQUEST');
+      const data=parseRaw(await raw('/api/nl_query_parse',{session_ref:session,context:{scene_id:run.scene_id,run_ids:[run.run_id]},text,mode}));
+      need(data.schema_version==='q-demo.nl-query-parse.v1'&&Array.isArray(data.location)&&Array.isArray(data.target)&&Array.isArray(data.unrecognized)&&['API','LOCAL','RULES'].includes(data.parser),'NL_PARSE_SCHEMA');
+      return {ok:true,data:freezeDeep(data)};
+    }catch(error){return apiError(error.message);}
+  }
+  return Object.freeze({bootstrap,createSession,nlParse,query,coreSearch,coreTrack,artifact,replay,frames,mediaGrant,initialRequest,seedCandidates,startSession,pollSession,stopSession,manualSeed,activeJob:()=>activeJob,
     getSession:()=>session,getBootstrap:()=>bootstrapData,getOrigin:()=>origin,getRequests:()=>Object.freeze([...requests]),invalidate:()=>epoch.begin('query')});
 }

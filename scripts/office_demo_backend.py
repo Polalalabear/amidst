@@ -26,6 +26,10 @@ DEFAULT_PRESETS = REPO / "configs/office_demo_presets_v1.json"
 
 
 def assets_repo() -> Path:
+    from amidst.paths import office_canonical_root
+    configured = office_canonical_root()
+    if configured is not None:
+        return configured
     common = subprocess.check_output(
         ["git", "rev-parse", "--git-common-dir"], cwd=REPO, text=True).strip()
     return (REPO / common).resolve().parent
@@ -230,9 +234,6 @@ def application(scene: Any, state: Path, ui_repo: Path, evidence_repo: Path, *,
             office.bind_physical(load_physical_source(evidence_repo.resolve(), "office"))
         except (OSError, ValueError):
             pass  # This optional layer fails closed, independently of other scenes.
-        from amidst.workbench.office_display import attach_office_display
-
-        attach_office_display(office, ui_repo)
     keys = ("scene_id", "source_hash", "model_revision", "run_id", "objects")
     bindings = {}
     for item in catalog.values():
@@ -252,8 +253,7 @@ def application(scene: Any, state: Path, ui_repo: Path, evidence_repo: Path, *,
     # explicit NOT_READY; it never activates fixture data or a model implicitly.
     from amidst.q1q5.api import from_environment as q_api_from_environment
     return Application(workbench, ui_repo,
-                       q_api=q_api_from_environment(workbench.controlled_scene, ui_repo),
-                       vendor_root=evidence_repo / "frontend/workbench/node_modules/three")
+                       q_api=q_api_from_environment(workbench.controlled_scene, ui_repo))
 
 
 def post(base: str, action: str, value: dict[str, Any]) -> tuple[int, Any]:

@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Amidst live mode (spike)</title>
+<link rel="stylesheet" href="/src/tokens.css"><link rel="stylesheet" href="/src/live.css"></head>
+<body class="amidst-ui">
+<script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
+<script type="module">
+  const role = new URLSearchParams(location.search).get('role') || 'operator';
+  const m = await import(role === 'system' ? '/src/system.mjs' : role === 'sweep' ? '/src/sweep.mjs' : '/src/operator.mjs');
+  await m.start(document.body);
+</script>
+</body></html>

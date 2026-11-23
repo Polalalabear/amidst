@@ -95,14 +95,14 @@ test('admin overview: figures come from bootstrap, the local snapshot and the ev
   assert.equal(by.speed.measured, false); assert.equal(by.agent.measured, false); assert.equal(by.switch.measured, false);
   assert.ok(by.lock.spark && !by.find.spark); assert.deepEqual(m.cameras.list.map(c => c.state), ['data', 'tracking', 'missing']);
   assert.equal(m.perCamera[0].total, 6); assert.equal(m.tracking.cameraId, 'B'); assert.deepEqual(m.tracking.reasons, ['GRAPH_NOT_APPROVED']);
-  assert.deepEqual(m.regions, [{id: 'r1', name: '區 1'}]); assert.ok(m.timeline.bins.length >= 2); assert.equal(m.events[0].text, '切到 B');
+  assert.deepEqual(m.regions, [{id: 'r1', name: '區 1', title: 'r1'}]); assert.ok(m.timeline.bins.length >= 2); assert.equal(m.events[0].text, '切到 B');
   assert.equal(sparkPoints([1]), null); assert.equal(bins10s([]).bins.length, 0);
   assert.deepEqual(countsFromSearch({hits: [{camera_id: 'A', segments: [{matched_frames: 3}], basis: [{kind: 'OBJECT', class_label: 'person'}]}, {camera_id: 'A', segments: [{matched_frames: 2}], basis: [{kind: 'OBJECT', class_label: 'laptop'}]}]}), [{cameraId: 'A', person: 3, object: 2}]);
 });
 
 const read = f => readFileSync(new URL('./' + f, import.meta.url), 'utf8');
 test('static: new front desk is wired, tokens match the approved design, no CDN, no GT words, one legacy bridge', () => {
-  const html = read('index.html'), admin = read('admin.html'), css = read('ui.css');
+  const html = read('index.html'), admin = read('admin.html'), css = read('ui.css') + read('tokens.css');
   assert.match(html, /id="ui-v1"/); assert.match(html, /href="ui\.css"/); assert.match(html, /<body id="q-root">/); assert.doesNotMatch(html + admin, /https?:\/\//);
   for (const token of ['#141413', '#d97757', '#d4724f', '#5a95d8']) assert.ok(css.toLowerCase().includes(token), token);
   for (const font of ['Source Serif 4', 'Inter', 'Noto Sans TC', 'JetBrains Mono']) assert.ok(css.includes(font), font);

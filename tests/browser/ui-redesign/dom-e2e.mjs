@@ -1,3 +1,4 @@
+import {headlessMode} from '../../../scripts/browser_options.mjs';
 // Browser DOM/lifecycle tests for mountUi and mountTabs; no new DOM shim dependency.
 import assert from 'node:assert/strict';
 import {mkdir,writeFile} from 'node:fs/promises';
@@ -6,7 +7,7 @@ import {execFileSync} from 'node:child_process';
 import {ownedRuntime} from '../core-preview/owned-runtime.mjs';
 const owned=ownedRuntime(),out=process.env.UI_DOM_OUTPUT??owned.evidenceRoot+'/ui-dom',base=process.env.CORE_BASE_URL??'http://127.0.0.1:8785';
 const {chromium}=await import(pathToFileURL(owned.playwrightModule).href);await mkdir(out,{recursive:true});
-const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_EXECUTABLE??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
+const browser=await chromium.launch({headless:headlessMode(),executablePath:process.env.CHROME_EXECUTABLE??'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
 let checks=0;const check=(ok,msg)=>{assert.ok(ok,msg);checks++;};
 try{
  const p=await browser.newPage();await p.goto(base+'/workbench-v2/?run=B-05');await p.locator('#ui-enter').waitFor();
@@ -20,8 +21,9 @@ try{
   doc.addEventListener=(type,fn,...rest)=>{docListeners.add(fn);return original.docAdd.call(doc,type,fn,...rest);};doc.removeEventListener=(type,fn,...rest)=>{docListeners.delete(fn);return original.docRemove.call(doc,type,fn,...rest);};
   let ui,tabs;
   try{
+   let catalogCb=null,catalog={regions:[],classes:['person'],colors:[],aliases:{}};
    const store=createStore(),subscribe=store.subscribe;store.subscribe=fn=>{subs++;const un=subscribe(fn);return()=>{subs--;un();};};
-   ui=mountUi({root:doc,store,url:location.origin+'/workbench-v2/',storage:null,synthetic:true,submitCore:()=>{submitted++;},coreCatalog:()=>({regions:[],classes:['person'],colors:[],aliases:{}})});
+   ui=mountUi({root:doc,store,url:location.origin+'/workbench-v2/',storage:null,synthetic:true,submitCore:()=>{submitted++;},coreCatalog:()=>catalog,subscribeCatalog:fn=>{catalogCb=fn;return()=>{catalogCb=null;};}});
    const cover=ui.screen==='cover';doc.querySelector('#ui-enter').click();const chooser=ui.screen==='choose'&&doc.querySelectorAll('[data-case]').length===3;
    doc.querySelector('[data-case=case1]').click();doc.querySelector('#ui-search-submit').click();const validation=doc.querySelector('#ui-search-feedback').textContent.includes('請輸入開始與結束時間')&&submitted===0;
    ui.go('case2');const trackWindowFields=!!doc.querySelector('#ui-track-end')&&doc.querySelector('#ui-track-start')&&!doc.body.textContent.includes('空白＝現在')&&/^到錄影結尾/.test(doc.querySelector('#ui-track-end').placeholder);const manual=doc.querySelector('#ui-manual-target').disabled&&doc.querySelector('#ui-manual-note').textContent==='追蹤起點由系統自動選擇，目前還不能手動改選目標';
@@ -39,6 +41,25 @@ try{
    const endNote=()=>doc.querySelector('#ui-blind-end'),chipText=()=>doc.querySelector('#ui-plan-chip')?.textContent??'';
    store.dispatch({type:'SET_T_US',tUs:12000000});const blindNoEnd=!endNote()&&chipText().startsWith('推測路線');
    store.dispatch({type:'SET_T_US',tUs:20000000});const blindEnd=endNote()?.textContent==='已由 W2 鏡頭於 13:00:15 觀測到'&&chipText()==='兩端已觀測，中段為推測'&&doc.querySelector('.reacq-end')!==null;
+   // D139 P1: whole-window estimate (as_of 42 s) is later than the playhead → no curve, but the observed end still shows.
+   {const r=JSON.parse(JSON.stringify(store.getState().coreTrackResponse));r.blind.estimate.as_of_us=42000000;r.output_sha256='d139blind-future';store.dispatch({type:'SET_CORE_TRACK_RESPONSE',response:r});}
+   store.dispatch({type:'SET_T_US',tUs:15010000});
+   const futureEnd=endNote()?.textContent==='已由 W2 鏡頭於 13:00:15 觀測到'&&chipText()==='兩端已觀測，中段為推測'&&doc.querySelectorAll('#ui-floorplan .is-inferred').length===0&&doc.querySelector('.reacq-end')!==null;
+   store.dispatch({type:'SET_T_US',tUs:12000000});const futureBeforeEnd=!endNote()&&doc.querySelectorAll('#ui-floorplan .is-inferred').length===0;
+   // D139-1 feature groups (track window: person only; search window: all)
+   const groupInfo=(kind)=>{const box=doc.querySelector('#ui-q-'+kind+' [data-role=classes]');const q=sel=>[...box.querySelectorAll(sel)];return {det:q('[data-group=detected] .ui-chip-btn').map(b=>b.dataset.value+':'+(b.dataset.cameras??'')),others:q('[data-group=others] .ui-chip-btn').map(b=>b.dataset.value),othersHidden:box.querySelector('[data-group=others]')?.hidden,sep:!!box.querySelector('.ui-class-sep'),info:box.querySelector('.ui-class-head .ui-info')?.dataset.info??'',disabled:q('.ui-chip-btn:disabled').map(b=>b.dataset.value),toggle:box.querySelector('[data-role=other-toggle]')};};
+   catalog={regions:[],classes:['person','car','laptop','chair','cup'],colors:[],aliases:{},run:{detected_class_counts:[{class_label:'laptop',detection_count:12},{class_label:'person',detection_count:123},{class_label:'car',detection_count:12}]}};
+   catalogCb();
+   const gt=groupInfo('track'),gs=groupInfo('search');
+   const groupsTrack=JSON.stringify(gt.det)==='["person:","car:","laptop:"]'&&JSON.stringify(gt.others)==='["chair","cup"]'&&gt.othersHidden===true&&gt.sep&&gt.info===''&&JSON.stringify(gt.disabled)==='["car","laptop","chair","cup"]';
+   let groupsSearch=JSON.stringify(gs.det)==='[":","person:","car:","laptop:"]'&&gs.info===''&&gs.disabled.length===0&&gs.othersHidden===true;   // no camera_count from the server: no numbers (never the detection count)
+   gt.toggle.click();const groupsExpand=groupInfo('track').othersHidden===false&&groupInfo('track').toggle.getAttribute('aria-expanded')==='true';
+   catalog={regions:[],classes:['person','car','laptop','chair','cup'],colors:[],aliases:{},run:{detected_class_counts:[{class_label:'laptop',detection_count:12,camera_count:2,camera_ids:['A','B']},{class_label:'person',detection_count:123,camera_count:3,camera_ids:['A','B','C']},{class_label:'car',detection_count:12,camera_count:1,camera_ids:['A']}]}};catalogCb();
+   {const t2=groupInfo('track'),s2=groupInfo('search');   // with camera_count: the search window shows cameras, the tracking window shows names only
+    groupsSearch=groupsSearch&&JSON.stringify(s2.det)==='[":","person:3","car:1","laptop:2"]'&&s2.info==='照到這個類別的鏡頭數（模型偵測，可能含誤判）'&&JSON.stringify(t2.det)==='["person:","car:","laptop:"]'&&t2.info===''&&doc.querySelectorAll('#ui-q-track .ui-class-count').length===0;}
+   catalog={regions:[],classes:['person','car'],colors:[],aliases:{}};catalogCb();
+   const gf=groupInfo('track');const groupsFallback=gf.det.length===0&&gf.sep===false&&doc.querySelectorAll('#ui-q-track [data-role=classes] .ui-chip-btn').length===2&&doc.querySelectorAll('#ui-q-track [data-role=classes] .ui-chip-btn:disabled').length===0;
+   catalog={regions:[],classes:['person'],colors:[],aliases:{}};catalogCb();
    const rangeText=doc.querySelector('#ui-track-range')?.textContent==='查詢時段 13:00:00～13:00:42';
    const visible=(()=>{const c=doc.querySelector('#ui-case2').cloneNode(true);c.querySelectorAll('.ui-info-pop').forEach(n=>n.remove());return c.textContent;})();const noTech=!/自動種子|DEMO_DEFAULT|GRAPH_NOT_APPROVED|ASSOCIATION_IDENTITY_UNCONFIRMED|ACTUAL_BLENDER|D124|INFERRED|OBSERVED|UNKNOWN|MISSING/.test(visible)&&doc.querySelectorAll('#ui-case2 .ui-info').length>=1;const modeButtons=[...doc.querySelectorAll('#ui-modes [data-mode]')],modeSwitch=modeButtons.map(b=>b.dataset.mode).join()==='case1,case2,case3'&&doc.querySelector('#ui-modes .on')?.dataset.mode==='case2'&&!doc.querySelector('#ui-context').textContent;
    doc.querySelector('#ui-modes [data-mode=case1]').click();const modeToCase1=ui.screen==='case1'&&doc.querySelector('#ui-modes .on').dataset.mode==='case1';doc.querySelector('#ui-modes [data-mode=case2]').click();const modeBack=ui.screen==='case2'&&!document.querySelector('#nothing');
@@ -46,7 +67,7 @@ try{
    const destroyed=doc.querySelector('#ui-v1').children.length===0&&subs===0&&timers.size===0&&listeners.size===0&&docListeners.size===0;
    doc.body.innerHTML='<h1 id="admin-title"></h1><span id="admin-clock"></span><section data-pane="overview"></section><section data-pane="settings"></section><a data-tab="overview"></a><a data-tab="settings"></a>';
    tabs=mountTabs(doc);const adminTimer=timers.size===1,adminClock=doc.querySelector('#admin-clock').textContent.length>0;tabs.destroy();tabs=null;
-   return {modeSwitch,modeToCase1,modeBack,qOpenAtStart,qClosedByEsc,qReopened,qClosedByBurger,adminBrand,brandHome,noTech,cover,chooser,validation,trackWindowFields,blindNoEnd,blindEnd,rangeText,manual,stop,mountedTimers,destroyed,adminTimer,adminClock,adminDestroyed:timers.size===0&&listeners.size===0};
+   return {modeSwitch,modeToCase1,modeBack,qOpenAtStart,qClosedByEsc,qReopened,qClosedByBurger,adminBrand,brandHome,noTech,cover,chooser,validation,trackWindowFields,blindNoEnd,blindEnd,futureEnd,futureBeforeEnd,groupsTrack,groupsSearch,groupsExpand,groupsFallback,rangeText,manual,stop,mountedTimers,destroyed,adminTimer,adminClock,adminDestroyed:timers.size===0&&listeners.size===0};
   }finally{
    ui?.destroy();tabs?.destroy();for(const id of timers)original.clearInterval.call(globalThis,id);
    globalThis.setInterval=original.setInterval;globalThis.clearInterval=original.clearInterval;globalThis.addEventListener=original.add;globalThis.removeEventListener=original.remove;doc.addEventListener=original.docAdd;doc.removeEventListener=original.docRemove;iframe.remove();

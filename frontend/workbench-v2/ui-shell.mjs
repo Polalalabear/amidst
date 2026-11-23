@@ -6,19 +6,26 @@
 import {
   CASES, NOT_MEASURED, SEARCH_STAGES, TRACK_STAGES,
   loadSettings, readJson, writeJson, SNAPSHOT_KEY, EVENTLOG_KEY, pushEvent, normalizeLog,
-  validateSearchForm, validateTrackForm, trackWindow, wallClockText, classDisplay, colorDisplay,
-  stagesModel, wallCards, cardChips, cameraTimeline, blindShare, floorPlan, trackStateChip, trackJournal,
-  parseRoute, nextAfterCover, blindReacquire, timeRangeText, homeScreen, mergeFlicker, JOURNAL_MERGE_GAP_US, startPlaceholder, endPlaceholder, recordingWindow,
+  validateSearchForm, validateTrackForm, trackWindow, wallClockText, classDisplay, filterClasses, colorDisplay,
+  stagesModel, wallCards, cardChips, cameraTimeline, initialPlayheadUs, blindShare, floorPlan, trackStateChip, trackJournal,
+  parseRoute, nextAfterCover, blindReacquire, reacquireMarker, stagePlan, classGroups, featuredClasses, CAMERA_COUNT_NOTE, timeRangeText, homeScreen, mergeFlicker, JOURNAL_MERGE_GAP_US, startPlaceholder, endPlaceholder, recordingWindow,
+  multiTiles, manualCandidates, agentSummaryText,
 } from './ui-model.mjs';
-import {PLAIN, plainState, gapNote, lostNote, planHeadText, reacquiredText, speedNoteText, techSummary} from './ui-present.mjs';
+import {ZOOM_LEVELS, ZOOM_STORAGE_KEY, normalizeZoom, wallColumns} from './ui-zoom-model.mjs';
+import {PLAIN, cameraName, plainState, gapNote, lostNote, pendingNote, gapLiveNote, lostLiveNote, pendingLiveNote, planHeadText, reacquiredText, speedNoteText, techSummary} from './ui-present.mjs';
 import {countsFromSearch, HISTORY_LIMIT} from './admin-overview-model.mjs';
 import {createPhaseStore, progressPercent} from './search-phase-model.mjs';
 import {sourcePresentation} from './q-tokens.mjs';
 import {resolveCardImageSrc, resolveFrameImageSrc} from './core-media.mjs';
 import {canPlay} from './q-playback.mjs';
 import {
-  AUTO_SEED_LABEL, reasonChips, buildCoreTrackingViewModel, SUPPORTED_SPEEDS, ERROR_TEXT,
+  AUTO_SEED_LABEL, trackClassSupport, reasonChips, buildCoreTrackingViewModel, SUPPORTED_SPEEDS, ERROR_TEXT, trackRefusalText, setRefusalFeedback,
 } from './core-search-track-model.mjs';
+import {eventDisplayName} from './event-names.mjs';
+import {planFromParse} from './nl-spotlight-model.mjs';
+import {placeName, nameTitle} from './place-names.mjs';
+import {agentSwitchView} from './agent-switch-model.mjs';
+import {mountSpotlight} from './nl-spotlight-view.mjs';
 import {EVENTS, parseConfig, available, embedSrc, pageUrl, modeOf, B05B_RECORDING_ID} from './event-menu.mjs';
 
 // Same range the player uses (app.mjs playbackBounds); kept here so this module does not import the composition root.
@@ -26,6 +33,34 @@ const playbackBounds = s => s.coreTrackResponse ? [s.coreTrackResponse.resolved_
 
 const NS = 'http://www.w3.org/2000/svg';
 const MEDIA = /^\/api\/controlled_scene_media\?token=[A-Za-z0-9_-]{43}$/;
+
+// One in-flight frame request per image slot, always for the newest wanted frame. The previous picture stays on screen while the next
+// one loads, so playback never blinks to empty and a slow response is never thrown away because the playhead already moved on.
+// D147-3: snap a playhead time to the source frame it shows (the run's declared per-camera frame grid), so scrubbing or playing inside one
+// frame never asks for a new picture. Without a usable grid the time is returned unchanged.
+export function frameTUs(run, cameraId, t) {
+  const per = run?.sampling?.per_camera?.find(c => c?.camera_id === cameraId) ?? run?.sampling?.per_camera?.[0], step = per?.source_frame_interval_us;
+  if (!Number.isSafeInteger(t) || !Number.isSafeInteger(step) || step <= 0) return t;
+  const origin = Number.isSafeInteger(per.index_grid_origin_frame) ? per.index_grid_origin_frame * step : 0;
+  return t < origin ? t : origin + Math.floor((t - origin) / step) * step;
+}
+// Swap a frame picture without ever leaving the element mid-load: the new URL is fetched on a detached image first and only assigned once it
+// is available, so the visible <img> keeps the previous picture (complete, naturalWidth>0) until the new one can be painted at once.
+export function showFrameImage(img, url) {
+  if (img.getAttribute('src') === url) { img.dataset.want = url; return; }
+  if (img.dataset.want === url) return;   // already preloading this URL (paintStage runs on every tick)
+  img.dataset.want = url;
+  const pre = new Image(), apply = () => { if (img.dataset.want === url) img.src = url; };
+  pre.onload = apply; pre.onerror = apply; pre.src = url;
+}
+export function createFrameLoader(fetchFrame, apply) {
+  let inflight = false, want = null, dead = false;
+  const pump = () => {
+    if (dead || inflight || !want) return; const w = want; want = null; inflight = true;
+    Promise.resolve().then(() => fetchFrame(w)).catch(() => null).then(url => { inflight = false; if (!dead) apply(url ?? null, w); pump(); });
+  };
+  return {request(w) { want = w; pump(); }, cancel() { want = null; }, dispose() { dead = true; want = null; }};
+}
 
 export function mountUi(ctx) {
   const {store, root = document, url = root.baseURI ?? 'http://localhost/', storage = null, synthetic = false, mediaResolver = null} = ctx;
@@ -38,6 +73,7 @@ export function mountUi(ctx) {
   let settings = loadSettings(storage);
   // D139: presentation mode is on by default for the front desk; ?present=0 or the admin setting turns it off.
   const presentOn = () => settings.presentationMode !== false && new URL(url).searchParams.get('present') !== '0';
+  const runIndex = run => Math.max(0, (store.getState().bootstrap?.runs ?? []).findIndex(r => r.run_id === run?.run_id));
   const stateWord = code => presentOn() ? plainState(code) : code;
   const route = parseRoute(new URL(url).search, settings);
   const coreDeepLink = ['search', 'track-single', 'track-multi', 'blind'].includes(new URL(url).searchParams.get('screen'));
@@ -45,6 +81,7 @@ export function mountUi(ctx) {
   const phase = createPhaseStore();
   const disposers = [];
   let screen = 'cover', queryOpen = false, destroyed = false, lightbox = null;
+  let jumpUs = null;   // set when the playhead was moved to the target's first appearance for the current track result
   let search = {startedAt: 0, lastForm: null, logged: null}, track = {startedAt: 0, lastForm: null, logged: null, segKey: null};
   let snapshot = readJson(storage, SNAPSHOT_KEY, {}) ?? {};
   let eventLog = normalizeLog(readJson(storage, EVENTLOG_KEY, []));
@@ -95,6 +132,13 @@ export function mountUi(ctx) {
   const ctxChip = el('span', undefined, 'ui-chip-ctx'); ctxChip.id = 'ui-context';
   const progChip = el('span', undefined, 'ui-chip-prog'); progChip.id = 'ui-prog-chip'; progChip.hidden = true;
   // Mode switch (replaces the old 「追蹤新目標…」 chip): the three cover modes, always one click away.
+  const fetchFrame = async w => {
+    if (mediaResolver) {
+      try { const r = await mediaResolver({cameraId: w.cam, currentTUs: w.t, segmentKind: w.seg ?? 'ON_CAMERA', lastObservedCameraId: null, kind: 'tracking_frame'}); if (MEDIA.test(r ?? '')) return r; } catch {}
+      if (!synthetic) return null;
+    }
+    return resolveFrameImageSrc({cameraId: w.cam, currentTUs: w.t, segmentKind: w.seg ?? 'ON_CAMERA', includeCandidate: true, mediaResolver: null, synthetic}) ?? null;
+  };
   const modeSeg = el('span', undefined, 'ui-seg ui-modes'); modeSeg.id = 'ui-modes'; modeSeg.setAttribute('role', 'tablist'); modeSeg.setAttribute('aria-label', '模式');
   const modeBtns = new Map();
   for (const c of CASES) { const b = el('button', c.title, undefined, {type: 'button', 'data-mode': c.id, role: 'tab', title: `${c.no} ${c.title}`}); b.addEventListener('click', () => go(c.id)); modeBtns.set(c.id, b); modeSeg.append(b); }
@@ -112,7 +156,8 @@ export function mountUi(ctx) {
     const u = new URL(url); u.search = ''; u.searchParams.set('run', run.run_id); u.searchParams.set('screen', screen);
     globalThis.location?.assign?.(u.toString());
   }
-  const topRight = el('div', undefined, 'ui-top-right'); topRight.append(sourceSelect, progChip, layoutSeg, badge);
+  const searchBtn = el('button', '⌕ 搜尋 ⌘K', 'ui-pill-link ui-nl-open', {type: 'button', 'aria-label': '用一句話查詢（⌘K）', title: '用一句話查詢（⌘K）'}); searchBtn.id = 'ui-nl-open';
+  const topRight = el('div', undefined, 'ui-top-right'); topRight.append(searchBtn, sourceSelect, progChip, layoutSeg, badge);
   const topAdmin = el('a', '後台', 'ui-pill-link', {href: 'admin.html'});
   topRight.append(topAdmin);
   top.append(topLeft, topRight);
@@ -121,11 +166,20 @@ export function mountUi(ctx) {
 
   // ---- query windows ----------------------------------------------------------------------------------------------
   const chipBtn = (label, on, cls = '') => { const b = el('button', label, `ui-chip-btn ${cls}`.trim(), {type: 'button'}); b.setAttribute('aria-pressed', String(on)); return b; };
+  // D147: camera-picture scale (display only); remembered in localStorage when it works. Text and layout are not scaled.
+  let zoom = normalizeZoom((() => { try { return storage?.getItem(ZOOM_STORAGE_KEY); } catch { return null; } })());
+  const zoomSelect = el('select', undefined, 'ui-input ui-small ui-zoom-select', {'aria-label': '畫面大小', title: '攝像頭畫面的大小'}); zoomSelect.id = 'ui-zoom';
+  for (const z of ZOOM_LEVELS) zoomSelect.append(el('option', `${z}%`, undefined, {value: String(z)}));
+  const applyZoom = () => { host.style.setProperty('--cam-zoom', String(zoom / 100)); host.style.setProperty('--wall-cols', String(wallColumns(zoom))); host.dataset.zoom = String(zoom); zoomSelect.value = String(zoom); };
+  zoomSelect.addEventListener('change', () => { zoom = normalizeZoom(zoomSelect.value); try { storage?.setItem(ZOOM_STORAGE_KEY, String(zoom)); } catch {} applyZoom(); });
+  topRight.prepend(zoomSelect); applyZoom();
+  disposers.push(() => { host.style.removeProperty('--cam-zoom'); host.style.removeProperty('--wall-cols'); delete host.dataset.zoom; });
   // ⓘ: technical detail shown on hover / keyboard focus (CSS). Empty text → no icon.
   const info = (text, label = '技術資訊') => { if (!text) return null; const n = el('span', 'ⓘ', 'ui-info', {tabindex: '0', role: 'img', 'aria-label': `${label}：${text}`, 'data-info': text}); n.append(el('span', text, 'ui-info-pop', {role: 'tooltip'})); return n; };
   const field = (label, ...kids) => { const l = el('label', undefined, 'ui-field'); l.append(el('span', label, 'ui-label'), ...kids); return l; };
   const timeInput = (id, value, label, ph) => { const i = el('input', undefined, 'ui-input ui-mono', {type: 'text', 'aria-label': label}); i.id = id; i.value = value ?? ''; if (ph) i.placeholder = ph; return i; };
 
+  const TRACK_REGION_ENABLED = false;   // D185: track-window location field disabled until fixed (search window unaffected)
   const searchForm = {regions: new Set(), classLabel: '', colorLabel: ''};
   const trackForm = {regions: new Set(), classLabel: '', colorLabel: ''};
   const q1 = buildQueryWindow({win: qWin1, title: '查找', form: searchForm, id: 'search', kind: 'search'});
@@ -146,37 +200,88 @@ export function mountUi(ctx) {
     const submit = el('button', kind === 'search' ? '開始查找' : '開始追蹤', 'ui-btn ui-btn-light ui-btn-block', {type: 'button'}); submit.id = `ui-${id}-submit`;
     const feedback = el('p', '', 'ui-feedback'); feedback.id = `ui-${id}-feedback`; feedback.setAttribute('role', 'status');
     const timeField = field(kind === 'search' ? '時間範圍（必填）' : '時間範圍（預設為整段錄影，可修改）', timeRow);
-    const regionField = el('div', undefined, 'ui-field'); regionField.append(el('span', kind === 'search' ? '地點' : '地點（選填）', 'ui-label'), regionsBox);
+    const regionEnabled = kind === 'search' || TRACK_REGION_ENABLED;
+    const regionField = el('div', undefined, 'ui-field'); regionField.hidden = !regionEnabled; regionField.append(el('span', kind === 'search' ? '地點' : '地點（選填）', 'ui-label'), regionsBox);
     const featField = el('div', undefined, 'ui-field'); featField.append(el('span', kind === 'track' ? '特徵（必填）' : '特徵', 'ui-label'), classBox, colorBox);
+    const filterInput = el('input', undefined, 'ui-input ui-feat-search', {type: 'search', placeholder: '搜尋特徵，例如「人」「person」「bag」', 'aria-label': '搜尋特徵', autocomplete: 'off'}); filterInput.id = `ui-${id}-feat-search`;
+    // 追蹤方式: native v2 control (規則 / Agent) over the store's switchMode; wording comes from agentSwitchView.
+    let modeField = null, modeSync = null;
+    if (kind === 'track') {
+      // Single switch: off = 規則, on = Agent (disabled while the Agent is unavailable / not applicable).
+      const modeToggle = el('button', undefined, 'ui-toggle', {type: 'button', role: 'switch', 'aria-checked': 'false', 'aria-label': '使用 Agent 決定換鏡'}); modeToggle.id = 'ui-track-mode';
+      const modeLabel = el('span', '規則', 'ui-small'); modeLabel.id = 'ui-track-mode-label';
+      const segBox = el('span', undefined, 'ui-modeswitch'); segBox.append(modeToggle, modeLabel);
+      const modeNote = el('p', '', 'ui-note'); modeNote.id = 'ui-track-mode-note';
+      modeToggle.addEventListener('click', () => { if (!modeToggle.disabled) store.dispatch({type: 'SET_SWITCH_MODE', value: modeToggle.getAttribute('aria-checked') === 'true' ? 'RULE_ONLY' : 'AGENT_SEQUENTIAL'}); });
+      modeSync = s => {
+        const v = agentSwitchView(s.activeRun, s.switchMode), on = v.effective === 'AGENT_SEQUENTIAL';
+        modeToggle.setAttribute('aria-checked', String(on)); modeToggle.disabled = !v.agentEnabled; modeToggle.title = v.agentEnabled ? '' : v.note;
+        modeLabel.textContent = on ? 'Agent' : '規則';
+        modeNote.textContent = v.note; modeNote.dataset.tone = v.tone;
+      };
+      modeField = field('追蹤方式', segBox); modeField.append(modeNote);
+    }
     const note = kind === 'track' ? el('p', '第一次鎖定需要掃過全部鏡頭，會顯示進度；鎖定之後換鏡頭會立即切換。', 'ui-note') : null;
     // Layout: only the feature list scrolls; head, time, place, submit and notes stay put (the button never scrolls away).
     featField.classList.add('ui-qfeat'); card.classList.add('ui-qcard-split');
-    card.append(head, timeField, regionField, featField, submit, feedback);
+    card.append(head, timeField, ...(regionEnabled ? [regionField] : []), filterInput, featField, ...(modeField ? [modeField] : []), submit, feedback);   // search stays pinned with the time fields; only the list scrolls
     if (note) card.append(note);
     const progress = el('div', undefined, 'ui-card ui-progress'); progress.id = `ui-${id}-progress`; progress.hidden = true;
     win.append(card, progress);
-    const api = {start, end, regionsBox, classBox, colorBox, feedback, submit, progress, form, kind, card, regionField};
+    const api = {modeSync, filterInput, filter: '', start, end, regionsBox, classBox, colorBox, feedback, submit, progress, form, kind, card, regionField};
     submit.addEventListener('click', () => submitQuery(api));
+    filterInput.addEventListener('input', () => { api.filter = filterInput.value; renderCatalog(); });
     for (const input of [start, end]) input.addEventListener('keydown', e => { if (e.key === 'Enter') submitQuery(api); });
     return api;
   }
   function renderCatalog() {
+    for (const w of [q1, q2]) w.modeSync?.(store.getState());
     const cat = ctx.coreCatalog?.() ?? {regions: [], classes: [], colors: [], aliases: {}};
     for (const w of [q1, q2]) {
       const {regionsBox, classBox, colorBox, form} = w;
       regionsBox.replaceChildren();
-      if (!cat.regions.length) regionsBox.append(el('span', cat.run ? (presentOn() ? PLAIN.regionsPending : 'UNKNOWN · 地點目錄未就緒') : NOT_MEASURED, 'ui-faint ui-small'));
-      for (const r of cat.regions) {
-        const b = chipBtn(r.label, form.regions.has(r.value)); b.dataset.value = r.value;
+      const regionList = w.kind === 'track' && !TRACK_REGION_ENABLED ? [] : cat.regions;   // D185: track gets no region chips
+      if (regionList !== cat.regions) form.regions.clear();
+      else if (!cat.regions.length) regionsBox.append(el('span', cat.run ? (presentOn() ? PLAIN.regionsPending : 'UNKNOWN · 地點目錄未就緒') : NOT_MEASURED, 'ui-faint ui-small'));
+      for (const r of regionList) {
+        const b = chipBtn(placeName(r.value, r.label), form.regions.has(r.value)); b.dataset.value = r.value; b.title = nameTitle(r.value, 'place');
         b.addEventListener('click', () => { form.regions.has(r.value) ? form.regions.delete(r.value) : form.regions.add(r.value); b.setAttribute('aria-pressed', String(form.regions.has(r.value))); b.classList.toggle('on', form.regions.has(r.value)); });
         b.classList.toggle('on', form.regions.has(r.value)); regionsBox.append(b);
       }
       classBox.replaceChildren();
-      const classes = w.kind === 'search' ? ['', ...cat.classes] : cat.classes;
-      for (const c of classes) {
+      const visible = filterClasses(cat.classes, w.filter, cat.aliases), filtering = Boolean(String(w.filter ?? '').trim());
+      const classes = w.kind === 'search' && !filtering ? ['', ...visible] : visible;
+      const pickClass = c => { form.classLabel = form.classLabel === c && c !== '' ? '' : c; if (form.classLabel !== 'person') form.colorLabel = ''; renderCatalog(); };
+      const classChip = (c, extra = {}) => {
         const b = chipBtn(c ? classDisplay(c, cat.aliases) : '不限', form.classLabel === c); b.dataset.value = c;
-        b.addEventListener('click', () => { form.classLabel = form.classLabel === c && c !== '' ? '' : c; if (form.classLabel !== 'person') form.colorLabel = ''; renderCatalog(); });
-        b.classList.toggle('on', form.classLabel === c); classBox.append(b);
+        if (extra.count !== null && extra.count !== undefined) { b.append(el('span', ` ${extra.count}`, 'ui-class-count ui-mono')); b.dataset.cameras = String(extra.count); }   // search window only: number of cameras that saw it
+        if (extra.annotated) { b.dataset.annotated = 'true'; b.title = '鏡頭數含場景標註（非偵測）'; }
+        if (extra.disabled) { b.disabled = true; b.title = '追蹤目前只支援人物'; b.dataset.unsupported = 'true'; }
+        else b.addEventListener('click', () => pickClass(c));
+        b.classList.toggle('on', form.classLabel === c); return b;
+      };
+      const full = classGroups(cat.classes, cat.run?.detected_class_counts, w.kind === 'track' ? c => trackClassSupport(c) === 'SUPPORTED' : undefined, featuredClasses(cat.run?.run_id), cat.run?.scene_annotations), keep = new Set(visible);
+      const groups = {grouped: full.grouped, featured: !!full.featured, detected: full.detected.filter(d => keep.has(d.label)), others: full.others.filter(o => keep.has(o.label))};   // groups survive filtering
+      if (filtering && !visible.length) classBox.append(el('p', '沒有符合的特徵', 'ui-note ui-small ui-feat-empty', {role: 'status'}));
+      else if (!groups.grouped) { for (const c of classes) classBox.append(classChip(c)); }
+      else {
+        // D139-1: detected classes (with counts, most first) · divider · other classes (faded, collapsed)
+        const top = el('div', undefined, 'ui-chips ui-class-group'); top.dataset.group = 'detected';
+        if (w.kind === 'search' && !filtering) top.append(classChip(''));
+        const headRow = el('div', undefined, 'ui-class-head ui-small ui-faint'); headRow.append(el('span', groups.featured ? '本場景物件' : '本場景偵測到'));
+        if (!groups.detected.length) top.append(el('span', '（沒有符合的偵測類別）', 'ui-faint ui-small'));
+        const showCams = w.kind === 'search' && groups.detected.some(d => d.cameraCount !== null && d.cameraCount !== undefined), countInfo = showCams ? info(CAMERA_COUNT_NOTE, '鏡頭數') : null; if (countInfo) headRow.append(countInfo);
+        for (const d of groups.detected) top.append(classChip(d.label, {count: showCams && d.cameraCount !== null ? d.cameraCount : null, disabled: !d.supported, annotated: !!d.annotated}));   // never the detection count posing as a camera count
+        classBox.append(headRow, top);
+        if (groups.others.length) {
+          const sep = el('hr', undefined, 'ui-class-sep'); const open = w.othersOpen || filtering || groups.others.some(o => o.label === form.classLabel);
+          const toggle = el('button', `${open ? '▾' : '▸'} 其他類別（${groups.others.length}）`, 'ui-class-toggle ui-small', {type: 'button', 'aria-expanded': String(open)}); toggle.dataset.role = 'other-toggle';
+          const rest = el('div', undefined, 'ui-chips ui-class-group ui-class-others'); rest.dataset.group = 'others'; rest.hidden = !open;
+          for (const o of groups.others) rest.append(classChip(o.label, {disabled: !o.supported}));
+          toggle.addEventListener('click', () => { w.othersOpen = !open; renderCatalog(); });
+          classBox.append(sep, toggle, rest);
+        }
+        if (w.kind === 'track' && [...groups.detected, ...groups.others].some(x => !x.supported)) classBox.append(el('p', '追蹤目前只支援人物，其他類別請用「查找」', 'ui-note ui-small ui-class-note'));
       }
       colorBox.replaceChildren(); colorBox.hidden = form.classLabel !== 'person' || !cat.colors.length;
       for (const c of cat.colors) {
@@ -191,7 +296,7 @@ export function mountUi(ctx) {
   }
 
   async function submitQuery(w) {
-    const form = {start: w.start.value, end: w.end.value, regionIds: [...w.form.regions], classLabel: w.form.classLabel, colorLabel: w.form.colorLabel};
+    const form = {start: w.start.value, end: w.end.value, regionIds: w.kind === 'track' && !TRACK_REGION_ENABLED ? [] : [...w.form.regions], classLabel: w.form.classLabel, colorLabel: w.form.colorLabel};
     const run = store.getState().activeRun;
     const check = w.kind === 'search' ? validateSearchForm(form) : validateTrackForm(form);
     if (!check.ok) { w.feedback.textContent = check.text; w.feedback.dataset.state = 'error'; return; }
@@ -210,8 +315,8 @@ export function mountUi(ctx) {
     const result = await ctx.submitCore(w.kind, form);
     if (destroyed) return;
     if (!result?.ok) {
-      const text = ERROR_TEXT[result?.code] ?? result?.text ?? 'UNKNOWN';
-      w.feedback.textContent = text; w.feedback.dataset.state = 'error';
+      const text = (w.kind === 'track' ? trackRefusalText(result?.code, form, wallClockText(run?.clock_mapping, 0), colorDisplay) : null) ?? ERROR_TEXT[result?.code] ?? result?.text ?? 'UNKNOWN';
+      setRefusalFeedback(w.feedback, text, result?.code); w.feedback.dataset.state = 'error';
       phase.dispatch({type: 'SEARCH_END'}); setQuery(true); render();
     }
   }
@@ -334,7 +439,7 @@ export function mountUi(ctx) {
       if (src) img.src = src; else img.hidden = true;
       media.append(img, ph);
       const foot = el('div', undefined, 'ui-shot-foot'), id = el('span', undefined, 'ui-shot-id');
-      id.append(el('span', card.cameraId, 'ui-mono'), el('span', card.wallRangeText, 'ui-mono ui-muted'));
+      id.append(el('span', cameraName(card.cameraId), 'ui-cam-name', {title: nameTitle(card.cameraId)}), el('span', card.wallRangeText, 'ui-mono ui-muted'));
       const chips = el('span', undefined, 'ui-shot-chips');
       for (const c of cardChips(card, aliases)) chips.append(el('span', c.text, `ui-chip ui-chip-${c.tone}`));
       if (!card.targetObserved) chips.append(el('span', presentOn() ? '依場景設定' : '場景設定', 'ui-chip ui-chip-neutral'));
@@ -344,7 +449,7 @@ export function mountUi(ctx) {
     });
     sCase1.append(wall);
     if (truncated) sCase1.append(el('p', `只顯示前 ${cards.length} 個，共 ${total} 個（可到後台設定調整上限）`, 'ui-faint ui-small ui-wall-note'));
-    if (model.notEvaluatedCameras.length) sCase1.append(el('p', `未評估：${model.notEvaluatedCameras.map(c => `${c.cameraId}（${c.reasonText}）`).join('、')}`, 'ui-faint ui-small ui-wall-note'));
+    if (model.notEvaluatedCameras.length) sCase1.append(el('p', `未評估：${model.notEvaluatedCameras.map(c => `${cameraName(c.cameraId)}（${c.reasonText}）`).join('、')}`, 'ui-faint ui-small ui-wall-note'));
   }
   function openLightbox(cards, index, currentSrc) {
     closeLightbox();
@@ -353,7 +458,7 @@ export function mountUi(ctx) {
     const prev = el('button', '◀', 'ui-btn ui-btn-ghost', {type: 'button', 'aria-label': '上一張'}), next = el('button', '▶', 'ui-btn ui-btn-ghost', {type: 'button', 'aria-label': '下一張'}), close = el('button', '回到結果牆', 'ui-btn ui-btn-light', {type: 'button'});
     const show = i => {
       lightbox.index = (i + cards.length) % cards.length; const selected = lightbox.index, c = cards[selected];
-      cap.textContent = `${c.cameraId} · ${c.wallRangeText} · ${lightbox.index + 1} / ${cards.length}`;
+      cap.textContent = `${cameraName(c.cameraId)}（${c.cameraId}） · ${c.wallRangeText} · ${lightbox.index + 1} / ${cards.length}`;
       img.hidden = true; img.removeAttribute('src'); const src = i === index && currentSrc ? currentSrc : (resolveCardImageSrc({card: c, mediaResolver, synthetic, onResolved: u => { if (lightbox?.box === box && lightbox.index === selected && MEDIA.test(u ?? '')) { img.src = u; img.hidden = false; } }}) ?? ''); if (src) { img.src = src; img.hidden = false; }
     };
     prev.addEventListener('click', () => show(lightbox.index - 1)); next.addEventListener('click', () => show(lightbox.index + 1)); close.addEventListener('click', closeLightbox);
@@ -379,7 +484,7 @@ export function mountUi(ctx) {
     if (resp && view) updateCase2(s, resp, view);
   }
   function stopTracking() {
-    trackStopped = true; track.startedAt = 0; track.logged = null; track.segKey = null;
+    trackStopped = true; jumpUs = null; track.startedAt = 0; track.logged = null; track.segKey = null;
     store.dispatch({type: 'STOP_CORE_TRACKING'}); phase.dispatch({type: 'SEARCH_END'});
     saveSnapshot({lastTrack: null}); logEvent('已停止前端追蹤顯示', 'UNKNOWN'); setQuery(false); render();
   }
@@ -387,15 +492,40 @@ export function mountUi(ctx) {
     const button = el('button', '停止追蹤', 'ui-btn ui-btn-ghost', {type: 'button'}); button.id = 'ui-stop-track'; button.disabled = disabled;
     button.title = '停止前端播放與追蹤顯示；不呼叫後端停止或變更來源'; button.addEventListener('click', stopTracking); return button;
   }
-  function manualChoice() {
+  // F3 (#657): the operator re-selects the target among the local tracks seen at the playhead; the backend continues from that track.
+  function manualChoice(live = false) {
     const card = el('div', undefined, 'ui-card'); card.id = 'ui-manual-choice';
-    const button = el('button', '改選目標', 'ui-btn ui-btn-ghost', {type: 'button'}); button.id = 'ui-manual-target'; button.disabled = true;
-    const note = el('p', presentOn() ? PLAIN.manualUnsupported : '目前追蹤起點由系統自動選取（自動種子），手動改選尚未支援', 'ui-note'); note.id = 'ui-manual-note';
+    card.append(el('span', '改選目標', 'ui-eyebrow'));
+    const list = el('div', undefined, 'ui-manual-list'); list.id = 'ui-manual-list';
+    const note = el('p', live ? '' : (presentOn() ? PLAIN.manualUnsupported : '目前追蹤起點由系統自動選取（自動種子），手動改選尚未支援'), 'ui-note'); note.id = 'ui-manual-note';
     const reopen = el('button', '回查詢窗重新輸入特徵', 'ui-linkbtn', {type: 'button'}); reopen.addEventListener('click', () => setQuery(true));
-    card.append(button, note, reopen); return card;
+    if (!live) { const button = el('button', '改選目標', 'ui-btn ui-btn-ghost', {type: 'button'}); button.id = 'ui-manual-target'; button.disabled = true; card.append(button); }   // D137: nothing to choose before a result
+    card.append(list, note, reopen); if (live) Object.assign(trackParts, {manualList: list, manualNote: note}); return card;
+  }
+  async function chooseTarget(c) {
+    store.dispatch({type: 'PAUSE'}); logEvent(`手動改選目標：${cameraName(c.cameraId)}（${c.trackRef}）`, 'UNKNOWN');
+    trackParts.manualNote.textContent = '改選中…';
+    const result = await ctx.submitCore('track', {...track.lastForm, manualSeed: {trackRef: c.trackRef, atUs: c.atUs}});
+    if (destroyed) return;
+    if (!result?.ok && trackParts.manualNote) trackParts.manualNote.textContent = ERROR_TEXT[result?.code] ?? result?.text ?? 'UNKNOWN';
+  }
+  function renderManual(resp, t) {
+    const P = trackParts; if (!P.manualList) return;
+    const supported = resp?.provenance?.producer === 'demo-cross-camera-local-linker';
+    const cands = supported ? manualCandidates(resp.single_view, resp.sightings, t) : [];
+    const key = JSON.stringify([supported, cands.map(c => c.trackRef), resp?.manual_seed ?? null]); if (P.manualKey === key) return; P.manualKey = key;
+    P.manualList.replaceChildren();
+    for (const c of cands) {
+      const b = el('button', `改追 ${cameraName(c.cameraId)} 的這個人`, 'ui-btn ui-btn-ghost ui-small', {type: 'button', title: c.trackRef});
+      b.dataset.trackRef = c.trackRef; b.addEventListener('click', () => chooseTarget({...c, atUs: Math.max(c.atUs, Math.trunc(store.getState().tUs))}));
+      P.manualList.append(b);
+    }
+    P.manualNote.textContent = !supported ? '這個場景的追蹤畫面還不能手動改選目標'
+      : resp.manual_seed ? `已手動改選 ${cameraName((resp.sightings ?? []).find(x => x.track_ref === resp.manual_seed.track_ref)?.camera_id ?? '') || '所選'} 的人（身分未確認）${cands.length ? '；可再改選' : ''}`
+      : cands.length ? '播放頭這一刻畫面裡的其他人；選一個，系統從這裡改追他（身分未確認）' : '播放頭這一刻沒有其他可改選的人；移動播放頭再試';
   }
   function buildCase2(s, resp, view, searching, p) {
-    sCase2.replaceChildren(); for (const k of Object.keys(trackParts)) if (k !== 'key') delete trackParts[k];
+    trackParts.loader?.dispose(); for (const part of trackParts.multi?.values() ?? []) part.loader?.dispose(); sCase2.replaceChildren(); for (const k of Object.keys(trackParts)) if (k !== 'key') delete trackParts[k];
     if (!resp || !view) {
       const wait = el('div', undefined, 'ui-empty');
       if (searching) { const cams = s.activeRun?.camera_ids?.length; wait.append(el('p', p.miss ? '尚未找到' : cams ? `在 ${cams} 台鏡頭中尋找目標…` : '尋找目標…', 'ui-h3'), el('p', p.miss ? missText(p.miss) : '第一次鎖定需要一點時間；鎖定後換鏡頭會立即切換。', 'ui-muted')); }
@@ -420,14 +550,19 @@ export function mountUi(ctx) {
     if (s.playbackMode === 'single') {
       const stage = el('div', undefined, 'ui-stagebox'), img = el('img', undefined, 'ui-img ui-stage-img'); img.alt = '追蹤畫面';
       const note = el('div', undefined, 'ui-stage-empty'); const stamp = el('span', undefined, 'ui-stamp ui-mono'), sw = el('span', undefined, 'ui-stamp ui-stamp-right'), tag = el('span', undefined, 'ui-tag-obs ui-mono');
-      stage.append(img, note, stamp, sw, tag); Object.assign(trackParts, {img, note, stamp, sw, tag, stage}); main.append(stage);
+      const liveNote = el('span', undefined, 'ui-live-note'); liveNote.hidden = true;
+      stage.append(img, note, stamp, sw, tag, liveNote); Object.assign(trackParts, {img, note, stamp, sw, tag, stage, liveNote, shown: null, failed: false});
+      trackParts.loader = createFrameLoader(fetchFrame, (url, w) => { trackParts.shown = url ? {cam: w.cam, t: w.t, url} : (trackParts.shown?.cam === w.cam ? trackParts.shown : null); trackParts.failed = !url; paintStage(); });
+      main.append(stage);
     } else {
       const grid = el('div', undefined, 'ui-multi'); trackParts.multi = new Map();
-      for (const cam of view.multiView.cameras) {
+      for (const cam of multiTiles(s.activeRun?.camera_ids, resp.single_view, resp.sightings, view.currentTUs)) {   // F3: every camera of the run
         const tile = el('article', undefined, 'ui-multi-tile'), img = el('img', undefined, 'ui-img'); img.alt = `${cam.cameraId} 畫面`;
-        const cap = el('div', undefined, 'ui-multi-cap'); cap.append(el('span', cam.cameraId, 'ui-mono'), el('span', '', 'ui-chip ui-chip-neutral'));
+        const cap = el('div', undefined, 'ui-multi-cap'); cap.append(el('span', cameraName(cam.cameraId), 'ui-cam-name', {title: nameTitle(cam.cameraId)}), el('span', '', 'ui-chip ui-chip-neutral'));
         const empty = el('span', presentOn() ? (synthetic ? PLAIN.syntheticFrame : PLAIN.noFrame) : (synthetic ? 'SYNTHETIC · 影像示意' : 'MISSING · 來源 RGB 未取得'), 'ui-media-note');
-        tile.append(img, empty, cap); grid.append(tile); trackParts.multi.set(cam.cameraId, {tile, img, cap, empty});
+        tile.append(img, empty, cap); grid.append(tile); const part = {tile, img, cap, empty};
+        part.loader = createFrameLoader(fetchFrame, url => { if (url) { showFrameImage(img, url); img.hidden = false; empty.hidden = true; } else { img.hidden = true; img.removeAttribute('src'); delete img.dataset.want; empty.hidden = false; } });
+        trackParts.multi.set(cam.cameraId, part);
       }
       main.append(grid);
     }
@@ -439,68 +574,106 @@ export function mountUi(ctx) {
     speedSel.addEventListener('change', () => store.dispatch({type: 'SET_SPEED', speed: Number(speedSel.value)}));
     trackParts.speedSel = speedSel;
     const actual = el('span', undefined, 'ui-mono ui-faint ui-small'); actual.id = 'ui-speed-note';
+    const jumpNote = el('span', undefined, 'ui-mono ui-faint ui-small'); jumpNote.id = 'ui-jump-note'; jumpNote.hidden = true;
     const scrub = el('input', undefined, 'ui-scrub', {type: 'range', 'aria-label': '來源時間', step: '1'}); scrub.id = 'ui-scrub';
     scrub.addEventListener('input', () => { const tUs = Number(scrub.value); store.dispatch({type: 'PAUSE'}); store.dispatch({type: 'SET_T_US', tUs}); });
-    ctl.append(play, speedSel, actual);   // one timeline only: the scrubber is laid over the camera timeline row
+    const nowClock = el('span', '', 'ui-mono ui-track-clock', {'aria-live': 'off', title: '目前播放時間'}); nowClock.id = 'ui-track-clock';   // D147-4: the playhead's wall-clock time
+    ctl.append(play, nowClock, speedSel, actual, jumpNote);   // one timeline only: the scrubber is laid over the camera timeline row
     ctl.append(stopButton(false));
-    Object.assign(trackParts, {play, actual, scrub});
+    Object.assign(trackParts, {play, actual, jumpNote, scrub, nowClock});
     scrub.className = 'ui-scrub ui-scrub-overlay';
     const bar = el('div', undefined, 'ui-bottombar'); bar.id = 'ui-track-bar'; bar.append(tl, ctl);   // stays at the bottom while the content scrolls
     // aside: floor plan + journal
     const plan = el('div', undefined, 'ui-card ui-plan'); plan.id = 'ui-floorplan'; const journal = el('div', undefined, 'ui-card ui-journal'); journal.id = 'ui-journal';
-    Object.assign(trackParts, {plan, journal}); aside.append(plan, manualChoice(), journal);
+    Object.assign(trackParts, {plan, journal}); aside.append(plan, manualChoice(true), journal);
     layout.append(main, aside); sCase2.append(layout, bar);
     trackParts.built = true;
+  }
+  // D146: continuous playback. The stage always plays a live picture (every camera runs on the one shared clock). While the target is out of
+  // view (GAP / LOST / not yet seen) it keeps playing the camera it was last on, with a plain-language note; only ON_CAMERA is labelled 已觀測.
+  function paintStage() {
+    const P = trackParts; if (!P.stage || !P.cur) return;
+    const {kind, cam, last, t, cm, clock, chip, observed, prev} = P.cur, sh = P.shown, wallOf = us => wallClockText(cm, us) ?? `${(us / 1e6).toFixed(2)} s`;
+    const url = sh?.url ?? null;
+    if (url) { showFrameImage(P.img, url); P.img.hidden = false; } else { P.img.hidden = true; P.img.removeAttribute('src'); delete P.img.dataset.want; }
+    P.stage.dataset.live = String(!!cam);
+    const loading = !!cam && !sh && !P.failed;
+    if (url || loading) P.note.hidden = true;
+    else { P.note.hidden = false; P.note.textContent = presentOn() ? (kind === 'GAP' ? gapNote(last) : kind === 'LOST' ? lostNote(last) : kind === 'PENDING' ? pendingNote : PLAIN.noFrame) : (kind === 'GAP' ? `盲區 · 沒有畫面（前一鏡頭 ${last ?? '無'}）` : kind === 'LOST' ? `目標遺失（LOST）· 最後出現 ${last ?? '無'}` : 'MISSING · 來源 RGB 未取得'); }
+    const showCam = cam && (kind === 'PENDING' || kind === 'GAP' || kind === 'LOST');
+    const liveText = !showCam ? '' : presentOn()
+      ? (kind === 'GAP' ? gapLiveNote(cam) : kind === 'LOST' ? lostLiveNote(cam) : pendingLiveNote)
+      : (kind === 'GAP' ? `GAP · 持續播放 ${cameraName(cam)} 鏡頭` : kind === 'LOST' ? `LOST · 持續播放 ${cameraName(cam)} 鏡頭` : 'PENDING · 目標尚未出現');
+    P.liveNote.textContent = liveText; P.liveNote.hidden = !liveText;
+    P.stamp.textContent = sh ? `${cameraName(sh.cam)} · ${wallOf(sh.t)}` : `${cam ? cameraName(cam) : '—'} · ${clock}`; P.stamp.title = nameTitle(sh?.cam ?? cam);
+    const fromTxt = kind === 'ON_CAMERA' && prev ? `↳ 從 ${prev.from_camera} 切換` : '';
+    P.sw.textContent = fromTxt; P.sw.hidden = !fromTxt;
+    P.tag.textContent = stateWord(chip.text); P.tag.dataset.tone = chip.tone; P.tag.hidden = !(observed && !!sh && sh.cam === cam);
   }
   function updateCase2(s, resp, view) {
     if (!trackParts.built) return;
     const cm = s.activeRun?.clock_mapping, [start] = playbackBounds(s), asOf = view.asOfUs, t = view.currentTUs;
-    const chip = trackStateChip(view); trackParts.stateChip.textContent = stateWord(chip.text); trackParts.stateChip.dataset.state = chip.text; trackParts.stateChip.className = `ui-chip ui-chip-${chip.tone}`;
-    const locked = view.singleView.segmentKind === 'ON_CAMERA';
-    trackParts.title.textContent = `${trackParts.klass} · ${locked ? '已鎖定' : view.singleView.segmentKind === 'GAP' ? '盲區中' : view.singleView.segmentKind === 'LOST' ? '已跟丟' : (presentOn() ? '狀態未明' : view.statusText)}`;
+    const sp = stagePlan(resp.single_view, t), kindNow = sp.kind;   // F3 (#657): one source for the title, chip, stage, tiles and plan
+    const chip = trackStateChip({singleView: {segmentKind: kindNow}}); trackParts.stateChip.textContent = stateWord(chip.text); trackParts.stateChip.dataset.state = chip.text; trackParts.stateChip.className = `ui-chip ui-chip-${chip.tone}`;
+    const locked = kindNow === 'ON_CAMERA';
+    trackParts.title.textContent = `${trackParts.klass} · ${locked ? '已鎖定' : kindNow === 'GAP' ? (presentOn() ? '暫時不在畫面中' : '盲區中') : kindNow === 'LOST' ? `已跟丟${sp.last ? ` · 最後出現在 ${cameraName(sp.last)} 鏡頭` : ''}` : kindNow === 'PENDING' ? '尚未出現' : (presentOn() ? '狀態未明' : view.statusText)}`;
+    trackParts.title.dataset.kind = kindNow;
     if (trackParts.range) { const win = queriedWindow(s, resp); trackParts.range.textContent = win ? `查詢時段 ${win}` : ''; trackParts.range.hidden = !win; }
     const clock = wallClockText(cm, t) ?? `${(t / 1e6).toFixed(2)} s`;
     if (trackParts.stage) {
-      const sv = view.singleView, cam = sv.activeCameraId;
-      trackParts.stage.dataset.kind = sv.segmentKind;
-      const fk = `${cam}|${t}|${sv.segmentKind}`;
-      if (trackParts.frameKey !== fk) {   // one media request per frame, not per store tick
-        trackParts.frameKey = fk; trackParts.img.hidden = true; trackParts.img.removeAttribute('src');
-        const src = resolveFrameImageSrc({cameraId: cam, currentTUs: t, segmentKind: sv.segmentKind, lastObservedCameraId: sv.lastObservedCameraId, mediaResolver, synthetic, onResolved: u => { if (MEDIA.test(u ?? '') && trackParts.frameKey === fk && trackParts.img) { trackParts.img.src = u; trackParts.img.hidden = false; trackParts.note.hidden = true; } }});
-        if (src) { trackParts.img.src = src; trackParts.img.hidden = false; trackParts.note.hidden = true; }
-        else { trackParts.img.hidden = true; trackParts.img.removeAttribute('src'); trackParts.note.hidden = false; trackParts.note.textContent = presentOn() ? (sv.segmentKind === 'GAP' ? gapNote(sv.lastObservedCameraId) : sv.segmentKind === 'LOST' ? lostNote(sv.lastObservedCameraId) : PLAIN.noFrame) : (sv.segmentKind === 'GAP' ? `盲區 · 沒有畫面（前一鏡頭 ${sv.lastObservedCameraId ?? '無'}）` : sv.segmentKind === 'LOST' ? `目標遺失（LOST）· 最後出現 ${sv.lastObservedCameraId ?? '無'}` : 'MISSING · 來源 RGB 未取得'); }
+      const P = trackParts, sv = view.singleView, plan = sp, kind = kindNow, cam = plan.cam;
+      P.stage.dataset.kind = kind;
+      const prev = [...sv.transitions].reverse().find(x => x.switch_at_us <= t && x.to_camera === sv.activeCameraId && x.from_camera);
+      P.cur = {kind, cam, last: plan.last, t, cm, clock, chip, locked, observed: plan.observed, prev};
+      const ft = cam ? frameTUs(s.activeRun, cam, t) : t, fk = `${cam}|${ft}|${plan.observed}`;
+      if (P.frameKey !== fk) {   // one media request per source frame (D147-3), never one per store tick or scrub step; the previous picture stays until the new one arrives
+        P.frameKey = fk;
+        if (cam) P.loader.request({cam, t: ft, seg: plan.observed ? 'ON_CAMERA' : 'CANDIDATE'});
+        else { P.shown = null; P.failed = false; P.loader.cancel(); }
       }
-      trackParts.stamp.textContent = `${cam ?? '—'} · ${clock}`;
-      const prev = [...view.singleView.transitions].reverse().find(x => x.switch_at_us <= t && x.to_camera === cam && x.from_camera);
-      trackParts.sw.textContent = prev ? `↳ 從 ${prev.from_camera} 切換` : ''; trackParts.sw.hidden = !prev;
-      trackParts.tag.textContent = stateWord(chip.text); trackParts.tag.dataset.tone = chip.tone; trackParts.tag.hidden = !locked;
+      paintStage();
     }
-    if (trackParts.multi) for (const cam of view.multiView.cameras) {
+    if (trackParts.multi) for (const cam of multiTiles(s.activeRun?.camera_ids, resp.single_view, resp.sightings, t)) {
       const part = trackParts.multi.get(cam.cameraId); if (!part) continue;
-      part.tile.dataset.active = String(cam.isActive); part.cap.lastChild.textContent = cam.badge;
-      const fk = `${t}|${cam.isActive}`; if (part.key === fk) continue; part.key = fk; part.img.hidden = true; part.img.removeAttribute('src');
-      const src = resolveFrameImageSrc({cameraId: cam.cameraId, currentTUs: t, segmentKind: cam.isActive ? 'ON_CAMERA' : 'CANDIDATE', includeCandidate: true, mediaResolver, synthetic, onResolved: u => { if (MEDIA.test(u ?? '') && part.key === fk) { part.img.src = u; part.img.hidden = false; part.empty.hidden = true; } }});
-      if (src) { part.img.src = src; part.img.hidden = false; part.empty.hidden = true; } else { part.img.hidden = true; part.empty.hidden = false; }
+      const isActive = cam.role === 'current';
+      part.tile.dataset.active = String(isActive); part.tile.dataset.role = cam.role; part.tile.dataset.current = String(cam.cameraId === sp.cam);
+      part.cap.lastChild.textContent = cam.badge; part.cap.lastChild.className = `ui-chip ${isActive ? 'ui-chip-observed' : cam.role === 'candidate' ? 'ui-chip-inferred' : 'ui-chip-neutral'}`;
+      const ft = frameTUs(s.activeRun, cam.cameraId, t), fk = `${ft}|${isActive}`; if (part.key === fk) continue; part.key = fk;
+      part.loader.request({cam: cam.cameraId, t: ft, seg: isActive ? 'ON_CAMERA' : 'CANDIDATE'});
     }
     // camera timeline
     const tl = cameraTimeline(resp.single_view, {startUs: start, asOfUs: asOf, currentUs: t});
-    const tlKey = JSON.stringify([tl.segments.map(x => [x.kind, x.cameraId, x.flex, x.current]), tl.marker.toFixed(3)]);
-    if (trackParts.tlKey !== tlKey) {
-      trackParts.tlKey = tlKey; const box = trackParts.timeline; box.replaceChildren();
-      const labels = el('div', undefined, 'ui-tl-labels ui-mono'); labels.append(el('span', wallClockText(cm, start) ?? `${(start / 1e6).toFixed(1)} s`), el('span', '鏡頭時間軸'), el('span', wallClockText(cm, asOf) ?? `${(asOf / 1e6).toFixed(1)} s`));
-      const row = el('div', undefined, 'ui-tl-row');
-      for (const seg of tl.segments) { const k = seg.kind === 'ON_CAMERA' ? 'observed' : seg.kind === 'GAP' ? 'gap' : 'lost'; const b = el('span', seg.kind === 'ON_CAMERA' ? seg.cameraId.replace(/^CAM_/, '') : seg.kind === 'GAP' ? '盲區' : (presentOn() ? '已跟丟' : 'LOST'), `ui-tl-seg is-${k}`, {'data-kind': seg.kind}); b.style.flex = `${seg.flex} 1 0`; if (seg.current) b.classList.add('current'); b.addEventListener('click', () => { store.dispatch({type: 'PAUSE'}); store.dispatch({type: 'SET_T_US', tUs: Math.min(seg.startUs, Math.max(0, asOf - 1))}); }); row.append(b); }
-      if (tl.uncovered > 0.001) { const rest = el('span', undefined, 'ui-tl-seg is-empty'); rest.style.flex = `${tl.uncovered} 1 0`; row.append(rest); }
-      const marker = el('span', undefined, 'ui-tl-marker'); marker.style.left = (tl.marker * 100).toFixed(2) + '%'; row.append(marker, trackParts.scrub); box.append(labels, row);
+    // D147-3: the row, the marker and the scrubber are built once and never moved; a drag in progress must not see its <input> detached
+    // (that dropped the drag and snapped back to the press point). Only the segment spans are rebuilt, and only when the segments change.
+    const P2 = trackParts;
+    if (!P2.tlRow) {
+      P2.tlLabels = el('div', undefined, 'ui-tl-labels ui-mono'); P2.tlRow = el('div', undefined, 'ui-tl-row');
+      P2.tlMarker = el('span', undefined, 'ui-tl-marker'); P2.tlRow.append(P2.tlMarker, P2.scrub); P2.timeline.replaceChildren(P2.tlLabels, P2.tlRow);
     }
+    const labelKey = JSON.stringify([start, asOf]);
+    if (P2.tlLabelKey !== labelKey) { P2.tlLabelKey = labelKey; P2.tlLabels.replaceChildren(el('span', wallClockText(cm, start) ?? `${(start / 1e6).toFixed(1)} s`), el('span', '鏡頭時間軸'), el('span', wallClockText(cm, asOf) ?? `${(asOf / 1e6).toFixed(1)} s`)); }
+    const tlKey = JSON.stringify([tl.segments.map(x => [x.kind, x.cameraId, x.flex]), tl.uncovered > 0.001 ? tl.uncovered : 0, presentOn()]);
+    if (P2.tlKey !== tlKey) {
+      P2.tlKey = tlKey; for (const old of [...P2.tlRow.querySelectorAll('.ui-tl-seg')]) old.remove();
+      const frag = doc.createDocumentFragment();
+      for (const seg of tl.segments) { const k = seg.kind === 'ON_CAMERA' ? 'observed' : seg.kind === 'GAP' ? 'gap' : seg.kind === 'PENDING' ? 'pending' : 'lost'; const b = el('span', seg.kind === 'ON_CAMERA' ? cameraName(seg.cameraId) : seg.kind === 'GAP' ? '盲區' : seg.kind === 'PENDING' ? '尚未出現' : (presentOn() ? '已跟丟' : 'LOST'), `ui-tl-seg is-${k}`, {'data-kind': seg.kind}); b.style.flex = `${seg.flex} 1 0`; b.addEventListener('click', () => { store.dispatch({type: 'PAUSE'}); store.dispatch({type: 'SET_T_US', tUs: Math.min(seg.startUs, Math.max(0, asOf - 1))}); }); frag.append(b); }
+      if (tl.uncovered > 0.001) { const rest = el('span', undefined, 'ui-tl-seg is-empty'); rest.style.flex = `${tl.uncovered} 1 0`; frag.append(rest); }
+      P2.tlRow.insertBefore(frag, P2.tlMarker);
+    }
+    const segEls = P2.tlRow.querySelectorAll('.ui-tl-seg:not(.is-empty)');
+    tl.segments.forEach((seg, i) => segEls[i]?.classList.toggle('current', !!seg.current));
+    P2.tlMarker.style.left = (tl.marker * 100).toFixed(2) + '%';
     // controls
     trackParts.play.textContent = s.playing ? '❚❚' : '▶'; trackParts.play.disabled = !canPlayNow(s);
     trackParts.play.title = canPlayNow(s) ? '' : '請先載入可播放的來源片段';
     trackParts.speedSel.value = String(s.speed);
+    { const endTxt = wallClockText(cm, asOf) ?? `${(asOf / 1e6).toFixed(1)} s`, txt = `${clock} / ${endTxt}`; if (trackParts.nowClock.textContent !== txt) trackParts.nowClock.textContent = txt; }
     trackParts.actual.textContent = shownSpeedNote();
+    trackParts.jumpNote.hidden = jumpUs === null; trackParts.jumpNote.textContent = jumpUs === null ? '' : `已跳到第一次出現（${wallClockText(cm, jumpUs) ?? `${(jumpUs / 1e6).toFixed(1)} s`}）`;
     trackParts.scrub.min = String(start); trackParts.scrub.max = String(asOf); trackParts.scrub.value = String(s.tUs);
     // floor plan
     renderPlan(s, view, resp);
+    renderManual(resp, t);
     renderJournal(resp, cm);
   }
   const shownSpeedNote = () => { const note = ctx.legacy?.speedNote?.() ?? ''; return presentOn() ? speedNoteText(note) : note; };
@@ -513,12 +686,13 @@ export function mountUi(ctx) {
   const canPlayNow = s => !trackStopped && (s.playing || canPlay(s));
   function renderPlan(s, view, resp) {
     const plan = floorPlan(view.topdown, {settings, singleView: resp.single_view, currentTUs: view.currentTUs});
-    const reacq = plan.blindVisible ? blindReacquire(resp.single_view, view.currentTUs, s.activeRun?.clock_mapping) : null;
+    const reacq = blindReacquire(resp.single_view, view.currentTUs, s.activeRun?.clock_mapping);
     const key = JSON.stringify([plan.nodes, plan.observed, plan.blind, plan.blindVisible, plan.current, view.topdown?.blind_status, view.topdown?.blind_curve?.confidence, reacq, presentOn()]);
     if (trackParts.planKey === key) return; trackParts.planKey = key;
     const box = trackParts.plan; box.replaceChildren();
+    box.hidden = !plan.available; if (!plan.available) return;   // no camera positions (e.g. B-05): the whole floor-plan panel is left out
     const head = el('div', undefined, 'ui-card-head'); const conf = view.topdown?.blind_curve?.confidence ?? 'UNKNOWN', unavailable = view.topdown?.blind_status === 'UNAVAILABLE' || !view.topdown;
-    const headText = plan.blindVisible ? (presentOn() ? (reacq ? PLAIN.bothEndsObserved : planHeadText(conf)) : `INFERRED · 信心 ${conf}`) : (unavailable ? (presentOn() ? PLAIN.noPrediction : 'UNKNOWN · 預測不可用') : '');
+    const headText = reacq && presentOn() ? PLAIN.bothEndsObserved : plan.blindVisible ? (presentOn() ? planHeadText(conf) : `INFERRED · 信心 ${conf}`) : (unavailable ? (presentOn() ? PLAIN.noPrediction : 'UNKNOWN · 預測不可用') : '');
     const headChip = el('span', headText, plan.blindVisible ? 'ui-chip ui-chip-inferred' : 'ui-mono ui-faint ui-small'); headChip.id = 'ui-plan-chip';
     head.append(el('span', '樓層俯視圖'), headChip); box.append(head);
     if (!plan.available) { box.append(el('p', presentOn() ? PLAIN.noPlan : `UNKNOWN · 鏡頭位置未提供`, 'ui-muted ui-small')); return; }
@@ -532,17 +706,22 @@ export function mountUi(ctx) {
       const t = svg('text', {x: n.x, y: n.y - 3, 'text-anchor': 'middle', class: 'cam-label'}); t.textContent = n.cameraId.replace(/^CAM_/, ''); g.append(t);
     }
     if (plan.current) { g.append(svg('circle', {cx: plan.current[0], cy: plan.current[1], r: 2.4, class: 'here'}), svg('circle', {cx: plan.current[0], cy: plan.current[1], r: 4, class: 'here-ring', fill: 'none'})); }
-    if (reacq && plan.blind.length > 1) {   // D139: the route's end is a real observation, the middle is inferred
-      const end = plan.blind.at(-1);
+    const end = reacquireMarker(plan, reacq);
+    if (end) {   // D139: the route's end is a real observation (from the tracked segment), the middle is inferred
       g.append(svg('circle', {cx: end[0], cy: end[1], r: 2.2, class: 'reacq-end', fill: 'none', 'stroke-width': 0.9}));
     }
     box.append(g);
     if (reacq) { const note = el('p', reacquiredText(reacq), 'ui-note ui-reacq'); note.id = 'ui-blind-end'; note.dataset.camera = reacq.cameraId; note.dataset.atUs = String(reacq.atUs); box.append(note); }
   }
   function renderJournal(resp, cm) {
-    const merged = mergeFlicker(resp.single_view, JOURNAL_MERGE_GAP_US), rows = trackJournal(merged.segments, cm), key = JSON.stringify([rows, merged.merged]); if (trackParts.journalKey === key) return; trackParts.journalKey = key;
+    const merged = mergeFlicker(resp.single_view, JOURNAL_MERGE_GAP_US), rows = trackJournal(merged.segments, cm), key = JSON.stringify([rows, merged.merged, resp.output_sha256 ?? null]); if (trackParts.journalKey === key) return; trackParts.journalKey = key;
     const box = trackParts.journal; box.replaceChildren(el('span', '追蹤紀錄', 'ui-eyebrow'));
     if (merged.merged > 0 && presentOn()) { const n = el('p', `已合併 ${merged.merged} 次短暫離開（同一鏡頭 ${JOURNAL_MERGE_GAP_US / 1e6} 秒內離開又出現視為連續）`, 'ui-note ui-journal-merge'); n.id = 'ui-journal-merge'; box.append(n); }
+    const agentLine = agentSummaryText(resp.agent); if (agentLine) { const n = el('p', agentLine, 'ui-note ui-journal-agent'); n.id = 'ui-journal-agent'; box.append(n); }
+    for (const e of (resp.association_audit ?? []).filter(r => r.reason === 'AGENT_ASSOCIATION_HYPOTHESIS' || r.reason === 'OPERATOR_SELECTION')) {
+      const n = el('p', `${wallClockText(cm, e.timestamp_us) ?? `${(e.timestamp_us / 1e6).toFixed(2)} s`} ${e.reason === 'OPERATOR_SELECTION' ? '手動改選' : 'Agent 決定'}改追 ${cameraName(e.to_camera_id)}${e.rule_override ? '（規則原本不接受）' : ''}`, 'ui-mono ui-small ui-journal-decision');
+      n.dataset.reason = e.reason; box.append(n);
+    }
     if (!rows.length) box.append(el('p', presentOn() ? '這段時間內沒有觀測紀錄' : '時間窗內無觀測紀錄', 'ui-muted ui-small'));
     for (const r of rows) { const row = el('div', undefined, 'ui-journal-row'); row.append(el('span', `${r.t} ${r.text}`, 'ui-mono'), el('span', r.tone === 'missing' ? stateWord('LOST') : stateWord(r.state), `ui-chip ui-chip-${r.tone}`)); box.append(row); }
   }
@@ -556,13 +735,13 @@ export function mountUi(ctx) {
     return new URL(url).searchParams.get('recording') === B05B_RECORDING_ID ? 'b05b' : 'wall';
   }
   function mountCase3() {
-    const s = store.getState(), scope = JSON.stringify([integration(), s.activeRun?.run_id, s.bootstrap?.runs?.map(r => r.run_id)]);
+    const s = store.getState(), scope = JSON.stringify([integration(), presentOn(), s.activeRun?.run_id, s.bootstrap?.runs?.map(r => r.run_id)]);
     if (case3Scope !== scope) { case3Built = false; case3Scope = scope; }
     if (!case3Built) {
       case3Built = true; sCase3.replaceChildren();
       const bar = el('div', undefined, 'ui-events'); bar.id = 'ui-events'; bar.setAttribute('role', 'tablist');
       const cur = currentEventId();
-      const entries = integration() ? (s.bootstrap?.runs ?? []).map(run => ({id: run.run_id, label: run.title ?? run.run_id, kind: 'page', run})) : EVENTS;
+      const entries = integration() ? (s.bootstrap?.runs ?? []).map((run, i) => ({id: run.run_id, label: eventDisplayName(run, {present: presentOn(), index: i}), kind: 'page', run})) : EVENTS;
       for (const e of entries) {
         const ok = available(e, cfg), b = el('button', ok ? eventLabel(e) : `${eventLabel(e)}（未啟動）`, 'ui-pillbtn', {type: 'button', 'data-event': e.id, role: 'tab'});
         b.disabled = !ok; b.setAttribute('aria-pressed', String(e.id === cur)); b.classList.toggle('on', e.id === cur);
@@ -591,7 +770,7 @@ export function mountUi(ctx) {
   }
   function buildWallTransport() {
     const bar = el('div', undefined, 'transport ui-wall-transport');
-    const play = el('button', '播放', 'ui-btn ui-btn-ghost', {type: 'button'}); play.id = 'ui-wall-play';
+    const play = el('button', '▶', 'ui-play', {type: 'button', 'aria-label': '播放或暫停'}); play.id = 'ui-wall-play';   // D147-5: same icon button as tracking
     const clock = el('span', '', 'ui-mono'), speeds = new Map();
     play.addEventListener('click', () => { const value = ctx.wallPlayback?.get(); if (value) ctx.wallPlayback.set({playing: !value.playing}); updateWallTransport(); });
     bar.append(play, clock);
@@ -605,7 +784,7 @@ export function mountUi(ctx) {
   }
   function updateWallTransport() {
     if (!wallParts) return; const value = ctx.wallPlayback?.get(); if (!value) return;
-    wallParts.play.textContent = value.playing ? '暫停' : '播放'; wallParts.play.disabled = !(value.durationUs > 0);
+    wallParts.play.textContent = value.playing ? '❚❚' : '▶'; wallParts.play.title = value.playing ? '暫停' : '播放'; wallParts.play.disabled = !(value.durationUs > 0);
     const cm = store.getState().activeRun?.clock_mapping, t0 = cm?.t0_us ?? 0, at = wallClockText(cm, t0 + value.tUs), endAt = wallClockText(cm, t0 + value.durationUs);
     wallParts.clock.textContent = at && endAt ? `${at} / ${endAt}` : `${(value.tUs/1e6).toFixed(2)} s / ${(value.durationUs/1e6).toFixed(2)} s`;
     wallParts.scrub.max = String(Math.max(0,value.durationUs-1)); wallParts.scrub.value = String(value.tUs);
@@ -615,8 +794,8 @@ export function mountUi(ctx) {
     const e = EVENTS.find(x => x.id === id) ?? EVENTS[0], stage = sCase3.querySelector('#ui-case3-stage'), embedded = e.kind === 'embed';
     for (const b of sCase3.querySelectorAll('[data-event]')) { const current = integration() ? b.dataset.event === store.getState().activeRun?.run_id : b.dataset.event === e.id; b.classList.toggle('on', current); b.setAttribute('aria-pressed', String(current)); }
     const noteBox = sCase3.querySelector('#ui-event-note'), run = store.getState().activeRun;
-    if (integration() && presentOn()) { noteBox.replaceChildren(`${run?.title ?? ''} · ${PLAIN.identity} `, info(techSummary([run?.source_kind ?? 'UNKNOWN', '物理通行與碰撞 UNKNOWN'])) ?? ''); }
-    else noteBox.textContent = integration() ? `${run?.title ?? ''} · ${run?.source_kind ?? 'UNKNOWN'} · 身分未確認 · 物理通行與碰撞 UNKNOWN` : e.note;
+    if (integration() && presentOn()) { noteBox.replaceChildren(`${eventDisplayName(run, {present: true, index: runIndex(run)})} · ${PLAIN.identity} `, info(techSummary([run?.source_kind ?? 'UNKNOWN', '物理通行與碰撞 UNKNOWN'])) ?? ''); }
+    else noteBox.textContent = integration() ? `${eventDisplayName(run, {present: false})} · ${run?.source_kind ?? 'UNKNOWN'} · 身分未確認 · 物理通行與碰撞 UNKNOWN` : e.note;
     const src = embedded ? embedSrc(e, cfg, 'system', modeOf(e, cfg)) : null;
     frame.hidden = !embedded || !src;
     if (src && frame.getAttribute('src') !== src) frame.setAttribute('src', src); if (!src) frame.removeAttribute('src');
@@ -634,8 +813,8 @@ export function mountUi(ctx) {
   // ---- header context + badge -------------------------------------------------------------------------------------
   function renderHeader() {
     const s = store.getState();
-    const runs = s.bootstrap?.runs ?? [], key = JSON.stringify(runs.map(r => [r.run_id, r.title]));
-    if (sourceKey !== key) { sourceKey = key; sourceSelect.replaceChildren(...runs.map(r => el('option', r.title ?? r.run_id, undefined, {value: r.run_id}))); }
+    const runs = s.bootstrap?.runs ?? [], key = JSON.stringify([presentOn(), runs.map(r => [r.run_id, r.title])]);
+    if (sourceKey !== key) { sourceKey = key; sourceSelect.replaceChildren(...runs.map((r, i) => el('option', eventDisplayName(r, {present: presentOn(), index: i}), undefined, {value: r.run_id}))); }
     sourceSelect.hidden = runs.length < 2; sourceSelect.value = s.activeRun?.run_id ?? '';
     const origin = s.responseOrigin ?? s.bootstrap?.data_origin ?? 'UNAVAILABLE', pres = sourcePresentation(origin, s.recordedKind ?? s.activeRun?.source_kind);
     const text = /SYNTHETIC/.test(pres.label) ? 'SYNTHETIC' : /PILOT/.test(pres.label) ? 'PILOT' : origin === 'RECORDED' ? 'REPLAY' : origin;
@@ -668,6 +847,14 @@ export function mountUi(ctx) {
       saveSnapshot({...runIds(), lastSearch: {ms, total: n, perCamera: countsFromSearch(s.coreSearchResponse)}});
       if (screen === 'case1') setQuery(settings.searchPanelOpen);
     }
+    // every new track result (re-track, other event): the playhead starts at the first appearance; the timeline still shows the full window
+    if (s.coreTrackResponse && s.coreTrackResponse !== prev?.coreTrackResponse) {
+      const [startUs, asOfUs] = playbackBounds(s), first = initialPlayheadUs(s.coreTrackResponse.single_view, {startUs, asOfUs});
+      const manualAt = s.coreTrackResponse.manual_seed?.at_us;   // F3: after a manual re-selection stay (paused) where the operator chose
+      jumpUs = manualAt == null && first.jumped ? first.us : null;
+      const to = manualAt ?? first.us; if (manualAt != null && s.playing) store.dispatch({type: 'PAUSE'});
+      if (s.tUs !== to) store.dispatch({type: 'SET_T_US', tUs: to});
+    }
     if (s.coreTrackResponse && s.coreTrackResponse !== prev?.coreTrackResponse && track.startedAt && track.logged !== s.coreTrackResponse) {
       track.logged = s.coreTrackResponse; const ms = performance.now() - track.startedAt;
       pushHistory('lock', ms);
@@ -676,8 +863,7 @@ export function mountUi(ctx) {
       logEvent(`追蹤${trackStateChip(view).text === 'UNKNOWN' ? '：' + s.coreTrackResponse.status : '已鎖定'}`, trackStateChip(view).text === 'OBSERVED' ? 'OBSERVED' : 'UNKNOWN');
       if (screen === 'case2') setQuery(false);
       // first lock: start playing when the source allows it
-      const [startUs] = playbackBounds(s);
-      if (canPlayNow(s) && !s.playing) { store.dispatch({type: 'SET_T_US', tUs: startUs}); store.dispatch({type: 'PLAY'}); }
+      if (canPlayNow(s) && !s.playing) store.dispatch({type: 'PLAY'});
     }
     // segment changes while playing → event log + snapshot
     if (s.coreTrackResponse && track.logged === s.coreTrackResponse) {
@@ -697,7 +883,7 @@ export function mountUi(ctx) {
     else if (screen === 'case3') mountCase3();
   }
   let prevState = store.getState();
-  disposers.push(store.subscribe(s => { afterStore(s, prevState); const prev = prevState; prevState = s; if (s.bootstrap !== prev.bootstrap || s.activeRun !== prev.activeRun) renderCatalog(); render(); }));
+  disposers.push(store.subscribe(s => { q2.modeSync?.(s); afterStore(s, prevState); const prev = prevState; prevState = s; if (s.bootstrap !== prev.bootstrap || s.activeRun !== prev.activeRun) renderCatalog(); render(); }));
   const unsubCatalog = ctx.subscribeCatalog?.(renderCatalog); if (unsubCatalog) disposers.push(unsubCatalog);
   const noteTimer = setInterval(() => { if (screen === 'case2' && trackParts.actual) trackParts.actual.textContent = shownSpeedNote(); if (screen === 'case3') updateWallTransport(); }, 500);
   disposers.push(() => clearInterval(noteTimer));
@@ -710,8 +896,24 @@ export function mountUi(ctx) {
   renderCatalog();
   const initial = route.initial ?? (settings.coverAnimation ? 'cover' : nextAfterCover(settings));
   go(initial);
+  // N1 Spotlight: the parse fills the chosen query window; Enter in the bar (`run: true`) also starts that query
+  // (2026-11-17). Called without options it only fills the window, as before.
+  function applyParsedQuery(parse, _result = null, {kind = null, run = false} = {}) {
+    const plan = planFromParse(parse, store.getState().activeRun, screen, kind);
+    go(plan.screen);
+    const w = plan.kind === 'track' ? q2 : q1;
+    w.form.regions.clear(); for (const id of plan.regionIds) w.form.regions.add(id);
+    w.form.classLabel = plan.classLabel; w.form.colorLabel = plan.colorLabel;
+    if (plan.start && plan.end) { w.start.value = plan.start; w.end.value = plan.end; }
+    renderCatalog(); setQuery(true);
+    w.feedback.textContent = plan.notes.join('；'); w.feedback.dataset.state = plan.notes.length ? 'error' : '';
+    if (run) { const notes = w.feedback.textContent; submitQuery(w).then(() => { if (notes && !w.feedback.textContent) { w.feedback.textContent = notes; w.feedback.dataset.state = 'error'; } }); }
+    return plan;
+  }
+  const spotlight = ctx.api?.nlParse ? mountSpotlight({host, store, api: ctx.api, getMode: () => settings.nlParser, apply: applyParsedQuery}) : null;
+  if (spotlight) { searchBtn.addEventListener('click', () => spotlight.toggle()); disposers.push(() => spotlight.destroy()); } else searchBtn.hidden = true;
   return {
-    get screen() { return screen; }, go, setQuery,
+    get screen() { return screen; }, go, setQuery, applyParsedQuery, spotlight,
     get settings() { return settings; },
     destroy() { destroyed = true; for (const d of disposers.splice(0)) d(); closeLightbox(); host.replaceChildren(); },
   };

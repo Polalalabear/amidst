@@ -7,7 +7,7 @@
       "path": "docs/DEVELOPMENT_RULES.md",
       "ref": "mainline/q1q5@0d785992a57f1f5db142957bdafa65dfadf1f1a2",
       "sha256": "802963589c2b7f53691d1f3297bbe199415154898d31f8949f0b29d87c70852f",
-      "status": "現行",
+      "status": "現行；這是 docs/DEVELOPMENT_RULES.md 符號連結本身（連結位元組 specs/DEVELOPMENT_RULES.md）的 pin，不是規則內容；規則內容的 pin 見 D342-R1",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306"
     },
     {
@@ -125,8 +125,8 @@
     {
       "id": "A13'",
       "path": "docs/operations/Q1Q5_PROGRESS.md",
-      "ref": "mainline/q1q5@0d785992a57f1f5db142957bdafa65dfadf1f1a2（#276）",
-      "sha256": "a011237baa1665421c5ba2fe7373d8e2c2e0c416ee049a17764393b90c446fab",
+      "ref": "claude/feat-ops-progress@43d55046（#548）",
+      "sha256": "35917da59579eedec9a74c13b2b99f9424b1b64cd33800cf69d0eca0ca7446df",
       "status": "現行；D97 後由協調者再刷新，屆時本議題留言更新 SHA",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306"
     },
@@ -280,6 +280,278 @@
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306",
       "unchanged_since_commit": "434e57922a24d2422226871c0bb672dc7bc3584b",
       "superseded_by_commit": "e1415f32a778f497bdd048d992440718bf0a9310"
+    },
+    {
+      "id": "D218-A2",
+      "path": "AGENTS.md",
+      "ref": "claude/feat-ops-cleanup@fd431b641ce2caa4b3bfe408ef0a187c11ed59af",
+      "sha256": "145f06d7e0c53d92ed413dada1c630ce53c0ae0d16eb63ccf4f5ef81a7533099",
+      "status": "現行（D200 main、D214 預設分支、D216 分支規則、D218 單一資料夾）",
+      "issue_ref": "#486"
+    },
+    {
+      "id": "D218-A3",
+      "path": "CLAUDE.md",
+      "ref": "claude/feat-ops-cleanup@fd431b641ce2caa4b3bfe408ef0a187c11ed59af",
+      "sha256": "82e1c2820302a6fe7281b24e230494f94075366ef6d6a1e509d55fa23f8be0df",
+      "status": "現行（D200 main、D214 預設分支、D216 分支規則、D218 單一資料夾）",
+      "issue_ref": "#486"
+    },
+    {
+      "id": "D248-A2",
+      "path": "AGENTS.md",
+      "ref": "claude/feat-ops-docs@12d0a0d80137ff5037770edd44e092714b115248",
+      "sha256": "52c688048671624e35ac1d3785fc23155e0ac17693cc80b216b992003bb3f57a",
+      "status": "現行（D242 付費 API、D245 gh、D248 分支規則、交接 11-16）",
+      "issue_ref": "#93"
+    },
+    {
+      "id": "D248-A3",
+      "path": "CLAUDE.md",
+      "ref": "claude/feat-ops-docs@12d0a0d80137ff5037770edd44e092714b115248",
+      "sha256": "efe06f6b7d560e9aa1cc9de5d674ed9299ccad97d3a020c9c27a8843ae01756b",
+      "status": "現行（D242 付費 API、D245 gh、D248 分支規則、交接 11-16）",
+      "issue_ref": "#93"
+    },
+    {
+      "id": "D248-A13",
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "ref": "claude/feat-ops-docs@6134567ce3a5eb5b4056dfdb78bcb3d1e589f1c0（#557）",
+      "sha256": "d0bbdc34cf1816a6bdd737efee41b3df6a7a0035866e6e044fce307b277ff9bc",
+      "status": "現行；進度導覽補到 #557（D91-4）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/306"
+    },
+    {
+      "id": "D249-A2",
+      "path": "AGENTS.md",
+      "ref": "claude/feat-ops-docs@7c19707264ef009090311e8427d4f53ddd12a777",
+      "sha256": "49a2c67eb8a1ad3600e1ea51b3cc459fc0cb989c7be72fb4b76c3c559605630a",
+      "status": "現行（D242 付費 API、D245 gh、D248/D249 分支規則、交接 11-16）",
+      "issue_ref": "#93"
+    },
+    {
+      "id": "D250-A13",
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "ref": "claude/feat-ops-docs@c5d447fd1b02a353e8ec64cc71c1db1227f2d04a（#557）",
+      "sha256": "970590665cc96939ae9fc6f6acb2c3550cd7371f18a286abb45df1c49306426f",
+      "status": "現行；進度導覽補到 #557＋#490 設計稿搬移註記（D91-4、D250）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/306"
+    },
+    {
+      "id": "D255-A2",
+      "path": "AGENTS.md",
+      "ref": "claude/feat-ops-docs@89d42aa30acaa49b902832e0d33f5a739794b7ab",
+      "sha256": "8532f3fc7e787e289c13460265b87858d0559e0369fdbc668602862f7e3facc1",
+      "status": "現行（D242 付費 API、D245 gh、D248/D249 分支規則、交接 11-17）",
+      "issue_ref": "#93"
+    },
+    {
+      "id": "D255-A3",
+      "path": "CLAUDE.md",
+      "ref": "claude/feat-ops-docs@89d42aa30acaa49b902832e0d33f5a739794b7ab",
+      "sha256": "0109546faee369c76330d1295483fcad2ce5c67cda2f6894af4ad8cf87b6fb3e",
+      "status": "現行（D255 交接規則、交接 11-17）",
+      "issue_ref": "#93"
+    },
+    {
+      "id": "D268-A1",
+      "path": "AGENTS.md",
+      "ref": "claude/feat-ops-docs@9235c18b06ab16f8bb51a0879359482ce262a76b",
+      "sha256": "a8bf0e613b417b939a4c65cc2ea57d33cf53030e0bc63b57d34844df64eb2adb",
+      "status": "現行（主要 UI 改 frontend/workbench-v2/，舊工作台下線中，D268）",
+      "issue_ref": "#93"
+    },
+    {
+      "id": "D268-P1",
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "ref": "claude/feat-ops-docs@9235c18b06ab16f8bb51a0879359482ce262a76b",
+      "sha256": "a6b1921f91f7d4894cb4a5db2617ddbc31bad1a31f8ae446fcc7bdfee26a946e",
+      "status": "現行；進度導覽補到 #564（D91-4）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/306"
+    },
+    {
+      "id": "D281-A2",
+      "path": "AGENTS.md",
+      "ref": "claude/feat-ops-docs@a3e526ad01d297c48eda1310da690a5c5c2efa2a",
+      "sha256": "4adfea2d3086b2e8612c6ec4cb904c384289b45ba26cad7fe653004baa664000",
+      "status": "現行（工作清單在 #93 本文，D281）",
+      "issue_ref": "#93"
+    },
+    {
+      "id": "D281-A3",
+      "path": "CLAUDE.md",
+      "ref": "claude/feat-ops-docs@a3e526ad01d297c48eda1310da690a5c5c2efa2a",
+      "sha256": "c5cc9ea2777b191d0b770e208e4b3ffd8423c930281946fa9dfc3f90ad1d5ef9",
+      "status": "現行（工作清單在 #93 本文，D281）",
+      "issue_ref": "#93"
+    },
+    {
+      "id": "D281-P1",
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "ref": "claude/feat-ops-docs@a3e526ad01d297c48eda1310da690a5c5c2efa2a",
+      "sha256": "15aecdbf669cc9541a659292db2b588258b5fe878c5cd418289e49e6745e3d05",
+      "status": "現行；進度導覽補到 #585（D91-4、#580）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/306"
+    },
+    {
+      "id": "D308-A2",
+      "path": "AGENTS.md",
+      "ref": "claude/feat-ops-docs@15df7496fd7e50ace3ac90726e111b822c2cd80b",
+      "sha256": "b2cb0579a28c9cac7704b970bb1c497209341c0be36a3aaf9f584343871af7b1",
+      "status": "現行（交接 11-18，D308）",
+      "issue_ref": "#93"
+    },
+    {
+      "id": "D308-A3",
+      "path": "CLAUDE.md",
+      "ref": "claude/feat-ops-docs@15df7496fd7e50ace3ac90726e111b822c2cd80b",
+      "sha256": "66804514c01b4424ade23045cbe0866e2a0305ff7deebbfdc069271084d35563",
+      "status": "現行（交接 11-18，D308）",
+      "issue_ref": "#93"
+    },
+    {
+      "id": "D311-P1",
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "ref": "claude/feat-ops-docs@bab9bd85a6b0df0e9efeb5f56c4e55f0109bfbac（#614）",
+      "sha256": "c41a6f0bedf9d5af2264b5a68cea4350dc2a09ded57af08386181e6d05199852",
+      "status": "現行；進度導覽補到 #613（D311–D318，D91-4）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/306"
+    },
+    {
+      "id": "D332-P1",
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "ref": "claude/feat-ops-docs@1e0f248f9ba32721b4e98f5329f8c1ad5a81677f（晚間交接 PR）",
+      "sha256": "895da1603ed887b2f7e0ad1f9fae9bba47d332089e0f49eca9f9cb263cc33b95",
+      "status": "現行；進度導覽補到 #620（D332，D91-4）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/306"
+    },
+    {
+      "id": "D334-A2",
+      "path": "AGENTS.md",
+      "ref": "claude/feat-ops-docs@2a7d769090905333aaf2835cc93d34d12fb9cfbb",
+      "sha256": "78a65d785320b722640b68e4b447bebd99645b8a9d2452ea736e300ca35891d7",
+      "status": "現行（D334 協作規範，2026-11-19）",
+      "issue_ref": "#93"
+    },
+    {
+      "id": "D334-A3",
+      "path": "CLAUDE.md",
+      "ref": "claude/feat-ops-docs@2a7d769090905333aaf2835cc93d34d12fb9cfbb",
+      "sha256": "c65c5e4e0aa3d04677606930a3087ccd95c83d552d03753f5b1148ee5000520c",
+      "status": "現行（D334 協作規範，2026-11-19）",
+      "issue_ref": "#93"
+    },
+    {
+      "id": "D338-S1",
+      "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
+      "ref": "claude/feat-ops-docs@4faa5327d1dab2a0ab510bcdb9b80b217c03cc6a（D338，#631；#632 審查修正）",
+      "sha256": "adcb281917cbf34a4a16ae663cea2eb036ac9ede4b04a0ac1df062ceea76098d",
+      "status": "現行；依 D319 第一輪檢索補 LIVE §4.4、§6.1 決策選錄、鏡頭數、3D 現況，關閉 U-1、U-13（D338）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/631"
+    },
+    {
+      "id": "D338-P1",
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "ref": "claude/feat-ops-docs@7550ac8155d6e48fa11c07d5aa8c48eea6921ecf（D338，#631）",
+      "sha256": "2f63c396877be1d36d2a8990cb31fc85ba66f34ebe1a29ea1265818354d3f964",
+      "status": "現行；「分類方式」加註整合分支為 main（D200、D338）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/631"
+    },
+    {
+      "id": "D340-S1",
+      "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
+      "ref": "claude/feat-ops-docs@b321f8833d583581c655904b4e35687ffa32fbe8（D340，#641）",
+      "sha256": "170b3d9b69dc7e04f40280a287d0d96959c470218cf438e157c5a2262a2f8eeb",
+      "status": "現行；D340 放寬 Agent 模式（§1.2、§3 表、§4.3，取代 D64），加入 H6 全模式可切換",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/641"
+    },
+    {
+      "id": "D340-S2",
+      "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
+      "ref": "claude/feat-ops-docs@9401493b3c4af82c0dfc7441d83fc93fd7279f6b（D340 補充，#641）",
+      "sha256": "aea1d1bf4b76c89179bd221c394e76d5378830158b59867f4d23b33bcc84756f",
+      "status": "現行；D340 補充：Agent 模式每個決策請求必附場景上下文（連通性、鏡頭圖、覆蓋多邊形、位置、朝向、FOV、重疊），只取設定檔與標定資料",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/641"
+    },
+    {
+      "id": "D341-S1",
+      "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
+      "ref": "claude/feat-ops-docs@c3a4be43f33e8a2d4986747dd4b1c5e18dc8b9e8（#649，D325 更正）",
+      "sha256": "5049798acec3d512265ce04969f97a5d08581cceb7c01a0f8c9e82e2a40f7fd2",
+      "status": "現行；§4.3 D325 摘要加更正：結論限定在 LLM 覆核、不看圖的架構；34 個決策點中 32 個只有 0／1 個合格候選（以決策點計數）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/649"
+    },
+    {
+      "id": "W2-S1",
+      "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
+      "ref": "claude/feat-agent-wiring@fa8fe7105764fad45213f082d0661eb43d6ae90c（W2，#645；合併 origin/main 後重算）",
+      "sha256": "59d9775de5db691568b2e61c392c2b55febef0a5186d4374d0dae20f662f5587",
+      "status": "現行；§4.3 加 Agent 請求結構（三層請求、scene_context、回答類型），記載 W2 已實作的 D340 介面",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/645"
+    },
+    {
+      "id": "D342-R1",
+      "path": "docs/specs/DEVELOPMENT_RULES.md",
+      "ref": "main@8290f1903c8259ab93508f2dd1ac626f4f94fb42（內容最後改於 9401493b，D340）",
+      "sha256": "493329c72c0fd58c646e7da93a68f9b861f66b629348fb0f630692c3e5d90621",
+      "status": "現行；規則的實際檔案（docs/DEVELOPMENT_RULES.md 是指向它的符號連結，A1 只 pin 連結本身）。D342 補登，內容未改",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "D342-A2",
+      "path": "AGENTS.md",
+      "ref": "claude/feat-ops-docs@beb72040a575e2e55cc1ef933c8fc10ea2fd06c2（D342）",
+      "sha256": "bcd54ab057c0e4e0267dbb96231783400d32a8afab9b1e39edf751b176f97765",
+      "status": "現行（D342：規則路徑改 docs/specs/、D340 Agent 模式指引、ApiGuard 路徑與 G7、來源文件加假設計畫與評估）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "D342-P1",
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "ref": "claude/feat-ops-docs@beb72040a575e2e55cc1ef933c8fc10ea2fd06c2（D342）",
+      "sha256": "9d2849cea3e95d5439fd4d5a744c6bc48ce7b261185eb4d9676d69b85bd85f76",
+      "status": "現行；進度導覽補到 #650（D342，D91-4）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "D342-S1",
+      "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
+      "ref": "claude/feat-ops-docs@beb72040a575e2e55cc1ef933c8fc10ea2fd06c2（D342）",
+      "sha256": "6603f8252df9c78c9efa27d4b00c31bfaf699c5479fc9a27493d54474e2f969c",
+      "status": "現行；§2 資料流加 Agent 模式、§4.3 ApiGuard 路徑／G7／H1–H6 證據、§8 U-9 關閉與 U-18",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "D342-A3",
+      "path": "AGENTS.md",
+      "ref": "claude/feat-ops-docs@6b1206d3819ff059dd471af2354b5436b4e1cea3（D342 修正輪）",
+      "sha256": "2e57a1915812503ab69705e0e53198d91ce120c2d8f7fa238a4e6a6d2e858814",
+      "status": "現行（D342：規則路徑改 docs/specs/、D340 Agent 模式指引、ApiGuard 路徑與 G7、來源文件加假設計畫與評估）；2026-11-22：ApiGuard 條目改為 G7 已修正（4f665d55）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "D342-P2",
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "ref": "claude/feat-ops-docs@6b1206d3819ff059dd471af2354b5436b4e1cea3（D342 修正輪）",
+      "sha256": "731e52d861207bce89f2b7465c352d17613817df0f64bf254a5166ba2f1ee7ed",
+      "status": "現行；進度導覽補到 #650（D342，D91-4）；2026-11-22：補 #651–#655，#608／#617 移到已完成",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "D342-S2",
+      "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
+      "ref": "claude/feat-ops-docs@6b1206d3819ff059dd471af2354b5436b4e1cea3（D342 修正輪）",
+      "sha256": "f8ba8c96321378188102962d67fb71f20f0f1d4b8e9cbc326e3e55c2fa9c7914",
+      "status": "現行；§2 資料流加 Agent 模式、§4.3 ApiGuard 路徑／G7／H1–H6 證據、§8 U-9 關閉與 U-18；2026-11-22：G7 已修正（4f665d55）、U-18 關閉、§4.4 記 #608／#617 已合併",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "D346-G1",
+      "path": "docs/evaluation/R004_SCENE_GEOMETRY_2D_V1.json",
+      "ref": "claude/feat-e3@a8470a66",
+      "sha256": "f654c9935c1aed58c2215dfadddc92590dec554f81fce453ad9e7c84f9269342",
+      "status": "現行；D346：只有 occluders_full_height 與 door_openings 可進推論（scene_context.static_geometry，附來源 SHA-256），其餘欄位仍為 DESIGN_FEASIBILITY_ONLY；放行前牆投影驗證見 docs/operations/F2_LIVE_COVERAGE_20261122.md",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     }
   ],
   "authorized_changes": [
@@ -373,6 +645,251 @@
       "requires_commit": "e1415f32a778f497bdd048d992440718bf0a9310",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93#issuecomment-6594612124",
       "reason": "D122-3 completes registration of the prescribed FEAT-6 #127 rc5 integration in #373 merge plan 6556605282; #306 A14 pins these exact script bytes, unchanged from staging. No conformance-check relaxation."
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "145f06d7e0c53d92ed413dada1c630ce53c0ae0d16eb63ccf4f5ef81a7533099",
+      "requires_commit": "fd431b641ce2caa4b3bfe408ef0a187c11ed59af",
+      "issue_ref": "#486",
+      "reason": "大掃除收尾 (#486): integration branch main (D200/D214), D216 one-branch-per-feature, D218 single ~/amidst folder with scratchpad clones. Text only; no rule weakened (GT isolation, no-delete, merge-commit-only unchanged)."
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "82e1c2820302a6fe7281b24e230494f94075366ef6d6a1e509d55fa23f8be0df",
+      "requires_commit": "fd431b641ce2caa4b3bfe408ef0a187c11ed59af",
+      "issue_ref": "#486",
+      "reason": "大掃除收尾 (#486): integration branch main (D200/D214), D216 one-branch-per-feature, D218 single ~/amidst folder with scratchpad clones. Text only; no rule weakened (GT isolation, no-delete, merge-commit-only unchanged)."
+    },
+    {
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "sha256": "35917da59579eedec9a74c13b2b99f9424b1b64cd33800cf69d0eca0ca7446df",
+      "requires_commit": "43d55046183a498df3df48b34f81f9d1f81da394",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/306#issuecomment-6900168102",
+      "reason": "進度導覽批次補列 #306–#548（D91-4），只改導覽內容，沒有放寬任何規則"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "52c688048671624e35ac1d3785fc23155e0ac17693cc80b216b992003bb3f57a",
+      "requires_commit": "12d0a0d80137ff5037770edd44e092714b115248",
+      "issue_ref": "#93",
+      "reason": "D242/D245/D248 流程規則（2026-11-16/17）：分支只給大 feature、gh 存取 GitHub、使用者執行合併與刪除、分段 commit/push、ApiGuard 先 dry-run 且額度不跨用途、交接改 11-16 版。只加規則，沒有放寬任何規則"
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "efe06f6b7d560e9aa1cc9de5d674ed9299ccad97d3a020c9c27a8843ae01756b",
+      "requires_commit": "12d0a0d80137ff5037770edd44e092714b115248",
+      "issue_ref": "#93",
+      "reason": "交接改 COORDINATOR_HANDOFF_20261116、Writing sessions 分支說明對齊 D248。只改文字，沒有放寬任何規則；模型表未動"
+    },
+    {
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "sha256": "d0bbdc34cf1816a6bdd737efee41b3df6a7a0035866e6e044fce307b277ff9bc",
+      "requires_commit": "6134567ce3a5eb5b4056dfdb78bcb3d1e589f1c0",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/306",
+      "reason": "進度導覽批次補列到 #557（D91-4），只改導覽內容，沒有放寬任何規則"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "49a2c67eb8a1ad3600e1ea51b3cc459fc0cb989c7be72fb4b76c3c559605630a",
+      "requires_commit": "7c19707264ef009090311e8427d4f53ddd12a777",
+      "issue_ref": "#93",
+      "reason": "D249-2：已被取代的分支不打 tag 直接刪（使用者 2026-11-17）。只加規則，沒有放寬任何規則"
+    },
+    {
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "sha256": "970590665cc96939ae9fc6f6acb2c3550cd7371f18a286abb45df1c49306426f",
+      "requires_commit": "c5d447fd1b02a353e8ec64cc71c1db1227f2d04a",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/306",
+      "reason": "#490 列註明設計稿已搬進 main、#93 列更新到 D250（D250、D91-4），只改導覽內容"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "8532f3fc7e787e289c13460265b87858d0559e0369fdbc668602862f7e3facc1",
+      "requires_commit": "89d42aa30acaa49b902832e0d33f5a739794b7ab",
+      "issue_ref": "#93",
+      "reason": "交接連結改 COORDINATOR_HANDOFF_20261117（D255）。只改連結，沒有放寬任何規則"
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "0109546faee369c76330d1295483fcad2ce5c67cda2f6894af4ad8cf87b6fb3e",
+      "requires_commit": "89d42aa30acaa49b902832e0d33f5a739794b7ab",
+      "issue_ref": "#93",
+      "reason": "D255 交接規則（使用者 2026-11-17）：依類型整理所有工作、交接文件進 GitHub、新協調者用繁體中文；讀取順序改 11-17 交接。只加規則，沒有放寬任何規則"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "a8bf0e613b417b939a4c65cc2ea57d33cf53030e0bc63b57d34844df64eb2adb",
+      "requires_commit": "9235c18b06ab16f8bb51a0879359482ce262a76b",
+      "issue_ref": "#93",
+      "reason": "使用者 2026-11-17 決定舊工作台下線（D268）：primary UI 由 frontend/workbench/ 改為 frontend/workbench-v2/，並註明舊工作台下線中。只改 UI 路徑，沒有放寬任何規則"
+    },
+    {
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "sha256": "a6b1921f91f7d4894cb4a5db2617ddbc31bad1a31f8ae446fcc7bdfee26a946e",
+      "requires_commit": "9235c18b06ab16f8bb51a0879359482ce262a76b",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/306",
+      "reason": "協調者批次補列到 #564、更新數量與快照日期（D91-4），只改導覽內容"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "4adfea2d3086b2e8612c6ec4cb904c384289b45ba26cad7fe653004baa664000",
+      "requires_commit": "a3e526ad01d297c48eda1310da690a5c5c2efa2a",
+      "issue_ref": "#93",
+      "reason": "D281：加一句工作清單指向 #93 本文（唯一來源）；派工、取工、更新在 issue 上做。只加規則，沒有放寬任何規則"
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "c5cc9ea2777b191d0b770e208e4b3ffd8423c930281946fa9dfc3f90ad1d5ef9",
+      "requires_commit": "a3e526ad01d297c48eda1310da690a5c5c2efa2a",
+      "issue_ref": "#93",
+      "reason": "D281：加一句工作清單指向 #93 本文（唯一來源）。只加規則，沒有放寬任何規則"
+    },
+    {
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "sha256": "15aecdbf669cc9541a659292db2b588258b5fe878c5cd418289e49e6745e3d05",
+      "requires_commit": "a3e526ad01d297c48eda1310da690a5c5c2efa2a",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/306",
+      "reason": "協調者批次補列到 #585、已合併列移到已完成、更新數量與快照日期（D91-4、#580），只改導覽內容"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "b2cb0579a28c9cac7704b970bb1c497209341c0be36a3aaf9f584343871af7b1",
+      "requires_commit": "15df7496fd7e50ace3ac90726e111b822c2cd80b",
+      "issue_ref": "#93",
+      "reason": "交接文件連結從 11-17 改成 11-18（D308 交接），只改一個連結，沒有放寬任何規則"
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "66804514c01b4424ade23045cbe0866e2a0305ff7deebbfdc069271084d35563",
+      "requires_commit": "15df7496fd7e50ace3ac90726e111b822c2cd80b",
+      "issue_ref": "#93",
+      "reason": "交接文件連結從 11-17 改成 11-18（D308 交接），只改一個連結，沒有放寬任何規則"
+    },
+    {
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "sha256": "c41a6f0bedf9d5af2264b5a68cea4350dc2a09ded57af08386181e6d05199852",
+      "requires_commit": "bab9bd85a6b0df0e9efeb5f56c4e55f0109bfbac",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/306",
+      "reason": "進度導覽批次補列到 #613（D311–D318，D91-4），只改導覽內容，沒有放寬任何規則"
+    },
+    {
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "sha256": "895da1603ed887b2f7e0ad1f9fae9bba47d332089e0f49eca9f9cb263cc33b95",
+      "requires_commit": "1e0f248f9ba32721b4e98f5329f8c1ad5a81677f",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/306",
+      "reason": "進度導覽批次補列到 #620（D332 晚間交接，D91-4），只改導覽內容，沒有放寬任何規則"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "78a65d785320b722640b68e4b447bebd99645b8a9d2452ea736e300ca35891d7",
+      "requires_commit": "2a7d769090905333aaf2835cc93d34d12fb9cfbb",
+      "issue_ref": "#93",
+      "reason": "D334 協作規範（使用者 2026-11-19 在對話中授權）：瀏覽器測試預設無頭、每項工作有 issue 且以 PR 交付、相近工作共用 feature branch、工作狀態隨時更新在 issue 上。只加規則，沒有放寬任何規則"
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "c65c5e4e0aa3d04677606930a3087ccd95c83d552d03753f5b1148ee5000520c",
+      "requires_commit": "2a7d769090905333aaf2835cc93d34d12fb9cfbb",
+      "issue_ref": "#93",
+      "reason": "D334 協作規範（使用者 2026-11-19 在對話中授權）：瀏覽器測試預設無頭、每項工作有 issue 且以 PR 交付、相近工作共用 feature branch、工作狀態隨時更新在 issue 上。只加規則，沒有放寬任何規則"
+    },
+    {
+      "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
+      "sha256": "adcb281917cbf34a4a16ae663cea2eb036ac9ede4b04a0ac1df062ceea76098d",
+      "requires_commit": "4faa5327d1dab2a0ab510bcdb9b80b217c03cc6a",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/631",
+      "reason": "D338（使用者要求依 D319 檢索紀錄直接更新規格）：只轉述既有決策與現況（LIVE、預錄 Agent 開關、3D 視圖、鏡頭數、決策索引、整合分支），關閉兩個已不成立的 UNKNOWN；沒有放寬任何規則"
+    },
+    {
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "sha256": "2f63c396877be1d36d2a8990cb31fc85ba66f34ebe1a29ea1265818354d3f964",
+      "requires_commit": "7550ac8155d6e48fa11c07d5aa8c48eea6921ecf",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/631",
+      "reason": "D338：「分類方式」一句加註整合分支為 main（D200），只改導覽內容，沒有放寬任何規則"
+    },
+    {
+      "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
+      "sha256": "170b3d9b69dc7e04f40280a287d0d96959c470218cf438e157c5a2262a2f8eeb",
+      "requires_commit": "b321f8833d583581c655904b4e35687ffa32fbe8",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/641",
+      "reason": "D340（使用者 2026-11-20 在對話中核准，#93 issuecomment-7016410023）：Agent 模式可看渲染影格、從所有偵測選人、回答仍在／不在／下一台、讀圖的邊與核定等級，規則閘門改成給 Agent 的資訊；GT 隔離、ApiGuard、付費核准、身分未確認、格式驗證照舊硬擋。這是放寬規則，已經使用者核准"
+    },
+    {
+      "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
+      "sha256": "aea1d1bf4b76c89179bd221c394e76d5378830158b59867f4d23b33bcc84756f",
+      "requires_commit": "9401493b3c4af82c0dfc7441d83fc93fd7279f6b",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/641",
+      "reason": "D340 補充（使用者 2026-11-20 原話：Agent 本來就該知道場景連通性和鏡頭圖關係）：場景上下文是 Agent 的必要輸入，來源只限已提交設定檔與標定資料，不可用渲染真值、GT、visibility、depth；沒有放寬 GT 隔離"
+    },
+    {
+      "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
+      "sha256": "5049798acec3d512265ce04969f97a5d08581cceb7c01a0f8c9e82e2a40f7fd2",
+      "requires_commit": "c3a4be43f33e8a2d4986747dd4b1c5e18dc8b9e8",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/649",
+      "reason": "#649 研究紀錄更正（使用者要求把錯誤的實驗分析更新成正確的）：只在 §4.3 D325 摘要加更正註記與來源（#637 merge 3cdbbfc9、#647），沒有改動任何規則或數字"
+    },
+    {
+      "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
+      "sha256": "59d9775de5db691568b2e61c392c2b55febef0a5186d4374d0dae20f662f5587",
+      "requires_commit": "fa8fe7105764fad45213f082d0661eb43d6ae90c",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/645",
+      "reason": "W2（#645）：在 §4.3 記載 D340 已核准的 Agent 請求結構（三層請求、場景上下文欄位、回答類型），只描述已實作介面，沒有放寬任何規則或 GT 隔離"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "bcd54ab057c0e4e0267dbb96231783400d32a8afab9b1e39edf751b176f97765",
+      "requires_commit": "beb72040a575e2e55cc1ef933c8fc10ea2fd06c2",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "D342 全面文件同步（#648 合併後，協調者派工）：規則連結改到 docs/specs/DEVELOPMENT_RULES.md；轉述既有決策 D340（Agent 模式）、D339（OpenAI 額度）與 ApiGuard 路徑，列出未解缺口 G7；來源文件清單加入假設計畫、W1／W2、接線檢查、索引。沒有放寬任何規則"
+    },
+    {
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "sha256": "9d2849cea3e95d5439fd4d5a744c6bc48ce7b261185eb4d9676d69b85bd85f76",
+      "requires_commit": "beb72040a575e2e55cc1ef933c8fc10ea2fd06c2",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "D342 全面文件同步（#648 合併後，協調者派工）：批次補列 #621–#650 與狀態有變的 #489、#597、#619、#620（D91-4），更新總數與快照。只改導覽內容"
+    },
+    {
+      "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
+      "sha256": "6603f8252df9c78c9efa27d4b00c31bfaf699c5479fc9a27493d54474e2f969c",
+      "requires_commit": "beb72040a575e2e55cc1ef933c8fc10ea2fd06c2",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "D342 全面文件同步（#648 合併後，協調者派工）：轉述 #648 已合併的介面（agent_service、scene_context、camera_projection、ApiGuard 路徑）與資料流，列出未解缺口 G7（U-18），關閉 U-9，記 H1–H6 目前證據。只轉述既有決策與文件，沒有放寬 GT 隔離或任何規則"
+    },
+    {
+      "path": "docs/specs/DEVELOPMENT_RULES.md",
+      "sha256": "493329c72c0fd58c646e7da93a68f9b861f66b629348fb0f630692c3e5d90621",
+      "requires_commit": "9401493b3c4af82c0dfc7441d83fc93fd7279f6b",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/641",
+      "reason": "D340（使用者 2026-11-20 在對話中核准，#93 issuecomment-7016410023；場景上下文補充 issuecomment-7016519527）：Agent 模式放寬，取代 D64。D342 補登 pin D342-R1 後，從較早 base 起算的 diff 會把這次改寫算成改動，這筆收據綁定 9401493b 的位元組。GT 隔離、ApiGuard、身分未確認、回應驗證照舊硬擋"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "2e57a1915812503ab69705e0e53198d91ce120c2d8f7fa238a4e6a6d2e858814",
+      "requires_commit": "6b1206d3819ff059dd471af2354b5436b4e1cea3",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "D342 修正輪（#653 Sonnet NEEDS_CHANGES）：G7 已由 #655 修正（4f665d55），改寫為「已修正：所有付費呼叫經 ApiGuard」；補 #608（cfbfe4e9）、#617（1742ed06）現況與 PROGRESS #651–#655。只改文件敘述，規則不變"
+    },
+    {
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "sha256": "731e52d861207bce89f2b7465c352d17613817df0f64bf254a5166ba2f1ee7ed",
+      "requires_commit": "6b1206d3819ff059dd471af2354b5436b4e1cea3",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "D342 修正輪（#653 Sonnet NEEDS_CHANGES）：G7 已由 #655 修正（4f665d55），改寫為「已修正：所有付費呼叫經 ApiGuard」；補 #608（cfbfe4e9）、#617（1742ed06）現況與 PROGRESS #651–#655。只改文件敘述，規則不變"
+    },
+    {
+      "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
+      "sha256": "f8ba8c96321378188102962d67fb71f20f0f1d4b8e9cbc326e3e55c2fa9c7914",
+      "requires_commit": "6b1206d3819ff059dd471af2354b5436b4e1cea3",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "D342 修正輪（#653 Sonnet NEEDS_CHANGES）：G7 已由 #655 修正（4f665d55），改寫為「已修正：所有付費呼叫經 ApiGuard」；補 #608（cfbfe4e9）、#617（1742ed06）現況與 PROGRESS #651–#655。只改文件敘述，規則不變"
+    },
+    {
+      "path": "docs/evaluation/R004_SCENE_GEOMETRY_2D_V1.json",
+      "sha256": "f654c9935c1aed58c2215dfadddc92590dec554f81fce453ad9e7c84f9269342",
+      "requires_commit": "a8470a667d4dcb60530642d1b6dfa07518e92f1d",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93#issuecomment-7074936803",
+      "reason": "D346: must_not_enter_exceptions for occluders_full_height + door_openings into scene_context (coordinator decision 2026-11-22); wall projection check passed (F2 #656, PR #664)."
     }
   ]
 }

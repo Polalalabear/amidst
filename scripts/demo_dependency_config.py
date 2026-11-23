@@ -5,6 +5,9 @@ import os
 from pathlib import Path
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'src'))
+from amidst.paths import demo_owned_root  # noqa: E402
+
 REPO = Path(__file__).resolve().parents[1]
 MIN_FREE = 8 * 1024**3
 
@@ -24,7 +27,8 @@ def configuration(path=None):
     config = json.loads(path.read_bytes())
     if config['version'] != 1:
         raise ValueError('OWNED_CONFIG_VERSION')
-    root = Path(os.environ.get('AMIDST_DEMO_HOME', config['owned_root'])).expanduser()
+    # Relative owned_root is repo-relative; a missing root raises OWNED_ROOT_NOT_FOUND.
+    root = demo_owned_root(config['owned_root'])
     if not root.is_absolute() or root.resolve() != root or not root.is_dir():
         raise ValueError('CANONICAL_OWNED_ROOT_REQUIRED: set AMIDST_DEMO_HOME to the transferred owned package')
     manifest = owned_path(REPO, config['dependency_manifest']).read_bytes()
@@ -40,11 +44,13 @@ def resolve_job(job, root):
     return job
 
 
-def install_owned_io_guard(root):
+def install_owned_io_guard(root, *, approved_read_files=(), approved_reads_active=None):
     """Fail if runtime opens home/TMP inputs outside this checkout and owned package.
 
-    Old asset paths may remain opaque provenance inside immutable copied JSON. They
-    cannot become filesystem inputs. OS resources remain available; no model process
+    A caller can grant read access to exact files from a source receipt. Unrelated
+    files at the same root remain forbidden. The optional caller predicate can
+    revoke the approved reads after startup validation. Old asset paths in provenance cannot
+    become filesystem inputs. OS resources remain available; no model process
     or outbound connection is part of the recorded-data demo.
     """
     if Path(sys.prefix).resolve() != (REPO/'.venv').resolve():
@@ -52,6 +58,7 @@ def install_owned_io_guard(root):
     if not Path(sys.base_prefix).resolve().is_relative_to(root/'runtime'):
         raise ValueError('OWNED_PYTHON_BASE_REQUIRED')
     seen = set()
+    approved = frozenset(approved_read_files)
     home = Path.home().resolve()
 
     def audit(event, args):
@@ -63,6 +70,14 @@ def install_owned_io_guard(root):
         if not isinstance(value, (str, bytes, os.PathLike)):
             return
         path = Path(os.fsdecode(value)).resolve()
+        if path in approved:
+            if approved_reads_active is not None and not approved_reads_active():
+                raise ValueError('EXTERNAL_LOCAL_INPUT_DENIED')
+            write_flags = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND
+            if event != 'open' or args[2] & write_flags:
+                raise ValueError('EXTERNAL_PINNED_INPUT_READ_ONLY')
+            seen.add('8cam/'+path.name)
+            return
         if path.is_relative_to(root):
             seen.add('owned/'+str(path.relative_to(root)))
             return
