@@ -750,14 +750,14 @@ export function buildCoreTrackingViewModel(trackResponse, {
     multiView: {
       cameras: multiCameras,
     },
-    topdown: projectTopdown(topdown, cameraPositions, activeCameraId, trackResponse.estimate ?? null),
+    topdown: projectTopdown(topdown, cameraPositions, activeCameraId, trackResponse.display_estimate ?? null),
     reasons: Array.isArray(trackResponse.reasons) ? trackResponse.reasons : [],
   };
 }
 
 // Projects camera display positions and the blind-interval curve (INFERRED, LOW) into the 0..100 SVG box the
 // tracking view draws. Display-only: positions are static-plan sketch coordinates, never measured paths.
-// `estimate` (optional, system output only; Codex supplies the source): { est_xy:[x,y] Blender m, uncertainty_m, track?, wall_segments_xy? }.
+// `display_estimate` (optional response field, display only): { est_xy:[x,y] Blender m, uncertainty_m, track?, wall_segments_xy? }.
 // Missing or malformed -> est_xy / uncertainty_m = 'UNKNOWN'; never filled from Ground Truth or any renderer-side source (#605).
 export function projectTopdown(topdown, cameraPositions, activeCameraId = null, estimate = null) {
   const ok = estimate && typeof estimate === 'object' && !hasForbiddenKeys(estimate) && Array.isArray(estimate.est_xy) && estimate.est_xy.length === 2 && estimate.est_xy.every(Number.isFinite);
@@ -765,6 +765,8 @@ export function projectTopdown(topdown, cameraPositions, activeCameraId = null, 
     est_xy: ok ? estimate.est_xy : 'UNKNOWN',
     uncertainty_m: ok && Number.isFinite(estimate.uncertainty_m) && estimate.uncertainty_m >= 0 ? estimate.uncertainty_m : 'UNKNOWN',
     estimate: ok ? estimate : null,
+    // display_estimate present but UNKNOWN: carry its reason code (raw string) for the UI; absent field -> null (older backend).
+    estimate_reason: !ok && estimate && typeof estimate === 'object' && !hasForbiddenKeys(estimate) && typeof estimate.reason === 'string' && estimate.reason ? estimate.reason : null,
   };
   const base = projectTopdownNodes(topdown, cameraPositions, activeCameraId);
   return { ...base, ...est };
