@@ -16,7 +16,7 @@
 | `docs/agents/{OFFICE_DEMO_MVP,OFFICE_DEMO_PLAN_20261101,OFFICE_DEMO_SCRIPT,OFFICE_DEMO_TASKS,K1_BLOCKERS_DECISION_20261016}.md` | `docs/archive/office/` 同名 | 搬移 | D408，#757 |
 | `screenshots/d128_w_a5_*.png`（3 張） | `docs/history/screenshots/` 同名 | 搬移 | D408，#757 |
 | `docs/index/CODE_DOC_MAP.md` §3（其他套件）、§4（D319 處理結果） | [`docs/index/CODE_DOC_MAP_INACTIVE.md`](CODE_DOC_MAP_INACTIVE.md) | 拆出 | D408，#757 |
-| `local/` 下 D394 清單的項目（uv 快取、pytest 暫存、PR 預覽 checkout、e3 preflight v1／v2、D115 原始 run、r004 八鏡頭原始 PNG、第一版 baseline 原錄製、demo-owned 舊驗證截圖、D133 proxy、P1 clean-room、office-canonical、舊 PR／relock 證據） | **已永久刪除**，文件裡引用的 SHA 收據已經核對不到原檔 | 刪除 | D394；清單 LOCAL `local/evidence/local-necessity-20261127/`，腳本 `local/evidence/delete-20261127/delete.sh`（SHA-256 `e835eac9…6dfe`） |
+| `local/` 下 D394 清單的項目（uv 快取、pytest 暫存、PR 預覽 checkout、e3 preflight v1／v2、D115 原始 run、r004 八鏡頭原始 PNG、第一版 baseline 原錄製、demo-owned 舊驗證截圖、D133 proxy、P1 clean-room、office-canonical、舊 PR／relock 證據） | **已永久刪除**，文件裡引用的 SHA 收據已經核對不到原檔 | 刪除 | D394；清單 LOCAL `local/evidence/local-necessity-20261127/`（`SHA256SUMS` 的 SHA-256 `fcf339190c5de70eabd97624e482cf41df22f039f7357f54c0c700c1b4b18fd2`），腳本 `local/evidence/delete-20261127/delete.sh`（SHA-256 `e835eac9…6dfe`） |
 
 D91 時期（2026-10-27）的封存是**原地加檔頭、不搬**，清單在 [`docs/archive/ARCHIVE_20261027.md`](../archive/ARCHIVE_20261027.md) §1–§6；D408 的搬移也記在同一份的 §7。
 
@@ -24,12 +24,18 @@ D91 時期（2026-10-27）的封存是**原地加檔頭、不搬**，清單在 [
 
 | 日期 | 決策 | PR／commit | 動作 | 內容與證據 |
 | --- | --- | --- | --- | --- |
+| 2026-11-27 | D411 | [#764](https://github.com/Polalalabear/amidst/pull/764) `c96196cb`；本總帳 PR `claude/docs-ledger-progress-d411` | 新增＋更新 | #720 換 pin 後 AC1–AC8（子 session ac720-acceptance，Sonnet，零付費、無頭）：AC8 通過、AC6 未通過、AC5 RULE_ONLY 通過（Agent 未驗證）、其餘部分通過；紀錄 `docs/operations/AC1_AC8_PIN_5727FC9A_20261127.md`，LOCAL `local/evidence/ac-720-20261127/`（`SHA256SUMS` SHA-256 `5e53b7d9171764f7c59a75af5a3e1b0a770bf84fc5e67bbb01f7102c3e5ebb04`）。#720 關閉；後續 issue #770（AC2 絕對時鐘解析）、#771（AC3／AC4 目標框）、#772（AC6 審核面板）、#773（AC7 B-05 hash）。#93 本文：8785 收尾、LIVE 第二段、est_xy＋8CAM 三列改寫，新增 #762、#770–#773 五列 |
+| 2026-11-27 | D411 | [#761](https://github.com/Polalalabear/amidst/pull/761) `16a35980` | 更新 | #633 tokens 鏡像部分退役：`ab_flow.test.mjs`、`ab_menu.test.mjs`、`n6_ceiling_compare.mjs` 改讀正本 `frontend/workbench-v2/tokens.css`；鏡像 `frontend/live-mode/src/tokens.css` **保留**，因為 E3 凍結錄製器 `scripts/evaluation/e3_cases/record.mjs` 從 `frontend/live-mode/src/` 讀它，而 `record.mjs` 的 SHA 釘在 `configs/evaluation/e3_reappearances_v1.json`；`tokens-css-mirror.test.mjs` 改寫理由並加來源檢查。要刪鏡像，得等 E3 凍結解除或重新登記。#633 關閉 |
+| 2026-11-27 | D411 | — （GitHub issue） | 更新＋新增 | #594 關閉（D302 只要求加一個 8CAM run，A4-1-8CAM、B4-1-8CAM 已由 #623 交付）；B-05、r005 8CAM 沒有素材，另開 #762（`owner:codex`、`deferred`） |
+| 2026-11-27 | D413、D414（E6 協調對話請託） | — （#93 本文） | 更新 | #754 合併（`54df53d8`）後同步 #93 本文：更新行、FEAT-EXP-RUN、FEAT-REPORT、FEAT-LIVE-FINISH（#675：D414 預設規則，Agent 選項等 #727）、E6-2（#721 已關閉）；其他內容沒動 |
+| 2026-11-27 | D410（使用者指示） | — （GitHub issue 與標籤）；本總帳更新在 PR `claude/docs-cleanup-ledger-d410` | 更新 | 大整理第 2 步提前：關閉 #717（#723）、#718（#726）、#719（#724）、#710（#714）、#700（gate r5，pin `5727fc9a`）、#612（#623＋#714）、#729（#738）、#659（not planned，併入 #734），每個都留言寫明完成處並清掉狀態標籤。#720、#594、#633 核對後還有未完成項目，留言說明後保持開啟（§3.1.1）。標籤：#733 `ready`＋`in-progress` → `deferred`；#728 `ready` → `deferred`；#740 加 `deferred`（三者依 D407 延後）；#734 移除 `ready`；#732 `owner:codex` → `owner:claude`（D396）；#594 移除 `needs-claude-review`；#479 移除 `pull:ready`；#675 `blocked-user` → `blocked`（卡在 E6 選組，不是等使用者）。開著的 issue 29 → 21 |
+| 2026-11-27 | D410 | — | 更正 | 下一列（D409）的「本 PR」是 [#758](https://github.com/Polalalabear/amidst/pull/758)，merge `285ab8cb` |
 | 2026-11-27 | D409 | 本 PR | 新增 | 建立本總帳；§3 是全專案大整理的盤點（只讀，main `ba7f74f6`） |
 | 2026-11-27 | D408（使用者指示） | — （GitHub 標籤） | 更新 | 已關閉 issue 移除狀態標籤：`in-progress` 17 個（#577–#660）、`ready` 46 個、`blocked` 25 個、`needs-auth` 1 個；複查後四種都是 0 個。#742 的 `in-progress` 在同一天先移除 |
 | 2026-11-27 | D408 | [#757](https://github.com/Polalalabear/amidst/pull/757) `ba7f74f6`（issue #756） | 刪除＋搬移＋新增＋更新 | 刪 14 份舊交接（全文已併入合併文件）；搬 5 份 Office 文件、3 張截圖；新增 `COORDINATOR_HANDOFFS_20261025_20261127.md`、`CODE_DOC_MAP_INACTIVE.md`；`docs/README.md`、`CODE_DOC_MAP.md` 只留現行導覽；`ARCHIVE_20261027.md` 加 §7 對照；CLAUDE.md、20261027 交接的 pin 重新登記 |
 | 2026-11-27 | D407 | [#755](https://github.com/Polalalabear/amidst/pull/755) `84dbbc44` | 更新 | 交接指向改為 20261127b（CLAUDE.md、AGENTS.md、`docs/README.md`）；`Q1Q5_PROGRESS.md` 補到 #755；CODE_DOC_MAP 加 E6／E7、報告、重現包；pin 登記 |
 | 2026-11-27 | D407 | — （#93 本文） | 更新 | 工作清單同步；`real-e2e.mjs` 多畫面格數列關閉（已由 #709 `579b431a` 與 #700 gate r3–r5 涵蓋） |
-| 2026-11-27 | D394 | — （本機） | 刪除 | `local/` 約 8 GB，使用者執行 `delete.sh`，清單見 §1 最後一列；之後的 #729 盤點（LOCAL `local/evidence/cl-inventory-729-20261127/`）結論是剩下的可刪項目只有約 9.6 MB |
+| 2026-11-27 | D394 | — （本機） | 刪除 | `local/` 約 8 GB，使用者執行 `delete.sh`，清單見 §1 最後一列；之後的 #729 盤點（LOCAL `local/evidence/cl-inventory-729-20261127/`，`MANIFEST.sha256` 的 SHA-256 `f20319cc7f34b273b4beffd40bd3d8c5381b1dfd8995f8b8b385bdce81fa0a54`）結論是剩下的可刪項目只有約 9.6 MB |
 | 2026-11-19 | D319／D338 | [#632](https://github.com/Polalalabear/amidst/pull/632) `7ef1426b` | 盤點＋更新 | 第一輪檢索 `SWEEP_D319_PASS1_20261119.md`；處理結果見 `CODE_DOC_MAP_INACTIVE.md`（原 CODE_DOC_MAP §4） |
 | 2026-10-27 | D91 | #263 | 封存（原地） | 91 份歷史文件加「已封存」檔頭，清單在 `ARCHIVE_20261027.md` |
 
@@ -37,24 +43,11 @@ D91 時期（2026-10-27）的封存是**原地加檔頭、不搬**，清單在 [
 
 依據 #93 D408 第 6 點：目前的大工作（E6 結果、E7、報告）**完成後**才開始大整理，GitHub 和本機要一起更新。本節只盤點、不執行；數字取自 2026-11-27 的 `gh`、`git ls-files` 和 `du`。執行時照 §3.6 的順序做，做完一項就移到 §2。
 
-### 3.1 GitHub issue（開著的 29 個）
+### 3.1 GitHub issue（D409 盤點時開著 29 個；D410 關 8 個後是 21 個；2026-11-27 晚上新開 #762、#765–#773 等之後是 26 個）
 
-#### 3.1.1 工作已合併、issue 還開著（可關閉候選）
+#### 3.1.1 工作已合併、issue 還開著
 
-| Issue | 已完成於 | 建議 |
-| --- | --- | --- |
-| #717 E6-1 答案表重算 | #723 `e202110b` | 留言指向 #723 後關閉 |
-| #718 E6 預登草稿 | #726 `017dd61a` | 同上；另外移除錯掛的 `ready`＋`in-progress` |
-| #719 F5 論文／README 收尾 | #724 `88102b91` | 同上 |
-| #720 8785 收尾 | #725 `018e1a5c`、#714 `5727fc9a`、#700 gate r5 | 同上 |
-| #700 換 pin gate | gate r5 全 PASS，pin `5727fc9a`（2026-11-27） | 同上 |
-| #710 前台 3D | #714 `5727fc9a` | 同上 |
-| #612 est_xy | #623 `f8b1a454`；3D 顯示由 #714 完成 | 確認 #605 需求已涵蓋後關閉 |
-| #594 8CAM run | #623；8CAM wall 在 gate r3–r5 都是 PASS | 確認「B-05／r005-8CAM 來源 UNKNOWN」已由 #686 收據解決後關閉 |
-| #633 LIVE 改成 workbench-v2 風格 | #705 `21d6f4c5`、#739 `a3311bcb`（LIVE 樣式收尾） | 確認還有沒有剩餘項目 |
-| #659 F5 論文定稿 | D386：併入 #734 | 以「superseded，併入 #734」關閉 |
-| #729 `local/` 盤點工具 | #738 `a90a7884`；Mac 端由 `cl-inventory-729-20261127` 代跑 | 關閉；後續問題已拆成 #740 |
-| #721 E6-2 實作 | #743 `7dbb4ede`、#746 `037477d3` | **等 E6 結果 PR 合併**，由 E6 協調對話回填後關閉 |
+**全部處理完畢。** D410 關 8 個（#717、#718、#719、#710、#700、#612、#729、#659）。D411 關 #633（#761 部分退役）、#594（D302 已滿足，B-05／r005 8CAM 另開 #762）、#720（AC1–AC8 已跑，#764；後續 #770–#773）。#721 由 E6 協調對話在 #754 合併後關閉。細節見 §2。
 
 #### 3.1.2 等主線（E6／E7）
 - #732（FEAT-EXP-RUN，執行中）、#734／#730（報告）、#727（E7，使用者在 Colab 跑）、#675（LIVE Agent 預設設定，等 E6 選組）、#735（FEAT-LIVE-FINISH，只剩 #675）。
@@ -68,11 +61,8 @@ D91 時期（2026-10-27）的封存是**原地加檔頭、不搬**，清單在 [
 - #93（任務板）、#674（更新紀錄）、#479（報告 epic）。#479 和 #734 的範圍重疊，大整理時決定是否把 #479 併進 #734。
 
 #### 3.1.5 開著的 issue 上不一致的標籤
-- `ready` 和 `in-progress` 同時掛著：#718、#733、#734。
-- `owner:codex`，但實際由 Claude 代做：#732（D396）。
-- `needs-claude-review` 和 `review:claude` 重複：#594、#612。
-- 舊標籤 `pull:ready`：#479。
-- `blocked-user`（#675）和 `blocked` 並存，兩種寫法要統一。
+
+D410 已全部修正，見 §2；複查後開著的 issue 上 `ready`＋`in-progress` 並存、`needs-claude-review`、`blocked-user`、`pull:ready` 都是 0 個。repo 裡 `needs-claude-review`、`blocked-user`、`pull:ready`、`pull:waiting` 這幾個標籤定義本身還在，要不要刪留到大整理決定。
 
 ### 3.2 PR
 開著的只有 #754（E6 結果紀錄骨架，Draft，等 E6 協調對話回填）。不需要整理。
@@ -98,7 +88,7 @@ tag 共 47 個（`archive/*`），保留。
 | `local/runtime` | 238 MB | `live-main` 是 8791 的執行目錄，不能動 |
 | `local/manifests`、`archive`、`logs` | 57 MB、69 MB、0.1 MB | 有引用（見 #729 盤點） |
 
-- 既有盤點：LOCAL `local/evidence/cl-inventory-729-20261127/`（`inventory.json`、`DELETE_LIST.md`、`deletable_candidates_xref.json`）。那次的結論是 77 個可刪候選裡有 59 個其實有被引用，最確定可刪的只有 9 項、約 9.6 MB；D394 已經清過一次。
+- 既有盤點：LOCAL `local/evidence/cl-inventory-729-20261127/`（MANIFEST SHA-256 `f20319cc7f34b273b4beffd40bd3d8c5381b1dfd8995f8b8b385bdce81fa0a54`；`inventory.json`、`DELETE_LIST.md`、`deletable_candidates_xref.json`）。那次的結論是 77 個可刪候選裡有 59 個其實有被引用，最確定可刪的只有 9 項、約 9.6 MB；D394 已經清過一次。
 - 大整理時建議：
   1. E6 結果 PR 合併後，先用 `scripts/inventory_local_assets.py` 重新盤點一次，再做 GitHub 引用反查，流程照 cl-inventory-729。
   2. E6 的所有輸出（`e6-*`）、E7 的上傳包、`neon-datapack`、gate r5 都要保留。舊的 gate 資料夾（`gate-pin-20261123`、`gate-pin-20261124-r3`、`gate-pin-20261127`）是壓縮封存的候選，前提是確認文件引用的 SHA 都還能查到。
@@ -133,7 +123,7 @@ tag 共 47 個（`archive/*`），保留。
 ### 3.6 建議執行順序（大工作完成後）
 
 1. **觸發條件**：E6 結果 PR（#754）合併、#732 回填完成、E7 分析完成、#734 報告數字補上。
-2. **GitHub**（Haiku 執行、協調者核對）：關閉 §3.1.1 的 issue，每個都留言寫明在哪裡完成；修正 §3.1.5 的標籤；#93 工作清單改為只列現行工作。
+2. **GitHub**（Haiku 執行、協調者核對）：~~關閉 §3.1.1 的 issue、修正 §3.1.5 的標籤~~（D410、D411 已做完）；#93 工作清單改為只列現行工作。
 3. **分支**：協調者寫好一條刪除指令（17 支已合併分支），使用者執行；`claude/docs-handoff-20261124` 先處理 `c37a0cc4`；archive 類的分支由使用者決定保留或改成 tag。
 4. **`local/`**：照 §3.4 的流程重新盤點、核對、決定，由使用者刪除。
 5. **文件**：照 §3.5，以 D408 的做法分批搬移，每批一個 PR，附對照表、pin 重新登記、連結檢查。
