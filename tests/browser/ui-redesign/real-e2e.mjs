@@ -113,7 +113,9 @@ for(const [event,start,end,cameras]of[['B-05','13:00:00','13:00:08',2],['A4-1','
  const first=track.sightings[0],t=first.range_us[0]+Math.floor((first.range_us[1]-first.range_us[0])/2);await seek(p,t);await decoded(p,'#ui-case2 .ui-stage-img',1);
  check(await p.locator('#ui-play').isEnabled(),event+' source playback enabled');
  check(await p.locator('#ui-stop-track').isEnabled(),'front-end stop available');
- check(event==='B-05'?(await p.locator('#ui-manual-note').innerText())==='這個場景的追蹤畫面還不能手動改選目標':await p.locator('#ui-manual-list').count()===1,'F3 manual re-selection offered on D124 runs, disclosed elsewhere (#657)');
+ // #686/#657: manual re-selection is offered exactly when the track response comes from a registered core producer (B-05, A4-1, B4-1 all do); the note says "unsupported" only when it does not.
+ const manualProducer=track.provenance?.producer;check(['demo-cross-camera-local-linker','demo-core-agent-track'].includes(manualProducer),event+' track producer supports manual re-selection (got '+manualProducer+')');
+ check(await p.locator('#ui-manual-list').count()===1&&(await p.locator('#ui-manual-note').innerText())!=='這個場景的追蹤畫面還不能手動改選目標','F3 manual re-selection offered on '+event+' (#686), not disclosed as unsupported');
  const singleBar=await p.locator('#ui-track-bar').boundingBox();check(Math.abs(singleBar.y+singleBar.height-viewportHeight)<2,'single bar at viewport bottom');
  await p.locator('.ui-screens').evaluate(el=>{el.scrollTop=el.scrollHeight;});const singleScrolled=await p.locator('#ui-track-bar').boundingBox();check(Math.abs(singleScrolled.y+singleScrolled.height-viewportHeight)<2&&await p.locator('#ui-v1').evaluate(el=>el.scrollTop===0),'single bar fixed while only content scrolls');await p.locator('.ui-screens').evaluate(el=>{el.scrollTop=0;});
  await capture(p,event+'-case2-single',{bar:singleBar,barAfterScroll:singleScrolled,status:track.status,reasons:track.reasons,current:await p.locator('#ui-scrub').inputValue()});
@@ -183,5 +185,9 @@ for(const [name,query,n]of[['r005-location','region=R101',1],['r005-laptop','cla
 await p.goto(base+'?run=A4-1&screen=search&class=car');await decoded(p,'#ui-case1 .ui-shot img',1);check((await p.locator('#ui-case1').innerText()).includes('場景標註：車輛（非偵測）'),'D149 car card explicitly marked as scene annotation');await capture(p,'a4-car-annotation');
 const eightcam = await checkEightCamWall(p, base, check, {required: process.env.UI_QA_REQUIRE_8CAM === '1'});
 if (eightcam) await capture(p, 'a4-8cam-wall', eightcam);
+if (eightcam) {
+ const b4Eightcam = await checkEightCamWall(p, base, check, {required: true, label: 'B4-1'});
+ await capture(p, 'b4-8cam-wall', b4Eightcam);
+}
 await extra.close();check(errors.length===0,'no page errors');check(http.length===0,'no failed API responses');
 }finally{try{await writeFile(out+'/browser-results.json',JSON.stringify({source_head:execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),test_script_sha256:createHash('sha256').update(await readFile(new URL(import.meta.url))).digest('hex'),viewport:{width:1440,height:viewportHeight},checks,assertions,results,playbacks,blindReview,d146Review,observerErrors,errors,http},null,2));console.log(JSON.stringify({checks,screenshots:results.length,errors,http}));}finally{await b.close();}}

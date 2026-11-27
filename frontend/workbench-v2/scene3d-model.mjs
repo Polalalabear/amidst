@@ -7,11 +7,34 @@ import { hasForbiddenKeys } from './topdown-model.mjs';
 
 export const SCENE3D_UNKNOWN = 'UNKNOWN';
 export const SCENE3D_LEGEND = Object.freeze({
-  estimateUnknown: '估計位置 UNKNOWN（預錄模式尚無系統估計來源）',
+  estimateAbsent: '沒有系統估計',
   noWalls: '不確定範圍為圓形，未考慮牆（UNKNOWN：可達區域資料缺少）',
   clipped: '不確定範圍已依牆線裁切（可達區域資料）',
   frustum: '視野錐長度僅為示意，不是實際可見範圍',
 });
+
+// Reason codes of display_estimate (docs/contracts/Q_CORE_SEARCH_TRACK_V1.md, 相容新增：display_estimate). Unknown codes are shown raw.
+export const ESTIMATE_REASON_TEXT = Object.freeze({
+  CALIBRATION_MISSING: '無對應校正，無法估計位置',
+  NO_PROJECTABLE_SELECTED_OBSERVATION: '目前時間點之前沒有被選中的觀測，無法估計位置',
+  AMBIGUOUS_SELECTED_OBSERVATIONS: '最新時間點有多個可投影的已選觀測，無法決定唯一位置',
+  FOOT_TRUNCATED_AT_FRAME_BOTTOM: '腳點被畫面底邊截斷，無法估計位置',
+  GROUND_PROJECTION_UNDEFINED: '地面投影無定義（框座標或投影結果不是有限數），無法估計位置',
+});
+export function estimateUnknownText(reason) {
+  if (reason == null || reason === 'ESTIMATE_SOURCE_MISSING') return SCENE3D_LEGEND.estimateAbsent;
+  const displayReasons = {
+    LAST_OBSERVED_US_INVALID: '最後觀測時間缺少或無效',
+    CURRENT_TIME_INVALID: '播放時間缺少或無效',
+    ESTIMATE_IN_FUTURE: '播放時間早於最後觀測時間',
+    SOURCE_CLOCK_MISSING: '估計來源時鐘缺少',
+    RUN_CLOCK_MISSING: '目前 run 的時鐘缺少',
+    SOURCE_CLOCK_MISMATCH: '估計來源時鐘與目前 run 不符',
+  };
+  if (Object.hasOwn(displayReasons, reason)) return `估計位置 UNKNOWN：${displayReasons[reason]}（${reason}）`;
+  const text = Object.hasOwn(ESTIMATE_REASON_TEXT, reason) ? ESTIMATE_REASON_TEXT[reason] : null;
+  return text ? `估計位置 UNKNOWN：${text}（${reason}）` : `估計位置 UNKNOWN（${reason}）`;
+}
 
 const isPair = v => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite);
 const round = (n, d = 4) => Math.round(n * 10 ** d) / 10 ** d;
@@ -59,11 +82,17 @@ export function clipUncertaintyFan(center, radius, wallSegments, rays = 48) {
 }
 
 /** Validates the optional system estimate; anything malformed or GT-tainted becomes UNKNOWN. */
-export function readEstimate(estimate, currentTUs = null) {
+export function readEstimate(estimate, currentTUs = null, runClockId = null) {
   const unknown = reason => ({ status: SCENE3D_UNKNOWN, reason, xy: null, uncertaintyM: null, track: [], wallSegments: [] });
   if (estimate == null) return unknown('ESTIMATE_SOURCE_MISSING');
   if (hasForbiddenKeys(estimate)) return unknown('FORBIDDEN_KEYS_REJECTED');
-  if (!isPair(estimate.est_xy)) return unknown('EST_XY_MISSING');
+  if (!isPair(estimate.est_xy)) return unknown(estimate.reason || 'EST_XY_MISSING');
+  if (!Number.isFinite(estimate.last_observed_us) || estimate.last_observed_us < 0) return unknown('LAST_OBSERVED_US_INVALID');
+  if (!Number.isFinite(currentTUs) || currentTUs < 0) return unknown('CURRENT_TIME_INVALID');
+  if (typeof estimate.source_clock_id !== 'string' || !estimate.source_clock_id.trim()) return unknown('SOURCE_CLOCK_MISSING');
+  if (typeof runClockId !== 'string' || !runClockId.trim()) return unknown('RUN_CLOCK_MISSING');
+  if (estimate.source_clock_id !== runClockId) return unknown('SOURCE_CLOCK_MISMATCH');
+  if (currentTUs < estimate.last_observed_us) return unknown('ESTIMATE_IN_FUTURE');
   const u = estimate.uncertainty_m;
   const track = (Array.isArray(estimate.track) ? estimate.track : [])
     .filter(p => p && Number.isFinite(p.t_us) && isPair(p.est_xy) && (currentTUs == null || p.t_us <= currentTUs))
@@ -91,12 +120,27 @@ export function readTransitions(transitions, currentTUs) {
   return { switches, blind };
 }
 
+export function scene3dStateText(view) {
+  if (view?.status === 'NO_SIGHTING') return '目前沒有觀測紀錄';
+  return ({ON_CAMERA: '追蹤中', GAP: '盲區（未見目標）', LOST: '目標遺失', PENDING: '目標尚未出現'})[view?.singleView?.segmentKind] ?? '追蹤狀態 UNKNOWN';
+}
+
+export function estimateSummaryText(estimate) {
+  return estimate.status === 'INFERRED'
+    ? `系統估計（推論） · 不確定範圍 ${Number.isFinite(estimate.uncertaintyM) ? `${estimate.uncertaintyM} m` : 'UNKNOWN'} · 身分未確認`
+    : estimateUnknownText(estimate.reason);
+}
+
 export function buildScene3dModel({ view = null, cameraAsset = null, estimate = null } = {}) {
   const single = view?.singleView ?? {};
   const currentTUs = Number.isFinite(view?.currentTUs) ? view.currentTUs : 0;
   const kind = single.segmentKind ?? SCENE3D_UNKNOWN;
   const { switches, blind } = readTransitions(single.transitions, currentTUs);
-  const est = readEstimate(estimate ?? view?.topdown?.estimate ?? null, currentTUs);
+  const topdownReason = view?.topdown?.estimate_reason;
+  const raw = estimate ?? view?.topdown?.estimate ?? null;
+  const est = raw == null && typeof topdownReason === 'string' && topdownReason
+    ? { status: SCENE3D_UNKNOWN, reason: topdownReason, xy: null, uncertaintyM: null, track: [], wallSegments: [] }
+    : readEstimate(raw, view?.currentTUs, view?.runClockId);
   const cameras = buildCameraModels(cameraAsset?.cameras, {
     activeCameraId: single.activeCameraId ?? null,
     gapCameraId: kind === 'GAP' ? single.lastObservedCameraId ?? null : null,
@@ -105,13 +149,15 @@ export function buildScene3dModel({ view = null, cameraAsset = null, estimate = 
   const lastSwitch = switches.at(-1) ?? null;
   const clipped = est.status === 'INFERRED' && est.wallSegments.length > 0 && Number.isFinite(est.uncertaintyM);
   const legend = [SCENE3D_LEGEND.frustum];
-  if (est.status === SCENE3D_UNKNOWN) legend.push(SCENE3D_LEGEND.estimateUnknown);
+  if (est.status === SCENE3D_UNKNOWN) legend.push(estimateUnknownText(est.reason));
   else legend.push(clipped ? SCENE3D_LEGEND.clipped : SCENE3D_LEGEND.noWalls);
   return {
     available: cameras.length > 0,
     catalogSha256: cameraAsset?.source_catalog_sha256 ?? SCENE3D_UNKNOWN,
     currentTUs,
     segmentKind: kind,
+    stateText: scene3dStateText(view),
+    estimateText: estimateSummaryText(est),
     activeCameraId: single.activeCameraId ?? null,
     lastObservedCameraId: single.lastObservedCameraId ?? null,
     cameras,

@@ -33,7 +33,8 @@ This is an engineering demo, not identity, physical-safety, or formal research a
 - [D79 decision-window document](docs/evaluation/Q5_DECISION_WINDOW_D79.md)
 - [A4/B4 scenario cards v1](https://github.com/Polalalabear/amidst/pull/253) (D89; `docs/evaluation/R004_A4B4_SCENARIO_CARDS_V1.md` once #253 merges)
 - [Progress guide](docs/operations/Q1Q5_PROGRESS.md)
-- [Latest coordinator handoff (2026-11-23)](docs/agents/COORDINATOR_HANDOFF_20261123.md)
+- [Latest coordinator handoff (2026-11-27b)](docs/agents/COORDINATOR_HANDOFF_20261127b.md)
+- [E6 plan (D377)](docs/evaluation/E6_PLAN_20261124.md) — current experiment plan: P1/P2, R-N arm, Holm, data separation, staged review
 - [Task board and decision log #93](https://github.com/Polalalabear/amidst/issues/93)
 - [Archive index](docs/archive/ARCHIVE_20261027.md) — superseded Office, 3D-line, Phase 1/2 and early Q1–Q5 documents (D91)
 - [Q1–Q5 product specification](docs/specs/Q1Q5_PRODUCT_SPEC.md) — replaces the archived PRD, system design, data schema and interfaces; §2 data flow and §4.3 Agent request structure (`agent_service.py`, `scene_context.py`, `camera_projection.py`)
@@ -41,6 +42,7 @@ This is an engineering demo, not identity, physical-safety, or formal research a
 - [Agent API wiring audit](docs/engineering/AGENT_API_WIRING_AUDIT_20261120.md) — every model call path, ApiGuard coverage; G7 fixed in #655 (`4f665d55`)
 - [E3 report (F4)](docs/operations/F4_E3_REPORT_658.md) — [#678](https://github.com/Polalalabear/amidst/pull/678) (`3c436357`): H1, H2 and H4 not supported for this dependent integration (D354)
 - [Code ↔ document map](docs/index/CODE_DOC_MAP.md) and [index](docs/index/README.md)
+- [Cleanup ledger](docs/index/CLEANUP_LEDGER.md) (D409) — the only record of inventories, deletions, moves and updates; check it before any cleanup or when a file, branch or asset seems missing
 
 ## Git workflow
 

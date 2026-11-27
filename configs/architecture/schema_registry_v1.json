@@ -2459,6 +2459,16 @@
       "status": "PROPOSED_LITERAL_ONLY_NOT_ADOPTION"
     },
     {
+      "value": "q-core.display-estimate.v1",
+      "source_paths": [
+        "scripts/demo_estimate.py",
+        "docs/contracts/Q_CORE_SEARCH_TRACK_V1.md",
+        "docs/contracts/schemas/q-core.search-track.v1.schema.json"
+      ],
+      "issue_ref": "#612",
+      "status": "PROPOSED_LITERAL_ONLY_NOT_ADOPTION"
+    },
+    {
       "value": "q-core.blind-estimate.v1",
       "source_paths": [
         "docs/contracts/Q_CORE_SEARCH_TRACK_V1.md"
@@ -2653,6 +2663,46 @@
         "docs/contracts/E5_AOPEN_INTERFACE_V1.md"
       ],
       "issue_ref": "#684",
+      "status": "PROPOSED_LITERAL_ONLY_NOT_ADOPTION"
+    },
+    {
+      "value": "e7_decider_runs_v1",
+      "source_paths": [
+        "src/amidst/evaluation/e7_decider_eval.py"
+      ],
+      "issue_ref": "#731",
+      "status": "PROPOSED_LITERAL_ONLY_NOT_ADOPTION"
+    },
+    {
+      "value": "e7_analysis_v1",
+      "source_paths": [
+        "src/amidst/evaluation/e7_scoring_bridge.py"
+      ],
+      "issue_ref": "#731",
+      "status": "PROPOSED_LITERAL_ONLY_NOT_ADOPTION"
+    },
+    {
+      "value": "e6.arm-config.v1",
+      "source_paths": [
+        "configs/evaluation/e6_arms_v1.json"
+      ],
+      "issue_ref": "#721",
+      "status": "PROPOSED_LITERAL_ONLY_NOT_ADOPTION"
+    },
+    {
+      "value": "e6.arm-log.v1",
+      "source_paths": [
+        "scripts/evaluation/e6_arms_run.py"
+      ],
+      "issue_ref": "#721",
+      "status": "PROPOSED_LITERAL_ONLY_NOT_ADOPTION"
+    },
+    {
+      "value": "e6.verdict.v1",
+      "source_paths": [
+        "src/amidst/evaluation/e6_verdict.py"
+      ],
+      "issue_ref": "#721",
       "status": "PROPOSED_LITERAL_ONLY_NOT_ADOPTION"
     }
   ]

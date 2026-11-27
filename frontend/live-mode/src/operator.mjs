@@ -17,6 +17,7 @@ import {HARDSET_ROUTES} from './hardset_routes.mjs';
 import {coverageOf, wallsOf} from './coverage.mjs';
 import {drawCoverageMap, cameraColors} from './coverage_map.mjs';
 import {buildCoverageOverlay} from './coverage_overlay.mjs';
+import {backUrl, isBackKey} from './ui_state.mjs';
 
 const RUNS = ['A4-1-v2-4actor', 'B4-1-v2-4actor'];
 function runId(value) {
@@ -39,7 +40,12 @@ export function createSessionGate(scenario, options, fetcher) {
   let run_id = options.run_id, actor_id = options.actor_id, locked = false;
   const editable = () => { if (locked) throw new Error('SESSION_LOCKED'); };
   return Object.freeze({
-    chooseRun(value) { editable(); run_id = runId(value); },
+    chooseRun(value) {
+      editable();
+      const next = runId(value);
+      if (next !== run_id) actor_id = null;
+      run_id = next;
+    },
     chooseActor(value) { editable(); if (!VARIANTS.includes(value)) throw new Error('ACTOR_UNKNOWN'); actor_id = value; },
     snapshot: () => ({run_id, actor_id, locked}),
     async begin() {
@@ -162,7 +168,7 @@ export async function start(body, {fetcher = globalThis.fetch, query = location.
   const P = {...params(), model: q.get('model') || 'glb'};
   let recordedCase = null;
   if (q.get('auto') === 'recorded') {
-    body.innerHTML = '<main style="padding:5vw"><h1>A · 載入重播劇本</h1><input id="case-file" type="file" accept=".json"><p id="case-status" role="status"></p></main>';
+    body.innerHTML = '<main class="case-loader"><h1>A · 載入重播劇本</h1><input id="case-file" type="file" accept=".json"><p id="case-status" role="status"></p></main>';
     recordedCase = await new Promise(resolve => {
       body.querySelector('#case-file').onchange = async event => {
         try { resolve(validateCase(JSON.parse(await event.target.files[0].text()))); }
@@ -184,39 +190,43 @@ export async function start(body, {fetcher = globalThis.fetch, query = location.
     return enter(body, P, session, {fetcher, mouse: options.mouse, gltf, recordedCase});
   }
   if (options.skip) return begin();
-  body.insertAdjacentHTML('beforeend', `<main id="ab-menu" style="box-sizing:border-box;min-height:100%;padding:4vh 5vw;max-width:1200px;margin:auto">
-    <h1>A · 選擇場景與角色</h1><h2>1 · 場景</h2><div id="ab-runs" style="display:flex;gap:16px"></div>
-    <h2>2 · 角色</h2><div id="ab-actors" style="display:flex;gap:16px;flex-wrap:wrap"></div>
+  body.insertAdjacentHTML('beforeend', `<main id="ab-menu" class="ab-menu">
+    <h1>A · 選擇場景與角色</h1><h2>1 · 場景</h2><div id="ab-runs" class="ab-runs"></div>
+    <h2>2 · 角色</h2><div id="ab-actors" class="ab-actors"></div>
     <p>WASD 移動 · Shift 跑 · 滑鼠轉視角。開始後只能重新載入來換場景或角色。</p>
-    <button id="ab-begin" disabled style="padding:12px 36px">開始</button> <span id="ab-status" role="status">載入外觀…</span></main>`);
+    <button id="ab-begin" disabled>開始</button> <span id="ab-status" role="status">載入外觀…</span></main>`);
   const doc = body.ownerDocument, runButtons = [], cards = [];
-  let menuReady = false;
+  let menuReady = false, previewUnavailable = false;
   const beginButton = body.querySelector('#ab-begin'), status = body.querySelector('#ab-status');
   function update() {
     const selected = gate.snapshot(), run = scenario.runs.find(r => r.run_id === selected.run_id);
-    for (const b of runButtons) { const active = b.dataset.run === selected.run_id; b.setAttribute('aria-pressed', active); b.style.outline = active ? '3px solid #f5a623' : ''; }
+    for (const b of runButtons) { const active = b.dataset.run === selected.run_id; b.setAttribute('aria-pressed', active); }
     for (const card of cards) {
       const id = card.dataset.actor, a = run.actors.find(a => a.actor_id === id);
       card.querySelector('small').textContent = `${(a.waypoints[0].t_us / 1e6).toFixed(1)}–${(a.waypoints.at(-1).t_us / 1e6).toFixed(1)} s`;
-      const active = id === selected.actor_id; card.setAttribute('aria-pressed', active); card.style.outline = active ? '3px solid #f5a623' : '';
+      const active = id === selected.actor_id; card.setAttribute('aria-pressed', active);
     }
     beginButton.disabled = !menuReady || !selected.actor_id;
+    if (menuReady) {
+      status.textContent = selected.actor_id ? `已選角色 ${selected.actor_id}，可按「開始」` : '請選角色';
+      if (previewUnavailable) status.textContent += '（預覽無法顯示，可依色塊選角色）';
+    }
   }
   for (const id of RUNS) {
     const b = doc.createElement('button'); b.dataset.run = id; b.textContent = `${id.replace('-v2-4actor', '')} · ${scenario.runs.find(r => r.run_id === id).duration_us / 1e6} s`;
-    b.style.cssText = 'padding:18px 36px'; b.onclick = () => { gate.chooseRun(id); update(); }; body.querySelector('#ab-runs').append(b); runButtons.push(b);
+    b.className = 'ab-run'; b.onclick = () => { gate.chooseRun(id); update(); }; body.querySelector('#ab-runs').append(b); runButtons.push(b);
   }
   try {
     const asset = await fetcher('/data/character.glb'); if (!asset.ok) throw new Error('CHARACTER_LOAD_FAILED');
     const buffer = await asset.arrayBuffer(), colors = variantSwatches(buffer);
     for (const id of VARIANTS) {
-      const card = doc.createElement('button'); card.dataset.actor = id; card.style.cssText = 'width:180px;padding:10px;background:#242b35;color:inherit;border:1px solid #687380;border-radius:8px';
-      card.innerHTML = `<canvas data-preview="${id}" width="160" height="170" hidden></canvas><p><span style="display:inline-block;width:18px;height:18px;background:${colors[id]}"></span> <b>角色 ${id}</b></p><small></small>`;
+      const card = doc.createElement('button'); card.dataset.actor = id; card.className = 'ab-actor'; card.style.setProperty('--actor-swatch', colors[id]);
+      card.innerHTML = `<canvas data-preview="${id}" width="160" height="170" hidden></canvas><p><span class="actor-swatch"></span> <b>角色 ${id}</b></p><small></small>`;
       card.onclick = () => { gate.chooseActor(id); update(); }; body.querySelector('#ab-actors').append(card); cards.push(card);
     }
-    update(); status.textContent = '請選角色';
+    update();
     // GLB parse/render failure keeps the metadata-derived swatches and usable selection.
-    try { gltf = await makeLoader().parseAsync(buffer, '/data/'); cleanup = preview(body, gltf); } catch { status.textContent = '預覽無法顯示；可依色塊選角色'; }
+    try { gltf = await makeLoader().parseAsync(buffer, '/data/'); cleanup = preview(body, gltf); } catch { previewUnavailable = true; }
     menuReady = true; update();
     beginButton.onclick = async () => {
       beginButton.disabled = true; runButtons.forEach(b => { b.disabled = true; }); cards.forEach(b => { b.disabled = true; }); status.textContent = '開始…';
@@ -261,14 +271,25 @@ export function makeOperatorView(world, {overlay = null, xray = false} = {}) {
 }
 
 async function runOperator(body, P, session, {fetcher, mouse, gltf, recordedCase}) {
-  body.insertAdjacentHTML('beforeend', `<div id="op"><div id="view-wrap"><canvas id="view"></canvas><div id="xray-notice" role="status" hidden>${XRAY_NOTICE}</div></div><div id="panel"><h2>A · 操作端</h2>
-    <p>WASD 移動 · Shift 跑 · 點畫布鎖定滑鼠（Esc 釋放）；不支援鎖定時按住左鍵拖曳。</p>
-    <p>換場景或角色請重新載入。</p><button id="ab-download">下載 A 紀錄</button><p id="stats" class="kv"></p>
-    <h3>鏡頭覆蓋</h3><canvas id="cover-map" width="320" height="320" aria-label="鏡頭位置、可視範圍與盲區小地圖"></canvas>
-    <p class="kv">色塊：各鏡頭被牆裁切後的可視範圍；紅格：所有鏡頭都看不到的盲區；紅點：你。</p>
-    <button id="xray-toggle" aria-pressed="false">透視：關</button>
-    <p id="crowd-warning" role="status" hidden>人群模擬錯誤（已跳過該步）</p></div></div>`);
-  if (P.record) body.querySelector('#panel').insertAdjacentHTML('beforeend',
+  body.insertAdjacentHTML('beforeend', `<div id="op"><div id="view-wrap"><canvas id="view"></canvas><div id="xray-notice" role="status" hidden>${XRAY_NOTICE}</div></div>
+    <div id="hud-tl"><button id="op-back" type="button" title="回到場景選單（Esc）">← 返回</button>
+      <div id="hud-card" class="hud-card"><dl id="hud-info"><dt>場景</dt><dd id="hud-run"></dd><dt>角色</dt><dd id="hud-actor"></dd><dt>追蹤鏡頭</dt><dd id="hud-cam">—</dd>
+        <dt>模式</dt><dd id="hud-mode"></dd><dt>延遲</dt><dd id="hud-lat">—</dd></dl><p id="hud-status" class="kv"></p></div>
+      <details id="hud-tools" class="hud-card" open><summary>工具</summary><div class="tools-body">
+        <p>WASD 移動 · Shift 跑 · 點畫面鎖定滑鼠（Esc 釋放，再按 Esc 返回）</p>
+        <button id="ab-download">下載 A 紀錄</button><button id="xray-toggle" aria-pressed="false">透視：關</button>
+        <p id="crowd-warning" role="status" hidden>人群模擬錯誤（已跳過該步）</p></div></details></div>
+    <div id="hud-tr"><button id="map-toggle" type="button" aria-pressed="true" class="hud-card map-toggle">小地圖：開</button>
+      <div id="map-wrap"><canvas id="cover-map" width="320" height="320" aria-label="鏡頭位置、可視範圍與盲區小地圖"></canvas></div></div></div>`);
+  const stats = body.querySelector('#stats') || body.querySelector('#hud-status');
+  body.querySelector('#op-back').onclick = () => { location.assign(backUrl()); };
+  addEventListener('keydown', e => { if (isBackKey(e, body.ownerDocument)) location.assign(backUrl()); });
+  const mapToggle = body.querySelector('#map-toggle'), mapWrap = body.querySelector('#map-wrap');
+  mapToggle.onclick = () => { const on = mapWrap.hidden; mapWrap.hidden = !on; mapToggle.setAttribute('aria-pressed', String(on)); mapToggle.textContent = on ? '小地圖：開' : '小地圖：關'; mapToggle.blur(); };
+  body.querySelector('#hud-run').textContent = session.run_id.replace('-v2-4actor', '');
+  body.querySelector('#hud-actor').textContent = session.actor_id;
+  body.querySelector('#hud-mode').textContent = P.record ? '錄製' : P.script ? `劇本 ${P.script}` : P.auto ? '自動' : '手動';
+  if (P.record) body.querySelector('#hud-tools .tools-body').insertAdjacentHTML('beforeend',
     '<button id="record-stop">結束錄製</button> <button id="case-download">下載重播劇本</button><p><label>附加同局 B 紀錄 <input id="case-actions" type="file" accept=".json"></label></p><button id="replay-system-download">下載重播系統紀錄</button>');
   const {scenario, world, cams, n6, config, geometry} = await setupWorld(P, {scenario: true});
   if (gltf) world.characterGltf = gltf;
@@ -292,7 +313,7 @@ async function runOperator(body, P, session, {fetcher, mouse, gltf, recordedCase
   const playback = recordedCase ? createPlayback(recordedCase, crowd, bindings) : null;
   const people = new Map();
   for (const actor of run.actors) people.set(actor.actor_id, await makePerson(P.model, world, actor.actor_id === 'C' ? 'blue' : actor.actor_id === 'B' ? 'orange' : 'red', actor.actor_id));
-  const view = body.querySelector('#view'), stats = body.querySelector('#stats');
+  const view = body.querySelector('#view');
   const renderer = new THREE.WebGLRenderer({canvas: view, antialias: true}), vcam = new THREE.PerspectiveCamera(55, 1, .1, 200);
   function resize() { renderer.setSize(view.clientWidth, view.clientHeight, false); vcam.aspect = view.clientWidth / view.clientHeight; vcam.updateProjectionMatrix(); }
   resize(); addEventListener('resize', resize);
@@ -435,6 +456,8 @@ async function runOperator(body, P, session, {fetcher, mouse, gltf, recordedCase
       capturedEvents = snap.events.length;
       log.ticks.push({...row, t_infer_capture_ms: header.t_capture_ms, t_send: tSend, t_resp: tResp, t_post: now(), timing: res.timing_ms,
         active: res.tracking?.active_cam, state: res.tracking?.state, schedule: res.schedule});
+      body.querySelector('#hud-cam').textContent = res.tracking?.active_cam?.replace('CAM_', '') || '—';
+      body.querySelector('#hud-lat').textContent = `${(tResp - tSend).toFixed(0)} ms`;
       log.sent++; stats.textContent = `tick ${tick} · sent ${log.sent} · dropped ${log.dropped} · round-trip ${(tResp - tSend).toFixed(0)} ms`; tick++;
     } catch (error) { if (P.record) { finished = true; window.__recordingError = error.message; } stats.textContent = `擷取失敗：${error.message}`; log.errors ||= []; log.errors.push({tick, error: error.message}); }
     finally { inflight = false; }
