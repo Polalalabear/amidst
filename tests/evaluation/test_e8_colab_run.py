@@ -1,4 +1,8 @@
 """E8 Colab orchestration (#780): grouping, the §6.3 4 h rule, resumable checkpoints and SMOKE backends (no models, no GPU)."""
+import json
+
+import pytest
+
 from amidst.evaluation import e8_colab_run as C
 from amidst.evaluation import e8_requests as R
 
@@ -51,3 +55,37 @@ def test_smoke_backends_are_deterministic_and_parse():
     ans, err = R.answer_with_vlm(req, C.smoke_vlm)
     assert err is None and ans['answer'] in ('SELECT', 'KEEP', 'NOT_VISIBLE')
     assert C.baseline_ask('NEAREST_RED')(req)[0] == R.baseline_answer('NEAREST_RED', req)
+
+
+def test_handoff_groups_have_their_own_names_and_checkpoint_files(tmp_path, monkeypatch):
+    assert C.HANDOFF_GROUPS == (('B1+laya_typed@L2+IMMEDIATE-RERUN', 'IMMEDIATE-RERUN'), ('B1+laya_typed@L2+CONFIRMED', 'CONFIRMED'))
+    assert C.PREFLIGHT_CASES == ('E3-C2', 'E3-C1', 'E6-S03')
+    seen = []
+
+    def blog(pack, graph, cid, group, ask, level, latency, policy=None):
+        seen.append((cid, group, level, latency, policy))
+        return {'case_id': cid, 'e8': {'log': [{'trigger': 'AMBIGUOUS', 'latency_s': 0.5, 'adoption': {'cross_camera': True, 'stable': True},
+                                                'confirm': {'result': 'CONFIRM_KEEP'}}, {'trigger': 'CONFIRM', 'latency_s': 0.25}]}}
+    monkeypatch.setattr(C, 'part2_blog', blog)
+    pack = {'cases': {'E3-C1': {}, 'E3-C2': {}}}
+    C.save_group_checkpoint(tmp_path, 'B1+laya_typed@L2', 'part2_ZERO_LATENCY', {'group': 'B1+laya_typed@L2'}, {'f': 1})   # r1's file
+    for group, policy in C.HANDOFF_GROUPS:
+        res, resumed = C.run_part2_group(pack, {}, group, None, 'L2', 'ZERO_LATENCY', tmp_path, {'f': 1}, policy=policy)
+        assert not resumed and res['group'] == group and res['adoption_policy'] == policy and res['asks'] == 4
+        assert res['summary'] == {'calls': 4, 'trigger_calls': 2, 'confirm_calls': 2, 'model_s': 1.5, 'cross_camera_suggestions': 2,
+                                  'cross_camera_stable': 2, 'held': {'CONFIRM_KEEP': 2}}
+        assert C.run_part2_group(pack, {}, group, None, 'L2', 'ZERO_LATENCY', tmp_path, {'f': 1}, policy=policy)[1]       # resumes
+    names = sorted(p.name for p in (tmp_path / 'checkpoints').glob('*.json'))
+    assert names == [f'{g}__part2_ZERO_LATENCY.json' for g in
+                     ('B1+laya_typed@L2+CONFIRMED', 'B1+laya_typed@L2+IMMEDIATE-RERUN', 'B1+laya_typed@L2')]
+    assert json.loads((tmp_path / 'checkpoints' / names[2]).read_text())['result'] == {'group': 'B1+laya_typed@L2'}      # untouched
+    assert len(seen) == 4 and {s[2:4] for s in seen} == {('L2', 'ZERO_LATENCY')}
+
+
+def test_preflight_runs_both_policies_and_writes_no_checkpoint(tmp_path, monkeypatch):
+    monkeypatch.setattr(C, 'part2_blog', lambda pack, graph, cid, group, ask, level, latency, policy=None: {'e8': {'log': []}})
+    out = C.handoff_preflight({'cases': {c: {} for c in C.PREFLIGHT_CASES}}, {}, None)
+    assert [(g, v['policy'], list(v['blogs'])) for g, v in out.items()] == [(g, p, list(C.PREFLIGHT_CASES)) for g, p in C.HANDOFF_GROUPS]
+    assert not list(tmp_path.rglob('*.json'))
+    with pytest.raises(RuntimeError, match='PREFLIGHT_CASES_MISSING'):
+        C.handoff_preflight({'cases': {'E3-C1': {}}}, {}, None)

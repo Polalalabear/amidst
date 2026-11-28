@@ -114,3 +114,40 @@ def test_two_rounds_checkpoints_are_merged_without_double_counting(tmp_path):
         assert sorted(r['group'] for r in recs) == ['qwen3b', 'qwen7b'] and list(part2) == ['B1+FIRST_RED|ZERO_LATENCY']
     miss = SR.missing_part1_cells(recs)
     assert {'model': 'qwen7b', 'level': 'L4', 'perm': 'p0'} in miss and {'model': 'qwen7b', 'level': 'L2', 'perm': 'p0'} not in miss
+
+
+def test_handoff_groups_enter_per_group_next_to_the_r1_group(tmp_path, monkeypatch):
+    """#780: r1 zip + follow-up zip -> B1, the r1 immediate group and the two replay groups are scored side by side."""
+    from amidst.evaluation.e7_colab_runtime import save_group_checkpoint
+    r1, new = tmp_path / 'r1', tmp_path / 'handoff'
+    old = 'B1+laya_typed@L2'
+    names = (old, old + '+IMMEDIATE-RERUN', old + '+CONFIRMED')
+    for d, group in ((r1, names[0]), (new, names[1]), (new, names[2])):
+        save_group_checkpoint(d, group, 'part2_ZERO_LATENCY', {'group': group, 'latency': 'ZERO_LATENCY',
+                              'blogs': {'C1': {'g': group, 'e8': {'log': [{}]}}}}, {})
+    pack = tmp_path / 'pack'
+    (pack / 'requests').mkdir(parents=True)
+    (pack / 'scoring_only').mkdir()
+    (pack / 'part2').mkdir()
+    (pack / 'requests' / 'e8_part1.jsonl').write_text('')
+    (pack / 'scoring_only' / 'answer_table.json').write_text('{}')
+    (pack / 'part2' / 'cases.json').write_text(json.dumps({'C1': {'family': 'F', 'b1_frozen': 'b1.json'}}))
+    (pack / 'b1.json').write_text('{}')
+    idx = tmp_path / 'idx.json'
+    idx.write_text(json.dumps({'gt_roots': {'C1': str(tmp_path)}, 'decision_points': [
+        {'base_id': 'C1|t10', 'case_id': 'C1', 'tick': 10, 'type': 'X', 'family': 'F', 'gt_regime_frozen': 'VISIBLE'}]}))
+    monkeypatch.setattr(SR, 'gt_actors', lambda root, cid: ({}, {10: None}))
+    monkeypatch.setattr(SR.S8, 'regime_from_gt', lambda actor: 'VISIBLE')
+    monkeypatch.setattr(SR.F4, 'load_scorer', lambda path: None)
+    monkeypatch.setattr(SR.F4, 'run_scores', lambda sc, case, alog, doc: {'classes': {10: 'CORRECT'}, 'primary': {
+        'wrong_person_s': 1.0, 'wrong_person_only_s': 0.0, 'wrong_camera_s': 1.0, 'lost_s': 0.0, 'false_lock_s': 0.0,
+        'follow_rate': 0.5, 'visible_ticks': 10}})
+    monkeypatch.setattr(SR.S8, 'summary', lambda *a, **k: {
+        'selection': {'selected': {'model': 'laya_typed', 'level': 'L2'}}, 'regimes': {}, 'primary': {}, 'secondary': {},
+        'union_answerable': None, 'position_bias': {'first_option_rate': {}}})
+    monkeypatch.setattr(SR.S8, 'conclusion', lambda *a, **k: 'INCONCLUSIVE')
+    monkeypatch.setattr(SR, 'part2_hypotheses', lambda *a: {'H2': {}, 'S3': {}, 'S4': {}})
+    res = SR.score([r1, new], pack, idx)
+    assert sorted(res['part2']['per_group']) == sorted(('B1', *names))
+    assert res['part2']['per_group'][names[2]]['wrong_camera_s'] == 1.0 and res['part2']['per_group'][names[2]]['asks'] == 1
+    assert res['part2']['selected_group'] == old and list(res['part2']['sensitivity_model_groups']) == [old]    # r1 stays primary

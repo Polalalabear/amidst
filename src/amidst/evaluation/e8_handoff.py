@@ -12,6 +12,7 @@ Application (§3.3): KEEP nothing; SELECT resets the tracker onto the option's g
 NOT_VISIBLE sets the tracker LOST and shows nothing for 1.0 s; invalid = KEEP with fallback_reason.
 Latency (§3.4): ZERO_LATENCY applies at the trigger tick; MEASURED at the first tick with (t'-t)*0.2 s > latency, the SELECT box chained
 with e3_f4_run.chain_box (IoU >= 0.3) or EXPIRED. No Ground Truth anywhere; identity stays UNCONFIRMED.
+Adoption-time replay (#780, D422): ``E8AdoptionDecider`` runs the same loop with policy IMMEDIATE-RERUN or CONFIRMED.
 """
 from __future__ import annotations
 
@@ -30,6 +31,7 @@ SUPPRESS_TICKS = 5
 GATE_M = 4.0
 AMBIG_SPREAD_M = 1.5
 BOX_RADIUS_M = 1.5   # = e3_f4_run.CONFIG['box_radius_m'] (display rule)
+ADOPTION_POLICIES = ('IMMEDIATE-RERUN', 'CONFIRMED')
 
 
 def b1_display(tracking: dict, out: dict) -> dict | None:
@@ -140,6 +142,22 @@ class E8HandoffDecider:
             self.lost_ask = tick
         if kind == 'AMBIGUOUS':
             self.amb_ask = tick
+        _req, ans, err, lat, disp, entry = self._call(kind, tick, tracking, out)
+        xy = self._ground_of(tick, disp.get('camera_id'), disp.get('detection_id')) if disp['kind'] == 'BOX' else None
+        if self.latency == 'ZERO_LATENCY' or ans is None or ans['answer'] == 'KEEP':
+            self._apply(tick, t_s, tracker, tracking, entry, ans, disp, xy)
+            return
+        due = tick + 1
+        while (due - tick) * TICK_S <= (lat or 0.0):
+            due += 1
+        box = None
+        if ans['answer'] == 'SELECT':
+            i = int(disp['detection_id'][1:]) - 1
+            box = list(out[disp['camera_id']][i]['bbox'])
+        self.pending = {'due': due, 'ans': ans, 'disp': disp, 'box': box, 'history': [], 'entry': entry}
+
+    def _call(self, kind, tick, tracking, out):
+        """One model call on this tick's observation, logged. The trigger clocks are the caller's."""
         cands = self.cands_by_tick.get(tick, [])
         req = R.build_request(case_id=self.case_id, dataset_group=self.group, tick=tick, level=self.level, perm='p0', cands=cands,
                               camera_ids=self.cams, snapshot=self.prev, keep_display=b1_display(tracking, out), scene=self.scene,
@@ -153,18 +171,7 @@ class E8HandoffDecider:
         self.model_latency.append(lat)
         self.calls_log.append({'request_id': req['request_id'], 'trigger': kind})
         self.records.append({'tick': tick, 'answer': ans and ans['answer'], 'error': err})
-        xy = self._ground_of(tick, disp.get('camera_id'), disp.get('detection_id')) if disp['kind'] == 'BOX' else None
-        if self.latency == 'ZERO_LATENCY' or ans is None or ans['answer'] == 'KEEP':
-            self._apply(tick, t_s, tracker, tracking, entry, ans, disp, xy)
-            return
-        due = tick + 1
-        while (due - tick) * TICK_S <= (lat or 0.0):
-            due += 1
-        box = None
-        if ans['answer'] == 'SELECT':
-            i = int(disp['detection_id'][1:]) - 1
-            box = list(out[disp['camera_id']][i]['bbox'])
-        self.pending = {'due': due, 'ans': ans, 'disp': disp, 'box': box, 'history': [], 'entry': entry}
+        return req, ans, err, lat, disp, entry
 
     def _advance_pending(self, tick, t_s, tracker, tracking, out):
         from e3_f4_run import chain_box   # scripts/evaluation on sys.path (notebook / tests)
@@ -185,6 +192,94 @@ class E8HandoffDecider:
         i = next(i for i, d in enumerate(out[disp['camera_id']]) if list(d['bbox']) == chained)
         xy = self._ground_of(tick, disp['camera_id'], f'D{i + 1}')
         self._apply(tick, t_s, tracker, tracking, entry, ans, {**disp, 'detection_id': f'D{i + 1}'}, xy)
+
+
+# ------------------------------------------------------------------------------------------------ adoption-time replay (#780, D422)
+class E8AdoptionDecider(E8HandoffDecider):
+    """Same triggers, requests and model as the base decider; only WHEN a cross-camera SELECT is adopted differs. ZERO_LATENCY only.
+
+    IMMEDIATE-RERUN: the base behaviour (adopt at the ask tick); the log only gains the ``adoption`` audit fields.
+    CONFIRMED: a SELECT that would move a stably tracked target (TRACKING, lost_ticks 0) to another camera is held. At the next tick,
+    after the rule tracker's own update:
+      1. the tracker already moved to that camera -> nothing is reset (SUPERSEDED_BY_RULE, no call);
+      2. the held box cannot be chained (IoU >= 0.3) in that camera, or the chained detection has no ground point -> dropped (no call);
+      3. the same model is asked again on this tick's observation; only a SELECT whose option contains (that camera, chained detection)
+         adopts it. Any other answer drops it and has no other effect.
+    The confirming call does not move the trigger clocks, and confirmations are not chained.
+    """
+
+    def __init__(self, ask: Callable, *, policy: str, **kw):
+        if policy not in ADOPTION_POLICIES:
+            raise ValueError('BAD_ADOPTION_POLICY')
+        super().__init__(ask, **kw)
+        if self.latency != 'ZERO_LATENCY':
+            raise ValueError('ADOPTION_REPLAY_ZERO_LATENCY_ONLY')
+        self.policy = policy
+        self.held: dict | None = None
+        self._out: dict = {}
+
+    def step(self, tick, t_s, tracker, tracking, out, frames):
+        self._out = out
+        if self.held is not None:
+            self._confirm(tick, t_s, tracker, tracking, out)
+        return super().step(tick, t_s, tracker, tracking, out, frames)
+
+    def _apply(self, tick, t_s, tracker, tracking, entry, ans, disp, xy):
+        if ans is None or ans['answer'] != 'SELECT' or xy is None:
+            super()._apply(tick, t_s, tracker, tracking, entry, ans, disp, xy)
+            return
+        cam = disp['camera_id']
+        cross = cam != tracker.active
+        stable = tracking.get('state') == 'TRACKING' and not tracking.get('lost_ticks')
+        entry['adoption'] = {'from_cam': tracker.active, 'to_cam': cam, 'detection_id': disp['detection_id'], 'cross_camera': cross,
+                             'stable': stable,
+                             'distance_to_estimate_m': None if tracker.est is None else round(math.dist(xy, tracker.est), 3)}
+        if self.policy != 'CONFIRMED' or not (cross and stable):
+            super()._apply(tick, t_s, tracker, tracking, entry, ans, disp, xy)
+            return
+        box = list(self._out[cam][int(disp['detection_id'][1:]) - 1]['bbox'])
+        entry.update(applied='HELD', applied_tick=None)
+        entry['confirm'] = {'tick': None, 'result': 'UNRESOLVED_END', 'asked': False, 'detection_id': None}   # overwritten next tick
+        self.held = {'camera_id': cam, 'box': box, 'entry': entry}
+
+    def _confirm(self, tick, t_s, tracker, tracking, out):
+        held, self.held = self.held, None
+        entry, cam = held['entry'], held['camera_id']
+        note = entry['confirm']
+        note['tick'] = tick
+
+        def drop(result):
+            note['result'] = result
+            entry['applied'] = 'DROPPED'
+
+        if tracker.active == cam:
+            drop('SUPERSEDED_BY_RULE')
+            return
+        from e3_f4_run import chain_box   # scripts/evaluation on sys.path (notebook / tests)
+        boxes = [list(d['bbox']) for d in out.get(cam, [])]
+        chained = chain_box(held['box'], cam, [{cam: boxes}])
+        if chained is None:
+            drop('CHAIN_EXPIRED')
+            return
+        did = f'D{boxes.index(chained) + 1}'
+        note['detection_id'] = did
+        xy = self._ground_of(tick, cam, did)
+        if xy is None:
+            drop('NO_GROUND_POINT')
+            return
+        req, ans, _err, _lat, disp, call = self._call('CONFIRM', tick, tracking, out)
+        call['confirm_of'] = entry['tick']
+        note['asked'] = True
+        if ans is None:
+            drop('CONFIRM_INVALID')
+        elif ans['answer'] != 'SELECT':
+            drop(f"CONFIRM_{ans['answer']}")
+        elif [cam, did] not in [list(m) for o in req['options'] if o['key'] == ans['option'] for m in o['members']]:
+            drop('CONFIRM_OTHER_OPTION')
+        else:
+            self._select(tick, t_s, tracker, tracking, cam, xy)
+            note['result'] = 'CONFIRMED'
+            entry.update(applied='SELECT_CONFIRMED', applied_tick=tick)
 
 
 # ------------------------------------------------------------------------------------------------ driver

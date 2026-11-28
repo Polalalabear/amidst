@@ -176,24 +176,70 @@ def _rows(pack: dict, cid: str) -> list[dict]:
     return [json.loads(x) for x in (pack['root'] / pack['cases'][cid]['ticks']).read_text().splitlines() if x.strip()]
 
 
+def part2_blog(pack: dict, graph: dict, cid: str, group: str, ask: Callable, level: str, latency: str,
+               policy: str | None = None) -> dict:
+    """One closed-loop case as an e3-f4.b-log.v1 row log. ``policy``: None = the E8 decider; else the adoption-time replay."""
+    meta = pack['cases'][cid]
+    rows = _rows(pack, cid)
+    scene = scene_for(pack, cid)
+    kw = {'case_id': cid, 'dataset_group': meta['dataset_group'], 'camera_ids': meta['cameras'],
+          'cands_by_tick': {r['tick']: r['cands'] for r in rows}, 'level': level, 'scene': scene,
+          'scene_sha256': meta['scene_context_sha256'], 'latency': latency}
+    dec = H.E8HandoffDecider(ask, **kw) if policy is None else H.E8AdoptionDecider(ask, policy=policy, **kw)
+    res = H.run_case(rows, meta['cameras'], pack['root'] / 'part2' / 'cameras.catalog.json', graph, scene, dec)
+    e8 = {'level': level, 'latency_mode': latency, 'log': res['log']}
+    if policy is not None:
+        e8['adoption_policy'] = policy
+    return {'schema_version': 'e3-f4.b-log.v1', 'case_id': cid, 'arm': group, 'k': 1, 'rows': res['rows'], 'calls': [], 'e8': e8,
+            'identity': 'UNCONFIRMED'}
+
+
 def run_part2_group(pack: dict, graph: dict, group: str, ask: Callable, level: str, latency: str, output_dir: Path,
-                    fingerprint: dict) -> tuple[dict, bool]:
+                    fingerprint: dict, *, policy: str | None = None) -> tuple[dict, bool]:
     """One closed-loop group over every case; b-logs in the e3-f4.b-log.v1 row format for the Mac scorer. Resumable."""
     mode = f'part2_{latency}'
     done = load_group_checkpoint(output_dir, group, mode, fingerprint)
     if done is not None:
         return done, True
-    blogs = {}
-    for cid, meta in pack['cases'].items():
-        rows = _rows(pack, cid)
-        scene = scene_for(pack, cid)
-        dec = H.E8HandoffDecider(ask, case_id=cid, dataset_group=meta['dataset_group'], camera_ids=meta['cameras'],
-                                 cands_by_tick={r['tick']: r['cands'] for r in rows}, level=level, scene=scene,
-                                 scene_sha256=meta['scene_context_sha256'], latency=latency)
-        res = H.run_case(rows, meta['cameras'], pack['root'] / 'part2' / 'cameras.catalog.json', graph, scene, dec)
-        blogs[cid] = {'schema_version': 'e3-f4.b-log.v1', 'case_id': cid, 'arm': group, 'k': 1, 'rows': res['rows'], 'calls': [],
-                      'e8': {'level': level, 'latency_mode': latency, 'log': res['log']}, 'identity': 'UNCONFIRMED'}
+    blogs = {cid: part2_blog(pack, graph, cid, group, ask, level, latency, policy) for cid in pack['cases']}
     result = {'group': group, 'level': level, 'latency': latency, 'blogs': blogs,
               'asks': sum(len(b['e8']['log']) for b in blogs.values())}
+    if policy is not None:
+        result.update(adoption_policy=policy, summary=adoption_summary(blogs))
     save_group_checkpoint(output_dir, group, mode, result, fingerprint)
     return result, False
+
+
+# ------------------------------------------------------------------------------------------------ adoption-time replay (#780, D422)
+HANDOFF_MODEL, HANDOFF_LEVEL = 'laya_typed', 'L2'
+HANDOFF_GROUPS = tuple((f'B1+{HANDOFF_MODEL}@{HANDOFF_LEVEL}+{p}', p) for p in H.ADOPTION_POLICIES)     # B, C
+PREFLIGHT_CASES = ('E3-C2', 'E3-C1', 'E6-S03')   # diagnostic cases picked from known r1 results; judged on all 28
+
+
+def adoption_summary(blogs: dict[str, dict]) -> dict:
+    """Counts from the logs only (no scoring): calls, model seconds, cross-camera suggestions and what happened to held ones."""
+    entries = [e for b in blogs.values() for e in b['e8']['log']]
+    asked = [e for e in entries if e['trigger'] != 'CONFIRM']
+    cross = [e for e in asked if (e.get('adoption') or {}).get('cross_camera')]
+    out: dict[str, Any] = {'calls': len(entries), 'trigger_calls': len(asked), 'confirm_calls': len(entries) - len(asked),
+                           'model_s': round(sum(e.get('latency_s') or 0.0 for e in entries), 4),
+                           'cross_camera_suggestions': len(cross),
+                           'cross_camera_stable': sum(1 for e in cross if e['adoption']['stable']), 'held': {}}
+    for e in cross:
+        if 'confirm' in e:
+            k = e['confirm']['result']
+            out['held'][k] = out['held'].get(k, 0) + 1
+    return out
+
+
+def handoff_preflight(pack: dict, graph: dict, ask: Callable, cases: tuple[str, ...] = PREFLIGHT_CASES) -> dict:
+    """Both policies on the diagnostic cases, to check the flow before the 28 segments. Saved outside checkpoints/ so the Mac scorer
+    never reads a partial group."""
+    missing = [c for c in cases if c not in pack['cases']]
+    if missing:
+        raise RuntimeError(f'PREFLIGHT_CASES_MISSING {missing}')
+    out = {}
+    for group, policy in HANDOFF_GROUPS:
+        blogs = {cid: part2_blog(pack, graph, cid, group, ask, HANDOFF_LEVEL, 'ZERO_LATENCY', policy) for cid in cases}
+        out[group] = {'policy': policy, 'summary': adoption_summary(blogs), 'blogs': blogs}
+    return out
