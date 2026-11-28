@@ -296,43 +296,110 @@ Slide04LatencyDiagnostic.notes =
   'Explain the AO-L simlive drop: 52.7% of calls expired because API round-trip latency (p50 4.8s, p95 10.5s) exceeded target motion windows. Emphasize that the zero-latency diagnostic is an approximation (re-scoring existing answers at query time without re-simulating tracker state) and is currently PLACEHOLDER awaiting #732.';
 
 /* -------------------------------------------------------------------------- */
-/* Slide 5: E7 Local Models & Hardware Constraints                            */
+/* Slide 5: E7 Local Models (D416 / #767) & Hardware Constraints              */
 /* -------------------------------------------------------------------------- */
 const Slide05E7LocalModels: AnnotatedPage = () => (
   <div style={canvasStyle}>
     <div>
-      <span style={badgeStyle}>E7 EXPLORATORY BENCHMARK · PLACEHOLDER AWAITING #732</span>
-      <h2 style={{ fontSize: 48, margin: '14px 0 18px' }}>
-        Five-Way Comparison &amp; Local Model Hardware Constraints
+      <span style={badgeStyle}>E7 D416 ANALYSIS (#767) · E8 (#780) PLACEHOLDER</span>
+      <h2 style={{ fontSize: 44, margin: '12px 0 14px' }}>
+        E7 Local Models vs. B1 Rule: 這個題目設計下，本機模型輸給規則
       </h2>
-      <div style={{ display: 'grid', gridTemplateColumns: '1.45fr 1fr', gap: 28, alignItems: 'center' }}>
-        <div style={{ background: '#ffffff', borderRadius: 16, padding: 14 }}>
-          <img
-            src="../../../figures/fig2_five_way_comparison.svg"
-            alt="Five-way comparison chart with E7 placeholder bars"
-            style={{ width: '100%', height: 'auto', display: 'block' }}
-          />
+      <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: 24, alignItems: 'start' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <div style={{ background: '#ffffff', borderRadius: 14, padding: 10 }}>
+            <img
+              src="../../../figures/fig2_five_way_comparison.svg"
+              alt="Five-way comparison chart with E7 D416 laya bars and E8 placeholders"
+              style={{ width: '100%', height: 'auto', maxHeight: 330, objectFit: 'contain', display: 'block' }}
+            />
+          </div>
+          <div style={{ ...cardStyle, padding: '14px 18px' }}>
+            <div style={{ fontSize: 16, color: '#94a3b8', marginBottom: 6 }}>
+              16 段（825.6 s 可見；來源 #767 留言 <code>7224614486</code>，<code>claude_coord_recheck_20261128.json</code> SHA <code>00dd4f31…7000</code>）
+            </div>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 16, color: '#e2e8f0' }}>
+              <thead>
+                <tr style={{ borderBottom: '1px solid rgba(148,163,184,0.35)', color: '#38bdf8' }}>
+                  <th style={{ textAlign: 'left', padding: '4px 6px' }}>組別</th>
+                  <th style={{ textAlign: 'right', padding: '4px 6px' }}>錯鏡 s</th>
+                  <th style={{ textAlign: 'right', padding: '4px 6px' }}>鏡對人錯 s</th>
+                  <th style={{ textAlign: 'right', padding: '4px 6px' }}>錯人 s</th>
+                  <th style={{ textAlign: 'right', padding: '4px 6px' }}>失聯 s</th>
+                  <th style={{ textAlign: 'right', padding: '4px 6px' }}>盲區鎖 s</th>
+                  <th style={{ textAlign: 'right', padding: '4px 6px' }}>跟對率</th>
+                  <th style={{ textAlign: 'right', padding: '4px 6px' }}>DP</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style={{ padding: '4px 6px', fontWeight: 700, color: '#60a5fa' }}>B1 規則</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>73.8</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>40.2</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>114.0</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>85.0</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>109.4</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px', fontWeight: 700 }}>0.759</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>28/68</td>
+                </tr>
+                <tr>
+                  <td style={{ padding: '4px 6px' }}>AOL</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>91.0</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>19.2</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>110.2</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px', color: '#fb923c', fontWeight: 700 }}>510.6</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>31.8</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>0.248</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>6/68</td>
+                </tr>
+                <tr>
+                  <td style={{ padding: '4px 6px', color: '#c084fc' }}>laya_text</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px', fontWeight: 700 }}>280.8</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>94.4</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>375.2</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>43.6</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>169.0</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>0.493</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>8/68</td>
+                </tr>
+                <tr>
+                  <td style={{ padding: '4px 6px', color: '#c084fc' }}>laya_typed</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px', fontWeight: 700 }}>254.0</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>69.8</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>323.8</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>55.4</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>180.8</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>0.541</td>
+                  <td style={{ textAlign: 'right', padding: '4px 6px' }}>12/68</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
         <Steps>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <Step index={1}>
               <div style={cardStyle}>
-                <h3 style={{ fontSize: 22, color: '#c084fc', margin: '0 0 8px' }}>E7 Local Candidates (PLACEHOLDER)</h3>
-                <p style={{ fontSize: 19, margin: 0, color: '#cbd5e1' }}>
-                  <code>laya</code> (text), <code>Qwen-VL</code>, and diffusion VLM slots are hatched
-                  placeholders pending #732 unified analysis JSON.
-                </p>
+                <h3 style={{ fontSize: 21, color: '#c084fc', margin: '0 0 8px' }}>失敗機制拆解（#767 核對）</h3>
+                <ul style={{ fontSize: 17.5, lineHeight: 1.5, margin: 0, paddingLeft: 20, color: '#e2e8f0' }}>
+                  <li>laya 多出錯誤約 <strong>79%（text）／86%（typed）</strong> 是錯鏡頭。</li>
+                  <li>平面候選清單缺目標顏色、上一位置、鏡頭連通與圖片（5,223 筆 <code>image_paths</code> 全空）。</li>
+                  <li><strong>72%／65%</strong> SELECT 選清單第一個候選（位置偏差）。</li>
+                  <li>AOL 錯人低是因 <strong>98/186 EXPIRED → 510.6 s 失聯</strong>，不是判得好。</li>
+                </ul>
               </div>
             </Step>
             <Step index={2}>
               <div style={{ ...cardStyle, borderColor: 'rgba(251, 191, 36, 0.5)' }}>
-                <h3 style={{ fontSize: 22, color: '#fbbf24', margin: '0 0 8px' }}>
-                  Colab Pro Latency != Local Demo Latency
+                <h3 style={{ fontSize: 21, color: '#fbbf24', margin: '0 0 8px' }}>
+                  結論、Demo 決策與 E8 佔位
                 </h3>
-                <p style={{ fontSize: 19, margin: 0, color: '#cbd5e1' }}>
-                  E7 runs on Colab Pro GPUs as an <strong>exploratory</strong> benchmark. Local demo
-                  machines have stricter VRAM/thermal limits; Windows RTX 3060 is smoke-test only.
-                </p>
+                <ul style={{ fontSize: 17.5, lineHeight: 1.5, margin: 0, paddingLeft: 20, color: '#e2e8f0' }}>
+                  <li>結論：<strong>這個題目設計下，本機模型輸給規則</strong>。</li>
+                  <li><strong>D416：</strong>LIVE demo 只用規則 B1，laya 不進 demo。</li>
+                  <li>Colab Pro GPU latency != local demo latency。</li>
+                  <li><strong>E8（#780）：</strong><code>PLACEHOLDER</code>（Qwen-VL / Diffusion VLM 待定）。</li>
+                </ul>
               </div>
             </Step>
           </div>
@@ -340,7 +407,7 @@ const Slide05E7LocalModels: AnnotatedPage = () => (
       </div>
     </div>
     <div style={footerStyle}>
-      <span>All E7 metrics read from unified_analysis_v1 JSON (never hand-copied)</span>
+      <span>D416 / #767 (e3_scoring.py acacce39…7d08) | E8 (#780): PLACEHOLDER</span>
       <span>Identity: UNCONFIRMED | Slide 5 / 8</span>
     </div>
   </div>
@@ -348,61 +415,65 @@ const Slide05E7LocalModels: AnnotatedPage = () => (
 Slide05E7LocalModels.slideId = '05-e7-local-models';
 Slide05E7LocalModels.transition = 'slide-left';
 Slide05E7LocalModels.notes =
-  'Show the five-way comparison chart (Script Answer, B1 Rule, API AO/AO-L, and local models laya, Qwen-VL, diffusion VLM). Explicitly state that E7 numbers are PLACEHOLDER awaiting #732, E7 is exploratory, and Colab Pro GPU latency does NOT equal local demo machine latency.';
+  'Present E7 D416 verified numbers from #767 (16 segments, 825.6 s visible): B1 0.759 (28/68 DP) vs laya_text 0.493 (8/68) and laya_typed 0.541 (12/68). Explain that 79%/86% of laya extra error is wrong camera due to flat candidate list missing color, last position, camera topology, and images, plus 72%/65% first-candidate bias; AOL low wrong-target is caused by 98/186 EXPIRED (510.6 s LOST), not good judgement. Use exact wording: 這個題目設計下，本機模型輸給規則. D416: LIVE demo uses B1 only. Note Colab Pro latency != local demo latency and E8 (#780) is PLACEHOLDER.';
 
 /* -------------------------------------------------------------------------- */
-/* Slide 6: E6 Pre-registered Follow-up                                       */
+/* Slide 6: E6 Pre-registered Formal Results                                  */
 /* -------------------------------------------------------------------------- */
 const Slide06E6Followup: AnnotatedPage = () => (
   <div style={canvasStyle}>
     <div>
-      <span style={badgeStyle}>E6 PRE-REGISTERED FOLLOW-UP · PENDING #726 + #732</span>
-      <h2 style={{ fontSize: 50, margin: '18px 0 24px' }}>
-        E6 Design: De-Anchoring, History &amp; Summary Context
+      <span style={badgeStyle}>E6 FORMAL RESULTS (#732 / #754) · M=12, N_dp=48</span>
+      <h2 style={{ fontSize: 44, margin: '12px 0 14px' }}>
+        E6 正式結果：P1 INCONCLUSIVE、P2 NOT_SUPPORTED
       </h2>
-      <Steps>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 24 }}>
-          <Step index={1}>
-            <div style={cardStyle}>
-              <h3 style={{ fontSize: 25, color: '#38bdf8', marginTop: 0 }}>De-Anchoring</h3>
-              <p style={{ fontSize: 20, color: '#e2e8f0' }}>
-                Reduce over-reliance on initial anchor boxes when the target exits or is occluded.
-              </p>
-            </div>
-          </Step>
-          <Step index={2}>
-            <div style={cardStyle}>
-              <h3 style={{ fontSize: 25, color: '#38bdf8', marginTop: 0 }}>Structured History</h3>
-              <p style={{ fontSize: 20, color: '#e2e8f0' }}>
-                Provide bounded temporal history of recent camera observations without leaking GT.
-              </p>
-            </div>
-          </Step>
-          <Step index={3}>
-            <div style={cardStyle}>
-              <h3 style={{ fontSize: 25, color: '#38bdf8', marginTop: 0 }}>Compact Summary</h3>
-              <p style={{ fontSize: 20, color: '#e2e8f0' }}>
-                Keep prompt context tight to control token cost and tail latency on 12 E6 segments.
-              </p>
-            </div>
-          </Step>
-        </div>
-        <Step index={4}>
-          <div style={{ ...cardStyle, marginTop: 28, borderColor: 'rgba(251, 191, 36, 0.5)' }}>
-            <h3 style={{ fontSize: 24, color: '#fbbf24', margin: '0 0 8px' }}>
-              Verdict Status: PLACEHOLDER (PENDING_PR726_AND_RUN)
-            </h3>
-            <p style={{ fontSize: 20, margin: 0, color: '#e2e8f0' }}>
-              Pre-registered E6 verdict, effective families, and skew-sensitivity flag will be
-              populated verbatim from <code>unified_analysis_v1.e6_verdict</code> after PR #726
-              merges and #732 completes on Mac.
-            </p>
+      <div style={{ display: 'grid', gridTemplateColumns: '1.35fr 1fr', gap: 24, alignItems: 'start' }}>
+        <div style={{ background: '#ffffff', borderRadius: 14, padding: 12 }}>
+          <img
+            src="../../../figures/fig4_e6_formal_results.svg"
+            alt="Fig 4: E6 formal results for primary arms and exploratory ablations"
+            style={{ width: '100%', height: 'auto', display: 'block' }}
+          />
+          <div style={{ fontSize: 14.5, color: '#334155', marginTop: 8, lineHeight: 1.45 }}>
+            <strong>方向註記：</strong>差值＝Agent 組 − B1，+WP/+BlindFL 較差、−Follow/−DP 較差，B1 較好。
+            來源：<code>docs/evaluation/E6_EXECUTION_RECORD_V1.md</code> 第二部（SHA <code>d995bad3…cb7a</code>）。
           </div>
-        </Step>
-      </Steps>
+        </div>
+        <Steps>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+            <Step index={1}>
+              <div style={cardStyle}>
+                <h3 style={{ fontSize: 20, color: '#38bdf8', margin: '0 0 6px' }}>主要假設（Holm；SELECTED_AGENT = DEANCHOR_HIST_SUM）</h3>
+                <ul style={{ fontSize: 16.5, lineHeight: 1.48, margin: 0, paddingLeft: 18, color: '#e2e8f0' }}>
+                  <li><strong>P1（DEANCHOR − AO_ORIG）：</strong>ΔWP −3.600 s、ΔFollow −0.013、ΔDP −0.021、ΔBlindFL −0.400 s（p_h=0.75, p_neg=1.0）→ <strong>INCONCLUSIVE</strong>（「無法判斷」不等於「無差異」）。</li>
+                  <li><strong>P2（DEANCHOR_HIST_SUM − B1）：</strong>ΔWP +4.067 s、ΔFollow −0.131、ΔDP −0.333、ΔBlindFL +22.867 s（p_h=0.9990, p_neg=0.0098）→ <strong>NOT_SUPPORTED</strong>（<strong>改良後未證實優於現有規則</strong>）。</li>
+                </ul>
+              </div>
+            </Step>
+            <Step index={2}>
+              <div style={cardStyle}>
+                <h3 style={{ fontSize: 20, color: '#fbbf24', margin: '0 0 6px' }}>敏感度（偏離 X10）與探索性消融</h3>
+                <ul style={{ fontSize: 16.5, lineHeight: 1.48, margin: 0, paddingLeft: 18, color: '#e2e8f0' }}>
+                  <li><strong>D406 敏感度（偏離 X10）：</strong><code>AO_ORIG（敏感度，偏離 X10）</code> follow 0.618 / WP 24.4 / blindFL 31.5 / DP 0.375；P1/P2 判定不變。</li>
+                  <li><strong>探索性消融（不進 Holm）：</strong><code>NO_IMAGE</code> DP 0.438、<code>NO_SPATIAL</code> DP 0.354；<code>SIMLIVE_K1</code> 未執行（D403）。</li>
+                </ul>
+              </div>
+            </Step>
+            <Step index={3}>
+              <div style={{ ...cardStyle, borderColor: 'rgba(52, 211, 153, 0.45)' }}>
+                <h3 style={{ fontSize: 20, color: '#34d399', margin: '0 0 6px' }}>未執行項與費用並列（D413）</h3>
+                <ul style={{ fontSize: 16.5, lineHeight: 1.48, margin: 0, paddingLeft: 18, color: '#e2e8f0' }}>
+                  <li><code>single_dp_acc</code>：<strong>未執行（X12，#765）</strong>（不得寫為 n=0）；S3／S4：<strong>未計算（X13，#765，P1/P2 不受影響）</strong>。</li>
+                  <li><strong>ApiGuard 估計：</strong>E6 新增 USD 32.57（累計 70.74）｜<strong>平台對帳：</strong>累計 USD 48.22（D413，取代估計；剩餘 41.78）；E6 單獨平台費用 <code>UNKNOWN</code>。</li>
+                </ul>
+              </div>
+            </Step>
+          </div>
+        </Steps>
+      </div>
     </div>
     <div style={footerStyle}>
-      <span>E6 cannot overwrite E3/E5 frozen verdicts</span>
+      <span>E6 formal (M=12, N_dp=48, SKEW_SENSITIVITY_FLAG=false) | E3/E5 verdicts unchanged</span>
       <span>Identity: UNCONFIRMED | Slide 6 / 8</span>
     </div>
   </div>
@@ -410,7 +481,7 @@ const Slide06E6Followup: AnnotatedPage = () => (
 Slide06E6Followup.slideId = '06-e6-followup';
 Slide06E6Followup.transition = 'slide-up';
 Slide06E6Followup.notes =
-  'Summarize the three E6 follow-up interventions: de-anchoring, structured history, and compact summary. Clarify that the E6 verdict is strictly PLACEHOLDER until PR #726 merges and #732 executes on Mac, and E6 results will never rewrite E3 or E5 conclusions.';
+  'Walk through E6 formal results (M=12, N_dp=48, SELECTED_AGENT=DEANCHOR_HIST_SUM). P1 (DEANCHOR - AO_ORIG) is INCONCLUSIVE — emphasize that inconclusive does NOT mean no difference. P2 (DEANCHOR_HIST_SUM - B1) is NOT_SUPPORTED; explicitly clarify direction (Agent - B1: positive WP/BlindFL and negative Follow/DP mean B1 is better), so 改良後未證實優於現有規則. Note D406 sensitivity (偏離 X10) leaves P1/P2 unchanged, exploratory ablations (NO_IMAGE, NO_SPATIAL) are not in Holm, single_dp_acc is 未執行 (X12, #765, never n=0) and S3/S4 are 未計算 (X13, #765). Report dual cost: ApiGuard estimate E6 added USD 32.57 (cumulative 70.74) superseded by platform reconciliation cumulative USD 48.22 (D413, remaining 41.78); E6-only platform cost is UNKNOWN.';
 
 /* -------------------------------------------------------------------------- */
 /* Slide 7: Live Demo Showcase                                                */
@@ -465,29 +536,29 @@ const Slide08LimitationsFuture: AnnotatedPage = () => (
   <div style={canvasStyle}>
     <div>
       <span style={badgeStyle}>LIMITATIONS, REPRODUCIBILITY &amp; NEXT STEPS</span>
-      <h2 style={{ fontSize: 50, margin: '18px 0 24px' }}>
-        Honest Boundaries &amp; Reproducible Research Artifacts
+      <h2 style={{ fontSize: 46, margin: '14px 0 20px' }}>
+        Honest Boundaries (E6 R9 / E7 D416) &amp; Reproducible Artifacts
       </h2>
       <Steps>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 28 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 24 }}>
           <Step index={1}>
             <div style={cardStyle}>
-              <h3 style={{ fontSize: 25, color: '#f87171', marginTop: 0 }}>Key Limitations</h3>
-              <ul style={{ fontSize: 20, lineHeight: 1.6, color: '#e2e8f0' }}>
-                <li>Synthetic Blender footage only; real-world lighting &amp; crowding untested.</li>
-                <li>Appearance matching only — identity is always <code>UNCONFIRMED</code>.</li>
-                <li>Structured UI query (Q3); free-form NL prototype paused.</li>
-                <li>E7 Colab Pro GPU latency cannot be equated to local demo latency.</li>
+              <h3 style={{ fontSize: 23, color: '#f87171', marginTop: 0 }}>Key Limitations (R9 &amp; Scope)</h3>
+              <ul style={{ fontSize: 18.5, lineHeight: 1.55, color: '#e2e8f0' }}>
+                <li><strong>分層缺失（與未執行分開）：</strong><code>TRUE_DEPARTURE</code> 樣本中無此分層，不報數字（X2）。</li>
+                <li><strong>未執行／未計算：</strong>單次配對 <code>single_dp_acc</code> 未執行（X12，#765，不寫 n=0）；S3／S4 未計算（X13，#765），P1／P2 不受影響。</li>
+                <li><strong>檢定力與種子：</strong>M=12 檢定力有限（P1「無法判斷」不等於「無差異」）；X8 S04／S07 無種子，配對差依構造為 0 拉向 0。</li>
+                <li><strong>硬體與邊界：</strong>合成場景；外觀比對身分一律 <code>UNCONFIRMED</code>；Colab Pro GPU latency != local demo latency。</li>
               </ul>
             </div>
           </Step>
           <Step index={2}>
             <div style={cardStyle}>
-              <h3 style={{ fontSize: 25, color: '#34d399', marginTop: 0 }}>Reproducibility &amp; Future Work</h3>
-              <ul style={{ fontSize: 20, lineHeight: 1.6, color: '#e2e8f0' }}>
-                <li>Single <code>unified_analysis_v1</code> JSON drives slides, A0 poster, and paper (#659).</li>
-                <li>Pre-registered protocols, frozen scorer SHA-256, and CI figure checks.</li>
-                <li>Next: complete #732 (E6 + E7), integrate wall geometry, and test real footage.</li>
+              <h3 style={{ fontSize: 23, color: '#34d399', marginTop: 0 }}>Reproducibility &amp; Future Work</h3>
+              <ul style={{ fontSize: 18.5, lineHeight: 1.55, color: '#e2e8f0' }}>
+                <li>Single <code>unified_analysis_v1</code> JSON (<code>e6_formal_input.json</code>) drives Fig 1–4 across slides, A0 poster, and paper (#659).</li>
+                <li><strong>費用透明：</strong>ApiGuard 估計 E6 新增 USD 32.57（累計 70.74）；平台對帳累計 USD 48.22（D413，取代估計），E6 單獨平台費用 <code>UNKNOWN</code>。</li>
+                <li><strong>下一步：</strong>補齊 #765（X12/X13 零費用事後評分）與 <strong>E8（#780）</strong><code>PLACEHOLDER</code>；LIVE demo 維持規則 B1（D416）。</li>
               </ul>
             </div>
           </Step>
@@ -503,7 +574,7 @@ const Slide08LimitationsFuture: AnnotatedPage = () => (
 Slide08LimitationsFuture.slideId = '08-limitations-future';
 Slide08LimitationsFuture.transition = 'fade';
 Slide08LimitationsFuture.notes =
-  'Close with clear research boundaries: synthetic scenes, UNCONFIRMED identity, structured UI queries, and Colab vs local demo hardware differences. Highlight our reproducible pipeline where one unified_analysis_v1 JSON updates slides, poster, and paper together.';
+  'Close with honest E6 R9 and E7 D416 boundaries: clearly separate TRUE_DEPARTURE (樣本中無此分層，不報數字（X2）) from unexecuted/uncomputed items (單次配對未執行 X12 #765; S3/S4 未計算 X13 #765, P1/P2 unaffected). Highlight M=12 statistical power, X8 S04/S07 no-seed zero pairs, dual cost display (48.22 reconciliation supersedes 70.74 estimate, E6-only UNKNOWN), E8 (#780) PLACEHOLDER, and UNCONFIRMED identity.';
 
 export const meta: SlideMeta = {
   title: 'Amidst Q1–Q5 Research Report',

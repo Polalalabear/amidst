@@ -83,7 +83,15 @@ def validate_unified_analysis(data: Any) -> dict[str, Any]:
 def _configure_style() -> None:
     plt.rcParams.update(
         {
-            "font.family": "DejaVu Sans",
+            "font.family": "sans-serif",
+            "font.sans-serif": [
+                "Microsoft JhengHei",
+                "Noto Sans CJK TC",
+                "PingFang TC",
+                "WenQuanYi Zen Hei",
+                "DejaVu Sans",
+            ],
+            "axes.unicode_minus": False,
             "font.size": 10,
             "axes.titlesize": 11.5,
             "axes.titleweight": "bold",
@@ -106,7 +114,7 @@ def _save_fig(fig: plt.Figure, out_dir: Path, stem: str) -> list[Path]:
     fig.savefig(svg_path, format="svg", bbox_inches="tight")
     # Strip matplotlib's trailing spaces on SVG path lines so git diff --check stays clean
     cleaned_svg = "\n".join(line.rstrip() for line in svg_path.read_text(encoding="utf-8").splitlines()) + "\n"
-    svg_path.write_text(cleaned_svg, encoding="utf-8")
+    svg_path.write_text(cleaned_svg, encoding="utf-8", newline="\n")
     fig.savefig(png_path, format="png", dpi=200, bbox_inches="tight")
     plt.close(fig)
     return [svg_path, png_path]
@@ -246,7 +254,9 @@ def build_fig2_five_way_comparison(data: dict[str, Any], out_dir: Path) -> list[
                 alpha=0.45,
                 linewidth=0.9,
             )
-            tag = "PLACEHOLDER (awaiting #732)" if status == "PLACEHOLDER" else f"{status} (no value)"
+            tag = entry.get("placeholder_tag") or (
+                "PLACEHOLDER (awaiting #732)" if status == "PLACEHOLDER" else f"{status} (no value)"
+            )
             ax.text(50.0, idx, tag, va="center", ha="center", fontsize=8.8, fontweight="bold", color="#334155")
 
     ax.set_yticks(y_pos)
@@ -399,6 +409,110 @@ def build_fig3_latency_breakdown(data: dict[str, Any], out_dir: Path) -> list[Pa
     return _save_fig(fig, out_dir, "fig3_latency_breakdown")
 
 
+def build_fig4_e6_formal_results(data: dict[str, Any], out_dir: Path) -> list[Path]:
+    """Fig 4: E6 formal results (M=12, N_dp=48): 4 primary arms + 2 exploratory ablations."""
+    summary = data["e6_formal_summary"]
+    primary = summary["primary_arms"]
+    exploratory = summary.get("exploratory_ablations") or []
+    arms = primary + exploratory
+    n_primary = len(primary)
+
+    labels = [a.get("label", a["arm_id"]).replace("_", "\n") for a in arms]
+    dp_pct = [float(a["full_track_dp_acc"]) * 100.0 for a in arms]
+    follow_pct = [float(a["follow_rate"]) * 100.0 for a in arms]
+    wp_s = [float(a["wrong_person_s"]) for a in arms]
+    blind_s = [float(a["blind_false_lock_s"]) for a in arms]
+
+    x = np.arange(len(arms))
+    w = 0.36
+
+    fig, axes = plt.subplots(1, 2, figsize=(13.2, 5.6))
+    fig.subplots_adjust(wspace=0.26, bottom=0.25, top=0.80)
+
+    def _shade_exploratory(ax: plt.Axes) -> None:
+        if exploratory:
+            split_x = n_primary - 0.5
+            ax.axvline(split_x, color="#64748b", linestyle="--", linewidth=1.2)
+            ax.axvspan(split_x, len(arms) - 0.5, color="#f1f5f9", alpha=0.75, zorder=0)
+            y_top = ax.get_ylim()[1]
+            ax.text(
+                split_x + len(exploratory) / 2.0,
+                y_top * 0.94,
+                "探索性，不進 Holm\n(Exploratory)",
+                ha="center",
+                va="top",
+                fontsize=8.3,
+                fontweight="bold",
+                color="#475569",
+                bbox={"boxstyle": "round,pad=0.25", "facecolor": "#ffffff", "edgecolor": "#cbd5e1", "alpha": 0.9},
+            )
+
+    # Left panel: full_track_dp_acc & follow_rate (%)
+    ax0 = axes[0]
+    b_dp = ax0.bar(x - w / 2, dp_pct, width=w, color="#1d4ed8", alpha=0.9, label="full_track_dp_acc (%)")
+    b_fl = ax0.bar(x + w / 2, follow_pct, width=w, color="#0d9488", alpha=0.88, label="Follow Rate (%)")
+    ax0.set_title("Accuracy & Follow Rate (higher is better)\nM=12, N_dp=48 (VISIBLE 43, FULL_BLIND 5)")
+    ax0.set_xticks(x)
+    ax0.set_xticklabels(labels, fontsize=8.4)
+    ax0.set_ylabel("Percentage (%)")
+    ax0.set_ylim(0, 102)
+    ax0.grid(axis="y", color=PALETTE["grid"], linestyle="--", linewidth=0.8)
+    ax0.set_axisbelow(True)
+    ax0.legend(frameon=False, loc="upper left", fontsize=8.5)
+    _shade_exploratory(ax0)
+    for bar in b_dp:
+        v = bar.get_height()
+        ax0.text(bar.get_x() + bar.get_width() / 2, v + 1.4, f"{v:.1f}%", ha="center", va="bottom", fontsize=7.8)
+    for bar in b_fl:
+        v = bar.get_height()
+        ax0.text(bar.get_x() + bar.get_width() / 2, v + 1.4, f"{v:.1f}%", ha="center", va="bottom", fontsize=7.8)
+
+    # Right panel: wrong_person_s & blind_false_lock_s (s)
+    ax1 = axes[1]
+    b_wp = ax1.bar(x - w / 2, wp_s, width=w, color="#dc2626", alpha=0.88, label="Wrong-Person (s)")
+    b_bl = ax1.bar(x + w / 2, blind_s, width=w, color="#f59e0b", alpha=0.88, label="Blind False-Lock (s)")
+    ax1.set_title(
+        "Error Duration (lower is better)\n"
+        "差值＝Agent 組 − B1，+WP/+BlindFL 較差、−Follow/−DP 較差，B1 較好"
+    )
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(labels, fontsize=8.4)
+    ax1.set_ylabel("Seconds (s)")
+    max_err = max(max(wp_s, default=1.0), max(blind_s, default=1.0), 10.0)
+    ax1.set_ylim(0, max_err * 1.28)
+    ax1.grid(axis="y", color=PALETTE["grid"], linestyle="--", linewidth=0.8)
+    ax1.set_axisbelow(True)
+    ax1.legend(frameon=False, loc="upper left", fontsize=8.5)
+    _shade_exploratory(ax1)
+    for bar in b_wp:
+        v = bar.get_height()
+        ax1.text(bar.get_x() + bar.get_width() / 2, v + max_err * 0.02, f"{v:.1f}s", ha="center", va="bottom", fontsize=7.8)
+    for bar in b_bl:
+        v = bar.get_height()
+        ax1.text(bar.get_x() + bar.get_width() / 2, v + max_err * 0.02, f"{v:.1f}s", ha="center", va="bottom", fontsize=7.8)
+
+    fig.suptitle(
+        "E6 Formal Evaluation Results (M=12, N_dp=48; Primary Arms vs. Exploratory Ablations)",
+        fontsize=13,
+        fontweight="bold",
+        y=0.96,
+    )
+    fig.text(
+        0.5,
+        0.06,
+        "P1 (DEANCHOR − AO_ORIG): INCONCLUSIVE（無法判斷，不等於無差異） | "
+        "P2 (DEANCHOR_HIST_SUM − B1): NOT_SUPPORTED（改良後未證實優於現有規則）\n"
+        "單次配對／S3／S4 未執行或未計算（X12/X13, #765） | "
+        "TRUE_DEPARTURE: 樣本中無此分層，不報數字（X2） | "
+        f"Identity: {data['identity_status']}",
+        ha="center",
+        va="center",
+        fontsize=8.3,
+        color=PALETTE["muted"],
+    )
+    return _save_fig(fig, out_dir, "fig4_e6_formal_results")
+
+
 def build_all_figures(input_path: Path, out_dir: Path) -> dict[str, Any]:
     if not input_path.is_file():
         raise FileNotFoundError(f"Input JSON not found: {input_path}")
@@ -412,6 +526,8 @@ def build_all_figures(input_path: Path, out_dir: Path) -> dict[str, Any]:
     generated_paths.extend(build_fig1_e3_e5_summary(data, out_dir))
     generated_paths.extend(build_fig2_five_way_comparison(data, out_dir))
     generated_paths.extend(build_fig3_latency_breakdown(data, out_dir))
+    if isinstance(data.get("e6_formal_summary"), dict):
+        generated_paths.extend(build_fig4_e6_formal_results(data, out_dir))
 
     try:
         rel_input = input_path.resolve().relative_to(Path(__file__).resolve().parents[2]).as_posix()
@@ -436,7 +552,7 @@ def build_all_figures(input_path: Path, out_dir: Path) -> dict[str, Any]:
         ],
     }
     manifest_path = out_dir / "manifest.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     return manifest
 
 

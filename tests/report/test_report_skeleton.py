@@ -189,3 +189,125 @@ def test_figures_md_and_readme_preserve_required_wording() -> None:
         assert DATAPACK_MANIFEST_SHA256 in text, f"{doc_name} must cite datapack MANIFEST SHA-256"
         for hyp in ("H8a", "H8b", "H8c", "H8d"):
             assert hyp in text, f"{doc_name} must preserve E5 verdict {hyp}"
+
+
+E6_FORMAL_INPUT = FIGURES_DIR / "e6_formal_input.json"
+FIG4_STEM = "fig4_e6_formal_results"
+
+
+def test_build_figures_generates_fig4_on_e6_formal_input(tmp_path: Path) -> None:
+    assert E6_FORMAL_INPUT.is_file(), "Missing formal E6/E7 input JSON"
+    proc = subprocess.run(
+        [sys.executable, str(BUILD_SCRIPT), "--input", str(E6_FORMAL_INPUT), "--out-dir", str(tmp_path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert proc.returncode == 0, f"build_figures.py failed on e6_formal_input.json: {proc.stderr}\n{proc.stdout}"
+
+    manifest = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
+    assert manifest["schema_version"] == "unified_analysis_v1"
+    assert manifest["identity_status"] == "UNCONFIRMED"
+    assert len(manifest["figures"]) == 8
+
+    for stem in (*EXPECTED_FIGURE_STEMS, FIG4_STEM):
+        svg_file = tmp_path / f"{stem}.svg"
+        png_file = tmp_path / f"{stem}.png"
+        assert svg_file.is_file() and svg_file.stat().st_size > 1000
+        assert png_file.is_file() and png_file.stat().st_size > 1000
+        assert "<svg" in svg_file.read_text(encoding="utf-8")
+        assert png_file.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+
+
+def test_e6_formal_input_has_available_e7_d416_numbers() -> None:
+    data = json.loads(E6_FORMAL_INPUT.read_text(encoding="utf-8"))
+    assert data["identity_status"] == "UNCONFIRMED"
+    assert "PLACEHOLDER" in data.get("e8_status", "") and "#780" in data.get("e8_status", "")
+
+    entries = {e["party_id"]: e for e in data["five_way_comparison"]["entries"]}
+    for pid, expected in (
+        (
+            "laya_text",
+            {
+                "wrong_cam_s": 280.8,
+                "right_cam_wrong_person_s": 94.4,
+                "wrong_target_s": 375.2,
+                "lost_s": 43.6,
+                "blind_lock_s": 169.0,
+                "correct_rate": 0.493,
+                "dp_correct": 8,
+                "dp_total": 68,
+            },
+        ),
+        (
+            "laya_typed",
+            {
+                "wrong_cam_s": 254.0,
+                "right_cam_wrong_person_s": 69.8,
+                "wrong_target_s": 323.8,
+                "lost_s": 55.4,
+                "blind_lock_s": 180.8,
+                "correct_rate": 0.541,
+                "dp_correct": 12,
+                "dp_total": 68,
+            },
+        ),
+    ):
+        assert pid in entries, f"Missing E7 entry {pid}"
+        assert entries[pid]["status"] == "AVAILABLE", f"{pid} must be AVAILABLE (not UNKNOWN/PLACEHOLDER)"
+        for k, v in expected.items():
+            assert entries[pid]["metrics"][k] == pytest.approx(v), f"{pid}.{k} mismatch"
+
+    e7 = data["e7_error_breakdown"]
+    assert e7["status"] == "AVAILABLE"
+    assert e7["decision"] == "D416"
+    assert e7["source_evidence_sha256"] == "00dd4f31cf3519e6103277a52233984771e010f32787d10ea7a18d766da67000"
+    assert "這個題目設計下" in e7["conclusion_wording"]
+
+
+def test_report_wording_cost_direction_and_exclusions() -> None:
+    poster_html = (POSTER_DIR / "poster_a0.html").read_text(encoding="utf-8")
+    deck_src = (SLIDES_DIR / "slides" / "amidst-q1q5" / "index.tsx").read_text(encoding="utf-8")
+    figures_md = (FIGURES_DIR / "FIGURES.md").read_text(encoding="utf-8")
+    report_readme = (REPORT_DIR / "README.md").read_text(encoding="utf-8")
+    formal_json = E6_FORMAL_INPUT.read_text(encoding="utf-8")
+
+    # Fig 4 referenced in poster, slides, and FIGURES.md
+    assert f"../figures/{FIG4_STEM}.svg" in poster_html
+    assert f"{FIG4_STEM}.svg" in deck_src
+    assert f"{FIG4_STEM}.svg" in figures_md and f"{FIG4_STEM}.png" in figures_md
+
+    # Stale awaiting PR #726 wording removed
+    for doc_name, text in (("FIGURES.md", figures_md), ("report/README.md", report_readme)):
+        assert "awaiting PR #726" not in text, f"{doc_name} still has stale awaiting PR #726 text"
+
+    # Required conclusion wording & forbidden wording across all report artifacts
+    for name, text in (
+        ("poster_a0.html", poster_html),
+        ("index.tsx", deck_src),
+        ("FIGURES.md", figures_md),
+        ("report/README.md", report_readme),
+        ("e6_formal_input.json", formal_json),
+    ):
+        assert "這個題目設計下" in text, f"{name} must include D416 conclusion wording '這個題目設計下'"
+        assert "改良後未證實優於現有規則" in text, f"{name} must include E6 P2 conclusion wording"
+        assert "不可能優於規則" not in text, f"{name} must NOT claim '不可能優於規則'"
+        assert "laya 不行" not in text, f"{name} must NOT claim 'laya 不行'"
+        assert "UNCONFIRMED" in text, f"{name} must preserve UNCONFIRMED identity"
+        assert "#780" in text and "PLACEHOLDER" in text, f"{name} must mark E8 (#780) as PLACEHOLDER"
+
+        # Cost dual display: ApiGuard estimate + platform reconciliation + E6-only UNKNOWN
+        for token in ("32.57", "70.74", "48.22", "UNKNOWN"):
+            assert token in text, f"{name} missing dual cost token {token!r}"
+
+        # TRUE_DEPARTURE X2 separated from X12/X13 unexecuted/uncomputed
+        assert "樣本中無此分層，不報數字（X2）" in text, f"{name} missing TRUE_DEPARTURE X2 wording"
+        assert "未執行（X12" in text, f"{name} missing X12 unexecuted wording"
+        assert "未計算（X13" in text, f"{name} missing X13 uncomputed wording"
+        assert not re.search(r"single_dp_acc[^。\n]{0,30}=\s*n=0", text), (
+            f"{name} must never report single_dp_acc as n=0"
+        )
+
+        # P2 direction & D406 deviation X10
+        assert "差值＝Agent 組 − B1" in text, f"{name} missing P2 direction wording"
+        assert "偏離 X10" in text, f"{name} missing D406 偏離 X10 wording"
