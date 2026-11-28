@@ -171,7 +171,7 @@ test('B browser selects via frame, map and list, downloads receipts and clears o
   skip: process.env.LIVE_AB_BROWSER !== '1', timeout: 60000,
 }, async () => {
   const { createServer } = await import('node:http');
-  const { readFile, mkdir, writeFile } = await import('node:fs/promises');
+  const { readFile, mkdir, mkdtemp, writeFile } = await import('node:fs/promises');
   const { resolve } = await import('node:path');
   const { launch } = await import('../measure/lib.mjs');
   const geom = { floors: [{ x_m: [0, 20], y_m: [0, 20] }], clearance_segments: [], cameras: [] };
@@ -299,8 +299,7 @@ test('B browser selects via frame, map and list, downloads receipts and clears o
     assert.equal(report.hud_latency.length, report.ticks.length);
     assert.doesNotMatch(JSON.stringify(report), /查找藍衣的人|actor_id|gt_visible|run_id/);
     if (output) {
-      const downloads = resolve(output, 'downloads');
-      await mkdir(downloads, { recursive: true });
+      const downloads = await mkdtemp(resolve(output, 'downloads-'));
       const cdp = await page.createCDPSession();
       await cdp.send('Browser.setDownloadBehavior', { behavior: 'allow', downloadPath: downloads });
       await click('#system-download');
