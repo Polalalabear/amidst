@@ -5,6 +5,7 @@ from collections import Counter
 import fcntl
 import hashlib
 import json
+import math
 from pathlib import Path, PurePosixPath
 from statistics import median
 import subprocess
@@ -22,6 +23,7 @@ LEVELS = ('L0', 'L1', 'L2', 'L3', 'L4')
 PILOT = ('L4', 'p0')
 MAX_USD = 10.0
 IMAGE_DETAIL = 'high'
+REASONING_EFFORT = 'medium'
 PACK_SHA = 'e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be'
 REPO = Path(__file__).resolve().parents[2]
 
@@ -92,7 +94,8 @@ def body_of(pack, system, text, images, output_tokens, *, include_bytes):
     if system is not None:
         messages.append({'role': 'system', 'content': [{'type': 'input_text', 'text': system}]})
     messages.append({'role': 'user', 'content': content})
-    return {'model': MODEL, 'input': messages, 'max_output_tokens': output_tokens, 'store': False}
+    return {'model': MODEL, 'input': messages, 'max_output_tokens': output_tokens, 'store': False,
+            'reasoning': {'effort': REASONING_EFFORT}}
 
 
 def dry_run(pack, guard_config):
@@ -189,7 +192,7 @@ def precheck(pack, output, estimates, baseline, ledger_dirs, fingerprint):
 def run(args):
     if args.execute and sys.platform != 'darwin':
         raise ValueError('PAID_E8_RUN_REQUIRES_MAC')
-    if args.timeout <= 0:
+    if not math.isfinite(args.timeout) or args.timeout <= 0:
         raise ValueError('TIMEOUT_MUST_BE_POSITIVE')
     output = args.out.resolve()
     if not args.execute and (output / 'attempts').exists():
@@ -203,7 +206,8 @@ def run(args):
         ledger_dirs = list(dict.fromkeys([*(path.resolve() for path in args.ledger_dir), *group_ledgers.values()]))
         _, guard = guarded_transport(MAX_USD, output / 'ledger', 0, env={}, opener=deny_network)
         params = {'model': MODEL, 'store': False, 'image_detail': IMAGE_DETAIL, 'output_caps': {'L0': 256, 'L1-L4': 48},
-                  'temperature': 'OMITTED_SUPPORT_UNVERIFIED', 'seed': 'OMITTED_SUPPORT_UNVERIFIED',
+                  'reasoning_effort': REASONING_EFFORT, 'temperature': 'OMITTED_UNSUPPORTED_WITH_REASONING',
+                  'seed': 'OMITTED_NOT_DOCUMENTED_IN_RESPONSES',
                   'timeout_s': args.timeout, 'level_order': [list(key) for key in keys]}
         pins = {name: sha((REPO / name).read_bytes()) for name in ('scripts/evaluation/e8_gpt_part1.py',
                 'src/amidst/evaluation/e8_requests.py', 'src/amidst/evaluation/e8_score.py', 'scripts/evaluation/e8_score_run.py')}
