@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
   "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="760.826625pt" height="344.142691pt" viewBox="0 0 760.826625 344.142691" xmlns="http://www.w3.org/2000/svg" version="1.1">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="754.866pt" height="344.873387pt" viewBox="0 0 754.866 344.873387" xmlns="http://www.w3.org/2000/svg" version="1.1">
  <metadata>
   <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
    <cc:Work>
     <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
-    <dc:date>2026-11-26T22:30:29.510351</dc:date>
+    <dc:date>2026-11-29T00:00:43.096766</dc:date>
     <dc:format>image/svg+xml</dc:format>
     <dc:creator>
      <cc:Agent>
@@ -21,339 +21,339 @@
  </defs>
  <g id="figure_1">
   <g id="patch_1">
-   <path d="M 0 344.142691
-L 760.826625 344.142691
-L 760.826625 0
-L 0 0
+   <path d="M -0 344.873387
+L 754.866 344.873387
+L 754.866 0
+L -0 0
 z
 " style="fill: #ffffff"/>
   </g>
   <g id="axes_1">
    <g id="patch_2">
-    <path d="M 84.026625 268.272
-L 372.647315 268.272
-L 372.647315 56.592
-L 84.026625 56.592
+    <path d="M 78.066 268.272
+L 366.68669 268.272
+L 366.68669 56.592
+L 78.066 56.592
 z
 " style="fill: #ffffff"/>
    </g>
    <g id="matplotlib.axis_1">
     <g id="xtick_1">
      <g id="line2d_1">
-      <path d="M 84.026625 268.272
-L 84.026625 56.592
-" clip-path="url(#p1234369429)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
+      <path d="M 78.066 268.272
+L 78.066 56.592
+" clip-path="url(#pf73ad914ac)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
      </g>
      <g id="line2d_2">
       <defs>
-       <path id="mee0b630652" d="M 0 0
+       <path id="m0977862a76" d="M 0 0
 L 0 3.5
 " style="stroke: #0f172a; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#mee0b630652" x="84.026625" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
+       <use xlink:href="#m0977862a76" x="78.066" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_1">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0f172a" x="84.026625" y="282.870437" transform="rotate(-0 84.026625 282.870437)">0</text>
+      <text style="font-size: 10px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f172a" x="78.066" y="283.26575" transform="rotate(-0 78.066 283.26575)">0</text>
      </g>
     </g>
     <g id="xtick_2">
      <g id="line2d_3">
-      <path d="M 121.607444 268.272
-L 121.607444 56.592
-" clip-path="url(#p1234369429)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
+      <path d="M 115.646819 268.272
+L 115.646819 56.592
+" clip-path="url(#pf73ad914ac)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
      </g>
      <g id="line2d_4">
       <g>
-       <use xlink:href="#mee0b630652" x="121.607444" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
+       <use xlink:href="#m0977862a76" x="115.646819" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_2">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0f172a" x="121.607444" y="282.870437" transform="rotate(-0 121.607444 282.870437)">2000</text>
+      <text style="font-size: 10px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f172a" x="115.646819" y="283.26575" transform="rotate(-0 115.646819 283.26575)">2000</text>
      </g>
     </g>
     <g id="xtick_3">
      <g id="line2d_5">
-      <path d="M 159.188263 268.272
-L 159.188263 56.592
-" clip-path="url(#p1234369429)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
+      <path d="M 153.227638 268.272
+L 153.227638 56.592
+" clip-path="url(#pf73ad914ac)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
      </g>
      <g id="line2d_6">
       <g>
-       <use xlink:href="#mee0b630652" x="159.188263" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
+       <use xlink:href="#m0977862a76" x="153.227638" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_3">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0f172a" x="159.188263" y="282.870437" transform="rotate(-0 159.188263 282.870437)">4000</text>
+      <text style="font-size: 10px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f172a" x="153.227638" y="283.26575" transform="rotate(-0 153.227638 283.26575)">4000</text>
      </g>
     </g>
     <g id="xtick_4">
      <g id="line2d_7">
-      <path d="M 196.769082 268.272
-L 196.769082 56.592
-" clip-path="url(#p1234369429)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
+      <path d="M 190.808457 268.272
+L 190.808457 56.592
+" clip-path="url(#pf73ad914ac)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
      </g>
      <g id="line2d_8">
       <g>
-       <use xlink:href="#mee0b630652" x="196.769082" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
+       <use xlink:href="#m0977862a76" x="190.808457" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_4">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0f172a" x="196.769082" y="282.870437" transform="rotate(-0 196.769082 282.870437)">6000</text>
+      <text style="font-size: 10px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f172a" x="190.808457" y="283.26575" transform="rotate(-0 190.808457 283.26575)">6000</text>
      </g>
     </g>
     <g id="xtick_5">
      <g id="line2d_9">
-      <path d="M 234.349901 268.272
-L 234.349901 56.592
-" clip-path="url(#p1234369429)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
+      <path d="M 228.389276 268.272
+L 228.389276 56.592
+" clip-path="url(#pf73ad914ac)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
      </g>
      <g id="line2d_10">
       <g>
-       <use xlink:href="#mee0b630652" x="234.349901" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
+       <use xlink:href="#m0977862a76" x="228.389276" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_5">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0f172a" x="234.349901" y="282.870437" transform="rotate(-0 234.349901 282.870437)">8000</text>
+      <text style="font-size: 10px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f172a" x="228.389276" y="283.26575" transform="rotate(-0 228.389276 283.26575)">8000</text>
      </g>
     </g>
     <g id="xtick_6">
      <g id="line2d_11">
-      <path d="M 271.93072 268.272
-L 271.93072 56.592
-" clip-path="url(#p1234369429)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
+      <path d="M 265.970095 268.272
+L 265.970095 56.592
+" clip-path="url(#pf73ad914ac)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
      </g>
      <g id="line2d_12">
       <g>
-       <use xlink:href="#mee0b630652" x="271.93072" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
+       <use xlink:href="#m0977862a76" x="265.970095" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_6">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0f172a" x="271.93072" y="282.870437" transform="rotate(-0 271.93072 282.870437)">10000</text>
+      <text style="font-size: 10px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f172a" x="265.970095" y="283.26575" transform="rotate(-0 265.970095 283.26575)">10000</text>
      </g>
     </g>
     <g id="xtick_7">
      <g id="line2d_13">
-      <path d="M 309.511539 268.272
-L 309.511539 56.592
-" clip-path="url(#p1234369429)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
+      <path d="M 303.550914 268.272
+L 303.550914 56.592
+" clip-path="url(#pf73ad914ac)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
      </g>
      <g id="line2d_14">
       <g>
-       <use xlink:href="#mee0b630652" x="309.511539" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
+       <use xlink:href="#m0977862a76" x="303.550914" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_7">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0f172a" x="309.511539" y="282.870437" transform="rotate(-0 309.511539 282.870437)">12000</text>
+      <text style="font-size: 10px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f172a" x="303.550914" y="283.26575" transform="rotate(-0 303.550914 283.26575)">12000</text>
      </g>
     </g>
     <g id="xtick_8">
      <g id="line2d_15">
-      <path d="M 347.092358 268.272
-L 347.092358 56.592
-" clip-path="url(#p1234369429)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
+      <path d="M 341.131733 268.272
+L 341.131733 56.592
+" clip-path="url(#pf73ad914ac)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
      </g>
      <g id="line2d_16">
       <g>
-       <use xlink:href="#mee0b630652" x="347.092358" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
+       <use xlink:href="#m0977862a76" x="341.131733" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_8">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0f172a" x="347.092358" y="282.870437" transform="rotate(-0 347.092358 282.870437)">14000</text>
+      <text style="font-size: 10px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f172a" x="341.131733" y="283.26575" transform="rotate(-0 341.131733 283.26575)">14000</text>
      </g>
     </g>
     <g id="text_9">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle" x="228.33697" y="296.548562" transform="rotate(-0 228.33697 296.548562)">Latency (ms)</text>
+     <text style="font-size: 10px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: middle" x="222.376345" y="297.687625" transform="rotate(-0 222.376345 297.687625)">Latency (ms)</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">
     <g id="ytick_1">
      <g id="line2d_17">
       <defs>
-       <path id="mc93de72f22" d="M 0 0
+       <path id="m8280dc37a1" d="M 0 0
 L -3.5 0
 " style="stroke: #0f172a; stroke-width: 0.8"/>
       </defs>
       <g>
-       <use xlink:href="#mc93de72f22" x="84.026625" y="79.959273" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
+       <use xlink:href="#m8280dc37a1" x="78.066" y="79.959273" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_10">
-      <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(48.42525 78.921835)">api_ao</text>
-      <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(7.2 89.02066)">(unaccelerated)</text>
+      <text style="font-size: 8.8px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; fill: #0f172a" transform="translate(44.089875 78.86546)">api_ao</text>
+      <text style="font-size: 8.8px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; fill: #0f172a" transform="translate(7.2 89.494485)">(unaccelerated)</text>
      </g>
     </g>
     <g id="ytick_2">
      <g id="line2d_18">
       <g>
-       <use xlink:href="#mc93de72f22" x="84.026625" y="121.612165" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
+       <use xlink:href="#m8280dc37a1" x="78.066" y="121.612165" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_11">
-      <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(45.9805 120.574728)">api_aol</text>
-      <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(7.2 130.673553)">(unaccelerated)</text>
+      <text style="font-size: 8.8px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; fill: #0f172a" transform="translate(41.80875 120.518353)">api_aol</text>
+      <text style="font-size: 8.8px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; fill: #0f172a" transform="translate(7.2 131.147378)">(unaccelerated)</text>
      </g>
     </g>
     <g id="ytick_3">
      <g id="line2d_19">
       <g>
-       <use xlink:href="#mc93de72f22" x="84.026625" y="163.265058" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
+       <use xlink:href="#m8280dc37a1" x="78.066" y="163.265058" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_12">
-      <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(36.818875 162.22762)">laya_text</text>
-      <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(18.354 172.326445)">(accelerated)</text>
+      <text style="font-size: 8.8px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; fill: #0f172a" transform="translate(35.07125 162.145808)">laya_text</text>
+      <text style="font-size: 8.8px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; fill: #0f172a" transform="translate(17.9085 172.825708)">(accelerated)</text>
      </g>
     </g>
     <g id="ytick_4">
      <g id="line2d_20">
       <g>
-       <use xlink:href="#mc93de72f22" x="84.026625" y="204.91795" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
+       <use xlink:href="#m8280dc37a1" x="78.066" y="204.91795" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_13">
-      <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(41.19825 203.880513)">qwen_vl</text>
-      <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(18.354 213.979338)">(accelerated)</text>
+      <text style="font-size: 8.8px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; fill: #0f172a" transform="translate(37.6645 203.824138)">qwen_vl</text>
+      <text style="font-size: 8.8px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; fill: #0f172a" transform="translate(17.9085 214.453163)">(accelerated)</text>
      </g>
     </g>
     <g id="ytick_5">
      <g id="line2d_21">
       <g>
-       <use xlink:href="#mc93de72f22" x="84.026625" y="246.570843" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
+       <use xlink:href="#m8280dc37a1" x="78.066" y="246.570843" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_14">
-      <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(18.607 245.533405)">diffusion_vlm</text>
-      <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(18.354 255.63223)">(accelerated)</text>
+      <text style="font-size: 8.8px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; fill: #0f172a" transform="translate(15.90375 245.47703)">diffusion_vlm</text>
+      <text style="font-size: 8.8px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; fill: #0f172a" transform="translate(17.9085 256.106055)">(accelerated)</text>
      </g>
     </g>
    </g>
    <g id="patch_3">
-    <path d="M 84.026625 66.213818
-L 169.654521 66.213818
-L 169.654521 79.542744
-L 84.026625 79.542744
+    <path d="M 78.066 66.213818
+L 163.693896 66.213818
+L 163.693896 79.542744
+L 78.066 79.542744
 z
-" clip-path="url(#p1234369429)" style="fill: #2563eb"/>
+" clip-path="url(#pf73ad914ac)" style="fill: #2563eb"/>
    </g>
    <g id="patch_4">
-    <path d="M 84.026625 80.375802
-L 291.698231 80.375802
-L 291.698231 93.704727
-L 84.026625 93.704727
+    <path d="M 78.066 80.375802
+L 285.737606 80.375802
+L 285.737606 93.704727
+L 78.066 93.704727
 z
-" clip-path="url(#p1234369429)" style="fill: #ef4444; opacity: 0.85"/>
+" clip-path="url(#pf73ad914ac)" style="fill: #ef4444; opacity: 0.85"/>
    </g>
    <g id="patch_5">
-    <path d="M 84.026625 107.866711
-L 173.919944 107.866711
-L 173.919944 121.195636
-L 84.026625 121.195636
+    <path d="M 78.066 107.866711
+L 167.959319 107.866711
+L 167.959319 121.195636
+L 78.066 121.195636
 z
-" clip-path="url(#p1234369429)" style="fill: #2563eb"/>
+" clip-path="url(#pf73ad914ac)" style="fill: #2563eb"/>
    </g>
    <g id="patch_6">
-    <path d="M 84.026625 122.028694
-L 281.776894 122.028694
-L 281.776894 135.35762
-L 84.026625 135.35762
+    <path d="M 78.066 122.028694
+L 275.816269 122.028694
+L 275.816269 135.35762
+L 78.066 135.35762
 z
-" clip-path="url(#p1234369429)" style="fill: #ef4444; opacity: 0.85"/>
+" clip-path="url(#pf73ad914ac)" style="fill: #ef4444; opacity: 0.85"/>
    </g>
    <g id="patch_7">
-    <path d="M 84.026625 151.185719
-L 282.453349 151.185719
-L 282.453349 175.344397
-L 84.026625 175.344397
+    <path d="M 78.066 151.185719
+L 276.492724 151.185719
+L 276.492724 175.344397
+L 78.066 175.344397
 z
-" clip-path="url(#p1234369429)" style="fill: url(#hb964c2c010); opacity: 0.45; stroke: #64748b; stroke-linejoin: miter"/>
+" clip-path="url(#pf73ad914ac)" style="fill: url(#h719bdc4cec); opacity: 0.45; stroke: #64748b; stroke-linejoin: miter"/>
    </g>
    <g id="patch_8">
-    <path d="M 84.026625 192.838612
-L 282.453349 192.838612
-L 282.453349 216.997289
-L 84.026625 216.997289
+    <path d="M 78.066 192.838612
+L 276.492724 192.838612
+L 276.492724 216.997289
+L 78.066 216.997289
 z
-" clip-path="url(#p1234369429)" style="fill: url(#hb964c2c010); opacity: 0.45; stroke: #64748b; stroke-linejoin: miter"/>
+" clip-path="url(#pf73ad914ac)" style="fill: url(#h719bdc4cec); opacity: 0.45; stroke: #64748b; stroke-linejoin: miter"/>
    </g>
    <g id="patch_9">
-    <path d="M 84.026625 234.491504
-L 282.453349 234.491504
-L 282.453349 258.650182
-L 84.026625 258.650182
+    <path d="M 78.066 234.491504
+L 276.492724 234.491504
+L 276.492724 258.650182
+L 78.066 258.650182
 z
-" clip-path="url(#p1234369429)" style="fill: url(#hb964c2c010); opacity: 0.45; stroke: #64748b; stroke-linejoin: miter"/>
+" clip-path="url(#pf73ad914ac)" style="fill: url(#h719bdc4cec); opacity: 0.45; stroke: #64748b; stroke-linejoin: miter"/>
    </g>
    <g id="patch_10">
-    <path d="M 84.026625 268.272
-L 84.026625 56.592
+    <path d="M 78.066 268.272
+L 78.066 56.592
 " style="fill: none; stroke: #cbd5e1; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_11">
-    <path d="M 372.647315 268.272
-L 372.647315 56.592
+    <path d="M 366.68669 268.272
+L 366.68669 56.592
 " style="fill: none; stroke: #cbd5e1; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_12">
-    <path d="M 84.026625 268.272
-L 372.647315 268.272
+    <path d="M 78.066 268.272
+L 366.68669 268.272
 " style="fill: none; stroke: #cbd5e1; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_13">
-    <path d="M 84.026625 56.592
-L 372.647315 56.592
+    <path d="M 78.066 56.592
+L 366.68669 56.592
 " style="fill: none; stroke: #cbd5e1; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_15">
-    <text style="font-size: 8.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="296.207929" y="82.22196" transform="rotate(-0 296.207929 82.22196)">4557 / 11052 ms</text>
+    <text style="font-size: 8.2px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0f172a" x="290.247304" y="82.217476" transform="rotate(-0 290.247304 82.217476)">4557 / 11052 ms</text>
    </g>
    <g id="text_16">
-    <text style="font-size: 8.2px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="286.286593" y="123.874853" transform="rotate(-0 286.286593 123.874853)">4784 / 10524 ms</text>
+    <text style="font-size: 8.2px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0f172a" x="280.325968" y="123.870368" transform="rotate(-0 280.325968 123.870368)">4784 / 10524 ms</text>
    </g>
    <g id="text_17">
-    <text style="font-weight: 700; font-size: 8.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #334155" x="183.239987" y="165.527745" transform="rotate(-0 183.239987 165.527745)">PLACEHOLDER (Colab != demo)</text>
+    <text style="font-weight: 700; font-size: 8.2px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #334155" x="177.279362" y="165.523261" transform="rotate(-0 177.279362 165.523261)">PLACEHOLDER (Colab != demo)</text>
    </g>
    <g id="text_18">
-    <text style="font-weight: 700; font-size: 8.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #334155" x="183.239987" y="207.180638" transform="rotate(-0 183.239987 207.180638)">PLACEHOLDER (Colab != demo)</text>
+    <text style="font-weight: 700; font-size: 8.2px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #334155" x="177.279362" y="207.176154" transform="rotate(-0 177.279362 207.176154)">PLACEHOLDER (Colab != demo)</text>
    </g>
    <g id="text_19">
-    <text style="font-weight: 700; font-size: 8.2px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #334155" x="183.239987" y="248.83353" transform="rotate(-0 183.239987 248.83353)">PLACEHOLDER (Colab != demo)</text>
+    <text style="font-weight: 700; font-size: 8.2px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #334155" x="177.279362" y="248.829046" transform="rotate(-0 177.279362 248.829046)">PLACEHOLDER (Colab != demo)</text>
    </g>
    <g id="text_20">
-    <text style="font-weight: 700; font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0f172a" x="228.33697" y="50.592" transform="rotate(-0 228.33697 50.592)">Per-Model Latency (p50 / p95 ms)</text>
+    <text style="font-weight: 700; font-size: 11.5px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f172a" x="222.376345" y="50.592" transform="rotate(-0 222.376345 50.592)">Per-Model Latency (p50 / p95 ms)</text>
    </g>
    <g id="legend_1">
     <g id="patch_14">
-     <path d="M 290.642627 242.514187
-L 310.642627 242.514187
-L 310.642627 235.514187
-L 290.642627 235.514187
+     <path d="M 289.033565 241.306375
+L 309.033565 241.306375
+L 309.033565 234.306375
+L 289.033565 234.306375
 z
 " style="fill: #2563eb"/>
     </g>
     <g id="text_21">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="318.642627" y="242.514187" transform="rotate(-0 318.642627 242.514187)">p50 (ms)</text>
+     <text style="font-size: 10px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0f172a" x="317.033565" y="241.306375" transform="rotate(-0 317.033565 241.306375)">p50 (ms)</text>
     </g>
     <g id="patch_15">
-     <path d="M 290.642627 257.192312
-L 310.642627 257.192312
-L 310.642627 250.192312
-L 290.642627 250.192312
+     <path d="M 289.033565 256.786062
+L 309.033565 256.786062
+L 309.033565 249.786062
+L 289.033565 249.786062
 z
 " style="fill: #ef4444; opacity: 0.85"/>
     </g>
     <g id="text_22">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #0f172a" x="318.642627" y="257.192312" transform="rotate(-0 318.642627 257.192312)">p95 (ms)</text>
+     <text style="font-size: 10px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0f172a" x="317.033565" y="256.786062" transform="rotate(-0 317.033565 256.786062)">p95 (ms)</text>
     </g>
    </g>
   </g>
   <g id="axes_2">
    <g id="patch_16">
-    <path d="M 465.005935 268.272
-L 753.626625 268.272
-L 753.626625 56.592
-L 465.005935 56.592
+    <path d="M 459.04531 268.272
+L 747.666 268.272
+L 747.666 56.592
+L 459.04531 56.592
 z
 " style="fill: #ffffff"/>
    </g>
@@ -361,209 +361,209 @@ z
     <g id="xtick_9">
      <g id="line2d_22">
       <g>
-       <use xlink:href="#mee0b630652" x="505.196262" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
+       <use xlink:href="#m0977862a76" x="499.235637" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_23">
-      <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(479.45695 281.958625)">AO-L Actual</text>
-      <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(477.65295 291.8127)">Correct Rate</text>
+      <text style="font-size: 8.8px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; fill: #0f172a" transform="translate(474.383887 282.3065)">AO-L Actual</text>
+      <text style="font-size: 8.8px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; fill: #0f172a" transform="translate(473.672325 292.935525)">Correct Rate</text>
      </g>
     </g>
     <g id="xtick_10">
      <g id="line2d_23">
       <g>
-       <use xlink:href="#mee0b630652" x="609.31628" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
+       <use xlink:href="#m0977862a76" x="603.355655" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_24">
-      <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(568.175593 281.958625)">AO-L Zero-Latency</text>
-      <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(569.808405 291.8127)">(APPROXIMATION)</text>
+      <text style="font-size: 8.8px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; fill: #0f172a" transform="translate(564.317343 282.255625)">AO-L Zero-Latency</text>
+      <text style="font-size: 8.8px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; fill: #0f172a" transform="translate(564.091155 292.935525)">(APPROXIMATION)</text>
      </g>
     </g>
     <g id="xtick_11">
      <g id="line2d_24">
       <g>
-       <use xlink:href="#mee0b630652" x="713.436298" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
+       <use xlink:href="#m0977862a76" x="707.475673" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_25">
-      <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(684.870673 281.958625)">AO-L Expired</text>
-      <text style="font-size: 8.8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(693.737361 291.8127)">Call Rate</text>
+      <text style="font-size: 8.8px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; fill: #0f172a" transform="translate(680.368923 282.3065)">AO-L Expired</text>
+      <text style="font-size: 8.8px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; fill: #0f172a" transform="translate(689.476923 292.935525)">Call Rate</text>
      </g>
     </g>
    </g>
    <g id="matplotlib.axis_4">
     <g id="ytick_6">
      <g id="line2d_25">
-      <path d="M 465.005935 268.272
-L 753.626625 268.272
-" clip-path="url(#pd1f83c12c8)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
+      <path d="M 459.04531 268.272
+L 747.666 268.272
+" clip-path="url(#p7bea8fc40a)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
      </g>
      <g id="line2d_26">
       <g>
-       <use xlink:href="#mc93de72f22" x="465.005935" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
+       <use xlink:href="#m8280dc37a1" x="459.04531" y="268.272" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_26">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #0f172a" x="458.005935" y="272.071219" transform="rotate(-0 458.005935 272.071219)">0</text>
+      <text style="font-size: 10px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #0f172a" x="452.04531" y="272.268875" transform="rotate(-0 452.04531 272.268875)">0</text>
      </g>
     </g>
     <g id="ytick_7">
      <g id="line2d_27">
-      <path d="M 465.005935 227.952
-L 753.626625 227.952
-" clip-path="url(#pd1f83c12c8)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
+      <path d="M 459.04531 227.952
+L 747.666 227.952
+" clip-path="url(#p7bea8fc40a)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
      </g>
      <g id="line2d_28">
       <g>
-       <use xlink:href="#mc93de72f22" x="465.005935" y="227.952" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
+       <use xlink:href="#m8280dc37a1" x="459.04531" y="227.952" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_27">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #0f172a" x="458.005935" y="231.751219" transform="rotate(-0 458.005935 231.751219)">20</text>
+      <text style="font-size: 10px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #0f172a" x="452.04531" y="231.948875" transform="rotate(-0 452.04531 231.948875)">20</text>
      </g>
     </g>
     <g id="ytick_8">
      <g id="line2d_29">
-      <path d="M 465.005935 187.632
-L 753.626625 187.632
-" clip-path="url(#pd1f83c12c8)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
+      <path d="M 459.04531 187.632
+L 747.666 187.632
+" clip-path="url(#p7bea8fc40a)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
      </g>
      <g id="line2d_30">
       <g>
-       <use xlink:href="#mc93de72f22" x="465.005935" y="187.632" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
+       <use xlink:href="#m8280dc37a1" x="459.04531" y="187.632" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_28">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #0f172a" x="458.005935" y="191.431219" transform="rotate(-0 458.005935 191.431219)">40</text>
+      <text style="font-size: 10px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #0f172a" x="452.04531" y="191.628875" transform="rotate(-0 452.04531 191.628875)">40</text>
      </g>
     </g>
     <g id="ytick_9">
      <g id="line2d_31">
-      <path d="M 465.005935 147.312
-L 753.626625 147.312
-" clip-path="url(#pd1f83c12c8)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
+      <path d="M 459.04531 147.312
+L 747.666 147.312
+" clip-path="url(#p7bea8fc40a)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
      </g>
      <g id="line2d_32">
       <g>
-       <use xlink:href="#mc93de72f22" x="465.005935" y="147.312" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
+       <use xlink:href="#m8280dc37a1" x="459.04531" y="147.312" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_29">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #0f172a" x="458.005935" y="151.111219" transform="rotate(-0 458.005935 151.111219)">60</text>
+      <text style="font-size: 10px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #0f172a" x="452.04531" y="151.308875" transform="rotate(-0 452.04531 151.308875)">60</text>
      </g>
     </g>
     <g id="ytick_10">
      <g id="line2d_33">
-      <path d="M 465.005935 106.992
-L 753.626625 106.992
-" clip-path="url(#pd1f83c12c8)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
+      <path d="M 459.04531 106.992
+L 747.666 106.992
+" clip-path="url(#p7bea8fc40a)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
      </g>
      <g id="line2d_34">
       <g>
-       <use xlink:href="#mc93de72f22" x="465.005935" y="106.992" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
+       <use xlink:href="#m8280dc37a1" x="459.04531" y="106.992" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_30">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #0f172a" x="458.005935" y="110.791219" transform="rotate(-0 458.005935 110.791219)">80</text>
+      <text style="font-size: 10px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #0f172a" x="452.04531" y="110.988875" transform="rotate(-0 452.04531 110.988875)">80</text>
      </g>
     </g>
     <g id="ytick_11">
      <g id="line2d_35">
-      <path d="M 465.005935 66.672
-L 753.626625 66.672
-" clip-path="url(#pd1f83c12c8)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
+      <path d="M 459.04531 66.672
+L 747.666 66.672
+" clip-path="url(#p7bea8fc40a)" style="fill: none; stroke-dasharray: 2.96,1.28; stroke-dashoffset: 0; stroke: #e2e8f0; stroke-width: 0.8"/>
      </g>
      <g id="line2d_36">
       <g>
-       <use xlink:href="#mc93de72f22" x="465.005935" y="66.672" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
+       <use xlink:href="#m8280dc37a1" x="459.04531" y="66.672" style="fill: #0f172a; stroke: #0f172a; stroke-width: 0.8"/>
       </g>
      </g>
      <g id="text_31">
-      <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: end; fill: #0f172a" x="458.005935" y="70.471219" transform="rotate(-0 458.005935 70.471219)">100</text>
+      <text style="font-size: 10px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: end; fill: #0f172a" x="452.04531" y="70.668875" transform="rotate(-0 452.04531 70.668875)">100</text>
      </g>
     </g>
     <g id="text_32">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans'; text-anchor: middle" x="432.838748" y="162.432" transform="rotate(-90 432.838748 162.432)">Percentage (%)</text>
+     <text style="font-size: 10px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: middle" x="428.115623" y="162.432" transform="rotate(-90 428.115623 162.432)">Percentage (%)</text>
     </g>
    </g>
    <g id="patch_17">
-    <path d="M 478.125058 268.272
-L 532.267467 268.272
-L 532.267467 218.2752
-L 478.125058 218.2752
+    <path d="M 472.164433 268.272
+L 526.306842 268.272
+L 526.306842 218.2752
+L 472.164433 218.2752
 z
-" clip-path="url(#pd1f83c12c8)" style="fill: #ea580c; opacity: 0.9"/>
+" clip-path="url(#p7bea8fc40a)" style="fill: #ea580c; opacity: 0.9"/>
    </g>
    <g id="patch_18">
-    <path d="M 582.245076 268.272
-L 636.387485 268.272
-L 636.387485 96.912
-L 582.245076 96.912
+    <path d="M 576.284451 268.272
+L 630.42686 268.272
+L 630.42686 96.912
+L 576.284451 96.912
 z
-" clip-path="url(#pd1f83c12c8)" style="fill: url(#hb964c2c010); opacity: 0.45; stroke: #64748b; stroke-linejoin: miter"/>
+" clip-path="url(#p7bea8fc40a)" style="fill: url(#h719bdc4cec); opacity: 0.45; stroke: #64748b; stroke-linejoin: miter"/>
    </g>
    <g id="patch_19">
-    <path d="M 686.365093 268.272
-L 740.507503 268.272
-L 740.507503 162.04896
-L 686.365093 162.04896
+    <path d="M 680.404468 268.272
+L 734.546878 268.272
+L 734.546878 162.04896
+L 680.404468 162.04896
 z
-" clip-path="url(#pd1f83c12c8)" style="fill: #64748b; opacity: 0.9"/>
+" clip-path="url(#p7bea8fc40a)" style="fill: #64748b; opacity: 0.9"/>
    </g>
    <g id="patch_20">
-    <path d="M 465.005935 268.272
-L 465.005935 56.592
+    <path d="M 459.04531 268.272
+L 459.04531 56.592
 " style="fill: none; stroke: #cbd5e1; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_21">
-    <path d="M 753.626625 268.272
-L 753.626625 56.592
+    <path d="M 747.666 268.272
+L 747.666 56.592
 " style="fill: none; stroke: #cbd5e1; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_22">
-    <path d="M 465.005935 268.272
-L 753.626625 268.272
+    <path d="M 459.04531 268.272
+L 747.666 268.272
 " style="fill: none; stroke: #cbd5e1; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="patch_23">
-    <path d="M 465.005935 56.592
-L 753.626625 56.592
+    <path d="M 459.04531 56.592
+L 747.666 56.592
 " style="fill: none; stroke: #cbd5e1; stroke-width: 0.9; stroke-linejoin: miter; stroke-linecap: square"/>
    </g>
    <g id="text_33">
-    <text style="font-weight: 700; font-size: 8.8px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0f172a" x="505.196262" y="211.405075" transform="rotate(-0 505.196262 211.405075)">24.8%</text>
+    <text style="font-weight: 700; font-size: 8.8px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f172a" x="499.235637" y="211.047575" transform="rotate(-0 499.235637 211.047575)">24.8%</text>
    </g>
    <g id="text_34">
-    <text style="font-weight: 700; font-size: 8.2px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(575.825046 180.231553)">PLACEHOLDER</text>
-    <text style="font-weight: 700; font-size: 8.2px; font-family: 'DejaVu Sans'; fill: #334155" transform="translate(572.201671 189.413759)">(awaiting #732)</text>
+    <text style="font-weight: 700; font-size: 8.2px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; fill: #334155" transform="translate(573.695999 179.876262)">PLACEHOLDER</text>
+    <text style="font-weight: 700; font-size: 8.2px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; fill: #334155" transform="translate(572.534546 189.780581)">(awaiting #732)</text>
    </g>
    <g id="text_35">
-    <text style="font-weight: 700; font-size: 8.8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(698.171736 145.32476)">52.7%</text>
-    <text style="font-weight: 700; font-size: 8.8px; font-family: 'DejaVu Sans'; fill: #0f172a" transform="translate(692.499861 155.178835)">(98/186)</text>
+    <text style="font-weight: 700; font-size: 8.8px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; fill: #0f172a" transform="translate(694.521798 144.19231)">52.7%</text>
+    <text style="font-weight: 700; font-size: 8.8px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; fill: #0f172a" transform="translate(689.336673 154.821335)">(98/186)</text>
    </g>
    <g id="text_36">
-    <text style="font-weight: 700; font-size: 11.5px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0f172a" x="609.31628" y="50.592" transform="rotate(-0 609.31628 50.592)">AO-L Bottleneck &amp; Zero-Latency Diagnostic</text>
+    <text style="font-weight: 700; font-size: 11.5px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f172a" x="603.355655" y="50.592" transform="rotate(-0 603.355655 50.592)">AO-L Bottleneck &amp; Zero-Latency Diagnostic</text>
    </g>
   </g>
   <g id="text_37">
-   <text style="font-weight: 700; font-size: 13px; font-family: 'DejaVu Sans'; text-anchor: middle; fill: #0f172a" x="408.026625" y="17.077969" transform="rotate(-0 408.026625 17.077969)">Latency Breakdown &amp; AO-L Zero-Latency Diagnostic (Approximation)</text>
+   <text style="font-weight: 700; font-size: 13px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f172a" x="402.066" y="17.591875" transform="rotate(-0 402.066 17.591875)">Latency Breakdown &amp; AO-L Zero-Latency Diagnostic (Approximation)</text>
   </g>
   <g id="text_38">
-   <text style="font-size: 8.2px; font-family: 'DejaVu Sans'; fill: #475569" transform="translate(148.571578 325.784028)">APPROXIMATION NOTE: Re-scored existing AO-L responses applied at query time; tracker state divergence is not re-simulated.</text>
-   <text style="font-size: 8.2px; font-family: 'DejaVu Sans'; fill: #475569" transform="translate(229.709938 335.009284)">Hardware note: Colab Pro GPU latency != local demo latency | Identity: UNCONFIRMED</text>
+   <text style="font-size: 8.2px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; fill: #475569" transform="translate(159.345359 325.377487)">APPROXIMATION NOTE: Re-scored existing AO-L responses applied at query time; tracker state divergence is not re-simulated.</text>
+   <text style="font-size: 8.2px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; fill: #475569" transform="translate(235.450969 335.587513)">Hardware note: Colab Pro GPU latency != local demo latency | Identity: UNCONFIRMED</text>
   </g>
  </g>
  <defs>
-  <clipPath id="p1234369429">
-   <rect x="84.026625" y="56.592" width="288.62069" height="211.68"/>
+  <clipPath id="pf73ad914ac">
+   <rect x="78.066" y="56.592" width="288.62069" height="211.68"/>
   </clipPath>
-  <clipPath id="pd1f83c12c8">
-   <rect x="465.005935" y="56.592" width="288.62069" height="211.68"/>
+  <clipPath id="p7bea8fc40a">
+   <rect x="459.04531" y="56.592" width="288.62069" height="211.68"/>
   </clipPath>
  </defs>
  <defs>
-  <pattern id="hb964c2c010" patternUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
+  <pattern id="h719bdc4cec" patternUnits="userSpaceOnUse" x="0" y="0" width="72" height="72">
    <rect x="0" y="0" width="73" height="73" fill="#cbd5e1"/>
    <path d="M -36 36
 L 36 -36
