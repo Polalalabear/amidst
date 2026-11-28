@@ -1,10 +1,10 @@
 # E8 GPT 組設計（#781）
 
-狀態：Codex 已完成，待 Claude 審查（設計階段）。實作與執行等 #785 合併及 Claude 在 #781 確認。
+狀態：Codex 已完成實作與離線 dry-run，待 Claude 審查。
 
 ## 模型與配對
 
-使用 `gpt-6.1-terra`，與 E6 已提交的模型識別及計價表一致。第一部分沿用 #785 的 B1 凍結決策點，每個 `level × perm` 有 116 筆（E3 68、E6 48）。只跑 L0、L1、L2、L3、L4，各有 `p0`、`p1`、`p2`，每筆最多一次 Responses 請求，共 15 組、1,740 筆。L0c 與 L3F 保留在 Colab 資料內。第二部分和 #765 的 R-N 快照、E6 verdict 依 [#780 裁定](https://github.com/Polalalabear/amidst/issues/780#issuecomment-7225302386) 維持原範圍。
+使用 `gpt-6.1-terra`，與 E6 已提交的模型識別及計價表一致。第一部分沿用 #785 的 B1 凍結決策點，每個 `level × perm` 有 116 筆（E3 68、E6 48）。只跑 L0、L1、L2、L3、L4，各有 `p0`、`p1`、`p2`，每筆最多一次 Responses 請求，共 15 組、1,740 筆。GPT 組只做第一部分；不做第二部分，不填 #765，也不動 E6 verdict。GPT 是探索性補充，與本機模型並列時標示「探索」，排除於 E8 預登的 Holm 主族、次族及 SELECTED 選組。
 
 ## 渲染與執行
 
@@ -32,7 +32,28 @@ L4 每個順序計入 1,036 個圖像輸入。D413 台帳基準為已用 USD 48.
 
 模型端只讀請求及 L4 的影像。Mac 評分端透過修正後的 `e8_score_run.py` 讀 Colab 格式 checkpoint，使用同一個 `scoring_only/answer_table.json` 和 `mac_index.json`。報同一組逐點正確率、多數決、三種順序的一致率、位置偏好與格式失敗數，E3／E6 分開列出。GPT 是第一部分的補充比較，沿用 E8 已預登的主要模型及閉迴路選擇。
 
-目前 `own_box_hits` 以 `request_id` 索引，而各模型共用 ID。待 #785 合併後核對評分端，若仍共用這個索引，先將 GPT checkpoints 單獨用同一評分器評分，再按 `base_id`／`perm` 配對 Colab 結果，避免 L0 的 `OWN_BOX` 跨模型覆寫。實作審查時用假 transport 驗證兩種 parser、計數、checkpoint 與同一張標籤表的相容性，才進正式 dry-run。
+#785 `5d712cc1` 已合併。`own_box_hits` 現以 `(group, level, perm, request_id)` 為鍵，GPT checkpoint 直接交同一份已修正的 Mac 評分器。輸出路徑與普通 Colab Part 1 相容，GPT 不進預登檢定與主組選擇。#782 的 `NO_SEED` 分數差異另待裁決。
+
+## D422 dry-run 與預先檢查
+
+在 Mac scratch checkout 執行。`E` 是證據根目錄，依同一份 D413 reconciliation 加入所有可確認的後續真實 `usage.jsonl` 所在目錄。正式執行需核准預算，並重新用最新台帳檢查。
+
+```sh
+PYTHONPATH=src .venv/bin/python -B scripts/evaluation/e8_gpt_part1.py --dry-run \
+  --pack "$E/e8-pack-20261128/pack" \
+  --baseline "$E/api-usage/RECONCILIATION_20261127.json" \
+  --ledger-dir "$E/api-usage" \
+  --ledger-dir "$E/e6-formal-run-20261127/ledger-ao_orig" \
+  --ledger-dir "$E/e6-formal-run-20261127/arms/ledger" \
+  --ledger-dir "$E/e6-formal-run-20261127/ablation-NO_IMAGE/ledger" \
+  --ledger-dir "$E/e6-formal-run-20261127/ablation-NO_SPATIAL/ledger" \
+  --ledger-dir "$E/e6-arms-k1-20261127/ledger" --out "$OUT"
+```
+
+- D422 逐筆重新渲染並核對 15 組、1,740 筆，L4 各順序 1,036 張 JPEG 引用。估算 USD 5.209377。D413 基準 USD 48.22，指定後續 LOCAL ledger 新支出 USD 0，預計累計 USD 53.429377。實際支出 USD 0，沒有新增付費帳本列。
+- 受核准的正式執行先跑 L4 p0，估算 USD 1.245906。該組帳本金額超過 USD 2.491812，或實際試跑加剩餘估算超過 USD 10，停止並回 #781。程式保留每筆 Response ID、原始輸出文字、狀態、usage、請求 body hash。`RUN_NOTES.json` 記錄 256／48 token cap、模型、影像 detail、順序與 timeout；temperature／seed 的帳戶模型支援未驗證，欄位省略。
+- 圖片只從 manifest 註冊的 `part1/ref` 和 `part1/frames` 讀取，驗 SHA、JPEG 檔頭與路徑。假 Responses opener 驗證兩種 parser、傳送 JPEG 的原始位元組、拒絕未列入／越界／內容變動的圖、Colab checkpoint 相容、送出但未落盤時停止，以及兩種 pilot 停止條件。
+- LOCAL 收據 `local/evidence/d422-e8-gpt-dry-run-20261129/`。`PRECHECK.json`、`RUN_NOTES.json`、`STATUS.json` 與 `MANIFEST.sha256` 可由上述指令重建。真實 L4 p0 帳本金額、整輪模型結果和外部模型參數支援留待核准後驗證。
 
 ## 估算的 LOCAL 依據
 
