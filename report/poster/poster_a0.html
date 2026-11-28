@@ -59,12 +59,12 @@
     }
 
     .header-meta {
-      min-width: 240mm;
+      min-width: 265mm;
       background: rgba(15, 23, 42, 0.5);
       border: 1px solid rgba(148, 163, 184, 0.35);
       border-radius: 6mm;
       padding: 7mm 10mm;
-      font-size: 11.5pt;
+      font-size: 11pt;
       line-height: 1.5;
     }
 
@@ -178,7 +178,7 @@
     }
 
     .compact-card p, .compact-card li {
-      font-size: 11pt;
+      font-size: 10.8pt;
       line-height: 1.42;
       margin: 1.5mm 0;
     }
@@ -231,16 +231,16 @@
       margin: 0;
       display: flex;
       flex-direction: column;
-      gap: 5.5mm;
+      gap: 5mm;
     }
 
     .conclusion-item {
       background: #f8fafc;
       border-left: 4px solid #1e3a8a;
       border-radius: 3mm;
-      padding: 5mm 7mm;
-      font-size: 11.5pt;
-      line-height: 1.48;
+      padding: 4.5mm 6.5mm;
+      font-size: 11.2pt;
+      line-height: 1.46;
     }
 
     .conclusion-item strong {
@@ -255,7 +255,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 10.8pt;
+      font-size: 10.5pt;
       gap: 10mm;
     }
 
@@ -283,9 +283,9 @@
       </div>
       <div class="header-meta">
         <div><strong>Identity Status:</strong> <code>UNCONFIRMED</code> · <strong>Clearance:</strong> <code>UNKNOWN</code></div>
-        <div><strong>E6 Status:</strong> <code>FORMAL (P1 INCONCLUSIVE, P2 NOT_SUPPORTED)</code></div>
-        <div><strong>E7 Status:</strong> <code>D416 (laya_text/typed vs B1; demo B1 only)</code></div>
-        <div><strong>E8 Status:</strong> <code>PLACEHOLDER (#780)</code> · <strong>Issues:</strong> #734 · #779 · #659</div>
+        <div><strong>E6 Formal:</strong> <code>P1 INCONCLUSIVE, P2 NOT_SUPPORTED</code></div>
+        <div><strong>E7 (D416):</strong> <code>laya vs B1; demo B1 only</code></div>
+        <div><strong>E8 r1 (#780/#804):</strong> <code>H2 INCONCLUSIVE（探索性；獨立複核 #782 待做；laya B／C 重播待跑）</code></div>
       </div>
     </header>
 
@@ -296,7 +296,7 @@
         <span class="badge badge-info">STRICT GT ISOLATION · EVIDENCE-BOUND</span>
       </h2>
       <div class="arch-diagram-wrap">
-        <svg viewBox="0 0 1560 520" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Amidst Q1-Q5 System Architecture and Rule vs Agent Decision Workflow">
+        <svg viewBox="0 0 1560 524" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Amidst Q1-Q5 System Architecture and Rule vs Agent Decision Workflow">
           <defs>
             <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
               <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
@@ -310,7 +310,7 @@
           </defs>
 
           <!-- Inference Zone Background -->
-          <rect x="14" y="14" width="1170" height="492" rx="16" fill="#eff6ff" stroke="#93c5fd" stroke-width="2.5" />
+          <rect x="14" y="14" width="1170" height="496" rx="16" fill="#eff6ff" stroke="#93c5fd" stroke-width="2.5" />
           <text x="36" y="46" font-size="20" font-weight="700" fill="#1e3a8a">INFERENCE &amp; WORKBENCH ZONE (GT / Renderer Trajectories / Depth / Visibility Strictly Excluded)</text>
 
           <!-- Top Row: Q1 -> Q2 -> Q3 -> Q4 -> Q5 -->
@@ -336,8 +336,8 @@
             <!-- Q3 -->
             <rect x="500" y="72" width="198" height="118" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5" />
             <text x="516" y="102" font-size="20" font-weight="700" fill="#1d4ed8">Q3 Query Parse</text>
-            <text x="516" y="128" font-size="14" fill="#334155">Structured UI selection</text>
-            <text x="516" y="148" font-size="14" fill="#334155">criteria (non-NL contract)</text>
+            <text x="516" y="128" font-size="14" fill="#334155">Structured UI query</text>
+            <text x="516" y="148" font-size="13.5" fill="#334155">(NL prototype paused, D152)</text>
             <text x="516" y="172" font-size="12.5" fill="#64748b">SHA-256 request receipt</text>
 
             <line x1="698" y1="131" x2="728" y2="131" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrow-blue)" />
@@ -365,59 +365,60 @@
             <line x1="790" y1="226" x2="790" y2="254" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrow-red)" />
 
             <!-- Rule Baseline Box -->
-            <rect x="36" y="258" width="490" height="148" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5" />
+            <rect x="36" y="258" width="490" height="150" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5" />
             <rect x="36" y="258" width="490" height="36" rx="10" fill="#1d4ed8" />
             <text x="54" y="282" font-size="17" font-weight="700" fill="#ffffff">Path A: Deterministic Rule Baseline (B1 — LIVE Demo Default, D416)</text>
-            <text x="54" y="318" font-size="14.5" fill="#0f172a">1. Filter red appearance candidates + project to ground plane</text>
-            <text x="54" y="342" font-size="14.5" fill="#0f172a">2. Select nearest candidate within 4.0 m spatial gate</text>
-            <text x="54" y="366" font-size="14.5" fill="#0f172a">3. Abstain (NOT_VISIBLE) if none qualifies → low blind false-lock</text>
-            <text x="54" y="392" font-size="13.5" font-weight="700" fill="#166534">E6 DP Acc: 70.8% | E7 Follow: 75.9% | Zero API cost &amp; sub-ms CPU</text>
+            <text x="54" y="316" font-size="14" fill="#0f172a">1. Filter red appearance candidates + project to ground plane</text>
+            <text x="54" y="340" font-size="14" fill="#0f172a">2. Select nearest candidate within 4.0 m spatial gate</text>
+            <text x="54" y="364" font-size="13.5" fill="#0f172a">3. Abstain if none qualifies → low E6 blind-lock (7.8 s; E7: 109.4 s)</text>
+            <text x="54" y="392" font-size="13" font-weight="700" fill="#166534">E6 DP 70.8% | E7 Follow 75.9% | Deterministic CPU rule (latency N/A)</text>
 
             <!-- Agent Decider Box -->
-            <rect x="556" y="258" width="606" height="148" rx="12" fill="#ffffff" stroke="#dc2626" stroke-width="2.5" />
+            <rect x="556" y="258" width="606" height="150" rx="12" fill="#ffffff" stroke="#dc2626" stroke-width="2.5" />
             <rect x="556" y="258" width="606" height="36" rx="10" fill="#dc2626" />
-            <text x="574" y="282" font-size="17" font-weight="700" fill="#ffffff">Path B: LLM / Local Agent Decider (E5 AO/AO-L · E6 De-Anchor · E7 laya)</text>
-            <text x="574" y="318" font-size="14.5" fill="#0f172a">1. REQUEST (POLL 2s / LOST_EARLY 1s) → LLM/VLM or local model</text>
-            <text x="574" y="342" font-size="14.5" fill="#0f172a">2. VALIDATION &amp; APPLICATION: chain_box expiry check (AOL 52.7% EXPIRED)</text>
-            <text x="574" y="366" font-size="14.5" fill="#0f172a">3. NeutralTracker (IoU ≥ 0.3) carries adopted box between queries</text>
-            <text x="574" y="392" font-size="13.5" font-weight="700" fill="#991b1b">E6 P2 NOT_SUPPORTED | E7 laya: 79–86% extra error = wrong camera</text>
+            <text x="574" y="282" font-size="17" font-weight="700" fill="#ffffff">Path B: LLM / Local Agent Decider (E5 AO/AO-L · E6 · E7 laya · E8 r1)</text>
+            <text x="574" y="316" font-size="14" fill="#0f172a">1. REQUEST (POLL 2s / LOST_EARLY 1s) → LLM/VLM or local model</text>
+            <text x="574" y="340" font-size="14" fill="#0f172a">2. VALIDATION &amp; APPLICATION: chain_box expiry check (AOL 52.7% EXPIRED)</text>
+            <text x="574" y="364" font-size="14" fill="#0f172a">3. NeutralTracker (IoU ≥ 0.3) carries adopted box between queries</text>
+            <text x="574" y="392" font-size="13" font-weight="700" fill="#991b1b">E6 P2 NOT_SUPPORTED | E7 laya: 79–86% extra err = wrong cam | E8 r1 H2 INCONCLUSIVE</text>
 
             <!-- Provenance Chain Bar -->
-            <rect x="36" y="426" width="1126" height="62" rx="10" fill="#0f172a" />
-            <text x="56" y="454" font-size="15.5" font-weight="700" fill="#38bdf8">Auditable Provenance Envelope:</text>
-            <text x="310" y="454" font-size="14.5" fill="#f8fafc">run_id · capture tick · camera_id · frame SHA-256 · prompt/config SHA-256 · explicit UNCONFIRMED / UNKNOWN</text>
-            <text x="56" y="476" font-size="13.5" fill="#94a3b8">No silent fallback: timeouts, expiries, provider errors, and missing detections are logged verbatim as evidence.</text>
+            <rect x="36" y="428" width="1126" height="62" rx="10" fill="#0f172a" />
+            <text x="56" y="456" font-size="15.5" font-weight="700" fill="#38bdf8">Auditable Provenance Envelope:</text>
+            <text x="310" y="456" font-size="14.5" fill="#f8fafc">run_id · capture tick · camera_id · frame SHA-256 · prompt/config SHA-256 · explicit UNCONFIRMED / UNKNOWN</text>
+            <text x="56" y="478" font-size="13.5" fill="#94a3b8">No silent fallback: timeouts, expiries, provider errors, and missing detections are logged verbatim as evidence.</text>
           </g>
 
           <!-- Strict GT Isolation Wall -->
-          <line x1="1204" y1="14" x2="1204" y2="506" stroke="#b91c1c" stroke-width="4" stroke-dasharray="10,8" />
-          <rect x="1224" y="14" width="322" height="492" rx="16" fill="#fef2f2" stroke="#fca5a5" stroke-width="2.5" />
+          <line x1="1204" y1="14" x2="1204" y2="510" stroke="#b91c1c" stroke-width="4" stroke-dasharray="10,8" />
+          <rect x="1224" y="14" width="322" height="496" rx="16" fill="#fef2f2" stroke="#fca5a5" stroke-width="2.5" />
           <g font-family="Inter, Noto Sans TC, Microsoft JhengHei, sans-serif">
-            <text x="1244" y="48" font-size="19" font-weight="700" fill="#991b1b">SCORING-SIDE ONLY</text>
-            <text x="1244" y="72" font-size="14" font-weight="600" fill="#7f1d1d">(Isolated from Inference)</text>
+            <text x="1244" y="46" font-size="19" font-weight="700" fill="#991b1b">SCORING-SIDE ONLY</text>
+            <text x="1244" y="68" font-size="14" font-weight="600" fill="#7f1d1d">(Isolated from Inference)</text>
 
-            <rect x="1244" y="94" width="282" height="106" rx="10" fill="#ffffff" stroke="#f87171" stroke-width="2" />
-            <text x="1260" y="122" font-size="15.5" font-weight="700" fill="#991b1b">Frozen Ground Truth</text>
-            <text x="1260" y="146" font-size="13.5" fill="#334155">• Blender trajectories &amp; IDs</text>
-            <text x="1260" y="166" font-size="13.5" fill="#334155">• Visibility &amp; depth maps</text>
-            <text x="1260" y="186" font-size="13.5" fill="#334155">• GT decision points (VISIBLE /</text>
+            <rect x="1244" y="84" width="282" height="122" rx="10" fill="#ffffff" stroke="#f87171" stroke-width="2" />
+            <text x="1260" y="110" font-size="15.5" font-weight="700" fill="#991b1b">Frozen Ground Truth</text>
+            <text x="1260" y="133" font-size="13.5" fill="#334155">• Blender trajectories &amp; IDs</text>
+            <text x="1260" y="153" font-size="13.5" fill="#334155">• Visibility &amp; depth maps</text>
+            <text x="1260" y="173" font-size="13.5" fill="#334155">• GT decision points</text>
+            <text x="1272" y="193" font-size="13" fill="#334155">(VISIBLE / FULL_BLIND)</text>
 
-            <line x1="1385" y1="200" x2="1385" y2="232" stroke="#991b1b" stroke-width="2.5" marker-end="url(#arrow-red)" />
+            <line x1="1385" y1="206" x2="1385" y2="234" stroke="#991b1b" stroke-width="2.5" marker-end="url(#arrow-red)" />
 
-            <rect x="1244" y="236" width="282" height="118" rx="10" fill="#ffffff" stroke="#f87171" stroke-width="2" />
+            <rect x="1244" y="238" width="282" height="118" rx="10" fill="#ffffff" stroke="#f87171" stroke-width="2" />
             <text x="1260" y="264" font-size="15.5" font-weight="700" fill="#991b1b">Pinned Scorer &amp; Verdict</text>
             <text x="1260" y="288" font-size="13.5" fill="#334155">• e3_scoring.py (acacce39…)</text>
             <text x="1260" y="308" font-size="13.5" fill="#334155">• Holm + sign-flip tests (E6)</text>
-            <text x="1260" y="328" font-size="13.5" fill="#334155">• Wrong-cam / person split (E7)</text>
+            <text x="1260" y="328" font-size="13.5" fill="#334155">• Wrong-cam / person split (E7/E8)</text>
             <text x="1260" y="346" font-size="12.5" fill="#64748b">unified_analysis_v1 JSON</text>
 
-            <line x1="1385" y1="354" x2="1385" y2="386" stroke="#991b1b" stroke-width="2.5" marker-end="url(#arrow-red)" />
+            <line x1="1385" y1="356" x2="1385" y2="386" stroke="#991b1b" stroke-width="2.5" marker-end="url(#arrow-red)" />
 
-            <rect x="1244" y="390" width="282" height="98" rx="10" fill="#0f172a" />
+            <rect x="1244" y="390" width="282" height="100" rx="10" fill="#0f172a" />
             <text x="1260" y="418" font-size="15" font-weight="700" fill="#fbbf24">Shared Report Pipeline</text>
             <text x="1260" y="442" font-size="13" fill="#e2e8f0">JSON → build_figures.py →</text>
-            <text x="1260" y="462" font-size="13" fill="#e2e8f0">Fig 1–4 shared by Poster,</text>
-            <text x="1260" y="480" font-size="13" fill="#e2e8f0">Open-Slide &amp; Paper (#659)</text>
+            <text x="1260" y="462" font-size="13" fill="#e2e8f0">Fig 1–3, 8 (+E8 Fig 4–7) shared</text>
+            <text x="1260" y="480" font-size="13" fill="#e2e8f0">by Poster, Slides &amp; Paper (#659)</text>
           </g>
         </svg>
       </div>
@@ -434,7 +435,7 @@
           <ul>
             <li><strong>E3 (Attached):</strong> 不成立 (Not Supported) on 16 hard segments (68 DP).</li>
             <li><strong>E5 (AO offline K=3 / AO-L simlive K=1 vs B1):</strong> H8a/H8b/H8d 不成立、H8c 無法判斷（<code>E5_REPORT_20261123.md</code>）。</li>
-            <li><strong>Latency Bottleneck:</strong> AO-L API p50 4,784 ms → <strong>98/186 EXPIRED (52.7%)</strong> → 510.6 s LOST（非判得好）。</li>
+            <li><strong>Latency Bottleneck &amp; Approx (#737):</strong> AO-L p50 4,784 ms → <strong>98/186 EXPIRED (52.7%)</strong> → 510.6 s LOST（E7 中 AOL 盲區鎖 31.8 s &lt; B1 109.4 s 係因失聯而非判得好）。Zero-Latency 近似 <strong>57.4%</strong>（+32.6 pp, 27/68 DP）。</li>
           </ul>
         </div>
         <div class="mini-fig-row">
@@ -444,7 +445,7 @@
           </div>
           <div class="figure-box">
             <img src="../figures/fig3_latency_breakdown.svg" alt="Fig 3: Latency breakdown and AO-L diagnostic" />
-            <div class="figure-caption"><strong>Fig 3.</strong> p50/p95 latency &amp; AO-L expiry (zero-latency = approx).</div>
+            <div class="figure-caption"><strong>Fig 3.</strong> Latency (API &amp; E8 r1 L4) &amp; AO-L zero-latency approx (#737).</div>
           </div>
         </div>
       </article>
@@ -452,18 +453,18 @@
       <article class="card compact-card">
         <div>
           <h2>
-            <span>3. E7 D416 Local Models &amp; Hardware Scope</span>
+            <span>3. E7 (D416) &amp; E8 r1 Exploratory Local Models</span>
             <span class="badge badge-warn">COLAB != LOCAL DEMO</span>
           </h2>
           <ul>
-            <li><strong>D416 (#767, 16 segments, 825.6 s):</strong> B1 跟對率 <strong>75.9%</strong> (28/68 DP) vs <code>laya_text</code> <strong>49.3%</strong> (8/68) / <code>laya_typed</code> <strong>54.1%</strong> (12/68)。</li>
-            <li><strong>失敗機制：</strong>laya 多出錯誤 <strong>79%／86%</strong> 來自錯鏡頭（平面清單缺顏色、上一位置、鏡頭連通與圖片），<strong>72%／65%</strong> SELECT 選第 1 個候選。</li>
-            <li><strong>E8 (#780)：</strong><code>PLACEHOLDER</code>（Qwen-VL / Diffusion VLM 待定）；Colab Pro GPU 延遲 ≠ 本機 demo 延遲。</li>
+            <li><strong>E7 D416 (16 seg, 825.6 s):</strong> B1 <strong>75.9%</strong> (28/68 DP) vs <code>laya_text</code> <strong>49.3%</strong> (EXPIRED 55/601, 9.2%) / <code>laya_typed</code> <strong>54.1%</strong> (50/602, 8.3%)；多出錯誤 <strong>79%／86%</strong> 為錯鏡，<strong>72%／65%</strong> 選第 1 候選。</li>
+            <li><strong>E8 r1 (#780/#804, 28 seg, 5,450 ticks)：</strong><strong>探索性；獨立複核 #782 待做；laya B／C 重播待跑</strong>。H2 <strong><code>INCONCLUSIVE</code></strong>（16 家族平均跟對率 −11.81 pp、錯人 +300.8 s, adj p=0.9750）；28 段 B1 <strong>75.34%</strong> vs <code>laya_typed@L2</code> <strong>53.89%</strong>（錯鏡 84.4 vs 312.4 s）。</li>
+            <li><strong>延遲與邊界：</strong><code>laya_typed@L2</code> L4 p50 41 ms／p95 44 ms；<code>Qwen 7B@L3</code> p50 1.057 s。Colab Pro GPU 延遲 ≠ 本機 demo 延遲。</li>
           </ul>
         </div>
         <div class="figure-box" style="margin-top: 3mm;">
-          <img src="../figures/fig2_five_way_comparison.svg" alt="Fig 2: Five-way comparison with real E7 D416 laya bars" style="max-height: 92mm; object-fit: contain; margin: 0 auto;" />
-          <div class="figure-caption"><strong>Fig 2.</strong> Five-way comparison with real E7 D416 bars (<code>laya_text</code>, <code>laya_typed</code>) and E8 <code>PLACEHOLDER</code> slots.</div>
+          <img src="../figures/fig2_five_way_comparison.svg" alt="Fig 2: Five-way comparison with E7 D416 laya and AO-L zero-latency approx" style="max-height: 92mm; object-fit: contain; margin: 0 auto;" />
+          <div class="figure-caption"><strong>Fig 2.</strong> Five-way comparison on E3 16-segment scope (B1, AO, AO-L, AO-L Zero-Latency approx, E7 laya; GT Ref &amp; E8 Qwen-VL <code>PLACEHOLDER</code>).</div>
         </div>
       </article>
     </section>
@@ -472,13 +473,13 @@
     <section class="card conclusion-card">
       <h2>
         <span>4. Key Findings &amp; Conclusions（核心分析圖與正式結論）</span>
-        <span class="badge badge-ok">E6 FORMAL · E7 D416 · LIVE DEMO = B1</span>
+        <span class="badge badge-ok">E6 FORMAL · E7 D416 · E8 r1 EXPLORATORY · LIVE DEMO = B1</span>
       </h2>
       <div class="conclusion-body">
         <div class="figure-box">
-          <img src="../figures/fig4_e6_formal_results.svg" alt="Fig 4: E6 formal evaluation results (M=12, N_dp=48)" />
+          <img src="../figures/fig8_e6_formal_results.svg" alt="Fig 8: E6 formal evaluation results (M=12, N_dp=48)" />
           <div class="figure-caption">
-            <strong>Figure 4 (Key Analysis).</strong> E6 formal evaluation (<code>M=12, N_dp=48</code>; <code>E6_EXECUTION_RECORD_V1.md</code> Part 2, SHA <code>d995bad3…cb7a</code>).
+            <strong>Figure 8 (Key Analysis).</strong> E6 formal evaluation (<code>M=12, N_dp=48</code>; <code>E6_EXECUTION_RECORD_V1.md</code> Part 2, SHA-256 <code>d995bad3e9310bba0bd7fde977ed5e0d28257b8293dc6ce1e0c90cb4a470cb7a</code>).
             Primary arms vs. exploratory ablations (<code>NO_IMAGE</code>, <code>NO_SPATIAL</code>, 不進 Holm). 差值＝Agent 組 − B1，+WP/+BlindFL 較差、−Follow/−DP 較差，B1 較好。
           </div>
         </div>
@@ -487,17 +488,17 @@
             <strong>1. E6 正式判定（M=12, N_dp=48）：</strong>
             P1（<code>DEANCHOR − AO_ORIG</code>）為 <strong><code>INCONCLUSIVE</code></strong>（「無法判斷」不等於「無差異」）；
             P2（<code>DEANCHOR_HIST_SUM − B1</code>，差值＝Agent 組 − B1，+WP/+BlindFL 較差、−Follow/−DP 較差，B1 較好）為 <strong><code>NOT_SUPPORTED</code></strong> →
-            <strong>改良後未證實優於現有規則</strong>。D406 敏感度分析（<code>偏離 X10</code>）判定不變；<code>TRUE_DEPARTURE</code> 樣本中無此分層，不報數字（X2）；單次配對未執行（X12，#765）、S3／S4 未計算（X13，#765，P1／P2 不受影響）。
+            <strong>改良後仍未證實優於現有規則</strong>。D406 敏感度分析（<code>偏離 X10</code>）判定不變；<code>TRUE_DEPARTURE</code> 樣本中無此分層，不報數字（X2）；單次配對未執行（X12，#765）、S3／S4 未計算（X13，#765，P1／P2 不受影響）。
           </li>
           <li class="conclusion-item">
-            <strong>2. E7 本機模型結論（D416 / #767）：</strong>
-            <strong>這個題目設計下，本機模型輸給規則</strong>（<code>laya_text</code> 錯人 375.2 s／<code>laya_typed</code> 323.8 s vs B1 114.0 s；多出錯誤 79%／86% 來自錯鏡頭）。依 D416 決議，<strong>LIVE demo 只用規則 B1</strong>（Ports <code>8785</code>／<code>8791</code>）。
+            <strong>2. E7 與 E8 r1 結論（D416 / D422）：</strong>
+            <strong>這個題目設計下，本機模型輸給規則</strong>（E7 <code>laya_text</code> 錯人 375.2 s／<code>laya_typed</code> 323.8 s vs B1 114.0 s；E8 r1 28 段 <code>laya_typed@L2</code> 錯人 431.0 s vs B1 130.2 s，H2 <code>INCONCLUSIVE</code>，<strong>探索性；獨立複核 #782 待做；laya B／C 重播待跑</strong>）。Demo 維持純規則 B1 為預設（Ports <code>8785</code>／<code>8791</code>）。
           </li>
           <li class="conclusion-item">
-            <strong>3. 費用並列、E8 與研究邊界：</strong>
+            <strong>3. 費用並列與研究邊界：</strong>
             ApiGuard 估計：<code>E6 新增 USD 32.57（累計 70.74）</code>；
             平台對帳：<code>累計 USD 48.22（D413，取代估計；剩餘 41.78）</code>；
-            E6 單獨平台費用 <code>UNKNOWN</code>。E8（#780）維持 <code>PLACEHOLDER</code>。身分一律 <code>UNCONFIRMED</code>，物理碰撞／可通行性為 <code>UNKNOWN</code>。
+            E6 單獨平台費用 <code>UNKNOWN</code>。圖表由已提交 JSON 程式化繪製，數據轉錄自 <code>main</code> 評估紀錄。身分一律 <code>UNCONFIRMED</code>，物理碰撞／可通行性為 <code>UNKNOWN</code>。
           </li>
         </ul>
       </div>
@@ -505,11 +506,11 @@
 
     <footer class="footer">
       <div>
-        <strong>Provenance:</strong> Shared figures from <code>report/figures/</code> (<code>e6_formal_input.json</code>) ·
+        <strong>Provenance:</strong> Shared figures rendered from <code>report/figures/e6_formal_input.json</code> (transcribed from committed records on <code>main</code>) ·
         Datapack MANIFEST SHA-256: <code>4eee05ba92ac954d4916f3000bd0d7c011297a75253ffe860605e74bca881b98</code>
       </div>
       <div>
-        <strong>Identity:</strong> <code>UNCONFIRMED</code> · E3/E5 verdicts unchanged · E8 <code>PLACEHOLDER (#780)</code>
+        <strong>Identity:</strong> <code>UNCONFIRMED</code> · E3/E5 unchanged · E8 r1 <code>EXPLORATORY (#780/#782)</code>
       </div>
     </footer>
   </main>

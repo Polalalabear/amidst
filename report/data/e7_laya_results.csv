@@ -1,0 +1,5 @@
+arm_id,dataset_scope,wrong_cam_s,right_cam_wrong_person_s,wrong_target_s,lost_s,blind_lock_s,correct_rate,dp_correct,dp_total,dp_acc,expired_calls,total_calls,expired_rate,format_fallback_rate,source
+B1,e3_16_segments (825.6 s visible),73.8,40.2,114.0,85.0,109.4,0.759,28,68,0.4118,0,0,0.0000,0.0,"docs/evaluation/E7_LAYA_ANALYSIS_20261128.md (#767 comment 7224614486)"
+AOL,e3_16_segments (825.6 s visible),91.0,19.2,110.2,510.6,31.8,0.248,6,68,0.0882,98,186,0.5269,0.0,"docs/operations/E5_REPORT_20261123.md & docs/evaluation/E7_LAYA_ANALYSIS_20261128.md"
+laya_text,e3_16_segments (825.6 s visible),280.8,94.4,375.2,43.6,169.0,0.493,8,68,0.1176,55,601,0.0915,0.0,"docs/evaluation/E7_LAYA_ANALYSIS_20261128.md & #767 comment 7220740583"
+laya_typed,e3_16_segments (825.6 s visible),254.0,69.8,323.8,55.4,180.8,0.541,12,68,0.1765,50,602,0.0831,0.0,"docs/evaluation/E7_LAYA_ANALYSIS_20261128.md & #767 comment 7220740583"

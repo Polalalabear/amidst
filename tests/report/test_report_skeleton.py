@@ -15,6 +15,7 @@ REPORT_DIR = REPO_ROOT / "report"
 FIGURES_DIR = REPORT_DIR / "figures"
 SLIDES_DIR = REPORT_DIR / "slides"
 POSTER_DIR = REPORT_DIR / "poster"
+DATA_DIR = REPORT_DIR / "data"
 BUILD_SCRIPT = FIGURES_DIR / "build_figures.py"
 SAMPLE_INPUT = FIGURES_DIR / "sample_placeholder_input.json"
 
@@ -25,19 +26,30 @@ EXPECTED_FIGURE_STEMS = (
 )
 
 DATAPACK_MANIFEST_SHA256 = "4eee05ba92ac954d4916f3000bd0d7c011297a75253ffe860605e74bca881b98"
+E6_FORMAL_INPUT = FIGURES_DIR / "e6_formal_input.json"
+FIG8_STEM = "fig8_e6_formal_results"
 
 
 def test_report_directory_structure() -> None:
     expected_paths = [
         REPORT_DIR / "README.md",
+        REPORT_DIR / "README_讀者版.md",
         POSTER_DIR / "poster_a0.html",
+        POSTER_DIR / "poster_a0.pdf",
         POSTER_DIR / "README.md",
         SLIDES_DIR / "package.json",
         SLIDES_DIR / "README.md",
+        SLIDES_DIR / "slides_print.html",
+        SLIDES_DIR / "amidst_q1q5_slides.pdf",
         SLIDES_DIR / "slides" / "amidst-q1q5" / "index.tsx",
         FIGURES_DIR / "FIGURES.md",
         BUILD_SCRIPT,
         SAMPLE_INPUT,
+        E6_FORMAL_INPUT,
+        DATA_DIR / "e6_formal_results.csv",
+        DATA_DIR / "e7_laya_results.csv",
+        DATA_DIR / "e8_r1_results.csv",
+        DATA_DIR / "api_cost_summary.csv",
     ]
     for path in expected_paths:
         assert path.is_file(), f"Missing required report file: {path}"
@@ -60,7 +72,7 @@ def test_slides_package_json_pins_open_slide_cli_exact_version() -> None:
 def test_slides_have_speaker_notes_transitions_and_reveals() -> None:
     deck_src = (SLIDES_DIR / "slides" / "amidst-q1q5" / "index.tsx").read_text(encoding="utf-8")
 
-    # Verify all 8 slides exist and each has non-empty speaker notes and a transition
+    # Verify all 8 slides exist and each has non-empty speaker notes and a SlideTransition object
     slide_names = re.findall(r"const (Slide\d+\w+): AnnotatedPage", deck_src)
     assert len(slide_names) == 8, f"Expected 8 slides in storyline, found {len(slide_names)}: {slide_names}"
 
@@ -68,15 +80,17 @@ def test_slides_have_speaker_notes_transitions_and_reveals() -> None:
         assert re.search(rf"{name}\.notes\s*=\s*['\"`]", deck_src) or re.search(
             rf"{name}\.notes\s*=\s*\n\s*['\"`]", deck_src
         ), f"Slide {name} is missing speaker notes"
-        assert re.search(rf"{name}\.transition\s*=\s*['\"][a-z-]+['\"]", deck_src), (
-            f"Slide {name} is missing a page transition"
-        )
+        assert re.search(
+            rf"{name}\.transition\s*=\s*\{{\s*type:\s*['\"][a-z-]+['\"],\s*duration:\s*\d+\s*\}}",
+            deck_src,
+        ), f"Slide {name} is missing a SlideTransition object with duration"
 
+    assert "export const notes" in deck_src
     assert "export const speakerNotes" in deck_src
     assert "<Steps>" in deck_src and "<Step " in deck_src, "Deck must use progressive reveal (<Steps>/<Step>)"
 
     # Verify shared figures are referenced
-    for stem in EXPECTED_FIGURE_STEMS:
+    for stem in (*EXPECTED_FIGURE_STEMS, FIG8_STEM):
         assert f"{stem}.svg" in deck_src, f"Slide deck must reference shared figure {stem}.svg"
 
 
@@ -84,10 +98,12 @@ def test_poster_is_a0_portrait_and_shares_figures() -> None:
     poster_html = (POSTER_DIR / "poster_a0.html").read_text(encoding="utf-8")
     assert "@page" in poster_html
     assert "841mm 1189mm" in poster_html, "Poster must target A0 portrait (841mm 1189mm)"
-    for stem in EXPECTED_FIGURE_STEMS:
+    for stem in (*EXPECTED_FIGURE_STEMS, FIG8_STEM):
         assert f"../figures/{stem}.svg" in poster_html, f"Poster must reference ../figures/{stem}.svg"
     assert "UNCONFIRMED" in poster_html
     assert "PLACEHOLDER" in poster_html
+    assert "sub-ms CPU" not in poster_html
+    assert "(VISIBLE / FULL_BLIND)" in poster_html
     assert DATAPACK_MANIFEST_SHA256 in poster_html
 
 
@@ -200,26 +216,23 @@ def test_figures_md_and_readme_preserve_required_wording() -> None:
     figures_md = (FIGURES_DIR / "FIGURES.md").read_text(encoding="utf-8")
     report_readme = (REPORT_DIR / "README.md").read_text(encoding="utf-8")
 
-    for stem in EXPECTED_FIGURE_STEMS:
+    for stem in (*EXPECTED_FIGURE_STEMS, FIG8_STEM):
         assert f"{stem}.svg" in figures_md
         assert f"{stem}.png" in figures_md
 
     for doc_name, text in (("FIGURES.md", figures_md), ("report/README.md", report_readme)):
         assert "UNCONFIRMED" in text, f"{doc_name} must state UNCONFIRMED identity"
-        assert "PLACEHOLDER" in text, f"{doc_name} must mark E6/E7 as PLACEHOLDER"
+        assert "PLACEHOLDER" in text, f"{doc_name} must mark pending slots as PLACEHOLDER"
         assert "Colab" in text and "local demo" in text, (
             f"{doc_name} must distinguish Colab latency from local demo latency"
         )
         assert DATAPACK_MANIFEST_SHA256 in text, f"{doc_name} must cite datapack MANIFEST SHA-256"
+        assert "no hand-copied numbers" not in text, f"{doc_name} must use honest provenance wording"
         for hyp in ("H8a", "H8b", "H8c", "H8d"):
             assert hyp in text, f"{doc_name} must preserve E5 verdict {hyp}"
 
 
-E6_FORMAL_INPUT = FIGURES_DIR / "e6_formal_input.json"
-FIG4_STEM = "fig4_e6_formal_results"
-
-
-def test_build_figures_generates_fig4_on_e6_formal_input(tmp_path: Path) -> None:
+def test_build_figures_generates_fig8_on_e6_formal_input(tmp_path: Path) -> None:
     assert E6_FORMAL_INPUT.is_file(), "Missing formal E6/E7 input JSON"
     proc = subprocess.run(
         [sys.executable, str(BUILD_SCRIPT), "--input", str(E6_FORMAL_INPUT), "--out-dir", str(tmp_path)],
@@ -234,7 +247,7 @@ def test_build_figures_generates_fig4_on_e6_formal_input(tmp_path: Path) -> None
     assert manifest["identity_status"] == "UNCONFIRMED"
     assert len(manifest["figures"]) == 8
 
-    for stem in (*EXPECTED_FIGURE_STEMS, FIG4_STEM):
+    for stem in (*EXPECTED_FIGURE_STEMS, FIG8_STEM):
         svg_file = tmp_path / f"{stem}.svg"
         png_file = tmp_path / f"{stem}.png"
         assert svg_file.is_file() and svg_file.stat().st_size > 1000
@@ -242,11 +255,13 @@ def test_build_figures_generates_fig4_on_e6_formal_input(tmp_path: Path) -> None
         assert "<svg" in svg_file.read_text(encoding="utf-8")
         assert png_file.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
 
+    assert "\u2212" not in BUILD_SCRIPT.read_text(encoding="utf-8"), "build_figures.py must not use U+2212 minus"
 
-def test_e6_formal_input_has_available_e7_d416_numbers() -> None:
+
+def test_e6_formal_input_has_available_e7_d416_and_e8_r1_numbers() -> None:
     data = json.loads(E6_FORMAL_INPUT.read_text(encoding="utf-8"))
     assert data["identity_status"] == "UNCONFIRMED"
-    assert "PLACEHOLDER" in data.get("e8_status", "") and "#780" in data.get("e8_status", "")
+    assert "#780" in data.get("e8_status", "")
 
     entries = {e["party_id"]: e for e in data["five_way_comparison"]["entries"]}
     for pid, expected in (
@@ -261,6 +276,8 @@ def test_e6_formal_input_has_available_e7_d416_numbers() -> None:
                 "correct_rate": 0.493,
                 "dp_correct": 8,
                 "dp_total": 68,
+                "expired_rate": 55 / 601,
+                "format_fallback_rate": 0.0,
             },
         ),
         (
@@ -274,19 +291,45 @@ def test_e6_formal_input_has_available_e7_d416_numbers() -> None:
                 "correct_rate": 0.541,
                 "dp_correct": 12,
                 "dp_total": 68,
+                "expired_rate": 50 / 602,
+                "format_fallback_rate": 0.0,
             },
         ),
     ):
         assert pid in entries, f"Missing E7 entry {pid}"
-        assert entries[pid]["status"] == "AVAILABLE", f"{pid} must be AVAILABLE (not UNKNOWN/PLACEHOLDER)"
+        assert entries[pid]["status"] == "AVAILABLE", f"{pid} must be AVAILABLE"
+        assert "e7_replay_laya_pertick_json" in entries[pid].get("secondary_provenance_source_ids", [])
         for k, v in expected.items():
-            assert entries[pid]["metrics"][k] == pytest.approx(v), f"{pid}.{k} mismatch"
+            assert entries[pid]["metrics"][k] == pytest.approx(v, abs=1e-3), f"{pid}.{k} mismatch"
 
+    # Verify AO-L dual provenance & zero-latency approximation (#737)
+    assert entries["api_aol"]["provenance_source_id"] == "e5_report_md"
+    assert "e7_coord_recheck_json" in entries["api_aol"].get("secondary_provenance_source_ids", [])
+
+    aol_zero = entries["api_aol_zero_latency"]
+    assert aol_zero["status"] == "AVAILABLE"
+    assert aol_zero["is_approximation"] is True
+    assert aol_zero["metrics"]["correct_rate"] == pytest.approx(0.5741, abs=1e-4)
+    assert aol_zero["metrics"]["delta_correct_rate"] == pytest.approx(0.3260, abs=1e-4)
+
+    approx = data["latency_breakdown"]["aol_zero_latency_approx"]
+    assert approx["status"] == "AVAILABLE"
+    assert approx["is_approximation"] is True
+    assert approx["api_aol_zero_latency_correct_rate"] == pytest.approx(0.5741, abs=1e-4)
+    assert approx["delta_correct_rate"] == pytest.approx(0.3260, abs=1e-4)
+
+    # Verify E7 & E8 r1 sections
     e7 = data["e7_error_breakdown"]
     assert e7["status"] == "AVAILABLE"
     assert e7["decision"] == "D416"
     assert e7["source_evidence_sha256"] == "00dd4f31cf3519e6103277a52233984771e010f32787d10ea7a18d766da67000"
+    assert e7["replay_evidence_sha256"] == "52ebc98a5c5e4c2a2367da6668c626fea5f3bb1b9876211a98950f77031a050c"
     assert "這個題目設計下" in e7["conclusion_wording"]
+
+    e8 = data["e8_r1"]
+    assert e8["mandatory_label"] == "探索性；獨立複核 #782 待做；laya B／C 重播待跑"
+    assert e8["part2_closed_loop"]["h2_verdict"] == "INCONCLUSIVE"
+    assert len(e8["part2_closed_loop"]["groups"]) == 8
 
 
 def test_report_wording_cost_direction_and_exclusions() -> None:
@@ -294,16 +337,21 @@ def test_report_wording_cost_direction_and_exclusions() -> None:
     deck_src = (SLIDES_DIR / "slides" / "amidst-q1q5" / "index.tsx").read_text(encoding="utf-8")
     figures_md = (FIGURES_DIR / "FIGURES.md").read_text(encoding="utf-8")
     report_readme = (REPORT_DIR / "README.md").read_text(encoding="utf-8")
+    reader_readme = (REPORT_DIR / "README_讀者版.md").read_text(encoding="utf-8")
     formal_json = E6_FORMAL_INPUT.read_text(encoding="utf-8")
 
-    # Fig 4 referenced in poster, slides, and FIGURES.md
-    assert f"../figures/{FIG4_STEM}.svg" in poster_html
-    assert f"{FIG4_STEM}.svg" in deck_src
-    assert f"{FIG4_STEM}.svg" in figures_md and f"{FIG4_STEM}.png" in figures_md
+    # Fig 8 referenced in poster, slides, and FIGURES.md (old fig4_e6 removed)
+    assert f"../figures/{FIG8_STEM}.svg" in poster_html
+    assert f"{FIG8_STEM}.svg" in deck_src
+    assert f"{FIG8_STEM}.svg" in figures_md and f"{FIG8_STEM}.png" in figures_md
+    assert "fig4_e6_formal_results" not in poster_html
+    assert "fig4_e6_formal_results" not in deck_src
+    assert "fig4_e6_formal_results" not in figures_md
 
-    # Stale awaiting PR #726 wording removed
-    for doc_name, text in (("FIGURES.md", figures_md), ("report/README.md", report_readme)):
+    # No stale awaiting #732 or awaiting PR #726
+    for doc_name, text in (("FIGURES.md", figures_md), ("report/README.md", report_readme), ("index.tsx", deck_src)):
         assert "awaiting PR #726" not in text, f"{doc_name} still has stale awaiting PR #726 text"
+        assert "awaiting #732" not in text, f"{doc_name} still has stale awaiting #732 text"
 
     # Required conclusion wording & forbidden wording across all report artifacts
     for name, text in (
@@ -311,14 +359,15 @@ def test_report_wording_cost_direction_and_exclusions() -> None:
         ("index.tsx", deck_src),
         ("FIGURES.md", figures_md),
         ("report/README.md", report_readme),
+        ("README_讀者版.md", reader_readme),
         ("e6_formal_input.json", formal_json),
     ):
         assert "這個題目設計下" in text, f"{name} must include D416 conclusion wording '這個題目設計下'"
-        assert "改良後未證實優於現有規則" in text, f"{name} must include E6 P2 conclusion wording"
+        assert "改良後仍未證實優於現有規則" in text, f"{name} must include E6 P2 conclusion wording"
         assert "不可能優於規則" not in text, f"{name} must NOT claim '不可能優於規則'"
         assert "laya 不行" not in text, f"{name} must NOT claim 'laya 不行'"
         assert "UNCONFIRMED" in text, f"{name} must preserve UNCONFIRMED identity"
-        assert "#780" in text and "PLACEHOLDER" in text, f"{name} must mark E8 (#780) as PLACEHOLDER"
+        assert "探索性；獨立複核 #782 待做；laya B／C 重播待跑" in text, f"{name} must include E8 r1 label"
 
         # Cost dual display: ApiGuard estimate + platform reconciliation + E6-only UNKNOWN
         for token in ("32.57", "70.74", "48.22", "UNKNOWN"):

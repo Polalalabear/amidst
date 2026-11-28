@@ -255,7 +255,7 @@ def build_fig2_five_way_comparison(data: dict[str, Any], out_dir: Path) -> list[
                 linewidth=0.9,
             )
             tag = entry.get("placeholder_tag") or (
-                "PLACEHOLDER (awaiting #732)" if status == "PLACEHOLDER" else f"{status} (no value)"
+                "PLACEHOLDER" if status == "PLACEHOLDER" else f"{status} (no value)"
             )
             ax.text(50.0, idx, tag, va="center", ha="center", fontsize=8.8, fontweight="bold", color="#334155")
 
@@ -379,7 +379,7 @@ def build_fig3_latency_breakdown(data: dict[str, Any], out_dir: Path) -> list[Pa
                 hatch="///",
                 alpha=0.45,
             )
-            ax1.text(i, 42.5, "PLACEHOLDER\n(awaiting #732)", ha="center", va="center", fontsize=8.2, fontweight="bold", color="#334155")
+            ax1.text(i, 42.5, "PLACEHOLDER\n(approx pending)", ha="center", va="center", fontsize=8.2, fontweight="bold", color="#334155")
 
     ax1.set_xticks(x1)
     ax1.set_xticklabels(bar_labels, fontsize=8.8)
