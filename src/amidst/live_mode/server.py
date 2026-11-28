@@ -81,8 +81,11 @@ class State:
         self.registered_cameras = list(self.projector.cams)
         graph, self.graph_meta = load_graph(args.camera_graph, args.graph_sha256,
             hashlib.sha256(catalog_path(args.cameras).read_bytes()).hexdigest(), self.registered_cameras)
-        self.scheduler = CameraScheduler(graph, expand_every=args.expand_every, mode=args.schedule,
-                                        graph_sha256=self.graph_meta['graph_sha256'])
+        self.scheduler = CameraScheduler(
+            graph, expand_every=args.expand_every, mode=args.schedule,
+            graph_sha256=self.graph_meta["graph_sha256"],
+            cover_single_uncovered_camera=getattr(args, "relock", "off") == "fallback",
+        )
         self.args = args
         self.det = LiveDetector(Path(args.models), device=args.device, threads=args.threads,
                                 resize_mode=args.det_resize_mode)
@@ -146,7 +149,8 @@ class State:
         a = self.args
         if a.advisor == "off":
             return None
-        if a.advisor == "agent":   # F3 (#657): agent_service decides; the rule gates of LiveDecider (red only, >=2 candidates) do not apply
+        # F3 (#657): agent_service uses its own candidate policy. LiveDecider filters by the session target_color.
+        if a.advisor == "agent":
             context = self._live_scene_context()
             return None if context is None else self._new_service_decider(context)   # None: see _scene_context_gate (#666 M3)
         if a.advisor_provider == "openai":
