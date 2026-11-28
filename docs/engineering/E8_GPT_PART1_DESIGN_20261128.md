@@ -51,9 +51,9 @@ PYTHONPATH=src .venv/bin/python -B scripts/evaluation/e8_gpt_part1.py --dry-run 
 ```
 
 - D422 逐筆重新渲染並核對 15 組、1,740 筆，L4 各順序 1,036 張 JPEG 引用。估算 USD 5.209377。D413 基準 USD 48.22，指定後續 LOCAL ledger 新支出 USD 0，預計累計 USD 53.429377。實際支出 USD 0，沒有新增付費帳本列。
-- 受核准的正式執行先跑 L4 p0，估算 USD 1.245906。該組帳本金額超過 USD 2.491812，或實際試跑加剩餘估算超過 USD 10，停止並回 #781。程式保留每筆 Response ID、原始輸出文字、狀態、usage、請求 body hash。`RUN_NOTES.json` 記錄 256／48 token cap、模型、影像 detail、順序與 timeout；temperature／seed 的帳戶模型支援未驗證，欄位省略。
+- 受核准的正式執行先跑 L4 p0，估算 USD 1.245906。該組帳本金額超過 USD 2.491812，或實際試跑加剩餘估算超過 USD 10，停止並回 #781。程式保留每筆 Response ID、原始輸出文字、狀態、usage、請求 body hash。`RUN_NOTES.json` 記錄 256／48 token cap、模型、影像 detail、順序與 timeout；固定 `reasoning.effort=medium`（Terra 的預設）。此 reasoning 設定不支援自訂 `temperature`，Responses 請求也未列 `seed`，因此省略。 [Terra 模型規格](https://developers.openai.com/api/docs/models/gpt-6.1-terra) · [GPT-6 相容參數](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6-astra) · [Responses 請求欄位](https://developers.openai.com/api/reference/resources/responses/methods/create)
 - 圖片只從 manifest 註冊的 `part1/ref` 和 `part1/frames` 讀取，驗 SHA、JPEG 檔頭與路徑。假 Responses opener 驗證兩種 parser、傳送 JPEG 的原始位元組、拒絕未列入／越界／內容變動的圖、Colab checkpoint 相容、送出但未落盤時停止，以及兩種 pilot 停止條件。
-- LOCAL 收據 `local/evidence/d422-e8-gpt-dry-run-20261129/`。`PRECHECK.json`、`RUN_NOTES.json`、`STATUS.json` 與 `MANIFEST.sha256` 可由上述指令重建。真實 L4 p0 帳本金額、整輪模型結果和外部模型參數支援留待核准後驗證。
+- LOCAL 收據 `local/evidence/d422-e8-gpt-dry-run-20261129/`。`PRECHECK.json`、`RUN_NOTES.json`、`STATUS.json` 與 `MANIFEST.sha256` 可由上述指令重建。真實 L4 p0 帳本金額、整輪模型結果和實際 API 接受度留待核准後驗證。
 
 ## 估算的 LOCAL 依據
 
