@@ -7,6 +7,11 @@ import architecture from './assets/fig9_system_architecture_wide.svg';
 import decisionFlow from './assets/fig10_decision_flow_wide.svg';
 import scenarios from './assets/fig11_scenario_types.svg';
 import summary from './assets/fig12_hard_case_summary_wide.svg';
+import shotCameraSwitch from './assets/shot_camera_switch.jpg';
+import shotEightCameras from './assets/shot_eight_cameras.jpg';
+import shotEvidenceReview from './assets/shot_evidence_review.jpg';
+import shotQuery from './assets/shot_query.jpg';
+import shotScene from './assets/shot_scene.jpg';
 import content from './content.json';
 
 const FIGURES: Record<string, string> = {
@@ -14,6 +19,11 @@ const FIGURES: Record<string, string> = {
   'fig10_decision_flow_wide.svg': decisionFlow,
   'fig11_scenario_types.svg': scenarios,
   'fig12_hard_case_summary_wide.svg': summary,
+  'shot_scene.jpg': shotScene,
+  'shot_query.jpg': shotQuery,
+  'shot_eight_cameras.jpg': shotEightCameras,
+  'shot_camera_switch.jpg': shotCameraSwitch,
+  'shot_evidence_review.jpg': shotEvidenceReview,
 };
 
 type PageData = {
@@ -32,10 +42,17 @@ type PageData = {
   rows?: string[][];
   cards?: { tone: string; heading: string; body: string }[];
   stats?: { tone: string; value: string; label: string; detail: string }[];
-  columns?: { tone: string; heading: string; bullets: string[] }[];
+  paragraphs?: string[];
+  screenshot?: string;
+  steps?: { heading: string; body: string }[];
 };
 
 const pagesData = content.pages as PageData[];
+
+/** `**text**` marks the key points of a narrative paragraph. */
+function emphasised(text: string): ReactNode[] {
+  return text.split('**').map((part, index) => (index % 2 ? <strong key={part}>{part}</strong> : part));
+}
 
 function body(page: PageData): ReactNode {
   switch (page.layout) {
@@ -103,18 +120,39 @@ function body(page: PageData): ReactNode {
           </Steps>
         </div>
       );
-    case 'columns':
+    case 'scene':
+    case 'screenshot':
       return (
-        <div className="am-columns">
-          {page.columns?.map((column) => (
-            <div key={column.heading} className={`am-column am-tone-${column.tone}`}>
-              <h3>{column.heading}</h3>
-              <ul>
-                {column.bullets.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
+        <div className={page.layout === 'scene' ? 'am-scene' : 'am-shot'}>
+          <img src={FIGURES[page.screenshot ?? '']} alt={page.alt} />
+          {page.caption ? <div className="am-caption">{page.caption}</div> : null}
+          <ul>
+            {page.bullets?.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      );
+    case 'steps':
+      return (
+        <>
+          <div className="am-steps">
+            {page.steps?.map((step, index) => (
+              <div key={step.heading} className="am-step">
+                <div className="am-step-number">{index + 1}</div>
+                <h3>{step.heading}</h3>
+                <p>{step.body}</p>
+              </div>
+            ))}
+          </div>
+          <div className="am-callout">{page.callout}</div>
+        </>
+      );
+    case 'narrative':
+      return (
+        <div className="am-narrative">
+          {page.paragraphs?.map((paragraph) => (
+            <p key={paragraph}>{emphasised(paragraph)}</p>
           ))}
         </div>
       );

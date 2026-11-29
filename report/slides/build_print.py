@@ -4,6 +4,7 @@
 The open-slide deck (slides/amidst-q1q5/index.tsx) reads the same content.json and assets/deck.css,
 so the two renderings share every sentence and style. Figures are copied from report/figures/ into
 the slide's assets/ folder first; edit them there only through report/figures/build_figures.py.
+Workbench screenshots (assets/shot_*.jpg) are written by report/poster/build_screenshots.py.
 
     python3 report/slides/build_print.py          # sync figures, write slides_print.html
     python3 report/slides/build_print.py --pdf    # also export the PDF with headless Chrome
@@ -45,12 +46,22 @@ def sync_assets(content: dict[str, Any]) -> None:
         shutil.copyfile(FIGURES_DIR / name, ASSETS_DIR / name)
 
 
+def _image(name: str, page: dict[str, Any]) -> str:
+    return f'<img src="slides/{DECK_DIR.name}/assets/{escape(name)}" alt="{escape(page.get("alt", ""))}">'
+
+
 def _figure(page: dict[str, Any]) -> str:
-    return f'<img src="slides/{DECK_DIR.name}/assets/{escape(page["figure"])}" alt="{escape(page.get("alt", ""))}">'
+    return _image(page["figure"], page)
 
 
 def _list(items: list[str]) -> str:
     return "<ul>" + "".join(f"<li>{escape(item)}</li>" for item in items) + "</ul>"
+
+
+def _emphasised(text: str) -> str:
+    """``**text**`` marks the key points of a narrative paragraph."""
+    parts = text.split("**")
+    return "".join(f"<strong>{escape(part)}</strong>" if index % 2 else escape(part) for index, part in enumerate(parts))
 
 
 def render_body(page: dict[str, Any]) -> str:
@@ -80,12 +91,20 @@ def render_body(page: dict[str, Any]) -> str:
             for s in page["stats"]
         )
         return f'<div class="am-grid">{stats}</div>'
-    if layout == "columns":
-        columns = "".join(
-            f'<div class="am-column am-tone-{c["tone"]}"><h3>{escape(c["heading"])}</h3>{_list(c["bullets"])}</div>'
-            for c in page["columns"]
+    if layout in ("scene", "screenshot"):
+        kind = "am-scene" if layout == "scene" else "am-shot"
+        caption = f'<div class="am-caption">{escape(page["caption"])}</div>' if page.get("caption") else ""
+        return f'<div class="{kind}">{_image(page["screenshot"], page)}{caption}{_list(page["bullets"])}</div>'
+    if layout == "steps":
+        steps = "".join(
+            f'<div class="am-step"><div class="am-step-number">{number}</div><h3>{escape(s["heading"])}</h3>'
+            f'<p>{escape(s["body"])}</p></div>'
+            for number, s in enumerate(page["steps"], start=1)
         )
-        return f'<div class="am-columns">{columns}</div>'
+        return f'<div class="am-steps">{steps}</div>{callout}'
+    if layout == "narrative":
+        paragraphs = "".join(f"<p>{_emphasised(text)}</p>" for text in page["paragraphs"])
+        return f'<div class="am-narrative">{paragraphs}</div>'
     raise ValueError(f"UNKNOWN_LAYOUT:{layout}")
 
 

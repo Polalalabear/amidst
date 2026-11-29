@@ -1,0 +1,285 @@
+{
+  "schema": "poster_screenshots_v1",
+  "demo_commit": "0c4906d4b5c0fff07380239441f51a7a180058ad",
+  "captured_at": "2026-11-29T11:41:11.051Z",
+  "capture_script": "report/poster/capture_screenshots.mjs",
+  "capture_receipt": {
+    "path": "local/evidence/poster-screens-20261129/raw/capture.json",
+    "sha256": "0b7a565bcc8c230c1f347829167173ae1f361aca5f9eedd26af3fe9fc0b3bfbd"
+  },
+  "api_requests": [
+    "/api/session",
+    "/api/nl_query_parse RULES",
+    "/api/q_core_search",
+    "/api/q_media_grant",
+    "/api/q_core_track",
+    "/api/q_frames",
+    "/api/q_track_boxes"
+  ],
+  "identity_status": "UNCONFIRMED",
+  "panels": [
+    {
+      "file": "1_query.jpg",
+      "bytes": 91914,
+      "sha256": "3b9614791c18fa23ce9b35227eba62969ddb60aa049a55003dc3dfb0df3992f5",
+      "sources": [
+        {
+          "path": "local/evidence/poster-screens-20261129/raw/query-parse.png",
+          "bytes": 144807,
+          "sha256": "37c885aee06dd42b76a316d8d0436c735a92ab8f95b6690ad80fb24be7716cb4",
+          "crop_box": [
+            300,
+            106,
+            1140,
+            413
+          ]
+        },
+        {
+          "path": "local/evidence/poster-screens-20261129/raw/query-results.png",
+          "bytes": 722192,
+          "sha256": "c303b945cb04b89eeff0375634cab30140bdfcbc354cd9eb395492556484ab71",
+          "crop_box": [
+            0,
+            90,
+            1440,
+            540
+          ]
+        }
+      ]
+    },
+    {
+      "file": "2_eight_cameras.jpg",
+      "bytes": 98894,
+      "sha256": "c9d652294a2da0b328250315a60e9993150bff60980ef03d6eecba3f7d5ccde3",
+      "sources": [
+        {
+          "path": "local/evidence/poster-screens-20261129/raw/eight-cameras.png",
+          "bytes": 970197,
+          "sha256": "1b815203bca5b431d6b3a95129fa6e8aed3d090bd4ba56657c475ac4997e8406",
+          "crop_box": [
+            0,
+            68,
+            2100,
+            1430
+          ]
+        }
+      ]
+    },
+    {
+      "file": "3_camera_switch.jpg",
+      "bytes": 79500,
+      "sha256": "ed5dcd8b44dba2a5597e4377bd054918b00b5b4c0c88c206555eb964abfc69be",
+      "sources": [
+        {
+          "path": "local/evidence/poster-screens-20261129/raw/camera-switch.png",
+          "bytes": 493145,
+          "sha256": "7a32bb43828806cdef1372961d1ec6097b43830b9edf6a94af519ca5f8753cfd",
+          "crop_box": [
+            0,
+            68,
+            1440,
+            1050
+          ]
+        }
+      ]
+    },
+    {
+      "file": "4_evidence_review.jpg",
+      "bytes": 90838,
+      "sha256": "305f383e37032bd76ef3451f3a455da6be6faaf4cd49a5faa52037c92d97260d",
+      "sources": [
+        {
+          "path": "local/evidence/poster-screens-20261129/raw/evidence-review.png",
+          "bytes": 338526,
+          "sha256": "521f223c4c8ac924712887dde7de789e66a754e16626159881010b3b8382079c",
+          "crop_box": [
+            0,
+            68,
+            1440,
+            1050
+          ]
+        }
+      ]
+    }
+  ],
+  "slide_panels": [
+    {
+      "file": "shot_scene.jpg",
+      "bytes": 49454,
+      "sha256": "e12a55012f803dde4397cf00158708ae5c752499f5c391187cd5b22b6a4969d2",
+      "sources": [
+        {
+          "path": "local/evidence/poster-screens-20261129/raw/camera-wall.png",
+          "bytes": 484112,
+          "sha256": "f4a8a9b4b8fb3d9a60eed1e4c2a463d0ea5e287c7f1a55b1e23d501ca916b3de",
+          "crop_box": [
+            40,
+            222,
+            375,
+            409
+          ]
+        },
+        {
+          "path": "local/evidence/poster-screens-20261129/raw/camera-wall.png",
+          "bytes": 484112,
+          "sha256": "f4a8a9b4b8fb3d9a60eed1e4c2a463d0ea5e287c7f1a55b1e23d501ca916b3de",
+          "crop_box": [
+            382,
+            222,
+            717,
+            409
+          ]
+        },
+        {
+          "path": "local/evidence/poster-screens-20261129/raw/camera-wall.png",
+          "bytes": 484112,
+          "sha256": "f4a8a9b4b8fb3d9a60eed1e4c2a463d0ea5e287c7f1a55b1e23d501ca916b3de",
+          "crop_box": [
+            724,
+            222,
+            1059,
+            409
+          ]
+        },
+        {
+          "path": "local/evidence/poster-screens-20261129/raw/camera-wall.png",
+          "bytes": 484112,
+          "sha256": "f4a8a9b4b8fb3d9a60eed1e4c2a463d0ea5e287c7f1a55b1e23d501ca916b3de",
+          "crop_box": [
+            1065,
+            222,
+            1400,
+            409
+          ]
+        },
+        {
+          "path": "local/evidence/poster-screens-20261129/raw/camera-wall.png",
+          "bytes": 484112,
+          "sha256": "f4a8a9b4b8fb3d9a60eed1e4c2a463d0ea5e287c7f1a55b1e23d501ca916b3de",
+          "crop_box": [
+            40,
+            438,
+            375,
+            625
+          ]
+        },
+        {
+          "path": "local/evidence/poster-screens-20261129/raw/camera-wall.png",
+          "bytes": 484112,
+          "sha256": "f4a8a9b4b8fb3d9a60eed1e4c2a463d0ea5e287c7f1a55b1e23d501ca916b3de",
+          "crop_box": [
+            382,
+            438,
+            717,
+            625
+          ]
+        },
+        {
+          "path": "local/evidence/poster-screens-20261129/raw/camera-wall.png",
+          "bytes": 484112,
+          "sha256": "f4a8a9b4b8fb3d9a60eed1e4c2a463d0ea5e287c7f1a55b1e23d501ca916b3de",
+          "crop_box": [
+            724,
+            438,
+            1059,
+            625
+          ]
+        },
+        {
+          "path": "local/evidence/poster-screens-20261129/raw/camera-wall.png",
+          "bytes": 484112,
+          "sha256": "f4a8a9b4b8fb3d9a60eed1e4c2a463d0ea5e287c7f1a55b1e23d501ca916b3de",
+          "crop_box": [
+            1065,
+            438,
+            1400,
+            625
+          ]
+        }
+      ]
+    },
+    {
+      "file": "shot_query.jpg",
+      "bytes": 118596,
+      "sha256": "9ab48e498c8f426e19115030e00a143767194dd41974d5e3716cbd5ac5164de0",
+      "sources": [
+        {
+          "path": "local/evidence/poster-screens-20261129/raw/query-parse.png",
+          "bytes": 144807,
+          "sha256": "37c885aee06dd42b76a316d8d0436c735a92ab8f95b6690ad80fb24be7716cb4",
+          "crop_box": [
+            300,
+            106,
+            1140,
+            413
+          ]
+        },
+        {
+          "path": "local/evidence/poster-screens-20261129/raw/query-results.png",
+          "bytes": 722192,
+          "sha256": "c303b945cb04b89eeff0375634cab30140bdfcbc354cd9eb395492556484ab71",
+          "crop_box": [
+            0,
+            90,
+            1440,
+            540
+          ]
+        }
+      ]
+    },
+    {
+      "file": "shot_eight_cameras.jpg",
+      "bytes": 149544,
+      "sha256": "2b5079555b2c47565cc485a22433ee5f594a101e748bf77837e8e94ffa7248bf",
+      "sources": [
+        {
+          "path": "local/evidence/poster-screens-20261129/raw/eight-cameras.png",
+          "bytes": 970197,
+          "sha256": "1b815203bca5b431d6b3a95129fa6e8aed3d090bd4ba56657c475ac4997e8406",
+          "crop_box": [
+            0,
+            68,
+            2100,
+            1430
+          ]
+        }
+      ]
+    },
+    {
+      "file": "shot_camera_switch.jpg",
+      "bytes": 103993,
+      "sha256": "bbc414111cf7adaea6e57637e379a69ad88fde968d7f870b6c1e250e00dca61e",
+      "sources": [
+        {
+          "path": "local/evidence/poster-screens-20261129/raw/camera-switch.png",
+          "bytes": 493145,
+          "sha256": "7a32bb43828806cdef1372961d1ec6097b43830b9edf6a94af519ca5f8753cfd",
+          "crop_box": [
+            0,
+            68,
+            1440,
+            1050
+          ]
+        }
+      ]
+    },
+    {
+      "file": "shot_evidence_review.jpg",
+      "bytes": 116460,
+      "sha256": "b6e12dd1b57446c5f558e0bae56614d279f99719ddc4f36cf9d0a31d6139362e",
+      "sources": [
+        {
+          "path": "local/evidence/poster-screens-20261129/raw/evidence-review.png",
+          "bytes": 338526,
+          "sha256": "521f223c4c8ac924712887dde7de789e66a754e16626159881010b3b8382079c",
+          "crop_box": [
+            0,
+            68,
+            1440,
+            1050
+          ]
+        }
+      ]
+    }
+  ]
+}
