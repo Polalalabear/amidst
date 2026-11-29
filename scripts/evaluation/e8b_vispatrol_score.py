@@ -100,18 +100,21 @@ def main(argv=None) -> int:
                                                          'false_lock_s', 'visible_ticks')}}
     p2['model_1hz']['correct'] = (pooled['VEGA_1HZ'].get('counts') or {}).get('CORRECT')
     p2['b1_1hz']['correct'] = (pooled['B1_1HZ'].get('counts') or {}).get('CORRECT')
-    est_e2e = VEGA_R2_DETECTOR_SIDE_P95_S + api_p95 if api_p95 is not None else None
-    exp = VS.expansion_decision(pooled['VEGA_1HZ'], pooled['B1_1HZ'], None)
-    exp['checks']['latency_p95_le_1s'] = (est_e2e <= 1.0) if est_e2e is not None else 'MISSING'
-    exp['end_to_end_p95_s'] = est_e2e
-    exp['latency_note'] = 'cross-hardware estimate: Vega r2 RT-DETR detector side p95 0.138 s (Colab L4) + OAI API p95 (Mac)'
-    exp['expand_to_28'] = all(v is True for v in exp['checks'].values())
+    if res.get('latency'):              # QWEN: same-GPU RT-DETR + reader latency run (Vega notebook cell 7)
+        exp = dict(res['expansion'], latency_note='measured in the run (same GPU, same process)')
+    else:                               # OAI: #834 §7 item 3 cross-hardware estimate
+        est_e2e = VEGA_R2_DETECTOR_SIDE_P95_S + api_p95 if api_p95 is not None else None
+        exp = VS.expansion_decision(pooled['VEGA_1HZ'], pooled['B1_1HZ'], None)
+        exp['checks']['latency_p95_le_1s'] = (est_e2e <= 1.0) if est_e2e is not None else 'MISSING'
+        exp['end_to_end_p95_s'] = est_e2e
+        exp['latency_note'] = 'cross-hardware estimate: Vega r2 RT-DETR detector side p95 0.138 s (Colab L4) + OAI API p95 (Mac)'
+        exp['expand_to_28'] = all(v is True for v in exp['checks'].values())
     out = {'schema_version': 'e8b_vispatrol_results_v1', 'issue': 834, 'model': a.model, 'identity': 'UNCONFIRMED',
            'scorer_sha256': res['scorer_sha256'], 'run_notes': res['run_notes'], 'inputs': res['inputs'], 'missing': res['missing'],
            'p1': p1, 'holm': tests, 'position': pos, 'verdict': ver, 'p2': p2, 'stop_rule': res['stop_rule'],
            'categories_total': res['categories_total'], 'diag_e3c2_t78': {k: (res['diag_e3c2_t78'] or {}).get(k) for k in (
                'status', 'choice', 'chosen_camera', 'qualifying_ids', 'category')}, 'secondary': sec, 'expansion': exp,
-           'per_case': {cid: {'scores': c['scores'], 'statuses': c['statuses'], 'order_probe': c['order_probe']}
+           'latency': res.get('latency'), 'per_case': {cid: {'scores': c['scores'], 'statuses': c['statuses'], 'order_probe': c['order_probe']}
                         for cid, c in res['per_case'].items()},
            'reference': {'uniform_expected_r2': B.UNIFORM_R2_EXPECTED, 'always_first_r2': B.FIRST_OPTION_HITS_R2,
                          'vega_r2_hits': B.VEGA_R2_HITS}}
