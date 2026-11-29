@@ -813,7 +813,9 @@ def mock_vega(image, questions: dict) -> dict:
 def vega_ask(model, count_tokens: Callable[[str], int] | None = None) -> Callable:
     """Real backend: ``vegaml.load()`` (default 0.8B reader); ``decide_image(image, questions)`` per the vegaml docs. With
     ``count_tokens`` (the reader's tokenizer, ``reader_token_counter``) every reply also carries ``reader_tokens`` =
-    {instructions, option_max}, counted after the call so the timing is the model's own."""
+    {instructions, option_max}. The count runs after ``decide_image`` but inside ``ask``, so it is included in ``ask_once``'s
+    ``vega_s`` (a tokenizer pass over a few hundred characters, small next to the model call; Neon review, not re-timed so
+    the r2 pin 7ffa2c2b keeps the same timing path). Comment-only change: the inference behaviour is the pinned one."""
     def ask(image, questions):
         out = model.decide_image(image, questions)
         if count_tokens is not None and isinstance(out, dict):

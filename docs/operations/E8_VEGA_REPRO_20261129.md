@@ -61,7 +61,7 @@ python scripts/evaluation/e8_vega_score_run.py --run local/evidence/e8-vega-<日
 - **結束狀態**：0＝已評分；2＝run 缺段（md 頂端列出缺什麼）。
 - **擴跑門檻**（定案文件「實作補充」第 8 點）：三段合計的 `VEGA_1HZ` 對 `B1_1HZ`，四項都要成立：錯鏡秒數較少、跟對率不降、失聯秒數不增、端到端暖機 p95 ≤ 1 s。逐案分數另外列出。
 - **棄答的開環診斷**：Vega `abstain` 時不套用。評分另列「被棄答的那個選項是否命中」，只作診斷，不改閉迴路結果。
-- **位置檢查**：`E8_VEGA_RESULTS.md` 的「位置檢查」表列出 2 個以上候選的輪中選第一個選項的次數，以及倒序探針的結果。定案文件偏離紀錄的停止規則用這張表判斷。
+- **位置檢查**：`E8_VEGA_RESULTS.md` 的「位置檢查」表列出 2 個以上候選的輪中選第一個選項的次數，以及倒序探針的結果。「停止規則」表列出三項比例、門檻和是否觸發，最後一行是 `STOP_RULE：STOP／CONTINUE／NOT_DETERMINED`。這個判定只在 Mac 評分端做，notebook 不判定，照常跑完。
 - **報告圖**：`python scripts/evaluation/e8_vega_figures.py --score <評分輸出資料夾> --out report/figures/e8_vega_<標籤> --label <標籤> --validity <效度>`，產生逐案、E3-C2 時間線、延遲分解三張圖（SVG＋PNG）。
 
 ## 3. 重建 Colab 包（Mac）

@@ -79,6 +79,13 @@ r1 的 116 個單點上，Qwen 3B／7B 分別從文字 L3 的 21／54 點到圖�
 
 這三種情況代表 0.8B reader 在這種影像輸入下無法做多候選對應。
 
+停止規則在 Mac 評分端判定，r2 notebook 照常跑完：
+- `e8_vega_score.stop_rule` 合計三段 2 個以上候選的品質輪，算出三項比例。
+- `e8_vega_score_run.py` 把 `STOP_RULE` 的結果（`STOP`／`CONTINUE`／`NOT_DETERMINED`）寫進 `E8_VEGA_RESULTS.json` 和 `.md`。
+- 推論路徑和 notebook 釘選（`7ffa2c2b`）都不變。
+
+用同一個評分器重算 r1：STOP，觸發「選第一個選項」和「棄答」兩項，比例都是 1.000；r1 沒有倒序探針，探針一項是 n/a。
+
 **同批修正（#812 審查必改 1–5）。**
 - 計時不含拼圖雜湊和寫 Drive。
 - 忙碌時先登記本 tick 的新影格，再送出。

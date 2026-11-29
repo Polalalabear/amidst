@@ -135,6 +135,7 @@ def score(run_dir: Path, pack: Path, e8_pack: Path, mac_index: Path) -> dict:
     else:
         missing.append('latency/records.json')
     decision = VS.expansion_decision(pooled['VEGA_1HZ'], pooled['B1_1HZ'], latency) if 'VEGA_1HZ' in pooled else None
+    stop = VS.stop_rule([c['order_probe'] for c in per_case.values()]) if per_case else None
     cats = {c: sum(per_case[k]['categories'][c] for k in per_case) for c in VS.CATEGORIES}
     calls = {'quality_1hz': sum(e['patrol_calls'] for e in per_case.values()), 'diag': 1 if diag else 0,
              'latency_run': (latency or {}).get('calls', 0),
@@ -144,7 +145,7 @@ def score(run_dir: Path, pack: Path, e8_pack: Path, mac_index: Path) -> dict:
                 'notebook_version', 'git_commit', 'smoke_mode', 'hardware', 'vega_provenance', 'rtdetr', 'pack_manifest_sha256',
                 'deviations', 'run_label', 'candidate_period_s', 'detector_side_s', 'same_process')},
             'missing': missing, 'per_case': per_case, 'pooled': pooled, 'categories_total': cats, 'diag_e3c2_t78': diag,
-            'latency': latency, 'expansion': decision, 'calls': calls, 'timelines': timelines, 'points': points_all}
+            'latency': latency, 'expansion': decision, 'stop_rule': stop, 'calls': calls, 'timelines': timelines, 'points': points_all}
 
 
 def render_md(r: dict) -> str:
@@ -163,6 +164,13 @@ def render_md(r: dict) -> str:
               f"Vega 1 Hz：跟對率 {e['vega']['follow_rate']}、錯鏡 {e['vega']['wrong_camera_s']} s、失聯 {e['vega']['lost_s']} s；"
               f"同時點 B1：{e['b1']['follow_rate']}、{e['b1']['wrong_camera_s']} s、{e['b1']['lost_s']} s。"
               f"端到端暖機 p95 {e['end_to_end_p95_s']} s。**是否擴跑 28 段：{'是' if e['expand_to_28'] else '否'}**", '']
+    sr = r.get('stop_rule')
+    if sr:
+        fmt = lambda v: 'n/a' if v is None else f'{v:.3f}'
+        L += ['## 停止規則（定案文件偏離紀錄，預先宣告）', '',
+              VS.table_md(['項目', '比例', '門檻', '觸發'], [[k, fmt(v), sr['thresholds'][k], k in sr['triggered']]
+                                                     for k, v in sr['rates'].items()]), '',
+              f"計數：{json.dumps(sr['counts'])}。**STOP_RULE：{sr['verdict']}**", '']
     rows = []
     for cid, c in r['per_case'].items():
         for g in VS.GROUPS:

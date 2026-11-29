@@ -13,6 +13,28 @@ import e3_f4_score as F4  # noqa: E402
 S = F4.load_scorer(ROOT / 'src' / 'amidst' / 'evaluation' / 'e3_scoring.py')
 
 
+def _probe(n, first, probes, new_first, abstain, same=0):
+    return {'rounds_2plus': n, 'chose_first_option': first, 'probes': probes, 'probe_chose_new_first_option': new_first,
+            'probe_same_choice': same, 'statuses': {'ABSTAIN': abstain, 'OK': n - abstain}}
+
+
+def test_stop_rule_thresholds_and_verdicts():
+    assert VS.STOP_RULE_THRESHOLDS == {'first_option_rate': 0.90, 'probe_new_first_rate': 0.80, 'abstain_rate': 0.90}
+    ok = VS.stop_rule([_probe(60, 20, 60, 10, 5, same=40), _probe(40, 10, 40, 8, 4, same=25)])
+    assert ok['verdict'] == 'CONTINUE' and ok['triggered'] == []
+    assert ok['rates'] == {'first_option_rate': 0.3, 'probe_new_first_rate': 0.18, 'abstain_rate': 0.09}
+    # each rule fires on its own at exactly the threshold
+    assert VS.stop_rule([_probe(10, 9, 10, 0, 0)])['triggered'] == ['first_option_rate']
+    assert VS.stop_rule([_probe(10, 0, 10, 8, 0)])['triggered'] == ['probe_new_first_rate']
+    assert VS.stop_rule([_probe(10, 0, 10, 0, 9)])['triggered'] == ['abstain_rate']
+    assert VS.stop_rule([_probe(10, 8, 10, 7, 8)])['verdict'] == 'CONTINUE'          # just under every threshold
+    # r1 shape: no probe, 119/119 first option and abstain -> STOP; no probe and nothing fired -> NOT_DETERMINED
+    r1 = VS.stop_rule([_probe(60, 60, 0, 0, 60), _probe(40, 40, 0, 0, 40), _probe(19, 19, 0, 0, 19)])
+    assert r1['verdict'] == 'STOP' and r1['triggered'] == ['first_option_rate', 'abstain_rate'] and r1['rates']['probe_new_first_rate'] is None
+    assert VS.stop_rule([_probe(10, 1, 0, 0, 1)])['verdict'] == 'NOT_DETERMINED'
+    assert VS.stop_rule([])['verdict'] == 'NOT_DETERMINED'
+
+
 def test_group_names_are_fixed():
     assert VS.GROUPS == ('VEGA_1HZ', 'B1_1HZ', 'VEGA_PERIOD', 'B1_5HZ')
     assert set(VS.CATEGORY_ZH) == set(VS.CATEGORIES)
