@@ -800,6 +800,14 @@
       "sha256": "92f0eb40487bf252224a775f2f3286a44dc9853ac2023106bf34585ff202ee78",
       "status": "現行；2026-11-29 晚補列 #835–#838，更新 #825、#826、#834、#836（PR #835）",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "D446-CODEX-CLI",
+      "path": "CLAUDE.md",
+      "ref": "claude/docs-agy-neon@87e1e8ef",
+      "sha256": "6e394fe44fc7d1616c22d812195bef1ffe2a15a64f0ac0a14c02caaffba7e37b",
+      "status": "現行；新增 Claude 直接調用 Codex CLI 的規則（D446）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/840"
     }
   ],
   "authorized_changes": [
@@ -1355,6 +1363,13 @@
       "requires_commit": "f8134e16585e7bc8d1e77e1dd409e4de1c75ec06",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "2026-11-29 晚批次補列 #835–#838，更新 #825、#826、#834、#836 狀態（D91-4）；PR #835"
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "6e394fe44fc7d1616c22d812195bef1ffe2a15a64f0ac0a14c02caaffba7e37b",
+      "requires_commit": "87e1e8efbf2ada302731d1b2106721d8d7e617ad",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/840",
+      "reason": "D446：CLAUDE.md 記錄 Claude 直接調用 Codex CLI 的規則（#840，PR #841）"
     }
   ]
 }
