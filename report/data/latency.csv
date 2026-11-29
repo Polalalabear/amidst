@@ -16,3 +16,8 @@ E8_VEGA,VEGA (r2),cold start (s),0.801,NVIDIA L4（Colab，同程序 RT-DETR＋V
 E8_VEGA,VEGA (r2),candidate period (s),0.6,NVIDIA L4（Colab，同程序 RT-DETR＋Vega）,report/data/e8_vega_results.json,/r2/latency/candidate_period_s
 E8_VEGA,VEGA (r2),expired rate,0.0,NVIDIA L4（Colab，同程序 RT-DETR＋Vega）,report/data/e8_vega_results.json,/r2/latency/expired_rate
 E8_VEGA,VEGA (r2),warm rounds,126,NVIDIA L4（Colab，同程序 RT-DETR＋Vega）,report/data/e8_vega_results.json,/r2/latency/n_warm
+E8B,OAI,API latency p50/p95,2.327 / 5.088 s,OpenAI API（gpt-6.1-terra），Mac 執行,report/data/e8_vega_results.json,/e8b/groups/OAI/secondary
+E8B,OAI,end-to-end p95 (cross-hardware estimate),5.226 s,估計值：偵測端（Colab L4）＋OpenAI API（Mac）,report/data/e8_vega_results.json,/e8b/groups/OAI/expansion/end_to_end_p95_s
+E8B,QWEN7B,end-to-end warm p50/p95,2.14 / 2.2 s,Colab NVIDIA L4（同程序 RT-DETR＋Qwen2.5-VL-7B）,report/data/e8_vega_results.json,/e8b/groups/QWEN7B/latency
+E8B,QWEN7B,detector side p95,0.133 s,Colab NVIDIA L4（同程序 RT-DETR＋Qwen2.5-VL-7B）,report/data/e8_vega_results.json,/e8b/groups/QWEN7B/latency/detector_side_p95_s
+E8B,QWEN7B,expired answers (1 Hz schedule simulation),56/57,把實測延遲代入單一請求排程的模擬（非實跑觀察）,report/data/e8_vega_results.json,/e8b/groups/QWEN7B/latency/at_1hz

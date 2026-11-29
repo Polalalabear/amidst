@@ -31,13 +31,13 @@ python report/paper/build_paper.py         # 重建資料包、報告圖與 .doc
 | `number_sources.csv` | 每個數字 → 來源檔案:行號 → 原文片段 |
 | `datapack.json` | 同上，鍵值形式（`values.<key> = {value, source}`），報告產生程式從這裡取數 |
 | `e8_vega_results.json` | 視覺輪巡實驗結果（`report.e8_vega_results.v1`，`status: COMPLETE`，最終為第二輪），由實驗流程產生；`build_data.py` 只讀不改，數字以 JSON 指標記出處（`report/data/e8_vega_results.json:/r2/...`） |
-| `e8_vega_per_case.csv` | 視覺輪巡實驗第二輪：3 段 × 4 組（同時點 B1、5 Hz B1、1 Hz Vega、0.6 s 週期 Vega）與合計列 |
+| `e8_vega_per_case.csv` | 視覺輪巡實驗第二輪：3 段 × 4 組（同時點 B1、5 Hz B1、1 Hz Vega、0.6 s 週期 Vega）與合計列；另有換看圖模型兩組（`run=e8b`） |
 
 ### 換看圖模型（E8b）在哪裡
 
-結果在 `e8_vega_results.json` 的 `e8b` 鍵（OpenAI `gpt-6.1-terra`、本機 Qwen2.5-VL-7B；沿用視覺輪巡第二輪的 3 段與題目）。**單點選人／離線評分，不是追蹤閉迴路。** 資料包以實驗代號 `E8B` 列入 `group_results.csv`（每秒跟對率，1 Hz、假設答案即時送達）、`hypotheses.csv`（單次選人 P1、停止規則判定、擴跑門檻）、`hardware_versions.json`、`number_sources.csv`／`datapack.json`。延遲、費用、逐段跟對率與 LOCAL 證據雜湊只在 `e8b` 鍵（延遲、費用的部分數字另見 `number_sources.csv`）；`latency.csv`、`costs.csv`、`evidence_index.csv`、`e8_vega_per_case.csv` 不含 E8b，因為書面報告整表引用這四個檔。
+結果在 `e8_vega_results.json` 的 `e8b` 鍵（OpenAI `gpt-6.1-terra`、本機 Qwen2.5-VL-7B；沿用視覺輪巡第二輪的 3 段與題目）。**單點選人／離線評分，不是追蹤閉迴路。** 資料包以實驗代號 `E8B` 列入 `group_results.csv`（每秒跟對率，1 Hz、假設答案即時送達）、`hypotheses.csv`（單次選人 P1、停止規則判定、擴跑門檻）、`latency.csv`（其中 Qwen 過期次數是排程模擬，非實跑觀察）、`costs.csv`、`evidence_index.csv`、`hardware_versions.json`、`number_sources.csv`／`datapack.json`，以及 `e8_vega_per_case.csv`（`run=e8b`；逐段只有跟對率，其餘欄位結果檔未列）。E8b 的原始輸出與評分檔已在 2026-11-30 本機清理時刪除（[刪除紀錄](../../docs/index/LOCAL_DELETION_RECORD_20261130.md) §3.5），`evidence_index.csv` 只存雜湊；API 帳本有封存副本。
 
-同目錄的 `e6_formal_results.csv`、`e7_laya_results.csv`、`e8_r1_results.csv`、`api_cost_summary.csv` 屬海報與簡報流程（見 [`report/README.md`](../README.md)），本資料包不讀也不改它們。
+同目錄的 `e6_formal_results.csv`、`e7_laya_results.csv`、`e8_r1_results.csv`、`api_cost_summary.csv` 屬海報與簡報流程（見 [`report/README.md`](../README.md)）。本資料包不讀也不改前三個；`api_cost_summary.csv` 其餘列手寫，`build_data.py` 只維護末尾的 E8b 列。
 
 ## 評分口徑（摘要，完整定義見 `scoring_definitions.json`）
 
