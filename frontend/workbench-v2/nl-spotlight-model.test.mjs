@@ -54,6 +54,19 @@ test('controller: preview chips follow typing, stale answers are dropped, Enter 
   assert.equal(await c.submit(), true); assert.deepEqual(applied, [[{text: 'fast'}, 'RULES', {kind: 'search', run: true}]]); assert.equal(c.state.open, false);
 });
 
+test('controller: a scheduled preview is invalidated by Enter, close and reopen', async () => {
+  const queued = [], previewed = [];
+  const c = createSpotlight({
+    parsePreview: async text => { previewed.push(text); return {chips: []}; },
+    parseFinal: async text => ({chips: [], parse: {text}}),
+    apply() {}, schedule: callback => queued.push(callback),
+  });
+  c.open(); c.setText('舊查詢'); await c.submit();
+  c.open(); c.setText('新查詢');
+  await queued[0](); await queued[1]();
+  assert.deepEqual(previewed, ['新查詢']);
+});
+
 test('controller: empty text does nothing; a failed parse keeps the bar open and shows the error', async () => {
   const c = createSpotlight({parsePreview: async () => ({chips: []}), parseFinal: async () => { throw new Error('PARSE_FAILED'); }, apply() { throw new Error('must not apply'); }});
   c.open(); assert.equal(await c.submit(), false); c.setText('x'); assert.equal(await c.submit(), false);
