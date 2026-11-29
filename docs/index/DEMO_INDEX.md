@@ -11,7 +11,7 @@
 | `start_agent_gateway.command` | `scripts/openai_agent_gateway.py` → `GatewayWorker`＋`ApiGuard` | 無（檔案佇列 `<owned state_root>/agent-gateway`） | 無 | 無（替 8785 的 Agent 模式服務） | `configs/demo_integration_local.json` | 無 |
 | `scripts/operations/start_live_agent_8791.py` | 組出 `amidst.live_mode.server --advisor agent --advisor-model terra6.1 --advisor-provider openai`；預設 dry-run，要 `--start` | 8791 | 只接受 runtime git SHA `c988ed60`，不能直接啟動目前的 main | 同 8791 | 同 8791 | 無 |
 | `start_demo.command` | `scripts/start_q1q5_demo.py` → `amidst.q1q5.demo_launcher` | 隨機（`--port 0`） | 無 | `frontend/workbench-v2/` | 必填 `--bundle`、`--manifest-sha256`、`--state-root` | 無；**不是** 8785 入口（唯讀重播用） |
-| `start_all_demo.command`／`.ps1` | `scripts/start_q1q5_p1.py` 兩次＋`node frontend/event-viewer/server.mjs` | 8766／8765／8780（舊三程序配置，不開 8785） | 無 | `frontend/workbench-v2/`＋`frontend/event-viewer/` | P1 bundle `local/archive/p1-clean-room-20261026/…`、`CX7_ROOT`、`CX8_ROOT` | `.command` 第 55 行要 8 GiB；`.ps1` 只要 1 GiB（見 §6） |
+| `start_all_demo.command`／`.ps1` | `scripts/start_q1q5_p1.py` 兩次＋`node frontend/event-viewer/server.mjs` | 8766／8765／8780（舊三程序配置，不開 8785） | 無 | `frontend/workbench-v2/`＋`frontend/event-viewer/` | P1 bundle `local/archive/p1-clean-room-20261026/…`、`CX7_ROOT`、`CX8_ROOT` | `.command` 第 55 行預檢 8 GiB；`.ps1` 預檢 1 GiB，後續 P1 啟動（`p1_workbench.py:171`）仍檢查 8 GiB（見 §6） |
 
 ## 2. 8785：`serve_demo_integration.py`
 
@@ -52,7 +52,7 @@
 | 1 | `DEMO_PIN_GATE_D422_20261129.md` 寫 pin 是 `5727fc9a`；`DEMO_8785_PIN_85bdf6ce_20261129.md` 寫已換到 `85bdf6ce` | `local/demo-pin.json` 現為 `85bdf6ce`（D438） | 以 `85bdf6ce` 為準；D422 文件記的是換 pin 前的 gate。本 PR 不改文件 |
 | 2 | `demo_pin.py` 註解引用 `verify_gate.sh` | repo 沒有這個檔 | 記錄；留給 `demo_pin.py` 的下一個改動 |
 | 3 | README 的 real-data demo 沒提 checkout 內 `.venv` | `start_445_demo.command` 沒有 `.venv` 就結束 | 記錄；README 屬他人 PR 的範圍外 |
-| 4 | `start_all_demo.ps1` 標頭寫空間門檻 1 GiB | `start_all_demo.command:55` 要 8 GiB；8785 伺服器在 `P1.__init__` 檢查 8 GiB；`start_445_demo.command` 本身沒有磁碟檢查 | 記錄 |
+| 4 | `start_all_demo.ps1` 標頭寫空間門檻 1 GiB | `.ps1` 預檢 1 GiB，後續 P1 啟動（`p1_workbench.py:171`）仍檢查 8 GiB；`start_all_demo.command:55` 預檢 8 GiB；8785 伺服器在 `P1.__init__` 檢查 8 GiB；`start_445_demo.command` 本身沒有磁碟檢查 | 記錄 |
 | 5 | `serve_demo_integration.py` 註解：agent 預設關、`agent_queue` 為 None | `main()` 一律傳 `agent_queue`；環境變數 gate 讓實際仍是關 | 只是註解過時，行為一致 |
 | 6 | `LIVE_MODE_LLM_TOGGLE_20261117.md`、`LIVE_MODE_HANDOFF_20261116.md`：`--advisor off\|review\|lead`、預設模型 sol6.1 | 程式也接受 `agent`，預設 terra6.1 | 記錄 |
 | 7 | `CODE_DOC_MAP.md` 說 live-mode `index.html` 有 inline style | 沒有 inline `<style>`（載入 `live.css`） | 已在 CODE_DOC_MAP 修正 |
