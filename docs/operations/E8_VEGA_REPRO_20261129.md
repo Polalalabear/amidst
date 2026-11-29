@@ -2,28 +2,30 @@
 
 定案文件：[E8_VEGA_VISUAL_PATROL_DECISION_20261129.md](E8_VEGA_VISUAL_PATROL_DECISION_20261129.md)（含「實作補充」）。身分一律 `UNCONFIRMED`。模型在 Colab 地端執行，不呼叫付費 API，USD 0；權重下載已同意（D384）。Mac 上不跑真推論，也不渲染。
 
-## 1. 使用者：在 Colab 跑（L4，約 20–40 分鐘）
+## 1. 使用者：在 Colab 跑 r2（L4，約 20–40 分鐘）
 
-1. 從 Mac 上傳兩個檔到 Google Drive 的 `MyDrive/amidst/`：
+r2 是目前要跑的版本：只改題目文字的長度與結構，其他和 r1 相同（定案文件「偏離紀錄」）。r1 的結果與效度見 §7。
+
+1. 確認 Google Drive 的 `MyDrive/amidst/` 有下面兩個檔。r2 沿用 r1 的同一個包，r1 已上傳的就不用重傳：
    - `local/evidence/e8-vega-pack-20261129/e8-vega-pack.zip`（218,104,376 bytes，SHA-256 `845ab62fa2bb905eab7f417521178d711679a08fc91272a8cbfd840229f7375a`）
    - `local/evidence/e8-vega-pack-20261129/e8-vega-pack.zip.sha256`（上一個 zip 的 SHA 附檔，內容即上列 SHA-256 `845ab62fa2bb905eab7f417521178d711679a08fc91272a8cbfd840229f7375a`）
-2. 在 Colab 開啟 `notebooks/e8_vega_patrol.ipynb`。可以從 GitHub 分支 `codex/feat-e8-vision-patrol` 開，或上傳 repo 裡的這個檔。版本是 `2026-11-29-vega-r1`，寫在第 1 格的 `NOTEBOOK_VERSION_DATE`。
+2. 在 Colab 開啟 `notebooks/e8_vega_patrol.ipynb`。可以從 GitHub 分支 `codex/feat-e8-vision-patrol` 開，或上傳 repo 裡的這個檔。版本是 `2026-11-29-vega-r2`，寫在第 1 格的 `NOTEBOOK_VERSION_DATE`。
 3. `執行階段 → 變更執行階段類型`，選 **L4 GPU**（建議）。Vega 0.8B 約需 2–4 GB，RT-DETR R18 不到 1 GB，L4 的 22 GB 夠用。也可以用 A100：GPU 型號會寫進 `RUN_NOTES.json`，非 L4 時記為偏離，延遲數字以實際 GPU 為準。
 4. **參數不用改**，第 1 格的預設值就是首批設定：
    - `SMOKE_MODE = False`
-   - `RUN_LABEL = "r1"`
+   - `RUN_LABEL = "r2"`（輸出放在 `MyDrive/amidst/e8-vega-outputs/r2/`，不會讀回或混入 r1 的結果）
    - `PINNED_DEPS = ["vegaml[vision]==0.20.1"]`
    - `VEGA_READER = None`（官方預設 0.8B reader）
    - `PERIOD_OVERRIDE_S = None`
 
-   只有重跑時才改 `RUN_LABEL`（例如 `"r2"`），zip 才不會蓋掉前一輪的。
+   只有重跑時才改 `RUN_LABEL`（例如 `"r2b"`）。每個標籤有自己的輸出資料夾，不會續用別的標籤的結果。
 5. `執行階段 → 全部執行`（Run All）。
-   - notebook 會 clone repo，並 checkout 釘選的 commit `002e62080cc697b8a94df80c1f83dc8d812f6e55`，對不上就停。
-   - 中途斷線就重開，再 Run All：做完的段會從 `MyDrive/amidst/e8-vega-outputs/` 續跑。
-   - **第 6 格做前 10 次檢查**：選項是否等於當輪候選 ID 加 `NOT_VISIBLE`、ID 是否對到正確的鏡頭和框。前 10 次全部錯誤或無效 ID 時會停下，這時把輸出回報給協調者，不要自己改設定。第 5 格的 `decide_image` 簽章沒有影像參數時也會停下。
-6. 跑完把 `MyDrive/amidst/e8-vega-outputs/e8-vega-run-<日期>-r1.zip` 下載到 Mac 的 `~/amidst/local/evidence/e8-vega-<日期>/`。
+   - notebook 會 clone repo，並 checkout 釘選的 commit `7ffa2c2b89277afde17937468d9f0c5cd2f81aa9`，對不上就停。
+   - 中途斷線就重開，再 Run All：做完的段會從 `MyDrive/amidst/e8-vega-outputs/r2/` 續跑。
+   - **第 6 格做前 10 次檢查**：選項是否等於當輪候選 ID 加 `NOT_VISIBLE`、ID 是否對到正確的鏡頭和框，以及 reader 自己的 tokenizer 算出的題目長度（超過 256 token 或任一選項超過 32 token 就停）。前 10 次全部錯誤或無效 ID 時也會停下。停下時那 10 筆紀錄會先存到 `quality/<段>.FIRST_CHECK_FAILED.json`，這時把輸出回報給協調者，不要自己改設定。第 5 格的 `decide_image` 簽章沒有影像參數時也會停下。
+6. 跑完把 `MyDrive/amidst/e8-vega-outputs/r2/e8-vega-run-<日期>-r2.zip` 下載到 Mac 的 `~/amidst/local/evidence/e8-vega-<日期>/`。第 6 格最後會印出 `ORDER PROBE`（倒序探針）的計數，回報時一起貼上。
 
-**預估時間**（還沒在 GPU 上實測）：安裝 vegaml 和下載 reader 約 5 分鐘，上傳及解壓 218 MB 的包約 2 分鐘。Vega 呼叫數依實測週期而定：品質重播 129＋診斷 1，延遲量測 129，週期重播約 650÷（週期／0.2 s）次（例如週期 0.6 s 約 217 次）。每次 0.3–1 s 時，約 5–15 分鐘。另外約 1,000 張拼圖 JPEG 會寫到 Drive。
+**預估時間**（還沒在 GPU 上實測）：安裝 vegaml 和下載 reader 約 5 分鐘，上傳及解壓 218 MB 的包約 2 分鐘。Vega 呼叫數依實測週期而定：品質重播 129＋倒序探針約 119＋診斷 1，延遲量測 129，週期重播約 650÷（週期／0.2 s）次（例如週期 0.6 s 約 217 次）。每次 0.3–1 s 時，約 5–15 分鐘。另外約 1,000 張拼圖 JPEG 會寫到 Drive。
 
 ### 1.1 notebook 各格做什麼
 
@@ -33,7 +35,7 @@
 | 3 | 硬體來源（GPU、CUDA、git commit）；沒有 GPU 就停 |
 | 4 | 解壓並驗 `MANIFEST.sha256`；`e8_vega.load_pack` 重新掃描每個 JSON（不含 GT、HSV、規則、B1 鍵），確認 129 輪 |
 | 5 | 同一張 GPU 上載入 RT-DETR R18（包內權重，`resize_mode="stretch"`，和凍結索引相同）和 `vegaml.load()`；記錄載入時間、顯存、Vega 版本與 reader snapshot |
-| 6 | 1 Hz 品質重播 129 次（凍結偵測），E3-C2 第 78 tick 診斷 1 次（沿用第 75 tick 之後的歷史，不寫回）；前 10 次檢查 |
+| 6 | 1 Hz 品質重播 129 次（凍結偵測），E3-C2 第 78 tick 診斷 1 次（沿用第 75 tick 之後的歷史，不寫回）；前 10 次檢查（含 reader token 數）；2 個以上候選的輪另做倒序探針（不套用、不計時） |
 | 7 | 管線延遲：同樣 129 個 8 鏡批次跑真 RT-DETR＋Vega，用單調時鐘量 10 段；暖機 p50／p95、冷啟動、1 Hz 逾期率、候選週期、跳輪與答案年齡 |
 | 8 | 實測週期重播：週期＝暖機端到端 p95，以 0.2 s 格點向上取整；最多一個在途請求；5 Hz 逐 tick 輸出 |
 | 9 | 打包 `quality/`、`period/`、`latency/`、`mosaics/` 和 `RUN_NOTES.json`，加上 `MANIFEST.sha256` → zip 與 `.zip.sha256` |
@@ -41,7 +43,7 @@
 ## 2. Mac：評分（一條指令）
 
 ```bash
-python scripts/evaluation/e8_vega_score_run.py --run local/evidence/e8-vega-<日期>/e8-vega-run-<日期>-r1.zip --pack local/evidence/e8-vega-pack-20261129/pack --e8-pack local/evidence/e8-pack-20261128/pack --mac-index local/evidence/e8-pack-20261128/mac_index.json --out local/evidence/e8-vega-<日期>/score
+python scripts/evaluation/e8_vega_score_run.py --run local/evidence/e8-vega-<日期>/e8-vega-run-<日期>-r2.zip --pack local/evidence/e8-vega-pack-20261129/pack --e8-pack local/evidence/e8-pack-20261128/pack --mac-index local/evidence/e8-pack-20261128/mac_index.json --out local/evidence/e8-vega-<日期>/score
 ```
 
 - **輸出**（`--out`）：
@@ -59,6 +61,8 @@ python scripts/evaluation/e8_vega_score_run.py --run local/evidence/e8-vega-<日
 - **結束狀態**：0＝已評分；2＝run 缺段（md 頂端列出缺什麼）。
 - **擴跑門檻**（定案文件「實作補充」第 8 點）：三段合計的 `VEGA_1HZ` 對 `B1_1HZ`，四項都要成立：錯鏡秒數較少、跟對率不降、失聯秒數不增、端到端暖機 p95 ≤ 1 s。逐案分數另外列出。
 - **棄答的開環診斷**：Vega `abstain` 時不套用。評分另列「被棄答的那個選項是否命中」，只作診斷，不改閉迴路結果。
+- **位置檢查**：`E8_VEGA_RESULTS.md` 的「位置檢查」表列出 2 個以上候選的輪中選第一個選項的次數，以及倒序探針的結果。定案文件偏離紀錄的停止規則用這張表判斷。
+- **報告圖**：`python scripts/evaluation/e8_vega_figures.py --score <評分輸出資料夾> --out report/figures/e8_vega_<標籤> --label <標籤> --validity <效度>`，產生逐案、E3-C2 時間線、延遲分解三張圖（SVG＋PNG）。
 
 ## 3. 重建 Colab 包（Mac）
 
@@ -103,7 +107,10 @@ python scripts/evaluation/build_e8_vega_pack.py --e3 $E/e3-652-20261122/CORPUS.j
 | GT 隔離 | 測試檢查 `e8_vega.py` 和 notebook 的程式碼，不准出現 GT 路徑或欄位、`mac_index`、`b1_frozen`、評分模組；GT 只由 `e8_vega_score_run.py` 讀 |
 | notebook SMOKE | 本機 CPU、mock Vega、凍結框當偵測器，10 個程式格全部跑完：前 10 次檢查通過，品質 129＋診斷 1，延遲 129，週期重播 649，打包 run zip `3d2b88ed…` |
 | Mac 評分 SMOKE | 一條指令跑完，結束碼 0，輸出 6 個檔；E3-C2 時間線 40 列（1 Hz）、200 列（週期） |
-| 真 Vega、真 RT-DETR | 未做：要等使用者在 Colab 跑 |
+| 真 Vega、真 RT-DETR | r1 已在 Colab L4 跑完（§7）；r2 待使用者跑 |
+| r2 focused 測試（2026-11-29） | 三個測試檔共 40 項通過（新增：題目在前且在 token 上限內、超長拒送、倒序探針不套用、雜湊與存檔不計時、整份回覆保存、reader token 數超限即停、忙碌時保留最新影格） |
+| r2 notebook SMOKE | 釘選 `7ffa2c2b`，用 r1 同一個包，mock Vega：10 個程式格跑完；129 輪真實候選的題目估計 127–167 token（上限 200／256），選項最多 21 token；倒序探針 119 次；run zip `c8c3a28a…`（未保留，可重建） |
+| r2 Mac 評分 SMOKE | 結束碼 0；「位置檢查」表有輸出。用同一個評分器重算 r1，三段合計與逐點分類和第一次評分完全相同 |
 
 ## 6. 已知限制
 
@@ -112,4 +119,62 @@ python scripts/evaluation/build_e8_vega_pack.py --e3 $E/e3-652-20261122/CORPUS.j
 - `abstain` 是引擎自己校準的棄答。在我們的場景可能常出現；首批照定案不套用，另列開環診斷。
 - 來源畫面是 320×180，遠處人物只有約 9×22 px，裁圖放大後仍然模糊。
 - 延遲在 Colab 是同程序依序呼叫。Demo 機的攝影機、服務傳送與顯示路徑沒有量，要在 Demo 機另外量。
-- notebook 釘在 `002e6208`。改了推論端程式就要重新產生 notebook（`PINNED_GIT_COMMIT`），並更新本文件。
+- notebook 釘在 `7ffa2c2b`（r2）；r1 釘在 `002e6208`。改了推論端程式就要重新產生 notebook（`PINNED_GIT_COMMIT`），並更新本文件。
+- vegaml 0.20.1 會把 `instructions` 截在前 256 個 reader token、每個選項截在 32 個 token，而且不會警告。r2 先用保守估計擋在 200 token 以內，再在 Colab 用 reader 的 tokenizer 核對；Mac 上沒有這個 tokenizer。
+
+## 7. r1 結果、效度與歸因（2026-11-29，Claude）
+
+**來源。**
+- r1 run：LOCAL `e8-vega-20261129/e8-vega-outputs/e8-vega-run-20261129-r1.zip`，23,932,558 bytes，SHA-256 `dced07013c4697e44b6e28edec1c618ee8ee4753330dcac0631cadee04959725`。
+- 外層附件：`e8-vega-20261129/e8-vega-outputs-20261129T031515Z-1-001.zip`，SHA-256 `f9a35d4ec753cc0073ee2fbc20313625a7b5d38cf0c9620972dd91b0a79813bc`。
+- 執行環境：Colab NVIDIA L4，notebook `2026-11-29-vega-r1`，commit `002e6208`。
+- 評分輸出：LOCAL `e8-vega-20261129/score-r1-recheck/`，6 個檔，`E8_VEGA_RESULTS.json` SHA-256 `f155feae71449613376c082e1048d8e682082f8803f1ad933c5b88bf40735a37`（含產生時間，重建後 SHA 會變，數字不變）。可以用 §2 的指令重建。
+- 報告資料：`report/data/e8_vega_results.json` 的 `r1` 鍵。頂層維持 `PENDING`，報告與海報照舊顯示待填。
+- 圖：`report/figures/e8_vega_r1/`。
+
+**數字（三段合計，1 Hz）。**
+- Vega 跟對 24/120（0.200），B1 79/120（0.658）。
+- 錯鏡 84 對 27 s，同鏡錯人 12 對 3 s，失聯 0 對 11 s，盲區誤鎖 5 對 1 s。
+- 0.8 s 週期組 132/603 對 B1 5 Hz 400/603。
+- 暖機端到端 p50 0.618 s、p95 0.656 s，Vega 呼叫 p95 0.396 s。
+- 擴跑門檻：延遲和失聯通過，跟對率和錯鏡未通過，不擴跑。
+
+**效度：部分有效。**
+- 延遲與週期**有效**。
+- 流程與資料**有效**：129 輪、GT 隔離、狀態計數、評分。
+- 品質數字**只代表 r1 當時的輸入設定**，不能拿來說明 Vega 的看圖能力。
+
+#812 審查標出的 4 項逐一查證結果：
+
+| 項目 | 是否發生 | 影響 |
+| --- | --- | --- |
+| 1 題目被 256 token 截掉 | 發生，129/129 | 題目起點在第 896–1,979 字元，保守估計 token 位置最少 369；題目和歷史全部被截掉。估計平均只看到 56% 的候選資料行。選項 ID 另外送，每項 ≤ 23 token（估計），沒有被截，所以 Vega 看得到全部候選 ID，但看不到問題。 |
+| 2 週期延遲含寫 Drive | 發生，影響小 | `build_s` 最多 0.025 s；159 筆週期紀錄有 19 筆晚 1 格（0.2 s）套用，週期仍是 0.8 s。 |
+| 3 忙碌時送出舊影格 | 未觸發 | 0 次跳輪，每次送出的影格都等於送出的 tick。 |
+| 4 機率欄位名稱不符 | 發生 | 只保存了 abstain、choice、energy、prediction_set、readout、settle_steps、unbound；`probs`、`confidence`、`n_tokens` 遺失。不影響決策，只少了診斷資訊。 |
+
+**輸出退化。**
+- 2 個以上候選的 119 輪：Vega 全部選第一個選項 `P01`，而且全部棄答。
+- 單候選的 6 輪回 `OK`，零候選的 4 輪回 `NOT_VISIBLE`。這兩種情況都只有一個可選的答案。
+- unbound（離分布）126/129，`settle_steps` 一律是 12。
+- 「棄答輪 choice 命中 58/119」等於永遠選 P01 的位置基線。P01 是固定鏡頭順序裡排第一的框，所以這個數字不是模型的判斷。
+- Vega 的 24 次跟對全部來自棄答後沿用起始框。逐點分類「選對」是 0。
+
+**歸因（逐點分類，1 Hz 129 點）。**
+
+| 分類 | 次數 |
+| --- | --- |
+| 有框選錯 | 0 |
+| 可見但漏框 | 0 |
+| 可見無合格框（選了框） | 2 |
+| 正確無目標 | 4 |
+| 盲區誤鎖 | 4 |
+| 模型失敗（棄答） | 119 |
+
+主因是輸入介面設計與實作，延遲不是原因：
+- 題目超過 vegaml 的上限，被靜默截掉。
+- 只靠畫面上的 ID 標籤對應候選。
+
+模型能力在 r1 沒有被公平量到。
+
+**下一步。** 有必要做 r2：成本低（Colab L4 約 30 分鐘，USD 0），而且 r1 沒有量到模型真正收到問題時的表現。r2 只改題目長度與結構，並加上預先宣告的倒序探針和停止規則（定案文件偏離紀錄）。若 r2 仍然綁位置或全部棄答，就停止這條線。
