@@ -157,16 +157,28 @@ def test_poster_and_slides_quote_the_summary_numbers(where: str) -> None:
     expected = [
         f"{ARMS[('hard16', 'rule')]['follow_rate']:.1%}",
         "這個題目設計下，本機模型輸給規則",
-        "改良後仍未證實優於現有規則",
         "探索性",
-        "UNCONFIRMED",
+        "身分",
         "尚未全部實作",
         "尚未實作",
     ]
     if where == "poster":
-        expected.append(f"{ARMS[('fair28', 'rule')]['follow_rate']:.1%}")
+        # the approved poster conclusion: attach / takeover / real-latency numbers and the "not verified" labels
+        expected += [
+            f"{ARMS[('fair28', 'rule')]['follow_rate']:.1%}",
+            f"{ARMS[('hard16', 'api_attached')]['follow_rate']:.1%}",
+            f"{ARMS[('hard16', 'api_attached')]['wrong_person_s']} 秒",
+            f"{ARMS[('hard16', 'api_offline')]['follow_rate']:.1%}",
+            f"{ARMS[('hard16', 'api_simlive')]['follow_rate']:.1%}",
+            f"{ARMS[('hard16', 'laya_a')]['wrong_person_s']} 秒",
+            f"{ARMS[('hard16', 'laya_a')]['wrong_camera_s']} 秒",
+            "構想，尚未驗證",
+            "展望",
+        ]
+        assert 'content="UNCONFIRMED"' in POSTER_HTML.read_text(encoding="utf-8")
     else:
         expected += [
+            "改良後仍未證實優於現有規則",
             f"{ARMS[('hard16', 'api_simlive')]['lost_s']} 秒",
             f"{ARMS[('fair28', 'qwen3b')]['lost_s']} 秒",
             f"{values['api_simlive_zero_latency_follow_rate_approx']:.1%}",
@@ -179,11 +191,13 @@ def test_poster_and_slides_quote_the_summary_numbers(where: str) -> None:
         assert forbidden not in text
 
 
-def test_conclusions_are_narrative_paragraphs_with_bold_key_points() -> None:
+def test_conclusions_are_narrative_paragraphs() -> None:
     poster = POSTER_HTML.read_text(encoding="utf-8")
     block = re.search(r'<section class="card grow conclusion">(.*?)</section>', poster, flags=re.S).group(1)
-    paragraphs = [p for p in re.findall(r"<p(?: [^>]*)?>(.*?)</p>", block, flags=re.S) if "<strong>" in p]
-    assert len(paragraphs) >= 3 and "<li" not in block and "＿" not in block
+    # the poster conclusion is five plain paragraphs (no bold, no list): findings, causes, ideas, models, outlook
+    paragraphs = re.findall(r'<p><span class="lead">([^<]*)</span>', block)
+    assert [x[:2] for x in paragraphs] == ["一、", "二、", "三、", "四、", "五、"]
+    assert "<li" not in block and "＿" not in block and "<strong>" not in block and "<b>" not in block
     page = json.loads((DECK_DIR / "content.json").read_text(encoding="utf-8"))["pages"][-1]
     assert page["kicker"] == "結論與限制" and page["layout"] == "narrative"
     assert len(page["paragraphs"]) >= 3
@@ -243,20 +257,20 @@ def test_poster_and_slides_quote_the_vision_patrol_results(where: str) -> None:
     choice = run["choice_quality_open_loop"]
     vega, rule = run["groups"]["VEGA"], run["groups"]["B1_same_time"]
     latency = VEGA["latency"]
-    expected = [
-        f"{choice['vega_choice_hits']}/{choice['rounds_2plus']}",
-        f"{choice['uniform_random_expected_hits']}",
-        f"{latency['end_to_end_warm_p95_s']:.3f} 秒",
-        "停止規則",
-        "輸入設計下不能",
-        "起始框",
-        "UNKNOWN",
-    ]
+    expected = [f"{choice['vega_choice_hits']}/{choice['rounds_2plus']}"]
     if where == "poster":
-        expected += [f"{rounds['abstain']} 輪全部棄答",
-                     f"{latency['end_to_end_warm_p50_s']:.3f}/{latency['end_to_end_warm_p95_s']:.3f} 秒"]
+        # the approved poster conclusion keeps Vega to one sentence (0.5 s class, not selecting people, stopped);
+        # the detailed numbers live in the comparison chart and in the deck
+        assert latency["end_to_end_warm_p95_s"] < 0.5 + 0.1 and VEGA["stop_rule"] == "STOP"
+        expected = ["Vega 在 0.5 秒內回應但不會選人", "已停止", "1 秒內完成"]
     else:
         expected += [
+            f"{choice['uniform_random_expected_hits']}",
+            f"{latency['end_to_end_warm_p95_s']:.3f} 秒",
+            "停止規則",
+            "輸入設計下不能",
+            "起始框",
+            "沒有量到",
             f"{rounds['abstain']}/{rounds['rounds_2plus']}",
             f"{vega['correct_samples']}/{vega['visible_samples']}",
             f"{rule['correct_samples']}/{rule['visible_samples']}",

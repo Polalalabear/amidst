@@ -7,19 +7,19 @@
 <style>
   @page { size: 841mm 1189mm; margin: 0; }
   :root {
-    --ink: #0b0b0b; --ink-2: #33322f; --muted: #62615c; --line: #d6d5ce;
+    --ink: #0b0b0b; --ink-2: #0b0b0b; --muted: #0b0b0b; --line: #d6d5ce;
     --rule: #2a78d6; --navy: #10213f; --paper: #ffffff; --ground: #f3f2ee;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 841mm; height: 1189mm; background: var(--ground); color: var(--ink);
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
     font-family: "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", Inter, sans-serif; }
-  .poster { width: 841mm; height: 1189mm; padding: 15mm 17mm 11mm; display: flex; flex-direction: column; gap: 8mm; }
+  .poster { width: 841mm; height: 1189mm; padding: 15mm 17mm 15mm; display: flex; flex-direction: column; gap: 8mm; }
 
-  header { height: 114mm; background: var(--navy); color: #fff; border-radius: 6mm; padding: 9mm 12mm;
+  header { height: 96mm; background: var(--navy); color: #fff; border-radius: 6mm; padding: 9mm 12mm;
     position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
     text-align: center; }
-  .titles { width: 100%; padding-top: 3mm; }
+  .titles { width: 100%; padding-top: 6mm; }
   h1 { font-size: 84pt; line-height: 1.15; font-weight: 600; letter-spacing: 0.5pt; }
   .subtitle { font-size: 36pt; line-height: 1.25; color: #cfe0f8; margin-top: 2mm; }
   .meta { display: flex; justify-content: center; gap: 11mm; font-size: 26pt; color: #fff; align-items: flex-end; }
@@ -39,8 +39,7 @@
     display: flex; flex-direction: column; }
   .card.grow { flex: 1; min-height: 0; }
   h2 { font-size: 37pt; font-weight: 600; color: var(--navy); border-bottom: 3pt solid var(--rule);
-    padding-bottom: 2mm; margin-bottom: 4mm; display: flex; justify-content: space-between; align-items: baseline; }
-  h2 small { font-size: 22pt; font-weight: 400; color: var(--muted); }
+    padding-bottom: 2mm; margin-bottom: 4mm; }
   figure { width: 377mm; margin: 0 auto; }
   figure img { display: block; width: 377mm; height: auto; }
   p { font-size: 29pt; line-height: 1.52; color: var(--ink-2); }
@@ -56,17 +55,16 @@
   td { color: var(--ink-2); }
   tr:last-child th, tr:last-child td { border-bottom: 1pt solid var(--line); }
 
-  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 4mm; padding: 0 3mm; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 4mm; padding: 0 24mm; }
   .shots figure { width: auto; margin: 0; }
   .shots img { width: 100%; height: auto; border-radius: 2mm; }
   .shots figcaption { font-size: 18pt; line-height: 1.35; color: var(--ink-2); margin-top: 1.5mm; }
   .footnote { font-size: 17.5pt; line-height: 1.4; color: var(--muted); margin: 1.5mm 0 2.5mm; }
-  .conclusion p { font-size: 22.5pt; line-height: 1.53; margin-top: 2.2mm; text-align: justify; }
+  .conclusion p { font-size: 19.5pt; line-height: 1.42; margin-top: 1.6mm; text-align: justify; }
   .conclusion p.footnote { font-size: 17.5pt; line-height: 1.4; margin: 1.5mm 0 0; }
+  .lead { color: var(--navy); font-weight: 400; }
   .conclusion p.cost { margin-top: 1.5mm; }
 
-  footer { height: 13mm; display: flex; align-items: center; justify-content: center; font-size: 20pt;
-    color: var(--muted); border-top: 1.2pt solid var(--line); }
 </style>
 </head>
 <body>
@@ -74,7 +72,6 @@
   <header>
     <div class="titles">
       <h1>Amidst：多鏡頭人物追蹤與跨鏡交接</h1>
-      <p class="subtitle">Traceable Multi-Camera Tracking and Handoff: Rules vs. AI Agents</p>
     </div>
     <div class="meta">
       <span>學校<i class="blank"></i></span>
@@ -90,25 +87,25 @@
   </header>
 
   <section class="abstract">
-    <h2>摘要<small>Abstract</small></h2>
-    <p>監視系統最容易在目標走出畫面、或被牆和車輛擋住之後跟丟，也不確定接下來該看哪一台鏡頭，認錯一次還可能一路追錯人。本專題要回答：系統能否持續跟對同一個目標、在對的時機換鏡？讓大型 AI 模型來判斷，會比一套簡單的規則更好嗎？我們在電腦合成的室內外場景架設 8 台固定鏡頭，先在每個畫面框出人物，再讓規則、雲端 AI 模型與可自行部署的模型依同一批影像與人物框做選擇，用同一套標準評分，而且每個判斷都能回頭查到是哪一台鏡頭的哪一個畫面。在幾批刻意設計的困難情境中，簡單規則跟對目標的時間比例都最高（兩批主要測試分別為 75.9% 與 75.3%）；AI 模型有的回答太慢而跟丟，有的切錯鏡頭或乾脆不作答，目前還不適合讓它單獨決定換鏡。</p>
+    <h2>摘要</h2>
+    <p>監視系統常在目標走出畫面或被遮擋後跟丟，也不確定該換哪一台鏡頭。本專題問：AI 模型能否比簡單規則更穩定地跟對同一個人、在對的時機換鏡？我們在電腦合成的室內外場景架設 8 台固定鏡頭（影像為電腦合成場景、人物身分不做確認），讓規則、雲端 AI 與本機模型依同一批影像做選擇，用同一套標準評分，每個判斷都能回查到來源鏡頭與畫面。在刻意設計的困難情境中，規則跟對的時間比例最高（兩批主要測試為 75.9% 與 75.3%）；AI 有的回答太慢、有的切錯鏡頭，目前還不適合單獨決定換鏡。</p>
   </section>
 
   <div class="columns">
     <div class="column">
       <section class="card">
-        <h2>系統架構<small>System Architecture</small></h2>
+        <h2>系統架構</h2>
         <figure><img src="../figures/fig9_system_architecture.svg" alt="系統架構圖：合成場景、RT-DETR、外觀與位置、四種決策者、顯示與證據紀錄，以及隔離的評分端"></figure>
       </section>
       <section class="card">
-        <h2>追蹤決策流程<small>Decision Flow</small></h2>
+        <h2>追蹤決策流程</h2>
         <figure><img src="../figures/fig10_decision_flow.svg" alt="追蹤決策流程圖：規則如何選框、換鏡、接回，以及模型在何處介入"></figure>
       </section>
     </div>
 
     <div class="column">
       <section class="card">
-        <h2>實驗設計與評估指標<small>Design &amp; Metrics</small></h2>
+        <h2>實驗設計與評估指標</h2>
         <figure><img src="../figures/fig11_scenario_types.svg" alt="四種困難情境與各自段數"></figure>
         <ul class="design" style="margin-top:2.5mm">
           <li><strong>困難劇本 16 段</strong>（可見 825.6 秒、68 個決策點），再加 12 段成 <strong>28 段</strong>（116 個決策點）做資訊對齊比較；另取 3 段做看圖模型的視覺輪巡。</li>
@@ -122,7 +119,7 @@
       </section>
 
       <section class="card">
-        <h2>實際工作台<small>Workbench</small></h2>
+        <h2>實際工作台</h2>
         <div class="shots">
           <figure><img src="screenshots/1_query.jpg" alt="一句話查詢解析成條件，列出符合時段的畫面"><figcaption>① 一句話查詢解析成條件，列出符合的畫面</figcaption></figure>
           <figure><img src="screenshots/2_eight_cameras.jpg" alt="八台鏡頭同步播放，標出目標框、候選框與時間軸"><figcaption>② 八鏡同步：目標框、候選框與時間軸</figcaption></figure>
@@ -132,18 +129,18 @@
       </section>
 
       <section class="card grow conclusion">
-        <h2>結果與結論<small>Results &amp; Conclusions</small></h2>
+        <h2>結果與結論</h2>
         <figure><img src="../figures/fig12_hard_case_summary.svg" alt="各做法的跟對率與同一批劇本的規則基準比較"></figure>
         <p class="footnote">各批長度不同，只在批內比較；二十八段屬探索性；看圖模型跟對時間來自沿用起始框。</p>
         <p class="cost">費用方面，雲端 AI 每呼叫一次估計約 0.01 美元（費用紀錄的高估值平均：1,848 次呼叫、每次 0.01035 美元，不是平台帳單金額）。</p>
-        <p>目前的證據支持由規則做追蹤決策：事先登記的假設中，讓 AI 模型附掛在規則上的三項皆不成立，讓它完全接手的三項不成立、一項無法判斷；改良提示後相對原提示無法判斷，相對規則改良後仍未證實優於現有規則；這個題目設計下，本機模型輸給規則；看圖模型 Vega 0.8B 在此輸入設計下不能用於選人（2 個以上候選的 119 輪全部棄答、觸發停止規則，照它的選擇套用只命中 50/119，亂猜期望 43.1），但回應夠快（中位數 0.489 秒，95% 在 0.510 秒內）。建議的系統配置尚未全部實作：每一格的追蹤與換鏡只由規則決定，模型失敗時也退回規則；雲端 AI 用來讀懂使用者的一句話查詢（已實作，展示預設仍用固定句型），並在規則拿不準時非同步提供只供參考、逾時作廢的第二意見（尚未實作）；Laya 反應快但不準，不放進系統；Qwen2.5-VL 7B 不進展示版，頂多在雲端無法使用時當本機替代，且需先驗證。限制是場景為合成、劇本彼此相關，部分結果只跑一次或屬探索性，看圖模型只測了 3 段、實際送入的文字長度沒有量到，雲端顯示卡上的速度也不代表展示機器；下一步先驗證換鏡建議經新畫面確認才採用，再擴充到真實影像。</p>
+        <p><span class="lead">一、核心發現。</span>AI 附掛在規則上不會比規則好。16 段困難劇本中，模型介入後錯人秒由 114.0 增為 243.8 秒，跟對率由 75.9% 降到 66.5%；全權接手為 65.1%；計入真實延遲後只剩 24.8%。</p>
+        <p><span class="lead">二、原因。</span>問題不在看不懂畫面，而在答案接回追蹤時出錯。資訊對等時 Laya 答對 55～57／116，最簡單的規則 56／116，兩者相當。出錯四處：(a) 目標不在畫面時仍硬選一個人；(b) 選錯攝影機（Laya 錯人 375.2 秒中，280.8 秒是切錯鏡頭）；(c) 跟錯後被自己前一次的答案綁住，一路錯下去；(d) 雲端延遲中位數約 4.8 秒，超過一半答案送到時已過期。</p>
+        <p><span class="lead">三、對應的解法構想（構想，尚未驗證）。</span>(a) 給模型「目標不在畫面」的選項，並用規則的位置連續檢查（上一刻位置 4 公尺內）過濾答案，不通過就退回規則。(b) 換鏡只能在攝影機連通關係上相鄰、時間窗合理的合格候選中選，模型不能自由選鏡。(c) 不把模型上次的答案當事實餵回去，每次以規則的追蹤狀態為準，建議須經後續新畫面確認才採用；只改掉「被前次答案綁住」這一點的對照實驗效果無法判斷，故要和確認機制併用。(d) 非同步慢路徑：規則先決定，模型答案帶時間戳、逾時作廢，只在規則拿不準時才呼叫；需要即時的部分改用 1 秒內能回應的本機模型。</p>
+        <p><span class="lead">四、各模型的定位與結合。</span>雲端 AI 理解力最強，但慢、約每次 0.01 美元、要網路：用於解析問句（已實作）和非同步第二意見（尚未實作）。Laya 回應 41 毫秒，但不準、常切錯鏡頭：不放進系統。Qwen2.5-VL 7B 在本機執行，單點判斷與規則相當、約 1 秒一次，但沒做過閉迴路實測：只當雲端無法使用時的本機備援，需先驗證。Vega 在 0.5 秒內回應但不會選人：已停止，「1 秒內完成」作為下一個本機模型的時間預算。結合方式：快的規則負責每一格的決策，也是所有情況的退路；AI 只在慢路徑提供意見，不直接改變追蹤結果。這個題目設計下，本機模型輸給規則；以上配置尚未全部實作。</p>
+        <p><span class="lead">五、系統展望（展望，非已完成）。</span>定位為可追溯的監控助手，不取代值班人員：每個答案都能點回來源鏡頭與畫面；只比對外觀條件、不自動確認身分，隱私風險較低。可用於校園、大樓、停車場等多鏡頭場域，先做事後回查，再做即時協助換鏡。規則方法便宜、一般電腦就能即時跑、行為可預測、出錯查得出原因；AI 只在少數時刻呼叫，費用與延遲都可控。發展路線：從合成場景走到真實場域、增加鏡頭數、加入自動校正。限制：場景為合成，部分結果只跑一次或屬探索性。</p>
       </section>
     </div>
   </div>
-
-  <footer>
-    <span>影像為電腦合成場景，人物身分未經確認。</span>
-  </footer>
 </main>
 </body>
 </html>
