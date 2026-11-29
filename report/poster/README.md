@@ -1,31 +1,21 @@
-# Amidst Q1–Q5 A0 Portrait Poster (`report/poster/`)
+# A0 直式海報（`report/poster/`）
 
-- **Source:** `poster_a0.html` (semantic HTML5 + CSS with `@page { size: 841mm 1189mm; margin: 0; }`).
-- **Shared Figures:** References `../figures/fig1_e3_e5_summary.svg`, `../figures/fig2_five_way_comparison.svg`, and `../figures/fig3_latency_breakdown.svg` (identical figures used by `report/slides/` and #659 paper finalization).
+- 原始檔：`poster_a0.html`（`@page { size: 841mm 1189mm }`）。
+- 版面：標題列（右上兩個 QR 空框：展示影片、GitHub），下方雙欄「左三右二」。左欄：研究問題與摘要、系統架構、追蹤決策流程；右欄：實驗設計與評估指標、結果與結論（一張綜合數據圖）。
+- 圖：`../figures/fig9_system_architecture.svg`、`fig10_decision_flow.svg`、`fig11_scenario_types.svg`、`fig12_hard_case_summary.svg`。圖以印刷尺寸繪製（寬 377 mm），圖內字級就是印出來的字級。
+- 留空欄位：學校、系所、指導教授、學生姓名由使用者填寫；QR code 產生後替換兩個 `.qr .frame`。
+- 文字不使用工作代號；數字來源見 [`../figures/hard_case_summary_input.json`](../figures/hard_case_summary_input.json)。
 
-## Export to A0 Portrait PDF
+## 匯出 PDF
 
-### Option 1: Headless Chromium via Playwright (recommended)
+先重產圖（見 [`../figures/FIGURES.md`](../figures/FIGURES.md)），再用無頭 Chrome 匯出（macOS 路徑）：
 
 ```bash
-python -c "
-from pathlib import Path
-from playwright.sync_api import sync_playwright
-src = Path('report/poster/poster_a0.html').resolve().as_uri()
-out = Path('report/poster/poster_a0.pdf').resolve()
-with sync_playwright() as p:
-    b = p.chromium.launch()
-    page = b.new_page()
-    page.goto(src, wait_until='networkidle')
-    page.pdf(path=str(out), width='841mm', height='1189mm', print_background=True, margin={'top':'0','right':'0','bottom':'0','left':'0'})
-    b.close()
-print('Exported:', out)
-"
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --allow-file-access-from-files --no-pdf-header-footer --virtual-time-budget=5000 --print-to-pdf="$PWD/report/poster/poster_a0.pdf" "file://$PWD/report/poster/poster_a0.html"
 ```
 
-### Option 2: Browser Print-to-PDF
+匯出後確認 PDF 只有一頁、版面沒有超出卡片。
 
-1. Open `report/poster/poster_a0.html` in Chromium / Chrome / Edge.
-2. Press `Ctrl+P` (or `Cmd+P`) → **Save as PDF**.
-3. Set **Paper size** = `A0` (`841 mm × 1189 mm`), **Margins** = `None`, **Background graphics** = `On`.
-4. Save to `report/poster/poster_a0.pdf`.
+## Vega 結果補上之後
+
+`report/data/e8_vega_results.json` 出現後重跑 `build_figures.py`，綜合圖會自動畫出 Vega 欄位。海報文字裡的「進行中」「未來展望」兩處需人工改寫，再重匯出 PDF。

@@ -1,34 +1,41 @@
-# Amidst Q1–Q5 Presentation Slides (`report/slides/`)
+# 簡報（`report/slides/`）
 
-Built with [open-slide](https://github.com/open-slide/open-slide) (MIT) on a 1920×1080 canvas.
-`@open-slide/cli` is pinned to exact version `2.0.0` (no `^` or `~`).
+[open-slide](https://github.com/open-slide/open-slide)（MIT，`@open-slide/core` 2.0.0）簡報，畫布 1920×1080，共 9 頁。
 
-## Deck Outline (`slides/amidst-q1q5/index.tsx`)
+## 檔案
 
-1. **Problem & Motivation** — Multi-camera tracking & decision switching (`UNCONFIRMED` identity boundary)
-2. **Q1–Q5 System Architecture & Provenance / GT Isolation** — Structured UI query (NL paused per D152) & strict GT isolation
-3. **E3 & E5 Results** — Exact preserved verdicts (E3 not supported; E5 H8a/H8b/H8d not supported, H8c inconclusive)
-4. **Latency Bottleneck & AO-L Zero-Latency Diagnostic** — 52.7% EXPIRED calls & verified PR `#737` approximation (`57.4%`, `+32.6 pp`, `27/68` DP)
-5. **E7 Local Models (D416) & E8 r1 Exploratory Preview** — E7 (`laya_text` / `laya_typed` vs B1, EXPIRED `9.2%` / `8.3%`) & E8 r1 (28 segments, design-main-group H2 not tested per D424; L2 exploratory `INCONCLUSIVE`, **探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑**)
-6. **E6 Pre-registered Formal Results (Fig 8)** — P1 `INCONCLUSIVE`, P2 `NOT_SUPPORTED`（改良後仍未證實優於現有規則）, D406 敏感度（偏離 X10）, dual cost (D413)
-7. **Live Demo Showcase** — `frontend/workbench-v2/` (Ports `8785` / `8791`), default B1 rule (D416; `#675` blocked), identity `UNCONFIRMED`
-8. **Limitations, Reproducibility & Future Work** — E6 R9 (X2 vs X12/X13), E8 r1 next steps (`#782` recheck, laya B/C confirmation replay), shared figures
+| 檔案 | 用途 |
+| --- | --- |
+| `slides/amidst-q1q5/content.json` | 全部頁面文字與講者備註（唯一文字來源） |
+| `slides/amidst-q1q5/index.tsx` | open-slide 版本：讀 `content.json`；匯出 `meta`、`transition`、`notes` 與頁面陣列；數據洞察頁用 `<Steps>` 逐項出現 |
+| `slides/amidst-q1q5/assets/deck.css` | 兩個版本共用的樣式 |
+| `slides/amidst-q1q5/assets/*.svg` | 從 `report/figures/` 複製的圖（由 `build_print.py` 同步，不要手改） |
+| `build_print.py` | 同步圖檔、由 `content.json` 產生 `slides_print.html`、匯出 PDF |
+| `slides_print.html` | 產生檔，不要手改 |
+| `amidst_q1q5_slides.pdf` | 16:9 PDF（可直接分享） |
 
-All slides use `SlideTransition` objects (with `duration`), `<Steps>` / `<Step>` progressive reveals, and export both `export const notes: string[]` (for `@open-slide/core` speaker view) and `export const speakerNotes`. Figures are shared from `report/figures/`.
+## 頁序
 
-## Interactive Preview vs. PDF Export
+1 封面與研究問題 → 2 問題 → 3 系統架構 → 4 決策流程 → 5 實驗設計 → 6 評估指標 → 7 結果 → 8 數據洞察 → 9 結論與限制。
 
-- **Interactive web presenter (open-slide):** `@open-slide/core@2.0.0` CLI provides `dev`, `build`, `preview`, and `sync:skills`; interactive PDF/PPTX export is triggered from the open-slide web UI (`npm run dev`).
-- **Deterministic headless Chrome PDF export (committed in this repo):** `report/slides/slides_print.html` mirrors all 8 slides of `index.tsx` at exact 16:9 (`1920px × 1080px`, `@page { size: 1920px 1080px; margin: 0; }`) with embedded shared `../figures/fig*.svg` assets, and is exported headlessly to `report/slides/amidst_q1q5_slides.pdf`:
+封面的學校、系所、指導教授與學生姓名留空，由使用者填寫（改 `content.json` 第一頁的 `meta`）。
 
-```bash
-chrome --headless=new --disable-gpu --no-pdf-header-footer \
-  --print-to-pdf=report/slides/amidst_q1q5_slides.pdf report/slides/slides_print.html
-```
+## 重產 PDF
+
+先重產圖（見 [`../figures/FIGURES.md`](../figures/FIGURES.md)），再執行：
 
 ```bash
-cd report/slides
-npm install
-npm run dev      # Live presenter view (speaker notes & timer; export via web UI)
-npm run build    # Build static HTML deck
+python3 report/slides/build_print.py --pdf
 ```
+
+匯出用無頭 Chrome；非 macOS 預設路徑時用環境變數 `CHROME` 指定執行檔。
+
+## open-slide 即時簡報
+
+```bash
+cd report/slides && npm install && npm run dev
+```
+
+`open-slide` 指令由 `@open-slide/core` 提供，2.0.0 只有 `dev`、`build`、`preview`、`sync:skills`，沒有匯出子指令；PDF 一律用 `build_print.py`。
+
+目前驗證範圍：寫法依 2.0.0 發佈檔的型別與文件（`notes` 陣列、`SlideTransition`、`Steps`／`Step`、`./assets/` 引用），**尚未安裝套件實跑**。

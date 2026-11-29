@@ -1,518 +1,162 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Amidst Q1–Q5 Research Poster (A0 Portrait)</title>
-  <style>
-    @page {
-      size: 841mm 1189mm;
-      margin: 0;
-    }
+<meta charset="utf-8">
+<title>Amidst：多鏡頭人物追蹤與跨鏡交接（A0 海報）</title>
+<style>
+  @page { size: 841mm 1189mm; margin: 0; }
+  :root {
+    --ink: #0b0b0b; --ink-2: #33322f; --muted: #62615c; --line: #d6d5ce;
+    --rule: #2a78d6; --navy: #10213f; --paper: #ffffff; --ground: #f3f2ee;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 841mm; height: 1189mm; background: var(--ground); color: var(--ink);
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    font-family: "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", Inter, sans-serif; }
+  .poster { width: 841mm; height: 1189mm; padding: 15mm 17mm 11mm; display: flex; flex-direction: column; gap: 8mm; }
 
-    * {
-      box-sizing: border-box;
-    }
+  header { height: 128mm; background: var(--navy); color: #fff; border-radius: 6mm; padding: 10mm 12mm;
+    display: flex; gap: 10mm; align-items: stretch; }
+  .titles { flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  h1 { font-size: 92pt; line-height: 1.15; font-weight: 600; letter-spacing: 0.5pt; }
+  .subtitle { font-size: 40pt; line-height: 1.25; color: #cfe0f8; }
+  .meta { display: flex; gap: 9mm; font-size: 27pt; color: #fff; align-items: flex-end; }
+  .meta span { display: flex; align-items: flex-end; gap: 3mm; white-space: nowrap; }
+  .blank { display: inline-block; width: 55mm; border-bottom: 1.4pt solid #9fb4d8; height: 1.1em; }
+  .qr-set { display: flex; gap: 8mm; }
+  .qr { width: 90mm; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+  .qr .frame { width: 90mm; height: 90mm; background: #fff; border-radius: 3mm; border: 2.5pt dashed #8a8983;
+    display: flex; align-items: center; justify-content: center; font-size: 64pt; font-weight: 600; color: #8a8983; }
+  .qr .caption { font-size: 28pt; font-weight: 600; }
 
-    body {
-      margin: 0;
-      padding: 0;
-      background: #e2e8f0;
-      font-family: "Inter", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", system-ui, sans-serif;
-      color: #0f172a;
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
+  .columns { flex: 1; display: flex; gap: 11mm; min-height: 0; }
+  .column { width: 398mm; display: flex; flex-direction: column; gap: 8mm; min-height: 0; }
+  .card { background: var(--paper); border: 1.2pt solid var(--line); border-radius: 5mm; padding: 6mm 9.5mm;
+    display: flex; flex-direction: column; }
+  .card.grow { flex: 1; min-height: 0; }
+  h2 { font-size: 37pt; font-weight: 600; color: var(--navy); border-bottom: 3pt solid var(--rule);
+    padding-bottom: 2mm; margin-bottom: 4mm; display: flex; justify-content: space-between; align-items: baseline; }
+  h2 small { font-size: 22pt; font-weight: 400; color: var(--muted); }
+  figure { width: 377mm; margin: 0 auto; }
+  figure img { display: block; width: 377mm; height: auto; }
+  p { font-size: 29pt; line-height: 1.52; color: var(--ink-2); }
+  .lead { font-size: 33pt; line-height: 1.58; }
+  strong { color: var(--ink); font-weight: 600; }
 
-    .poster {
-      width: 841mm;
-      height: 1189mm;
-      margin: 0 auto;
-      background: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      padding: 20mm 24mm 18mm;
-      gap: 12mm;
-    }
+  ul { list-style: none; }
+  li { font-size: 27pt; line-height: 1.48; color: var(--ink-2); padding-left: 7mm; position: relative; }
+  li::before { content: ""; position: absolute; left: 1mm; top: 0.62em; width: 2.6mm; height: 2.6mm; background: var(--rule); border-radius: 50%; }
+  .design li { font-size: 24pt; margin-top: 1mm; }
+  .insights li { margin-top: 0.8mm; }
+  table { border-collapse: collapse; width: 100%; margin-top: 3.5mm; }
+  th, td { font-size: 23pt; line-height: 1.35; text-align: left; padding: 1.3mm 3mm; border-top: 1pt solid var(--line); }
+  th { width: 44mm; font-weight: 600; white-space: nowrap; }
+  td { color: var(--ink-2); }
+  tr:last-child th, tr:last-child td { border-bottom: 1pt solid var(--line); }
 
-    .header {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
-      color: #f8fafc;
-      border-radius: 10mm;
-      padding: 14mm 20mm;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 14mm;
-    }
+  .footnote { font-size: 19pt; line-height: 1.4; color: var(--muted); margin: 1.5mm 0 3mm; }
+  h3 { font-size: 30pt; font-weight: 600; color: var(--navy); margin: 2.5mm 0 0.8mm; }
+  .insights { counter-reset: n; }
+  .insights li { counter-increment: n; padding-left: 10mm; }
+  .insights li::before { content: counter(n); width: 6.6mm; height: 6.6mm; top: 0.3em; left: 0; color: #fff;
+    font-size: 15pt; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+  .verdicts { margin-top: 2.5mm; background: #eaf2fc; border-radius: 3mm; padding: 2.5mm 4mm; }
+  .verdicts p { font-size: 25.5pt; line-height: 1.48; }
+  .two { display: flex; gap: 8mm; }
+  .two > div { flex: 1; }
+  .two p { font-size: 25pt; line-height: 1.48; }
 
-    .header h1 {
-      font-size: 32pt;
-      line-height: 1.15;
-      margin: 0 0 4mm;
-    }
-
-    .header p {
-      font-size: 14.5pt;
-      margin: 0;
-      color: #cbd5e1;
-    }
-
-    .header-meta {
-      min-width: 265mm;
-      background: rgba(15, 23, 42, 0.5);
-      border: 1px solid rgba(148, 163, 184, 0.35);
-      border-radius: 6mm;
-      padding: 7mm 10mm;
-      font-size: 11pt;
-      line-height: 1.5;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 1.5mm 4.5mm;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 10.5pt;
-      letter-spacing: 0.02em;
-    }
-
-    .badge-warn {
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #f59e0b;
-    }
-
-    .badge-info {
-      background: #dbeafe;
-      color: #1e40af;
-      border: 1px solid #60a5fa;
-    }
-
-    .badge-danger {
-      background: #fee2e2;
-      color: #991b1b;
-      border: 1px solid #f87171;
-    }
-
-    .badge-ok {
-      background: #dcfce7;
-      color: #166534;
-      border: 1px solid #4ade80;
-    }
-
-    .card {
-      background: #ffffff;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 8mm;
-      padding: 10mm 14mm;
-      box-shadow: 0 2mm 6mm rgba(15, 23, 42, 0.05);
-    }
-
-    .card h2 {
-      font-size: 19pt;
-      margin: 0 0 5mm;
-      color: #1e3a8a;
-      border-bottom: 2px solid #e2e8f0;
-      padding-bottom: 2.5mm;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .card p, .card li {
-      font-size: 12pt;
-      line-height: 1.5;
-    }
-
-    .card ul {
-      margin: 3mm 0 0;
-      padding-left: 7mm;
-    }
-
-    /* Hero Architecture & Workflow Centerpiece (#779) */
-    .hero-arch {
-      flex: 1.35;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .arch-diagram-wrap {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #f8fafc;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 6mm;
-      padding: 6mm;
-      margin: 3mm 0;
-    }
-
-    .arch-diagram-wrap svg {
-      width: 100%;
-      height: auto;
-      max-height: 295mm;
-      display: block;
-    }
-
-    /* Compact Method & Evaluation 2-column row (#779) */
-    .compact-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12mm;
-      flex: 0.85;
-    }
-
-    .compact-card {
-      padding: 8mm 12mm;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-
-    .compact-card h2 {
-      font-size: 16.5pt;
-      margin-bottom: 3.5mm;
-    }
-
-    .compact-card p, .compact-card li {
-      font-size: 10.8pt;
-      line-height: 1.42;
-      margin: 1.5mm 0;
-    }
-
-    .mini-fig-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 5mm;
-      margin-top: 3mm;
-    }
-
-    .figure-box {
-      border: 1px solid #e2e8f0;
-      border-radius: 5mm;
-      padding: 3.5mm;
-      background: #ffffff;
-    }
-
-    .figure-box img {
-      width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    .figure-caption {
-      font-size: 9.8pt;
-      color: #475569;
-      margin-top: 2.5mm;
-      line-height: 1.38;
-    }
-
-    /* Conclusion Card (#779: key figure + 3 concise bullets, no big table) */
-    .conclusion-card {
-      flex: 1.05;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .conclusion-body {
-      display: grid;
-      grid-template-columns: 1.55fr 1fr;
-      gap: 12mm;
-      align-items: center;
-      flex: 1;
-    }
-
-    .conclusion-list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 5mm;
-    }
-
-    .conclusion-item {
-      background: #f8fafc;
-      border-left: 4px solid #1e3a8a;
-      border-radius: 3mm;
-      padding: 4.5mm 6.5mm;
-      font-size: 11.2pt;
-      line-height: 1.46;
-    }
-
-    .conclusion-item strong {
-      color: #0f172a;
-    }
-
-    .footer {
-      background: #0f172a;
-      color: #cbd5e1;
-      border-radius: 6mm;
-      padding: 6.5mm 14mm;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 10.5pt;
-      gap: 10mm;
-    }
-
-    code {
-      font-family: "JetBrains Mono", "Consolas", monospace;
-      background: #f1f5f9;
-      color: #0f172a;
-      padding: 0.4mm 1.8mm;
-      border-radius: 2mm;
-      font-size: 0.9em;
-    }
-
-    .footer code {
-      background: rgba(255, 255, 255, 0.12);
-      color: #f8fafc;
-    }
-  </style>
+  footer { height: 13mm; display: flex; align-items: center; justify-content: space-between; font-size: 18pt;
+    color: var(--muted); border-top: 1.2pt solid var(--line); }
+</style>
 </head>
 <body>
-  <main class="poster">
-    <header class="header">
+<main class="poster">
+  <header>
+    <div class="titles">
       <div>
-        <h1>Amidst Q1–Q5: Traceable Multi-Camera Tracking &amp; Agent Handoff Evaluation</h1>
-        <p>Evidence-bound camera retrieval, person tracking, and pre-registered rule vs. LLM/VLM handoff benchmarks</p>
+        <h1>Amidst：多鏡頭人物追蹤與跨鏡交接</h1>
+        <p class="subtitle">Traceable Multi-Camera Tracking and Handoff: Rules vs. AI Agents</p>
       </div>
-      <div class="header-meta">
-        <div><strong>Identity Status:</strong> <code>UNCONFIRMED</code> · <strong>Clearance:</strong> <code>UNKNOWN</code></div>
-        <div><strong>E6 Formal:</strong> <code>P1 INCONCLUSIVE, P2 NOT_SUPPORTED</code></div>
-        <div><strong>E7 (D416):</strong> <code>laya vs B1; demo B1 only</code></div>
-        <div><strong>E8 r1 (#780/#804):</strong> <code>H2 NOT TESTED (D424) · L2 exploratory（探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑）</code></div>
+      <div class="meta">
+        <span>學校<i class="blank"></i></span>
+        <span>系所<i class="blank"></i></span>
+        <span>指導教授<i class="blank"></i></span>
+        <span>學生<i class="blank"></i></span>
+        <span>2026 年 11 月</span>
       </div>
-    </header>
+    </div>
+    <div class="qr-set">
+      <div class="qr"><div class="frame">QR</div><div class="caption">展示影片</div></div>
+      <div class="qr"><div class="frame">QR</div><div class="caption">GitHub</div></div>
+    </div>
+  </header>
 
-    <!-- 1. ENLARGED ARCHITECTURE & WORKFLOW CENTERPIECE (#779) -->
-    <section class="card hero-arch">
-      <h2>
-        <span>1. Q1–Q5 System Architecture &amp; Decision Workflow（系統架構與跨鏡交接流程）</span>
-        <span class="badge badge-info">STRICT GT ISOLATION · EVIDENCE-BOUND</span>
-      </h2>
-      <div class="arch-diagram-wrap">
-        <svg viewBox="0 0 1560 524" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Amidst Q1-Q5 System Architecture and Rule vs Agent Decision Workflow">
-          <defs>
-            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
-            </marker>
-            <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8" />
-            </marker>
-            <marker id="arrow-red" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
-              <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
-            </marker>
-          </defs>
+  <div class="columns">
+    <div class="column">
+      <section class="card grow">
+        <h2>研究問題與摘要<small>Question &amp; Abstract</small></h2>
+        <p class="lead"><strong>目標走出鏡頭或進入盲區時，系統能否持續選對人？讓大型模型來判斷，會比簡單規則好嗎？</strong>我們在合成場景的 8 台固定鏡頭上建立可追溯的追蹤流程：RT-DETR 框出人物，依衣著顏色與地面位置篩選，再由規則或模型決定選哪個框、何時換鏡。比較<strong>規則基準、OpenAI Agent 與本機模型</strong>後，兩批困難劇本都是<strong>規則基準跟對率最高（75.9%、75.3%）</strong>。人物身分一律視為未確認。</p>
+      </section>
+      <section class="card">
+        <h2>系統架構<small>System Architecture</small></h2>
+        <figure><img src="../figures/fig9_system_architecture.svg" alt="系統架構圖：合成場景、RT-DETR、外觀與位置、四種決策者、顯示與證據紀錄，以及隔離的評分端"></figure>
+      </section>
+      <section class="card">
+        <h2>追蹤決策流程<small>Decision Flow</small></h2>
+        <figure><img src="../figures/fig10_decision_flow.svg" alt="追蹤決策流程圖：規則如何選框、換鏡、接回，以及模型在何處介入"></figure>
+      </section>
+    </div>
 
-          <!-- Inference Zone Background -->
-          <rect x="14" y="14" width="1170" height="496" rx="16" fill="#eff6ff" stroke="#93c5fd" stroke-width="2.5" />
-          <text x="36" y="46" font-size="20" font-weight="700" fill="#1e3a8a">INFERENCE &amp; WORKBENCH ZONE (GT / Renderer Trajectories / Depth / Visibility Strictly Excluded)</text>
-
-          <!-- Top Row: Q1 -> Q2 -> Q3 -> Q4 -> Q5 -->
-          <g font-family="Inter, Noto Sans TC, Microsoft JhengHei, sans-serif">
-            <!-- Q1 -->
-            <rect x="36" y="72" width="198" height="118" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5" />
-            <text x="52" y="102" font-size="20" font-weight="700" fill="#1d4ed8">Q1 Camera Filter</text>
-            <text x="52" y="128" font-size="14" fill="#334155">Filter graph v3 cameras</text>
-            <text x="52" y="148" font-size="14" fill="#334155">by user condition &amp; zone</text>
-            <text x="52" y="172" font-size="12.5" fill="#64748b">Output: candidate cam IDs</text>
-
-            <line x1="234" y1="131" x2="264" y2="131" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrow-blue)" />
-
-            <!-- Q2 -->
-            <rect x="268" y="72" width="198" height="118" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5" />
-            <text x="284" y="102" font-size="20" font-weight="700" fill="#1d4ed8">Q2 Person Locate</text>
-            <text x="284" y="128" font-size="14" fill="#334155">RT-DETR frozen detections</text>
-            <text x="284" y="148" font-size="14" fill="#334155">+ visual appearance match</text>
-            <text x="284" y="172" font-size="12.5" fill="#b45309" font-weight="600">Identity: UNCONFIRMED</text>
-
-            <line x1="466" y1="131" x2="496" y2="131" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrow-blue)" />
-
-            <!-- Q3 -->
-            <rect x="500" y="72" width="198" height="118" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5" />
-            <text x="516" y="102" font-size="20" font-weight="700" fill="#1d4ed8">Q3 Query Parse</text>
-            <text x="516" y="128" font-size="14" fill="#334155">Structured UI query</text>
-            <text x="516" y="148" font-size="13.5" fill="#334155">(NL prototype paused, D152)</text>
-            <text x="516" y="172" font-size="12.5" fill="#64748b">SHA-256 request receipt</text>
-
-            <line x1="698" y1="131" x2="728" y2="131" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrow-blue)" />
-
-            <!-- Q4 -->
-            <rect x="732" y="72" width="198" height="118" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5" />
-            <text x="748" y="102" font-size="20" font-weight="700" fill="#1d4ed8">Q4 Frame Judge</text>
-            <text x="748" y="128" font-size="14" fill="#334155">Target presence &amp; state:</text>
-            <text x="748" y="148" font-size="14" fill="#334155">FOLLOW / LOST / BLIND</text>
-            <text x="748" y="172" font-size="12.5" fill="#64748b">Explicit MISSING / UNKNOWN</text>
-
-            <line x1="930" y1="131" x2="960" y2="131" stroke="#1d4ed8" stroke-width="3" marker-end="url(#arrow-blue)" />
-
-            <!-- Q5 -->
-            <rect x="964" y="72" width="198" height="118" rx="12" fill="#dbeafe" stroke="#1e3a8a" stroke-width="3" />
-            <text x="980" y="102" font-size="20" font-weight="700" fill="#1e3a8a">Q5 Handoff Switch</text>
-            <text x="980" y="128" font-size="14" fill="#0f172a">Decide camera switch on</text>
-            <text x="980" y="148" font-size="14" fill="#0f172a">FOV exit / blind re-entry</text>
-            <text x="980" y="172" font-size="12.5" fill="#1e3a8a" font-weight="700">Live Workbench :8785 / :8791</text>
-
-            <!-- Decision Engine Comparison Row -->
-            <line x1="1063" y1="190" x2="1063" y2="226" stroke="#334155" stroke-width="2.5" />
-            <line x1="270" y1="226" x2="1063" y2="226" stroke="#334155" stroke-width="2.5" />
-            <line x1="270" y1="226" x2="270" y2="254" stroke="#1d4ed8" stroke-width="2.5" marker-end="url(#arrow-blue)" />
-            <line x1="790" y1="226" x2="790" y2="254" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arrow-red)" />
-
-            <!-- Rule Baseline Box -->
-            <rect x="36" y="258" width="490" height="150" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5" />
-            <rect x="36" y="258" width="490" height="36" rx="10" fill="#1d4ed8" />
-            <text x="54" y="282" font-size="17" font-weight="700" fill="#ffffff">Path A: Rule Baseline B1 (LIVE Demo Default, D416)</text>
-            <text x="54" y="316" font-size="14" fill="#0f172a">1. Filter red appearance candidates + project to ground plane</text>
-            <text x="54" y="340" font-size="14" fill="#0f172a">2. Select nearest candidate within 4.0 m spatial gate</text>
-            <text x="54" y="364" font-size="13.5" fill="#0f172a">3. Abstain if none qualifies → low E6 blind-lock (7.8 s; E7: 109.4 s)</text>
-            <text x="54" y="392" font-size="13" font-weight="700" fill="#166534">E6 DP 70.8% | E7 Follow 75.9% | Deterministic CPU rule (latency N/A)</text>
-
-            <!-- Agent Decider Box -->
-            <rect x="556" y="258" width="606" height="150" rx="12" fill="#ffffff" stroke="#dc2626" stroke-width="2.5" />
-            <rect x="556" y="258" width="606" height="36" rx="10" fill="#dc2626" />
-            <text x="574" y="282" font-size="17" font-weight="700" fill="#ffffff">Path B: LLM / Local Agent Decider (E5 AO/AO-L · E6 · E7 laya · E8 r1)</text>
-            <text x="574" y="316" font-size="14" fill="#0f172a">1. REQUEST (POLL 2s / LOST_EARLY 1s) → LLM/VLM or local model</text>
-            <text x="574" y="340" font-size="14" fill="#0f172a">2. VALIDATION &amp; APPLICATION: chain_box expiry check (AOL 52.7% EXPIRED)</text>
-            <text x="574" y="364" font-size="14" fill="#0f172a">3. NeutralTracker (IoU ≥ 0.3) carries adopted box between queries</text>
-            <text x="574" y="392" font-size="13" font-weight="700" fill="#991b1b">E6 P2 NOT_SUPPORTED | E7 laya: 79–86% extra err = wrong cam | E8 r1 H2 not tested</text>
-
-            <!-- Provenance Chain Bar -->
-            <rect x="36" y="428" width="1126" height="62" rx="10" fill="#0f172a" />
-            <text x="56" y="456" font-size="15.5" font-weight="700" fill="#38bdf8">Auditable Provenance Envelope:</text>
-            <text x="310" y="456" font-size="14.5" fill="#f8fafc">run_id · capture tick · camera_id · frame SHA-256 · prompt/config SHA-256 · explicit UNCONFIRMED / UNKNOWN</text>
-            <text x="56" y="478" font-size="13.5" fill="#94a3b8">No silent fallback: timeouts, expiries, provider errors, and missing detections are logged verbatim as evidence.</text>
-          </g>
-
-          <!-- Strict GT Isolation Wall -->
-          <line x1="1204" y1="14" x2="1204" y2="510" stroke="#b91c1c" stroke-width="4" stroke-dasharray="10,8" />
-          <rect x="1224" y="14" width="322" height="496" rx="16" fill="#fef2f2" stroke="#fca5a5" stroke-width="2.5" />
-          <g font-family="Inter, Noto Sans TC, Microsoft JhengHei, sans-serif">
-            <text x="1244" y="46" font-size="19" font-weight="700" fill="#991b1b">SCORING-SIDE ONLY</text>
-            <text x="1244" y="68" font-size="14" font-weight="600" fill="#7f1d1d">(Isolated from Inference)</text>
-
-            <rect x="1244" y="84" width="282" height="122" rx="10" fill="#ffffff" stroke="#f87171" stroke-width="2" />
-            <text x="1260" y="110" font-size="15.5" font-weight="700" fill="#991b1b">Frozen Ground Truth</text>
-            <text x="1260" y="133" font-size="13.5" fill="#334155">• Blender trajectories &amp; IDs</text>
-            <text x="1260" y="153" font-size="13.5" fill="#334155">• Visibility &amp; depth maps</text>
-            <text x="1260" y="173" font-size="13.5" fill="#334155">• GT decision points</text>
-            <text x="1272" y="193" font-size="13" fill="#334155">(VISIBLE / FULL_BLIND)</text>
-
-            <line x1="1385" y1="206" x2="1385" y2="234" stroke="#991b1b" stroke-width="2.5" marker-end="url(#arrow-red)" />
-
-            <rect x="1244" y="238" width="282" height="118" rx="10" fill="#ffffff" stroke="#f87171" stroke-width="2" />
-            <text x="1260" y="264" font-size="15.5" font-weight="700" fill="#991b1b">Pinned Scorer &amp; Verdict</text>
-            <text x="1260" y="288" font-size="13.5" fill="#334155">• e3_scoring.py (acacce39…)</text>
-            <text x="1260" y="308" font-size="13.5" fill="#334155">• Holm + sign-flip tests (E6)</text>
-            <text x="1260" y="328" font-size="13.5" fill="#334155">• Wrong-cam / person split (E7/E8)</text>
-            <text x="1260" y="346" font-size="12.5" fill="#64748b">unified_analysis_v1 JSON</text>
-
-            <line x1="1385" y1="356" x2="1385" y2="386" stroke="#991b1b" stroke-width="2.5" marker-end="url(#arrow-red)" />
-
-            <rect x="1244" y="390" width="282" height="100" rx="10" fill="#0f172a" />
-            <text x="1260" y="418" font-size="15" font-weight="700" fill="#fbbf24">Shared Report Pipeline</text>
-            <text x="1260" y="442" font-size="13" fill="#e2e8f0">JSON → build_figures.py →</text>
-            <text x="1260" y="462" font-size="13" fill="#e2e8f0">Fig 1–3, 8 (+E8 Fig 4–7) shared</text>
-            <text x="1260" y="480" font-size="13" fill="#e2e8f0">by Poster, Slides &amp; Paper (#659)</text>
-          </g>
-        </svg>
-      </div>
-    </section>
-
-    <!-- 2. COMPACT METHOD & EVALUATION SUMMARY (#779: shrunk, no big tables) -->
-    <section class="compact-grid">
-      <article class="card compact-card">
-        <div>
-          <h2>
-            <span>2. Method &amp; Frozen E3/E5 Evaluation</span>
-            <span class="badge badge-danger">E3/E5 VERDICTS UNCHANGED</span>
-          </h2>
-          <ul>
-            <li><strong>E3 (Attached):</strong> 不成立 (Not Supported) on 16 hard segments (68 DP).</li>
-            <li><strong>E5 (AO offline K=3 / AO-L simlive K=1 vs B1):</strong> H8a/H8b/H8d 不成立、H8c 無法判斷（<code>E5_REPORT_20261123.md</code>）。</li>
-            <li><strong>Latency Bottleneck &amp; Approx (#737):</strong> AO-L p50 4,784 ms → <strong>98/186 EXPIRED (52.7%)</strong> → 510.6 s LOST（E7 中 AOL 盲區鎖 31.8 s &lt; B1 109.4 s 係因失聯而非判得好）。Zero-Latency 近似 <strong>57.4%</strong>（+32.6 pp, 27/68 DP）。</li>
-          </ul>
-        </div>
-        <div class="mini-fig-row">
-          <div class="figure-box">
-            <img src="../figures/fig1_e3_e5_summary.svg" alt="Fig 1: E3 and E5 frozen evaluation summary" />
-            <div class="figure-caption"><strong>Fig 1.</strong> Frozen E3/E5 summary (B1 vs AO/AO-L).</div>
-          </div>
-          <div class="figure-box">
-            <img src="../figures/fig3_latency_breakdown.svg" alt="Fig 3: Latency breakdown and AO-L diagnostic" />
-            <div class="figure-caption"><strong>Fig 3.</strong> Latency (API &amp; E8 r1 L4) &amp; AO-L zero-latency approx (#737).</div>
-          </div>
-        </div>
-      </article>
-
-      <article class="card compact-card">
-        <div>
-          <h2>
-            <span>3. E7 (D416) &amp; E8 r1 Exploratory Local Models</span>
-            <span class="badge badge-warn">COLAB != LOCAL DEMO</span>
-          </h2>
-          <ul>
-            <li><strong>E7 D416 (16 seg, 825.6 s):</strong> B1 <strong>75.9%</strong> (28/68 DP) vs <code>laya_text</code> <strong>49.3%</strong> (EXPIRED 55/601, 9.2%) / <code>laya_typed</code> <strong>54.1%</strong> (50/602, 8.3%)；多出錯誤 <strong>79%／86%</strong> 為錯鏡，<strong>72%／65%</strong> 選第 1 候選。</li>
-            <li><strong>E8 r1 (#780/#804, 28 seg, 5,450 ticks)：</strong><strong>探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑</strong>。設計主組 <code>laya_typed@L1</code>（55/116）的 H2 <strong>未檢定</strong>（D424）；L2 閉迴路（探索性）<code>INCONCLUSIVE</code>（16 家族平均跟對率 −11.81 pp、錯人 +300.8 s, adj p=0.9750）；28 段 B1 <strong>75.34%</strong> vs <code>laya_typed@L2</code> <strong>53.89%</strong>（錯鏡 84.4 vs 312.4 s）。</li>
-            <li><strong>延遲與邊界：</strong><code>laya_typed@L2</code> L4 p50 41 ms／p95 44 ms；<code>Qwen 7B@L3</code> p50 1.057 s。Colab Pro GPU 延遲 ≠ 本機 demo 延遲。</li>
-          </ul>
-        </div>
-        <div class="figure-box" style="margin-top: 3mm;">
-          <img src="../figures/fig2_five_way_comparison.svg" alt="Fig 2: Five-way comparison with E7 D416 laya and AO-L zero-latency approx" style="max-height: 92mm; object-fit: contain; margin: 0 auto;" />
-          <div class="figure-caption"><strong>Fig 2.</strong> Five-way comparison on E3 16-segment scope (B1, AO, AO-L, AO-L Zero-Latency approx, E7 laya; GT Ref &amp; E8 Qwen-VL <code>PLACEHOLDER</code>).</div>
-        </div>
-      </article>
-    </section>
-
-    <!-- 3. CONCLUSION SECTION (#779: ONLY the most important analysis figure + 3 concise conclusion bullets) -->
-    <section class="card conclusion-card">
-      <h2>
-        <span>4. Key Findings &amp; Conclusions（核心分析圖與正式結論）</span>
-        <span class="badge badge-ok">E6 FORMAL · E7 D416 · E8 r1 EXPLORATORY · LIVE DEMO = B1</span>
-      </h2>
-      <div class="conclusion-body">
-        <div class="figure-box">
-          <img src="../figures/fig8_e6_formal_results.svg" alt="Fig 8: E6 formal evaluation results (M=12, N_dp=48)" />
-          <div class="figure-caption">
-            <strong>Figure 8 (Key Analysis).</strong> E6 formal evaluation (<code>M=12, N_dp=48</code>; <code>E6_EXECUTION_RECORD_V1.md</code> Part 2, SHA-256 <code>d995bad3e9310bba0bd7fde977ed5e0d28257b8293dc6ce1e0c90cb4a470cb7a</code>).
-            Primary arms vs. exploratory ablations (<code>NO_IMAGE</code>, <code>NO_SPATIAL</code>, 不進 Holm). 差值＝Agent 組 − B1，+WP/+BlindFL 較差、−Follow/−DP 較差，B1 較好。
-          </div>
-        </div>
-        <ul class="conclusion-list">
-          <li class="conclusion-item">
-            <strong>1. E6 正式判定（M=12, N_dp=48）：</strong>
-            P1（<code>DEANCHOR − AO_ORIG</code>）為 <strong><code>INCONCLUSIVE</code></strong>（「無法判斷」不等於「無差異」）；
-            P2（<code>DEANCHOR_HIST_SUM − B1</code>，差值＝Agent 組 − B1，+WP/+BlindFL 較差、−Follow/−DP 較差，B1 較好）為 <strong><code>NOT_SUPPORTED</code></strong> →
-            <strong>改良後仍未證實優於現有規則</strong>。D406 敏感度分析（<code>偏離 X10</code>）判定不變；<code>TRUE_DEPARTURE</code> 樣本中無此分層，不報數字（X2）；單次配對未執行（X12，#765）、S3／S4 未計算（X13，#765，P1／P2 不受影響）。
-          </li>
-          <li class="conclusion-item">
-            <strong>2. E7 與 E8 r1 結論（D416 / D422）：</strong>
-            <strong>這個題目設計下，本機模型輸給規則</strong>（E7 <code>laya_text</code> 錯人 375.2 s／<code>laya_typed</code> 323.8 s vs B1 114.0 s；E8 r1 28 段 <code>laya_typed@L2</code> 錯人 431.0 s vs B1 130.2 s，設計主組 H2 未檢定、L2 <code>INCONCLUSIVE</code>，<strong>探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑</strong>）。Demo 維持純規則 B1 為預設（Ports <code>8785</code>／<code>8791</code>）。
-          </li>
-          <li class="conclusion-item">
-            <strong>3. 費用並列與研究邊界：</strong>
-            ApiGuard 估計：<code>E6 新增 USD 32.57（累計 70.74）</code>；
-            平台對帳：<code>累計 USD 48.22（D413，取代估計；剩餘 41.78）</code>；
-            E6 單獨平台費用 <code>UNKNOWN</code>。圖表由已提交 JSON 程式化繪製，數據轉錄自 <code>main</code> 評估紀錄。身分一律 <code>UNCONFIRMED</code>，物理碰撞／可通行性為 <code>UNKNOWN</code>。
-          </li>
+    <div class="column">
+      <section class="card">
+        <h2>實驗設計與評估指標<small>Design &amp; Metrics</small></h2>
+        <figure><img src="../figures/fig11_scenario_types.svg" alt="四種困難情境與各自段數"></figure>
+        <ul class="design" style="margin-top:3mm">
+          <li><strong>困難劇本 16 段</strong>（可見 825.6 秒、68 個決策點）；再加 12 段新劇本成 <strong>28 段</strong>（116 個決策點）做資訊對齊比較。</li>
+          <li>各組使用同一批影格與 RT-DETR 偵測框；Ground Truth 只在評分端讀取。</li>
+          <li>比較組：規則基準、OpenAI gpt-6.1-terra、Laya 文字版（A、B 兩組權重）、Qwen2.5-VL 3B／7B、Laya Vega（進行中）。</li>
         </ul>
-      </div>
-    </section>
+        <table>
+          <tr><th>跟對率</th><td>目標看得到的時間裡，系統正確框到目標的比例</td></tr>
+          <tr><th>錯人秒</th><td>目標看得到，系統卻框到別人或選錯鏡頭</td></tr>
+          <tr><th>其中錯鏡秒</th><td>選到的鏡頭看不到目標，別台鏡頭看得到</td></tr>
+          <tr><th>失聯秒</th><td>目標看得到，系統沒有顯示任何結果</td></tr>
+        </table>
+      </section>
 
-    <footer class="footer">
-      <div>
-        <strong>Provenance:</strong> Shared figures rendered from <code>report/figures/e6_formal_input.json</code> (transcribed from committed records on <code>main</code>) ·
-        Datapack MANIFEST SHA-256: <code>4eee05ba92ac954d4916f3000bd0d7c011297a75253ffe860605e74bca881b98</code>
-      </div>
-      <div>
-        <strong>Identity:</strong> <code>UNCONFIRMED</code> · E3/E5 unchanged · E8 r1 <code>EXPLORATORY (#780/#782)</code>
-      </div>
-    </footer>
-  </main>
+      <section class="card grow">
+        <h2>結果與結論<small>Results &amp; Conclusions</small></h2>
+        <figure><img src="../figures/fig12_hard_case_summary.svg" alt="困難劇本綜合數據：跟對率、錯人秒、錯鏡秒、失聯秒"></figure>
+        <p class="footnote">「未取得」＝該結果紀錄沒有拆出錯鏡秒。兩批劇本的總秒數不同，請在各批內比較。</p>
+        <h3>數據洞察</h3>
+        <ul class="insights">
+          <li><strong>規則基準兩批跟對率都最高。</strong>錯人秒低於規則的兩組是靠失聯換來的：模擬即時 Agent 失聯 510.6 秒，Qwen 3B 建議組 365.8 秒。</li>
+          <li><strong>這個題目設計下，本機模型輸給規則。</strong>Laya A、B 比規則多出的錯誤有 79%、86% 是切錯鏡頭；題目沒給顏色、上一位置與鏡頭關係。</li>
+          <li><strong>延遲抵銷即時效果。</strong>模擬即時 Agent 186 次回答有 98 次過期（回應中位數約 4.8 秒）；延遲歸零重算（近似值）跟對率 57.4%，仍低於規則。</li>
+          <li><strong>補上資訊仍不夠。</strong>加入顏色與位置、建議立即生效時，Laya B 組比規則多 228 秒錯鏡。</li>
+        </ul>
+        <div class="verdicts">
+          <p><strong>預先登記的假設：</strong>Agent 附掛規則三項皆<strong>不成立</strong>；Agent 完全接手三項不成立、一項（重現鏡頭排序）無法判斷；改良提示（12 個新劇本家族）相對原提示<strong>無法判斷</strong>，相對規則<strong>改良後仍未證實優於現有規則</strong>。</p>
+        </div>
+        <div class="two">
+          <div>
+            <h3>研究限制</h3>
+            <p>合成場景，劇本彼此相關；部分模型組只跑一次或屬探索性；本機模型用雲端 GPU，延遲不代表展示機；不確認身分，不判斷實體安全。</p>
+          </div>
+          <div>
+            <h3>未來展望</h3>
+            <p>完成 Laya Vega 看圖輪巡實驗；換鏡建議先經下一次觀測確認再採用；擴充場景並以真實影像驗證。</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <span>圖表由程式從已提交的實驗結果檔產生；各數字的來源檔與雜湊列於專案儲存庫。</span>
+    <span>身分 UNCONFIRMED · 實體可通行性 UNKNOWN</span>
+  </footer>
+</main>
 </body>
 </html>
