@@ -42,25 +42,55 @@ def ollama_skipped(config, root):
             and not owned_path(root, models['ollama_models']).exists())
 
 
-def verify(config_path=None, *, smoke=False, root_8cam=None):
-    config, root = configuration(config_path)
-    require(shutil.disk_usage(root).free >= MIN_FREE, 'DISK_BELOW_8_GIB')
-    manifest = json.loads((REPO/config['dependency_manifest']).read_bytes())
-    require(manifest['schema_version'] == 'amidst.demo-owned-files.v1', 'MANIFEST_SCHEMA')
-    skip_ollama = ollama_skipped(config, root); skipped = 0
-    paths = set(); total = 0; entries_by_path = {e['path']: e for e in manifest['files']}
+def verify_owned_files(manifest, root, skip_ollama):
+    """Check every manifest entry against the owned root; returns (paths, bytes, skipped).
+
+    With skip_ollama, only entries of group OLLAMA are skipped (counted, not opened);
+    every other group is always size/SHA/link checked."""
+    skipped = 0
+    paths = set(); total = 0
     for entry in manifest['files']:
         rel = Path(entry['path'])
         require(not rel.is_absolute() and '..' not in rel.parts and str(rel) not in paths, 'MANIFEST_PATH')
         require(not {'gt_private', 'ground_truth', '.env'}.intersection(rel.parts), 'PROTECTED_PATH')
         paths.add(str(rel)); path = root/rel
         require(path.resolve().is_relative_to(root), 'COPY_ESCAPE')
+        if skip_ollama and entry['group'] == 'OLLAMA':
+            skipped += 1
+            continue
         require(path.lstat().st_size == entry['bytes'], 'OWNED_SIZE_MISMATCH:'+str(rel))
         if entry['kind'] == 'symlink':
             require(path.is_symlink() and os.readlink(path) == entry['target'], 'OWNED_LINK_MISMATCH')
         else:
             require(not path.is_symlink() and path.is_file() and sha(path) == entry['sha256'], 'OWNED_HASH_MISMATCH:'+str(rel))
         total += entry['bytes']
+    return paths, total, skipped
+
+
+def verify_ollama_models(config, root, entries_by_path, skip_ollama):
+    """Bind the ollama manifest layers to the owned blob entries; [] when skipped (D448)."""
+    model_digests = []
+    if skip_ollama:
+        return model_digests
+    ollama = owned_path(root, config['models']['ollama_models'])
+    model = json.loads((ollama/'manifests/registry.ollama.ai/library/qwen3/1.7b-q4_K_M').read_bytes())
+    for item in [model['config'], *model['layers']]:
+        require(item['digest'].startswith('sha256:'), 'MODEL_DIGEST_KIND')
+        digest = item['digest'].removeprefix('sha256:')
+        entry = entries_by_path['models/ollama/blobs/sha256-'+digest]
+        require(entry['sha256'] == digest and entry['bytes'] == item['size'], 'OLLAMA_BLOB_BINDING')
+        model_digests.append(digest)
+    return model_digests
+
+
+def verify(config_path=None, *, smoke=False, root_8cam=None):
+    config, root = configuration(config_path)
+    require(shutil.disk_usage(root).free >= MIN_FREE, 'DISK_BELOW_8_GIB')
+    manifest = json.loads((REPO/config['dependency_manifest']).read_bytes())
+    require(manifest['schema_version'] == 'amidst.demo-owned-files.v1', 'MANIFEST_SCHEMA')
+    skip_ollama = ollama_skipped(config, root)
+    entries_by_path = {e['path']: e for e in manifest['files']}
+    paths, total, skipped = verify_owned_files(manifest, root, skip_ollama)
     node_lock_bytes = (REPO/config['node']['package_root']/'package-lock.json').read_bytes()
     node_lock = json.loads(node_lock_bytes)
     node_package = REPO/config['node']['package_root']/'node_modules/playwright-core'
@@ -71,16 +101,7 @@ def verify(config_path=None, *, smoke=False, root_8cam=None):
             relative = Path(entry['path']).relative_to('tooling/playwright-core')
             require(sha(node_package/relative) == entry['sha256'], 'NODE_PACKAGE_BYTES_MISMATCH')
             node_files += 1
-    model_digests = []
-    if not skip_ollama:
-        ollama = owned_path(root, config['models']['ollama_models'])
-        model = json.loads((ollama/'manifests/registry.ollama.ai/library/qwen3/1.7b-q4_K_M').read_bytes())
-        for item in [model['config'], *model['layers']]:
-            require(item['digest'].startswith('sha256:'), 'MODEL_DIGEST_KIND')
-            digest = item['digest'].removeprefix('sha256:')
-            entry = entries_by_path['models/ollama/blobs/sha256-'+digest]
-            require(entry['sha256'] == digest and entry['bytes'] == item['size'], 'OLLAMA_BLOB_BINDING')
-            model_digests.append(digest)
+    model_digests = verify_ollama_models(config, root, entries_by_path, skip_ollama)
     lock_bytes = (REPO/'uv.lock').read_bytes(); lock = tomllib.loads(lock_bytes.decode())
     canon = lambda s: s.lower().replace('_', '-')
     locked = {(canon(p['name']), p['version']) for p in lock['package']}
