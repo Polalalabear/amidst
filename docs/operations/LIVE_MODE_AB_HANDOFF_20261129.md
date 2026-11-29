@@ -1,9 +1,12 @@
 # LIVE A／B 操作與驗收交接（#574，D422）
 
-在獨立 checkout 裝好 LIVE 相依套件。將既有 N6 safe camera catalog、N6 runtime assets 與本地 RT-DETR 指給啟動器，選一個未使用的 loopback port。一般規則展示可用以下指令。Mac 可用 MPS，無 MPS 可指定 `--device cpu`。
+在獨立 checkout 裝好 LIVE 相依套件。把下方 LOCAL 驗收輸入指給啟動器，選一個未使用的 loopback port。一般規則展示可用以下指令。`LOCAL` 為持有這批資產的 `local/` 目錄。Mac 可用 MPS，無 MPS 可指定 `--device cpu`。
 
 ```sh
 npm ci --prefix frontend/live-mode
+ASSETS="$LOCAL/data/live-assets-20261115"
+CAMERAS="$ASSETS/cameras.catalog.json"
+MODELS="$LOCAL/data/demo-owned-v1/models/rtdetr"
 ./start_live_mode.command --port 52774 --cameras "$CAMERAS" --assets "$ASSETS" --models "$MODELS"
 ```
 
@@ -22,11 +25,20 @@ npm ci --prefix frontend/live-mode
 
 ## 2026-11-29 無頭驗收
 
-- 版本 `5e4c7a106d85ea72b4bcf20de8cb65bae63d791b` 含 #794、#798、#802。整套無頭 Node 159 通過、Python 415 通過。A 選 B4-1／T、開始前後、轉視角、WASD、Esc 回選單、A 記錄下載和兩次錄製重播均驗證。A 的舊 grid／Esc 斷言按現行行為更新。B 以藍衣 RULES 句子、影像框／地圖／清單三種入口、改選／停止、下載與輪替驗收。B 測試重跑時下載移到一次性子目錄，避免讀取上一輪固定 session 的舊檔；在既有輸出目錄重跑 8/8 通過。
+- 版本 `5e4c7a106d85ea72b4bcf20de8cb65bae63d791b` 含 #794、#798、#802。下載目錄修正前的整套無頭 Node 159 通過；Python 415 通過。A 選 B4-1／T、開始前後、轉視角、WASD、Esc 回選單、A 記錄下載和兩次錄製重播均驗證。A 的舊 grid／Esc 斷言按現行行為更新。B 以藍衣 RULES 句子、影像框／地圖／清單三種入口、改選／停止、下載與輪替驗收。B 測試重跑時下載移到一次性子目錄，避免讀取上一輪固定 session 的舊檔；在既有輸出目錄重跑 8/8 通過。
 - 真 LIVE handler 搭配合成 JPEG 的 B 無頭驗收，藍衣先在 `left`、遺失後第 47 tick 於 `entry` 進 `NEEDS_CONFIRM`，由 B 的改選與候選按鈕接回，第 48 tick 顯示 `entry・跟蹤中`，再停止。下載記錄有 start、reselect、pick、stop，協定違規 0。#676 原事件原因 `UNKNOWN`。
-- 另起獨立 LIVE port 以 B4-1／T 和本地 RT-DETR MPS 跑同一局，B 選藍衣、回 TRACKING、停止。A 11 ticks、B 10 ticks，協定違規與頁面錯誤皆 0。離線評分 `PARTIAL`，`MISPICK`，該段 7 ticks 為 `UNKNOWN`。10 筆 capture→B p50／p95 為 1,240.8／1,507.3 ms，HUD 延遲同值。`/track/start`／`stop` 從瀏覽器操作到收到 HTTP headers 為 51.0／1,055.9 ms，各一次。輪詢對 `/infer` p95 的因果影響、C-7 逐步成本、人工阻擋腳本人物與正式環境表現未驗。沒有付費 LLM 呼叫，USD 0。
+- 另起獨立 LIVE port 以 B4-1／T 和本地 RT-DETR MPS 跑同一局，B 選藍衣後自動鎖定單一候選，回 TRACKING 後停止。A 11 ticks、B 10 ticks，協定違規與頁面錯誤皆 0。離線評分 `PARTIAL`，`MISPICK`，該段 7 ticks 為 `UNKNOWN`。10 筆評分器的 capture→B 延遲樣本含 2 筆缺 `t_display` 的 tick，p50／p95 為 1,240.8／1,507.3 ms，HUD 延遲同值。`/track/start`／`stop` 從瀏覽器操作到收到 HTTP headers 為 51.0／1,055.9 ms，各一次。輪詢對 `/infer` p95 的因果影響、C-7 逐步成本、人工阻擋腳本人物與正式環境表現未驗。沒有付費 LLM 呼叫，USD 0。
 
 ## LOCAL 收據與重建
+
+實際同局使用以下輸入。
+
+| LOCAL 輸入 | 大小／檔數 | SHA-256 | 重建 |
+| --- | ---: | --- | --- |
+| `local/data/live-assets-20261115/cameras.catalog.json` | 12,793 bytes／1 | `3eba8572e5a3992b5786cb56ded79a47f00bfc2b6d0ae74878e8f4176b4b899f` | 取用 N6 封存 catalog |
+| `local/data/live-assets-20261115/` | MANIFEST 列 38 檔、74,649,816 bytes | `d92aa7453f13903252b306b42249239168561766677a5180a85afcc4dbff7b29`（MANIFEST.json） | 按 [N6 素材記錄](N6_LIVE_ASSETS_20261115.md) 取用封存輸出，重建後需比對逐檔雜湊 |
+| `local/data/demo-owned-v1/models/rtdetr/rtdetr_r18vd_dec3_6x_coco_from_paddle.pth` | 81,001,853 bytes／1 | `3ba8b5c909c9a1c4f21e96d0a7251ab1a485093955ca327d0061fef8d33c66f0` | 取用凍結權重 |
+| `local/data/demo-owned-v1/models/rtdetr/source/rtdetr_pytorch/` | 219,251 bytes／71 檔 | `ba35714b59e1c995eb16b73098c34590237f9aa7f72e91e650e876affebab8c6` | 取用同一模型包的原始碼。依相對路徑順序對一般檔案產生 `<SHA-256>  <path>\n` 清單，再算清單 SHA-256，略過 `__pycache__` 與符號連結 |
 
 `local/evidence/d422-live-ab-20261129/` 60 檔共 3,124,256 bytes，`SHA256SUMS` SHA-256 `57cfd899a3bda5954cd1890bd6c0fa073607c5b06d8af2cec35e5cee5c7c00e7`。`paired/score.json` SHA-256 `8d595a37aba5753dd11a59d58415b3ed2425f8ebf850421c96747204501fba2b`。重跑時 capture 時間與 session 會改變。原始 A／B 紀錄須保留以重算本次確切結果。
 
