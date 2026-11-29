@@ -586,17 +586,20 @@ export function mountUi(ctx) {
     const layout = el('div', undefined, 'ui-track'), main = el('section', undefined, 'ui-track-main'), aside = el('aside', undefined, 'ui-track-aside');
     const aliases = s.activeRun?.supported_classes?.aliases ?? {};
     const klass = track.lastForm?.classLabel ?? resp.normalized_request?.feature?.class_label ?? '';
+    const color = s.lastRequest?.feature?.color_label ?? track.lastForm?.colorLabel;
+    const seedLabel = resp.manual_seed?.applied ? '手動選取目標' : AUTO_SEED_LABEL;
     const head = el('div', undefined, 'ui-track-head'), title = el('h2', undefined, 'ui-h2 ui-track-title'); trackParts.title = title;
     head.append(title, el('span', presentOn() ? PLAIN.identity : view.identityBadge, 'ui-mono ui-muted'));
     const range = el('p', undefined, 'ui-mono ui-muted ui-track-range'); range.id = 'ui-track-range'; trackParts.range = range;
     const tags = el('div', undefined, 'ui-tags');
-    if (presentOn()) { const i = info(techSummary([AUTO_SEED_LABEL, view.identityBadge, ...reasonChips(view.reasons)])); if (i) tags.append(i); }
+    if (presentOn()) { const i = info(techSummary([seedLabel, view.identityBadge, ...reasonChips(view.reasons)])); if (i) tags.append(i); }
     else {
-      tags.append(el('span', AUTO_SEED_LABEL, 'ui-chip ui-chip-neutral', {'data-code': 'AUTO_SEED'}));
+      tags.append(el('span', seedLabel, 'ui-chip ui-chip-neutral', {'data-code': resp.manual_seed?.applied ? 'MANUAL_SEED' : 'AUTO_SEED'}));
       for (const c of reasonChips(view.reasons)) tags.append(el('span', c.text, 'ui-chip ui-chip-neutral ui-mono', {'data-code': c.code}));
     }
     trackParts.stateChip = el('span', undefined, 'ui-chip'); tags.prepend(trackParts.stateChip);
-    trackParts.klass = classDisplay(klass, aliases) || '目標';
+    const target = classDisplay(klass, aliases) || '目標';
+    trackParts.klass = color ? colorDisplay(color) + target : target;
     main.append(head, range, tags);
     if (s.playbackMode === 'single') {
       const stage = el('div', undefined, 'ui-stagebox'), img = el('img', undefined, 'ui-img ui-stage-img'); img.alt = '追蹤畫面';
@@ -815,7 +818,7 @@ export function mountUi(ctx) {
     if (merged.merged > 0 && presentOn()) { const n = el('p', `已合併 ${merged.merged} 次短暫離開（同一鏡頭 ${JOURNAL_MERGE_GAP_US / 1e6} 秒內離開又出現視為連續）`, 'ui-note ui-journal-merge'); n.id = 'ui-journal-merge'; box.append(n); }
     const agentLine = agentSummaryText(resp.agent); if (agentLine) { const n = el('p', agentLine, 'ui-note ui-journal-agent'); n.id = 'ui-journal-agent'; box.append(n); }
     for (const e of (resp.association_audit ?? []).filter(r => r.reason === 'AGENT_ASSOCIATION_HYPOTHESIS' || r.reason === 'OPERATOR_SELECTION')) {
-      const n = el('p', `${wallClockText(cm, e.timestamp_us) ?? `${(e.timestamp_us / 1e6).toFixed(2)} s`} ${e.reason === 'OPERATOR_SELECTION' ? '手動改選' : 'Agent 決定'}改追 ${cameraName(e.to_camera_id)}${e.rule_override ? '（規則原本不接受）' : ''}`, 'ui-mono ui-small ui-journal-decision');
+      const n = el('p', `${wallClockText(cm, e.timestamp_us) ?? `${(e.timestamp_us / 1e6).toFixed(2)} s`} ${e.reason === 'OPERATOR_SELECTION' ? '手動選取' : 'Agent 決定'}改追 ${cameraName(e.to_camera_id)}${e.rule_override ? '（規則原本不接受）' : ''}`, 'ui-mono ui-small ui-journal-decision');
       n.dataset.reason = e.reason; box.append(n);
     }
     if (!rows.length) box.append(el('p', presentOn() ? '這段時間內沒有觀測紀錄' : '時間窗內無觀測紀錄', 'ui-muted ui-small'));
@@ -958,7 +961,7 @@ export function mountUi(ctx) {
       track.logged = s.coreTrackResponse; const ms = performance.now() - track.startedAt;
       pushHistory('lock', ms);
       const view = trackView();
-      saveSnapshot({...runIds(), lastTrack: {lockMs: ms, classLabel: track.lastForm?.classLabel ?? null, cameraId: view?.singleView?.activeCameraId ?? null, state: trackStateChip(view).text, blindShare: blindShare(s.coreTrackResponse.single_view), autoSeed: true, reasons: view?.reasons ?? []}});
+      saveSnapshot({...runIds(), lastTrack: {lockMs: ms, classLabel: track.lastForm?.classLabel ?? null, cameraId: view?.singleView?.activeCameraId ?? null, state: trackStateChip(view).text, blindShare: blindShare(s.coreTrackResponse.single_view), autoSeed: !s.coreTrackResponse.manual_seed?.applied, reasons: view?.reasons ?? []}});
       logEvent(`追蹤${trackStateChip(view).text === 'UNKNOWN' ? '：' + s.coreTrackResponse.status : '已鎖定'}`, trackStateChip(view).text === 'OBSERVED' ? 'OBSERVED' : 'UNKNOWN');
       if (screen === 'case2') setQuery(false);
       // first lock: start playing when the source allows it
