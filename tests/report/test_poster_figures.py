@@ -281,6 +281,22 @@ def test_poster_and_slides_quote_the_vision_patrol_results(where: str) -> None:
     assert VEGA["stop_rule"] == "STOP" and run["categories_1hz_total"]["CORRECT"] == 0
 
 
+@pytest.mark.parametrize("where", ["poster", "slides"])
+def test_poster_and_slides_quote_the_e8b_results(where: str) -> None:
+    """The one E8b sentence (cloud reader usable, local Qwen 7B not) is read from the committed result file, in plain text."""
+    text = poster_text() if where == "poster" else " ".join(deck_strings())
+    text = text.replace("／", "/").replace(" / ", "/")
+    groups = VEGA["e8b"]["groups"]
+    oai, qwen = groups["OAI"]["p1"], groups["QWEN7B"]["p1"]
+    assert groups["OAI"]["verdict"] == "USABLE" and groups["QWEN7B"]["verdict"] == "NOT_USABLE"
+    for token in (f"{oai['hits']}/{oai['rounds_2plus']}", f"{qwen['hits']}/{qwen['rounds_2plus']}",
+                  f"{oai['uniform_expected']}", "不是追蹤閉迴路"):
+        assert token in text, f"{where} is missing {token!r}"
+    sentence = text[text.index(f"{oai['hits']}/"):]
+    sentence = sentence[:sentence.index("問題仍在")]
+    assert "**" not in sentence and "<strong>" not in sentence
+
+
 def _vega_file(tmp_path: Path, mutate=None) -> Path:
     """A copy of the committed result file, optionally broken by ``mutate``."""
     payload = json.loads(VEGA_RESULTS.read_text(encoding="utf-8"))
