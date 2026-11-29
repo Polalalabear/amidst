@@ -591,7 +591,7 @@ def build_e8b_tables(rows: list, L: list, E: list, C: list) -> None:
 
     item = f"雲端模型正式執行（{jget(VEGA_RESULT, f'{oai}/cost/calls')} 次呼叫）"
     usd = jget(VEGA_RESULT, f"{oai}/cost/usd")
-    basis = "ApiGuard 帳本；上列平台讀數之後的支出，不含在該讀數內"
+    basis = "ApiGuard 帳本估計；上列平台讀數之後的支出，不含在該讀數內"
     C.append({"experiment": "E8B", "item": item, "usd": usd, "basis": basis, "source_path": VEGA_RESULT,
               "source_line": f"{oai}/cost/usd"})
     SOURCES.append({"key": f"cost.E8B.{item}", "value": usd, "path": VEGA_RESULT, "line": f"{oai}/cost/usd",
@@ -621,7 +621,7 @@ def build_api_cost_summary(costs: list[dict]) -> str:
     for row_ in costs:
         if row_["experiment"] == "E8B":
             kept.append(f'{API_SUMMARY_E8B_PREFIX}e8b_picture_reader_run,{row_["usd"]},USD,LEDGER_AFTER_D413,'
-                        '"E8b 雲端看圖選人的帳本費用；D413 平台讀數之後的支出，上列累計與剩餘額度未扣除",'
+                        '"E8b 雲端看圖選人的 ApiGuard 帳本估計費用；D413 平台讀數之後的支出，上列累計與剩餘額度未扣除",'
                         f'"{row_["source_path"]}:{row_["source_line"]}"')
     return "\n".join(kept) + "\n"
 
