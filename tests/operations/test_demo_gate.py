@@ -12,7 +12,10 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
+import urllib.error
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import pytest
@@ -175,6 +178,10 @@ def finished_gate(tmp_path, config, failing=()):
     for name in gate_module.planned_checks(config):
         detail = f'{HEAD}-clean-checkout' if name == 'target' else 'detail with FAIL inside a PASS line'
         gate.record(name, name not in failing, detail)
+    for name in gate_module.required_evidence(config):
+        if name not in ('NOTES.md', 'RESULT.txt'):          # written by finalize()
+            (gate.out / name).parent.mkdir(parents=True, exist_ok=True)
+            (gate.out / name).write_text(f'{name}\n', encoding='utf-8')
     return gate
 
 
@@ -213,6 +220,10 @@ def test_approve_refuses_a_gate_of_another_commit(tmp_path, config, monkeypatch)
     ('one-pass-line', 'CHECK_LIST_DIFFERS_FROM_CONFIG'),
     ('edit-a-detail', 'RESULT_NOT_SEALED'),
     ('no-sums', 'RESULT_NOT_SEALED'),
+    ('only-the-result', 'EVIDENCE_NOT_LISTED'),
+    ('drop-a-receipt', 'EVIDENCE_MISSING_OR_CHANGED'),
+    ('edit-a-log', 'EVIDENCE_MISSING_OR_CHANGED'),
+    ('receipt-never-listed', 'EVIDENCE_NOT_LISTED'),
 ])
 def test_approve_refuses_incomplete_or_edited_gates(tmp_path, config, monkeypatch, damage, code):
     gate = finished_gate(tmp_path, config)
@@ -227,10 +238,37 @@ def test_approve_refuses_incomplete_or_edited_gates(tmp_path, config, monkeypatc
         gate_module.write_sums(gate.out)
     elif damage == 'edit-a-detail':
         result.write_text('\n'.join(lines).replace('detail', 'edited', 1) + '\n')
+    elif damage == 'only-the-result':
+        digest = gate_module.sha256_file(result)
+        (gate.out / 'SHA256SUMS').write_text(f'{digest}  ./RESULT.txt\n')
+    elif damage == 'drop-a-receipt':
+        (gate.out / 'red-b1-demo/receipt.json').unlink()
+    elif damage == 'edit-a-log':
+        (gate.out / 'logs/unit-pytest.log').write_text('different\n')
+    elif damage == 'receipt-never-listed':
+        (gate.out / 'red-b1-demo/receipt.json').unlink()
+        gate_module.write_sums(gate.out)
     else:
         (gate.out / 'SHA256SUMS').unlink()
     with pytest.raises(SystemExit, match=code):
         approve(monkeypatch, tmp_path, result)
+
+
+def test_verify_is_a_read_only_preview_of_approve(tmp_path, config, monkeypatch):
+    gate = finished_gate(tmp_path, config)
+    gate.finalize()
+    pin = tmp_path / 'pin/demo-pin.json'
+    monkeypatch.setattr(demo_pin, 'PIN', pin)
+    result = str(gate.out / 'RESULT.txt')
+    assert demo_pin.main(['verify', '--gate', result, '--head', HEAD]) == 0
+    with pytest.raises(SystemExit, match='GATE_TARGET_IS_NOT_HEAD'):
+        demo_pin.main(['verify', '--gate', result, '--head', 'd' * 40])
+    with pytest.raises(SystemExit, match='FULL_HEAD_SHA_REQUIRED'):
+        demo_pin.main(['verify', '--gate', result, '--head', HEAD[:8]])
+    (gate.out / 'logs/unit-pytest.log').unlink()
+    with pytest.raises(SystemExit, match='EVIDENCE_MISSING_OR_CHANGED'):
+        demo_pin.main(['verify', '--gate', result, '--head', HEAD])
+    assert not pin.exists()
 
 
 @pytest.mark.parametrize('broken', ['write_notes', 'write_sums'])
@@ -276,12 +314,18 @@ def test_seal_follows_note_edits_but_never_a_changed_result(tmp_path, config):
     result = (gate.out / 'RESULT.txt').read_bytes()
     before = (gate.out / 'SHA256SUMS').read_text(encoding='utf-8')
     (gate.out / 'NOTES.md').write_text('edited\n', encoding='utf-8')
+    (gate.out / 'extra-comparison.json').write_text('{}\n', encoding='utf-8')
     assert gate_module.main(['seal', '--out', str(gate.out)]) == 0
     after = (gate.out / 'SHA256SUMS').read_text(encoding='utf-8')
-    assert before != after and 'SHA256SUMS' not in after
+    assert before != after and 'SHA256SUMS' not in after and './extra-comparison.json' in after
     assert f'{gate_module.sha256_file(gate.out / "NOTES.md")}  ./NOTES.md' in after
     assert (gate.out / 'RESULT.txt').read_bytes() == result
-    (gate.out / 'RESULT.txt').write_text('gate-overall hand-edited PASS\n', encoding='utf-8')
+    for name in ('logs/unit-pytest.log', 'RESULT.txt'):
+        original = (gate.out / name).read_bytes()
+        (gate.out / name).write_text('gate-overall hand-edited PASS\n', encoding='utf-8')
+        assert gate_module.main(['seal', '--out', str(gate.out)]) == 2
+        (gate.out / name).write_bytes(original)
+    (gate.out / 'red-b1-demo/receipt.json').unlink()
     assert gate_module.main(['seal', '--out', str(gate.out)]) == 2
     assert (gate.out / 'SHA256SUMS').read_text(encoding='utf-8') == after
     assert gate_module.main(['seal', '--out', str(tmp_path / 'nothing')]) == 2
@@ -347,6 +391,79 @@ def test_symlinked_write_folders_in_the_candidate_are_refused(tmp_path, config, 
     assert list(shared.iterdir()) == []
 
 
+@pytest.mark.parametrize('pin', [None, 'not json', '{"commit": "abc"}'])
+def test_a_current_pin_is_required(tmp_path, config, monkeypatch, pin):
+    forbid_processes(monkeypatch)
+    demo = repository(tmp_path / 'demo', {'.gitignore': 'local/\n'})
+    if pin is not None:
+        (demo / 'local').mkdir()
+        (demo / 'local/demo-pin.json').write_text(pin, encoding='utf-8')
+    gate = make_gate(tmp_path, config, demo=demo)          # --base HEAD must not stand in for the pin
+    assert gate.run() == 1
+    assert 'NO_CURRENT_PIN_IN_DEMO_CHECKOUT' in preflight_line(gate)
+
+
+def test_temporary_folder_may_not_sit_in_a_protected_folder(tmp_path, config, monkeypatch):
+    forbid_processes(monkeypatch)
+    gate = make_gate(tmp_path, config)
+    (gate.demo / 'local/tmp').mkdir(parents=True)
+    monkeypatch.setattr(gate_module.tempfile, 'tempdir', str(gate.demo / 'local/tmp'))
+    assert gate.run() == 1
+    assert 'TEMP_FOLDER_INSIDE_PROTECTED_FOLDER' in preflight_line(gate)
+    assert list((gate.demo / 'local/tmp').iterdir()) == []
+
+
+def test_hard_linked_dependencies_are_refused(tmp_path, config, monkeypatch):
+    forbid_processes(monkeypatch)
+    demo = repository(tmp_path / 'demo', {'.gitignore': 'local/\n.venv/\n'})
+    (demo / '.venv/lib').mkdir(parents=True)
+    (demo / '.venv/lib/a.py').write_text('x = 1\n', encoding='utf-8')
+    candidate = repository(tmp_path / 'candidate', {'.gitignore': 'local/\n.venv/\n'})
+    (candidate / '.venv/lib').mkdir(parents=True)
+    os.link(demo / '.venv/lib/a.py', candidate / '.venv/lib/a.py')
+    gate = make_gate(tmp_path, config, candidate=candidate, demo=demo, clone_deps=True)
+    assert gate.run() == 1
+    assert 'DEPENDENCY_SHARES_FILES_WITH_SOURCE:.venv' in preflight_line(gate)
+    items = config['dependency_clones']
+    os.unlink(candidate / '.venv/lib/a.py')
+    (candidate / '.venv/lib/a.py').write_text('x = 1\n', encoding='utf-8')
+    assert gate_module.shared_dependencies(candidate, demo, items) == []
+
+
+def test_candidate_probe_does_not_follow_redirects(tmp_path, config):
+    reached = []
+
+    class Target(BaseHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+
+        def do_GET(self):
+            reached.append(self.path)
+            self.send_response(200)
+            self.end_headers()
+
+    class Redirect(Target):
+        def do_GET(self):
+            self.send_response(302)
+            self.send_header('Location', f'http://127.0.0.1:{target.server_port}/config')
+            self.end_headers()
+
+    target, front = (ThreadingHTTPServer(('127.0.0.1', 0), handler) for handler in (Target, Redirect))
+    threads = [threading.Thread(target=server.serve_forever, daemon=True) for server in (target, front)]
+    for thread in threads:
+        thread.start()
+    try:
+        gate = make_gate(tmp_path, config)
+        assert gate.probe(f'http://127.0.0.1:{target.server_port}/ok') == target.server_port
+        with pytest.raises(urllib.error.HTTPError):
+            gate.probe(f'http://127.0.0.1:{front.server_port}/workbench-v2/')
+        assert reached == ['/ok']
+    finally:
+        for server in (target, front):
+            server.shutdown()
+            server.server_close()
+
+
 def test_base_must_be_the_commit_in_the_demo_pin_file(tmp_path, config, monkeypatch):
     forbid_processes(monkeypatch)
     demo = repository(tmp_path / 'demo', {'.gitignore': 'local/\n'})
@@ -377,10 +494,16 @@ def test_existing_evidence_is_never_overwritten(tmp_path, config):
     assert (gate.out / 'RESULT.txt').read_text(encoding='utf-8') == 'old PASS\n'
 
 
-@pytest.mark.parametrize('where, code', [('demo/docs/gate', 'OUT_IN_DEMO_WORKTREE'),
-                                         ('demo', 'OUT_IN_DEMO_WORKTREE'),
-                                         ('owned/evidence', 'OUT_INSIDE_SOURCE_DATA')])
-def test_out_may_not_touch_the_demo_worktree_or_source_data(tmp_path, config, where, code):
+@pytest.mark.parametrize('where, code', [
+    ('demo', 'OUT_IN_DEMO_CHECKOUT'),
+    ('demo/docs/gate-pin-x', 'OUT_IN_DEMO_CHECKOUT'),
+    ('demo/local/runtime/live-main', 'OUT_IN_DEMO_CHECKOUT'),
+    ('demo/local/evidence/api-usage', 'OUT_IN_DEMO_CHECKOUT'),
+    ('demo/local/evidence/api-usage/gate-x', 'OUT_IN_DEMO_CHECKOUT'),
+    ('demo/local/gate-x', 'OUT_IN_DEMO_CHECKOUT'),
+    ('owned/gate-x', 'OUT_INSIDE_SOURCE_DATA'),
+])
+def test_out_may_not_touch_the_demo_checkout_or_source_data(tmp_path, config, where, code):
     (tmp_path / 'owned').mkdir()
     gate = make_gate(tmp_path, config, environ=shell(AMIDST_DEMO_HOME=str(tmp_path / 'owned')))
     gate.out = (tmp_path / where).resolve()
@@ -648,19 +771,29 @@ def test_server_wrapper_writes_one_line_per_request_error(tmp_path, paths, passe
 FAKE_PLAYWRIGHT = '''
 export const chromium = {
   name() { return 'chromium'; },
-  async launch() {
-    const routes = [];
-    return {routes,
-      async newContext(options) { return {options, async route(p, h) { routes.push([p, h]); },
-        async newPage() { return {once() {}}; }, async close() {}}; },
+  async launch(options) {
+    const routes = [], contexts = [], sent = [];
+    return {routes, contexts, sent, options,
+      async newContext(o) {
+        const request = {async fetch(target, opts) { sent.push([String(target), opts]); return 'sent'; },
+          get(target, opts) { return this.fetch(target, {...opts, method: 'GET'}); }};
+        const context = {o, request, async route(p, h) { routes.push([p, h]); },
+          async newPage() { return {once() {}, request}; }, async close() {}};
+        contexts.push(context);
+        return context;
+      },
       async newPage() { throw new Error('unguarded page'); }};
   },
 };
 '''
 PROBE = '''
 const {chromium} = await import(process.argv[1]);
-const browser = await chromium.launch();
-await browser.newPage();
+const browser = await chromium.launch({args: ['--use-gl=angle']});
+const page = await browser.newPage();
+const refusedRequests = [];
+for (const target of ['http://127.0.0.1:8791/config', '/relative', 'https://example.invalid/'])
+  await page.request.get(target).catch(error => refusedRequests.push(error.message));
+await page.request.get('http://127.0.0.1:5501/api', {maxRedirects: 5});
 const [pattern, handler] = browser.routes[0];
 const outside = ['http://127.0.0.1:8791/config', 'http://127.0.0.1:8785/', 'https://example.invalid/x',
   'ws://127.0.0.1:5500x/socket', 'http://127.0.0.1:55001/x', 'http://localhost:5500/x'];
@@ -670,7 +803,7 @@ await handler({request: () => ({url: () => 'http://127.0.0.1:8791/config?x=1', m
 let refused = false;
 try { chromium.connectOverCDP('x'); } catch { refused = true; }
 console.log(JSON.stringify({blocked: outside.filter(u => !pattern.test(u)), passed: inside.filter(u => pattern.test(u)),
-  refused, name: chromium.name()}));
+  refused, name: chromium.name(), args: browser.options.args, refusedRequests, sent: browser.sent}));
 '''
 
 
@@ -679,11 +812,20 @@ def test_browser_guard_refuses_every_other_origin(tmp_path):
     fake, log = tmp_path / 'playwright.mjs', tmp_path / 'network.log'
     fake.write_text(FAKE_PLAYWRIGHT, encoding='utf-8')
     env = {**os.environ, 'DEMO_GATE_PLAYWRIGHT': str(fake), 'DEMO_GATE_NETWORK_LOG': str(log),
-           'DEMO_GATE_ALLOWED_ORIGINS': 'http://127.0.0.1:5500,http://127.0.0.1:5501'}
+           'DEMO_GATE_ALLOWED_ORIGINS': 'http://127.0.0.1:5500,http://127.0.0.1:5501',
+           'DEMO_GATE_PROTECTED_PORTS': '8785,8791'}
     guard = (REPO / 'scripts/demo_gate_playwright.mjs').as_uri()
     done = subprocess.run(['node', '--input-type=module', '-e', PROBE, guard], env=env, capture_output=True,
                           text=True, timeout=60, check=True)
-    assert json.loads(done.stdout) == {'blocked': [], 'passed': [], 'refused': True, 'name': 'chromium'}
+    found = json.loads(done.stdout)
+    rules = ', '.join(f'MAP {host}:{port} ~NOTFOUND' for port in (8785, 8791)
+                      for host in ('127.0.0.1', 'localhost', '[::1]'))
+    assert found == {'blocked': [], 'passed': [], 'refused': True, 'name': 'chromium',
+                     'args': ['--use-gl=angle', f'--host-resolver-rules={rules}'],
+                     'refusedRequests': ['DEMO_GATE_REFUSED_REQUEST'] * 3,
+                     'sent': [['http://127.0.0.1:5501/api', {'maxRedirects': 0, 'method': 'GET'}]]}
     text = log.read_text(encoding='utf-8')
-    assert text == 'GUARD_ACTIVE\nBLOCKED GET http://127.0.0.1:8791 /config\n'
+    assert text.splitlines() == [
+        'GUARD_ACTIVE', 'BLOCKED GET http://127.0.0.1:8791 /config', 'BLOCKED GET relative-url /relative',
+        'BLOCKED GET https://example.invalid /', 'BLOCKED GET http://127.0.0.1:8791 /config']
     assert gate_module.judge_network(text)[0]

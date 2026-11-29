@@ -62,6 +62,9 @@ def _sealed_gate(tmp_path, head):
     config = demo_gate.load_config(REPO / demo_gate.CONFIG_PATH)
     out = tmp_path / 'gate'
     out.mkdir()
+    for name in demo_gate.required_evidence(config):
+        (out / name).parent.mkdir(parents=True, exist_ok=True)
+        (out / name).write_text(name + '\n')
     names = demo_gate.planned_checks(config) + [demo_gate.OVERALL]
     (out / 'RESULT.txt').write_text(''.join(
         f'{name} {head + "-clean" if name == "target" else "ok"} PASS\n' for name in names))

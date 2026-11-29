@@ -70,6 +70,11 @@ class GateError(Exception):
     pass
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *args, **kwargs):
+        return None  # a redirect is an error: it could point at a protected port
+
+
 # ---------------------------------------------------------------------------- configuration
 
 def load_config(path):
@@ -181,6 +186,30 @@ def format_line(name, passed, detail):
     return f'{name} {compact} {"PASS" if passed else "FAIL"}'
 
 
+def required_evidence(config):
+    """Files a complete passing gate folder always holds."""
+    dependency = config['dependency_smoke']['name']
+    logged = ['changes-since-base', 'git-diff-check', *(s['name'] for s in config['node_suites']),
+              config['pytest']['name'], dependency, f'{dependency}.stderr', 'candidate-server', 'b05-replay-server',
+              *(b['name'] for b in config['browser'])]
+    browser = [f'{b["name"]}/{name}' for b in config['browser'] for name in (b['receipt'], 'browser-network.log')]
+    return ['NOTES.md', 'RESULT.txt', *(f'logs/{name}.log' for name in logged), *browser]
+
+
+def read_sums(out):
+    """``{relative path: sha256}`` of the folder's SHA256SUMS; empty when there is none."""
+    sums = Path(out) / 'SHA256SUMS'
+    if not sums.is_file():
+        return {}
+    rows = (line.split('  ./', 1) for line in sums.read_text(encoding='utf-8').splitlines())
+    return {row[1]: row[0] for row in rows if len(row) == 2}
+
+
+def changed_evidence(out, listed, ignore=()):
+    return sorted(name for name, digest in listed.items()
+                  if name not in ignore and sha256_file(Path(out) / name) != digest)
+
+
 def verify_result(config, result, head):
     """Why ``result`` is not a complete, sealed, passing gate of commit ``head``; empty when it is."""
     result = Path(result)
@@ -193,10 +222,15 @@ def verify_result(config, result, head):
     targets = [row[1] for row in rows if len(row) == 3 and row[0] == 'target']
     if len(targets) != 1 or not targets[0].startswith(f'{head}-'):
         problems.append('GATE_TARGET_IS_NOT_HEAD')
-    sums = result.parent / 'SHA256SUMS'
-    if result.name != 'RESULT.txt' or not sums.is_file() or \
-            f'{sha256_file(result)}  ./RESULT.txt' not in sums.read_text(encoding='utf-8').splitlines():
+    listed = read_sums(result.parent)
+    if result.name != 'RESULT.txt' or listed.get('RESULT.txt') != sha256_file(result):
         problems.append('RESULT_NOT_SEALED_IN_SHA256SUMS')
+    missing = [name for name in required_evidence(config) if name not in listed]
+    if missing:
+        problems.append(f'EVIDENCE_NOT_LISTED:{len(missing)}:{missing[0]}')
+    changed = changed_evidence(result.parent, listed, ignore=('RESULT.txt',))
+    if changed:
+        problems.append(f'EVIDENCE_MISSING_OR_CHANGED:{len(changed)}:{changed[0]}')
     return problems
 
 
@@ -284,7 +318,8 @@ def judge_receipt(spec, document):
         checks, http, shots = document.get('checks'), document.get('http'), len(document.get('results') or [])
         passed = (isinstance(checks, int) and checks >= least and errors == [] and http == []
                   and shots >= spec.get('min_screenshots', 0))
-        detail = f'{checks}-checks-{shots}-screenshots-page-errors-{_size(errors)}-api-failures-{_size(http)}'
+        detail = (f'{checks}-checks-{shots}-screenshots-page-errors-{_size(errors)}-api-failures-{_size(http)}'
+                  f'-observer-errors-not-judged-{_size(document.get("observerErrors", []))}')
     elif kind == 'check-list':
         checks = document.get('checks')
         good = [c for c in checks or [] if isinstance(c, dict) and c.get('passed') is True]
@@ -344,13 +379,16 @@ def write_sums(out, pending=None):
 
 
 def seal(out):
-    """Rewrite SHA256SUMS after NOTES.md was edited; a changed RESULT.txt is never re-sealed."""
-    out = Path(out)
-    result, sums = out / 'RESULT.txt', out / 'SHA256SUMS'
-    if not result.is_file() or not sums.is_file():
+    """Rewrite SHA256SUMS after NOTES.md was edited or files were added.
+
+    Every other file that was already sealed, RESULT.txt included, must still be unchanged.
+    """
+    listed = read_sums(out)
+    if 'RESULT.txt' not in listed:
         raise GateError('NOT_A_GATE_FOLDER')
-    if f'{sha256_file(result)}  ./RESULT.txt' not in sums.read_text(encoding='utf-8').splitlines():
-        raise GateError('RESULT_CHANGED_AFTER_GATE')
+    changed = changed_evidence(out, listed, ignore=('NOTES.md',))
+    if changed:
+        raise GateError(f'EVIDENCE_CHANGED_AFTER_GATE:{changed[0]}')
     return write_sums(out)
 
 
@@ -373,6 +411,24 @@ def clone_dependencies(candidate, source_root, items):
             raise GateError(f'DEPENDENCY_CLONE_FAILED:{item["path"]}:{done.stderr.strip()[:200]}')
         made.append(item['path'])
     return made
+
+
+def shared_dependencies(candidate, source_root, items):
+    """Dependency folders of the candidate that hold the very same files as the source (hard links)."""
+    shared = []
+    for item in items:
+        target, source = Path(candidate) / item['path'], Path(source_root) / item['source']
+        for folder, _, files in os.walk(target):
+            pairs = ((Path(folder) / name, source / (Path(folder) / name).relative_to(target)) for name in files)
+            if any(not mine.is_symlink() and theirs.is_file() and os.path.samefile(mine, theirs)
+                   for mine, theirs in pairs):
+                shared.append(item['path'])
+                break
+    return shared
+
+
+def is_within(path, folder):
+    return path == folder or folder in path.parents
 
 
 def symlinked_folders(candidate, relatives):
@@ -471,7 +527,7 @@ class Gate:
         stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
         self.run_root = self.candidate / 'local/evidence/demo-gate' / f'{stamp}-{os.getpid()}'
         self.state = self.run_root / 'state'
-        self.browser_tmp = None        # short system temp folder for browser profiles, created per run
+        self.tmp = self.browser_tmp = None  # short system temp folder of this run (tests, servers, browsers)
         self.owns_run_root = False
         self.chrome = self.environ.get('CHROME_EXECUTABLE') or config['chrome']
         self.disk_min = None
@@ -513,7 +569,12 @@ class Gate:
     def unit_env(self, **extra):
         roots = {k: str(Path(self.environ[k]).expanduser().resolve()) for k in self.config['required_env']}
         path = os.pathsep.join([str(self.candidate / 'src'), str(self.candidate / 'scripts')])
-        return sanitized_env(self.environ, {**roots, 'PYTHONPATH': path, **extra})
+        temporary = {'TMPDIR': str(self.tmp / 'work')} if self.tmp else {}
+        return sanitized_env(self.environ, {**roots, **temporary, 'PYTHONPATH': path, **extra})
+
+    def protected_folders(self):
+        sources = (self.environ.get(name) for name in self.config['required_env'])
+        return [self.demo, *(Path(value).expanduser().resolve() for value in sources if value)]
 
     def server_env(self):
         return self.unit_env(AMIDST_API_USAGE_DIR=str(self.run_root / 'api-usage'), PYTHONUNBUFFERED='1')
@@ -570,14 +631,17 @@ class Gate:
                 self.base = git(self.candidate, 'rev-parse', '--verify', f'{self.base_ref}^{{commit}}')
             except GateError:
                 problems.append('BASE_COMMIT_UNKNOWN')
-        pin = self.demo / 'local/demo-pin.json'
-        if self.base and pin.is_file():
-            try:
-                pinned = json.loads(pin.read_text(encoding='utf-8'))['commit']
-            except (ValueError, KeyError, TypeError):
-                pinned = None
-            if pinned != self.base:
-                problems.append(f'BASE_IS_NOT_THE_CURRENT_PIN:{str(pinned)[:12]}')
+        try:
+            pinned = json.loads((self.demo / 'local/demo-pin.json').read_text(encoding='utf-8'))['commit']
+        except (OSError, ValueError, KeyError, TypeError):
+            pinned = None
+        if not (isinstance(pinned, str) and re.fullmatch(r'[0-9a-f]{40}', pinned)):
+            problems.append('NO_CURRENT_PIN_IN_DEMO_CHECKOUT')
+        elif self.base and pinned != self.base:
+            problems.append(f'BASE_IS_NOT_THE_CURRENT_PIN:{pinned[:12]}')
+        temporary = Path(tempfile.gettempdir()).resolve()
+        if any(is_within(temporary, folder) for folder in self.protected_folders()):
+            problems.append('TEMP_FOLDER_INSIDE_PROTECTED_FOLDER')
         for name in self.config['required_env']:
             value = self.environ.get(name, '')
             if not value:
@@ -590,6 +654,9 @@ class Gate:
                 cloned = clone_dependencies(self.candidate, self.demo, self.config['dependency_clones'])
             except (GateError, OSError) as exc:
                 problems.append(f'CLONE_FAILED:{tilde(exc)[:200]}')
+        if not overlap:
+            problems += [f'DEPENDENCY_SHARES_FILES_WITH_SOURCE:{p}' for p in shared_dependencies(
+                self.candidate, self.demo, self.config['dependency_clones'])]
         problems += [f'MISSING_PATH:{p}' for p in self.config['required_paths'] if not (self.candidate / p).exists()]
         if not Path(self.chrome).is_file():
             problems.append('CHROME_MISSING')
@@ -613,7 +680,10 @@ class Gate:
         if not problems:
             self.run_root.mkdir(parents=True, exist_ok=False)
             self.owns_run_root = True
-            self.browser_tmp = Path(tempfile.mkdtemp(prefix='demo-gate-'))
+            self.tmp = Path(tempfile.mkdtemp(prefix='demo-gate-')).resolve()
+            self.browser_tmp = self.tmp / 'browser'
+            self.browser_tmp.mkdir()
+            (self.tmp / 'work').mkdir()
         detail = ';'.join(problems) if problems else (
             f'env-{"+".join(self.config["required_env"])}-set-node-{node}-disk-{free:.2f}-GiB'
             f'-cloned-{len(cloned)}-dependency-folders')
@@ -681,7 +751,8 @@ class Gate:
         self.facts['pytest_added'] = added
         log = self.log(spec['name'])
         code = self.execute([self.python(), '-B', '-m', 'pytest', *spec['paths'], *added, '-o', 'addopts=', '-q',
-                             '-rs', '-p', 'no:cacheprovider'], log, self.unit_env(), spec['timeout_s'])
+                             '-rs', '-p', 'no:cacheprovider', f'--basetemp={self.tmp / "work/pytest"}'],
+                            log, self.unit_env(), spec['timeout_s'])
         passed, detail = judge_pytest(parse_pytest_summary(log.read_text(encoding='utf-8', errors='replace')),
                                       spec['max_skipped'])
         return passed and code == 0, (f'{detail}-{len(spec["paths"])}-configured-paths-plus-{len(added)}'
@@ -744,7 +815,7 @@ class Gate:
         reserved = self.config['protected_ports'] + self.config['observed_ports']
         if parts.hostname != '127.0.0.1' or parts.port in reserved:
             raise GateError(f'RESERVED_OR_REMOTE_URL:{url}')
-        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect())
         with opener.open(url, timeout=60) as response:
             if response.status != 200:
                 raise GateError(f'HTTP_{response.status}')
@@ -801,7 +872,8 @@ class Gate:
             HEADLESS='1', CHROME_BIN=self.chrome, CHROME_EXECUTABLE=self.chrome, TMPDIR=str(self.browser_tmp),
             PLAYWRIGHT_CORE_MODULE=str(self.candidate / 'scripts/demo_gate_playwright.mjs'),
             DEMO_GATE_PLAYWRIGHT=str(self.candidate / PLAYWRIGHT),
-            DEMO_GATE_ALLOWED_ORIGINS=','.join(self.allowed_origins()), DEMO_GATE_NETWORK_LOG=str(network))
+            DEMO_GATE_ALLOWED_ORIGINS=','.join(self.allowed_origins()), DEMO_GATE_NETWORK_LOG=str(network),
+            DEMO_GATE_PROTECTED_PORTS=','.join(map(str, self.config['protected_ports'] + self.config['observed_ports'])))
         seen, done = [0], threading.Event()
 
         def watch():  # proves the leftover check below can actually see this run's browser processes
@@ -899,10 +971,12 @@ class Gate:
         browsers = self.stop_browsers()
         ports = [p for p in (self.facts.get('server_port'), self.facts.get('replay_port')) if p and port_open(p)]
         others = processes_mentioning(str(self.candidate / 'local/evidence/demo-gate'))
-        for folder in (self.run_root if self.owns_run_root else None, self.browser_tmp):
-            if folder is not None and folder.exists():
-                shutil.rmtree(folder, ignore_errors=True)
-        left = [f for f in (self.run_root, self.browser_tmp) if f is not None and f.exists()]
+        own = [f for f in (self.run_root if self.owns_run_root else None, self.tmp) if f is not None]
+        if stopped and not browsers and not ports and not others:  # a survivor may still be writing
+            for folder in own:
+                if folder.exists():
+                    shutil.rmtree(folder, ignore_errors=True)
+        left = [f for f in own if f.exists()]
         passed = stopped and not browsers and not ports and not others and not left
         return passed, (f'{len(self.servers)}-own-servers-{"stopped" if stopped else "still-running"}-'
                         f'ports-still-open-{len(ports)}-leftover-processes-{len(browsers) + len(others)}-'
@@ -924,15 +998,11 @@ class Gate:
 
     def check_out(self):
         """Refuse, before writing anything, an --out that would overwrite evidence or touch protected folders."""
-        def within(folder):
-            return self.out == folder or folder in self.out.parents
-
-        if within(self.demo) and not within(self.demo / 'local'):
-            raise GateError(f'OUT_IN_DEMO_WORKTREE:{self.out}')
-        for name in self.config['required_env']:
-            value = self.environ.get(name)
-            if value and within(Path(value).expanduser().resolve()):
-                raise GateError(f'OUT_INSIDE_SOURCE_DATA:{name}')
+        if is_within(self.out, self.demo) and not (self.out.parent == self.demo / 'local/evidence'
+                                                   and self.out.name.startswith('gate-')):
+            raise GateError(f'OUT_IN_DEMO_CHECKOUT_MUST_BE_local/evidence/gate-*:{self.out}')
+        if any(is_within(self.out, folder) for folder in self.protected_folders()[1:]):
+            raise GateError(f'OUT_INSIDE_SOURCE_DATA:{self.out}')
         if self.out.exists() and (not self.out.is_dir() or any(self.out.iterdir())):
             raise GateError(f'OUT_MUST_BE_NEW_OR_EMPTY:{self.out}')
 

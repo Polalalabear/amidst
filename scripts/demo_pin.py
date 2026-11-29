@@ -3,6 +3,7 @@
 
     demo_pin.py check                       exit 0 only if HEAD == pin and the tree is clean
     demo_pin.py approve --approved-by NAME --gate RESULT.txt
+    demo_pin.py verify --gate RESULT.txt --head SHA    read only: would approve accept it for SHA?
 
 The pin lives in ``<root>/local/demo-pin.json`` (git-ignored). ``approve`` records the
 current HEAD only for a clean tree and a gate result (``RESULT.txt`` from
@@ -18,6 +19,7 @@ import datetime
 import importlib.util
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -67,21 +69,38 @@ def incomplete(gate, head):
     return demo_gate.verify_result(config, gate, head)
 
 
-def approve(approved_by, gate):
-    gate = Path(gate)
-    if not approved_by.strip():
-        raise SystemExit('APPROVED_BY_REQUIRED')
+def require_passing(gate):
     if not gate.is_file() or time.time() - gate.stat().st_mtime > GATE_MAX_AGE_S:
         raise SystemExit('GATE_RESULT_MISSING_OR_OLDER_THAN_24H')
     lines = [line for line in gate.read_text(encoding='utf-8').splitlines() if line.strip()]
     if any(' FAIL' in line or line.endswith('FAIL') for line in lines) or not any(line.endswith('PASS') for line in lines):
         raise SystemExit('GATE_NOT_PASSING')
-    head, dirty = state()
-    if dirty:
-        raise SystemExit('CLEAN_TREE_REQUIRED')
+
+
+def require_complete(gate, head):
     problems = incomplete(gate, head)
     if problems:
         raise SystemExit('GATE_INCOMPLETE: ' + ' '.join(problems))
+
+
+def verify(gate, head):
+    """Everything ``approve`` checks about the gate itself, before the running demo is touched."""
+    gate = Path(gate)
+    require_passing(gate)
+    require_complete(gate, head)
+    print(f'DEMO_PIN gate would be accepted for {head}')
+    return 0
+
+
+def approve(approved_by, gate):
+    gate = Path(gate)
+    if not approved_by.strip():
+        raise SystemExit('APPROVED_BY_REQUIRED')
+    require_passing(gate)
+    head, dirty = state()
+    if dirty:
+        raise SystemExit('CLEAN_TREE_REQUIRED')
+    require_complete(gate, head)
     PIN.parent.mkdir(parents=True, exist_ok=True)
     record = {'commit': head, 'approved_by': approved_by, 'date': datetime.date.today().isoformat(), 'gate': str(gate)}
     temporary = PIN.with_suffix('.tmp')
@@ -98,8 +117,17 @@ def main(argv=None):
     ap = sub.add_parser('approve')
     ap.add_argument('--approved-by', required=True)
     ap.add_argument('--gate', required=True)
+    vp = sub.add_parser('verify')
+    vp.add_argument('--gate', required=True)
+    vp.add_argument('--head', required=True, help='full commit SHA the gate must have tested')
     args = parser.parse_args(argv)
-    return check() if args.command == 'check' else approve(args.approved_by, args.gate)
+    if args.command == 'check':
+        return check()
+    if args.command == 'verify':
+        if not re.fullmatch(r'[0-9a-f]{40}', args.head):
+            raise SystemExit('FULL_HEAD_SHA_REQUIRED')
+        return verify(args.gate, args.head)
+    return approve(args.approved_by, args.gate)
 
 
 if __name__ == '__main__':
