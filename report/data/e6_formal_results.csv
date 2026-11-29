@@ -1,0 +1,8 @@
+arm_id,category,in_holm,follow_rate,wrong_person_s,lost_s,blind_false_lock_s,full_track_dp_acc,n_dp,visible_dp_acc,full_blind_dp_acc,single_dp_acc,source
+B1,primary,true,0.737,16.2,53.4,7.8,0.7083,48,0.698,0.800,"未執行（X12，#765）","docs/evaluation/E6_EXECUTION_RECORD_V1.md (#754 @ 54df53d8; R3 :142,:155)"
+AO_ORIG,primary,true,0.629,25.1,73.1,33.2,0.3750,48,0.349,0.600,"未執行（X12，#765）","docs/evaluation/E6_EXECUTION_RECORD_V1.md (#754 @ 54df53d8; R3 :144,:156)"
+DEANCHOR,primary,true,0.621,21.5,78.7,32.8,0.3542,48,0.326,0.600,"未執行（X12，#765）","docs/evaluation/E6_EXECUTION_RECORD_V1.md (#754 @ 54df53d8; R3 :145,:157)"
+DEANCHOR_HIST_SUM,primary_selected,true,0.619,20.3,80.5,30.7,0.3750,48,0.349,0.600,"未執行（X12，#765）","docs/evaluation/E6_EXECUTION_RECORD_V1.md (#754 @ 54df53d8; R3 :146,:158)"
+NO_IMAGE,exploratory_ablation,false,0.591,24.4,83.7,22.6,0.4380,48,,,"未執行（X12，#765）","docs/evaluation/E6_EXECUTION_RECORD_V1.md (#754 @ 54df53d8; R1.2 :120; R3 :147)"
+NO_SPATIAL,exploratory_ablation,false,0.607,22.1,81.9,29.9,0.3540,48,,,"未執行（X12，#765）","docs/evaluation/E6_EXECUTION_RECORD_V1.md (#754 @ 54df53d8; R1.2 :121; R3 :148)"
+"AO_ORIG（敏感度，偏離 X10）",d406_sensitivity,false,0.618,24.4,76.6,31.5,0.3750,48,,,"未執行（X12，#765）","docs/evaluation/E6_EXECUTION_RECORD_V1.md (#754 @ 54df53d8; R1.1 :99-105; R3 :149)"

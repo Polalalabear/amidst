@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amidst Q1–Q5 Research Report Slides (16:9 Print)</title>
+  <style>
+    @page {
+      size: 1920px 1080px;
+      margin: 0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #0b1120;
+      color: #f8fafc;
+      font-family: "Inter", "Noto Sans TC", "Microsoft JhengHei", "Segoe UI", system-ui, sans-serif;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .slide {
+      width: 1920px;
+      height: 1080px;
+      padding: 58px 76px;
+      background: #0b1120;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+      break-after: page;
+      overflow: hidden;
+    }
+
+    .slide:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #38bdf8;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .transition-badge {
+      font-size: 14px;
+      color: #94a3b8;
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-family: "JetBrains Mono", "Consolas", monospace;
+    }
+
+    .card {
+      background: rgba(30, 41, 59, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 18px;
+      padding: 22px 26px;
+    }
+
+    .fig-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 12px;
+    }
+
+    .fig-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      font-size: 18px;
+      color: #94a3b8;
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+      padding-top: 12px;
+    }
+
+    code {
+      font-family: "JetBrains Mono", "Consolas", monospace;
+      background: rgba(15, 23, 42, 0.75);
+      color: #38bdf8;
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 0.9em;
+    }
+
+    .fig-card code {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15.5px;
+      color: #e2e8f0;
+    }
+
+    th, td {
+      padding: 4px 7px;
+      text-align: right;
+    }
+
+    th:first-child, td:first-child {
+      text-align: left;
+    }
+
+    thead tr {
+      border-bottom: 1px solid rgba(148, 163, 184, 0.4);
+      color: #38bdf8;
+    }
+  </style>
+</head>
+<body>
+  <!-- Slide 1 -->
+  <section class="slide">
+    <div>
+      <div class="top-bar">
+        <span class="badge">AMIDST Q1–Q5 · MULTI-CAMERA TRACKING &amp; HANDOFF</span>
+        <span class="transition-badge">transition: fade (400ms)</span>
+      </div>
+      <h1 style="font-size: 62px; margin: 28px 0 18px; line-height: 1.12;">
+        Traceable Multi-Camera Tracking &amp; Decision Switching
+      </h1>
+      <p style="font-size: 28px; color: #cbd5e1; max-width: 1420px; line-height: 1.45;">
+        When a target leaves a camera field of view or enters a blind zone, operators need
+        auditable camera handoffs — not unverified guesses.
+      </p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 26px; margin-top: 44px;">
+        <div class="card">
+          <h3 style="font-size: 26px; color: #38bdf8; margin: 0 0 12px;">1. Cross-Camera Ambiguity</h3>
+          <p style="font-size: 22px; color: #e2e8f0; line-height: 1.5; margin: 0;">
+            Appearance-similar distractors, occlusions, and blind zones cause wrong-target locks
+            and missed reappearances.
+          </p>
+        </div>
+        <div class="card">
+          <h3 style="font-size: 26px; color: #fbbf24; margin: 0 0 12px;">2. Rule vs. Agent Trade-off</h3>
+          <p style="font-size: 22px; color: #e2e8f0; line-height: 1.5; margin: 0;">
+            Can LLM / VLM agents improve camera switching over deterministic rules under strict
+            real-time latency constraints?
+          </p>
+        </div>
+        <div class="card">
+          <h3 style="font-size: 26px; color: #34d399; margin: 0 0 12px;">3. Evidence-First Engineering</h3>
+          <p style="font-size: 22px; color: #e2e8f0; line-height: 1.5; margin: 0;">
+            Every decision binds to source frames, clocks, hashes, and explicit uncertainty —
+            identity remains <strong>UNCONFIRMED</strong>.
+          </p>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>Amidst Q1–Q5 Research Report (#734 / #730 / D422)</span>
+      <span>Identity: UNCONFIRMED | Slide 1 / 8</span>
+    </div>
+  </section>
+
+  <!-- Slide 2 -->
+  <section class="slide">
+    <div>
+      <div class="top-bar">
+        <span class="badge">SYSTEM ARCHITECTURE &amp; DATA GOVERNANCE</span>
+        <span class="transition-badge">transition: slide-left (400ms)</span>
+      </div>
+      <h2 style="font-size: 50px; margin: 22px 0 28px;">
+        Q1–Q5 Pipeline, Provenance Chain &amp; Strict GT Isolation
+      </h2>
+      <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px;">
+        <div class="card"><strong style="color: #38bdf8; font-size: 25px;">Q1</strong><p style="font-size: 20px; margin: 10px 0 0;">Filter cameras by selected condition</p></div>
+        <div class="card"><strong style="color: #38bdf8; font-size: 25px;">Q2</strong><p style="font-size: 20px; margin: 10px 0 0;">Locate matching person in footage</p></div>
+        <div class="card"><strong style="color: #38bdf8; font-size: 25px;">Q3</strong><p style="font-size: 20px; margin: 10px 0 0;">Structured UI query (NL paused, D152)</p></div>
+        <div class="card"><strong style="color: #38bdf8; font-size: 25px;">Q4</strong><p style="font-size: 20px; margin: 10px 0 0;">Judge whether frame holds target</p></div>
+        <div class="card"><strong style="color: #38bdf8; font-size: 25px;">Q5</strong><p style="font-size: 20px; margin: 10px 0 0;">Decide camera switch on exit</p></div>
+      </div>
+      <div class="card" style="margin-top: 32px; border-color: rgba(52, 211, 153, 0.5);">
+        <h3 style="font-size: 25px; color: #34d399; margin: 0 0 12px;">Non-Negotiable Isolation &amp; Provenance Rules</h3>
+        <ul style="font-size: 21px; line-height: 1.65; margin: 0; color: #e2e8f0;">
+          <li>Ground Truth, renderer trajectories, visibility, and depth are strictly scoring-side only.</li>
+          <li>Source observations, projections, inferences, <code>MISSING</code>, and <code>UNKNOWN</code> stay distinct.</li>
+          <li>Frozen datapack MANIFEST SHA-256: <code>4eee05ba92ac954d4916f3000bd0d7c011297a75253ffe860605e74bca881b98</code>.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer">
+      <span>Baseline: r004 A4-1 (50s) &amp; B4-1 (42s) + E3 16 hard segments + E6 12 families</span>
+      <span>Identity: UNCONFIRMED | Slide 2 / 8</span>
+    </div>
+  </section>
+
+  <!-- Slide 3 -->
+  <section class="slide">
+    <div>
+      <div class="top-bar">
+        <span class="badge">FROZEN EVALUATION RESULTS (UNCHANGED VERDICTS)</span>
+        <span class="transition-badge">transition: slide-left (400ms)</span>
+      </div>
+      <h2 style="font-size: 46px; margin: 14px 0 20px;">
+        E3 (Attached) &amp; E5 (Open Agent AO / AO-L vs. B1 Rule)
+      </h2>
+      <div style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 28px; align-items: center;">
+        <div class="fig-card">
+          <img src="../figures/fig1_e3_e5_summary.svg" alt="Fig 1: E3 and E5 summary" />
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <div class="card">
+            <strong style="color: #f87171; font-size: 22px;">E3 (Attached Integration): Not Supported</strong>
+            <p style="font-size: 19px; margin: 6px 0 0; color: #cbd5e1;">Pre-registered hypothesis not supported on the 16 hard E3 segments.</p>
+          </div>
+          <div class="card">
+            <strong style="color: #f87171; font-size: 22px;">E5 H8a &amp; H8b (AO offline, K=3): Not Supported</strong>
+            <p style="font-size: 19px; margin: 6px 0 0; color: #cbd5e1;">Wrong-target +129.1s [55.2, 193.1]; blind-lock +65.5s [39.7, 91.3]; McNemar p=0.019 favors B1.</p>
+          </div>
+          <div class="card">
+            <strong style="color: #fbbf24; font-size: 22px;">E5 H8c (Top-1 Reappearance): Inconclusive</strong>
+            <p style="font-size: 19px; margin: 6px 0 0; color: #cbd5e1;">AO 34/111 (0.306) vs B1 11/37 (0.297), diff +0.009 [-0.157, +0.172] includes 0.</p>
+          </div>
+          <div class="card">
+            <strong style="color: #f87171; font-size: 22px;">E5 H8d (AO-L simlive, K=1): Not Supported</strong>
+            <p style="font-size: 19px; margin: 6px 0 0; color: #cbd5e1;">Correct rate diff -0.511 [-0.617, -0.420]; McNemar p=4.8e-7 favors B1 (0 vs 22).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>Source: docs/operations/E5_REPORT_20261123.md (verdicts preserved verbatim)</span>
+      <span>Identity: UNCONFIRMED | Slide 3 / 8</span>
+    </div>
+  </section>
+
+  <!-- Slide 4 -->
+  <section class="slide">
+    <div>
+      <div class="top-bar">
+        <span class="badge">LATENCY BOTTLENECK &amp; DIAGNOSTIC APPROXIMATION (#737)</span>
+        <span class="transition-badge">transition: morph (450ms)</span>
+      </div>
+      <h2 style="font-size: 46px; margin: 14px 0 20px;">
+        Why AO-L Dropped to 24.8%: 52.7% Expired Calls
+      </h2>
+      <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; align-items: center;">
+        <div class="fig-card">
+          <img src="../figures/fig3_latency_breakdown.svg" alt="Fig 3: Latency breakdown" />
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+          <div class="card">
+            <h3 style="font-size: 23px; color: #fb923c; margin: 0 0 10px;">Observed SimLive Expiry</h3>
+            <p style="font-size: 20px; margin: 0; line-height: 1.5; color: #e2e8f0;">
+              AO-L median/p95 latency reached <strong>4,784 / 10,524 ms</strong>; 98 of 186 calls
+              (<strong>52.7%</strong>) arrived too late (EXPIRED), leaving 510.6 s in LOST state.
+            </p>
+          </div>
+          <div class="card" style="border-color: rgba(45, 212, 191, 0.55);">
+            <h3 style="font-size: 23px; color: #2dd4bf; margin: 0 0 10px;">Zero-Latency Diagnostic (APPROXIMATION, PR #737)</h3>
+            <p style="font-size: 19px; margin: 0; line-height: 1.55; color: #cbd5e1;">
+              Re-scoring existing AO-L answers at query time yields <strong>57.4%</strong> follow rate
+              (<strong>+32.6 pp</strong>, 27/68 DP, wrong-target 135.6 s, blind-lock 80.8 s; calibration
+              Δ −0.0107: 0.2374 replayed vs 0.2481 recorded). Clearly labeled <strong>approximation</strong>
+              (tracker divergence not re-simulated; source PR <code>#737 @ 2201f978</code>).
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>Approximation only (#737 @ 2201f978) | E8 r1 L4 latency: laya 41/44 ms, Qwen 7B 1057/1201 ms</span>
+      <span>Identity: UNCONFIRMED | Slide 4 / 8</span>
+    </div>
+  </section>
+
+  <!-- Slide 5 -->
+  <section class="slide">
+    <div>
+      <div class="top-bar">
+        <span class="badge">E7 D416 (#767) · E8 r1 EXPLORATORY (#780 / #804 @ f29d5bc2)</span>
+        <span class="transition-badge">transition: slide-left (400ms)</span>
+      </div>
+      <h2 style="font-size: 40px; margin: 10px 0 14px;">
+        E7 &amp; E8 r1 Local Models vs. B1: 這個題目設計下，本機模型輸給規則
+      </h2>
+      <div style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; align-items: start;">
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+          <div class="fig-card">
+            <img src="../figures/fig2_five_way_comparison.svg" alt="Fig 2: Five-way comparison" style="max-height: 365px; object-fit: contain; margin: 0 auto;" />
+          </div>
+          <div class="card" style="padding: 14px 18px;">
+            <div style="font-size: 14.5px; color: #94a3b8; margin-bottom: 6px;">
+              E7 16 段（825.6 s；#767 <code>7224614486</code> &amp; <code>7220740583</code>）· laya_text EXPIRED 55/601 (9.2%) / laya_typed 50/602 (8.3%), fallback 0
+            </div>
+            <table>
+              <thead>
+                <tr><th>組別 (E7)</th><th>錯鏡 s</th><th>鏡對人錯 s</th><th>錯人 s</th><th>失聯 s</th><th>盲區鎖 s</th><th>跟對率</th><th>DP</th></tr>
+              </thead>
+              <tbody>
+                <tr><td style="font-weight: 700; color: #60a5fa;">B1 規則</td><td>73.8</td><td>40.2</td><td>114.0</td><td>85.0</td><td>109.4</td><td style="font-weight: 700;">0.759</td><td>28/68</td></tr>
+                <tr><td>AOL</td><td>91.0</td><td>19.2</td><td>110.2</td><td style="color: #fb923c; font-weight: 700;">510.6</td><td>31.8</td><td>0.248</td><td>6/68</td></tr>
+                <tr><td style="color: #c084fc;">laya_text</td><td style="font-weight: 700;">280.8</td><td>94.4</td><td>375.2</td><td>43.6</td><td>169.0</td><td>0.493</td><td>8/68</td></tr>
+                <tr><td style="color: #c084fc;">laya_typed</td><td style="font-weight: 700;">254.0</td><td>69.8</td><td>323.8</td><td>55.4</td><td>180.8</td><td>0.541</td><td>12/68</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <div class="card">
+            <h3 style="font-size: 20px; color: #c084fc; margin: 0 0 8px;">E7 失敗機制拆解（#767 核對）</h3>
+            <ul style="font-size: 17px; line-height: 1.5; margin: 0; padding-left: 20px; color: #e2e8f0;">
+              <li>laya 多出錯誤 <strong>79%／86%</strong> 是錯鏡頭；平面清單缺顏色、上一位置、連通與圖片（5,223 筆 <code>image_paths</code> 全空）。</li>
+              <li><strong>72%／65%</strong> SELECT 選清單第 1 候選；AOL 錯人與盲區鎖低是因 98/186 EXPIRED（510.6 s 失聯）。</li>
+            </ul>
+          </div>
+          <div class="card" style="border-color: rgba(251, 191, 36, 0.55);">
+            <h3 style="font-size: 20px; color: #fbbf24; margin: 0 0 8px;">E8 r1 公平對照（探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑）</h3>
+            <ul style="font-size: 17px; line-height: 1.5; margin: 0; padding-left: 20px; color: #e2e8f0;">
+              <li><strong>單點 (n=116)：</strong>設計主組 <code>laya_typed@L1</code> 55/116（D424，NO_SEED 計錯）；未套該規則時 <code>laya_typed@L2</code> 57/116 (S2 adj p=1.0) vs <code>NEAREST_RED</code> 56/116、B1 54/116；<code>Qwen 7B@L3</code> 54/116、L4 50/116；H1a–d 全 <code>INCONCLUSIVE</code>。</li>
+              <li><strong>閉迴路 (28 段, 5,450 ticks)：</strong>設計主組 <code>laya_typed@L1</code> 的 H2 <strong>未檢定</strong>（D424）；L2（探索性）<code>INCONCLUSIVE</code>（16 家族平均 −11.81 pp, adj p=0.9750）；B1 <strong>75.34%</strong> (錯人 130.2 s) vs <code>B1+laya_typed@L2</code> <strong>53.89%</strong> (錯人 431.0 s, 錯鏡 312.4 s)。</li>
+              <li><strong>D416 / D422：</strong>Demo 維持純規則 B1；Colab Pro GPU 延遲 ≠ 本機 demo 延遲。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>E7 D416 (#767) | E8 r1 (#804 @ f29d5bc2): 探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑</span>
+      <span>Identity: UNCONFIRMED | Slide 5 / 8</span>
+    </div>
+  </section>
+
+  <!-- Slide 6 -->
+  <section class="slide">
+    <div>
+      <div class="top-bar">
+        <span class="badge">E6 FORMAL RESULTS (#732 / #754) · M=12, N_dp=48</span>
+        <span class="transition-badge">transition: slide-up (400ms)</span>
+      </div>
+      <h2 style="font-size: 44px; margin: 12px 0 16px;">
+        E6 正式結果：P1 INCONCLUSIVE、P2 NOT_SUPPORTED
+      </h2>
+      <div style="display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; align-items: start;">
+        <div class="fig-card">
+          <img src="../figures/fig8_e6_formal_results.svg" alt="Fig 8: E6 formal results" />
+          <div style="font-size: 14.5px; color: #334155; margin-top: 8px; line-height: 1.45;">
+            <strong>方向註記：</strong>差值＝Agent 組 − B1，+WP/+BlindFL 較差、−Follow/−DP 較差，B1 較好。
+            來源：<code>docs/evaluation/E6_EXECUTION_RECORD_V1.md</code> 第二部（SHA-256 <code>d995bad3e9310bba0bd7fde977ed5e0d28257b8293dc6ce1e0c90cb4a470cb7a</code>）。
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+          <div class="card">
+            <h3 style="font-size: 20px; color: #38bdf8; margin: 0 0 6px;">主要假設（Holm；SELECTED_AGENT = DEANCHOR_HIST_SUM）</h3>
+            <ul style="font-size: 16.5px; line-height: 1.48; margin: 0; padding-left: 18px; color: #e2e8f0;">
+              <li><strong>P1（DEANCHOR − AO_ORIG）：</strong>ΔWP −3.600 s、ΔFollow −0.013、ΔDP −0.021、ΔBlindFL −0.400 s（p_h=0.75, p_neg=1.0）→ <strong>INCONCLUSIVE</strong>（「無法判斷」不等於「無差異」）。</li>
+              <li><strong>P2（DEANCHOR_HIST_SUM − B1）：</strong>ΔWP +4.067 s、ΔFollow −0.131、ΔDP −0.333、ΔBlindFL +22.867 s（p_h=0.9990, p_neg=0.0098）→ <strong>NOT_SUPPORTED</strong>（<strong>改良後仍未證實優於現有規則</strong>）。</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 style="font-size: 20px; color: #fbbf24; margin: 0 0 6px;">敏感度（偏離 X10）與探索性消融</h3>
+            <ul style="font-size: 16.5px; line-height: 1.48; margin: 0; padding-left: 18px; color: #e2e8f0;">
+              <li><strong>D406 敏感度（偏離 X10）：</strong><code>AO_ORIG（敏感度，偏離 X10）</code> follow 0.618 / WP 24.4 / blindFL 31.5 / DP 0.375；P1/P2 判定不變。</li>
+              <li><strong>探索性消融（不進 Holm）：</strong><code>NO_IMAGE</code> DP 0.438、<code>NO_SPATIAL</code> DP 0.354；<code>SIMLIVE_K1</code> 未執行（D403）。</li>
+            </ul>
+          </div>
+          <div class="card" style="border-color: rgba(52, 211, 153, 0.5);">
+            <h3 style="font-size: 20px; color: #34d399; margin: 0 0 6px;">未執行項與費用並列（D413）</h3>
+            <ul style="font-size: 16.5px; line-height: 1.48; margin: 0; padding-left: 18px; color: #e2e8f0;">
+              <li><code>single_dp_acc</code>：<strong>未執行（X12，#765）</strong>（不得寫為 n=0）；S3／S4：<strong>未計算（X13，#765，P1/P2 不受影響）</strong>。</li>
+              <li><strong>ApiGuard 估計：</strong>E6 新增 USD 32.57（累計 70.74）｜<strong>平台對帳：</strong>累計 USD 48.22（D413，取代估計；剩餘 41.78）；E6 單獨平台費用 <code>UNKNOWN</code>。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>E6 formal (M=12, N_dp=48, SKEW_SENSITIVITY_FLAG=false) | E3/E5 verdicts unchanged</span>
+      <span>Identity: UNCONFIRMED | Slide 6 / 8</span>
+    </div>
+  </section>
+
+  <!-- Slide 7 -->
+  <section class="slide">
+    <div>
+      <div class="top-bar">
+        <span class="badge">LIVE WORKBENCH SHOWCASE (D416: DEFAULT = B1 RULE)</span>
+        <span class="transition-badge">transition: slide-left (400ms)</span>
+      </div>
+      <h2 style="font-size: 50px; margin: 22px 0 30px;">
+        Interactive Q1–Q5 Workbench (Ports 8785 / 8791)
+      </h2>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+        <div class="card">
+          <h3 style="font-size: 27px; color: #34d399; margin: 0 0 14px;">Baseline Demo (:8785)</h3>
+          <ul style="font-size: 22px; line-height: 1.65; color: #e2e8f0;">
+            <li>Pinned to frozen baseline commit via <code>local/demo-pin.json</code>.</li>
+            <li>Replays r004 A4-1 (50s) &amp; B4-1 (42s) across graph v3 cameras with B1 rule.</li>
+            <li>Every prediction links to source frame hash, timestamp, and camera ID.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="font-size: 27px; color: #38bdf8; margin: 0 0 14px;">Workbench v2 (:8791)</h3>
+          <ul style="font-size: 22px; line-height: 1.65; color: #e2e8f0;">
+            <li><strong>D416 / D422:</strong> LIVE demo defaults to deterministic <strong>B1 rule only</strong> (<code>#675</code> live Agent option remains <code>blocked</code>).</li>
+            <li>Explicit UI badges for <code>UNCONFIRMED</code> identity and <code>UNKNOWN</code> clearance.</li>
+            <li>No silent fallback: timeouts, expiries, and missing detections are surfaced directly.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>frontend/workbench-v2/ | D416: Demo default = B1 rule (#675 Agent option blocked)</span>
+      <span>Identity: UNCONFIRMED | Slide 7 / 8</span>
+    </div>
+  </section>
+
+  <!-- Slide 8 -->
+  <section class="slide">
+    <div>
+      <div class="top-bar">
+        <span class="badge">LIMITATIONS, REPRODUCIBILITY &amp; NEXT STEPS</span>
+        <span class="transition-badge">transition: fade (400ms)</span>
+      </div>
+      <h2 style="font-size: 46px; margin: 18px 0 24px;">
+        Honest Boundaries (E6 R9 / E7 D416 / E8 r1) &amp; Reproducible Artifacts
+      </h2>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 26px;">
+        <div class="card">
+          <h3 style="font-size: 24px; color: #f87171; margin: 0 0 12px;">Key Limitations (R9 &amp; Scope)</h3>
+          <ul style="font-size: 19px; line-height: 1.58; color: #e2e8f0;">
+            <li><strong>分層缺失（與未執行分開）：</strong><code>TRUE_DEPARTURE</code> 樣本中無此分層，不報數字（X2）。</li>
+            <li><strong>未執行／未計算：</strong>單次配對 <code>single_dp_acc</code> 未執行（X12，#765，不寫 n=0）；S3／S4 未計算（X13，#765），P1／P2 不受影響。</li>
+            <li><strong>檢定力與種子：</strong>M=12 檢定力有限（P1「無法判斷」不等於「無差異」）；X8 S04／S07 無種子，配對差依構造為 0 拉向 0。</li>
+            <li><strong>硬體與邊界：</strong>合成場景；外觀比對身分一律 <code>UNCONFIRMED</code>；Colab Pro GPU latency != local demo latency。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3 style="font-size: 24px; color: #34d399; margin: 0 0 12px;">Reproducibility &amp; Future Work</h3>
+          <ul style="font-size: 19px; line-height: 1.58; color: #e2e8f0;">
+            <li>Figures (Fig 1–3, Fig 8) are rendered programmatically from committed <code>e6_formal_input.json</code> (values transcribed from committed evaluation records on <code>main</code>) and shared across slides, A0 poster, and paper (#659).</li>
+            <li><strong>費用透明：</strong>ApiGuard 估計 E6 新增 USD 32.57（累計 70.74）；平台對帳累計 USD 48.22（D413，取代估計），E6 單獨平台費用 <code>UNKNOWN</code>。</li>
+            <li><strong>下一步：</strong>E8 r1（#780）<strong>探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑</strong>（測試跨鏡確認策略）；#765（X12/X13）；Demo 維持規則 B1。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="footer">
+      <span>Datapack MANIFEST SHA-256: 4eee05ba92ac954d4916f3000bd0d7c011297a75253ffe860605e74bca881b98</span>
+      <span>Identity: UNCONFIRMED | Slide 8 / 8</span>
+    </div>
+  </section>
+</body>
+</html>
