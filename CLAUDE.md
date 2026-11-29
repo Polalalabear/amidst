@@ -51,9 +51,26 @@ Neon (Gemini, the Antigravity CLI `agy`, already signed in on this Mac) can do a
 - File-writing tasks follow the clone rules above (scratchpad clone, own `neon/feat-<line>` branch, non-overlapping files, counts toward the three writers).
 - Neon's GitHub comments are signed `（Neon／agy）`; the result record's `Model / effort` line says Neon / Gemini and the effort used.
 
+## Codex through the `codex` CLI（使用者 2026-11-30，D446）
+
+Codex (codex-cli, signed in with the user's ChatGPT account on this Mac) can also be called directly by Claude from Bash, the same way as Neon (D429); the user does not have to relay these tasks. Tasks that need the user's own Codex conversation context are still relayed by the user.
+
+- Read-only work (reviews, inventory, checking numbers) runs with the read-only sandbox, which cannot change files, so it may run in `~/amidst`:
+
+  ```sh
+  codex exec -s read-only -C ~/amidst -o <scratchpad>/codex-<task>.md "<brief>" > <scratchpad>/codex-<task>.log 2>&1
+  ```
+
+  Run it with `run_in_background` and read the `-o` file when it finishes.
+- File-writing work uses `-s workspace-write -C <scratchpad clone>` only, never `~/amidst`. It follows the clone rules above (its own `codex/feat-<line>` branch, non-overlapping files, counts toward the three writers). Claude commits, pushes and opens the PR after checking the diff.
+- Never use `--dangerously-bypass-approvals-and-sandbox` or `-s danger-full-access`.
+- The sandbox has no network, so Codex does not run `gh`: it writes its result to the `-o` file, and Claude (or a sub-session) posts it to GitHub, signed `（Codex／CLI）`. The result record's `Model / effort` line says Codex CLI and the model used.
+- Briefs follow the Neon rules: issue and PR numbers, exact files, the checks to make, where the result goes, and the AGENTS.md「開工前先分析」rule. Codex does not merge. Complex code it writes gets the usual Sonnet review and Opus decision.
+- Codex's ownership split above is unchanged. The CLI uses the user's ChatGPT Codex quota, shared with the user's own Codex conversations; it is not a paid API call and does not go through `ApiGuard`. If Codex reports its usage limit, stop sending it work and say so.
+
 ## Choosing model and effort for sub-sessions
 
-The coordinating session plans, decides, writes briefs and reads reports. It does not do task work inline: opening branches, reviews, issue comments and result records go to sub-sessions. When it dispatches a task to a new Claude Code session, it sets `model` and `effort` on `start_session` from the table below. You can only choose a model at or below the coordinator's and an effort no higher than its own. Opus is for decisions: design and architecture changes, deletion and merge decisions, and formal acceptance. Sonnet does formal code review and technical verification. Haiku does simple routine tasks, inventory and retrieval. These settings do not apply to Codex tasks; the user picks Codex's model.
+The coordinating session plans, decides, writes briefs and reads reports. It does not do task work inline: opening branches, reviews, issue comments and result records go to sub-sessions. When it dispatches a task to a new Claude Code session, it sets `model` and `effort` on `start_session` from the table below. You can only choose a model at or below the coordinator's and an effort no higher than its own. Opus is for decisions: design and architecture changes, deletion and merge decisions, and formal acceptance. Sonnet does formal code review and technical verification. Haiku does simple routine tasks, inventory and retrieval. These settings do not apply to Codex tasks: the user picks Codex's model for relayed tasks, and CLI tasks (D446) use the Codex default model unless the brief needs another.
 
 | Task type | Examples | Model | Effort |
 | --- | --- | --- | --- |
