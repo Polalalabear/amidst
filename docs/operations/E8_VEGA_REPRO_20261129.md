@@ -184,8 +184,8 @@ python scripts/evaluation/build_e8_vega_pack.py --e3 $E/e3-652-20261122/CORPUS.j
 結論、停止規則、和 r1 的對照都寫在定案文件的「結果紀錄」，這裡只列重現資訊。
 
 - r2 run：LOCAL `e8-vega-20261129/e8-vega-outputs/e8-vega-run-20261129-r2.zip`，28,318,379 bytes，356 個檔，SHA-256 `d953b5d2e43649165051157a705a56dfa708f7a3c13aa27b087aca95f75eca43`。內附的 MANIFEST 逐檔核對全部相符。解壓位置：LOCAL `e8-vega-20261129/run-r2/`。
-- 評分指令：§2 的指令，`--run` 換成上面這個 zip，`--out local/evidence/e8-vega-20261129/score-r2`；結束碼 0。
+- 評分指令：§2 的指令，`--run` 換成上面這個 zip，`--out` 指到 LOCAL `e8-vega-20261129/score-r2/`；結束碼 0。
 - 評分輸出：6 個檔，`E8_VEGA_RESULTS.json` SHA-256 `524f7f42092cefc73091924f26948ade0058e83385e09dcb4c679a36f154405f`（含產生時間，重建後 SHA 會變，數字不變）。
-- 圖：`python scripts/evaluation/e8_vega_figures.py --score local/evidence/e8-vega-20261129/score-r2 --out report/figures/e8_vega_r2 --label r2 --validity 有效（STOP）`。
+- 圖：`python scripts/evaluation/e8_vega_figures.py --score <評分輸出資料夾> --out report/figures/e8_vega_r2 --label r2 --validity 有效（STOP）`，評分輸出資料夾就是上面那個。
 - 偏離（`RUN_NOTES.json`）：reader 的 tokenizer 在 Colab 沒載入成功（`reader_token_counter: false`），首 10 次檢查的 reader token 數是 `UNKNOWN`。題目長度只靠保守估計把關，估計 157–159 token。回覆裡的 `n_tokens` 是 1,000–1,304，這個數字含影像 token，不是題目長度。
 - 開環命中的基準：用 `points.csv` 的合格框重算，三段合計 2 個以上候選的 119 輪。Vega 的選擇命中 50 次；均勻隨機的期望值是每輪「合格框數 ÷ 候選數」加總，等於 43.1；永遠選第一個框命中 58 次。
