@@ -1,0 +1,30 @@
+{
+  "unit_of_time": "tick = 200 ms；秒數 = tick 數 × 0.2",
+  "box_criterion": {
+    "primary": "框中心在 GT 身體框內，或 IoU ≥ 0.3",
+    "iou": "IoU ≥ 0.3（穩健性）"
+  },
+  "tick_classes": {
+    "CORRECT": "顯示的鏡頭看得到目標，框命中（跟對）",
+    "WRONG_PERSON": "顯示的鏡頭看得到目標，框不在目標上",
+    "WRONG_CAMERA": "顯示的鏡頭看不到目標，別台看得到",
+    "LOST": "目標可見，卻沒有顯示",
+    "FALSE_LOCK": "目標在所有鏡頭都不可見，系統仍顯示（盲區誤鎖，分母外）"
+  },
+  "metrics": {
+    "follow_rate": "CORRECT tick ÷ GT 可見 tick",
+    "wrong_person_s": "錯人秒＝WRONG_PERSON＋WRONG_CAMERA（主指標）；wrong_camera_s 為其中錯鏡頭部分",
+    "lost_s": "目標可見但沒有顯示的秒數",
+    "blind_false_lock_s": "目標哪裡都不可見時仍顯示的秒數",
+    "dp_correct": "決策點評估窗內至少一個 CORRECT tick，且沒有錯人或錯鏡頭 tick；Agent 組 K=3 取多數決",
+    "top1_top3": "失聯決策點的下一台鏡頭排序前 k 名是否含目標下一次出現的鏡頭",
+    "single_point_correct": "資訊分級實驗第一部分：凍結快照下單次回答的正確數，3 種選項順序多數決"
+  },
+  "verdicts": {
+    "SUPPORTED": "成立",
+    "NOT_SUPPORTED": "不成立",
+    "INCONCLUSIVE": "無法判斷（不等於無差異）",
+    "EXPLORATORY": "探索性"
+  },
+  "source": "docs/evaluation/E3_PREREGISTRATION_20261122.md#4. 評分器"
+}

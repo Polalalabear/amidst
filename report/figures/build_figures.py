@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""Generate Amidst Q1-Q5 report figures from a unified_analysis_v1 JSON file.
+"""Generate Amidst Q1-Q5 report figures from committed JSON inputs.
+
+Two figure sets are written, each as SVG, PNG and JPG:
+- evidence figures (fig1-fig8) from a unified_analysis_v1 JSON file;
+- reader-facing poster/slide/paper figures (fig9-fig12, see poster_figures.py) from
+  hard_case_summary_input.json plus, once it exists, report/data/e8_vega_results.json.
 
 Rules enforced:
-- Reads ONLY a unified_analysis_v1 JSON file (no raw metric recalculation).
+- Reads ONLY those JSON files (no raw metric recalculation).
 - Never imports or modifies scripts/evaluation/.
 - Runs headlessly via matplotlib Agg backend.
 - Marks PLACEHOLDER/MISSING entries explicitly and preserves UNCONFIRMED identity
@@ -23,6 +28,14 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import poster_figures  # noqa: E402
+
+FIGURES_DIR = Path(__file__).resolve().parent
+REPO_ROOT = FIGURES_DIR.parents[1]
+DEFAULT_SUMMARY_INPUT = FIGURES_DIR / "hard_case_summary_input.json"
+DEFAULT_VEGA_RESULTS = REPO_ROOT / "report" / "data" / "e8_vega_results.json"
 
 REQUIRED_TOP_LEVEL_KEYS = (
     "schema_version",
@@ -83,7 +96,15 @@ def validate_unified_analysis(data: Any) -> dict[str, Any]:
 def _configure_style() -> None:
     plt.rcParams.update(
         {
-            "font.family": "DejaVu Sans",
+            "font.family": "sans-serif",
+            "font.sans-serif": [
+                "Microsoft JhengHei",
+                "Noto Sans CJK TC",
+                "PingFang TC",
+                "WenQuanYi Zen Hei",
+                "DejaVu Sans",
+            ],
+            "axes.unicode_minus": False,
             "font.size": 10,
             "axes.titlesize": 11.5,
             "axes.titleweight": "bold",
@@ -96,6 +117,7 @@ def _configure_style() -> None:
             "figure.facecolor": "white",
             "axes.facecolor": "#ffffff",
             "svg.fonttype": "none",
+            "svg.hashsalt": "amidst-report",
         }
     )
 
@@ -103,13 +125,15 @@ def _configure_style() -> None:
 def _save_fig(fig: plt.Figure, out_dir: Path, stem: str) -> list[Path]:
     svg_path = out_dir / f"{stem}.svg"
     png_path = out_dir / f"{stem}.png"
-    fig.savefig(svg_path, format="svg", bbox_inches="tight")
+    fig.savefig(svg_path, format="svg", bbox_inches="tight", metadata={"Date": None})
     # Strip matplotlib's trailing spaces on SVG path lines so git diff --check stays clean
     cleaned_svg = "\n".join(line.rstrip() for line in svg_path.read_text(encoding="utf-8").splitlines()) + "\n"
-    svg_path.write_text(cleaned_svg, encoding="utf-8")
+    svg_path.write_text(cleaned_svg, encoding="utf-8", newline="\n")
     fig.savefig(png_path, format="png", dpi=200, bbox_inches="tight")
+    jpg_path = out_dir / f"{stem}.jpg"
+    fig.savefig(jpg_path, format="jpg", dpi=200, bbox_inches="tight", pil_kwargs={"quality": 92})
     plt.close(fig)
-    return [svg_path, png_path]
+    return [svg_path, png_path, jpg_path]
 
 
 def _entry_by_id(entries: list[dict[str, Any]], party_id: str) -> dict[str, Any] | None:
@@ -246,7 +270,9 @@ def build_fig2_five_way_comparison(data: dict[str, Any], out_dir: Path) -> list[
                 alpha=0.45,
                 linewidth=0.9,
             )
-            tag = "PLACEHOLDER (awaiting #732)" if status == "PLACEHOLDER" else f"{status} (no value)"
+            tag = entry.get("placeholder_tag") or (
+                "PLACEHOLDER" if status == "PLACEHOLDER" else f"{status} (no value)"
+            )
             ax.text(50.0, idx, tag, va="center", ha="center", fontsize=8.8, fontweight="bold", color="#334155")
 
     ax.set_yticks(y_pos)
@@ -369,7 +395,7 @@ def build_fig3_latency_breakdown(data: dict[str, Any], out_dir: Path) -> list[Pa
                 hatch="///",
                 alpha=0.45,
             )
-            ax1.text(i, 42.5, "PLACEHOLDER\n(awaiting #732)", ha="center", va="center", fontsize=8.2, fontweight="bold", color="#334155")
+            ax1.text(i, 42.5, "PLACEHOLDER\n(approx pending)", ha="center", va="center", fontsize=8.2, fontweight="bold", color="#334155")
 
     ax1.set_xticks(x1)
     ax1.set_xticklabels(bar_labels, fontsize=8.8)
@@ -397,6 +423,111 @@ def build_fig3_latency_breakdown(data: dict[str, Any], out_dir: Path) -> list[Pa
         color=PALETTE["muted"],
     )
     return _save_fig(fig, out_dir, "fig3_latency_breakdown")
+
+
+def build_fig8_e6_formal_results(data: dict[str, Any], out_dir: Path) -> list[Path]:
+    """Fig 8: E6 formal results (M=12, N_dp=48): 4 primary arms + 2 exploratory ablations."""
+    summary = data["e6_formal_summary"]
+    primary = summary["primary_arms"]
+    exploratory = summary.get("exploratory_ablations") or []
+    arms = primary + exploratory
+    n_primary = len(primary)
+
+    labels = [a.get("label", a["arm_id"]).replace("_", "\n") for a in arms]
+    dp_pct = [float(a["full_track_dp_acc"]) * 100.0 for a in arms]
+    follow_pct = [float(a["follow_rate"]) * 100.0 for a in arms]
+    wp_s = [float(a["wrong_person_s"]) for a in arms]
+    blind_s = [float(a["blind_false_lock_s"]) for a in arms]
+
+    x = np.arange(len(arms))
+    w = 0.36
+
+    fig, axes = plt.subplots(1, 2, figsize=(13.2, 5.6))
+    fig.subplots_adjust(wspace=0.26, bottom=0.26, top=0.80)
+
+    def _shade_exploratory(ax: plt.Axes) -> None:
+        if exploratory:
+            split_x = n_primary - 0.5
+            ax.axvline(split_x, color="#64748b", linestyle="--", linewidth=1.2)
+            ax.axvspan(split_x, len(arms) - 0.5, color="#f1f5f9", alpha=0.75, zorder=0)
+            y_top = ax.get_ylim()[1]
+            ax.text(
+                split_x + len(exploratory) / 2.0,
+                y_top * 0.94,
+                "探索性，不進 Holm\n(Exploratory)",
+                ha="center",
+                va="top",
+                fontsize=8.3,
+                fontweight="bold",
+                color="#475569",
+                bbox={"boxstyle": "round,pad=0.25", "facecolor": "#ffffff", "edgecolor": "#cbd5e1", "alpha": 0.9},
+            )
+
+    # Left panel: full_track_dp_acc & follow_rate (%)
+    ax0 = axes[0]
+    b_dp = ax0.bar(x - w / 2, dp_pct, width=w, color="#1d4ed8", alpha=0.9, label="full_track_dp_acc (%)")
+    b_fl = ax0.bar(x + w / 2, follow_pct, width=w, color="#0d9488", alpha=0.88, label="Follow Rate (%)")
+    ax0.set_title("Accuracy & Follow Rate (higher is better)\nM=12, N_dp=48 (VISIBLE 43, FULL_BLIND 5)")
+    ax0.set_xticks(x)
+    ax0.set_xticklabels(labels, fontsize=8.4)
+    ax0.set_ylabel("Percentage (%)")
+    ax0.set_ylim(0, 105)
+    ax0.grid(axis="y", color=PALETTE["grid"], linestyle="--", linewidth=0.8)
+    ax0.set_axisbelow(True)
+    ax0.legend(frameon=False, loc="upper left", fontsize=8.5)
+    _shade_exploratory(ax0)
+    for bar_dp, bar_fl in zip(b_dp, b_fl):
+        v_dp = bar_dp.get_height()
+        v_fl = bar_fl.get_height()
+        # Stagger vertical offset slightly when adjacent bar values are close (e.g., 70.8% vs 73.7%)
+        dp_off = 1.4
+        fl_off = 3.8 if abs(v_dp - v_fl) < 6.0 and v_fl >= v_dp else 1.4
+        if abs(v_dp - v_fl) < 6.0 and v_dp > v_fl:
+            dp_off = 3.8
+        ax0.text(bar_dp.get_x() + bar_dp.get_width() / 2, v_dp + dp_off, f"{v_dp:.1f}%", ha="center", va="bottom", fontsize=7.6)
+        ax0.text(bar_fl.get_x() + bar_fl.get_width() / 2, v_fl + fl_off, f"{v_fl:.1f}%", ha="center", va="bottom", fontsize=7.6)
+
+    # Right panel: wrong_person_s & blind_false_lock_s (s)
+    ax1 = axes[1]
+    b_wp = ax1.bar(x - w / 2, wp_s, width=w, color="#dc2626", alpha=0.88, label="Wrong-Person (s)")
+    b_bl = ax1.bar(x + w / 2, blind_s, width=w, color="#f59e0b", alpha=0.88, label="Blind False-Lock (s)")
+    ax1.set_title("Error Duration — Absolute Seconds (lower is better)\nWrong-Person (s) & Blind False-Lock (s)")
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(labels, fontsize=8.4)
+    ax1.set_ylabel("Seconds (s)")
+    max_err = max(max(wp_s, default=1.0), max(blind_s, default=1.0), 10.0)
+    ax1.set_ylim(0, max_err * 1.28)
+    ax1.grid(axis="y", color=PALETTE["grid"], linestyle="--", linewidth=0.8)
+    ax1.set_axisbelow(True)
+    ax1.legend(frameon=False, loc="upper left", fontsize=8.5)
+    _shade_exploratory(ax1)
+    for bar in b_wp:
+        v = bar.get_height()
+        ax1.text(bar.get_x() + bar.get_width() / 2, v + max_err * 0.02, f"{v:.1f}s", ha="center", va="bottom", fontsize=7.8)
+    for bar in b_bl:
+        v = bar.get_height()
+        ax1.text(bar.get_x() + bar.get_width() / 2, v + max_err * 0.02, f"{v:.1f}s", ha="center", va="bottom", fontsize=7.8)
+
+    fig.suptitle(
+        "E6 Formal Evaluation Results (M=12, N_dp=48; Primary Arms vs. Exploratory Ablations)",
+        fontsize=13,
+        fontweight="bold",
+        y=0.96,
+    )
+    fig.text(
+        0.5,
+        0.065,
+        "P1 (DEANCHOR - AO_ORIG): INCONCLUSIVE（無法判斷，不等於無差異） | "
+        "P2 (DEANCHOR_HIST_SUM - B1): NOT_SUPPORTED（改良後仍未證實優於現有規則；差值 = Agent 組 - B1，+WP/+BlindFL 與 -Follow/-DP 為較差，B1 較好）\n"
+        "單次配對／S3／S4 未執行或未計算（X12/X13, #765） | "
+        "TRUE_DEPARTURE: 樣本中無此分層，不報數字（X2） | "
+        f"Identity: {data['identity_status']}",
+        ha="center",
+        va="center",
+        fontsize=8.1,
+        color=PALETTE["muted"],
+    )
+    return _save_fig(fig, out_dir, "fig8_e6_formal_results")
 
 
 # ---------------------------------------------------------------------------------------------- E8 (#780, optional)
@@ -486,7 +617,7 @@ def build_fig6_e8_part2_errors(e8: dict[str, Any], out_dir: Path) -> list[Path]:
         bottom += vals
     for i, g in enumerate(groups):
         fr = p2[g].get("follow_rate")
-        ax.text(i, bottom[i] + max(bottom.max(), 1.0) * 0.02, f"follow {fr:.1%}" if fr is not None else "—", ha="center", fontsize=8)
+        ax.text(i, bottom[i] + max(bottom.max(), 1.0) * 0.02, f"follow {fr:.1%}" if fr is not None else "-", ha="center", fontsize=8)
     ax.set_xticks(x)
     ax.set_xticklabels(groups, rotation=25, ha="right", fontsize=8.5)
     ax.set_ylabel("Seconds (summed over cases)")
@@ -524,7 +655,20 @@ def build_fig7_e8_early_switch(e8: dict[str, Any], out_dir: Path) -> list[Path]:
     return _save_fig(fig, out_dir, "fig7_e8_early_switch")
 
 
-def build_all_figures(input_path: Path, out_dir: Path) -> dict[str, Any]:
+def _repo_relative(path: Path) -> str:
+    try:
+        return path.resolve().relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return path.name
+
+
+def build_all_figures(
+    input_path: Path,
+    out_dir: Path,
+    summary_path: Path | None = None,
+    vega_path: Path = DEFAULT_VEGA_RESULTS,
+) -> dict[str, Any]:
+    """Draw the evidence figures; with ``summary_path`` also the reader-facing set (the CLI default)."""
     if not input_path.is_file():
         raise FileNotFoundError(f"Input JSON not found: {input_path}")
     raw = json.loads(input_path.read_text(encoding="utf-8"))
@@ -541,11 +685,25 @@ def build_all_figures(input_path: Path, out_dir: Path) -> dict[str, Any]:
         for build in (build_fig4_e8_information_ladder, build_fig5_e8_position_bias, build_fig6_e8_part2_errors,
                       build_fig7_e8_early_switch):
             generated_paths.extend(build(data["e8"], out_dir))
+    if isinstance(data.get("e6_formal_summary"), dict):
+        generated_paths.extend(build_fig8_e6_formal_results(data, out_dir))
 
-    try:
-        rel_input = input_path.resolve().relative_to(Path(__file__).resolve().parents[2]).as_posix()
-    except ValueError:
-        rel_input = input_path.name
+    reader_manifest: dict[str, Any] = {}
+    if summary_path is not None:
+        reader_paths, reader = poster_figures.build_all(summary_path, out_dir, vega_path)
+        generated_paths.extend(reader_paths)
+        if reader["layout_problems"]:
+            listing = "; ".join(f"{k}: {', '.join(v)}" for k, v in reader["layout_problems"].items())
+            if reader["reference_font_installed"]:
+                raise ValueError(f"poster figure layout problems: {listing}")
+            print(f"WARNING: layout not verified without {poster_figures.REFERENCE_FONT}: {listing}", file=sys.stderr)
+        reader_manifest = {
+            "summary_input_file": _repo_relative(summary_path),
+            "summary_input_sha256": sha256_file(summary_path),
+            "vega_status": reader["vega_status"],
+            "vega_results_sha256": sha256_file(vega_path) if vega_path.is_file() else None,
+        }
+    rel_input = _repo_relative(input_path)
 
     manifest = {
         "schema_version": data["schema_version"],
@@ -554,6 +712,7 @@ def build_all_figures(input_path: Path, out_dir: Path) -> dict[str, Any]:
         "git_commit": data.get("git_commit", "UNKNOWN"),
         "datapack_manifest_sha256": data["datapack_manifest_sha256"],
         "identity_status": data["identity_status"],
+        **reader_manifest,
         "figures": [
             {
                 "filename": p.name,
@@ -565,7 +724,7 @@ def build_all_figures(input_path: Path, out_dir: Path) -> dict[str, Any]:
         ],
     }
     manifest_path = out_dir / "manifest.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     return manifest
 
 
@@ -585,7 +744,19 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--out-dir",
         type=Path,
         default=default_out,
-        help="Directory where SVG/PNG figures and manifest.json will be written.",
+        help="Directory where SVG/PNG/JPG figures and manifest.json will be written.",
+    )
+    parser.add_argument(
+        "--summary-input",
+        type=Path,
+        default=DEFAULT_SUMMARY_INPUT,
+        help="hard_case_summary_v1 JSON for the poster/slide figures.",
+    )
+    parser.add_argument(
+        "--vega-results",
+        type=Path,
+        default=DEFAULT_VEGA_RESULTS,
+        help="e8_vega_results_v1 JSON; the chart shows a pending row while this file is absent.",
     )
     return parser.parse_args(argv)
 
@@ -593,7 +764,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     try:
-        manifest = build_all_figures(args.input, args.out_dir)
+        manifest = build_all_figures(args.input, args.out_dir, args.summary_input, args.vega_results)
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
