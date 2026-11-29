@@ -1,0 +1,862 @@
+#!/usr/bin/env python3
+"""8785 candidate gate (#849): run the checks in ``configs/demo_gate_v1.json`` on a candidate checkout.
+
+    demo_gate.py run --candidate CLONE --base PIN_SHA --demo-checkout DIR --out NEW_DIR [--link-deps]
+    demo_gate.py seal --out DIR
+
+``run`` needs a clean scratch checkout of the candidate commit, never the pinned demo checkout.
+It starts its own servers on ephemeral loopback ports with state inside the candidate's
+``local/evidence/``, drives headless browsers, stops the servers and writes into ``--out``:
+
+* ``RESULT.txt``: one ``<check> <detail> PASS|FAIL`` line per check, the input of
+  ``demo_pin.py approve --gate``. Every configured check gets a line; a check that did not run is FAIL.
+* ``NOTES.md``: record skeleton for the operator. Run ``seal`` after editing it.
+* ``logs/``, one folder per browser check, and ``SHA256SUMS``.
+
+A missing required environment variable fails the gate; nothing is silently skipped.
+The demo checkout is only read (HEAD, status, pin file, usage ledger, and with ``--link-deps``
+the dependency folders that get hard-linked into the candidate). The script never writes a pin,
+never connects to the running demo ports and makes no paid call. Standard library only.
+Procedure: ``docs/operations/DEMO_8785_PIN.md``.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime
+import hashlib
+import json
+import os
+import platform
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+from pathlib import Path
+from urllib.parse import urlsplit
+
+SCRIPT = Path(__file__).resolve()
+REPO = SCRIPT.parents[1]
+CONFIG_PATH = 'configs/demo_gate_v1.json'
+GIB = 1024 ** 3
+OVERALL = 'gate-overall'
+FIXED_HEAD = ('target', 'preflight', 'changes-since-base', 'git-diff-check')
+FIXED_SERVERS = ('candidate-server', 'b05-replay-server')
+FIXED_TAIL = ('candidate-server-log', 'paid-calls', 'source-unchanged', 'demo-checkout-unchanged',
+              'ports-unchanged', 'disk', 'cleanup')
+RECEIPT_KINDS = ('real-e2e', 'check-list', 'check-count')
+PLACEHOLDERS = ('server_origin', 'workbench_url', 'replay_url', 'out')
+# Variables the operator's shell must not leak into the candidate (paid calls, pin URL, headful, proxies).
+DROP_PREFIXES = ('AMIDST_', 'OPENAI_', 'UI_QA_', 'RECORDED_NL_', 'LIVE_AB_')
+DROP_NAMES = frozenset({
+    'G1_PIN_URL', 'CORE_BASE_URL', 'PLAYWRIGHT_CORE_MODULE', 'CHROME_BIN', 'CHROME_EXECUTABLE', 'HEADLESS',
+    'PYTHONPATH', 'NODE_OPTIONS', 'PYTEST_ADDOPTS',
+    'http_proxy', 'https_proxy', 'all_proxy', 'HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY',
+})
+ALLOWED_SERVER_EXCEPTIONS = ('BrokenPipeError', 'ConnectionResetError')
+
+
+class GateError(Exception):
+    pass
+
+
+# ---------------------------------------------------------------------------- configuration
+
+def load_config(path):
+    """Read and validate the gate configuration; unknown or missing keys are errors."""
+    config = json.loads(Path(path).read_text(encoding='utf-8'))
+
+    def need(condition, code):
+        if not condition:
+            raise GateError(f'CONFIG_INVALID:{code}')
+
+    def keys(value, required, optional, where):
+        need(isinstance(value, dict), f'{where}:object')
+        need(not set(required) - set(value), f'{where}:missing:{sorted(set(required) - set(value))}')
+        extra = set(value) - set(required) - set(optional)
+        need(not extra, f'{where}:unknown:{sorted(extra)}')
+
+    def strings(value, where, allow_empty=False):
+        need(isinstance(value, list) and (allow_empty or value) and
+             all(isinstance(item, str) and item for item in value), f'{where}:strings')
+
+    def relative(value, where):
+        need(isinstance(value, str) and value and not Path(value).is_absolute() and '..' not in Path(value).parts,
+             f'{where}:relative-path')
+
+    def positive(value, where):
+        need(isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0, f'{where}:positive')
+
+    def count(value, where):
+        need(isinstance(value, int) and not isinstance(value, bool) and value >= 0, f'{where}:count')
+
+    keys(config, ('version', 'required_env', 'dependency_links', 'required_paths', 'chrome', 'min_free_gib',
+                  'protected_ports', 'observed_ports', 'usage_ledger', 'node_suites', 'pytest',
+                  'dependency_smoke', 'server', 'b05_replay', 'browser'), (), 'root')
+    need(config['version'] == 1, 'version')
+    strings(config['required_env'], 'required_env')
+    need({'AMIDST_DEMO_HOME', 'AMIDST_ROOT_8CAM'} <= set(config['required_env']), 'required_env:demo-roots')
+    for link in config['dependency_links']:
+        keys(link, ('path', 'source'), (), 'dependency_links')
+        relative(link['path'], 'dependency_links.path')
+        relative(link['source'], 'dependency_links.source')
+    strings(config['required_paths'], 'required_paths')
+    for item in config['required_paths']:
+        relative(item, 'required_paths')
+    need(isinstance(config['chrome'], str) and config['chrome'], 'chrome')
+    keys(config['min_free_gib'], ('start', 'run'), (), 'min_free_gib')
+    positive(config['min_free_gib']['start'], 'min_free_gib.start')
+    positive(config['min_free_gib']['run'], 'min_free_gib.run')
+    for key in ('protected_ports', 'observed_ports'):
+        need(isinstance(config[key], list) and all(isinstance(p, int) and 0 < p < 65536 for p in config[key]), key)
+    need(8785 in config['protected_ports'], 'protected_ports:8785')
+    relative(config['usage_ledger'], 'usage_ledger')
+    need(config['node_suites'], 'node_suites:empty')
+    for suite in config['node_suites']:
+        keys(suite, ('name', 'glob', 'max_skipped', 'timeout_s'), (), 'node_suites')
+        relative(suite['glob'], 'node_suites.glob')
+        count(suite['max_skipped'], 'node_suites.max_skipped')
+        positive(suite['timeout_s'], 'node_suites.timeout_s')
+    tests = config['pytest']
+    keys(tests, ('name', 'paths', 'add_changed_under', 'max_skipped', 'timeout_s'), (), 'pytest')
+    strings(tests['paths'], 'pytest.paths')
+    strings(tests['add_changed_under'], 'pytest.add_changed_under', allow_empty=True)
+    for item in tests['paths'] + tests['add_changed_under']:
+        relative(item, 'pytest.path')
+    count(tests['max_skipped'], 'pytest.max_skipped')
+    positive(tests['timeout_s'], 'pytest.timeout_s')
+    keys(config['dependency_smoke'], ('name', 'timeout_s'), (), 'dependency_smoke')
+    positive(config['dependency_smoke']['timeout_s'], 'dependency_smoke.timeout_s')
+    keys(config['server'], ('expected_runs', 'start_timeout_s'), (), 'server')
+    count(config['server']['expected_runs'], 'server.expected_runs')
+    positive(config['server']['start_timeout_s'], 'server.start_timeout_s')
+    keys(config['b05_replay'], ('bundle', 'manifest_sha256'), (), 'b05_replay')
+    relative(config['b05_replay']['bundle'], 'b05_replay.bundle')
+    need(re.fullmatch(r'[0-9a-f]{64}', config['b05_replay']['manifest_sha256']), 'b05_replay.manifest_sha256')
+    need(config['browser'], 'browser:empty')
+    for check in config['browser']:
+        keys(check, ('name', 'script', 'receipt', 'kind', 'timeout_s'), ('args', 'env'), 'browser')
+        relative(check['script'], 'browser.script')
+        relative(check['receipt'], 'browser.receipt')
+        need(check['kind'] in RECEIPT_KINDS, f'browser.kind:{check["kind"]}')
+        positive(check['timeout_s'], 'browser.timeout_s')
+        values = list(check.get('args', [])) + list(check.get('env', {}).values())
+        need(all(isinstance(v, str) for v in values), 'browser.values')
+        for value in values:
+            for placeholder in re.findall(r'\{([^{}]*)\}', value):
+                need(placeholder in PLACEHOLDERS, f'browser.placeholder:{placeholder}')
+        need(not set(check.get('env', {})) & {'G1_PIN_URL', 'RECORDED_NL_VERIFY_API', 'AMIDST_HEADFUL'},
+             'browser.env:forbidden')
+    names = planned_checks(config) + [OVERALL]
+    need(all(re.fullmatch(r'[a-z0-9][a-z0-9-]*', n) for n in names), 'names:format')
+    need(len(names) == len(set(names)), 'names:duplicate')
+    return config
+
+
+def planned_checks(config):
+    """Every check name, in RESULT.txt order (without the overall line)."""
+    return [*FIXED_HEAD, *(s['name'] for s in config['node_suites']), config['pytest']['name'],
+            config['dependency_smoke']['name'], *FIXED_SERVERS, *(b['name'] for b in config['browser']), *FIXED_TAIL]
+
+
+# ---------------------------------------------------------------------------- pure helpers
+
+def format_line(name, passed, detail):
+    """``demo_pin.py approve`` rejects any line containing " FAIL": the detail therefore has no spaces."""
+    compact = '-'.join(str(detail).split())[:600] or 'no-detail'
+    return f'{name} {compact} {"PASS" if passed else "FAIL"}'
+
+
+def sanitized_env(environ, extra=None):
+    env = {k: v for k, v in environ.items() if k not in DROP_NAMES and not k.startswith(DROP_PREFIXES)}
+    env['NO_PROXY'] = env['no_proxy'] = '127.0.0.1,localhost'
+    env['PYTHONDONTWRITEBYTECODE'] = '1'
+    env.update(extra or {})
+    return env
+
+
+def parse_node_summary(text):
+    found = {}
+    for key in ('tests', 'pass', 'fail', 'cancelled', 'skipped'):
+        values = re.findall(rf'^(?:ℹ|#) {key} (\d+)\s*$', text, re.M)
+        if not values:
+            raise GateError(f'NODE_SUMMARY_MISSING:{key}')
+        found[key] = int(values[-1])
+    return found
+
+
+def parse_pytest_summary(text):
+    lines = [line for line in text.splitlines()
+             if re.search(r'\b\d+ (passed|failed|skipped|errors?|deselected)\b.* in [\d.]+s', line)]
+    if not lines:
+        raise GateError('PYTEST_SUMMARY_MISSING')
+
+    def number(word):
+        match = re.search(rf'\b(\d+) {word}\b', lines[-1])
+        return int(match.group(1)) if match else 0
+
+    return {'passed': number('passed'), 'failed': number('failed'), 'skipped': number('skipped'),
+            'errors': number('errors?')}
+
+
+def traceback_exceptions(text):
+    """Final exception class of every traceback in a server log."""
+    found, inside = [], False
+    for line in text.splitlines():
+        if line.lstrip().startswith('Traceback (most recent call last):'):
+            if inside:
+                found.append('UNTERMINATED')
+            inside = True
+        elif inside and line and not line[0].isspace():
+            found.append(line.split(':', 1)[0].strip())
+            inside = False
+    if inside:
+        found.append('UNTERMINATED')
+    return found
+
+
+def judge_receipt(kind, document):
+    """(passed, detail) for a browser test receipt; the exit code is checked separately."""
+    if kind == 'real-e2e':
+        checks, errors, http = document.get('checks'), document.get('errors'), document.get('http')
+        shots = len(document.get('results') or [])
+        passed = isinstance(checks, int) and checks > 0 and errors == [] and http == []
+        return passed, f'{checks}-checks-{shots}-screenshots-page-errors-{_size(errors)}-api-failures-{_size(http)}'
+    if kind == 'check-list':
+        checks, errors = document.get('checks'), document.get('errors')
+        good = [c for c in checks or [] if isinstance(c, dict) and c.get('passed') is True]
+        passed = bool(checks) and len(good) == len(checks) and errors == []
+        return passed, f'{len(good)}-of-{_size(checks)}-checks-errors-{_size(errors)}'
+    if kind == 'check-count':
+        checks, errors = document.get('checks'), document.get('errors')
+        passed = isinstance(checks, int) and checks > 0 and errors == [] and document.get('realAPI') is False
+        return passed, f'{checks}-checks-errors-{_size(errors)}-realAPI-{document.get("realAPI")}'
+    raise GateError(f'UNKNOWN_RECEIPT_KIND:{kind}')
+
+
+def _size(value):
+    return len(value) if isinstance(value, list) else 'UNKNOWN'
+
+
+def sha256_file(path):
+    path = Path(path)
+    if not path.is_file():
+        return 'MISSING'
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b''):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def write_sums(out):
+    out = Path(out)
+    rows = [f'{sha256_file(path)}  ./{path.relative_to(out).as_posix()}'
+            for path in sorted(out.rglob('*')) if path.is_file() and path != out / 'SHA256SUMS']
+    (out / 'SHA256SUMS').write_text('\n'.join(rows) + '\n', encoding='utf-8')
+    return len(rows)
+
+
+def hardlink_dependencies(candidate, source_root, links):
+    """Hard-link missing dependency folders from ``source_root`` (read only) into the candidate."""
+    made = []
+    for link in links:
+        target, source = Path(candidate) / link['path'], Path(source_root) / link['source']
+        if target.exists() or target.is_symlink():
+            continue
+        if not source.is_dir():
+            raise GateError(f'DEPENDENCY_SOURCE_MISSING:{link["source"]}')
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(source, target, symlinks=True, copy_function=os.link)
+        made.append(link['path'])
+    return made
+
+
+def git(repo, *args):
+    env = {**os.environ, 'GIT_OPTIONAL_LOCKS': '0'}
+    done = subprocess.run(['git', '-C', str(repo), *args], capture_output=True, text=True, env=env)
+    if done.returncode:
+        raise GateError(f'GIT_FAILED:{args[0]}:{done.stderr.strip()[:200]}')
+    return done.stdout.strip()
+
+
+def changed_tests(candidate, base, folders):
+    if not folders:
+        return []
+    names = git(candidate, 'diff', '--name-only', '--no-renames', '--diff-filter=AM', base, 'HEAD', '--', *folders)
+    return [n for n in names.splitlines() if Path(n).name.startswith('test_') and n.endswith('.py')]
+
+
+def listeners(port):
+    done = subprocess.run(['lsof', '-nP', f'-iTCP:{port}', '-sTCP:LISTEN', '-t'], capture_output=True, text=True)
+    return sorted({int(pid) for pid in done.stdout.split()})
+
+
+def tilde(value):
+    return str(value).replace(str(Path.home()), '~')
+
+
+def kill_group(process, grace_s=20):
+    """Stop a child started in its own session, including grandchildren such as browser processes."""
+    for sig in (signal.SIGTERM, signal.SIGKILL):
+        try:
+            os.killpg(process.pid, sig)
+        except (ProcessLookupError, PermissionError):
+            pass
+        try:
+            process.wait(grace_s)
+            return True
+        except subprocess.TimeoutExpired:
+            continue
+    return False
+
+
+# ---------------------------------------------------------------------------- gate
+
+class Gate:
+    def __init__(self, config, config_path, candidate, base, demo_checkout, out, environ=None, link_deps=False):
+        self.config, self.config_path = config, Path(config_path).resolve()
+        self.candidate = Path(candidate).expanduser().resolve()
+        self.demo = Path(demo_checkout).expanduser().resolve()
+        self.out = Path(out).expanduser().resolve()
+        self.base_ref, self.base, self.head = base, None, None
+        self.environ = dict(os.environ if environ is None else environ)
+        self.link_deps = link_deps
+        self.results = {}
+        self.before = None
+        self.facts = {}
+        self.servers = []
+        self.server_doc = self.replay_doc = None
+        stamp = datetime.datetime.now().strftime('%Y%m%d-%H%M%S')
+        self.run_root = self.candidate / 'local/evidence/demo-gate' / f'{stamp}-{os.getpid()}'
+        self.state = self.run_root / 'state'
+        self.chrome = self.environ.get('CHROME_EXECUTABLE') or config['chrome']
+        self.disk_min = None
+        self._stop_disk = threading.Event()
+
+    # -- plumbing
+
+    def record(self, name, passed, detail):
+        if name not in planned_checks(self.config):
+            raise GateError(f'UNPLANNED_CHECK:{name}')
+        self.results[name] = (bool(passed), detail)
+        print(format_line(name, passed, detail), flush=True)
+
+    def step(self, name, function):
+        print(f'... {name}', flush=True)
+        try:
+            passed, detail = function()
+        except Exception as exc:  # a broken check is a FAIL, the remaining checks still run
+            passed, detail = False, f'{type(exc).__name__}:{tilde(exc)}'
+        self.record(name, passed, detail)
+        return passed
+
+    def log(self, name):
+        path = self.out / 'logs' / f'{name}.log'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        return path
+
+    def python(self):
+        return str(self.candidate / '.venv/bin/python')
+
+    def unit_env(self, **extra):
+        roots = {k: str(Path(self.environ[k]).expanduser().resolve()) for k in self.config['required_env']}
+        path = os.pathsep.join([str(self.candidate / 'src'), str(self.candidate / 'scripts')])
+        return sanitized_env(self.environ, {**roots, 'PYTHONPATH': path, **extra})
+
+    def server_env(self):
+        return self.unit_env(AMIDST_API_USAGE_DIR=str(self.run_root / 'api-usage'), PYTHONUNBUFFERED='1')
+
+    def execute(self, argv, log, env, timeout, stderr_log=None):
+        with Path(log).open('wb') as out:
+            err = Path(stderr_log).open('wb') if stderr_log else None
+            try:
+                process = subprocess.Popen(argv, cwd=self.candidate, env=env, stdout=out,
+                                           stderr=err or subprocess.STDOUT, start_new_session=True)
+                try:
+                    return process.wait(timeout)
+                except subprocess.TimeoutExpired:
+                    return 'timeout'
+                finally:
+                    kill_group(process)
+            finally:
+                if err:
+                    err.close()
+
+    # -- preflight
+
+    def preflight(self):
+        problems = []
+        try:
+            top = Path(git(self.candidate, 'rev-parse', '--show-toplevel')).resolve()
+            if top != self.candidate:
+                problems.append('CANDIDATE_NOT_CHECKOUT_ROOT')
+            self.head = git(self.candidate, 'rev-parse', 'HEAD')
+            dirty = git(self.candidate, 'status', '--porcelain')
+            if dirty:
+                problems.append('CANDIDATE_DIRTY')
+            self.record('target', not dirty, f'{self.head}-{"dirty" if dirty else "clean"}-checkout')
+        except (GateError, OSError) as exc:
+            problems.append('CANDIDATE_NOT_GIT')
+            self.record('target', False, tilde(exc))
+        overlap = (self.candidate == self.demo or self.demo in self.candidate.parents
+                   or self.candidate in self.demo.parents)
+        if overlap:
+            problems.append('CANDIDATE_OVERLAPS_DEMO_CHECKOUT')
+        if (self.candidate / 'local/demo-pin.json').exists():
+            problems.append('CANDIDATE_HAS_DEMO_PIN')
+        try:
+            git(self.demo, 'rev-parse', 'HEAD')
+        except (GateError, OSError):
+            problems.append('DEMO_CHECKOUT_NOT_GIT')
+        if self.head:
+            try:
+                self.base = git(self.candidate, 'rev-parse', '--verify', f'{self.base_ref}^{{commit}}')
+            except GateError:
+                problems.append('BASE_COMMIT_UNKNOWN')
+        for name in self.config['required_env']:
+            value = self.environ.get(name, '')
+            if not value:
+                problems.append(f'MISSING_ENV:{name}')
+            elif not Path(value).expanduser().is_dir():
+                problems.append(f'ENV_NOT_DIRECTORY:{name}')
+        linked = []
+        if self.link_deps and not problems:  # never write into a checkout that failed the identity checks
+            try:
+                linked = hardlink_dependencies(self.candidate, self.demo, self.config['dependency_links'])
+            except (GateError, OSError, shutil.Error) as exc:
+                problems.append(f'LINK_FAILED:{tilde(exc)[:200]}')
+        problems += [f'MISSING_PATH:{p}' for p in self.config['required_paths'] if not (self.candidate / p).exists()]
+        if not Path(self.chrome).is_file():
+            problems.append('CHROME_MISSING')
+        for tool in ('node', 'lsof'):
+            if not shutil.which(tool, path=self.environ.get('PATH')):
+                problems.append(f'TOOL_MISSING:{tool}')
+        node = 'UNKNOWN'
+        if shutil.which('node', path=self.environ.get('PATH')):
+            node = subprocess.run(['node', '--version'], capture_output=True, text=True,
+                                  env=sanitized_env(self.environ)).stdout.strip()
+            version = self.candidate / '.node-version'
+            if not version.is_file() or node != 'v' + version.read_text().strip():
+                problems.append(f'NODE_VERSION:{node}')
+        self.facts['node'] = node
+        if not (self.demo / self.config['usage_ledger']).is_file():
+            problems.append('USAGE_LEDGER_MISSING')
+        free = self.free_gib()
+        self.facts['disk_start'] = free
+        if free < self.config['min_free_gib']['start']:
+            problems.append(f'DISK_BELOW_{self.config["min_free_gib"]["start"]}_GIB:{free:.2f}')
+        detail = ';'.join(problems) if problems else (
+            f'env-{"+".join(self.config["required_env"])}-set-node-{node}-disk-{free:.2f}-GiB'
+            f'-linked-{len(linked)}-dependency-folders')
+        self.record('preflight', not problems, detail)
+        return not problems
+
+    def free_gib(self):
+        paths = [self.candidate if self.candidate.is_dir() else self.out]
+        home = self.environ.get('AMIDST_DEMO_HOME')
+        if home and Path(home).expanduser().is_dir():
+            paths.append(Path(home).expanduser())
+        return min(shutil.disk_usage(p).free for p in paths) / GIB
+
+    def watch_disk(self):
+        def sample():
+            while True:
+                free = self.free_gib()
+                self.disk_min = free if self.disk_min is None else min(self.disk_min, free)
+                if self._stop_disk.wait(5):
+                    return
+        thread = threading.Thread(target=sample, daemon=True)
+        thread.start()
+        return thread
+
+    def snapshot(self):
+        ports = self.config['protected_ports'] + self.config['observed_ports']
+        return {'demo_head': git(self.demo, 'rev-parse', 'HEAD'),
+                'demo_status': git(self.demo, 'status', '--porcelain'),
+                'pin_sha256': sha256_file(self.demo / 'local/demo-pin.json'),
+                'ledger_sha256': sha256_file(self.demo / self.config['usage_ledger']),
+                'ports': {port: listeners(port) for port in ports}}
+
+    # -- checks
+
+    def check_changes(self):
+        commits = git(self.candidate, 'log', '--oneline', f'{self.base}..{self.head}')
+        files = git(self.candidate, 'diff', '--name-only', self.base, self.head)
+        self.log('changes-since-base').write_text(commits + '\n\n' + files + '\n', encoding='utf-8')
+        return True, (f'{self.base[:8]}..{self.head[:8]}-{len(commits.splitlines())}-commits-'
+                      f'{len(files.splitlines())}-files')
+
+    def check_diff(self):
+        name = 'git-diff-check'
+        code = self.execute(['git', 'diff', '--check', self.base, self.head], self.log(name),
+                            self.unit_env(), 300)
+        return code == 0, f'{self.base[:8]}..{self.head[:8]}-exit-{code}'
+
+    def check_node(self, suite):
+        files = sorted(str(p.relative_to(self.candidate)) for p in self.candidate.glob(suite['glob']))
+        if not files:
+            return False, f'no-files-for-{suite["glob"]}'
+        log = self.log(suite['name'])
+        code = self.execute(['node', '--test', '--test-reporter=spec', *files], log,
+                            self.unit_env(AMIDST_REQUIRE_IMPL='1'), suite['timeout_s'])
+        found = parse_node_summary(log.read_text(encoding='utf-8', errors='replace'))
+        passed = (code == 0 and found['pass'] > 0 and not found['fail'] and not found['cancelled']
+                  and found['skipped'] <= suite['max_skipped'])
+        return passed, (f'{found["pass"]}-passed-{found["fail"]}-failed-{found["skipped"]}-skipped'
+                        f'-max-skipped-{suite["max_skipped"]}-of-{found["tests"]}-in-{len(files)}-files-exit-{code}')
+
+    def check_pytest(self):
+        spec = self.config['pytest']
+        missing = [p for p in spec['paths'] if not (self.candidate / p).exists()]
+        if missing:
+            return False, f'configured-tests-missing:{",".join(missing)}'
+        added = [p for p in changed_tests(self.candidate, self.base, spec['add_changed_under'])
+                 if not any(p == c or p.startswith(c + '/') for c in spec['paths'])]
+        self.facts['pytest_added'] = added
+        log = self.log(spec['name'])
+        code = self.execute([self.python(), '-B', '-m', 'pytest', *spec['paths'], *added, '-o', 'addopts=', '-q',
+                             '-rs', '-p', 'no:cacheprovider'], log, self.unit_env(), spec['timeout_s'])
+        found = parse_pytest_summary(log.read_text(encoding='utf-8', errors='replace'))
+        passed = (code == 0 and found['passed'] > 0 and not found['failed'] and not found['errors']
+                  and found['skipped'] <= spec['max_skipped'])
+        return passed, (f'{found["passed"]}-passed-{found["failed"]}-failed-{found["errors"]}-errors-'
+                        f'{found["skipped"]}-skipped-max-skipped-{spec["max_skipped"]}-{len(spec["paths"])}-configured'
+                        f'-paths-plus-{len(added)}-test-files-changed-since-base-exit-{code}')
+
+    def qa_command(self, state_name, *forwarded):
+        return [self.python(), '-B', str(self.candidate / 'scripts/qa_demo_update.py'),
+                '--state-parent', str(self.state / state_name), *forwarded]
+
+    def root_8cam(self):
+        return str(Path(self.environ['AMIDST_ROOT_8CAM']).expanduser().resolve())
+
+    def check_dependency(self):
+        spec = self.config['dependency_smoke']
+        log, errors = self.log(spec['name']), self.log(spec['name'] + '.stderr')
+        code = self.execute(self.qa_command('dependency', 'dependency', '--smoke', '--root-8cam', self.root_8cam()),
+                            log, self.server_env(), spec['timeout_s'], stderr_log=errors)
+        if code != 0:
+            tail = errors.read_text(encoding='utf-8', errors='replace').strip().splitlines()[-1:]
+            return False, f'exit-{code}-{tilde("".join(tail))[:300]}'
+        text = log.read_text(encoding='utf-8')
+        report = json.JSONDecoder().raw_decode(text[text.index('{'):])[0]
+        eightcam = (report.get('eightcam') or {}).get('status')
+        passed = (report.get('status') == 'PASS' and eightcam == 'READY'
+                  and all(report.get(k) is False for k in ('models_executed', 'renders', 'source_mutations')))
+        return passed, (f'{report.get("status")}-entries-{report.get("entries")}-verified-'
+                        f'{report.get("entries_verified")}-ollama-{(report.get("ollama") or {}).get("status")}-8cam-'
+                        f'{eightcam}-models-executed-{report.get("models_executed")}-renders-{report.get("renders")}'
+                        f'-source-mutations-{report.get("source_mutations")}')
+
+    def start_server(self, name, argv):
+        log = self.log(name)
+        stream = log.open('wb')
+        process = subprocess.Popen(argv, cwd=self.candidate, env=self.server_env(), stdout=stream,
+                                   stderr=subprocess.STDOUT, start_new_session=True)
+        self.servers.append((process, stream))
+        deadline = time.monotonic() + self.config['server']['start_timeout_s']
+        while True:
+            exited = process.poll()
+            text = log.read_text(encoding='utf-8', errors='replace')
+            for line in text.splitlines(keepends=True):
+                if line.startswith('{') and line.endswith('\n'):
+                    document = json.loads(line)
+                    if 'url' in document:
+                        return document
+                    raise GateError(f'SERVER_REFUSED:{line.strip()[:300]}')
+            if exited is not None:
+                raise GateError(f'SERVER_EXITED:{exited}:{tilde("".join(text.strip().splitlines()[-1:]))[:300]}')
+            if time.monotonic() > deadline:
+                raise GateError('SERVER_START_TIMEOUT')
+            time.sleep(1)
+
+    def probe(self, url):
+        """Port of a candidate URL after confirming it is loopback, not a reserved port, and answers 200."""
+        parts = urlsplit(url)
+        reserved = self.config['protected_ports'] + self.config['observed_ports']
+        if parts.hostname != '127.0.0.1' or parts.port in reserved:
+            raise GateError(f'RESERVED_OR_REMOTE_URL:{url}')
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        with opener.open(url, timeout=60) as response:
+            if response.status != 200:
+                raise GateError(f'HTTP_{response.status}')
+        return parts.port
+
+    def check_server(self):
+        document = self.start_server('candidate-server', self.qa_command(
+            'server', 'serve', '--port', '0', '--root-8cam', self.root_8cam()))
+        port = self.probe(document['url'])
+        runs, eightcam = len(document.get('runs') or []), (document.get('eightcam') or {}).get('status')
+        passed = runs == self.config['server']['expected_runs'] and eightcam == 'READY'
+        if passed:
+            self.server_doc = document
+        self.facts['server_port'] = port
+        return passed, f'port-{port}-workbench-v2-http-200-{runs}-runs-8cam-{eightcam}'
+
+    def check_replay(self):
+        spec = self.config['b05_replay']
+        bundle = Path(self.environ['AMIDST_DEMO_HOME']).expanduser().resolve() / spec['bundle']
+        self.state.mkdir(parents=True, exist_ok=True)
+        document = self.start_server('b05-replay-server', [
+            self.python(), '-B', str(self.candidate / 'scripts/start_q1q5_demo.py'), '--bundle', str(bundle),
+            '--manifest-sha256', spec['manifest_sha256'], '--state-root', str(self.state / 'b05-replay'),
+            '--port', '0', '--no-open'])
+        port = self.probe(document['url'])
+        passed = (document.get('model_calls') == 0 and document.get('gt_read') is False
+                  and document.get('mode') == 'RECORDED')
+        if passed:
+            self.replay_doc = document
+        self.facts['replay_port'] = port
+        return passed, (f'port-{port}-mode-{document.get("mode")}-recording-{document.get("recording_id")}-model-calls-'
+                        f'{document.get("model_calls")}-gt-read-{document.get("gt_read")}')
+
+    def check_browser(self, spec):
+        values = list(spec.get('args', [])) + list(spec.get('env', {}).values())
+        if self.server_doc is None:
+            return False, 'not-run-no-candidate-server'
+        if self.replay_doc is None and any('{replay_url}' in v for v in values):
+            return False, 'not-run-no-replay-server'
+        output = self.out / spec['name']
+        output.mkdir(parents=True, exist_ok=True)
+        url = self.server_doc['url']
+        parts = urlsplit(url)
+        fill = {'server_origin': f'{parts.scheme}://{parts.netloc}', 'workbench_url': url,
+                'replay_url': (self.replay_doc or {}).get('url', ''), 'out': str(output)}
+        extra = {k: v.format(**fill) for k, v in spec.get('env', {}).items()}
+        extra.update(HEADLESS='1', CHROME_BIN=self.chrome, CHROME_EXECUTABLE=self.chrome)  # always headless (D334)
+        env = self.unit_env(**extra)
+        code = self.execute(['node', str(self.candidate / spec['script']),
+                             *(a.format(**fill) for a in spec.get('args', []))],
+                            self.log(spec['name']), env, spec['timeout_s'])
+        receipt = output / spec['receipt']
+        if not receipt.is_file():
+            return False, f'receipt-{spec["receipt"]}-missing-exit-{code}'
+        passed, detail = judge_receipt(spec['kind'], json.loads(receipt.read_text(encoding='utf-8')))
+        return passed and code == 0, f'{detail}-exit-{code}'
+
+    def check_server_log(self):
+        log = self.out / 'logs/candidate-server.log'
+        if self.server_doc is None or not log.is_file():
+            return False, 'not-run-no-candidate-server'
+        alive = self.servers[0][0].poll() is None
+        found = traceback_exceptions(log.read_text(encoding='utf-8', errors='replace'))
+        other = sorted({name for name in found if name not in ALLOWED_SERVER_EXCEPTIONS})
+        counts = '-'.join(f'{name}-{found.count(name)}' for name in sorted(set(found)))
+        return alive and not other, (f'server-{"alive" if alive else "exited"}-{len(found)}-tracebacks-'
+                                     f'{counts or "none"}-unexpected-{",".join(other) or "none"}')
+
+    def check_paid(self):
+        after = sha256_file(self.demo / self.config['usage_ledger'])
+        own = [p for p in (self.run_root / 'api-usage/usage.jsonl', self.candidate / self.config['usage_ledger'])
+               if p.is_file() and p.stat().st_size]
+        same = after == self.before['ledger_sha256']
+        return same and not own, (f'shared-ledger-sha256-{self.before["ledger_sha256"][:12]}-after-{after[:12]}-'
+                                  f'{"unchanged" if same else "CHANGED"}-candidate-ledger-rows-files-{len(own)}'
+                                  '-OPENAI-and-AMIDST-api-variables-removed')
+
+    def check_source(self):
+        head, dirty = git(self.candidate, 'rev-parse', 'HEAD'), git(self.candidate, 'status', '--porcelain')
+        return head == self.head and not dirty, f'HEAD-{head[:12]}-{"dirty" if dirty else "clean"}'
+
+    def check_demo_unchanged(self, after):
+        keys = ('demo_head', 'demo_status', 'pin_sha256')
+        changed = [k for k in keys if after[k] != self.before[k]]
+        return not changed, (f'HEAD-{after["demo_head"][:12]}-pin-sha256-{after["pin_sha256"][:12]}-changed-'
+                             f'{",".join(changed) or "none"}')
+
+    def check_ports(self, after):
+        changed = [p for p in self.config['protected_ports'] if after['ports'][p] != self.before['ports'][p]]
+        state = '-'.join(f'{p}-pid-{",".join(map(str, after["ports"][p])) or "none"}'
+                         for p in self.config['protected_ports'])
+        return not changed, f'{state}-changed-{",".join(map(str, changed)) or "none"}'
+
+    def check_disk(self):
+        self.facts['disk_end'] = end = self.free_gib()
+        lowest = min(end, self.disk_min if self.disk_min is not None else end)
+        self.facts['disk_min'] = lowest
+        limit = self.config['min_free_gib']['run']
+        return lowest >= limit, f'start-{self.facts["disk_start"]:.2f}-min-{lowest:.2f}-end-{end:.2f}-GiB-limit-{limit}'
+
+    def stop_servers(self):
+        stopped = True
+        for process, stream in self.servers:
+            stopped = kill_group(process) and stopped
+            stream.close()
+        return stopped
+
+    def cleanup(self):
+        stopped = self.stop_servers()
+        if self.run_root.exists():
+            shutil.rmtree(self.run_root, ignore_errors=True)
+        removed = not self.run_root.exists()
+        return stopped and removed, (f'{len(self.servers)}-own-servers-{"stopped" if stopped else "still-running"}-'
+                                     f'own-state-{"removed" if removed else "left"}')
+
+    # -- run
+
+    def checks(self):
+        self.step('changes-since-base', self.check_changes)
+        self.step('git-diff-check', self.check_diff)
+        for suite in self.config['node_suites']:
+            self.step(suite['name'], lambda suite=suite: self.check_node(suite))
+        self.step(self.config['pytest']['name'], self.check_pytest)
+        self.step(self.config['dependency_smoke']['name'], self.check_dependency)
+        self.step('candidate-server', self.check_server)
+        self.step('b05-replay-server', self.check_replay)
+        for spec in self.config['browser']:
+            self.step(spec['name'], lambda spec=spec: self.check_browser(spec))
+        self.step('candidate-server-log', self.check_server_log)
+
+    def run(self):
+        if self.out.exists() and (not self.out.is_dir() or any(self.out.iterdir())):
+            raise GateError(f'OUT_MUST_BE_NEW_OR_EMPTY:{self.out}')
+        self.out.mkdir(parents=True, exist_ok=True)
+        self.facts['started'] = _now()
+        interrupted, watcher, ready = False, None, False
+        try:
+            ready = self.preflight()
+            if ready:
+                self.before = self.snapshot()
+                watcher = self.watch_disk()
+                self.checks()
+        except KeyboardInterrupt:
+            interrupted = True
+        finally:
+            try:
+                if ready and self.before is not None:
+                    self.finish_checks()
+            finally:
+                self.stop_servers()
+                self._stop_disk.set()
+                if watcher:
+                    watcher.join(10)
+                passed = self.finalize(interrupted)
+        return 0 if passed else 1
+
+    def finish_checks(self):
+        self.step('paid-calls', self.check_paid)
+        self.step('cleanup', self.cleanup)
+        self.step('source-unchanged', self.check_source)
+        try:
+            after = self.snapshot()
+        except Exception as exc:
+            self.record('demo-checkout-unchanged', False, f'snapshot-failed-{tilde(exc)}')
+            self.record('ports-unchanged', False, f'snapshot-failed-{tilde(exc)}')
+        else:
+            self.facts['after'] = after
+            self.step('demo-checkout-unchanged', lambda: self.check_demo_unchanged(after))
+            self.step('ports-unchanged', lambda: self.check_ports(after))
+        self.step('disk', self.check_disk)
+
+    def finalize(self, interrupted=False):
+        names = planned_checks(self.config)
+        for name in names:
+            self.results.setdefault(name, (False, 'not-run'))
+        failed = [name for name in names if not self.results[name][0]]
+        passed = not failed and not interrupted
+        short = (self.head or 'UNKNOWN')[:8]
+        overall = (f'READY-candidate-{short}-requires-user-approval-to-switch-pin' if passed else
+                   f'NOT-READY-candidate-{short}{"-interrupted" if interrupted else ""}-failed-{",".join(failed)}')
+        lines = [format_line(name, *self.results[name]) for name in names] + [format_line(OVERALL, passed, overall)]
+        result = self.out / 'RESULT.txt'
+        temporary = result.with_suffix('.tmp')
+        temporary.write_text('\n'.join(lines) + '\n', encoding='utf-8')
+        temporary.replace(result)
+        self.write_notes(names, passed)
+        write_sums(self.out)
+        print(lines[-1])
+        print(f'RESULT {result} sha256 {sha256_file(result)}', flush=True)
+        return passed
+
+    def write_notes(self, names, passed):
+        before, after = self.before or {}, self.facts.get('after') or {}
+
+        def gib(key):
+            return f'{self.facts[key]:.2f} GiB' if key in self.facts else 'UNKNOWN'
+
+        def pair(key):
+            return f'{before.get(key, "UNKNOWN")} → {after.get(key, "UNKNOWN")}'
+
+        rows = [f'| `{name}` | {"PASS" if self.results[name][0] else "FAIL"} | '
+                f'{"-".join(str(self.results[name][1]).split())[:600].replace("|", "/")} |' for name in names]
+        text = [
+            f'# 8785 換 pin gate：候選 `{(self.head or "UNKNOWN")[:8]}`（{self.facts["started"][:10]}）', '',
+            f'被測 commit `{self.head}`，基準（目前 pin）`{self.base}`。判定：**{"PASS" if passed else "FAIL"}**。'
+            '本檔由 `scripts/demo_gate.py` 產生骨架；「執行者補充」由執行者填寫，改完後跑 `demo_gate.py seal`。'
+            '`RESULT.txt` 不要手改。', '',
+            '## 檢查', '', '| 檢查 | 結果 | 摘要 |', '| --- | --- | --- |', *rows, '',
+            '## 環境', '',
+            f'- 時間：{self.facts["started"]} 至 {_now()}',
+            f'- 腳本 SHA-256 `{sha256_file(SCRIPT)}`；設定檔 `{tilde(self.config_path)}` SHA-256 '
+            f'`{sha256_file(self.config_path)}`',
+            f'- 候選 checkout `{tilde(self.candidate)}`；demo checkout（唯讀）`{tilde(self.demo)}`',
+            f'- {platform.platform()}；node {self.facts.get("node", "UNKNOWN")}；Chrome `{self.chrome}`（無頭）',
+            f'- 候選 server port {self.facts.get("server_port", "UNKNOWN")}；B-05 唯讀播放器 port '
+            f'{self.facts.get("replay_port", "UNKNOWN")}；執行狀態在候選 checkout 的 `local/evidence/demo-gate/`，結束後刪除',
+            f'- 必需環境變數：{", ".join(self.config["required_env"])}',
+            f'- pytest 依基準自動加入的測試檔：{", ".join(self.facts.get("pytest_added") or []) or "無"}',
+            f'- 磁碟：開始 {gib("disk_start")}，最低 {gib("disk_min")}，結束 {gib("disk_end")}', '',
+            '## 付費、來源與 port', '',
+            f'- 共用帳本 `{self.config["usage_ledger"]}` SHA-256：{pair("ledger_sha256")}',
+            f'- demo checkout HEAD：{pair("demo_head")}',
+            f'- `local/demo-pin.json` SHA-256：{pair("pin_sha256")}',
+            f'- 監聽中的 PID（前）：{before.get("ports", "UNKNOWN")}',
+            f'- 監聽中的 PID（後）：{after.get("ports", "UNKNOWN")}', '',
+            '## 執行者補充', '',
+            '- 執行者／模型／effort：UNKNOWN',
+            '- 本次改動專屬的檢查（只寫在這裡，不寫進 `RESULT.txt`）：NONE', '',
+            '## 未驗證', '',
+            '- 從 demo checkout 實際以候選 commit 啟動 8785（換 pin 之後另外驗）。',
+            '- `red-b1-demo.mjs` 的 G1：它會打運行中的 8785，本腳本一律移除 `G1_PIN_URL`。',
+            '- 身分維持 UNCONFIRMED；3D 畫面的像素級正確性；Agent 付費路徑。', '',
+        ]
+        (self.out / 'NOTES.md').write_text('\n'.join(text), encoding='utf-8')
+
+
+def _now():
+    return datetime.datetime.now().astimezone().isoformat(timespec='seconds')
+
+
+# ---------------------------------------------------------------------------- command line
+
+def main(argv=None, environ=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest='command', required=True)
+    run = sub.add_parser('run', help='run every configured check and write RESULT.txt')
+    run.add_argument('--candidate', type=Path, default=REPO, help='clean scratch checkout of the commit to test')
+    run.add_argument('--base', required=True, help='currently pinned commit, for change-dependent checks')
+    run.add_argument('--demo-checkout', type=Path, required=True, help='pinned demo folder, read only')
+    run.add_argument('--out', type=Path, required=True, help='new evidence folder')
+    run.add_argument('--config', type=Path, help=f'default: <candidate>/{CONFIG_PATH}')
+    run.add_argument('--link-deps', action='store_true',
+                     help='hard-link missing dependency folders from the demo checkout into the candidate')
+    seal = sub.add_parser('seal', help='rewrite SHA256SUMS after editing NOTES.md')
+    seal.add_argument('--out', type=Path, required=True)
+    args = parser.parse_args(argv)
+    try:
+        if args.command == 'seal':
+            if not (args.out / 'RESULT.txt').is_file():
+                raise GateError('NOT_A_GATE_FOLDER')
+            print(f'SHA256SUMS {write_sums(args.out)} files')
+            return 0
+        config_path = args.config or args.candidate / CONFIG_PATH
+        gate = Gate(load_config(config_path), config_path, args.candidate, args.base, args.demo_checkout,
+                    args.out, environ=environ, link_deps=args.link_deps)
+        return gate.run()
+    except (GateError, OSError, ValueError) as exc:
+        print(f'DEMO_GATE_ERROR: {exc}', file=sys.stderr)
+        return 2
+
+
+def _terminate(signum, frame):
+    raise KeyboardInterrupt
+
+
+if __name__ == '__main__':
+    signal.signal(signal.SIGTERM, _terminate)
+    signal.signal(signal.SIGHUP, _terminate)
+    raise SystemExit(main())

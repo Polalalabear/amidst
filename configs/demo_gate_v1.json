@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "required_env": ["AMIDST_DEMO_HOME", "AMIDST_ROOT_8CAM"],
+  "dependency_links": [
+    {"path": ".venv", "source": ".venv"},
+    {"path": "tests/browser/core-preview/node_modules", "source": "tests/browser/core-preview/node_modules"},
+    {"path": "frontend/live-mode/node_modules", "source": "local/runtime/live-main/frontend/live-mode/node_modules"},
+    {"path": "local/data/live-assets-20261115", "source": "local/data/live-assets-20261115"}
+  ],
+  "required_paths": [
+    ".venv/bin/python",
+    "tests/browser/core-preview/node_modules/playwright-core/index.mjs",
+    "frontend/live-mode/node_modules/three",
+    "local/data/live-assets-20261115/scene.glb",
+    "local/data/live-assets-20261115/cameras.three.json"
+  ],
+  "chrome": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "min_free_gib": {"start": 8, "run": 5},
+  "protected_ports": [8785, 8791],
+  "observed_ports": [8795, 8796],
+  "usage_ledger": "local/evidence/api-usage/usage.jsonl",
+  "node_suites": [
+    {"name": "unit-node-workbench-v2", "glob": "frontend/workbench-v2/*.test.mjs", "max_skipped": 0, "timeout_s": 600},
+    {"name": "unit-node-live", "glob": "frontend/live-mode/test/*.test.mjs", "max_skipped": 2, "timeout_s": 600}
+  ],
+  "pytest": {
+    "name": "unit-pytest",
+    "paths": [
+      "tests/q1q5/test_service_agent_track.py",
+      "tests/q1q5/test_service_agent_q5.py",
+      "tests/q1q5/test_demo_eightcam.py",
+      "tests/q1q5/test_demo_estimate.py",
+      "tests/q1q5/test_openai_gateway.py",
+      "tests/q1q5/test_p1_workbench.py",
+      "tests/live_mode",
+      "tests/q1q5/test_service_core_track.py",
+      "tests/q1q5/test_api.py",
+      "tests/q1q5/test_cross_camera_demo.py",
+      "tests/q1q5/test_demo_track_boxes.py",
+      "tests/q1q5/test_nl_query_parse.py",
+      "tests/q1q5/test_clock_mapping.py"
+    ],
+    "add_changed_under": ["tests/q1q5"],
+    "max_skipped": 0,
+    "timeout_s": 1200
+  },
+  "dependency_smoke": {"name": "dependency-smoke", "timeout_s": 900},
+  "server": {"expected_runs": 6, "start_timeout_s": 600},
+  "b05_replay": {
+    "bundle": "data/p1-v4",
+    "manifest_sha256": "6e9a0a4c5494b0bffad24dea0315b903216fcf8108a0c675d749466f4cb1f1d7"
+  },
+  "browser": [
+    {
+      "name": "rule-real-e2e-900",
+      "script": "tests/browser/ui-redesign/real-e2e.mjs",
+      "env": {"UI_QA_BASE_URL": "{server_origin}", "UI_QA_OUTPUT": "{out}", "UI_QA_HEIGHT": "900", "UI_QA_REQUIRE_8CAM": "1"},
+      "receipt": "browser-results.json",
+      "kind": "real-e2e",
+      "timeout_s": 1800
+    },
+    {
+      "name": "rule-real-e2e-1300",
+      "script": "tests/browser/ui-redesign/real-e2e.mjs",
+      "env": {"UI_QA_BASE_URL": "{server_origin}", "UI_QA_OUTPUT": "{out}", "UI_QA_HEIGHT": "1300", "UI_QA_REQUIRE_8CAM": "1"},
+      "receipt": "browser-results.json",
+      "kind": "real-e2e",
+      "timeout_s": 1800
+    },
+    {
+      "name": "recorded-full-flow",
+      "script": "tests/browser/ui-redesign/recorded-full-flow.mjs",
+      "args": ["{workbench_url}", "{out}"],
+      "receipt": "full-flow-receipt.json",
+      "kind": "check-list",
+      "timeout_s": 1800
+    },
+    {
+      "name": "red-b1-demo",
+      "script": "tests/browser/ui-redesign/red-b1-demo.mjs",
+      "args": ["{workbench_url}", "{replay_url}", "{out}"],
+      "receipt": "receipt.json",
+      "kind": "check-list",
+      "timeout_s": 1200
+    },
+    {
+      "name": "recorded-query-followups",
+      "script": "tests/browser/ui-redesign/recorded-query-followups.mjs",
+      "env": {"UI_QA_BASE_URL": "{server_origin}", "UI_QA_OUTPUT": "{out}"},
+      "receipt": "browser-checks.json",
+      "kind": "check-count",
+      "timeout_s": 1200
+    }
+  ]
+}
