@@ -151,7 +151,11 @@ test('browser menu, Begin, drag movement, private log and URL bypass', {skip: !p
   await page.waitForFunction(()=>!document.querySelector('#ab-begin').disabled);
   await page.screenshot({path:path.join(out,'menu.png')});await page.click('#ab-begin');
   await page.waitForFunction(()=>window.__ready===true,{timeout:60000});await page.waitForFunction(()=>window.__log?.ticks.length>0);
-  assert.equal(await page.$eval('#op',el=>getComputedStyle(el).display),'grid','shared LIVE styles load in fixture');
+  const layout = await page.$eval('#op', element => {
+    const style = getComputedStyle(element);
+    return {position: style.position, inset: style.inset, overflow: style.overflow};
+  });
+  assert.deepEqual(layout, {position: 'fixed', inset: '0px', overflow: 'hidden'}, 'operator fills the viewport using shared LIVE styles');
   assert.equal(await page.$('#ab-menu'),null);assert.equal(await page.$('#sentence'),null);assert.equal(await page.$('#who'),null);
   const initial=await page.evaluate(()=>({p:__op.P0,keys:Object.keys(__op),run:__log.run_id,actor:__log.actor_id,session:__log.session_id}));
   assert.deepEqual(initial.keys,['P0']);assert.equal(initial.run,'B4-1-v2-4actor');assert.equal(initial.actor,'T');
@@ -161,7 +165,6 @@ test('browser menu, Begin, drag movement, private log and URL bypass', {skip: !p
   await page.screenshot({path:path.join(out,'after-drag.png')});
   await page.evaluate(()=>__setKeys({w:true}));await new Promise(r=>setTimeout(r,350));await page.evaluate(()=>__setKeys({w:false}));
   const afterMove=await page.evaluate(()=>__op.P0);assert.ok(afterMove.x>initial.p.x+.02,JSON.stringify({initial,afterMove}));assert.ok(Math.abs(afterMove.y-initial.p.y)<.01);
-  await page.keyboard.press('Escape');assert.equal(await page.$('#ab-menu'),null);
   const log=await page.evaluate(()=>__log);assert.equal(log.schema_version,'live-ab.a-log.v1');assert.equal(log.session_id,initial.session);assert.ok(log.ticks.every(t => !('gt_visible' in t) && t.actors.length === 4
     && t.actors.every(actor => Array.isArray(actor.gt_visible))
     && Object.keys(t.pause_player_i).length === 3 && Object.keys(t.pause_script_i).length === 3
@@ -178,6 +181,8 @@ test('browser menu, Begin, drag movement, private log and URL bypass', {skip: !p
   const saved=JSON.parse(fs.readFileSync(downloaded,'utf8'));assert.equal(saved.schema_version,'live-ab.a-log.v1');assert.equal(saved.session_id,initial.session);
   assert.ok(headers.length>0);for(const h of headers)for(const key of ['actors','actor_id','run_id','gt_visible','view_yaw','pause_total_i'])assert.ok(!JSON.stringify(h).includes(key),key);
   assert.equal(requests.filter(r=>r.url.startsWith('/track/')).length,0);assert.equal(errors.length,0,errors.join('\n'));
+  await Promise.all([page.waitForNavigation({waitUntil:'domcontentloaded'}), page.keyboard.press('Escape')]);
+  await page.waitForSelector('#ab-menu');
   const fallback=await browser.newPage();
   await fallback.evaluateOnNewDocument(()=>{const original=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(type,...args){return type.includes('webgl')?null:original.call(this,type,...args);};});
   await fallback.goto(`${base}/?mouse=drag`);await fallback.waitForSelector('[data-actor=\"C\"]');await fallback.click('[data-actor=\"A\"]');

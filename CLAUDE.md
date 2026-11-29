@@ -4,7 +4,7 @@
 
 Read in this order:
 
-1. The task's brief, or, for a coordinating session, the handoff: `docs/agents/COORDINATOR_HANDOFF_20261127b.md`, a snapshot of 2026-11-27 (current decisions and state live on the pinned task board [#93](https://github.com/Polalalabear/amidst/issues/93)).
+1. The task's brief, or, for a coordinating session, the handoff: `docs/agents/COORDINATOR_HANDOFF_20261130.md`, a snapshot of 2026-11-30 (current decisions and state live on the pinned task board [#93](https://github.com/Polalalabear/amidst/issues/93)).
 2. `docs/agents/Q1Q5_BASELINE_ACCEPTANCE_PLAN.md` (acceptance criteria AC1–AC8 and the Codex/Claude split) and the two-line plan (`docs/agents/Q1Q5_TWO_LINE_PLAN_20261027.md`).
 3. `docs/evaluation/Q5_DECISION_WINDOW_D79.md` (the D79 decision-window document).
 4. `docs/specs/Q1Q5_PRODUCT_SPEC.md` (the Q1–Q5 product specification).
@@ -28,9 +28,49 @@ The coordinator updates [`docs/operations/Q1Q5_PROGRESS.md`](docs/operations/Q1Q
 
 When the user asks for a handoff, the coordinator first lists all work, grouped by type, and for each item writes the expected output, the progress and what is blocking it. It then writes the handoff message and the handoff document (`docs/agents/COORDINATOR_HANDOFF_<date>.md`, committed to GitHub). The new coordinating conversation after the handoff replies in Traditional Chinese throughout (D255).
 
+### 用量與交接節奏（使用者 2026-11-28，D420）
+
+- context 達到 80% 就照上面的「Handoff」準備交接。
+- 五小時額度達到 95% 時，用排程在 `resetsAt` 後約 5 分鐘叫醒協調對話，目標是繼續工作。
+- 待使用者看的項目先擱著（狀態記在 issue 上），去認領其他能認領的 `ready` 工作，開子 session 去做，不要空等。
+- 每個子 session 的 brief 都要寫入 AGENTS.md 的「開工前先分析」規則（D420）：結構性問題先分析並對照專案目的，簡單工作檢查架構、設計、資料流、關卡判斷與最新進度；以實際程式碼為準，改了要同步文件。
+
+## Neon through the `agy` CLI（使用者 2026-11-29，D429）
+
+Neon (Gemini, the Antigravity CLI `agy`, already signed in on this Mac) can do any work a Claude sub-session can: formal reviews and re-reviews, merges after an APPROVE with CI green (D305), status and #93 updates, report backfills and file-writing tasks. Claude calls it directly from Bash; the user does not have to relay anything.
+
+- Headless command (flags before `-p`, because `-p` takes the next word as its prompt):
+
+  ```sh
+  cd ~/amidst && agy --effort medium --settings '{"permissions":{"allow":["command(gh *)","command(gh)"]}}' -p "<brief>" > <scratchpad>/neon-<task>.log 2>&1
+  ```
+
+  Run it with `run_in_background` and read the log when it finishes; several read-only reviews can run in parallel. For writing tasks add only the commands the task needs to `allow` (for example `git` and the focused test command), never everything.
+- Never use `--dangerously-skip-permissions`; `--mode auto` is not available on this account.
+- The brief follows the same rules as a Claude sub-session brief: issue and PR numbers, exact files, the checks to make, whether it may merge (merge commit only, never delete branches), where to post the result, and the AGENTS.md「開工前先分析」rule. Geometry, projection, inference-input or GT-isolation changes (complex code) are reviewed by Neon but decided by Opus; Neon does not merge those.
+- File-writing tasks follow the clone rules above (scratchpad clone, own `neon/feat-<line>` branch, non-overlapping files, counts toward the three writers).
+- Neon's GitHub comments are signed `（Neon／agy）`; the result record's `Model / effort` line says Neon / Gemini and the effort used.
+
+## Codex through the `codex` CLI（使用者 2026-11-30，D446）
+
+Codex (codex-cli, signed in with the user's ChatGPT account on this Mac) can also be called directly by Claude from Bash, the same way as Neon (D429); the user does not have to relay these tasks. Tasks that need the user's own Codex conversation context are still relayed by the user.
+
+- Read-only work (reviews, inventory, checking numbers) runs with the read-only sandbox, which cannot change files, so it may run in `~/amidst`:
+
+  ```sh
+  codex exec -s read-only -C ~/amidst -o <scratchpad>/codex-<task>.md "<brief>" > <scratchpad>/codex-<task>.log 2>&1
+  ```
+
+  Run it with `run_in_background` and read the `-o` file when it finishes.
+- File-writing work uses `-s workspace-write -C <scratchpad clone>` only, never `~/amidst`. It follows the clone rules above (its own `codex/feat-<line>` branch, non-overlapping files, counts toward the three writers). Claude commits, pushes and opens the PR after checking the diff.
+- Never use `--dangerously-bypass-approvals-and-sandbox` or `-s danger-full-access`.
+- The sandbox has no network, so Codex does not run `gh`: it writes its result to the `-o` file, and Claude (or a sub-session) posts it to GitHub, signed `（Codex／CLI）`. The result record's `Model / effort` line says Codex CLI and the model used.
+- Briefs follow the Neon rules: issue and PR numbers, exact files, the checks to make, where the result goes, and the AGENTS.md「開工前先分析」rule. Codex does not merge. Complex code it writes gets the usual Sonnet review and Opus decision.
+- Codex's ownership split above is unchanged. The CLI uses the user's ChatGPT Codex quota, shared with the user's own Codex conversations; it is not a paid API call and does not go through `ApiGuard`. If Codex reports its usage limit, stop sending it work and say so.
+
 ## Choosing model and effort for sub-sessions
 
-The coordinating session plans, decides, writes briefs and reads reports. It does not do task work inline: opening branches, reviews, issue comments and result records go to sub-sessions. When it dispatches a task to a new Claude Code session, it sets `model` and `effort` on `start_session` from the table below. You can only choose a model at or below the coordinator's and an effort no higher than its own. Opus is for decisions: design and architecture changes, deletion and merge decisions, and formal acceptance. Sonnet does formal code review and technical verification. Haiku does simple routine tasks, inventory and retrieval. These settings do not apply to Codex tasks; the user picks Codex's model.
+The coordinating session plans, decides, writes briefs and reads reports. It does not do task work inline: opening branches, reviews, issue comments and result records go to sub-sessions. When it dispatches a task to a new Claude Code session, it sets `model` and `effort` on `start_session` from the table below. You can only choose a model at or below the coordinator's and an effort no higher than its own. Opus is for decisions: design and architecture changes, deletion and merge decisions, and formal acceptance. Sonnet does formal code review and technical verification. Haiku does simple routine tasks, inventory and retrieval. These settings do not apply to Codex tasks: the user picks Codex's model for relayed tasks, and CLI tasks (D446) use the Codex default model unless the brief needs another.
 
 | Task type | Examples | Model | Effort |
 | --- | --- | --- | --- |
