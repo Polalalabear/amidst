@@ -15,6 +15,7 @@ import json
 import math
 import sys
 from collections import Counter, defaultdict, deque
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -34,6 +35,10 @@ B1_GRAPH = ROOT / 'configs/q1q5/graphs/r004/camera_graph_v3.json'          # the
 CLASS_GRAPH = ROOT / 'configs/q1q5/graphs/r004/camera_graph_v3_1.json'     # the graph of the error categories (§7.3)
 PACK_MANIFEST_SHA = 'e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be'
 MAC_INDEX_SHA = '403718ac45cb4f3b804cae79aa6cbd0eb195c1ad5e69a679b0f05d4178548e7a'
+B1_GRAPH_SHA = '9896be113bf6e2b5f2d9344f1227484674fda2c2bb983d32a70d8ffcc4adfc7e'
+CLASS_GRAPH_SHA = 'e250413a0d0a2aeb61bd98bb1763236b1e39127f919cee1ee3ca3bd906b78409'
+# The same 28-line list for the approved §7.7 set: 16 rebuilt E3 files (e3_gt_rebuild.mjs, deterministic) + 12 E6 originals.
+REBUILT_GT_LIST_SHA = 'd29f30614cbf9c65d424715fce03ede8d892c3517b0df65bffc505104d1bfb69'
 GT_LIST_SHA = 'bea9a8fe84d8b3ce30c08f1e339ce9e29f53e78b4f068b431a229d2eefb06f8f'  # 28 'case_id sha256' lines (E8 r1)
 E8_B1 = {'follow_rate': 0.7534, 'wrong_person_s': 130.2, 'wrong_camera_s': 84.4, 'lost_s': 138.4, 'false_lock_s': 117.2,
          'dp_correct': 62, 'dp_n': 116}
@@ -67,6 +72,13 @@ def seconds(ticks: int) -> float:
 
 def share(part: float, whole: float) -> float | None:
     return round(part / whole, 4) if whole else None
+
+
+def load_graph(path: Path, want_sha: str) -> dict:
+    """A preregistered graph, refused unless its bytes are the ones named in §7.1."""
+    if sha_file(path) != want_sha:
+        raise SystemExit(f'G0A_GRAPH_PIN_MISMATCH {Path(path).name}')
+    return json.loads(Path(path).read_text())
 
 
 # ------------------------------------------------------------------------------------------------ shared definitions (§7.2)
@@ -312,7 +324,10 @@ class OracleDecider(H.E8HandoffDecider):
         if visible and correct and not set(correct) & allowed:
             self.diag['correct_option_outside_allowed'] += 1
         self.diag[f'display_{state}'] += 1
-        return oracle_answer(visible, state, correct, allowed), None, 0.0
+        answer = oracle_answer(visible, state, correct, allowed)
+        if answer['answer'] == 'NOT_VISIBLE':      # rule 1 (target unseen) and rule 4 (wrong box, nothing to point at) apart
+            self.diag['not_visible_wrong_display' if visible else 'not_visible_target_unseen'] += 1
+        return answer, None, 0.0
 
 
 # ------------------------------------------------------------------------------------------------ inputs
@@ -348,6 +363,28 @@ def gt_source_of(cid: str, path: Path, raw: bytes, doc: dict, pins: dict) -> str
     if pins.get(cid) != digest:
         raise SystemExit(f'GT_ORIGINAL_PIN_MISMATCH {cid}')
     return 'original'
+
+
+def check_gt_set(inp: dict) -> str:
+    """'original' = the E8 r1 pinned list; 'rebuilt' = exactly the approved §7.7 set (every E3 case rebuilt, every E6 case original,
+    contents equal to the reviewed list). A matching folder checksum or B1 score is not enough: other GT can leave both unchanged."""
+    if inp['gt_list_sha256'] == GT_LIST_SHA:
+        return 'original'
+    rebuilt = {c for c, s in inp['gt_source_by_case'].items() if s == 'rebuilt'}
+    e3 = {c for c, m in inp['cases'].items() if m['dataset_group'] == 'e3'}
+    if inp['gt_list_sha256'] != REBUILT_GT_LIST_SHA or rebuilt != e3:
+        raise SystemExit(f"GT_SET_NOT_APPROVED list sha256 {inp['gt_list_sha256']} rebuilt {sorted(rebuilt)}")
+    return 'rebuilt'
+
+
+def check_tick_coverage(inp: dict) -> None:
+    """The scorer silently skips a tick without a GT row, so every B1 and detection tick must have exactly one, with the target."""
+    for cid in sorted(inp['cases']):
+        ticks = [t['tick'] for t in inp['gt'][cid]['ticks']]
+        have = {t['tick'] for t in inp['gt'][cid]['ticks'] if any(a['id'] == TARGET for a in t['actors'])}
+        need = {r['tick'] for r in inp['b1'][cid]} | {r['tick'] for r in inp['ticks'][cid]}
+        if len(ticks) != len(set(ticks)) or not need <= have:
+            raise SystemExit(f'GT_TICKS_DO_NOT_COVER {cid}')
 
 
 def f4_case_differences(per_case: dict, report: dict) -> tuple[int, list]:
@@ -475,15 +512,18 @@ def breakdown(S, inp: dict, classes: dict, graph: dict) -> dict:
                 raise SystemExit(f'BREAKDOWN_NOT_EXHAUSTIVE {cid} {name} {got} != {want}')
         per_case[cid] = {k: {c: seconds(n) for c, n in sorted(v.items())} for k, v in case.items()}
     n_wc, n_wp, n_fl = sum(wc['primary'].values()), sum(wp.values()), sum(fl_on.values())
-    return {'wrong_camera': {'seconds': seconds(n_wc), 'categories': tally(wc['primary'], n_wc),
-                             'unreachable_or_too_fast_share': share(wc['primary']['GRAPH_UNREACHABLE'] + wc['primary']['TOO_FAST'], n_wc),
-                             'sensitivity': {name: {'categories': tally(c, n_wc), 'unreachable_or_too_fast_share':
-                                                    share(c['GRAPH_UNREACHABLE'] + c['TOO_FAST'], n_wc)}
+
+    def pruned(c):
+        part = c['GRAPH_UNREACHABLE'] + c['TOO_FAST']
+        return {'unreachable_or_too_fast_share': share(part, n_wc), 'unreachable_or_too_fast_ticks': [part, n_wc]}
+    same = wp['SAME_COLOR_A'] + wp['SAME_COLOR_B']
+    return {'wrong_camera': {'seconds': seconds(n_wc), 'categories': tally(wc['primary'], n_wc), **pruned(wc['primary']),
+                             'sensitivity': {name: {'categories': tally(c, n_wc), **pruned(c)}
                                              for name, c in wc.items() if name != 'primary'},
                              'crosstab_seconds': {k: {c: seconds(n) for c, n in sorted(v.items())} for k, v in sorted(cross.items())},
                              'segments': segments},
             'wrong_person': {'seconds': seconds(n_wp), 'categories': tally(wp, n_wp),
-                             'same_color_share': share(wp['SAME_COLOR_A'] + wp['SAME_COLOR_B'], n_wp)},
+                             'same_color_share': share(same, n_wp), 'same_color_ticks': [same, n_wp]},
             'false_lock': {'seconds': seconds(n_fl), 'locked_on': tally(fl_on, n_fl), 'origin': tally(fl_origin, n_fl),
                            'locked_on_by_origin': tally(fl_cross, n_fl)},
             'per_case': per_case}
@@ -522,20 +562,34 @@ def gain(S, inp: dict, arm: dict, b1: dict) -> dict:
         return 1 - sum(a for v in vs for a, _ in v) / base if base else None
     point = reduction(list(clusters.values()))
     ci = S.cluster_bootstrap({k: sorted(v) for k, v in clusters.items()}, reduction)
-    return {'delta_vs_b1': delta, 'wrong_person_reduction': None if point is None else round(point, 4),
+    ticks = [round(g['totals']['wrong_person_s'] / TICK_S) for g in (arm, b1)]
+    return {'delta_vs_b1': delta, 'wrong_person_reduction': None if point is None else round(point, 4), 'wrong_person_ticks': ticks,
             'wrong_person_reduction_ci95_family_bootstrap': None if ci is None else [round(x, 4) for x in ci]}
 
 
 # ------------------------------------------------------------------------------------------------ verdicts (§7.6)
-def verdicts(r: float | None, unreachable_or_fast_share: float | None, same_color_share: float | None) -> dict:
-    """The three frozen thresholds; an empty denominator is UNDEFINED, never a pass or a fail."""
+def ratio(part: int, whole: int) -> Fraction | None:
+    return Fraction(part, whole) if whole else None
+
+
+def verdicts(r, unreachable_or_fast_share, same_color_share) -> dict:
+    """The three frozen thresholds on exact ratios (rounded only for output); an empty denominator is UNDEFINED."""
+    def exact(v):
+        return v if v is None or isinstance(v, Fraction) else Fraction(repr(v))
+
+    def shown(v):
+        return None if v is None else round(float(v), 4)
+
     def over(value, yes, no):
-        return 'UNDEFINED' if value is None else yes if value >= 0.40 else no
-    agent = ('UNDEFINED' if r is None else 'STOP_AGENT_LINE' if r < 0.30 else 'AGENT_AFTER_N1' if r <= 0.60 else 'ADVANCE_N3_N5')
-    return {'agent_line': {'r': r, 'verdict': agent},
-            'n1_n2': {'share': unreachable_or_fast_share,
+        return 'UNDEFINED' if value is None else yes if exact(value) >= Fraction(2, 5) else no
+    x = exact(r)
+    agent = ('UNDEFINED' if x is None else 'STOP_AGENT_LINE' if x < Fraction(3, 10) else
+             'AGENT_AFTER_N1' if x <= Fraction(3, 5) else 'ADVANCE_N3_N5')
+    return {'agent_line': {'r': shown(r), 'verdict': agent},
+            'n1_n2': {'share': shown(unreachable_or_fast_share),
                       'verdict': over(unreachable_or_fast_share, 'PRIORITISE_N1_N2', 'NO_PRIORITY_FROM_THIS_CRITERION')},
-            'n6': {'share': same_color_share, 'verdict': over(same_color_share, 'RECOMMEND_N6', 'NOT_RECOMMENDED_BY_THIS_CRITERION')}}
+            'n6': {'share': shown(same_color_share),
+                   'verdict': over(same_color_share, 'RECOMMEND_N6', 'NOT_RECOMMENDED_BY_THIS_CRITERION')}}
 
 
 def analyze(S, inp: dict, b1_graph: dict, class_graph: dict) -> dict:
@@ -547,9 +601,10 @@ def analyze(S, inp: dict, b1_graph: dict, class_graph: dict) -> dict:
         rows, info = replay_arm(S, inp, b1_graph, mode, only)
         scored = score_group(S, inp, rows, regime_of)
         arms[name] = {**{k: scored[k] for k in ('totals', 'per_case', 'per_family')}, **gain(S, inp, scored, b1), **info}
-    v = verdicts(arms['ORACLE_PERFECT']['wrong_person_reduction'], parts['wrong_camera']['unreachable_or_too_fast_share'],
-                 parts['wrong_person']['same_color_share'])
-    flips = {name: verdicts(None, d['unreachable_or_too_fast_share'], None)['n1_n2']['verdict'] != v['n1_n2']['verdict']
+    arm_ticks, b1_ticks = arms['ORACLE_PERFECT']['wrong_person_ticks']
+    v = verdicts(ratio(b1_ticks - arm_ticks, b1_ticks), ratio(*parts['wrong_camera']['unreachable_or_too_fast_ticks']),
+                 ratio(*parts['wrong_person']['same_color_ticks']))
+    flips = {name: verdicts(None, ratio(*d['unreachable_or_too_fast_ticks']), None)['n1_n2']['verdict'] != v['n1_n2']['verdict']
              for name, d in parts['wrong_camera']['sensitivity'].items()}
     v['n1_n2']['sensitivity_changes_verdict'] = flips
     return {'b1': {k: b1[k] for k in ('totals', 'per_case', 'per_family')}, 'breakdown': parts, 'arms': arms, 'verdicts': v}
@@ -572,16 +627,16 @@ def main(argv: list[str] | None = None) -> int:
     a = ap.parse_args(argv)
     if sha_file(a.pack / 'MANIFEST.sha256') != PACK_MANIFEST_SHA or sha_file(a.mac_index) != MAC_INDEX_SHA:
         raise SystemExit('G0A_PIN_MISMATCH')
+    b1_graph, class_graph = load_graph(B1_GRAPH, B1_GRAPH_SHA), load_graph(CLASS_GRAPH, CLASS_GRAPH_SHA)
     n_files = verify_pack(a.pack)
     S = F4.load_scorer(SCORER)
     inp = load_inputs(a.pack, a.mac_index, a.gt_dir)
-    pinned = inp['gt_list_sha256'] == GT_LIST_SHA
+    gt_set = check_gt_set(inp)
+    check_tick_coverage(inp)
+    pinned = gt_set == 'original'
     rebuilt = sorted(c for c, s in inp['gt_source_by_case'].items() if s == 'rebuilt')
     if rebuilt and not (a.allow_rebuilt_gt and a.f4_report):
         raise SystemExit(f'GT_REBUILT_NEEDS_DECISION_AND_F4_REPORT {rebuilt}')
-    if not rebuilt and not pinned:
-        raise SystemExit(f"GT_PIN_MISMATCH list sha256 {inp['gt_list_sha256']}")
-    b1_graph, class_graph = json.loads(B1_GRAPH.read_text()), json.loads(CLASS_GRAPH.read_text())
     rows, _ = replay_arm(S, inp, b1_graph, None, None)
     gate_b = {cid: H.b1_reproduced(rows[cid], inp['b1'][cid]) for cid in sorted(inp['cases'])}
     failed = [c for c, r in gate_b.items() if not r['ok']]
@@ -604,7 +659,7 @@ def main(argv: list[str] | None = None) -> int:
             'gates': {'G0a_pack_files_verified': n_files, 'G0b_b1_reproduced_cases': len(gate_b) - len(failed),
                       'G0c_b1_totals': got, 'G0d_f4_per_case': g0d},
             'inputs': {'pack_manifest_sha256': PACK_MANIFEST_SHA, 'mac_index_sha256': MAC_INDEX_SHA,
-                       'gt_source': 'rebuilt' if rebuilt else 'original', 'gt_source_by_case': inp['gt_source_by_case'],
+                       'gt_source': gt_set, 'gt_source_by_case': inp['gt_source_by_case'],
                        'gt_pinned_to_e8_r1': pinned, 'gt_list_sha256': inp['gt_list_sha256'], 'gt_sha256': inp['gt_sha256'],
                        'scorer_sha256': F4.SCORER_SHA, 'b1_graph_sha256': sha_file(B1_GRAPH),
                        'class_graph_sha256': sha_file(CLASS_GRAPH)},

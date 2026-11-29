@@ -1,6 +1,7 @@
 """#845 stage 0 (preregistration §7): synthetic data only, no LOCAL artifact and no real Ground Truth."""
 import json
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 import pytest
@@ -126,6 +127,12 @@ def test_verdict_thresholds():
     assert v(0.6001)['agent_line']['verdict'] == 'ADVANCE_N3_N5'
     assert v(0, 0.40)['n1_n2']['verdict'] == 'PRIORITISE_N1_N2' and v(0, 0.39)['n1_n2']['verdict'].startswith('NO_PRIORITY')
     assert v(0, 0, 0.40)['n6']['verdict'] == 'RECOMMEND_N6' and v(0, 0, 0.39)['n6']['verdict'].startswith('NOT_')
+    # exact ratios decide: both of these print as the threshold after rounding
+    near = v(Fraction(2402, 4003), Fraction(1601, 4003), Fraction(1601, 4003))
+    assert near['n1_n2'] == {'share': 0.4, 'verdict': 'NO_PRIORITY_FROM_THIS_CRITERION'} and near['n6']['verdict'].startswith('NOT_')
+    assert near['agent_line'] == {'r': 0.6, 'verdict': 'ADVANCE_N3_N5'}
+    assert v(Fraction(3, 5))['agent_line']['verdict'] == v(Fraction(3, 10))['agent_line']['verdict'] == 'AGENT_AFTER_N1'
+    assert T.ratio(1, 0) is None and v(None, None, None)['agent_line']['verdict'] == 'UNDEFINED'
 
 
 # ------------------------------------------------------------------------------------------------ closed loop on a synthetic scene
@@ -185,6 +192,8 @@ def test_closed_loop_oracle_and_breakdown_are_exhaustive_and_deterministic(tmp_p
     perfect = arms['ORACLE_PERFECT']
     assert perfect['totals']['wrong_person_s'] < b1['wrong_person_s']
     assert perfect['wrong_person_reduction'] > 0 and perfect['answers']['SELECT'] >= 1
+    d = perfect['diagnostics']
+    assert perfect['answers'].get('NOT_VISIBLE', 0) == d.get('not_visible_target_unseen', 0) + d.get('not_visible_wrong_display', 0)
     assert set(arms) == set(T.ARMS)
     assert set(arms['ORACLE_PERFECT@AMBIGUOUS_ONLY'].get('asks') or {}) <= {'AMBIGUOUS'}
     assert json.dumps(first, sort_keys=True) == json.dumps(T.analyze(S, inp, graph, graph), sort_keys=True)
@@ -227,6 +236,36 @@ def test_gt_source_accepts_only_pinned_originals_or_listed_rebuilds(tmp_path):
     (tmp_path / 'SHA256SUMS').write_text(f'{digest}  gt-boxes/E3-A1.a-log.json\n')
     assert T.gt_source_of('E3-A1', path, raw, doc, {}) == 'rebuilt'
     assert len(T.original_pins()) >= 28
+
+
+def test_graph_must_be_the_preregistered_bytes(tmp_path):
+    assert T.load_graph(T.CLASS_GRAPH, T.CLASS_GRAPH_SHA)['transitions'] and T.load_graph(T.B1_GRAPH, T.B1_GRAPH_SHA)['transitions']
+    changed = tmp_path / 'camera_graph_v3_1.json'
+    changed.write_text(json.dumps({**json.loads(T.CLASS_GRAPH.read_text()), 'transitions': []}))
+    with pytest.raises(SystemExit, match='G0A_GRAPH_PIN_MISMATCH'):
+        T.load_graph(changed, T.CLASS_GRAPH_SHA)
+
+
+def test_only_the_e8_list_or_the_approved_rebuilt_set_is_scored():
+    cases = {'E3-A1': {'dataset_group': 'e3'}, 'E6-S01': {'dataset_group': 'e6'}}
+    inp = {'cases': cases, 'gt_list_sha256': T.GT_LIST_SHA, 'gt_source_by_case': {'E3-A1': 'original', 'E6-S01': 'original'}}
+    assert T.check_gt_set(inp) == 'original'
+    approved = {**inp, 'gt_list_sha256': T.REBUILT_GT_LIST_SHA, 'gt_source_by_case': {'E3-A1': 'rebuilt', 'E6-S01': 'original'}}
+    assert T.check_gt_set(approved) == 'rebuilt'
+    for bad in ({**approved, 'gt_list_sha256': '0' * 64},                       # other contents, whatever its own folder claims
+                {**approved, 'gt_source_by_case': inp['gt_source_by_case']},
+                {**approved, 'gt_source_by_case': {'E3-A1': 'rebuilt', 'E6-S01': 'rebuilt'}}):
+        with pytest.raises(SystemExit, match='GT_SET_NOT_APPROVED'):
+            T.check_gt_set(bad)
+
+
+def test_every_scored_tick_needs_one_gt_row_with_the_target():
+    row = lambda k, who='T': {'tick': k, 'actors': [{'id': who}]}
+    base = {'cases': {'C': {}}, 'b1': {'C': [{'tick': 0}, {'tick': 1}]}, 'ticks': {'C': [{'tick': 1}]}}
+    T.check_tick_coverage({**base, 'gt': {'C': {'ticks': [row(0), row(1), row(2)]}}})
+    for ticks in ([row(0)], [row(0), row(1), row(1)], [row(0), row(1, 'A')]):
+        with pytest.raises(SystemExit, match='GT_TICKS_DO_NOT_COVER'):
+            T.check_tick_coverage({**base, 'gt': {'C': {'ticks': ticks}}})
 
 
 def test_f4_per_case_gate():
