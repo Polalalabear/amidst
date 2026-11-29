@@ -1829,6 +1829,110 @@
    "value": "ABSTAIN",
    "source": "report/data/e8_vega_results.json:/r2/diag_e3c2_t78/status"
   },
+  "E8B.OAI.model": {
+   "value": "gpt-6.1-terra",
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/model"
+  },
+  "E8B.OAI.verdict": {
+   "value": "USABLE",
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/verdict"
+  },
+  "E8B.OAI.rounds_2plus": {
+   "value": 119,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/p1/rounds_2plus"
+  },
+  "E8B.OAI.hits": {
+   "value": 102,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/p1/hits"
+  },
+  "E8B.OAI.hit_rate": {
+   "value": 0.8571,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/p1/hit_rate"
+  },
+  "E8B.OAI.uniform_expected": {
+   "value": 43.15,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/p1/uniform_expected"
+  },
+  "E8B.OAI.p_one_tailed": {
+   "value": 4.890803740214051e-36,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/p1/p_one_tailed"
+  },
+  "E8B.OAI.always_first_option_hits": {
+   "value": 58,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/p1/always_first_option_hits"
+  },
+  "E8B.OAI.holm_reject": {
+   "value": true,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/holm/OAI/reject"
+  },
+  "E8B.OAI.holm_threshold": {
+   "value": 0.025,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/holm/OAI/threshold"
+  },
+  "E8B.QWEN7B.model": {
+   "value": "Qwen/Qwen2.5-VL-7B-Instruct @ cc594898137f460bfe9f0759e9844b3ce807cfb5",
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/model"
+  },
+  "E8B.QWEN7B.verdict": {
+   "value": "NOT_USABLE",
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/verdict"
+  },
+  "E8B.QWEN7B.rounds_2plus": {
+   "value": 119,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/p1/rounds_2plus"
+  },
+  "E8B.QWEN7B.hits": {
+   "value": 46,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/p1/hits"
+  },
+  "E8B.QWEN7B.hit_rate": {
+   "value": 0.3866,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/p1/hit_rate"
+  },
+  "E8B.QWEN7B.uniform_expected": {
+   "value": 43.15,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/p1/uniform_expected"
+  },
+  "E8B.QWEN7B.p_one_tailed": {
+   "value": 0.2977078862426313,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/p1/p_one_tailed"
+  },
+  "E8B.QWEN7B.always_first_option_hits": {
+   "value": 58,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/p1/always_first_option_hits"
+  },
+  "E8B.QWEN7B.holm_reject": {
+   "value": false,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/holm/QWEN7B/reject"
+  },
+  "E8B.QWEN7B.holm_threshold": {
+   "value": 0.05,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/holm/QWEN7B/threshold"
+  },
+  "E8B.OAI.cost_usd": {
+   "value": 0.449501,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/cost/usd"
+  },
+  "E8B.OAI.calls": {
+   "value": 249,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/cost/calls"
+  },
+  "E8B.OAI.api_s_p95": {
+   "value": 5.088,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/secondary/api_s_p95"
+  },
+  "E8B.OAI.end_to_end_p95_s": {
+   "value": 5.226159999999999,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/expansion/end_to_end_p95_s"
+  },
+  "E8B.OAI.model_follow_rate": {
+   "value": 0.8583,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/p2/model_1hz/follow_rate"
+  },
+  "E8B.OAI.b1_follow_rate": {
+   "value": 0.6583,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/p2/b1_1hz/follow_rate"
+  },
   "E8_VEGA.design.rounds": {
    "value": 129,
    "source": "docs/operations/E8_VEGA_VISUAL_PATROL_DECISION_20261129.md:39"
