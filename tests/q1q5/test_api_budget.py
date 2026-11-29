@@ -295,3 +295,67 @@ def test_unknown_usage_and_errors_stay_worst_case_with_cache_prices(tmp_path):
 @pytest.mark.parametrize('value', [None, 'not json', b'\xff', {'usage': []}, {'usage': {'input_tokens_details': []}}])
 def test_malformed_response_usage_is_unknown(value):
     assert ab.response_cached_tokens(value, 1000) is None
+
+
+# ---- audio pricing (#836): per-character TTS and per-minute transcription through the same guard ----
+AUDIO_PRICES = {'tts-1-hd': {'usd_per_mchar': 30.0}, 'gpt-4o-mini-tts': {'usd_per_audio_minute': 0.015},
+                'whisper-1': {'usd_per_audio_minute': 0.006}, 'bad': {'usd_per_mchar': 'x'}}
+
+
+def audio_guard(tmp_path, **kw):
+    return guard(tmp_path, prices=AUDIO_PRICES, **kw)
+
+
+def test_estimate_audio_cost_per_char_and_minute_and_unusable():
+    assert ab.estimate_audio_cost(AUDIO_PRICES, 'tts-1-hd', characters=1000) == pytest.approx(0.03)
+    assert ab.estimate_audio_cost(AUDIO_PRICES, 'whisper-1', minutes=2.5) == pytest.approx(0.015)
+    for bad in (dict(model='tts-1-hd', minutes=1), dict(model='whisper-1', characters=10), dict(model='nope', characters=1),
+                dict(model='bad', characters=1), dict(model='tts-1-hd', characters=-1), dict(model='tts-1-hd', characters=float('nan')),
+                dict(model='tts-1-hd', characters=True), dict(model='tts-1-hd')):
+        assert ab.estimate_audio_cost(AUDIO_PRICES, bad.pop('model'), **bad) is None
+
+
+def test_run_audio_charges_and_records_quantity_only(tmp_path):
+    g = audio_guard(tmp_path)
+    r = g.run_audio('tts_demo', 'tts-1-hd', characters=200, fn=lambda: b'audio-bytes')
+    assert (r.allowed, r.value) == (True, b'audio-bytes') and r.est_cost_usd == pytest.approx(0.006)
+    row = json.loads(g.ledger_path.read_text().splitlines()[-1])
+    assert row['caller'] == 'tts_demo' and row['model'] == 'tts-1-hd' and row['outcome'] == 'OK' and row['characters'] == 200
+    assert row['est_cost_usd'] == pytest.approx(0.006) and row['prompt_tokens'] is None and 'audio-bytes' not in json.dumps(row)
+
+
+def test_run_audio_denials_never_call(tmp_path):
+    called = []
+    fn = lambda: called.append(1) or 'x'
+    assert ab.ApiGuard(ab.GuardConfig(prices=AUDIO_PRICES), usage_dir=tmp_path).run_audio('t', 'tts-1-hd', characters=1, fn=fn).reason == 'API_DISABLED'
+    assert audio_guard(tmp_path).run_audio('t', 'unknown', characters=1, fn=fn).reason == 'PRICE_UNKNOWN'
+    assert audio_guard(tmp_path, max_usd_total=0.0).run_audio('t', 'tts-1-hd', characters=1, fn=fn).reason == 'TOTAL_BUDGET'
+    assert audio_guard(tmp_path, max_usd_per_call=0.001).run_audio('t', 'tts-1-hd', characters=1000, fn=fn).reason == 'PER_CALL_COST_CAP'
+    assert called == []
+    rows = [json.loads(x) for x in audio_guard(tmp_path).ledger_path.read_text().splitlines()]
+    assert all(r['outcome'] == 'DENIED' for r in rows) and rows[-1]['characters'] == 1000
+
+
+def test_run_audio_error_is_charged_and_reraised_and_counts_toward_total(tmp_path):
+    g = audio_guard(tmp_path, max_usd_total=0.05)
+    def boom():
+        raise RuntimeError('provider down')
+    with pytest.raises(RuntimeError):
+        g.run_audio('t', 'whisper-1', minutes=5, fn=boom)          # 0.03 charged
+    row = json.loads(g.ledger_path.read_text().splitlines()[-1])
+    assert row['outcome'] == 'ERROR' and row['est_cost_usd'] == pytest.approx(0.03) and row['audio_minutes'] == 5
+    assert g.run_audio('t', 'whisper-1', minutes=5, fn=lambda: 'x').reason == 'TOTAL_BUDGET'   # 0.03 + 0.03 > 0.05
+
+
+def test_estimate_audio_run_dry_run():
+    cfg = ab.GuardConfig(enabled=True, max_usd_total=0.01, prices=AUDIO_PRICES)
+    out = ab.estimate_audio_run(model='tts-1-hd', calls=3, characters_per_call=1000, prices=AUDIO_PRICES, config=cfg)
+    assert out['price_known'] and out['est_total_usd'] == pytest.approx(0.09) and 'TOTAL_BUDGET' in out['would_exceed']
+    assert ab.estimate_audio_run(model='nope', calls=1, characters_per_call=1, prices=AUDIO_PRICES)['price_known'] is False
+
+
+def test_audio_price_table_is_dated_sourced_and_loads(tmp_path):
+    doc = json.loads((Path(__file__).resolve().parents[2] / 'configs/agent_eval/audio_price_table_v1.json').read_text('utf-8'))
+    assert doc['date'] == '2026-11-29' and doc['source'].startswith('https://developers.openai.com/') and doc['status'] == 'PINNED'
+    assert ab.estimate_audio_cost(doc['models'], 'tts-1', characters=1_000_000) == pytest.approx(15.0)
+    assert ab.estimate_audio_cost(doc['models'], 'gpt-4o-mini-tts', minutes=1) == pytest.approx(0.015)
