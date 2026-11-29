@@ -800,6 +800,30 @@
       "sha256": "92f0eb40487bf252224a775f2f3286a44dc9853ac2023106bf34585ff202ee78",
       "status": "現行；2026-11-29 晚補列 #835–#838，更新 #825、#826、#834、#836（PR #835）",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "D445-PROGRESS",
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "ref": "claude/docs-handoff-20261130@b2f37282f06e6b6d4ab5e4e8b88e430dd9fa8cd0",
+      "sha256": "66c3ee0553cc2557e3193ed3bc0c859d0cb0bdfa9a400dd3a8172f1074909d7e",
+      "status": "現行；2026-11-30 汰舊批次：#789、#803、#834 關閉，#831、#833、#835、#837 合併（D445）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "D445-DOCS-AGENTS",
+      "path": "AGENTS.md",
+      "ref": "claude/docs-handoff-20261130@b2f37282f06e6b6d4ab5e4e8b88e430dd9fa8cd0",
+      "sha256": "6a5b7b3b54c06f3e0460b19162d44a0c676ff8da9c33c3a87b97e7da511edad8",
+      "status": "現行；最新交接改指 20261130（D445）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "D445-DOCS-CLAUDE",
+      "path": "CLAUDE.md",
+      "ref": "claude/docs-handoff-20261130@b2f37282f06e6b6d4ab5e4e8b88e430dd9fa8cd0",
+      "sha256": "6c7c5a57f075775148636d3170c9825cd9e8f77842b33bbaebf3db7ee00d71d0",
+      "status": "現行；交接指向 20261130（D445）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     }
   ],
   "authorized_changes": [
@@ -1355,6 +1379,27 @@
       "requires_commit": "f8134e16585e7bc8d1e77e1dd409e4de1c75ec06",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "2026-11-29 晚批次補列 #835–#838，更新 #825、#826、#834、#836 狀態（D91-4）；PR #835"
+    },
+    {
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "sha256": "66c3ee0553cc2557e3193ed3bc0c859d0cb0bdfa9a400dd3a8172f1074909d7e",
+      "requires_commit": "b2f37282f06e6b6d4ab5e4e8b88e430dd9fa8cd0",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "D445：協調者交接 2026-11-30、PROGRESS 汰舊批次、AGENTS.md／CLAUDE.md 交接指向 20261130"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "6a5b7b3b54c06f3e0460b19162d44a0c676ff8da9c33c3a87b97e7da511edad8",
+      "requires_commit": "b2f37282f06e6b6d4ab5e4e8b88e430dd9fa8cd0",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "D445：協調者交接 2026-11-30、PROGRESS 汰舊批次、AGENTS.md／CLAUDE.md 交接指向 20261130"
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "6c7c5a57f075775148636d3170c9825cd9e8f77842b33bbaebf3db7ee00d71d0",
+      "requires_commit": "b2f37282f06e6b6d4ab5e4e8b88e430dd9fa8cd0",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "D445：協調者交接 2026-11-30、PROGRESS 汰舊批次、AGENTS.md／CLAUDE.md 交接指向 20261130"
     }
   ]
 }
