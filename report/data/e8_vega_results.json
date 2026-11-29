@@ -1,7 +1,7 @@
 {
   "schema": "report.e8_vega_results.v1",
-  "status": "PENDING",
-  "note": "視覺輪巡實驗結果待交付；欄位為預定結構，數值留空。結果產生後由實驗負責人覆寫本檔（status 改為 COMPLETE）。",
+  "status": "COMPLETE",
+  "note": "視覺輪巡已完成兩輪（r1 部分有效、r2 有效）。最終結論：Vega 0.8B 在此輸入設計下不能用於選人，停止此線；延遲數字有效。頂層 groups／latency 取 r2（題目修正後的有效輪）；r1、r2 細節在同名鍵。",
   "design_source": "docs/operations/E8_VEGA_VISUAL_PATROL_DECISION_20261129.md（定案文件；合併後生效）",
   "segments": [
     "E3-C2",
@@ -11,33 +11,895 @@
   "sampling": "1 Hz，129 次連續判斷＋E3-C2 第 78 tick 診斷 1 次",
   "groups": {
     "B1_same_time": {
-      "follow_rate": null,
-      "wrong_person_s": null,
-      "wrong_camera_s": null,
-      "lost_s": null,
-      "blind_false_lock_s": null
+      "follow_rate": 0.6583,
+      "wrong_person_s": 30.0,
+      "wrong_camera_s": 27.0,
+      "lost_s": 11.0,
+      "blind_false_lock_s": 1.0
     },
     "B1_5Hz": {
-      "follow_rate": null,
-      "wrong_person_s": null,
-      "wrong_camera_s": null,
-      "lost_s": null,
-      "blind_false_lock_s": null
+      "follow_rate": 0.6633,
+      "wrong_person_s": 31.0,
+      "wrong_camera_s": 27.6,
+      "lost_s": 9.6,
+      "blind_false_lock_s": 1.6
     },
     "VEGA": {
-      "follow_rate": null,
-      "wrong_person_s": null,
-      "wrong_camera_s": null,
-      "lost_s": null,
-      "blind_false_lock_s": null
+      "follow_rate": 0.2,
+      "wrong_person_s": 96.0,
+      "wrong_camera_s": 84.0,
+      "lost_s": 0.0,
+      "blind_false_lock_s": 5.0
     }
   },
   "latency": {
-    "end_to_end_warm_p50_s": null,
-    "end_to_end_warm_p95_s": null,
-    "cold_start_s": null,
-    "expired_rate": null,
-    "hardware": null
+    "end_to_end_warm_p50_s": 0.4893165654999905,
+    "end_to_end_warm_p95_s": 0.5104709637500235,
+    "cold_start_s": 0.8010255959999881,
+    "expired_rate": 0.0,
+    "hardware": "NVIDIA L4（Colab，同程序 RT-DETR＋Vega）",
+    "candidate_period_s": 0.6
   },
-  "expand_to_28": null
+  "expand_to_28": false,
+  "r1": {
+    "run_label": "r1",
+    "status": "PARTIALLY_VALID",
+    "validity": {
+      "verdict": "部分有效",
+      "valid": [
+        "管線延遲與週期（端到端暖機 p95、各段延遲、0.8 s 候選週期）",
+        "流程與資料（129 輪、GT 隔離、狀態計數、評分）"
+      ],
+      "not_valid": [
+        "Vega 看圖選框能力：品質數字只代表 r1 當時的輸入設定"
+      ],
+      "reasons": [
+        "vegaml 0.20.1 會把 instructions 靜默截在前 256 token；r1 的 instructions 為 896–1979 字元起才出現題目，保守估計題目 token 位置最少 369，129 輪全部截掉題目與歷史，估計平均只剩約 56% 的候選資料行（選項 ID 本身另送、未截）",
+        "2 個以上候選的 119 輪全部選第一個選項 P01 且全部棄答；只有單候選的 6 輪回 OK、零候選的 4 輪回 NOT_VISIBLE：輸出與畫面內容無關，綁在選項位置",
+        "unbound（離分布）126/129；棄答門檻為文字校準，影像路徑沒有自己的校準",
+        "Vega 24/120 跟對全部來自棄答後沿用起始框，不是 Vega 選出的框（逐點分類「選對」0）"
+      ],
+      "review_812_items": {
+        "1_truncation": "發生，影響全部 129 輪（題目被截）",
+        "2_drive_write_in_period_latency": "發生但影響小：build_s 最多 0.025 s，159 筆週期紀錄中 19 筆的套用 tick 晚 1 格（0.2 s）；候選週期仍為 0.8 s",
+        "3_stale_frame_when_busy": "未觸發：0 次跳輪，所有送出影格都等於送出 tick",
+        "4_reply_field_names": "發生：probs、confidence、n_tokens、latency_ms 未保存；不影響決策，只少診斷"
+      }
+    },
+    "source": {
+      "run_zip": "local/evidence/e8-vega-20261129/e8-vega-outputs/e8-vega-run-20261129-r1.zip",
+      "run_zip_sha256": "dced07013c4697e44b6e28edec1c618ee8ee4753330dcac0631cadee04959725",
+      "outer_zip": "local/evidence/e8-vega-20261129/e8-vega-outputs-20261129T031515Z-1-001.zip",
+      "outer_zip_sha256": "f9a35d4ec753cc0073ee2fbc20313625a7b5d38cf0c9620972dd91b0a79813bc",
+      "pack_manifest_sha256": "fa87372c950d1cb9a45b49abea15bf4a98dbd4f4df7a376ac5cd49bf3df6503f",
+      "scorer_sha256": "acacce396f27e0d7c8bf03d527b22272f2622376ed4a43ae6db0842353f87d08",
+      "notebook": "2026-11-29-vega-r1",
+      "git_commit": "002e62080cc697b8a94df80c1f83dc8d812f6e55",
+      "scorer_command": "scripts/evaluation/e8_vega_score_run.py（#812）",
+      "figures": [
+        "report/figures/e8_vega_r1/fig_e8v_cases.svg",
+        "report/figures/e8_vega_r1/fig_e8v_e3c2_timeline.svg",
+        "report/figures/e8_vega_r1/fig_e8v_latency.svg"
+      ]
+    },
+    "groups": {
+      "B1_same_time": {
+        "follow_rate": 0.6583,
+        "wrong_person_s": 30.0,
+        "wrong_camera_s": 27.0,
+        "wrong_person_only_s": 3.0,
+        "lost_s": 11.0,
+        "blind_false_lock_s": 1.0,
+        "visible_s": 120.0,
+        "correct_samples": 79,
+        "visible_samples": 120
+      },
+      "B1_5Hz": {
+        "follow_rate": 0.6633,
+        "wrong_person_s": 31.0,
+        "wrong_camera_s": 27.6,
+        "wrong_person_only_s": 3.4,
+        "lost_s": 9.6,
+        "blind_false_lock_s": 1.6,
+        "visible_s": 120.6,
+        "correct_samples": 400,
+        "visible_samples": 603
+      },
+      "VEGA": {
+        "follow_rate": 0.2,
+        "wrong_person_s": 96.0,
+        "wrong_camera_s": 84.0,
+        "wrong_person_only_s": 12.0,
+        "lost_s": 0.0,
+        "blind_false_lock_s": 5.0,
+        "visible_s": 120.0,
+        "correct_samples": 24,
+        "visible_samples": 120
+      },
+      "VEGA_PERIOD": {
+        "follow_rate": 0.2189,
+        "wrong_person_s": 94.2,
+        "wrong_camera_s": 83.4,
+        "wrong_person_only_s": 10.8,
+        "lost_s": 0.0,
+        "blind_false_lock_s": 5.0,
+        "visible_s": 120.6,
+        "correct_samples": 132,
+        "visible_samples": 603
+      }
+    },
+    "per_case": {
+      "E3-C1": {
+        "scores": {
+          "B1_1HZ": {
+            "follow_rate": 0.4068,
+            "wrong_camera_s": 22.0,
+            "wrong_person_only_s": 3.0,
+            "lost_s": 10.0,
+            "false_lock_s": 0.0,
+            "visible_s": 59.0
+          },
+          "B1_5HZ": {
+            "follow_rate": 0.4203,
+            "wrong_camera_s": 21.8,
+            "wrong_person_only_s": 3.4,
+            "lost_s": 9.0,
+            "false_lock_s": 0.0,
+            "visible_s": 59.0
+          },
+          "VEGA_1HZ": {
+            "follow_rate": 0.0678,
+            "wrong_camera_s": 47.0,
+            "wrong_person_only_s": 8.0,
+            "lost_s": 0.0,
+            "false_lock_s": 1.0,
+            "visible_s": 59.0
+          },
+          "VEGA_PERIOD": {
+            "follow_rate": 0.0712,
+            "wrong_camera_s": 46.6,
+            "wrong_person_only_s": 8.2,
+            "lost_s": 0.0,
+            "false_lock_s": 1.2,
+            "visible_s": 59.0
+          }
+        },
+        "statuses_1hz": {
+          "ABSTAIN": 60,
+          "ERROR": 0,
+          "EXPIRED": 0,
+          "INVALID_ID": 0,
+          "NOT_VISIBLE": 0,
+          "OK": 0,
+          "SKIPPED": 0
+        },
+        "categories_1hz": {
+          "BLIND_FALSE_LOCK": 0,
+          "CORRECT": 0,
+          "CORRECT_NONE": 0,
+          "MISSED_BOX": 0,
+          "MODEL_FAILURE": 60,
+          "VISIBLE_NO_QUALIFYING_BOX_NOT_VISIBLE": 0,
+          "VISIBLE_NO_QUALIFYING_BOX_SELECTED": 0,
+          "WRONG_BOX": 0
+        },
+        "abstain_open_loop": {
+          "choice_would_hit": 30,
+          "n": 60
+        },
+        "order_probe": {
+          "chose_first_option": 60,
+          "probe_chose_new_first_option": 0,
+          "probe_same_choice": 0,
+          "probes": 0,
+          "rounds_2plus": 60,
+          "statuses": {
+            "ABSTAIN": 60,
+            "ERROR": 0,
+            "EXPIRED": 0,
+            "INVALID_ID": 0,
+            "NOT_VISIBLE": 0,
+            "OK": 0
+          }
+        }
+      },
+      "E3-C2": {
+        "scores": {
+          "B1_1HZ": {
+            "follow_rate": 1.0,
+            "wrong_camera_s": 0.0,
+            "wrong_person_only_s": 0.0,
+            "lost_s": 0.0,
+            "false_lock_s": 0.0,
+            "visible_s": 40.0
+          },
+          "B1_5HZ": {
+            "follow_rate": 1.0,
+            "wrong_camera_s": 0.0,
+            "wrong_person_only_s": 0.0,
+            "lost_s": 0.0,
+            "false_lock_s": 0.4,
+            "visible_s": 39.8
+          },
+          "VEGA_1HZ": {
+            "follow_rate": 0.425,
+            "wrong_camera_s": 20.0,
+            "wrong_person_only_s": 3.0,
+            "lost_s": 0.0,
+            "false_lock_s": 0.0,
+            "visible_s": 40.0
+          },
+          "VEGA_PERIOD": {
+            "follow_rate": 0.4422,
+            "wrong_camera_s": 19.6,
+            "wrong_person_only_s": 2.6,
+            "lost_s": 0.0,
+            "false_lock_s": 0.4,
+            "visible_s": 39.8
+          }
+        },
+        "statuses_1hz": {
+          "ABSTAIN": 40,
+          "ERROR": 0,
+          "EXPIRED": 0,
+          "INVALID_ID": 0,
+          "NOT_VISIBLE": 0,
+          "OK": 0,
+          "SKIPPED": 0
+        },
+        "categories_1hz": {
+          "BLIND_FALSE_LOCK": 0,
+          "CORRECT": 0,
+          "CORRECT_NONE": 0,
+          "MISSED_BOX": 0,
+          "MODEL_FAILURE": 40,
+          "VISIBLE_NO_QUALIFYING_BOX_NOT_VISIBLE": 0,
+          "VISIBLE_NO_QUALIFYING_BOX_SELECTED": 0,
+          "WRONG_BOX": 0
+        },
+        "abstain_open_loop": {
+          "choice_would_hit": 16,
+          "n": 40
+        },
+        "order_probe": {
+          "chose_first_option": 40,
+          "probe_chose_new_first_option": 0,
+          "probe_same_choice": 0,
+          "probes": 0,
+          "rounds_2plus": 40,
+          "statuses": {
+            "ABSTAIN": 40,
+            "ERROR": 0,
+            "EXPIRED": 0,
+            "INVALID_ID": 0,
+            "NOT_VISIBLE": 0,
+            "OK": 0
+          }
+        }
+      },
+      "E6-S03": {
+        "scores": {
+          "B1_1HZ": {
+            "follow_rate": 0.7143,
+            "wrong_camera_s": 5.0,
+            "wrong_person_only_s": 0.0,
+            "lost_s": 1.0,
+            "false_lock_s": 1.0,
+            "visible_s": 21.0
+          },
+          "B1_5HZ": {
+            "follow_rate": 0.7064,
+            "wrong_camera_s": 5.8,
+            "wrong_person_only_s": 0.0,
+            "lost_s": 0.6,
+            "false_lock_s": 1.2,
+            "visible_s": 21.8
+          },
+          "VEGA_1HZ": {
+            "follow_rate": 0.1429,
+            "wrong_camera_s": 17.0,
+            "wrong_person_only_s": 1.0,
+            "lost_s": 0.0,
+            "false_lock_s": 4.0,
+            "visible_s": 21.0
+          },
+          "VEGA_PERIOD": {
+            "follow_rate": 0.211,
+            "wrong_camera_s": 17.2,
+            "wrong_person_only_s": 0.0,
+            "lost_s": 0.0,
+            "false_lock_s": 3.4,
+            "visible_s": 21.8
+          }
+        },
+        "statuses_1hz": {
+          "ABSTAIN": 19,
+          "ERROR": 0,
+          "EXPIRED": 0,
+          "INVALID_ID": 0,
+          "NOT_VISIBLE": 4,
+          "OK": 6,
+          "SKIPPED": 0
+        },
+        "categories_1hz": {
+          "BLIND_FALSE_LOCK": 4,
+          "CORRECT": 0,
+          "CORRECT_NONE": 4,
+          "MISSED_BOX": 0,
+          "MODEL_FAILURE": 19,
+          "VISIBLE_NO_QUALIFYING_BOX_NOT_VISIBLE": 0,
+          "VISIBLE_NO_QUALIFYING_BOX_SELECTED": 2,
+          "WRONG_BOX": 0
+        },
+        "abstain_open_loop": {
+          "choice_would_hit": 12,
+          "n": 19
+        },
+        "order_probe": {
+          "chose_first_option": 19,
+          "probe_chose_new_first_option": 0,
+          "probe_same_choice": 0,
+          "probes": 0,
+          "rounds_2plus": 19,
+          "statuses": {
+            "ABSTAIN": 19,
+            "ERROR": 0,
+            "EXPIRED": 0,
+            "INVALID_ID": 0,
+            "NOT_VISIBLE": 0,
+            "OK": 0
+          }
+        }
+      }
+    },
+    "categories_1hz_total": {
+      "BLIND_FALSE_LOCK": 4,
+      "CORRECT": 0,
+      "CORRECT_NONE": 4,
+      "MISSED_BOX": 0,
+      "MODEL_FAILURE": 119,
+      "VISIBLE_NO_QUALIFYING_BOX_NOT_VISIBLE": 0,
+      "VISIBLE_NO_QUALIFYING_BOX_SELECTED": 2,
+      "WRONG_BOX": 0
+    },
+    "attribution": {
+      "有框選錯": 0,
+      "可見但漏框": 0,
+      "可見無合格框": 2,
+      "正確無目標": 4,
+      "盲區誤鎖": 4,
+      "模型失敗（棄答）": 119,
+      "main_cause": "輸入介面設計與實作（題目超過 vegaml 的 instructions 上限而被截、只靠畫面上的 ID 標籤對應候選），疊加模型在這種輸入下的能力未知；延遲不是原因",
+      "abstain_choice_would_hit": "58/119，等於永遠選 P01 的位置基線，不能當作模型判斷"
+    },
+    "diag_e3c2_t78": {
+      "status": "ABSTAIN",
+      "choice": "P01",
+      "chosen_camera": "CAM_BRANCH",
+      "qualifying_ids": [
+        "P03",
+        "P04",
+        "P06"
+      ],
+      "category": "MODEL_FAILURE"
+    },
+    "latency": {
+      "end_to_end_warm_p50_s": 0.617770412499965,
+      "end_to_end_warm_p95_s": 0.656218709749993,
+      "vega_call_warm_p95_s": 0.3958089834999612,
+      "detector_side_warm_p95_s": 0.13870307399997728,
+      "mosaic_warm_p95_s": 0.12395867050001641,
+      "cold_start_s": 0.8821494409999673,
+      "expired_rate": 0.0,
+      "overrun_rate_1hz": 0.0,
+      "candidate_period_s": 0.8,
+      "n_warm": 126,
+      "hardware": "NVIDIA L4（Colab，同程序 RT-DETR＋Vega）",
+      "vram_peak_gib": 5.36,
+      "load_s": {
+        "rtdetr": 7.31,
+        "vega": 21.31
+      }
+    },
+    "expansion": {
+      "b1": {
+        "follow_rate": 0.6583,
+        "lost_s": 11.0,
+        "wrong_camera_s": 27.0
+      },
+      "checks": {
+        "follow_rate_not_lower": false,
+        "latency_p95_le_1s": true,
+        "lost_not_more": true,
+        "wrong_camera_fewer": false
+      },
+      "end_to_end_p95_s": 0.656218709749993,
+      "expand_to_28": false,
+      "vega": {
+        "follow_rate": 0.2,
+        "lost_s": 0.0,
+        "wrong_camera_s": 84.0
+      }
+    }
+  },
+  "conclusion": "Vega 0.8B 在此輸入設計下不能用於選人，停止此線；延遲數字有效。",
+  "final_run": "r2",
+  "stop_rule": "STOP",
+  "r2": {
+    "run_label": "r2",
+    "status": "VALID_STOP",
+    "validity": {
+      "verdict": "有效",
+      "reasons": [
+        "題目放在最前面，保守估計 157–159 token，低於 vegaml 的 256 token 上限，題目不會被截掉（reader tokenizer 在 Colab 未載入成功，實際 token 數 UNKNOWN）",
+        "沿用 r1 同一個 Colab 包（MANIFEST fa87372c…），輸入只差題目文字；#812 審查必改 1–5 已修",
+        "run zip 的 MANIFEST.sha256 逐檔核對全部相符"
+      ]
+    },
+    "stop_rule": {
+      "counts": {
+        "abstain": 119,
+        "chose_first_option": 0,
+        "probe_chose_new_first_option": 25,
+        "probe_same_choice": 63,
+        "probes": 119,
+        "rounds_2plus": 119
+      },
+      "rates": {
+        "abstain_rate": 1.0,
+        "first_option_rate": 0.0,
+        "probe_new_first_rate": 0.21008403361344538
+      },
+      "thresholds": {
+        "abstain_rate": 0.9,
+        "first_option_rate": 0.9,
+        "probe_new_first_rate": 0.8
+      },
+      "triggered": [
+        "abstain_rate"
+      ],
+      "verdict": "STOP"
+    },
+    "conclusion": "Vega 0.8B 在此輸入設計下不能用於選人，停止此線；延遲數字有效。",
+    "choice_quality_open_loop": {
+      "rounds_2plus": 119,
+      "rounds_with_qualifying_box": 117,
+      "vega_choice_hits": 50,
+      "probe_choice_hits": 53,
+      "always_first_option_hits": 58,
+      "uniform_random_expected_hits": 43.1,
+      "note": "棄答時不套用；此處是「如果套用 Vega 的選擇會不會命中」的開環診斷。Vega 50/119 接近隨機（43.1），低於永遠選第一個框（58）。"
+    },
+    "reply_stats": {
+      "abstain": 124,
+      "unbound": 44,
+      "confidence_2plus_median": 0.229,
+      "confidence_2plus_max": 0.575,
+      "prediction_set_size": {
+        "1": 92,
+        "2": 37
+      },
+      "n_tokens_min": 1000,
+      "n_tokens_max": 1304,
+      "n_tokens_note": "vegaml 回覆的 n_tokens 含影像 token，不是 instructions 長度"
+    },
+    "source": {
+      "run_zip": "local/evidence/e8-vega-20261129/e8-vega-outputs/e8-vega-run-20261129-r2.zip",
+      "run_zip_sha256": "d953b5d2e43649165051157a705a56dfa708f7a3c13aa27b087aca95f75eca43",
+      "score": "local/evidence/e8-vega-20261129/score-r2/E8_VEGA_RESULTS.json",
+      "score_sha256": "524f7f42092cefc73091924f26948ade0058e83385e09dcb4c679a36f154405f",
+      "pack_manifest_sha256": "fa87372c950d1cb9a45b49abea15bf4a98dbd4f4df7a376ac5cd49bf3df6503f",
+      "scorer_sha256": "acacce396f27e0d7c8bf03d527b22272f2622376ed4a43ae6db0842353f87d08",
+      "notebook": "2026-11-29-vega-r2",
+      "git_commit": "7ffa2c2b89277afde17937468d9f0c5cd2f81aa9",
+      "figures": [
+        "report/figures/e8_vega_r2/fig_e8v_cases.svg",
+        "report/figures/e8_vega_r2/fig_e8v_e3c2_timeline.svg",
+        "report/figures/e8_vega_r2/fig_e8v_latency.svg"
+      ]
+    },
+    "groups": {
+      "B1_same_time": {
+        "follow_rate": 0.6583,
+        "wrong_person_s": 30.0,
+        "wrong_camera_s": 27.0,
+        "wrong_person_only_s": 3.0,
+        "lost_s": 11.0,
+        "blind_false_lock_s": 1.0,
+        "visible_s": 120.0,
+        "correct_samples": 79,
+        "visible_samples": 120
+      },
+      "B1_5Hz": {
+        "follow_rate": 0.6633,
+        "wrong_person_s": 31.0,
+        "wrong_camera_s": 27.6,
+        "wrong_person_only_s": 3.4,
+        "lost_s": 9.6,
+        "blind_false_lock_s": 1.6,
+        "visible_s": 120.6,
+        "correct_samples": 400,
+        "visible_samples": 603
+      },
+      "VEGA": {
+        "follow_rate": 0.2,
+        "wrong_person_s": 96.0,
+        "wrong_camera_s": 84.0,
+        "wrong_person_only_s": 12.0,
+        "lost_s": 0.0,
+        "blind_false_lock_s": 5.0,
+        "visible_s": 120.0,
+        "correct_samples": 24,
+        "visible_samples": 120
+      },
+      "VEGA_PERIOD": {
+        "follow_rate": 0.3416,
+        "wrong_person_s": 79.4,
+        "wrong_camera_s": 59.0,
+        "wrong_person_only_s": 20.4,
+        "lost_s": 0.0,
+        "blind_false_lock_s": 5.6,
+        "visible_s": 120.6,
+        "correct_samples": 206,
+        "visible_samples": 603
+      }
+    },
+    "per_case": {
+      "E3-C1": {
+        "scores": {
+          "B1_1HZ": {
+            "follow_rate": 0.4068,
+            "wrong_camera_s": 22.0,
+            "wrong_person_only_s": 3.0,
+            "lost_s": 10.0,
+            "false_lock_s": 0.0,
+            "visible_s": 59.0
+          },
+          "B1_5HZ": {
+            "follow_rate": 0.4203,
+            "wrong_camera_s": 21.8,
+            "wrong_person_only_s": 3.4,
+            "lost_s": 9.0,
+            "false_lock_s": 0.0,
+            "visible_s": 59.0
+          },
+          "VEGA_1HZ": {
+            "follow_rate": 0.0678,
+            "wrong_camera_s": 47.0,
+            "wrong_person_only_s": 8.0,
+            "lost_s": 0.0,
+            "false_lock_s": 1.0,
+            "visible_s": 59.0
+          },
+          "VEGA_PERIOD": {
+            "follow_rate": 0.3288,
+            "wrong_camera_s": 31.4,
+            "wrong_person_only_s": 8.2,
+            "lost_s": 0.0,
+            "false_lock_s": 1.2,
+            "visible_s": 59.0
+          }
+        },
+        "statuses_1hz": {
+          "ABSTAIN": 60,
+          "ERROR": 0,
+          "EXPIRED": 0,
+          "INVALID_ID": 0,
+          "NOT_VISIBLE": 0,
+          "OK": 0,
+          "SKIPPED": 0
+        },
+        "categories_1hz": {
+          "BLIND_FALSE_LOCK": 0,
+          "CORRECT": 0,
+          "CORRECT_NONE": 0,
+          "MISSED_BOX": 0,
+          "MODEL_FAILURE": 60,
+          "VISIBLE_NO_QUALIFYING_BOX_NOT_VISIBLE": 0,
+          "VISIBLE_NO_QUALIFYING_BOX_SELECTED": 0,
+          "WRONG_BOX": 0
+        },
+        "abstain_open_loop": {
+          "choice_would_hit": 28,
+          "n": 60
+        },
+        "order_probe": {
+          "chose_first_option": 0,
+          "probe_chose_new_first_option": 10,
+          "probe_same_choice": 33,
+          "probes": 60,
+          "rounds_2plus": 60,
+          "statuses": {
+            "ABSTAIN": 60,
+            "ERROR": 0,
+            "EXPIRED": 0,
+            "INVALID_ID": 0,
+            "NOT_VISIBLE": 0,
+            "OK": 0
+          }
+        },
+        "period": {
+          "answer_age_p50_s": 0.6,
+          "answer_age_p95_s": 0.6,
+          "calls": 100,
+          "period_s": 0.6,
+          "statuses": {
+            "ABSTAIN": 98,
+            "ERROR": 0,
+            "EXPIRED": 0,
+            "INVALID_ID": 0,
+            "NOT_VISIBLE": 0,
+            "OK": 1,
+            "SKIPPED": 0
+          },
+          "unapplied": 1
+        }
+      },
+      "E3-C2": {
+        "scores": {
+          "B1_1HZ": {
+            "follow_rate": 1.0,
+            "wrong_camera_s": 0.0,
+            "wrong_person_only_s": 0.0,
+            "lost_s": 0.0,
+            "false_lock_s": 0.0,
+            "visible_s": 40.0
+          },
+          "B1_5HZ": {
+            "follow_rate": 1.0,
+            "wrong_camera_s": 0.0,
+            "wrong_person_only_s": 0.0,
+            "lost_s": 0.0,
+            "false_lock_s": 0.4,
+            "visible_s": 39.8
+          },
+          "VEGA_1HZ": {
+            "follow_rate": 0.425,
+            "wrong_camera_s": 20.0,
+            "wrong_person_only_s": 3.0,
+            "lost_s": 0.0,
+            "false_lock_s": 0.0,
+            "visible_s": 40.0
+          },
+          "VEGA_PERIOD": {
+            "follow_rate": 0.4422,
+            "wrong_camera_s": 19.6,
+            "wrong_person_only_s": 2.6,
+            "lost_s": 0.0,
+            "false_lock_s": 0.4,
+            "visible_s": 39.8
+          }
+        },
+        "statuses_1hz": {
+          "ABSTAIN": 40,
+          "ERROR": 0,
+          "EXPIRED": 0,
+          "INVALID_ID": 0,
+          "NOT_VISIBLE": 0,
+          "OK": 0,
+          "SKIPPED": 0
+        },
+        "categories_1hz": {
+          "BLIND_FALSE_LOCK": 0,
+          "CORRECT": 0,
+          "CORRECT_NONE": 0,
+          "MISSED_BOX": 0,
+          "MODEL_FAILURE": 40,
+          "VISIBLE_NO_QUALIFYING_BOX_NOT_VISIBLE": 0,
+          "VISIBLE_NO_QUALIFYING_BOX_SELECTED": 0,
+          "WRONG_BOX": 0
+        },
+        "abstain_open_loop": {
+          "choice_would_hit": 12,
+          "n": 40
+        },
+        "order_probe": {
+          "chose_first_option": 0,
+          "probe_chose_new_first_option": 1,
+          "probe_same_choice": 14,
+          "probes": 40,
+          "rounds_2plus": 40,
+          "statuses": {
+            "ABSTAIN": 40,
+            "ERROR": 0,
+            "EXPIRED": 0,
+            "INVALID_ID": 0,
+            "NOT_VISIBLE": 0,
+            "OK": 0
+          }
+        },
+        "period": {
+          "answer_age_p50_s": 0.6,
+          "answer_age_p95_s": 0.6,
+          "calls": 66,
+          "period_s": 0.6,
+          "statuses": {
+            "ABSTAIN": 65,
+            "ERROR": 0,
+            "EXPIRED": 0,
+            "INVALID_ID": 0,
+            "NOT_VISIBLE": 0,
+            "OK": 0,
+            "SKIPPED": 0
+          },
+          "unapplied": 1
+        }
+      },
+      "E6-S03": {
+        "scores": {
+          "B1_1HZ": {
+            "follow_rate": 0.7143,
+            "wrong_camera_s": 5.0,
+            "wrong_person_only_s": 0.0,
+            "lost_s": 1.0,
+            "false_lock_s": 1.0,
+            "visible_s": 21.0
+          },
+          "B1_5HZ": {
+            "follow_rate": 0.7064,
+            "wrong_camera_s": 5.8,
+            "wrong_person_only_s": 0.0,
+            "lost_s": 0.6,
+            "false_lock_s": 1.2,
+            "visible_s": 21.8
+          },
+          "VEGA_1HZ": {
+            "follow_rate": 0.1429,
+            "wrong_camera_s": 17.0,
+            "wrong_person_only_s": 1.0,
+            "lost_s": 0.0,
+            "false_lock_s": 4.0,
+            "visible_s": 21.0
+          },
+          "VEGA_PERIOD": {
+            "follow_rate": 0.1927,
+            "wrong_camera_s": 8.0,
+            "wrong_person_only_s": 9.6,
+            "lost_s": 0.0,
+            "false_lock_s": 4.0,
+            "visible_s": 21.8
+          }
+        },
+        "statuses_1hz": {
+          "ABSTAIN": 24,
+          "ERROR": 0,
+          "EXPIRED": 0,
+          "INVALID_ID": 0,
+          "NOT_VISIBLE": 4,
+          "OK": 1,
+          "SKIPPED": 0
+        },
+        "categories_1hz": {
+          "BLIND_FALSE_LOCK": 1,
+          "CORRECT": 0,
+          "CORRECT_NONE": 4,
+          "MISSED_BOX": 0,
+          "MODEL_FAILURE": 24,
+          "VISIBLE_NO_QUALIFYING_BOX_NOT_VISIBLE": 0,
+          "VISIBLE_NO_QUALIFYING_BOX_SELECTED": 0,
+          "WRONG_BOX": 0
+        },
+        "abstain_open_loop": {
+          "choice_would_hit": 10,
+          "n": 24
+        },
+        "order_probe": {
+          "chose_first_option": 0,
+          "probe_chose_new_first_option": 14,
+          "probe_same_choice": 16,
+          "probes": 19,
+          "rounds_2plus": 19,
+          "statuses": {
+            "ABSTAIN": 19,
+            "ERROR": 0,
+            "EXPIRED": 0,
+            "INVALID_ID": 0,
+            "NOT_VISIBLE": 0,
+            "OK": 0
+          }
+        },
+        "period": {
+          "answer_age_p50_s": 0.6,
+          "answer_age_p95_s": 0.6,
+          "calls": 49,
+          "period_s": 0.6,
+          "statuses": {
+            "ABSTAIN": 39,
+            "ERROR": 0,
+            "EXPIRED": 0,
+            "INVALID_ID": 0,
+            "NOT_VISIBLE": 7,
+            "OK": 2,
+            "SKIPPED": 0
+          },
+          "unapplied": 1
+        }
+      }
+    },
+    "categories_1hz_total": {
+      "BLIND_FALSE_LOCK": 1,
+      "CORRECT": 0,
+      "CORRECT_NONE": 4,
+      "MISSED_BOX": 0,
+      "MODEL_FAILURE": 124,
+      "VISIBLE_NO_QUALIFYING_BOX_NOT_VISIBLE": 0,
+      "VISIBLE_NO_QUALIFYING_BOX_SELECTED": 0,
+      "WRONG_BOX": 0
+    },
+    "diag_e3c2_t78": {
+      "status": "ABSTAIN",
+      "choice": "P06",
+      "chosen_camera": "CAM_W2",
+      "qualifying_ids": [
+        "P03",
+        "P04",
+        "P06"
+      ],
+      "category": "MODEL_FAILURE"
+    },
+    "latency": {
+      "end_to_end_warm_p50_s": 0.4893165654999905,
+      "end_to_end_warm_p95_s": 0.5104709637500235,
+      "vega_call_warm_p95_s": 0.35996754050000845,
+      "detector_side_warm_p95_s": 0.13831923375003896,
+      "mosaic_warm_p95_s": 0.013212295250013995,
+      "cold_start_s": 0.8010255959999881,
+      "expired_rate": 0.0,
+      "overrun_rate_1hz": 0.0,
+      "candidate_period_s": 0.6,
+      "n_warm": 126,
+      "hardware": "NVIDIA L4（Colab，同程序 RT-DETR＋Vega）"
+    },
+    "expansion": {
+      "b1": {
+        "follow_rate": 0.6583,
+        "lost_s": 11.0,
+        "wrong_camera_s": 27.0
+      },
+      "checks": {
+        "follow_rate_not_lower": false,
+        "latency_p95_le_1s": true,
+        "lost_not_more": true,
+        "wrong_camera_fewer": false
+      },
+      "end_to_end_p95_s": 0.5104709637500235,
+      "expand_to_28": false,
+      "vega": {
+        "follow_rate": 0.2,
+        "lost_s": 0.0,
+        "wrong_camera_s": 84.0
+      }
+    },
+    "vs_r1": {
+      "first_option_rate": {
+        "r1": 1.0,
+        "r2": 0.0
+      },
+      "abstain_2plus": {
+        "r1": "119/119",
+        "r2": "119/119"
+      },
+      "unbound": {
+        "r1": 126,
+        "r2": 44
+      },
+      "follow_rate_1hz": {
+        "r1": 0.2,
+        "r2": 0.2
+      },
+      "wrong_camera_s_1hz": {
+        "r1": 84.0,
+        "r2": 84.0
+      },
+      "end_to_end_warm_p95_s": {
+        "r1": 0.6562,
+        "r2": 0.5105
+      },
+      "candidate_period_s": {
+        "r1": 0.8,
+        "r2": 0.6
+      },
+      "note": "1 Hz 跟對與錯鏡相同，因為兩輪都全部棄答、沿用起始框；r2 不再綁第一個選項，但選擇接近隨機且全部棄答。延遲下降主要來自拼圖段（雜湊移出計時）與 Vega 呼叫變短（題目較短）。"
+    }
+  }
 }
