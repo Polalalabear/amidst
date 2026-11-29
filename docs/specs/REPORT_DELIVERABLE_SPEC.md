@@ -60,7 +60,7 @@
 | 假設判定 | 每個預登假設的比較、差值、區間、p 值、校正方法、判定用語 | CSV |
 | 評分口徑 | 每個指標的定義、單位、分母、評分器 SHA-256、判定用語 | Markdown（`README.md`）＋JSON |
 | 硬體與版本 | 每個實驗的執行平台、GPU、模型與 revision、偵測器權重 SHA-256、評分器 SHA-256 | JSON |
-| 證據索引 | 每個 LOCAL 產物的相對路徑（`local/…` 或 `$AMIDST_ARTIFACTS/…`）、檔數／大小、SHA-256（或 MANIFEST SHA-256）、能否重建 | CSV |
+| 證據索引 | 每個 LOCAL 產物的相對路徑（`local/…` 或 `$AMIDST_ARTIFACTS/…`）、檔數／大小、SHA-256（或 MANIFEST SHA-256）、能否重建 | CSV | <!-- local-ref-ignore -->
 | 數字來源 | 報告引用的每個數字 → main 上的檔案 → 行號或欄位 | CSV（報告附錄同表） |
 | 待填欄位 | 視覺輪巡實驗（Vega）的欄位先留空，標 `PENDING`；結果檔預定為 `report/data/e8_vega_results.json` | JSON |
 
