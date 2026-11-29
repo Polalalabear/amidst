@@ -9,7 +9,7 @@
 | commit | `f382d9ba2778c136af5966605609b352ee44c939` |
 | 核准 | Polalalabear，2026-11-30，D454（授權 D449） |
 | gate（LOCAL） | `local/evidence/gate-pin-20261130-f382d9ba/RESULT.txt`，SHA-256 `77c91874c30f34fae2e46e7affbdfb3ed50e7b6efe62a2b7771608897258ab52` |
-| gate 資料夾 | 235 檔、76,329,070 bytes；`SHA256SUMS` SHA-256 `7b2d53bf203b369bdd3d39dab63bb0a5002a08f182aefa6064a2141c9006863b`。可用同一 commit 與資料依 §2.2 重跑，截圖與計時不保證逐位元相同 |
+| gate 資料夾 | 235 檔、76,329,070 bytes；`SHA256SUMS` SHA-256 `7b2d53bf203b369bdd3d39dab63bb0a5002a08f182aefa6064a2141c9006863b`。可在同一 commit 用同一份資料重跑，但 `--base` 必須是當下的 pin，commit 差異與自動納入的測試會和這份收據不同，截圖與計時也不保證逐位元相同 |
 
 在 `~/amidst` 唯讀核對本機實際值：
 
