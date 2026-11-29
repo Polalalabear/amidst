@@ -426,6 +426,23 @@ def build_vega(H: list, L: list, E: list) -> list[dict]:
     jcite("E8_VEGA.r1.first_option_rate", VEGA_RESULT, f"/{run}/vs_r1/first_option_rate/r1")
     jcite("E8_VEGA.diag.choice", VEGA_RESULT, f"/{run}/diag_e3c2_t78/status")
 
+    # E8b (#834): same packs, rounds, question and scorer as Vega r2; only the picture-reading model changes
+    if "e8b" in json.loads((ROOT / VEGA_RESULT).read_text(encoding="utf-8")):
+        for g in ("OAI", "QWEN7B"):
+            base = f"/e8b/groups/{g}"
+            jcite(f"E8B.{g}.model", VEGA_RESULT, f"{base}/model")
+            jcite(f"E8B.{g}.verdict", VEGA_RESULT, f"{base}/verdict")
+            for k in ("rounds_2plus", "hits", "hit_rate", "uniform_expected", "p_one_tailed", "always_first_option_hits"):
+                jcite(f"E8B.{g}.{k}", VEGA_RESULT, f"{base}/p1/{k}")
+            jcite(f"E8B.{g}.holm_reject", VEGA_RESULT, f"/e8b/groups/OAI/holm/{g}/reject")
+            jcite(f"E8B.{g}.holm_threshold", VEGA_RESULT, f"/e8b/groups/OAI/holm/{g}/threshold")
+        jcite("E8B.OAI.cost_usd", VEGA_RESULT, "/e8b/groups/OAI/cost/usd")
+        jcite("E8B.OAI.calls", VEGA_RESULT, "/e8b/groups/OAI/cost/calls")
+        jcite("E8B.OAI.api_s_p95", VEGA_RESULT, "/e8b/groups/OAI/secondary/api_s_p95")
+        jcite("E8B.OAI.end_to_end_p95_s", VEGA_RESULT, "/e8b/groups/OAI/expansion/end_to_end_p95_s")
+        jcite("E8B.OAI.model_follow_rate", VEGA_RESULT, "/e8b/groups/OAI/p2/model_1hz/follow_rate")
+        jcite("E8B.OAI.b1_follow_rate", VEGA_RESULT, "/e8b/groups/OAI/p2/b1_1hz/follow_rate")
+
     # design facts from the decision document
     cite("E8_VEGA.design.rounds", 129, VEGADOC, "按 1 Hz 跑 129 次連續判斷")
     cite("E8_VEGA.design.rounds_per_case", "60／40／29", VEGADOC, "E3-C1 60、E3-C2 40、E6-S03 29，共 129")
