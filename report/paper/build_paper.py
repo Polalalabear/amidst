@@ -786,8 +786,10 @@ def chapter4(P: Paper):
                       P.v(f"E8B.{g}.always_first_option_hits"), P.v(f"E8B.{g}.p_one_tailed", ".3g"),
                       f"{float(P.v(f'E8B.{g}.model_follow_rate')) * 100:.1f}%",
                       "可用於選人" if P.v(f"E8B.{g}.verdict") == "USABLE" else "不可用於選人"])
-    tb = P.tab("補充實驗：兩種看圖模型的單次選人命中與每秒選框跟對率", ["模型", "命中", "隨機期望", "固定第一框", "單尾 p", "跟對率", "判定"],
+    tb = P.tab("補充實驗：兩種看圖模型的單次選人命中與每秒選框跟對率", ["模型", "命中", "隨機期望", "固定第一框", "單尾 p", "跟對率＊", "判定＊＊"],
                trows, [2.0, 2.2, 1.8, 2.1, 1.8, 1.5, 2.6], source="report/data/e8_vega_results.json:/e8b/groups")
+    P.p("＊跟對率為每秒選框（1 Hz、3 段、可見 120 秒）的離線評分，假設每次答案即時送達，不是實際延遲下的表現。"
+        "＊＊判定只針對單次選人（P1），不代表接回追蹤後可用。")
     P.p(f"結果如{tb}：雲端模型命中 {P.v('E8B.OAI.hits')}／{P.v('E8B.OAI.rounds_2plus')}，遠高於隨機期望 {P.v('E8B.OAI.uniform_expected')} "
         f"與永遠選第一框的 {P.v('E8B.OAI.always_first_option_hits')}，Holm 校正後通過，判定可用於選人；"
         f"本機 Qwen 7B 命中 {P.v('E8B.QWEN7B.hits')}／{P.v('E8B.QWEN7B.rounds_2plus')}，與隨機期望無法區分（p = {P.v('E8B.QWEN7B.p_one_tailed', '.3f')}），"
@@ -797,7 +799,8 @@ def chapter4(P: Paper):
     P.p("若把每秒的選擇直接當成顯示結果（RT-DETR 框人後由模型每秒自己選框，不經規則追蹤器），"
         f"本機模型都不如同時點規則的 {float(P.v('E8B.OAI.b1_follow_rate')) * 100:.1f}%："
         f"Vega 跟對率 {float(P.v('E8_VEGA.VEGA.follow_rate')) * 100:.1f}%，Qwen 7B {float(P.v('E8B.QWEN7B.model_follow_rate')) * 100:.1f}%"
-        f"（實測端到端 p95 {P.v('E8B.QWEN7B.end_to_end_p95_s', '.1f')} 秒，每秒一次時多數答案過期）。"
+        f"；Qwen 7B 的數字是假設答案即時送達的離線評分，它實測端到端 p95 {P.v('E8B.QWEN7B.end_to_end_p95_s', '.1f')} 秒，"
+        "每秒一次時多數答案到達時已過期，實際表現只會受延遲拖累，未另行實測。"
         f"雲端模型為 {float(P.v('E8B.OAI.model_follow_rate')) * 100:.1f}%，但這是假設每秒都即時拿到答案的上限；"
         f"它的端到端 p95 約 {P.v('E8B.OAI.end_to_end_p95_s', '.1f')} 秒（跨硬體估計），跟不上每秒一次的決策，"
         "實際能否勝過規則尚未驗證，且只有 3 段劇本。因此在目前的模擬中，由 RT-DETR 加看圖模型直接選框，"
@@ -858,7 +861,7 @@ def chapter5(P: Paper):
                f" 遠低於規則的 {P.v('E8_VEGA.B1_same_time.correct_samples')}／{P.v('E8_VEGA.B1_same_time.visible_samples')}："
                "本機小型視覺模型不能用於選人；但同一張 GPU 上偵測加模型的端到端延遲約半秒，延遲可行。",
                f"RT-DETR 框人後由看圖模型每秒自己選框時，本機模型都不如規則（Vega {float(P.v('E8_VEGA.VEGA.follow_rate')) * 100:.1f}%、"
-               f"Qwen 7B {float(P.v('E8B.QWEN7B.model_follow_rate')) * 100:.1f}%，規則 {float(P.v('E8B.OAI.b1_follow_rate')) * 100:.1f}%）；"
+               f"Qwen 7B 假設即時仍只 {float(P.v('E8B.QWEN7B.model_follow_rate')) * 100:.1f}%，規則 {float(P.v('E8B.OAI.b1_follow_rate')) * 100:.1f}%）；"
                f"雲端看圖模型選得準（單次命中 {P.v('E8B.OAI.hits')}／{P.v('E8B.OAI.rounds_2plus')}），即時送達時跟對率上限 "
                f"{float(P.v('E8B.OAI.model_follow_rate')) * 100:.1f}%，但端到端 p95 約 {P.v('E8B.OAI.end_to_end_p95_s', '.1f')} 秒，"
                "實際能否勝過規則尚未驗證；把看圖選人接回追蹤的問題仍在。"])

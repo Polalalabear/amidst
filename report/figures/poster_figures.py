@@ -56,7 +56,7 @@ VEGA_ARMS = (
 # E8b (#834): same 3 segments, packs, question and scorer as Vega r2; only the picture-reading model changes.
 # The 1 Hz replay is read from ``e8b.groups.<G>.p2.model_1hz``; wrong-person seconds = wrong person only + wrong camera.
 E8B_ARMS = (
-    ("QWEN7B", "qwen", "Qwen2.5-VL 7B 看圖選框（本機）"),
+    ("QWEN7B", "qwen", "Qwen2.5-VL 7B 看圖選框（本機，假設即時）"),
     ("OAI", "api", "OpenAI 看圖選框（雲端，假設即時）"),
 )
 VEGA_METRICS = ("follow_rate", "wrong_person_s", "wrong_camera_s", "lost_s")
@@ -516,7 +516,9 @@ def load_vega(path: Path | None) -> dict[str, Any] | None:
         rule_1hz = data["groups"]["B1_same_time"]
         for key, family, label in E8B_ARMS if "e8b" in data else ():
             p2 = data["e8b"]["groups"][key]["p2"]
-            if p2["b1_1hz"]["follow_rate"] != rule_1hz["follow_rate"]:
+            b1 = p2["b1_1hz"]
+            if (b1["follow_rate"], b1["wrong_person_only_s"] + b1["wrong_camera_s"], b1["wrong_camera_s"], b1["lost_s"]) != (
+                    rule_1hz["follow_rate"], rule_1hz["wrong_person_s"], rule_1hz["wrong_camera_s"], rule_1hz["lost_s"]):
                 raise ValueError(f"{path.name}: e8b {key} rule baseline differs from B1_same_time")
             m = p2["model_1hz"]
             arm = {"id": key, "family": family, "label": label, "follow_rate": m["follow_rate"],
@@ -531,7 +533,7 @@ def load_vega(path: Path | None) -> dict[str, Any] | None:
         raise ValueError(f"{path.name}: segments is empty")
     return {
         "title": f"視覺輪巡：看圖模型自己選框（其中 {len(segments)} 段）",
-        "note": (f"每秒判斷一次、可見時間 {visible_s:.0f} 秒；Vega 棄答時沿用上一個框；OpenAI 假設答案即時送達"
+        "note": (f"每秒判斷一次、可見時間 {visible_s:.0f} 秒；Vega 棄答時沿用上一個框；Qwen、OpenAI 為離線評分，假設答案即時送達"
                  if "e8b" in data else f"每秒判斷一次、可見時間 {visible_s:.0f} 秒；棄答時沿用上一個框"),
         "state_text": "（測試後停止）" if stopped else "（已測試）",
         "arms": arms,
