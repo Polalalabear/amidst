@@ -1325,6 +1325,13 @@
       "requires_commit": "64ff4a2ed2826c9bf9aee6b11e6b32faf718b9d5",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D429：CLAUDE.md 記錄 Neon／agy 用法；AGENTS.md、CLAUDE.md 交接指向 20261129b（#829）"
+    },
+    {
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "sha256": "e9a556986f7fefd31c35240fc2007d774e3a90ea3600063548e5a9d3e6f974e3",
+      "requires_commit": "5652911961f9fb78d70231b34fb0a10d203228c8",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "2026-11-29 批次補列 #784–#834（D91-4）；PR #835"
     }
   ]
 }
