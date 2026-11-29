@@ -79,10 +79,12 @@ export function createSpotlight({parsePreview, parseFinal, apply, schedule = fn 
     select(index) { if (index >= 0 && index < state.options.length) { state.selected = index; state.manual = true; emit(); } },
     setText(text) {
       state.text = String(text); const mine = ++seq; state.manual = false;
-      if (!state.text.trim()) { state.chips = []; state.options = []; state.selected = 0; state.status = 'idle'; emit(); return; }
+      const sentence = state.text.trim();
+      if (!sentence) { state.chips = []; state.options = []; state.selected = 0; state.status = 'idle'; state.error = null; emit(); return; }
       state.status = 'previewing'; emit();
       schedule(async () => {
-        try { const r = await parsePreview(state.text.trim()); if (mine !== seq) return; show(r); state.status = 'previewed'; state.error = null; }
+        if (!state.open || mine !== seq) return;
+        try { const r = await parsePreview(sentence); if (mine !== seq) return; show(r); state.status = 'previewed'; state.error = null; }
         catch (e) { if (mine !== seq) return; state.status = 'error'; state.error = e.message ?? String(e); }
         emit();
       });

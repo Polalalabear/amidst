@@ -9,6 +9,25 @@ from amidst.q1q5.service_agent_q5 import colors_of
 from amidst.q1q5.store import canonical_hash
 
 
+def resolve_manual_seed(selection, tracks, as_of_us):
+    if selection is None:
+        return None
+    if 'observation_id' in selection:
+        oid = selection['observation_id']
+        matches = [
+            (track.track_ref, obs.timestamp_us)
+            for track in tracks for obs in track.observations
+            if obs.observation_id == oid and obs.timestamp_us < as_of_us
+        ]
+        if len(matches) != 1:
+            raise CoreRequestError('MANUAL_SEED_UNKNOWN')
+        ref, stamp = matches[0]
+        return {'track_ref': ref, 'at_us': stamp, 'observation_id': oid}
+    if selection['at_us'] > as_of_us or not any(t.track_ref == selection['track_ref'] for t in tracks):
+        raise CoreRequestError('MANUAL_SEED_UNKNOWN')
+    return selection
+
+
 def core_track(payload, run, *, decider=None, unavailable_reason=None, demo_default=False, display_positions=None):
     base = execute_core_track(payload, run, allow_demo_default=demo_default,
                               physical_prediction_available=True, display_positions=display_positions)
@@ -24,9 +43,7 @@ def core_track(payload, run, *, decider=None, unavailable_reason=None, demo_defa
                 r, o = obs[oid]
                 target[oid] = Observation(r['camera_id'], r['timestamp_us'], oid, o['score'], frozenset(colors_of(o)), o['class_label'])
         tracks = [Track(cam, ref, tuple(sorted(items.values(), key=lambda o: o.timestamp_us))) for (cam, ref), items in grouped.items()]
-        manual = norm.get('manual_seed')
-        if manual and (manual['at_us'] > base['as_of_us'] or not any(t.track_ref == manual['track_ref'] for t in tracks)):
-            raise CoreRequestError('MANUAL_SEED_UNKNOWN')
+        manual = resolve_manual_seed(norm.get('manual_seed'), tracks, base['as_of_us'])
         index = run.bindings.index.manifest
         interval = index['sampling']['per_camera'][0]['index_interval_us']
         values = {p['name']: p['value'] for p in run.bindings.parameter_set['parameters']}
@@ -35,7 +52,8 @@ def core_track(payload, run, *, decider=None, unavailable_reason=None, demo_defa
                              parameters=Parameters(sample_interval_us=interval, min_score=values['link_min_score'],
                                                    local_track_min_score=values['link_min_score']),
                              clock_mapping_sha256=run.bindings.clock_sha256, decider=decider,
-                             manual=(manual['track_ref'], manual['at_us']) if manual else None)
+                             manual=(manual['track_ref'], manual['at_us']) if manual else None,
+                             start_with_manual=bool(manual and 'observation_id' in manual))
         # F3's single-view chain retains colour-compatible candidates. Manual
         # re-selection must also offer the remaining independent people; keep
         # them explicitly unassociated rather than merging their identity.
