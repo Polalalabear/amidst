@@ -4,6 +4,7 @@
 - 用途：寫論文、研究紀錄或更新規格時，從模組找到對應的規格／契約／文件章節，或反過來。
 - 規則照本資料夾 [README](README.md)：只記區段（模組、檔案、文件章節），不記行號。「文件」欄有多份時，第一份是主要依據。查不到的寫 `無文件`；沒查證的寫 `UNKNOWN（原因）`。
 - 非現行模組（§3 其他套件、§4 D319 第一輪處理結果）已於 2026-11-27 搬到 [`CODE_DOC_MAP_INACTIVE.md`](CODE_DOC_MAP_INACTIVE.md)（D408）。
+- **2026-11-30 以程式碼重查（`origin/main` `55c8b825`，#843、D448）**：執行入口（8785、8791、Agent gateway、評估、報告）從入口追到 import、讀檔、埠號，結果在 [DEMO_INDEX.md](DEMO_INDEX.md)（demo）與 §5（入口）、§6（評估與報告）；§1、§2 逐列以程式碼核對過的修正見各列。逐檔差異清單 [CODE_DOC_MAP_DELTA_20261124.md](CODE_DOC_MAP_DELTA_20261124.md) 的 UNKNOWN 列已併入本表（見 §2 末），原檔保留為歷史。
 - 這是索引，不是規範；與規格或契約不一致時以規格、契約為準。
 
 ## 1. 主規格章節 ↔ 程式
@@ -57,7 +58,7 @@
 | `frontend/live-mode/src/llm_switch.mjs`；`src/amidst/live_mode/llm_switch.py`、`advisor.py` | `LIVE_MODE_LLM_DECISION_V1.md`；`docs/operations/LIVE_MODE_LLM_TOGGLE_20261117.md` | #563 |
 | `frontend/live-mode/src/n6.mjs`、`n6-ceiling.mjs`、`exterior.mjs` | `docs/operations/N6_LIVE_ASSETS_20261115.md`、`N6_CEILING_D302_20261118.md` | N6 glTF 資產在 LOCAL |
 | `frontend/live-mode/src/capture.mjs`、`capture-plan.mjs`、`sweep.mjs` | `docs/evaluation/LIVE_MODE_SPIKE_20261115.md`、`LIVE_DETECTION_20261117.md` | 偵測量測 |
-| `frontend/live-mode/index.html`（內嵌 `<style>`） | `UI_REDESIGN_V1.md`（只涵蓋 workbench-v2） | 樣式 token 複製自 `workbench-v2/ui.css`（SWEEP §2.3），工作 1 處理（#633／PR #634） |
+| `frontend/live-mode/index.html`（無內嵌 `<style>`；載入 `src/live.css`、`/src/tokens.css`） | `UI_REDESIGN_V1.md`（只涵蓋 workbench-v2）；`docs/operations/LIVE_SHARED_STYLE_633_20261124.md` | 2026-11-30 核對：`/src/tokens.css` 與 `/shared/tokens.css` 都由 server 送出 `frontend/workbench-v2/tokens.css`；`frontend/live-mode/src/tokens.css` 內容相同但不會被送出，只是被測試守住的鏡像 |
 | `src/amidst/live_mode/server.py` | `LIVE_MODE_AB_V1.md` §5.3–§5.4（`/reset`、`session_id`、`reselect`） | 8791 |
 | `src/amidst/live_mode/tracker.py`、`candidates.py`、`people.py`、`color.py` | `LIVE_MODE_RELOCK_V1.md`；`LIVE_MODE_TRACKER_20261116.md`、`LIVE_MODE_PEOPLE_GROUPING_20261117.md` | 關聯 4 m（D244） |
 | `src/amidst/live_mode/detector.py`、`scheduler.py` | `LIVE_SCHEDULE_20261117.md`、`LIVE_DETECTION_SCHEDULE_D273_20261118.md` | |
@@ -65,3 +66,38 @@
 | LIVE 共用樣式（#633、#705） | `docs/operations/LIVE_SHARED_STYLE_633_20261124.md` | |
 | `src/amidst/live_mode/track_sentence.py` | `NL_QUERY_PARSE_V1.md`（B 句子接 Q3，D279） | |
 | `frontend/live-mode/test/`、`tests/operations/test_live_launcher.py`、`tests/evaluation/test_live_ab_score.py` | `LIVE_AB_HANDOFF_20261118.md`（測試指令） | |
+| `frontend/live-mode/src/coverage.mjs`、`coverage_map.mjs`、`coverage_overlay.mjs`、`ui_state.mjs`、`live.css` | [F2_LIVE_COVERAGE_20261122.md](../operations/F2_LIVE_COVERAGE_20261122.md)（`coverage.mjs`）；其餘 `UNKNOWN`（沒有專屬文件） | 2026-11-30 核對：全部在 8791 路徑上（`operator.mjs` 或 `system.mjs` 的 import 閉包）；`frontend/live-mode/src/` 26 個 `.mjs` 沒有孤兒 |
+| `scripts/start_live_mode.py`、`scripts/operations/start_live_agent_8791.py`、`src/amidst/live_mode/aopen/*` | [DEMO_INDEX.md](DEMO_INDEX.md) §4 | 啟動器只接受 `--port --device --cameras --assets --models --check-only`；`start_live_agent_8791.py` 只認 runtime SHA `c988ed60`；`aopen/*` 只供評估與測試 |
+
+## 5. 執行入口（2026-11-30 以程式碼核對）
+
+| 入口 | 實際程式 | 說明文件 |
+| --- | --- | --- |
+| `start_445_demo.command`（8785） | `scripts/demo_pin.py check`、`scripts/serve_demo_integration.py`、`frontend/workbench-v2/` | [DEMO_INDEX.md](DEMO_INDEX.md) §1–§3、§5 |
+| `start_live_mode.command`／`.ps1`（8791） | `scripts/start_live_mode.py`、`src/amidst/live_mode/server.py`、`frontend/live-mode/` | [DEMO_INDEX.md](DEMO_INDEX.md) §4 |
+| `start_agent_gateway.command` | `scripts/openai_agent_gateway.py`（檔案佇列，無埠） | [DEMO_INDEX.md](DEMO_INDEX.md) §1 |
+| `start_demo.command`、`start_all_demo.command`／`.ps1` | `scripts/start_q1q5_demo.py`；`scripts/start_q1q5_p1.py`＋`frontend/event-viewer/server.mjs`（8766／8765／8780，舊配置） | [DEMO_INDEX.md](DEMO_INDEX.md) §1、§6 |
+
+## 6. 評估、實驗與報告入口（2026-11-30 以程式碼核對）
+
+靜態閱讀，沒有執行；沒有測試對應的腳本標在「測試」欄。CI 的 pytest 只跑 `tests/q1q5`、`tests/evaluation`、`tests/operations`、`tests/unit/test_paths.py`、`tests/live_mode`（另一個 job 跑 `tests/reproduce` 與 `tests/operations/test_inventory_local_assets.py`）；`tests/experiments`、`tests/report` 不在 CI 清單內。`$AMIDST_ARTIFACTS` 不被任何 `scripts/evaluation/` 腳本或 `src/amidst/evaluation/` 模組使用，輸入不是 `local/evidence/...` 預設路徑就是必填的命令列參數。
+
+| 入口 | 做什麼 | 輸入 → 輸出 | 測試 | 文件 |
+| --- | --- | --- | --- | --- |
+| `scripts/experiments/run_all.sh`（預設 dry-run，`--execute` 才花錢；`--e6-phase=none\|diag\|detect\|select\|formal\|verdict\|ablation\|all`） | Mac 端六階段協調：ApiGuard 預算檢查、E6、E7 包、AO-L 重算、統一分析 | `DATAPACK_ROOT=local`、`E3_ROOT`、`E6_FORMAL_ROOT` 等環境預設 → `local/evidence/exp-run-out`、`$E6_FORMAL_OUT/*` | `tests/experiments/test_run_all_control_flow.py` | `EXP_RUN_732_20261127.md` |
+| `scripts/evaluation/e3_f4_run.py`、`e3_f4_score.py`、`e5_run.py`、`e5_score.py` | E3 F4 各組重播與評分；E5 A-open 重播與評分 | 必填 `--root`、`--cameras`、`--source` → `--out` | `test_e3_f4_*`、`test_e5_*` | `F4_E3_REPORT_658.md`、`E5_REPORT_20261123.md` |
+| `scripts/evaluation/e6_*.py`（`arms_run`、`detect_formal`、`rule_neutral`、`select_arm`、`verdict_run`、`independent_diagnostics`、`compare_outputs`）、`check_e6_data_separation.py` | E6 各組、偵測、R-N、選組與凍結、評分與裁決、獨立重算 | CLI 參數 → `--out` | `tests/live_mode/test_e6_arms.py`、`test_e6_*`；`e6_compare_outputs.py` 無測試 | `E6_PLAN_20261124.md`、`E6_EXECUTION_RECORD_V1.md` |
+| `scripts/evaluation/build_e7_colab_pack.py`、`e7_replay_run.py`；`notebooks/e7_colab_decider_eval.ipynb` | E7 Colab 包與真實延遲重播 | `--roots`、`--e5-report` → pack | `test_build_e7_colab_pack.py`；`e7_replay_run.py` 無測試（`src/…/e7_replay.py` 有） | `E7_COLAB_UPLOAD_PACK_SPEC_V1.md` |
+| `scripts/evaluation/build_e8_colab_pack.py`、`build_e8_vega_pack.py`、`e8_score_run.py`、`e8_vega_score_run.py`、`e8_vega_figures.py`、`e8_independent_r1.py`、`e8_gpt_part1.py`、`e8_w2_offline_baselines.py`；notebooks `e8_colab_eval`、`e8_vega_patrol` | E8 包、Mac 評分、Vega、獨立重算 | CLI 參數 → `--out` | 見下方測試缺口 | `E8_REPRO_20261128.md`、`E8_VEGA_REPRO_20261129.md` |
+| `scripts/evaluation/e8b_vispatrol_run.py`、`e8b_vispatrol_score.py`；`notebooks/e8b_qwen_patrol.ipynb` | E8b 看圖巡邏（OpenAI 經 ApiGuard、Qwen 在 Colab） | `--pack`、`--run` → `--out` | `test_e8b_vispatrol.py`；Qwen notebook 無測試 | `E8B_VISPATROL_REPRO_20261129.md` |
+| `scripts/evaluation/rescore_aol_zero_latency.py`、`generate_unified_analysis.py` | AO-L 延遲歸零、統一分析 | `--datapack-root`（內有寫死的 e3 路徑）→ json／md | `tests/evaluation/test_aol_zero_latency_and_unified_analysis.py` | `EXP_RUN_732_20261127.md` §1 |
+| `scripts/evaluation/e3_cases/*`（`.mjs` 錄製與 GT、`.py` 像素索引／基準／凍結） | E3、E6 案例產生 | 本機 datapack | 部分有測試；`f1_probe.py` 無 | `E3_CASES_20261122.md`、`E6_ROUTES_DESIGN_20261127.md` |
+| `src/amidst/evaluation/`（35 個模組） | 評分（`e3_scoring` 釘 SHA `acacce39`、`e6_verdict`、`e8_*`、`q*_eval`…）與推論端（`e7_*`、`e8_*`、`vision_agent`） | 函式庫 | `tests/evaluation/`；`gt_scoring_r004`、`r004_prereview_pack`、`r004_review_v2` 無按名稱的測試 | 見 §1 |
+| `report/data/build_data.py [--check]` | 只讀已提交文件，建資料包 CSV／JSON | docs → `report/data/*` | `tests/report/test_report_skeleton.py` | `report/README.md` |
+| `report/figures/build_figures.py`、`poster_figures.py` | 圖 1–12 | `report/data/*.json` → `report/figures/*` | `tests/report/*` | `report/figures/FIGURES.md` |
+| `report/paper/build_paper.py`、`build_latex.py [--pdf]` | docx／LaTeX 論文 | 同上 | 同上 | `report/README.md` |
+| `report/slides/build_print.py [--pdf]`、`report/poster/`、`report/video/` | 投影片、海報、demo 影片 | 本機另需 Chrome／ffmpeg | 海報數字有 `test_poster_figures.py` | 各資料夾 README |
+
+**D448 刪除後無法直接重跑的入口**：`run_all.sh` 的 `E3_ROOT`（e3-652）與 `E6_FORMAL_ROOT`（e6-formal-det）預設、`scripts/publication/e3_figures.py`、`scripts/verification/f4_independent_recompute.py`、`rescore_aol_zero_latency.py`、`e8_w2_offline_baselines.py`、`e6_rule_neutral.py`（`--evidence` 舊版面）、`e6_independent_diagnostics.py`、`e3_cases/release_reappearances.py`（把已刪路徑寫進 release manifest）、`report/poster/build_screenshots.py`（讀已刪的 `poster-screens-20261129/raw`，要先重拍）。`report/data/build_data.py` 只把已刪路徑當來源文字，不會開檔，不受影響。本 PR 不改這些程式，列在 PR 的不一致表。重新產生的方式見 [LOCAL_DELETION_RECORD_20261130.md](LOCAL_DELETION_RECORD_20261130.md) §3.5。
+
+**無人引用的 `src/amidst` 模組**：`phase2_research/verification`、`research_accuracy/presentation`、`research_accuracy/taxonomy`、`research_accuracy/validation` 只出現在 `configs/*sources.json` 與 `schema_registry` 的路徑清單，沒有 import、腳本或測試；另有 38 個模組只有測試會用到。兩者都只標記，不刪（有 config 路徑登記）。
