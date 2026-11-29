@@ -1,6 +1,6 @@
 # Amidst Q1–Q5 Research Report Package (`report/`)
 
-> **Status (2026-11-29):** Delivery package — A0 poster PDF, 16:9 slide PDF, written report `.docx` and experiment data pack — plus the shared figure pipeline (#734). Vega (visual patrol) results are pending: every Vega slot is marked 待填 / `PENDING` (see the table below).
+> **Status (2026-11-29):** Delivery package — A0 poster PDF, 16:9 slide PDF, written report `.docx` and experiment data pack — plus the shared figure pipeline (#734). Vega (visual patrol) is complete (`report/data/e8_vega_results.json`, `status: COMPLETE`, final run r2, stop rule STOP); the report and data pack include it, and the poster, slides and shared figures are refilled by the poster workflow (see the table below).
 > **Reader-friendly guide (Traditional Chinese):** See [`report/README_讀者版.md`](README_讀者版.md).
 > **Data status:**
 > - **E3 / E5:** Frozen verdicts/metrics preserved unchanged (`docs/operations/E5_REPORT_20261123.md`, SHA-256 `4833adb7f608973194f24da9e54ea20742f3b6be31c208cf8bec024c638828eb`). AO-L Zero-Latency approximation (`0.5741`, `+0.3260`, `27/68` DP, `calibration_delta -0.0107`) from PR `#737 @ 2201f978`.
@@ -12,13 +12,13 @@
 
 | 交付物 | 檔案 | 怎麼重產 | 視覺輪巡（Vega）欄位 |
 | --- | --- | --- | --- |
-| A0 直式海報 | [`report/poster/poster_a0.pdf`](poster/poster_a0.pdf)（原始檔 `poster_a0.html`） | 見 [`poster/README.md`](poster/README.md) | 待填 |
-| 簡報（16:9，9 頁） | [`report/slides/amidst_q1q5_slides.pdf`](slides/amidst_q1q5_slides.pdf)（文字來源 `slides/amidst-q1q5/content.json`） | 見 [`slides/README.md`](slides/README.md) | 待填 |
-| 專題書面報告 | [`report/paper/amidst_q1q5_report.docx`](paper/amidst_q1q5_report.docx) | `python report/paper/build_paper.py`，見 [`paper/README.md`](paper/README.md) | 待填（第四章 4.7、摘要、結論以黃底【待填】標示） |
-| 實驗數據資料包 | [`report/data/`](data/)（逐組、逐段、假設、延遲、費用、證據索引、數字來源） | `python3 report/data/build_data.py`，見 [`data/README.md`](data/README.md) | 待填（`data/e8_vega_results.json`，`status: PENDING`） |
-| 共用圖 | [`report/figures/`](figures/)（fig1–3、fig8、fig9–fig12，SVG／PNG／JPG） | 見 [`figures/FIGURES.md`](figures/FIGURES.md) | 待填（`manifest.json` 的 `vega_status: PENDING`） |
+| A0 直式海報 | [`report/poster/poster_a0.pdf`](poster/poster_a0.pdf)（原始檔 `poster_a0.html`） | 見 [`poster/README.md`](poster/README.md) | 待海報流程回填（結果已在 `data/e8_vega_results.json`） |
+| 簡報（16:9，9 頁） | [`report/slides/amidst_q1q5_slides.pdf`](slides/amidst_q1q5_slides.pdf)（文字來源 `slides/amidst-q1q5/content.json`） | 見 [`slides/README.md`](slides/README.md) | 待海報流程回填 |
+| 專題書面報告 | [`report/paper/amidst_q1q5_report.docx`](paper/amidst_q1q5_report.docx) | `python report/paper/build_paper.py`，見 [`paper/README.md`](paper/README.md) | 已填入：第四章 4.7 視覺輪巡實驗、摘要、第五章結論與後續方向（第二輪有效、停止規則觸發、延遲可行） |
+| 實驗數據資料包 | [`report/data/`](data/)（逐組、逐段、假設、延遲、費用、證據索引、數字來源） | `python3 report/data/build_data.py`，見 [`data/README.md`](data/README.md) | 已列入：`data/e8_vega_results.json`（`status: COMPLETE`，最終為第二輪）→ `group_results.csv`、`e8_vega_per_case.csv`、`hypotheses.csv`（停止規則與擴跑門檻）、`latency.csv`、`evidence_index.csv`、`number_sources.csv` |
+| 共用圖 | [`report/figures/`](figures/)（fig1–3、fig8、fig9–fig12，SVG／PNG／JPG） | 見 [`figures/FIGURES.md`](figures/FIGURES.md) | 待海報流程回填（`manifest.json` 目前 `vega_status: PENDING`）；視覺輪巡評分圖在 `figures/e8_vega_r2/` |
 
-封面與誌謝的學校、系所、指導教授、學生姓名與學號都留空，由使用者自己填（海報、簡報、報告各一處；位置見各自的 README）。視覺輪巡結果出來後，把 `report/data/e8_vega_results.json` 填好、`status` 改為 `COMPLETE`，再依序重產圖、報告、海報與簡報 PDF。
+封面與誌謝的學校、系所、指導教授、學生姓名與學號都留空，由使用者自己填（海報、簡報、報告各一處；位置見各自的 README）。視覺輪巡實驗已完成（第二輪有效；預先宣告的停止規則判定停止，本機小型視覺模型不能用於選人，延遲可行），結果檔為 `report/data/e8_vega_results.json`（`status: COMPLETE`）。報告與資料包已據此重產；海報、簡報與共用圖由海報流程回填。
 
 ## Important Provenance & Scope Notices
 
@@ -56,7 +56,7 @@ report/
 │   ├── amidst_q1q5_slides.pdf             # Exported 16:9 PDF, 9 pages (deliverable)
 │   └── slides/amidst-q1q5/                # content.json (all text & notes), index.tsx, assets/
 ├── paper/
-│   ├── README.md                          # Blanks to fill, F9 field update, Vega refill
+│   ├── README.md                          # Blanks to fill, F9 field update
 │   ├── build_paper.py                     # One command: data pack → figures → .docx
 │   ├── docx_lib.py, make_figures.py       # Layout helpers and report-only figures
 │   ├── figures/*.jpg                      # Report-only figures generated from report/data/
@@ -67,7 +67,8 @@ report/
 │   ├── group_results.csv, hard_scenario_per_segment.csv, e8_single_point.csv, hypotheses.csv,
 │   │   e6_components.csv, latency.csv, costs.csv, evidence_index.csv, number_sources.csv
 │   ├── scoring_definitions.json, hardware_versions.json, datapack.json
-│   ├── e8_vega_results.json               # Vega results, PENDING (待填)
+│   ├── e8_vega_results.json               # Vega results (COMPLETE, final run r2; written by the experiment, read-only here)
+│   ├── e8_vega_per_case.csv               # Vega per-segment × group results and totals
 │   └── e6_formal_results.csv, e7_laya_results.csv, e8_r1_results.csv, api_cost_summary.csv
 │                                          # Poster/slide tables (E6 #754, E7 #767, E8 r1 #804, costs D413)
 └── figures/

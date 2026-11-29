@@ -28,7 +28,8 @@ python report/paper/build_paper.py         # 重建資料包、報告圖與 .doc
 | `evidence_index.csv` | LOCAL 證據的相對路徑與 SHA-256、能否重建 |
 | `number_sources.csv` | 每個數字 → 來源檔案:行號 → 原文片段 |
 | `datapack.json` | 同上，鍵值形式（`values.<key> = {value, source}`），報告產生程式從這裡取數 |
-| `e8_vega_results.json` | 視覺輪巡實驗結果，目前 `status: PENDING`、數值為 `null`；結果出來後覆寫此檔並把 `status` 改為 `COMPLETE`，報告重產時第四章會自動改成結果表 |
+| `e8_vega_results.json` | 視覺輪巡實驗結果（`report.e8_vega_results.v1`，`status: COMPLETE`，最終為第二輪），由實驗流程產生；`build_data.py` 只讀不改，數字以 JSON 指標記出處（`report/data/e8_vega_results.json:/r2/...`） |
+| `e8_vega_per_case.csv` | 視覺輪巡實驗第二輪：3 段 × 4 組（同時點 B1、5 Hz B1、1 Hz Vega、0.6 s 週期 Vega）與合計列 |
 
 同目錄的 `e6_formal_results.csv`、`e7_laya_results.csv`、`e8_r1_results.csv`、`api_cost_summary.csv` 屬海報與簡報流程（見 [`report/README.md`](../README.md)），本資料包不讀也不改它們。
 

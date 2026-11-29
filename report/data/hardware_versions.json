@@ -50,10 +50,16 @@
       "source": "docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md:15"
     },
     "E8_VEGA": {
-      "platform": "PENDING（Colab GPU，RT-DETR 與 Vega 同卡）",
+      "platform": "Colab NVIDIA L4，同程序 RT-DETR＋Vega；評分在 Mac",
       "models": [
-        "Laya Vega 預設 0.8B reader"
-      ]
+        "Laya Vega 預設 0.8B reader nandakishorm/vega-U（vegaml[vision]==0.20.1）"
+      ],
+      "source": "docs/operations/E8_VEGA_VISUAL_PATROL_DECISION_20261129.md:49",
+      "hardware": "NVIDIA L4（Colab，同程序 RT-DETR＋Vega）",
+      "notebook": "2026-11-29-vega-r2",
+      "inference_commit": "7ffa2c2b89277afde17937468d9f0c5cd2f81aa9",
+      "pack_manifest_sha256": "fa87372c950d1cb9a45b49abea15bf4a98dbd4f4df7a376ac5cd49bf3df6503f",
+      "hardware_source": "report/data/e8_vega_results.json:/r2/latency/hardware"
     }
   }
 }
