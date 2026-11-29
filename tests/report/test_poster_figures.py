@@ -257,10 +257,10 @@ def test_poster_and_slides_quote_the_vision_patrol_results(where: str) -> None:
     latency = VEGA["latency"]
     expected = [f"{choice['vega_choice_hits']}/{choice['rounds_2plus']}"]
     if where == "poster":
-        # the approved poster conclusion keeps Vega to one sentence (0.5 s class, not selecting people, stopped);
+        # the poster conclusion gives Vega's follow rate next to the other picture readers (D447);
         # the detailed numbers live in the comparison chart and in the deck
         assert VEGA["stop_rule"] == "STOP"
-        expected = ["Vega 已停止"]
+        expected = [f"Vega 跟對 {vega['follow_rate'] * 100:.1f}%"]
     else:
         expected += [
             f"{choice['uniform_random_expected_hits']}",
@@ -283,17 +283,22 @@ def test_poster_and_slides_quote_the_vision_patrol_results(where: str) -> None:
 
 @pytest.mark.parametrize("where", ["poster", "slides"])
 def test_poster_and_slides_quote_the_e8b_results(where: str) -> None:
-    """The one E8b sentence (cloud reader usable, local Qwen 7B not) is read from the committed result file, in plain text."""
+    """The E8b sentences (picture readers choosing every second vs the rule) are read from the committed result file, in plain
+    text: local readers below the rule, the cloud reader's hit count, its follow rate as an on-time upper bound, its latency."""
     text = poster_text() if where == "poster" else " ".join(deck_strings())
     text = text.replace("／", "/").replace(" / ", "/")
     groups = VEGA["e8b"]["groups"]
-    oai, qwen = groups["OAI"]["p1"], groups["QWEN7B"]["p1"]
-    assert groups["OAI"]["verdict"] == "USABLE" and groups["QWEN7B"]["verdict"] == "NOT_USABLE"
-    for token in (f"{oai['hits']}/{oai['rounds_2plus']}", f"{qwen['hits']}/{qwen['rounds_2plus']}",
-                  f"{oai['uniform_expected']}", "不是追蹤閉迴路"):
+    oai, qwen = groups["OAI"], groups["QWEN7B"]
+    assert oai["verdict"] == "USABLE" and qwen["verdict"] == "NOT_USABLE"
+    rule = oai["p2"]["b1_1hz"]["follow_rate"]
+    assert rule == qwen["p2"]["b1_1hz"]["follow_rate"] == VEGA["groups"]["B1_same_time"]["follow_rate"]
+    assert oai["secondary"]["api_s_p95"] > 1 and oai["expansion"]["end_to_end_p95_s"] > 1
+    for token in (f"{oai['p1']['hits']}/{oai['p1']['rounds_2plus']}", f"{qwen['p2']['model_1hz']['follow_rate'] * 100:.1f}%",
+                  f"{oai['p2']['model_1hz']['follow_rate'] * 100:.1f}%", f"{rule * 100:.1f}%",
+                  f"{VEGA['groups']['VEGA']['follow_rate'] * 100:.1f}%", "p95 約 5 秒", "未驗證"):
         assert token in text, f"{where} is missing {token!r}"
-    sentence = text[text.index(f"{oai['hits']}/"):]
-    sentence = sentence[:sentence.index("問題仍在")]
+    start = text.index("RT-DETR 框")
+    sentence = text[start:text.index("未驗證", start)]
     assert "**" not in sentence and "<strong>" not in sentence
 
 
@@ -328,10 +333,16 @@ def test_pending_status_in_the_result_file_keeps_the_row_pending(tmp_path: Path)
 def test_committed_vega_results_fill_the_chart(tmp_path: Path) -> None:
     block = poster_figures.load_vega(VEGA_RESULTS)
     assert block is not None
-    assert [a["id"] for a in block["arms"]] == ["B1_same_time", "VEGA"]
-    for arm in block["arms"]:
+    assert [a["id"] for a in block["arms"]] == ["B1_same_time", "VEGA", "QWEN7B", "OAI"]
+    for arm in block["arms"][:2]:
         for metric in ("follow_rate", "wrong_person_s", "wrong_camera_s", "lost_s"):
             assert arm[metric] == VEGA["groups"][arm["id"]][metric]
+    for arm in block["arms"][2:]:
+        m = VEGA["e8b"]["groups"][arm["id"]]["p2"]["model_1hz"]
+        assert arm["follow_rate"] == m["follow_rate"] and arm["lost_s"] == m["lost_s"]
+        assert arm["wrong_camera_s"] == m["wrong_camera_s"]
+        assert arm["wrong_person_s"] == m["wrong_person_only_s"] + m["wrong_camera_s"]
+    assert "假設即時" in block["arms"][3]["label"]
     assert block["state_text"] == "（測試後停止）"
     assert "其中 3 段" in block["title"] and "120 秒" in block["note"]
     _, meta = poster_figures.build_all(SUMMARY_INPUT, tmp_path / "out", VEGA_RESULTS)
@@ -383,3 +394,41 @@ def test_printable_deck_is_generated_from_content() -> None:
 
     committed = (REPO_ROOT / "report" / "slides" / "slides_print.html").read_text(encoding="utf-8")
     assert committed == build_print.render_html(build_print.load_content())
+
+
+@pytest.mark.parametrize("field", ["follow_rate", "wrong_camera_s", "lost_s", "wrong_person_only_s"])
+def test_e8b_rule_baseline_must_match_b1_same_time(tmp_path: Path, field: str) -> None:
+    """Every E8b group scores its 1 Hz rule baseline at the same time points as B1_same_time; any mismatch is refused."""
+    def bump(d):
+        d["e8b"]["groups"]["QWEN7B"]["p2"]["b1_1hz"][field] += 1
+    with pytest.raises(ValueError, match="rule baseline"):
+        poster_figures.load_vega(_vega_file(tmp_path, bump))
+
+
+@pytest.mark.parametrize("where", ["poster", "slides"])
+def test_e8b_on_time_assumption_and_open_question_stay_together(where: str) -> None:
+    """The cloud reader's follow rate is quoted with its on-time assumption and the still-open comparison in one sentence;
+    the Qwen follow rate is marked as already assuming on-time answers."""
+    if where == "poster":  # one HTML block element at a time, so a sentence never spans two paragraphs
+        raw = re.sub(r"<(style|script)\b.*?</\1>", " ", POSTER_HTML.read_text(encoding="utf-8"), flags=re.S)
+        fields = [html.unescape(re.sub(r"<[^>]+>", "", block)) for block in re.split(r"</?(?:p|li|h\d|div|figcaption)\b[^>]*>", raw)]
+    else:
+        fields = list(deck_strings())
+    groups = VEGA["e8b"]["groups"]
+    oai_rate = f"{groups['OAI']['p2']['model_1hz']['follow_rate'] * 100:.1f}%"
+    qwen_rate = f"{groups['QWEN7B']['p2']['model_1hz']['follow_rate'] * 100:.1f}%"
+    sentences = []
+    for text in fields:  # one field at a time, so a sentence never spans two slide fields
+        at = text.find(oai_rate)
+        while at >= 0:
+            start = max(text.rfind(mark, 0, at) for mark in ("。", "；"))
+            ends = [i for i in (text.find(mark, at) for mark in ("。", "；")) if i >= 0]
+            sentences.append(text[start + 1:min(ends) if ends else len(text)])
+            at = text.find(oai_rate, at + 1)
+    assert sentences, f"{where} never quotes {oai_rate}"
+    for sentence in sentences:
+        assert "即時" in sentence and "p95 約 5 秒" in sentence, sentence
+        assert re.search(r"能否勝過規則(仍)?未驗證", sentence), sentence
+    assert any(f"假設即時仍只 {qwen_rate}" in text for text in fields)
+    block = poster_figures.load_vega(VEGA_RESULTS)
+    assert all("假設即時" in a["label"] for a in block["arms"] if a["id"] in ("QWEN7B", "OAI"))

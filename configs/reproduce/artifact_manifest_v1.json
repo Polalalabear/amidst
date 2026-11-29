@@ -4,10 +4,13 @@
   "issue_ref": "#728",
   "epic_ref": "#733",
   "status": "DRAFT_PENDING_732",
-  "note": "Private-use reproduce manifest (D380/D384). cloud_location is intentionally blank for Codex/user to fill privately; zero URLs or credentials are stored in Git. Final manifest locks after #732 (FEAT-EXP-RUN) completes.",
+  "note": "Private-use reproduce manifest (D380/D384). cloud_location is intentionally blank for Codex/user to fill privately; zero URLs or credentials are stored in Git. Final manifest locks after #732 (FEAT-EXP-RUN) completes. D448 (2026-11-30): local/evidence entries e3-652-20261122, e3-reappearances-20261122, neon-datapack-20261126 and e6-formal-det-20261127 (not listed here) were deleted; see docs/index/LOCAL_DELETION_RECORD_20261130.md.",
   "source_datapack_reference": {
     "name": "neon-datapack-20261126",
-    "manifest_sha256": "4eee05ba92ac954d4916f3000bd0d7c011297a75253ffe860605e74bca881b98"
+    "manifest_sha256": "4eee05ba92ac954d4916f3000bd0d7c011297a75253ffe860605e74bca881b98",
+    "status": "LOCAL_DELETED_20261130_REGENERATE_REQUIRED",
+    "deletion_record": "docs/index/LOCAL_DELETION_RECORD_20261130.md §3.6",
+    "note": "neon-datapack-20261126 was deleted from local/ on 2026-11-30 (D448); superseded by the 2026-11-30 data pack. The replacement pack is not yet listed in this manifest (UNKNOWN until #732 locks it)."
   },
   "field_schema": {
     "id": "Unique stable identifier for the artifact entry.",
@@ -23,7 +26,8 @@
     "cloud_location": "Private cloud drive folder/item label (empty string in Git; filled privately by Codex/user per D380/D384).",
     "rebuildable": "Boolean indicating whether the artifact can be cheaply rebuilt from code without paid API calls or original Blender renders.",
     "rebuild_how": "How to rebuild, or why it cannot be cheaply rebuilt.",
-    "status": "'FINAL' or 'DRAFT_PENDING_732'."
+    "status": "'FINAL', 'DRAFT_PENDING_732', or 'LOCAL_DELETED_20261130_REGENERATE_REQUIRED' (the local copy was deleted on 2026-11-30, D448; regenerate it before running fetch_and_verify.py).",
+    "deletion_record": "Optional. Repository path (with section) of the deletion record that explains why a local artifact is gone, e.g. docs/index/LOCAL_DELETION_RECORD_20261130.md §3.5. Present only on entries whose status is LOCAL_DELETED_*."
   },
   "artifacts": [
     {
@@ -53,8 +57,9 @@
       "purpose": "E3 9 segments (A1-D2): frozen cases (contains GT-derived expected for scoring only), frames, indexes, and B1/B2 replay logs.",
       "cloud_location": "",
       "rebuildable": false,
-      "rebuild_how": "Frozen E3 benchmark bundle (includes rendered frames and GT-derived scoring sidecars); cannot be cheaply rebuilt.",
-      "status": "DRAFT_PENDING_732"
+      "rebuild_how": "Frozen E3 benchmark bundle (includes rendered frames and GT-derived scoring sidecars); cannot be cheaply rebuilt. LOCAL copy deleted 2026-11-30 (D448); regenerate it before running fetch_and_verify (the script hard-fails on a missing path). The manifest_sha256 above is the SHA of the deleted MANIFEST.json, kept for comparison.",
+      "status": "LOCAL_DELETED_20261130_REGENERATE_REQUIRED",
+      "deletion_record": "docs/index/LOCAL_DELETION_RECORD_20261130.md §3.5"
     },
     {
       "id": "e3-reappearances-7seg-20261122",
@@ -68,8 +73,9 @@
       "purpose": "E3 7 reappearance segments (B3-C6): frozen cases (GT-derived scoring sidecars), frames, indexes, and B1/B2 replay logs.",
       "cloud_location": "",
       "rebuildable": false,
-      "rebuild_how": "Frozen E3 reappearance benchmark bundle; cannot be cheaply rebuilt.",
-      "status": "DRAFT_PENDING_732"
+      "rebuild_how": "Frozen E3 reappearance benchmark bundle; cannot be cheaply rebuilt. LOCAL copy deleted 2026-11-30 (D448); regenerate it before running fetch_and_verify (the script hard-fails on a missing path). The manifest_sha256 above is the SHA of the deleted MANIFEST.json, kept for comparison.",
+      "status": "LOCAL_DELETED_20261130_REGENERATE_REQUIRED",
+      "deletion_record": "docs/index/LOCAL_DELETION_RECORD_20261130.md §3.5"
     },
     {
       "id": "e3-answer-table-20261124",
