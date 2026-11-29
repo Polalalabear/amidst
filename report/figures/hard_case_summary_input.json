@@ -1,0 +1,78 @@
+{
+  "schema": "hard_case_summary_v1",
+  "identity_status": "UNCONFIRMED",
+  "note": "Reader-facing summary for the poster and slides. Every number is transcribed from a result record committed on main; tests/report/test_poster_figures.py parses those records and checks each value.",
+  "sources": [
+    {"id": "attached", "path": "docs/operations/F4_E3_REPORT_658.md", "section": "§2 各組合計（主準則）, rows B1 and A2", "sha256": "080d6c6e7319e0f5c6f9249ab3b454fe2e95fe1925cacb89b4214de762ef6dff"},
+    {"id": "takeover", "path": "docs/operations/E5_REPORT_20261123.md", "section": "§2 組別合計 row AO; §9 AO-L", "sha256": "4833adb7f608973194f24da9e54ea20742f3b6be31c208cf8bec024c638828eb"},
+    {"id": "local16", "path": "docs/evaluation/E7_LAYA_ANALYSIS_20261128.md", "section": "§1 錯誤秒數拆分", "sha256": "0f076e374f20c72e64c9d434e837c185554aa4281edcee554e918ad4322389fd"},
+    {"id": "fair28", "path": "docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md", "section": "完整追蹤與切鏡", "sha256": "fbc40de65c3f28a5175a05c34b4599454ad65b21d0d309298c66b89d92472a34"},
+    {"id": "scenarios", "path": "docs/operations/E3_CASES_20261122.md; docs/operations/E3_REAPPEARANCES_20261122.md", "section": "frozen corpus (16 clips, 68 primary points)"},
+    {"id": "zero_latency", "path": "report/figures/e6_formal_input.json", "section": "latency_breakdown.aol_zero_latency_approx (PR #737 approximation)"},
+    {"id": "deanchor", "path": "docs/evaluation/E6_EXECUTION_RECORD_V1.md", "section": "Part 2, R1.1", "sha256": "d995bad3e9310bba0bd7fde977ed5e0d28257b8293dc6ce1e0c90cb4a470cb7a"}
+  ],
+  "scenarios": [
+    {"id": "similar_clothing", "label": "相似衣著交錯", "segments": 3, "challenge": "同色的人近距離交會"},
+    {"id": "long_blind_gap", "label": "長盲區後重現", "segments": 5, "challenge": "全部鏡頭消失 3–10 秒"},
+    {"id": "exit_branches", "label": "多出口分支", "segments": 6, "challenge": "下一台鏡頭有多種可能"},
+    {"id": "occlusion_exit", "label": "遮擋或離開", "segments": 2, "challenge": "被擋住，還是真的走了"}
+  ],
+  "datasets": [
+    {
+      "id": "hard16",
+      "title": "十六段困難劇本：模型負責選框",
+      "note": "可見時間 825.6 秒；離線＝世界暫停等回答，模擬即時＝依實測延遲生效",
+      "segments": 16,
+      "visible_s": 825.6,
+      "decision_points": 68,
+      "arms": [
+        {"id": "rule", "family": "rule", "label": "規則基準", "source": "local16", "follow_rate": 0.759, "wrong_person_s": 114.0, "wrong_camera_s": 73.8, "lost_s": 85.0},
+        {"id": "api_attached", "family": "api", "label": "API Agent 附掛規則（離線）", "source": "attached", "follow_rate": 0.665, "wrong_person_s": 243.8, "wrong_camera_s": null, "lost_s": 32.8},
+        {"id": "api_offline", "family": "api", "label": "API Agent 接手（離線）", "source": "takeover", "follow_rate": 0.651, "wrong_person_s": 243.07, "wrong_camera_s": null, "lost_s": 44.67},
+        {"id": "api_simlive", "family": "api", "label": "API Agent 接手（模擬即時）", "source": "local16", "follow_rate": 0.248, "wrong_person_s": 110.2, "wrong_camera_s": 91.0, "lost_s": 510.6},
+        {"id": "laya_a", "family": "laya", "label": "Laya 文字版 A（即時）", "source": "local16", "follow_rate": 0.493, "wrong_person_s": 375.2, "wrong_camera_s": 280.8, "lost_s": 43.6},
+        {"id": "laya_b", "family": "laya", "label": "Laya 文字版 B（即時）", "source": "local16", "follow_rate": 0.541, "wrong_person_s": 323.8, "wrong_camera_s": 254.0, "lost_s": 55.4}
+      ]
+    },
+    {
+      "id": "fair28",
+      "title": "擴充到二十八段：規則為主，模型在交接時給建議",
+      "note": "可見時間 1,090 秒；建議立即採用（不計延遲）；探索性結果",
+      "segments": 28,
+      "visible_s": 1090.0,
+      "decision_points": 116,
+      "arms": [
+        {"id": "rule", "family": "rule", "label": "規則基準", "source": "fair28", "follow_rate": 0.7534, "wrong_person_s": 130.2, "wrong_camera_s": 84.4, "lost_s": 138.4},
+        {"id": "laya_a", "family": "laya", "label": "＋Laya 文字版 A 建議", "source": "fair28", "follow_rate": 0.5699, "wrong_person_s": 382.6, "wrong_camera_s": 305.8, "lost_s": 83.6},
+        {"id": "laya_b", "family": "laya", "label": "＋Laya 文字版 B 建議", "source": "fair28", "follow_rate": 0.5389, "wrong_person_s": 431.0, "wrong_camera_s": 312.4, "lost_s": 71.4},
+        {"id": "qwen3b", "family": "qwen", "label": "＋Qwen2.5-VL 3B 建議（文字輸入）", "source": "fair28", "follow_rate": 0.5617, "wrong_person_s": 111.6, "wrong_camera_s": 77.6, "lost_s": 365.8},
+        {"id": "qwen7b", "family": "qwen", "label": "＋Qwen2.5-VL 7B 建議（文字輸入）", "source": "fair28", "follow_rate": 0.598, "wrong_person_s": 366.4, "wrong_camera_s": 259.2, "lost_s": 71.6}
+      ]
+    }
+  ],
+  "vega": {
+    "status": "PENDING",
+    "result_file": "report/data/e8_vega_results.json",
+    "label": "Laya Vega 看圖輪巡",
+    "pending_text": "實驗進行中，結果待補",
+    "expected_schema": {
+      "schema": "e8_vega_results_v1",
+      "status": "AVAILABLE",
+      "title": "<block title, no internal codes>",
+      "note": "<scope sentence: segments, sampling period, what the rule reference is>",
+      "arms": [
+        {"id": "rule", "family": "rule", "label": "<label>", "follow_rate": "<0..1>", "wrong_person_s": "<s>", "wrong_camera_s": "<s or null>", "lost_s": "<s>"},
+        {"id": "vega", "family": "vega", "label": "<label>", "follow_rate": "<0..1>", "wrong_person_s": "<s>", "wrong_camera_s": "<s or null>", "lost_s": "<s>"}
+      ]
+    }
+  },
+  "insight_numbers": {
+    "laya_a_extra_wrong_camera_share": 0.79,
+    "laya_b_extra_wrong_camera_share": 0.86,
+    "api_simlive_expired_calls": 98,
+    "api_simlive_total_calls": 186,
+    "api_simlive_latency_p50_s": 4.8,
+    "api_simlive_zero_latency_follow_rate_approx": 0.5741,
+    "laya_b_immediate_extra_wrong_camera_s": 228.0
+  }
+}

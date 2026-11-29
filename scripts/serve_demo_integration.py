@@ -15,6 +15,7 @@ from amidst.q1q5.api import QAPI, QRun, _safe_request
 from amidst.q1q5.clock_mapping import ClockMapping, resolve_wall_range
 from amidst.q1q5.core_query import validate_track_request, _blind_for_track
 from amidst.q1q5.cross_camera_demo import Parameters, response as cross_response
+from amidst.q1q5.service_core_track import resolve_manual_seed
 from amidst.q1q5.graphs import GraphBundle, load_graphs
 from amidst.q1q5.p1_workbench import P1, binary, public_png, require, server
 from amidst.q1q5.q3_parse import ParseSettings
@@ -382,7 +383,12 @@ class Demo(P1):
         for row in value['runs']:
             run = self.api.runs[(row['scene_id'], row['run_id'])]
             row['region_graph'] = run.bindings.graphs.region
-            row['camera_map'] = self.api._camera_map(row['scene_id'], row['run_id'])
+            key = row['scene_id'], row['run_id']
+            row['camera_map'] = self.api._camera_map(*key)
+            row['core_tracking'] = {
+                'color_filter': key in self.core_track_keys,
+                'select_observation': key in self.core_track_keys or key in self.cross,
+            }
         return value
 
     def authorize(self, token, scene, *, audit=False):
@@ -426,12 +432,11 @@ class Demo(P1):
         require(0 <= stamp <= b.clock.duration_us, 'TIME_SCOPE')
         agent_mode = normalized.get('switch_mode') == 'AGENT_SEQUENTIAL'
         decider, why = self.track_decider(key, run) if agent_mode else (None, None)
-        ms = normalized.get('manual_seed')
-        if ms is not None:
-            require(any(t.track_ref == ms['track_ref'] for t in self.cross[key]) and ms['at_us'] <= stamp, 'MANUAL_SEED_UNKNOWN')
+        ms = resolve_manual_seed(normalized.get('manual_seed'), self.cross[key], stamp)
         doc, _, _ = cross_response(self.cross[key], self.transitions, as_of_us=stamp,
             parameters=self.cross_params, clock_mapping_sha256=b.clock_sha256, decider=decider,
-            manual=(ms['track_ref'], ms['at_us']) if ms else None)
+            manual=(ms['track_ref'], ms['at_us']) if ms else None,
+            start_with_manual=bool(ms and 'observation_id' in ms))
         if ms is not None:
             doc['manual_seed'] = dict(ms, applied=any(r.get('reason') == 'OPERATOR_SELECTION' for r in doc['association_audit']))
         if agent_mode:   # F3 (#657): which decisions the Agent made and whether they were adopted (association_audit has every row)

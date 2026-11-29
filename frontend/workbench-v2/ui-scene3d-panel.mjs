@@ -30,7 +30,7 @@ export function mountUiScene3dPanel({host, scene3dFactory = mountScene3dView} = 
   function paint() {
     if (destroyed || !current) return;
     let model;
-    try { model = buildScene3dModel({view: current.view, cameraAsset: ready ? scene.cameraAsset() : null}); }
+    try { model = buildScene3dModel({view: current.view, cameraAsset: ready ? scene.cameraAsset() : null, showReasonCodes: current.showReasonCodes === true}); }
     catch { missing(); return; }
     host.dataset.mode = mode;
     for (const [key, button] of buttons) button.setAttribute('aria-pressed', String(key === mode));

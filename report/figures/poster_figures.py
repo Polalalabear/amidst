@@ -1,0 +1,616 @@
+"""Reader-facing figures shared by the poster, the slides and the paper.
+
+Everything is drawn on a millimetre canvas with font sizes in points, so a figure placed at its
+authored width prints at exactly those sizes. Text carries no internal work codes. Numbers come
+only from ``hard_case_summary_input.json`` (and, when present, the Vega result file it names).
+
+``Canvas.violations()`` reports text that leaves its box or collides with other text; the tests
+fail on any violation when the reference CJK font is installed.
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from pathlib import Path
+from typing import Any
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib import font_manager  # noqa: E402
+from matplotlib.patches import Circle, FancyBboxPatch, Polygon, Rectangle  # noqa: E402
+
+MM_PER_INCH = 25.4
+EXPORT_DPI = 254  # 10 px per millimetre
+REFERENCE_FONT = "PingFang TC"
+FONT_CANDIDATES = (
+    REFERENCE_FONT,
+    "Noto Sans CJK TC",
+    "Noto Sans TC",
+    "Microsoft JhengHei",
+    "Heiti TC",
+    "Arial Unicode MS",
+    "DejaVu Sans",
+)
+
+INK = "#0b0b0b"
+INK2 = "#33322f"
+MUTED = "#62615c"
+LINE = "#c9c8c1"
+SURFACE = "#ffffff"
+# Categorical slots validated with the data-viz palette checker (light surface); identity is also in the labels.
+FAMILY = {"rule": "#2a78d6", "api": "#eb6834", "laya": "#1baf7a", "qwen": "#eda100", "vega": "#c94f7c", "neutral": "#8a8983"}
+TINT = {"rule": "#eaf2fc", "api": "#fdeee7", "laya": "#e6f6ef", "qwen": "#fdf3d9", "vega": "#fbedf2", "neutral": "#f4f3ee", "gt": "#fbecea"}
+GT_EDGE = "#b3261e"
+
+SUMMARY_SCHEMA = "hard_case_summary_v1"
+VEGA_SCHEMA = "e8_vega_results_v1"
+ARM_KEYS = ("id", "family", "label", "follow_rate", "wrong_person_s", "wrong_camera_s", "lost_s")
+
+FIGURE_STEMS = (
+    "fig9_system_architecture",
+    "fig9_system_architecture_wide",
+    "fig10_decision_flow",
+    "fig10_decision_flow_wide",
+    "fig11_scenario_types",
+    "fig12_hard_case_summary",
+    "fig12_hard_case_summary_wide",
+)
+
+
+def installed_fonts() -> list[str]:
+    available = {f.name for f in font_manager.fontManager.ttflist}
+    return [name for name in FONT_CANDIDATES if name in available] or ["DejaVu Sans"]
+
+
+EDGE_PAD = 1.0  # millimetres around the authored area so outer strokes are not clipped
+
+
+def _rc() -> dict[str, Any]:
+    return {
+        "font.family": installed_fonts()[:1],
+        "svg.fonttype": "path",  # glyph outlines: the SVG renders the same without the font installed
+        "svg.hashsalt": "amidst-report",
+        "axes.unicode_minus": False,
+    }
+
+
+def line_height(size: float) -> float:
+    return size * MM_PER_INCH / 72 * 1.36
+
+
+class Canvas:
+    """Millimetre drawing surface with y pointing down."""
+
+    def __init__(self, width: float, height: float) -> None:
+        self.width, self.height = width, height
+        full = ((width + 2 * EDGE_PAD) / MM_PER_INCH, (height + 2 * EDGE_PAD) / MM_PER_INCH)
+        self.fig = plt.figure(figsize=full, dpi=100)
+        self.ax = self.fig.add_axes((0, 0, 1, 1))
+        self.ax.set_xlim(-EDGE_PAD, width + EDGE_PAD)
+        self.ax.set_ylim(height + EDGE_PAD, -EDGE_PAD)
+        self.ax.set_axis_off()
+        self.texts: list[tuple[Any, tuple[float, float, float, float] | None]] = []
+
+    @property
+    def strings(self) -> list[str]:
+        return [t.get_text() for t, _ in self.texts]
+
+    def text(self, x, y, s, size, *, color=INK, weight=400, ha="left", va="center", bounds=None, z=6):
+        artist = self.ax.text(x, y, s, fontsize=size, color=color, fontweight=weight, ha=ha, va=va, zorder=z)
+        self.texts.append((artist, bounds))
+        return artist
+
+    def stack(self, x, y_center, lines, *, ha="center", bounds=None) -> None:
+        """Vertically centred block of ``(text, size, colour, weight)`` lines."""
+        heights = [line_height(line[1]) for line in lines]
+        y = y_center - sum(heights) / 2
+        for (text, size, color, weight), h in zip(lines, heights):
+            self.text(x, y + h / 2, text, size, color=color, weight=weight, ha=ha, bounds=bounds)
+            y += h
+
+    def box(self, x, y, w, h, *, fill=SURFACE, edge=LINE, lw=1.6, radius=3.5, dashed=False, z=1):
+        self.ax.add_patch(
+            FancyBboxPatch(
+                (x, y), w, h, boxstyle=f"round,pad=0,rounding_size={radius}", facecolor=fill, edgecolor=edge,
+                linewidth=lw, linestyle=(0, (5, 3)) if dashed else "-", zorder=z,
+            )
+        )
+        return (x, y, x + w, y + h)
+
+    def node(self, x, y, w, h, lines, *, family="neutral", fill=None, edge=None, lw=1.8, dashed=False):
+        bounds = self.box(x, y, w, h, fill=fill or TINT[family], edge=edge or FAMILY[family], lw=lw, dashed=dashed)
+        self.stack(x + w / 2, y + h / 2, lines, bounds=bounds)
+        return bounds
+
+    def diamond(self, cx, cy, w, h, lines, *, family="rule"):
+        self.ax.add_patch(
+            Polygon([(cx, cy - h / 2), (cx + w / 2, cy), (cx, cy + h / 2), (cx - w / 2, cy)], closed=True,
+                    facecolor=SURFACE, edgecolor=FAMILY[family], linewidth=2.2, zorder=1)
+        )
+        self.stack(cx, cy, lines, bounds=(cx - w * 0.38, cy - h * 0.36, cx + w * 0.38, cy + h * 0.36))
+
+    def arrow(self, points, *, color=INK2, lw=1.8, dashed=False, head=3.4) -> None:
+        xs, ys = [p[0] for p in points], [p[1] for p in points]
+        self.ax.plot(xs, ys, color=color, linewidth=lw, linestyle=(0, (4, 3)) if dashed else "-", zorder=3,
+                     solid_capstyle="butt")
+        if not head:
+            return
+        (x0, y0), (x1, y1) = points[-2], points[-1]
+        length = math.hypot(x1 - x0, y1 - y0) or 1.0
+        dx, dy = (x1 - x0) / length, (y1 - y0) / length
+        bx, by = x1 - dx * head, y1 - dy * head
+        self.ax.add_patch(
+            Polygon([(x1, y1), (bx - dy * head * 0.55, by + dx * head * 0.55), (bx + dy * head * 0.55, by - dx * head * 0.55)],
+                    closed=True, facecolor=color, edgecolor="none", zorder=4)
+        )
+
+    def violations(self, tolerance: float = 0.6) -> list[str]:
+        """Text outside its box or the canvas, and pairs of texts that overlap (all in millimetres)."""
+        self.fig.canvas.draw()
+        renderer = self.fig.canvas.get_renderer()
+        to_data = self.ax.transData.inverted()
+        extents = []
+        problems = []
+        for artist, bounds in self.texts:
+            window = artist.get_window_extent(renderer)
+            (x0, y0), (x1, y1) = to_data.transform([(window.x0, window.y0), (window.x1, window.y1)])
+            left, right, top, bottom = min(x0, x1), max(x0, x1), min(y0, y1), max(y0, y1)
+            label = artist.get_text()
+            limit = bounds or (0, 0, self.width, self.height)
+            over = max(limit[0] - left, right - limit[2])
+            over_y = max(limit[1] - top, bottom - limit[3])
+            if over > tolerance or over_y > tolerance + 0.8:
+                problems.append(f"outside box by {over:.1f}x{over_y:.1f} mm: {label}")
+            extents.append((left, top, right, bottom, label))
+        for i, a in enumerate(extents):
+            for b in extents[i + 1:]:
+                ox = min(a[2], b[2]) - max(a[0], b[0])
+                oy = min(a[3], b[3]) - max(a[1], b[1])
+                if ox > tolerance and oy > tolerance + 0.8:
+                    problems.append(f"overlap {ox:.1f}x{oy:.1f} mm: {a[4]!r} / {b[4]!r}")
+        return problems
+
+    def save(self, out_dir: Path, stem: str) -> list[Path]:
+        paths = []
+        svg = out_dir / f"{stem}.svg"
+        self.fig.savefig(svg, format="svg", metadata={"Date": None})
+        cleaned = "\n".join(line.rstrip() for line in svg.read_text(encoding="utf-8").splitlines()) + "\n"
+        svg.write_text(cleaned, encoding="utf-8", newline="\n")
+        paths.append(svg)
+        for suffix, options in (("png", {}), ("jpg", {"pil_kwargs": {"quality": 92}})):
+            path = out_dir / f"{stem}.{suffix}"
+            self.fig.savefig(path, format=suffix, dpi=EXPORT_DPI, **options)
+            paths.append(path)
+        plt.close(self.fig)
+        return paths
+
+
+def L(text: str, size: float, color: str = INK, weight: int = 400) -> tuple[str, float, str, int]:
+    return (text, size, color, weight)
+
+
+# --------------------------------------------------------------------------------------------- architecture
+def _decision_cards(c: Canvas, cards, positions, title_size, body_size) -> None:
+    for (family, title, lines), (x, y, w, h) in zip(cards, positions):
+        content = [L(title, title_size, INK, 600)] + [L(t, body_size, INK2, weight) for t, weight in lines]
+        c.node(x, y, w, h, content, family=family, lw=2.4, dashed=False)
+
+
+DECISION_CARDS = (
+    ("rule", "規則基準", [("Python 追蹤器", 400), ("位置連續＋換鏡規則", 400), ("不呼叫模型", 400)]),
+    ("api", "API Agent", [("OpenAI API", 600), ("gpt-6.1-terra", 400), ("看圖＋場景資訊", 400)]),
+    ("qwen", "Qwen 系列", [("本機 VLM", 600), ("Qwen2.5-VL 3B／7B", 400), ("雲端 GPU 推論", 400)]),
+    ("laya", "Laya", [("文字版：ModernBERT", 600), ("影像版：Vega", 600), ("（影像版實驗中）", 400)]),
+)
+
+
+POSTER_CARDS = (
+    ("rule", "規則基準", [("Python 追蹤器", 600), ("位置連續判斷", 400), ("固定換鏡規則", 400), ("不呼叫模型", 400)]),
+    ("api", "API Agent", [("OpenAI API", 600), ("gpt-6.1-terra", 400), ("看圖＋場景資訊", 400), ("判斷選哪個框", 400)]),
+    ("qwen", "Qwen 系列", [("本機 VLM", 600), ("Qwen2.5-VL", 400), ("3B／7B", 400), ("雲端 GPU 推論", 400)]),
+    ("laya", "Laya", [("文字版", 600), ("ModernBERT", 400), ("影像版 Vega", 600), ("（實驗中）", 400)]),
+)
+
+
+def architecture(layout: str = "poster") -> Canvas:
+    if layout == "poster":
+        c = Canvas(375, 372)
+        c.node(0, 1, 375, 40, [L("合成場景：8 台固定鏡頭", 24, INK, 600),
+                               L("Blender 場景資產・Three.js／WebGL 重播・每秒 5 格・320×180", 18, INK2)])
+        c.arrow([(92, 41), (92, 54)])
+        c.node(0, 55, 183, 52, [L("RT-DETR 人物偵測", 24, INK, 600), L("每台鏡頭、每一格框出人物", 17, INK2),
+                                L("PyTorch・結果凍結成偵測索引", 17, INK2)])
+        c.node(192, 55, 183, 52, [L("外觀與位置", 24, INK, 600), L("HSV 衣著顏色・腳點投影到地面", 17, INK2),
+                                  L("相機標定・鏡頭連通圖", 17, INK2)])
+        c.arrow([(183, 81), (192, 81)], head=3)
+        c.arrow([(283, 107), (283, 130), (187.5, 130), (187.5, 142)], head=0)
+        c.text(0, 124, "決策層：由誰選人、換鏡", 23, weight=600)
+        xs = [0, 95.0, 190.0, 285.0]
+        c.arrow([(45, 142), (330, 142)], head=0)
+        for x in xs:
+            c.arrow([(x + 45, 142), (x + 45, 150)], head=2.8)
+        _decision_cards(c, POSTER_CARDS, [(x, 151, 90, 78) for x in xs], 23, 17.5)
+        for x in xs:
+            c.arrow([(x + 45, 229), (x + 45, 238)], head=0)
+        c.arrow([(45, 238), (330, 238)], head=0)
+        c.arrow([(91.5, 238), (91.5, 247)])
+        c.node(0, 248, 183, 52, [L("切換鏡頭與顯示", 23, INK, 600), L("Workbench 網頁（JavaScript）", 17, INK2),
+                                 L("2D／3D 畫面・事件時間軸", 17, INK2)])
+        c.node(192, 248, 183, 52, [L("證據紀錄", 23, INK, 600), L("執行編號・時間・鏡頭", 17, INK2),
+                                   L("影格雜湊（SHA-256）・模型版本", 17, INK2)])
+        c.arrow([(183, 274), (192, 274)], head=3)
+        c.arrow([(0, 311), (375, 311)], color=GT_EDGE, lw=2.2, dashed=True, head=0)
+        c.text(375, 319, "虛線以下是評分端：推論端讀不到", 16, color=GT_EDGE, weight=600, ha="right")
+        c.node(0, 327, 140, 44, [L("Ground Truth", 20, GT_EDGE, 600), L("軌跡・可見性・人物框", 16, INK2)],
+               fill=TINT["gt"], edge=GT_EDGE)
+        c.node(152, 327, 92, 44, [L("固定版評分器", 19, GT_EDGE, 600), L("Python", 16, INK2)], fill=TINT["gt"], edge=GT_EDGE)
+        c.node(256, 327, 119, 44, [L("跟對率・錯人秒", 18, GT_EDGE, 600), L("錯鏡秒・失聯秒", 18, GT_EDGE, 600)],
+               fill=TINT["gt"], edge=GT_EDGE)
+        c.arrow([(140, 349), (152, 349)], color=GT_EDGE, head=3)
+        c.arrow([(244, 349), (256, 349)], color=GT_EDGE, head=3)
+        return c
+    c = Canvas(400, 186)
+    c.node(0, 14, 66, 125, [L("合成場景", 21, INK, 600), L("8 台固定鏡頭", 15, INK2), L("Blender 資產", 15, INK2),
+                            L("Three.js", 15, INK2), L("WebGL 重播", 15, INK2), L("每秒 5 格", 15, INK2)])
+    c.node(73, 14, 79, 58, [L("RT-DETR", 20, INK, 600), L("人物偵測", 16, INK2), L("PyTorch", 16, INK2)])
+    c.node(73, 81, 79, 58, [L("外觀與位置", 19, INK, 600), L("HSV 衣著顏色", 15, INK2), L("地面投影・連通圖", 14.5, INK2)])
+    c.arrow([(66, 43), (73, 43)], head=3)
+    c.arrow([(112.5, 72), (112.5, 81)], head=3)
+    c.text(238, 6, "決策層：由誰選人、換鏡", 16, weight=600, ha="center")
+    c.arrow([(152, 110), (160, 110)], head=3)
+    c.box(160, 13, 156, 128, fill=SURFACE, edge=LINE, lw=1.4)
+    _decision_cards(c, DECISION_CARDS, [(163, 16, 73.5, 60), (239.5, 16, 73.5, 60), (163, 79, 73.5, 59), (239.5, 79, 73.5, 59)],
+                    17.5, 13)
+    c.node(324, 14, 76, 58, [L("切換與顯示", 19, INK, 600), L("Workbench 網頁", 14.5, INK2), L("2D／3D 畫面", 14.5, INK2)])
+    c.node(324, 81, 76, 58, [L("證據紀錄", 19, INK, 600), L("時間・鏡頭・版本", 14.5, INK2), L("影格 SHA-256", 14.5, INK2)])
+    c.arrow([(316, 43), (324, 43)], head=3)
+    c.arrow([(316, 110), (324, 110)], head=3)
+    c.arrow([(0, 150), (400, 150)], color=GT_EDGE, lw=2, dashed=True, head=0)
+    c.stack(17, 170.5, [L("評分端", 15, GT_EDGE, 600), L("（隔離）", 15, GT_EDGE, 600)])
+    c.node(40, 156, 138, 29, [L("Ground Truth：軌跡・可見性", 16, GT_EDGE, 600)], fill=TINT["gt"], edge=GT_EDGE)
+    c.node(188, 156, 78, 29, [L("固定版評分器", 16, GT_EDGE, 600)], fill=TINT["gt"], edge=GT_EDGE)
+    c.node(276, 156, 124, 29, [L("跟對率・錯人／錯鏡／失聯秒", 14.5, GT_EDGE, 600)], fill=TINT["gt"], edge=GT_EDGE)
+    c.arrow([(178, 170.5), (188, 170.5)], color=GT_EDGE, head=3)
+    c.arrow([(266, 170.5), (276, 170.5)], color=GT_EDGE, head=3)
+    return c
+
+
+# --------------------------------------------------------------------------------------------- decision flow
+def decision_flow(layout: str = "poster") -> Canvas:
+    # Rule parameters: 4 m gate, 2 ticks (0.4 s) before switching, 15 ticks (3 s) before LOST.
+    if layout == "poster":
+        c = Canvas(375, 392)
+
+        def main(y, h, lines):
+            c.node(118, y, 146, h, lines, family="rule")
+
+        main(1, 30, [L("每 0.2 秒讀入 8 台鏡頭", 22, INK, 600)])
+        main(40, 30, [L("RT-DETR 框出畫面中的人", 22, INK, 600)])
+        main(80, 44, [L("只留紅色衣著的框", 23, INK, 600), L("腳點投影成地面位置", 18, INK2)])
+        c.diamond(191, 164, 150, 62, [L("上一位置 4 m 內", 21, INK, 600), L("有候選嗎？", 21, INK, 600)])
+        main(211, 43, [L("選最近的一個", 23, INK, 600), L("更新目標位置", 18, INK2)])
+        c.diamond(191, 294, 150, 62, [L("目前鏡頭 0.4 秒", 21, INK, 600), L("沒看到目標？", 21, INK, 600)])
+        main(333, 22, [L("是：換到框最高的鏡頭", 20, INK, 600)])
+        c.node(118, 364, 146, 27, [L("顯示：鏡頭＋人物框", 22, SURFACE, 600)], fill=FAMILY["rule"], edge=FAMILY["rule"])
+        for y0, y1 in ((31, 40), (70, 80), (124, 133), (195, 211), (254, 263), (325, 333), (355, 364)):
+            c.arrow([(191, y0), (191, y1)], head=3)
+        c.text(196, 203, "是", 19, color=FAMILY["rule"], weight=600)
+        c.arrow([(266, 294), (270, 294), (270, 377.5), (264, 377.5)])
+        c.text(256, 321, "否", 19, color=FAMILY["rule"], weight=600, ha="center")
+        # lost branch
+        c.node(0, 80, 104, 44, [L("起點：全場只有", 18.5, INK, 600), L("一個紅衣位置時鎖定", 16.5, INK2)], dashed=True)
+        c.arrow([(104, 102), (118, 102)], dashed=True, head=3)
+        c.arrow([(116, 164), (104, 164)])
+        c.text(110, 154, "否", 19, color=FAMILY["rule"], weight=600, ha="center")
+        c.node(0, 142, 104, 44, [L("開始計算", 21, INK, 600), L("看不到的時間", 21, INK, 600)], family="rule")
+        c.arrow([(52, 186), (52, 206)])
+        c.node(0, 207, 104, 48, [L("超過 3 秒", 21, INK, 600), L("判定「失聯」", 21, INK, 600)], family="rule")
+        c.arrow([(52, 255), (52, 276)])
+        c.node(0, 277, 104, 60, [L("接回", 23, INK, 600), L("紅衣候選回到 4 m 內", 16.5, INK2),
+                                 L("就切到那台鏡頭", 16.5, INK2)], family="rule")
+        c.arrow([(52, 337), (52, 377.5), (118, 377.5)])
+        # model intervention points
+        c.node(278, 1, 97, 100, [L("④ Laya Vega", 20, INK, 600), L("（實驗中）", 16, INK2), L("拿同一批人物框，", 16, INK2),
+                                 L("看參考圖與各鏡頭", 16, INK2), L("自己選，取代規則", 16, INK2)], family="vega", dashed=True)
+        c.arrow([(278, 75), (193, 75)], color=FAMILY["vega"], dashed=True, head=3)
+        c.node(278, 112, 97, 80, [L("① Agent 覆核", 20, INK, 600), L("附掛在規則上：", 16, INK2),
+                                  L("失聯、多人靠近或", 16, INK2), L("每 4 秒看圖改選", 16, INK2)], family="api")
+        c.arrow([(278, 164), (266, 164)], color=FAMILY["api"], head=3)
+        c.node(278, 197, 97, 80, [L("② 模型接手", 20, INK, 600), L("API Agent 或 Laya", 16, INK2),
+                                  L("每 2 秒或失聯時選框；", 15.5, INK2), L("太遲接不上就作廢", 16, INK2)], family="api")
+        c.arrow([(278, 232), (264, 232)], color=FAMILY["api"], head=3)
+        c.node(278, 283, 97, 80, [L("③ 本機模型建議", 19, INK, 600), L("失聯、換鏡或多人", 16, INK2),
+                                  L("靠近時由 Laya 或", 16, INK2), L("Qwen 建議並改寫", 16, INK2)], family="laya")
+        c.arrow([(278, 344), (264, 344)], color=FAMILY["laya"], head=3)
+        return c
+    c = Canvas(400, 186)
+    y, h = 60, 40
+
+    def step(x, w, lines):
+        c.node(x, y, w, h, lines, family="rule")
+
+    step(0, 49, [L("每 0.2 秒", 16, INK, 600), L("8 台鏡頭", 16, INK, 600)])
+    step(55, 53, [L("RT-DETR", 16, INK, 600), L("框出人物", 16, INK, 600)])
+    step(114, 54, [L("紅色衣著", 16, INK, 600), L("投影地面", 16, INK, 600)])
+    c.diamond(204, 80, 60, 48, [L("4 m 內", 15, INK, 600), L("有候選？", 15, INK, 600)])
+    step(242, 48, [L("選最近者", 16, INK, 600), L("更新位置", 16, INK, 600)])
+    c.diamond(325, 80, 58, 48, [L("鏡頭 0.4 s", 13.5, INK, 600), L("沒看到？", 13.5, INK, 600)])
+    c.node(362, y, 38, h, [L("顯示", 17, SURFACE, 600), L("鏡頭＋框", 12, SURFACE)], fill=FAMILY["rule"], edge=FAMILY["rule"])
+    for x0, x1 in ((49, 55), (108, 114), (168, 174), (234, 242), (290, 296), (354, 362)):
+        c.arrow([(x0, 80), (x1, 80)], head=2.8)
+    c.text(238, 72.5, "是", 14, color=FAMILY["rule"], weight=600, ha="center")
+    c.text(358, 72.5, "否", 14, color=FAMILY["rule"], weight=600, ha="center")
+    c.node(286, 114, 76, 24, [L("換到框最高的鏡頭", 14, INK, 600)], family="rule")
+    c.arrow([(325, 104), (325, 114)], head=2.8)
+    c.text(329, 109, "是", 14, color=FAMILY["rule"], weight=600)
+    c.arrow([(362, 126), (374, 126), (374, 100)], head=2.8)
+    c.node(171, 117, 66, 31, [L("開始計算", 14.5, INK, 600), L("看不到的時間", 14.5, INK, 600)], family="rule")
+    c.arrow([(204, 104), (204, 117)], head=2.8)
+    c.text(209, 110.5, "否", 14, color=FAMILY["rule"], weight=600)
+    c.node(171, 155, 66, 31, [L("超過 3 秒", 14.5, INK, 600), L("判定「失聯」", 14.5, INK, 600)], family="rule")
+    c.arrow([(204, 148), (204, 155)], head=2.8)
+    c.node(247, 152, 104, 34, [L("接回：候選回到 4 m 內", 13.5, INK, 600), L("就切到那台鏡頭", 13.5, INK, 600)],
+           family="rule")
+    c.arrow([(237, 170.5), (247, 170.5)], head=2.8)
+    c.arrow([(351, 170.5), (390, 170.5), (390, 100)], head=2.8)
+    c.node(55, 117, 105, 34, [L("起點：全場只有一個", 13.5, INK, 600), L("紅衣位置時鎖定", 13.5, INK, 600)], dashed=True)
+    c.arrow([(141, 117), (141, 100)], dashed=True, head=2.8)
+    c.node(0, 1, 104, 44, [L("④ Laya Vega（實驗中）", 13.5, INK, 600), L("看參考圖與各鏡頭，", 12.5, INK2),
+                           L("自己選框，取代規則", 12.5, INK2)], family="vega", dashed=True)
+    c.arrow([(104, 40), (111, 46), (111, 68), (114, 68)], color=FAMILY["vega"], dashed=True, head=2.8)
+    c.node(118, 1, 90, 44, [L("① Agent 覆核", 14.5, INK, 600), L("附掛規則：失聯、", 12.5, INK2),
+                            L("多人靠近、每 4 秒", 12.5, INK2)], family="api")
+    c.arrow([(190, 45), (195, 63)], color=FAMILY["api"], head=2.8)
+    c.node(214, 1, 90, 44, [L("② 模型接手", 14.5, INK, 600), L("API Agent 或 Laya：", 12.5, INK2),
+                            L("每 2 秒或失聯時選框", 12, INK2)], family="api")
+    c.arrow([(266, 45), (266, 60)], color=FAMILY["api"], head=2.8)
+    c.node(310, 1, 90, 44, [L("③ 本機模型建議", 14.5, INK, 600), L("Laya／Qwen 在交接", 12.5, INK2),
+                            L("時刻建議並改寫", 12.5, INK2)], family="laya")
+    c.arrow([(331, 45), (329, 60)], color=FAMILY["laya"], head=2.8)
+    return c
+
+
+# --------------------------------------------------------------------------------------------- scenario types
+def _camera(c: Canvas, x: float, y: float, flip: bool = False) -> None:
+    c.ax.add_patch(Rectangle((x - 4.2, y - 2.8), 6.4, 5.6, facecolor=INK2, edgecolor="none", zorder=4))
+    tip = x - 4.2 if flip else x + 2.2
+    far = tip - 3.4 if flip else tip + 3.4
+    c.ax.add_patch(Polygon([(tip, y), (far, y - 2.8), (far, y + 2.8)], closed=True, facecolor=INK2, edgecolor="none", zorder=4))
+
+
+def _person(c: Canvas, x: float, y: float, color: str = "#d03b3b", filled: bool = True) -> None:
+    c.ax.add_patch(Circle((x, y), 3.3, facecolor=color if filled else SURFACE, edgecolor=color, linewidth=1.8, zorder=5))
+
+
+def scenario_types(scenarios: list[dict[str, Any]]) -> Canvas:
+    c = Canvas(375, 100)
+    width = 90.0
+    for index, item in enumerate(scenarios):
+        x = index * (width + 5.0)
+        c.box(x, 0.6, width, 98.8, fill=SURFACE, edge=LINE, lw=1.4)
+        c.text(x + width / 2, 9.5, item["label"], 19, weight=600, ha="center", bounds=(x, 0, x + width, 20))
+        c.text(x + width / 2, 20.5, f"{item['segments']} 段", 15, color=FAMILY["rule"], weight=600, ha="center",
+               bounds=(x, 14, x + width, 28))
+        c.text(x + width / 2, 90.5, item["challenge"], 13.5, color=INK2, ha="center", bounds=(x, 82, x + width, 99))
+        kind = item["id"]
+        if kind == "similar_clothing":
+            c.arrow([(x + 14, 36), (x + 74, 74)], color="#d03b3b", dashed=True, head=3)
+            c.arrow([(x + 14, 74), (x + 74, 36)], color="#7d1f1f", dashed=True, head=3)
+            _person(c, x + 14, 36)
+            _person(c, x + 14, 74, "#7d1f1f")
+            c.text(x + 62, 55, "誰是誰？", 13, color=INK, weight=600, ha="center", bounds=(x, 48, x + width, 62))
+        elif kind == "long_blind_gap":
+            c.ax.add_patch(Rectangle((x + 30, 33), 30, 38, facecolor="#dedcd4", edgecolor="none", zorder=2))
+            c.text(x + 45, 42, "盲區", 13, color=INK, weight=600, ha="center", bounds=(x + 30, 35, x + 60, 50))
+            c.arrow([(x + 11, 58), (x + 30, 58)], color="#d03b3b", head=0)
+            c.arrow([(x + 30, 58), (x + 60, 58)], color="#d03b3b", dashed=True, head=0)
+            c.arrow([(x + 60, 58), (x + 78, 58)], color="#d03b3b", head=3)
+            _person(c, x + 11, 58)
+        elif kind == "exit_branches":
+            c.arrow([(x + 12, 55), (x + 40, 55)], color="#d03b3b", head=0)
+            c.arrow([(x + 40, 55), (x + 66, 36)], color="#d03b3b", dashed=True, head=3)
+            c.arrow([(x + 40, 55), (x + 66, 74)], color="#d03b3b", dashed=True, head=3)
+            _person(c, x + 12, 55)
+            _camera(c, x + 76, 35, flip=True)
+            _camera(c, x + 76, 75, flip=True)
+            c.text(x + 58, 55, "哪一台？", 13, color=INK, weight=600, ha="center", bounds=(x + 40, 48, x + width, 62))
+        elif kind == "occlusion_exit":
+            c.ax.add_patch(Rectangle((x + 34, 33), 6, 20, facecolor="#8a8983", edgecolor="none", zorder=4))
+            c.arrow([(x + 12, 43), (x + 66, 43)], color="#d03b3b", head=3)
+            _person(c, x + 12, 43)
+            c.text(x + 56, 34.5, "擋住後回來", 12, color=INK, ha="center", bounds=(x + 40, 29, x + width, 41))
+            c.ax.add_patch(Rectangle((x + 69, 59), 3, 18, facecolor=INK2, edgecolor="none", zorder=2))
+            c.arrow([(x + 12, 68), (x + 82, 68)], color="#d03b3b", dashed=True, head=3)
+            _person(c, x + 12, 68, filled=False)
+            c.text(x + 44, 77, "走出場景", 12, color=INK, ha="center", bounds=(x + 24, 71, x + 66, 83))
+        else:
+            raise ValueError(f"UNKNOWN_SCENARIO:{kind}")
+    return c
+
+
+# --------------------------------------------------------------------------------------------- summary chart
+def validate_summary(data: Any) -> dict[str, Any]:
+    if not isinstance(data, dict) or data.get("schema") != SUMMARY_SCHEMA:
+        raise ValueError(f"summary input must use schema {SUMMARY_SCHEMA!r}")
+    for key in ("sources", "scenarios", "datasets", "vega", "insight_numbers"):
+        if key not in data:
+            raise ValueError(f"summary input is missing {key!r}")
+    source_ids = {s["id"] for s in data["sources"]}
+    for dataset in data["datasets"]:
+        for arm in dataset["arms"]:
+            _validate_arm(arm)
+            if arm.get("source") not in source_ids:
+                raise ValueError(f"arm {arm['id']!r} cites unknown source {arm.get('source')!r}")
+    if sum(s["segments"] for s in data["scenarios"]) != data["datasets"][0]["segments"]:
+        raise ValueError("scenario segment counts do not add up to the first dataset")
+    return data
+
+
+def _validate_arm(arm: Any) -> None:
+    missing = [k for k in ARM_KEYS if k not in arm]
+    if missing:
+        raise ValueError(f"result arm is missing {', '.join(missing)}")
+    if arm["family"] not in FAMILY:
+        raise ValueError(f"unknown family {arm['family']!r}")
+    for key in ("follow_rate", "wrong_person_s", "lost_s", "wrong_camera_s"):
+        value = arm[key]
+        if value is None and key == "wrong_camera_s":
+            continue
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+            raise ValueError(f"{arm['id']}.{key} must be a non-negative number")
+    if arm["follow_rate"] > 1:
+        raise ValueError(f"{arm['id']}.follow_rate must be a fraction in [0, 1]")
+
+
+def load_vega(path: Path | None) -> dict[str, Any] | None:
+    """The Vega result block, or None while it is pending. A malformed file is an error, never 'pending'."""
+    if path is None or not path.is_file():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict) or data.get("schema") != VEGA_SCHEMA:
+        raise ValueError(f"{path.name}: schema must be {VEGA_SCHEMA!r}")
+    if data.get("status") == "PENDING":
+        return None
+    if data.get("status") != "AVAILABLE":
+        raise ValueError(f"{path.name}: status must be AVAILABLE or PENDING")
+    for key in ("title", "note", "arms"):
+        if not data.get(key):
+            raise ValueError(f"{path.name}: missing {key!r}")
+    for arm in data["arms"]:
+        _validate_arm(arm)
+    return data
+
+
+METRICS = (
+    ("follow_rate", "跟對率", "越高越好 ↑"),
+    ("wrong_person_s", "錯人秒", "越低越好 ↓"),
+    ("wrong_camera_s", "其中錯鏡秒", "越低越好 ↓"),
+    ("lost_s", "失聯秒", "越低越好 ↓"),
+)
+SECONDS_AXIS_MAX = 600.0
+
+
+def _bar(c: Canvas, x: float, y: float, length: float, thickness: float, color: str) -> None:
+    """Bar with a square baseline and a rounded data end."""
+    if length <= 0:
+        return
+    radius = min(1.1, length / 2, thickness / 2)
+    c.ax.add_patch(FancyBboxPatch((x, y - thickness / 2), length, thickness, boxstyle=f"round,pad=0,rounding_size={radius}",
+                                  facecolor=color, edgecolor="none", zorder=3))
+    c.ax.add_patch(Rectangle((x, y - thickness / 2), min(length, radius * 1.5), thickness, facecolor=color,
+                             edgecolor="none", zorder=3))
+
+
+def summary_chart(data: dict[str, Any], vega: dict[str, Any] | None, layout: str = "poster") -> Canvas:
+    poster = layout == "poster"
+    width, height = (375.0, 434.0) if poster else (400.0, 188.0)
+    c = Canvas(width, height)
+    label_w = 118.0 if poster else 112.0
+    panel_gap = 3.0
+    panel_w = (width - label_w - panel_gap * 4) / 4
+    size = {"head": 20, "sub": 14.5, "block": 20, "note": 15, "label": 16.5, "value": 17} if poster else \
+        {"head": 13.5, "sub": 10.5, "block": 13, "note": 10.5, "label": 12, "value": 11.5}
+    head_h = 23.0 if poster else 13.0
+    block_h = 26.0 if poster else 10.0
+    gap_h = 6.0 if poster else 2.0
+    pending_h = 24.0 if poster else 12.0
+    panel_x = [label_w + panel_gap + i * (panel_w + panel_gap) for i in range(4)]
+    value_room = 21.0 if poster else 17.0
+    for x, (_, title, direction) in zip(panel_x, METRICS):
+        if poster:
+            c.stack(x + panel_w / 2, head_h / 2, [L(title, size["head"], INK, 600), L(direction, size["sub"], MUTED)],
+                    bounds=(x, 0, x + panel_w, head_h))
+        else:
+            c.stack(x + panel_w / 2, head_h / 2, [L(title, size["head"], INK, 600), L(direction, size["sub"], MUTED)],
+                    bounds=(x, -0.5, x + panel_w, head_h + 0.5))
+
+    blocks = list(data["datasets"]) + ([vega] if vega else [])
+    rows = sum(len(b["arms"]) for b in blocks)
+    fixed = head_h + len(blocks) * block_h + len(data["datasets"]) * gap_h + (0 if vega else block_h + pending_h)
+    row_h = min((height - fixed - 1.0) / rows, 31.0 if poster else 13.0)
+    bar_h = row_h * 0.56
+    y = head_h
+    for block in blocks:
+        c.arrow([(0, y + 1.2), (width, y + 1.2)], color=LINE, lw=1.2, head=0)
+        if poster:
+            c.text(0, y + 9.0, block["title"], size["block"], weight=600)
+            c.text(0, y + 20.0, block["note"], size["note"], color=MUTED)
+        else:
+            title = c.text(0, y + 6.0, block["title"], size["block"], weight=600)
+            c.fig.canvas.draw()
+            right = c.ax.transData.inverted().transform((title.get_window_extent().x1, 0))[0]
+            c.text(right + 5, y + 6.0, block["note"], size["note"], color=MUTED)
+        y += block_h
+        for arm in block["arms"]:
+            cy = y + row_h / 2
+            if arm["family"] == "rule":
+                c.ax.add_patch(Rectangle((0, y + 0.3), width, row_h - 0.6, facecolor=TINT["rule"], edgecolor="none", zorder=0))
+            c.ax.add_patch(Rectangle((1.0, cy - bar_h / 2), 3.2, bar_h, facecolor=FAMILY[arm["family"]], edgecolor="none", zorder=3))
+            c.text(7.0, cy, arm["label"], size["label"], weight=600 if arm["family"] == "rule" else 400,
+                   bounds=(5, y - 1, label_w + 2, y + row_h + 1))
+            for x, (key, _, _) in zip(panel_x, METRICS):
+                c.arrow([(x, y + 0.6), (x, y + row_h - 0.6)], color=LINE, lw=1.0, head=0)
+                value = arm[key]
+                if value is None:
+                    c.text(x + 2.0, cy, "未取得", size["value"] - 1.5, color=MUTED)
+                    continue
+                if key == "follow_rate":
+                    length = value * (panel_w - value_room)
+                    shown = f"{value * 100:.1f}%"
+                else:
+                    length = value / SECONDS_AXIS_MAX * (panel_w - value_room)
+                    shown = f"{value:.1f}"
+                _bar(c, x, cy, length, bar_h, FAMILY[arm["family"]])
+                c.text(x + length + 1.4, cy, shown, size["value"], weight=600 if arm["family"] == "rule" else 400,
+                       bounds=(x, y - 1, x + panel_w + 1, y + row_h + 1))
+            y += row_h
+        y += gap_h
+    if not vega:
+        pending = data["vega"]
+        c.arrow([(0, y + 1.2), (width, y + 1.2)], color=LINE, lw=1.2, head=0)
+        c.text(0, y + block_h / 2 + 1.0, pending["label"], size["block"], weight=600)
+        y += block_h
+        bounds = (label_w + panel_gap, y, width - 0.5, y + pending_h - 1)
+        c.ax.add_patch(Rectangle((bounds[0], bounds[1]), bounds[2] - bounds[0], bounds[3] - bounds[1], facecolor=TINT["vega"],
+                                 edgecolor=FAMILY["vega"], hatch="//", linewidth=0.0, alpha=0.45, zorder=1))
+        c.box(bounds[0], bounds[1], bounds[2] - bounds[0], bounds[3] - bounds[1], fill="none", edge=FAMILY["vega"],
+              lw=1.4, radius=1.5, dashed=True, z=2)
+        cy = y + (pending_h - 1) / 2
+        c.ax.add_patch(Rectangle((1.0, cy - bar_h / 2), 3.2, bar_h, facecolor=FAMILY["vega"], edgecolor="none", zorder=3))
+        c.text(7.0, cy, "看圖自主選框", size["label"], bounds=(5, y - 1, label_w + 2, y + pending_h))
+        c.text((bounds[0] + bounds[2]) / 2, cy, pending["pending_text"], size["block"] - 1, weight=600, ha="center",
+               bounds=bounds)
+    return c
+
+
+# --------------------------------------------------------------------------------------------- entry points
+def build_canvases(data: dict[str, Any], vega: dict[str, Any] | None) -> dict[str, Canvas]:
+    return {
+        "fig9_system_architecture": architecture("poster"),
+        "fig9_system_architecture_wide": architecture("wide"),
+        "fig10_decision_flow": decision_flow("poster"),
+        "fig10_decision_flow_wide": decision_flow("wide"),
+        "fig11_scenario_types": scenario_types(data["scenarios"]),
+        "fig12_hard_case_summary": summary_chart(data, vega, "poster"),
+        "fig12_hard_case_summary_wide": summary_chart(data, vega, "wide"),
+    }
+
+
+def build_all(summary_path: Path, out_dir: Path, vega_path: Path | None) -> tuple[list[Path], dict[str, Any]]:
+    data = validate_summary(json.loads(summary_path.read_text(encoding="utf-8")))
+    vega = load_vega(vega_path)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    paths: list[Path] = []
+    problems: dict[str, list[str]] = {}
+    with matplotlib.rc_context(_rc()):
+        for stem, canvas in build_canvases(data, vega).items():
+            found = canvas.violations()
+            if found:
+                problems[stem] = found
+            paths.extend(canvas.save(out_dir, stem))
+    meta = {"vega_status": "AVAILABLE" if vega else "PENDING", "layout_problems": problems,
+            "reference_font_installed": REFERENCE_FONT in installed_fonts()}
+    return paths, meta

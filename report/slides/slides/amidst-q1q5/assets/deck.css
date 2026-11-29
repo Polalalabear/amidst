@@ -1,0 +1,63 @@
+/* Shared by the open-slide deck (index.tsx) and the printable HTML (build_print.py). */
+.am-page {
+  --ink: #0b0b0b; --ink-2: #33322f; --muted: #62615c; --line: #d6d5ce; --navy: #10213f;
+  --rule: #2a78d6; --api: #eb6834; --laya: #1baf7a; --qwen: #eda100; --ground: #f7f6f2;
+  box-sizing: border-box; width: 1920px; height: 1080px; padding: 56px 80px 40px; position: relative; overflow: hidden;
+  display: flex; flex-direction: column; background: var(--ground); color: var(--ink);
+  font-family: "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", Inter, sans-serif;
+}
+.am-page * { box-sizing: border-box; margin: 0; padding: 0; }
+.am-kicker { font-size: 26px; font-weight: 600; color: var(--rule); letter-spacing: 2px; }
+.am-title { font-size: 54px; line-height: 1.25; font-weight: 600; color: var(--navy); margin-top: 4px; }
+.am-body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+.am-foot { display: flex; justify-content: space-between; font-size: 19px; color: var(--muted);
+  border-top: 1px solid var(--line); padding-top: 12px; }
+
+.am-cover { background: var(--navy); color: #fff; padding: 110px 120px 40px; }
+.am-cover .am-kicker { color: #8fbaf0; font-size: 34px; }
+.am-cover .am-title { color: #fff; font-size: 92px; margin-top: 18px; }
+.am-subtitle { font-size: 36px; color: #cfe0f8; margin-top: 16px; }
+.am-question { font-size: 44px; line-height: 1.55; font-weight: 600; max-width: 1500px; padding-left: 30px;
+  border-left: 8px solid var(--rule); }
+.am-meta { font-size: 28px; color: #cfe0f8; }
+.am-cover .am-foot { color: #9fb4d8; border-top-color: #33507f; margin-top: 30px; }
+
+.am-cards { display: flex; gap: 32px; }
+.am-card { flex: 1; min-height: 420px; background: #fff; border: 1px solid var(--line); border-top: 10px solid var(--tone, var(--rule));
+  border-radius: 16px; padding: 34px 36px 40px; }
+.am-card h3 { font-size: 42px; font-weight: 600; margin-bottom: 22px; }
+.am-card p { font-size: 34px; line-height: 1.7; color: var(--ink-2); }
+.am-callout { margin-top: 36px; font-size: 33px; line-height: 1.5; background: #eaf2fc; border-radius: 12px; padding: 22px 30px; }
+.am-tone-rule { --tone: var(--rule); } .am-tone-api { --tone: var(--api); }
+.am-tone-laya { --tone: var(--laya); } .am-tone-qwen { --tone: var(--qwen); }
+
+.am-figure { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.am-figure img { display: block; height: 782px; width: auto; max-width: 1760px; background: #fff;
+  border: 1px solid var(--line); border-radius: 14px; padding: 10px 16px; }
+.am-figure.am-captioned img { height: 746px; }
+.am-caption { font-size: 22px; color: var(--muted); margin: 8px 0 6px; }
+
+.am-design img { display: block; width: 1640px; margin: 0 auto 34px; background: #fff; border-radius: 12px; }
+.am-design ul { list-style: none; }
+.am-design li { font-size: 31px; line-height: 1.55; padding-left: 34px; position: relative; margin-top: 10px; }
+.am-design li::before, .am-column li::before { content: ""; position: absolute; left: 4px; top: 0.66em; width: 13px; height: 13px;
+  border-radius: 50%; background: var(--tone, var(--rule)); }
+
+.am-table { border-collapse: collapse; width: 100%; background: #fff; }
+.am-table th, .am-table td { font-size: 34px; text-align: left; padding: 30px 36px; border: 1px solid var(--line); }
+.am-table th { width: 330px; font-weight: 600; color: var(--navy); white-space: nowrap; }
+.am-table td { color: var(--ink-2); }
+
+.am-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+.am-stat { background: #fff; border: 1px solid var(--line); border-left: 12px solid var(--tone, var(--rule));
+  border-radius: 16px; padding: 28px 36px; min-height: 330px; }
+.am-value { font-size: 86px; line-height: 1.15; font-weight: 600; color: var(--navy); }
+.am-label { font-size: 31px; font-weight: 600; margin-top: 8px; }
+.am-detail { font-size: 29px; line-height: 1.6; color: var(--ink-2); margin-top: 14px; }
+
+.am-columns { display: flex; gap: 30px; align-items: stretch; }
+.am-column { flex: 1; background: #fff; border: 1px solid var(--line); border-top: 10px solid var(--tone, var(--rule));
+  border-radius: 16px; padding: 32px 34px 38px; min-height: 620px; }
+.am-column h3 { font-size: 38px; font-weight: 600; margin-bottom: 18px; }
+.am-column ul { list-style: none; }
+.am-column li { font-size: 33px; line-height: 1.6; padding-left: 34px; position: relative; margin-top: 24px; }

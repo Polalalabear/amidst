@@ -383,7 +383,7 @@ export function stagePlan(singleView, t) {
 // ---- F3 (#657): multi view = every camera of the run; manual re-selection candidates -----------------------------
 // role: 'current' = the tracked target is observed on this camera at the playhead (stagePlan, the same source as the single
 // view and the plan); 'candidate' = an unassociated local track (same colour as the target) is seen there now; else 'none'.
-export const TILE_BADGE = Object.freeze({ current: '目前追蹤', candidate: '候選', none: '未見目標' });
+export const TILE_BADGE = Object.freeze({ current: '目前追蹤', candidate: '候選', none: '無可用目標偵測' });
 export function multiTiles(cameraIds, singleView, sightings, t) {
   const plan = stagePlan(singleView, t), list = Array.isArray(sightings) ? sightings : [];
   const ids = [...new Set([...(Array.isArray(cameraIds) ? cameraIds : []), ...list.map(x => x.camera_id)])].filter(Boolean);
