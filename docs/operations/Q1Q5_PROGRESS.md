@@ -701,8 +701,8 @@
 | [#832](https://github.com/Polalalabear/amidst/pull/832) | PR | feat(report): 論文報告與資料包回填視覺輪巡（Vega）結果（#734） | — | 已合併 `main`（2026-11-29，`9083ca4a`） |
 | [#836](https://github.com/Polalalabear/amidst/issues/836) | Issue | 三分鐘 demo 影片＋配音（海報 QR） | — | 已完成關閉（2026-11-29） |
 | [#838](https://github.com/Polalalabear/amidst/pull/838) | PR | feat(report): 三分鐘 demo 影片（腳本、分鏡、合成流程；海報 QR） | — | 已合併 `main`（2026-11-29，`ec55e1da`） |
-| [#803](https://github.com/Polalalabear/amidst/issues/803) | Issue | E8：Colab r1 實跑產物初步分析（Codex） | — | 已完成關閉（2026-11-30，D442；完成處 #804 `f29d5bc2`） |
-| [#834](https://github.com/Polalalabear/amidst/issues/834) | Issue | E8b 視覺輪巡：OpenAI 與 Qwen-VL 對照（預先登記） | — | 已完成關閉（2026-11-30，D442；#837 `df526abc`：OAI 102/119 USABLE、QWEN7B 46/119 NOT_USABLE） |
+| [#803](https://github.com/Polalalabear/amidst/issues/803) | Issue | E8：Colab r1 實跑產物初步分析（Codex） | — | 已完成關閉（2026-11-29，D442；完成處 #804 `f29d5bc2`） |
+| [#834](https://github.com/Polalalabear/amidst/issues/834) | Issue | E8b 視覺輪巡：OpenAI 與 Qwen-VL 對照（預先登記） | — | 已完成關閉（2026-11-29，D442；#837 `df526abc`：OAI 102/119 USABLE、QWEN7B 46/119 NOT_USABLE） |
 | [#837](https://github.com/Polalalabear/amidst/pull/837) | PR | E8b 視覺輪巡：OAI／Qwen-VL 轉接器、Qwen Colab notebook、OAI r1 結果（#834） | — | 已合併 `main`（2026-11-29，`df526abc`） |
 | [#831](https://github.com/Polalalabear/amidst/pull/831) | PR | feat(report): 海報與簡報補上視覺輪巡（Vega）結果（#734） | — | 已合併 `main`（2026-11-29，`c0377ace`） |
 | [#833](https://github.com/Polalalabear/amidst/pull/833) | PR | feat(report): 論文報告加出 LaTeX 版與 PDF，與 docx 同源（#734） | — | 已合併 `main`（2026-11-29，`d19edce7`） |
@@ -713,7 +713,7 @@
 | --- | --- | --- | --- | --- |
 | [#727](https://github.com/Polalalabear/amidst/issues/727) | Issue | E7 本地／Colab 決策器（laya、Qwen 類 VLM、擴散語言模型）延遲與決策評測（移機後） | — | E7：#737／#749／#751–#753 已合併；notebook 可從 GitHub main 在 Colab 一鍵跑（pin `594268b9`），使用者執行中 |
 | [#732](https://github.com/Polalalabear/amidst/issues/732) | Issue | FEAT-EXP-RUN：Mac 一鍵執行實驗與產出分析檔（渲染 12 段、API 組、Colab、評分） | — | FEAT-EXP-RUN：G1–G6 已合併（#741、#743、#745、#746、#748、#750）；E6 正式一次跑完執行中（D402–D406）；E6 結果紀錄 #754 已合併（`54df53d8`） |
-| [#734](https://github.com/Polalalabear/amidst/issues/734) | Issue | FEAT-REPORT：完整報告資料夾（海報、open-slide 簡報、圖、PDF） | — | FEAT-REPORT：#832 已合併 `9083ca4a`；#831（`597dc808`）、#833 等使用者審閱 |
+| [#734](https://github.com/Polalalabear/amidst/issues/734) | Issue | FEAT-REPORT：完整報告資料夾（海報、open-slide 簡報、圖、PDF） | — | FEAT-REPORT：#832 `9083ca4a`、#833 `d19edce7`、#831 `c0377ace` 已合併（D443）；待使用者審閱資料包 20261130 並決定 #734 是否收尾（D444） |
 | [#780](https://github.com/Polalalabear/amidst/issues/780) | Issue | E8：Agent 與規則公平對照（資訊逐級、交接點決策、一鍵 Colab） | — | 進行中；D417 Claude 主做；owner:claude |
 
 ### 未完成（2）
@@ -789,14 +789,14 @@
 | [#802](https://github.com/Polalalabear/amidst/pull/802) | PR | test(live): fix headless B map click coordinates (#801) | — | 已合併 `main`（2026-11-28，`13ef9e8a`） |
 | [#808](https://github.com/Polalalabear/amidst/pull/808) | PR | docs: validate D422 LIVE ENTRY on the combined tree (#589) | — | 已合併 `main`（2026-11-29，`3b863421`） |
 | [#809](https://github.com/Polalalabear/amidst/pull/809) | PR | test: validate headless LIVE A/B and commit the handoff (#574) | — | 已合併 `main`（2026-11-29，`59078c79`） |
-| [#789](https://github.com/Polalalabear/amidst/issues/789) | Issue | LIVE R2 adaptive 重播在 D273 A4 tick 62 漏掃 CAM_ENTRY | — | 已完成關閉（2026-11-30，D442；完成處 #794 `52b80c82`） |
+| [#789](https://github.com/Polalalabear/amidst/issues/789) | Issue | LIVE R2 adaptive 重播在 D273 A4 tick 62 漏掃 CAM_ENTRY | — | 已完成關閉（2026-11-29，D442；完成處 #794 `52b80c82`） |
 
 ### 進行中（2）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
 | [#566](https://github.com/Polalalabear/amidst/issues/566) | Issue | CX-L5 即時模式 A/B 雙畫面：選角色、B 選目標、人物不碰撞 | — | 子項 #568–#573 已完成關閉，#574 未完成；D376 暫停到 2026-11-25 後；owner:codex |
-| [#735](https://github.com/Polalalabear/amidst/issues/735) | Issue | FEAT-LIVE-FINISH：LIVE 追藍衣、Agent 預設啟動、UI/UX、前台 3D 與換 pin | — | FEAT-LIVE-FINISH：#817 已合併 `4e544b8c`；換 pin 待 #826 合併與使用者核准；LIVE 藍衣等延後（D423）；owner:codex |
+| [#735](https://github.com/Polalalabear/amidst/issues/735) | Issue | FEAT-LIVE-FINISH：LIVE 追藍衣、Agent 預設啟動、UI/UX、前台 3D 與換 pin | — | FEAT-LIVE-FINISH：#817 `4e544b8c`、#826 `85bdf6ce`、#828 `0685b8c6` 已合併，8785 已換 pin `85bdf6ce`（D438）；LIVE 藍衣、Agent 預設啟動延後（D423）；owner:codex |
 
 ### 未完成（4）
 
