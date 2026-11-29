@@ -38,9 +38,9 @@ python3 report/video/build_audio.py <out>/audio                              # �
 python3 report/video/compose.py scenes/introcard.mp4 scenes/scene12.mp4 <out>/wb.mp4 <out>/live_sim.mp4 - scenes/scene34.mp4 <out>/audio <out>/amidst_demo_3min.mp4
 ```
 
-## 配音（目前是暫代）
+## 配音（舊：暫代方案，已被 OpenAI TTS 取代）
 
-目前用 macOS `say -v Meijia`（zh_TW），0 費用。使用者規格要求 OpenAI TTS＋Whisper 對齊字幕，但 **ApiGuard 只支援按 token 計價（`api_budget.py` 的 `input/output_usd_per_mtok`），不支援音訊計價**，依規則未自行改計價，因此尚未呼叫。待決定後替換 `build_audio.py` 的 TTS 與字幕時間來源。
+舊版用 macOS `say -v Meijia`（zh_TW），0 費用；`build_audio.py` 預設仍是它。使用者規格要求 OpenAI TTS＋Whisper 對齊字幕，但 **ApiGuard 只支援按 token 計價（`api_budget.py` 的 `input/output_usd_per_mtok`），不支援音訊計價**，依規則未自行改計價，因此尚未呼叫。待決定後替換 `build_audio.py` 的 TTS 與字幕時間來源。
 
 ## 待確認
 
@@ -49,7 +49,7 @@ python3 report/video/compose.py scenes/introcard.mp4 scenes/scene12.mp4 <out>/wb
 
 ## LOCAL 素材（不進 git）
 
-`local/evidence/demo-video-20261129/`：`amidst_demo_3min.mp4`、各段 mp4（`introcard`、`scene12`、`wb`、`live_sim`、`scene34`、`live_trial_A/B`）、`narration.m4a`、`subs.srt`、`cue_report.json`、`SHA256SUMS`。成片 `amidst_demo_3min.mp4` SHA-256 `c136f3052b2a3e21458f8c47ae151bb43ca7a9300ccac88ccf5bfa7f5a91b974`（37 MB 全部素材；成片另放使用者的 Downloads/amidst/）。可重建（上述指令），不可逐位元重現（螢幕串流時間點會變）。
+`local/evidence/demo-video-20261129/`：`amidst_demo_3min.mp4`、各段 mp4（`introcard`、`scene12`、`wb`、`live_sim`、`scene34`、`live_trial_A/B`）、`narration.m4a`、`subs.srt`、`cue_report.json`、`SHA256SUMS`。成片 `amidst_demo_3min.mp4` SHA-256 `c6fff1dae9ae73f66e46637de71a1a814fac8b6f579bfbf32411ae5f43dc9102`（37 MB 全部素材；成片另放使用者的 Downloads/amidst/）。可重建（上述指令），不可逐位元重現（螢幕串流時間點會變）。
 
 ## 事故記錄
 
@@ -59,3 +59,5 @@ python3 report/video/compose.py scenes/introcard.mp4 scenes/scene12.mp4 <out>/wb
 
 `tts_openai.py`：`plan`＝乾跑（不連網，估價與上限檢查）、`speak`＝實跑一句。只透過 `ApiGuard.run_audio`（`src/amidst/q1q5/api_budget.py`，新增「依字元數」`usd_per_mchar` 與「依音訊分鐘」`usd_per_audio_minute` 計價；帳本列多記 `characters`／`audio_minutes`，token 欄為 null）。價格表 `configs/agent_eval/audio_price_table_v1.json`（2026-11-29 取自官方定價頁 raw markdown；`gpt-4o-mini-tts` 官方只給每 Mtok token 價且 API 不回傳用量，故以 0.015 USD／分鐘為**估計值**，表內標 `ESTIMATE`；定價頁把三個 TTS 模型都標為 Deprecated，但 `/v1/models` 仍可用）。
 聲音樣本（同一句，3 個）放 `Downloads/amidst/voice_samples/`，選定前不生成全片。樣本三次呼叫合計 est. USD 0.00682，已記入主帳本。
+
+**成片配音（使用者選 C）：** `python3 report/video/build_audio.py <out>/audio --tts openai`＝每句 `tts-1-hd`／`nova`，逐句經 `tts_openai.py` → ApiGuard（先 `plan` 乾跑：14 句、593 字、est. USD 0.0176），每句 mp3 快取在 `<out>/audio`（重跑不重複付費）；以每句音檔實際長度對齊字幕與畫面（14 句全部 ≤ 各自時段，atempo 皆 1.0）。實際花費：14 句 est. USD 0.01782（tts-1-hd 依字元計價，估計即實際計費量），加上先前 3 個樣本 0.00682，共 0.02464，皆已記入主帳本（caller `video_tts`）。本機 Whisper 核對：未做（faster-whisper 未安裝，需新增依賴與模型下載）。
