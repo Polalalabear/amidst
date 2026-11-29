@@ -4,12 +4,18 @@
 import {PARSER_MODES, chipsFromParse, createSpotlight} from './nl-spotlight-model.mjs';
 
 const MODE_NAME = Object.fromEntries(PARSER_MODES);
+const NO_DATA = new Set(['NO_MATCH', 'OUT_OF_RANGE', 'TIME_SCOPE_OUT_OF_RANGE', 'TIME_SCOPE_PARTIAL', 'TIME_SCOPE']);
 const ERRORS = Object.freeze({
   TIME_EXPRESSION_INVALID: '請輸入有效的當地時間，區間結束須晚於開始',
   OUT_OF_RANGE: '查詢時間超出此資料記錄的時間範圍',
   TIME_SCOPE_PARTIAL: '部分查詢時間超出錄影範圍',
+  TIME_SCOPE: '查詢時間超出錄影範圍',
+  TIME_SCOPE_OUT_OF_RANGE: '查詢時間超出錄影範圍',
+  FEATURE_REQUIRED: '請輸入要追蹤的特徵',
+  LOCATION_OR_FEATURE_REQUIRED: '請輸入要查找的地點或特徵',
   CLOCK_MAPPING_MISSING: '請選擇一個有展示時鐘對應的來源',
   DataIntegrityError: '此來源的時鐘對應資料無法使用，請改選其他來源',
+  COLOR_TRACKING_UNSUPPORTED: '此來源不支援按顏色追蹤',
   NO_RUN: '尚無來源，無法解析', NL_PARSE_REQUEST: '句子或來源不正確', NL_PARSE_SCHEMA: '伺服器回應格式不符', TIMEOUT: '伺服器沒有回應，請再試一次', FORBIDDEN_INFERENCE_INPUT: '句子不合規則（1–200 字）'});
 export const PLACEHOLDER = '例如：14:10:20～14:10:35 追蹤紅衣的人';
 
@@ -56,7 +62,10 @@ export function mountSpotlight({host, store, api, getMode = () => 'RULES', apply
     onChange: render,
   });
 
+  let lastStatus = 'idle';
   function render(s) {
+    const returnToInput = s.status === 'error' && ['parsing', 'querying'].includes(lastStatus);
+    lastStatus = s.status;
     overlay.dataset.open = String(s.open); overlay.setAttribute('aria-hidden', String(!s.open)); overlay.inert = !s.open;
     if (!s.open) return;
     if (input.value !== s.text) input.value = s.text;
@@ -70,15 +79,20 @@ export function mountSpotlight({host, store, api, getMode = () => 'RULES', apply
       return r;
     }));
     if (s.options.length) input.setAttribute('aria-activedescendant', `nl-spot-opt-${s.selected}`); else input.removeAttribute('aria-activedescendant');
-    const empty = s.text.trim() && !s.chips.length && (s.status === 'previewed' || s.status === 'done');
-    status.textContent = s.status === 'previewing' ? '解析中…' : s.status === 'parsing' ? `解析中（${MODE_NAME[chosenMode()]}）…` : s.status === 'error' ? `解析失敗：${ERRORS[s.error] ?? s.error}` : empty ? '沒有辨識出任何條件' : '';
+    const empty = s.text.trim() && !s.chips.length && s.status === 'previewed';
+    const busy = s.status === 'parsing' || s.status === 'querying';
+    const notice = NO_DATA.has(s.error) ? '系統通知 · 目前查無此資料' : '查詢失敗';
+    const detail = s.error === 'NO_MATCH' ? '' : `。${ERRORS[s.error] ?? s.error}`;
+    status.textContent = s.status === 'previewing' ? '解析中…' : s.status === 'parsing' ? `解析中（${MODE_NAME[chosenMode()]}）…` :
+      s.status === 'querying' ? '查詢中…' : s.status === 'error' ? notice + detail : empty ? '沒有辨識出任何條件' : '';
     const wall = values => values.map(value => value.slice(11, 19)).join('～');
     if (s.status === 'error' && Array.isArray(s.timeScope?.requested) && Array.isArray(s.timeScope?.available)) {
       status.textContent += '。查詢 ' + wall(s.timeScope.requested) + '，錄影可用 ' + wall(s.timeScope.available);
     }
     overlap.hidden = s.status !== 'error' || s.error !== 'TIME_SCOPE_PARTIAL' || !s.timeScope;
     mode.value = chosenMode();
-    mode.disabled = s.status === 'parsing';
+    mode.disabled = busy;
+    if (returnToInput) input.focus();
     status.dataset.state = s.status;
     hint.textContent = `↑↓ 選擇　Enter 進入並開始查詢　Esc 關閉　解析方式：${MODE_NAME[chosenMode()]}`;
     meta.textContent = s.parser ? `${MODE_NAME[s.parser]} · ${s.latency_ms == null ? '—' : s.latency_ms.toFixed(1) + ' ms'} · ${s.cost_usd == null ? '費用 UNKNOWN' : '$' + s.cost_usd}` : '';

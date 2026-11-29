@@ -86,6 +86,7 @@ try {
   }
   const {page, url} = await observe(candidate, 'B4-1-8CAM', 'case1');
   await page.goto(url.toString());
+  await page.waitForFunction(() => Boolean(document.querySelector('#ui-run-select')?.value));
   const redQuery = '找紅衣的人 14:10:00 到 14:10:10';
   const searchResponse = await formQuery(page, redQuery, 'q_core_search');
   const search = await searchResponse.json();
@@ -93,6 +94,8 @@ try {
     search.normalized_request.feature.color_label === 'red' &&
     search.resolved_time.source_range_us.join() === '0,10000000' && search.hits.length > 0,
   {hits: search.hits.length, scope: search.resolved_scope, output_sha256: search.output_sha256});
+  await page.locator('#ui-v1[data-screen=case3]').waitFor();
+  await page.getByRole('tab', {name: '查找', exact: true}).click();
   const first = page.locator('#ui-case1 .ui-shot').first();
   await first.locator('img').waitFor({state: 'visible'});
   await capture(page, 'g3-red-search');
@@ -195,6 +198,8 @@ try {
   await capture(legacy.page, 'g11-candidate-3d');
   const people = await formQuery(legacy.page, '找人物 14:00:00 到 14:00:20', 'q_core_search');
   const personSearch = await people.json();
+  await legacy.page.locator('#ui-v1[data-screen=case3]').waitFor();
+  await legacy.page.getByRole('tab', {name: '查找', exact: true}).click();
   await legacy.page.locator('#ui-case1 .ui-shot').first().waitFor();
   check('G10 · 舊 A4-1 同一時鐘下查找與追蹤呈現的鏡頭不同',
     personSearch.resolved_time.source_range_us.join() === '0,20000000' &&

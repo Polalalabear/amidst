@@ -30,6 +30,7 @@ async function open(run, screen) {
   page.on('response', r => { const p = new URL(r.url()).pathname; if (p.startsWith('/api/') && r.status() >= 400 && p !== '/api/nl_query_parse') receipt.errors.push({run, path: p, status: r.status()}); });
   await page.goto(`${base}?run=${run}&screen=${screen}`);
   await page.locator('#ui-nl-open').waitFor({state: 'visible'});
+  await page.waitForFunction(()=>Boolean(document.querySelector('#ui-run-select')?.value));
   return page;
 }
 async function spotlight(page, sentence, endpoint) {
@@ -54,6 +55,8 @@ async function flow(scene, pass) {
   const search = await searchResponse.json();
   check(`${tag} 查詢→查找 200 且有結果`, searchResponse.ok() && search.hits.length > 0, {hits: search.hits.length, range: search.resolved_time?.source_range_us});
   check(`${tag} 查找使用句子的時段`, search.resolved_time.source_range_us[0] === scene.start, search.resolved_time.source_range_us);
+  await page.locator('#ui-v1[data-screen=case3]').waitFor();
+  await page.getByRole('tab', {name: '查找', exact: true}).click();
   const card = page.locator('#ui-case1 .ui-shot').first();
   await card.locator('img').waitFor({state: 'visible'});
   await shot(page, `${tag}-1-search`);
@@ -88,14 +91,16 @@ async function flow(scene, pass) {
   await rows.first().getByRole('button', {name: '跳至來源時間'}).click();
   await shot(page, `${tag}-4-review`);
   await page.getByRole('button', {name: '關閉證據', exact: true}).click();
-  // automatic track of the same window: playback starts at the window start, not the first lock
+  // Spotlight starts playback at the first observed lock in the requested window.
   const autoWait = await spotlight(page, `${scene.range} 追蹤人物`, 'q_core_track');
   const auto = await autoWait.json();
   check(`${tag} 自動追蹤 200`, autoWait.ok(), {status: autoWait.status(), error: auto.error_code});
   await page.waitForTimeout(500);
   await pause(page);
   const startAt = Number(await page.locator('#ui-scrub').inputValue());
-  check(`${tag} 播放從查詢起點開始`, startAt - scene.start < 1.5e6, {startAt, windowStart: scene.start});
+  const firstLock = auto.single_view.find(s => s.kind === 'ON_CAMERA')?.range_us[0];
+  check(`${tag} 播放從窗內首次觀測起播`, Number.isInteger(firstLock) && startAt >= firstLock &&
+    startAt - firstLock < 1.5e6, {startAt, firstLock});
   await shot(page, `${tag}-5-auto-start`);
   await page.close();
   return {search: JSON.stringify(search.hits), track: track.output_sha256, auto: auto.output_sha256, cameras: [...new Set(on.map(s => s.camera_id))],
