@@ -2208,6 +2208,54 @@
   "E8_VEGA.r1.latency.candidate_period_s": {
    "value": 0.8,
    "source": "report/data/e8_vega_results.json:/r1/latency/candidate_period_s"
+  },
+  "E8B.OAI.E3-C2.follow_rate": {
+   "value": 0.925,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/per_case_follow_rate/E3-C2/OAI_1HZ"
+  },
+  "E8B.QWEN7B.E3-C2.follow_rate": {
+   "value": 0.125,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/per_case_follow_rate/E3-C2/QWEN7B_1HZ"
+  },
+  "E8B.OAI.E3-C1.follow_rate": {
+   "value": 0.7966,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/per_case_follow_rate/E3-C1/OAI_1HZ"
+  },
+  "E8B.QWEN7B.E3-C1.follow_rate": {
+   "value": 0.4746,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/per_case_follow_rate/E3-C1/QWEN7B_1HZ"
+  },
+  "E8B.OAI.E6-S03.follow_rate": {
+   "value": 0.9048,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/per_case_follow_rate/E6-S03/OAI_1HZ"
+  },
+  "E8B.QWEN7B.E6-S03.follow_rate": {
+   "value": 0.619,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/per_case_follow_rate/E6-S03/QWEN7B_1HZ"
+  },
+  "E8B.OAI.API latency p50/p95": {
+   "value": "2.327 / 5.088 s",
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/secondary"
+  },
+  "E8B.OAI.end-to-end p95 (cross-hardware estimate)": {
+   "value": "5.226 s",
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/expansion/end_to_end_p95_s"
+  },
+  "E8B.QWEN7B.end-to-end warm p50/p95": {
+   "value": "2.14 / 2.2 s",
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/latency"
+  },
+  "E8B.QWEN7B.detector side p95": {
+   "value": "0.133 s",
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/latency/detector_side_p95_s"
+  },
+  "E8B.QWEN7B.expired answers (1 Hz schedule simulation)": {
+   "value": "56/57",
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/latency/at_1hz"
+  },
+  "cost.E8B.雲端模型正式執行（249 次呼叫）": {
+   "value": 0.449501,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/cost/usd"
   }
  }
 }

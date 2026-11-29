@@ -5,3 +5,4 @@ ApiGuard_estimate,cumulative_estimate,70.741,USD,SUPERSEDED_BY_D413,"ApiGuard �
 Platform_reconciliation_D413,cumulative_actual,48.22,USD,AUTHORITATIVE,"平台對帳：累計 USD 48.22（D413，取代估計；剩餘 41.78）","docs/evaluation/E6_EXECUTION_RECORD_V1.md (R7 :183-198; D413)"
 Platform_reconciliation_D413,remaining_budget,41.78,USD,AUTHORITATIVE,"平台對帳剩餘額度","docs/evaluation/E6_EXECUTION_RECORD_V1.md (R7 :183-198; D413)"
 Platform_reconciliation_D413,e6_only_platform_cost,UNKNOWN,USD,UNKNOWN,"平台帳單未拆出 E6 單獨費用","docs/evaluation/E6_EXECUTION_RECORD_V1.md (R7 :183-198; R9 :241)"
+ApiGuard_E8b,e8b_picture_reader_run,0.449501,USD,LEDGER_AFTER_D413,"E8b 雲端看圖選人的 ApiGuard 帳本估計費用；D413 平台讀數之後的支出，上列累計與剩餘額度未扣除","report/data/e8_vega_results.json:/e8b/groups/OAI/cost/usd"

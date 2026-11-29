@@ -779,7 +779,8 @@ def chapter4(P: Paper):
     P.p("Vega 停止後，另做一組預先登記的補充實驗，檢查「看圖選人」做不到是 Vega 這個模型的問題，還是這種輸入設計本身的問題。"
         "沿用第二輪的 3 段劇本、拼圖、題目文字、候選與評分器，只換看圖模型：雲端的 "
         f"{P.v('E8B.OAI.model')}（經 API 預算守門員呼叫）與本機的 Qwen2.5-VL-7B。"
-        "主要指標是 2 個以上候選的輪中選中合格框的次數，以單尾二項檢定對照均勻隨機的期望值，兩組以 Holm 法校正。")
+        "主要指標是 2 個以上候選的輪中選中合格框的次數，以單尾 Poisson-binomial（卜瓦松二項）精確檢定對照均勻隨機"
+        "（每輪成功機率＝合格框數／候選數，可隨輪次而異），兩組以 Holm 法校正。")
     trows = []
     for g, label in (("OAI", "雲端模型"), ("QWEN7B", "Qwen 7B")):
         trows.append([label, f"{P.v(f'E8B.{g}.hits')}／{P.v(f'E8B.{g}.rounds_2plus')}", P.v(f"E8B.{g}.uniform_expected"),
@@ -793,15 +794,16 @@ def chapter4(P: Paper):
     P.p(f"結果如{tb}：雲端模型命中 {P.v('E8B.OAI.hits')}／{P.v('E8B.OAI.rounds_2plus')}，遠高於隨機期望 {P.v('E8B.OAI.uniform_expected')} "
         f"與永遠選第一框的 {P.v('E8B.OAI.always_first_option_hits')}，Holm 校正後通過，判定可用於選人；"
         f"本機 Qwen 7B 命中 {P.v('E8B.QWEN7B.hits')}／{P.v('E8B.QWEN7B.rounds_2plus')}，與隨機期望無法區分（p = {P.v('E8B.QWEN7B.p_one_tailed', '.3f')}），"
-        f"判定不可用於選人。雲端模型 {P.v('E8B.OAI.calls')} 次呼叫共花費 {P.v('E8B.OAI.cost_usd', '.4f')} 美元，"
+        f"判定不可用於選人。雲端模型 {P.v('E8B.OAI.calls')} 次呼叫的 API 預算帳本估計費用約 {P.v('E8B.OAI.cost_usd', '.4f')} 美元，"
         f"API 回應 p95 約 {P.v('E8B.OAI.api_s_p95', '.1f')} 秒，換算端到端 p95 為 {P.v('E8B.OAI.end_to_end_p95_s', '.1f')} 秒，超過 1 秒的即時門檻。"
         "這個結果只回答「單次看圖能不能選對人」：它說明輸入設計本身可行，Vega 失敗在模型能力。")
     P.p("若把每秒的選擇直接當成顯示結果（RT-DETR 框人後由模型每秒自己選框，不經規則追蹤器），"
         f"本機模型都不如同時點規則的 {float(P.v('E8B.OAI.b1_follow_rate')) * 100:.1f}%："
         f"Vega 跟對率 {float(P.v('E8_VEGA.VEGA.follow_rate')) * 100:.1f}%，Qwen 7B {float(P.v('E8B.QWEN7B.model_follow_rate')) * 100:.1f}%"
         f"；Qwen 7B 的數字是假設答案即時送達的離線評分，它實測端到端 p95 {P.v('E8B.QWEN7B.end_to_end_p95_s', '.1f')} 秒，"
-        "每秒一次時多數答案到達時已過期；實際延遲下的跟對率未實測。"
-        f"雲端模型為 {float(P.v('E8B.OAI.model_follow_rate')) * 100:.1f}%，但這是假設每秒都即時拿到答案的上限；"
+        f"把實測延遲代入「同時只送一個請求」的 1 Hz 排程模擬（非實跑觀察）時，送出的 {P.v('E8B.QWEN7B.at_1hz.issued')} 次中"
+        f"有 {P.v('E8B.QWEN7B.at_1hz.expired')} 次過期；實際延遲下的跟對率未實測。"
+        f"雲端模型為 {float(P.v('E8B.OAI.model_follow_rate')) * 100:.1f}%，但這同樣是假設每秒都即時拿到答案的離線評分；"
         f"它的端到端 p95 約 {P.v('E8B.OAI.end_to_end_p95_s', '.1f')} 秒（跨硬體估計），跟不上每秒一次的決策，"
         "實際能否勝過規則尚未驗證，且只有 3 段劇本。因此在目前的模擬中，由 RT-DETR 加看圖模型直接選框，"
         "本機模型不如規則，雲端模型則受限於延遲；把看圖選人接回追蹤器後何時採用、如何避免一次錯選被延續，仍是未解決的問題。")
@@ -829,20 +831,24 @@ def chapter4(P: Paper):
     for r in lat:
         P.used[f"{r['experiment']}.{r['group']}.{r['metric']}"] = f"{r['source_path']}:{r['source_line']}"
     P.tab("各決策器的延遲", ["實驗", "組別", "項目", "數值", "平台"],
-          [[r["experiment"].replace("E8_VEGA", "視覺輪巡").replace("E3", "依附整合").replace("E5", "完全開放").replace("E8", "資訊分級"),
-            r["group"].replace("VEGA (r2)", "Vega（第二輪）"), r["metric"],
+          [[r["experiment"].replace("E8_VEGA", "視覺輪巡").replace("E8B", "換看圖模型").replace("E3", "依附整合")
+            .replace("E5", "完全開放").replace("E8", "資訊分級"),
+            r["group"].replace("VEGA (r2)", "Vega（第二輪）").replace("QWEN7B", "Qwen 7B").replace("OAI", "雲端模型"),
+            r["metric"],
             r["value"], r["platform"]] for r in lat], [2.2, 2.6, 3.6, 2.6, 3.6], size=9.5,
           source="report/data/latency.csv")
     cost = P.t["costs.csv"]
     for r in cost:
         P.used[f"cost.{r['experiment']}.{r['item']}"] = f"{r['source_path']}:{r['source_line']}"
-    expname = {"E3": "依附整合", "E5": "完全開放", "E6": "去錨定", "ALL": "全部付費實驗", "E7/E8": "本機模型"}
+    expname = {"E3": "依附整合", "E5": "完全開放", "E6": "去錨定", "ALL": "全部付費實驗", "E7/E8": "本機模型",
+               "E8B": "換看圖模型"}
     P.tab("付費 API 費用（帳本估計與平台對帳並列）", ["實驗", "項目", "USD", "計算口徑"],
           [[expname.get(r["experiment"], r["experiment"]), r["item"], r["usd"], r["basis"]] for r in cost],
           [2.8, 4.6, 1.6, 5.6], size=9.5, source="report/data/costs.csv")
-    P.p("費用以兩種口徑並列：預算守門帳本依回應的 token 數按未快取單價估計，屬上界；平台對帳值為 OpenAI 平台讀數，"
-        f"所有付費實驗累計為 {P.v('cost.ALL.累計（平台對帳）')} 美元，取代帳本估計的 {P.v('cost.ALL.累計（ApiGuard 估計）')} 美元。"
-        "平台讀數無法拆出各實驗單獨的費用。")
+    P.p("費用以兩種口徑並列：預算守門帳本依回應的 token 數按未快取單價估計，屬上界；平台對帳值為 OpenAI 平台讀數。"
+        f"截至 2026-11-27 的讀數累計 {P.v('cost.ALL.累計（平台對帳）')} 美元，取代同期帳本估計的 "
+        f"{P.v('cost.ALL.累計（ApiGuard 估計）')} 美元；之後的換看圖模型實驗另有帳本估計約 "
+        f"{P.v('E8B.OAI.cost_usd', '.4f')} 美元，不含在內。平台讀數無法拆出各實驗單獨費用。")
 
 
 # ------------------------------------------------------------------ chapter 5
@@ -862,7 +868,7 @@ def chapter5(P: Paper):
                "本機小型視覺模型不能用於選人；但同一張 GPU 上偵測加模型的端到端延遲約半秒，延遲可行。",
                f"RT-DETR 框人後由看圖模型每秒自己選框時，本機模型都不如規則（Vega {float(P.v('E8_VEGA.VEGA.follow_rate')) * 100:.1f}%、"
                f"Qwen 7B 假設即時仍只 {float(P.v('E8B.QWEN7B.model_follow_rate')) * 100:.1f}%，規則 {float(P.v('E8B.OAI.b1_follow_rate')) * 100:.1f}%）；"
-               f"雲端看圖模型選得準（單次命中 {P.v('E8B.OAI.hits')}／{P.v('E8B.OAI.rounds_2plus')}），即時送達時跟對率上限 "
+               f"雲端看圖模型選得準（單次命中 {P.v('E8B.OAI.hits')}／{P.v('E8B.OAI.rounds_2plus')}），假設答案即時送達的離線評分跟對率 "
                f"{float(P.v('E8B.OAI.model_follow_rate')) * 100:.1f}%，但端到端 p95 約 {P.v('E8B.OAI.end_to_end_p95_s', '.1f')} 秒，"
                "實際能否勝過規則尚未驗證；把看圖選人接回追蹤的問題仍在。"])
     P.h2("研究限制")
@@ -934,11 +940,14 @@ def appendices(P: Paper):
             [1.6, 0.8, 1.0, 1.5, 1.5, 1.4, 1.8, 1.5, 2.6], size=9)
 
     P.plain_heading("附錄二之二　視覺輪巡實驗逐段結果", 3)
-    P.p("第二輪各段 × 各組的指標（1 Hz 組每樣本 1 秒；週期組與 5 Hz 組以 0.2 秒為單位）。來源：report/data/e8_vega_per_case.csv。")
+    P.p("第二輪各段 × 各組的指標（1 Hz 組每樣本 1 秒；週期組與 5 Hz 組以 0.2 秒為單位）。OAI_1HZ、QWEN7B_1HZ 兩組是換看圖模型"
+        "補充實驗的 1 Hz 離線評分（假設答案即時送達），同時點規則即 B1_1HZ 列；結果檔逐段只列跟對率，沒有的欄位記「—」。"
+        "來源：report/data/e8_vega_per_case.csv。")
     vlab = {"E3-C1": "困難 C1", "E3-C2": "困難 C2", "E6-S03": "新劇本 S03"}
-    rows = [[vlab.get(r["segment"], r["segment"]), r["group"], r["follow_rate"], r["wrong_camera_s"], r["wrong_person_only_s"],
-             r["lost_s"], r["false_lock_s"], r["visible_s"]] for r in P.t["e8_vega_per_case.csv"]]
-    P.table_sources.append(("附錄二之二", "視覺輪巡實驗逐段結果", "report/data/e8_vega_results.json:/r2/per_case、/r2/groups"))
+    rows = [[vlab.get(r["segment"], r["segment"]), r["group"]]
+            + [r[k] or "—" for k in ("follow_rate", "wrong_camera_s", "wrong_person_only_s", "lost_s", "false_lock_s",
+                                     "visible_s")] for r in P.t["e8_vega_per_case.csv"]]
+    P.table_sources.append(("附錄二之二", "視覺輪巡實驗逐段結果", "report/data/e8_vega_results.json:/r2/per_case、/r2/groups、/e8b/groups"))
     P.raw_table(["段", "組", "跟對率", "錯鏡秒", "鏡對人錯秒", "失聯秒", "盲區誤鎖秒", "可見秒"], rows,
             [2.4, 2.4, 1.5, 1.5, 1.8, 1.4, 1.8, 1.5], size=9)
 
@@ -963,7 +972,7 @@ def appendices(P: Paper):
              ["scoring_definitions.json", "評分口徑與判定用語"], ["hardware_versions.json", "硬體、模型與版本"],
              ["evidence_index.csv", "本機證據的相對路徑與 SHA-256"], ["number_sources.csv、datapack.json", "每個數字的來源檔案與行號"],
              ["e8_vega_results.json", "視覺輪巡實驗結果（兩輪，第二輪為最終；由實驗流程產生，資料包只讀不改）"],
-             ["e8_vega_per_case.csv", "視覺輪巡實驗第二輪逐段 × 各組結果與合計"]], [5.2, 9.4], size=9.5)
+             ["e8_vega_per_case.csv", "視覺輪巡實驗第二輪逐段 × 各組結果與合計，另含換看圖模型兩組（逐段跟對率與合計）"]], [5.2, 9.4], size=9.5)
     ev = P.t["evidence_index.csv"]
     P.raw_table(["實驗", "本機相對路徑", "SHA-256", "可否重建"],
                 [[r["experiment"], r["local_path"], r["sha256"], r["rebuildable"]] for r in ev], [1.2, 5.6, 5.4, 2.4], size=7.5)

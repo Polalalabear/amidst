@@ -658,7 +658,7 @@ Vega（0.6 s 週期） & 0.342 & 206／603 & 79.4 & 59.0 & 0.0 & 5.6 \\ \hline
 
 \subsection{補充實驗：換用其他看圖模型}\label{sec:4.7.4}
 
-Vega 停止後，另做一組預先登記的補充實驗，檢查「看圖選人」做不到是 Vega 這個模型的問題，還是這種輸入設計本身的問題。沿用第二輪的 3 段劇本、拼圖、題目文字、候選與評分器，只換看圖模型：雲端的 gpt-6.1-terra（經 API 預算守門員呼叫）與本機的 Qwen2.5-VL-7B。主要指標是 2 個以上候選的輪中選中合格框的次數，以單尾二項檢定對照均勻隨機的期望值，兩組以 Holm 法校正。\par
+Vega 停止後，另做一組預先登記的補充實驗，檢查「看圖選人」做不到是 Vega 這個模型的問題，還是這種輸入設計本身的問題。沿用第二輪的 3 段劇本、拼圖、題目文字、候選與評分器，只換看圖模型：雲端的 gpt-6.1-terra（經 API 預算守門員呼叫）與本機的 Qwen2.5-VL-7B。主要指標是 2 個以上候選的輪中選中合格框的次數，以單尾 Poisson-binomial（卜瓦松二項）精確檢定對照均勻隨機（每輪成功機率＝合格框數／候選數，可隨輪次而異），兩組以 Holm 法校正。\par
 
 {\fontsize{10.5}{12.6}\linespread{1}\selectfont
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 2.0cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.2cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.1cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.5cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.6cm-2\tabcolsep-0.4pt\relax}|}
@@ -675,9 +675,9 @@ Qwen 7B & 46／119 & 43.15 & 58 & 0.298 & 38.3\% & 不可用於選人 \\ \hline
 
 ＊跟對率為每秒選框（1 Hz、3 段、可見 120 秒）的離線評分，假設每次答案即時送達，不是實際延遲下的表現。＊＊判定只針對單次選人（P1），不代表接回追蹤後可用。\par
 
-結果如表~\ref{tab:4.13}：雲端模型命中 102／119，遠高於隨機期望 43.15 與永遠選第一框的 58，Holm 校正後通過，判定可用於選人；本機 Qwen 7B 命中 46／119，與隨機期望無法區分（p = 0.298），判定不可用於選人。雲端模型 249 次呼叫共花費 0.4495 美元，API 回應 p95 約 5.1 秒，換算端到端 p95 為 5.2 秒，超過 1 秒的即時門檻。這個結果只回答「單次看圖能不能選對人」：它說明輸入設計本身可行，Vega 失敗在模型能力。\par
+結果如表~\ref{tab:4.13}：雲端模型命中 102／119，遠高於隨機期望 43.15 與永遠選第一框的 58，Holm 校正後通過，判定可用於選人；本機 Qwen 7B 命中 46／119，與隨機期望無法區分（p = 0.298），判定不可用於選人。雲端模型 249 次呼叫的 API 預算帳本估計費用約 0.4495 美元，API 回應 p95 約 5.1 秒，換算端到端 p95 為 5.2 秒，超過 1 秒的即時門檻。這個結果只回答「單次看圖能不能選對人」：它說明輸入設計本身可行，Vega 失敗在模型能力。\par
 
-若把每秒的選擇直接當成顯示結果（RT-DETR 框人後由模型每秒自己選框，不經規則追蹤器），本機模型都不如同時點規則的 65.8\%：Vega 跟對率 20.0\%，Qwen 7B 38.3\%；Qwen 7B 的數字是假設答案即時送達的離線評分，它實測端到端 p95 2.2 秒，每秒一次時多數答案到達時已過期；實際延遲下的跟對率未實測。雲端模型為 85.8\%，但這是假設每秒都即時拿到答案的上限；它的端到端 p95 約 5.2 秒（跨硬體估計），跟不上每秒一次的決策，實際能否勝過規則尚未驗證，且只有 3 段劇本。因此在目前的模擬中，由 RT-DETR 加看圖模型直接選框，本機模型不如規則，雲端模型則受限於延遲；把看圖選人接回追蹤器後何時採用、如何避免一次錯選被延續，仍是未解決的問題。\par
+若把每秒的選擇直接當成顯示結果（RT-DETR 框人後由模型每秒自己選框，不經規則追蹤器），本機模型都不如同時點規則的 65.8\%：Vega 跟對率 20.0\%，Qwen 7B 38.3\%；Qwen 7B 的數字是假設答案即時送達的離線評分，它實測端到端 p95 2.2 秒，把實測延遲代入「同時只送一個請求」的 1 Hz 排程模擬（非實跑觀察）時，送出的 57 次中有 56 次過期；實際延遲下的跟對率未實測。雲端模型為 85.8\%，但這同樣是假設每秒都即時拿到答案的離線評分；它的端到端 p95 約 5.2 秒（跨硬體估計），跟不上每秒一次的決策，實際能否勝過規則尚未驗證，且只有 3 段劇本。因此在目前的模擬中，由 RT-DETR 加看圖模型直接選框，本機模型不如規則，雲端模型則受限於延遲；把看圖選人接回追蹤器後何時採用、如何避免一次錯選被延續，仍是未解決的問題。\par
 
 \subsection{討論}\label{sec:4.7.5}
 
@@ -729,6 +729,11 @@ Qwen 7B & 46／119 & 43.15 & 58 & 0.298 & 38.3\% & 不可用於選人 \\ \hline
 視覺輪巡 & Vega（第二輪） & candidate period (s) & 0.6 & NVIDIA L4（Colab，同程序 RT-DETR＋Vega） \\ \hline
 視覺輪巡 & Vega（第二輪） & expired rate & 0.0 & NVIDIA L4（Colab，同程序 RT-DETR＋Vega） \\ \hline
 視覺輪巡 & Vega（第二輪） & warm rounds & 126 & NVIDIA L4（Colab，同程序 RT-DETR＋Vega） \\ \hline
+換看圖模型 & 雲端模型 & API latency p50/\allowbreak{}p95 & 2.327 /\allowbreak{} 5.088 s & OpenAI API（gpt-6.1-terra），Mac 執行 \\ \hline
+換看圖模型 & 雲端模型 & end-to-end p95 (cross-hardware estimate) & 5.226 s & 估計值：偵測端（Colab L4）＋OpenAI API（Mac） \\ \hline
+換看圖模型 & Qwen 7B & end-to-end warm p50/\allowbreak{}p95 & 2.14 /\allowbreak{} 2.2 s & Colab NVIDIA L4（同程序 RT-DETR＋Qwen2.5-VL-7B） \\ \hline
+換看圖模型 & Qwen 7B & detector side p95 & 0.133 s & Colab NVIDIA L4（同程序 RT-DETR＋Qwen2.5-VL-7B） \\ \hline
+換看圖模型 & Qwen 7B & expired answers (1 Hz schedule simulation) & 56/\allowbreak{}57 & 把實測延遲代入單一請求排程的模擬（非實跑觀察） \\ \hline
 \end{longtable}}
 
 {\fontsize{9.5}{11.4}\linespread{1}\selectfont
@@ -746,11 +751,12 @@ Qwen 7B & 46／119 & 43.15 & 58 & 0.298 & 38.3\% & 不可用於選人 \\ \hline
 完全開放 & AO-L & 1.931 & ApiGuard 帳本上界 \\ \hline
 去錨定 & 新增合計（診斷＋正式＋消融） & 32.571 & ApiGuard 估計 \\ \hline
 全部付費實驗 & 累計（ApiGuard 估計） & 70.741 & ApiGuard 估計 \\ \hline
-全部付費實驗 & 累計（平台對帳） & 48.22 & OpenAI 平台讀數（取代上列估計） \\ \hline
+全部付費實驗 & 累計（平台對帳） & 48.22 & OpenAI 平台讀數，2026-11-27（取代上列估計） \\ \hline
 本機模型 & 本機模型推論 & 0 & Colab 運算由使用者負擔，無付費 API \\ \hline
+換看圖模型 & 雲端模型正式執行（249 次呼叫） & 0.449501 & ApiGuard 帳本估計；上列平台讀數之後的支出，不含在該讀數內 \\ \hline
 \end{longtable}}
 
-費用以兩種口徑並列：預算守門帳本依回應的 token 數按未快取單價估計，屬上界；平台對帳值為 OpenAI 平台讀數，所有付費實驗累計為 48.22 美元，取代帳本估計的 70.741 美元。平台讀數無法拆出各實驗單獨的費用。\par
+費用以兩種口徑並列：預算守門帳本依回應的 token 數按未快取單價估計，屬上界；平台對帳值為 OpenAI 平台讀數。截至 2026-11-27 的讀數累計 48.22 美元，取代同期帳本估計的 70.741 美元；之後的換看圖模型實驗另有帳本估計約 0.4495 美元，不含在內。平台讀數無法拆出各實驗單獨費用。\par
 
 \chapter{結論與建議}\label{chap:5}
 \markboth{第五章　結論與建議}{第五章　結論與建議}
@@ -765,7 +771,7 @@ Qwen 7B & 46／119 & 43.15 & 58 & 0.298 & 38.3\% & 不可用於選人 \\ \hline
 \item 去錨定相對原版 Agent 無法判斷（不等於無差異），改良組相對規則不成立：改良後仍未證實優於現有規則。
 \item 本機決策器在原題目設計下輸給規則，原因是輸入資訊少於規則；資訊公平後單點判斷與同級規則相當，閉迴路立即採用模型建議則造成更多錯鏡，設計主組的閉迴路假設尚未檢定。
 \item 可看圖的本機小型模型（Vega 0.8B）自主輪巡時，題目修正後 2 個以上候選的輪全部棄答，觸發預先宣告的停止規則，選擇命中接近隨機，跟對 24／120 遠低於規則的 79／120：本機小型視覺模型不能用於選人；但同一張 GPU 上偵測加模型的端到端延遲約半秒，延遲可行。
-\item RT-DETR 框人後由看圖模型每秒自己選框時，本機模型都不如規則（Vega 20.0\%、Qwen 7B 假設即時仍只 38.3\%，規則 65.8\%）；雲端看圖模型選得準（單次命中 102／119），即時送達時跟對率上限 85.8\%，但端到端 p95 約 5.2 秒，實際能否勝過規則尚未驗證；把看圖選人接回追蹤的問題仍在。
+\item RT-DETR 框人後由看圖模型每秒自己選框時，本機模型都不如規則（Vega 20.0\%、Qwen 7B 假設即時仍只 38.3\%，規則 65.8\%）；雲端看圖模型選得準（單次命中 102／119），假設答案即時送達的離線評分跟對率 85.8\%，但端到端 p95 約 5.2 秒，實際能否勝過規則尚未驗證；把看圖選人接回追蹤的問題仍在。
 \end{dotlist}
 
 \section{研究限制}\label{sec:5.2}
@@ -995,7 +1001,7 @@ C6 & C & B2 & 10.0 & 0.717 & 7.0 & 12.4 & 2/\allowbreak{}4 & 2.0/\allowbreak{}13
 \phantomsection
 \addcontentsline{toc}{subsection}{附錄二之二　視覺輪巡實驗逐段結果}
 
-第二輪各段 × 各組的指標（1 Hz 組每樣本 1 秒；週期組與 5 Hz 組以 0.2 秒為單位）。來源：report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}per\_\allowbreak{}case.csv。\par
+第二輪各段 × 各組的指標（1 Hz 組每樣本 1 秒；週期組與 5 Hz 組以 0.2 秒為單位）。OAI\_\allowbreak{}1HZ、QWEN7B\_\allowbreak{}1HZ 兩組是換看圖模型補充實驗的 1 Hz 離線評分（假設答案即時送達），同時點規則即 B1\_\allowbreak{}1HZ 列；結果檔逐段只列跟對率，沒有的欄位記「—」。來源：report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}per\_\allowbreak{}case.csv。\par
 
 {\fontsize{9}{10.8}\linespread{1}\selectfont
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 2.4cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.4cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.5cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.5cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.4cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.5cm-2\tabcolsep-0.4pt\relax}|}
@@ -1021,6 +1027,14 @@ C6 & C & B2 & 10.0 & 0.717 & 7.0 & 12.4 & 2/\allowbreak{}4 & 2.0/\allowbreak{}13
 合計（3 段） & B1\_\allowbreak{}5HZ & 0.6633 & 27.6 & 3.4 & 9.6 & 1.6 & 120.6 \\ \hline
 合計（3 段） & VEGA\_\allowbreak{}1HZ & 0.2 & 84.0 & 12.0 & 0.0 & 5.0 & 120.0 \\ \hline
 合計（3 段） & VEGA\_\allowbreak{}PERIOD & 0.3416 & 59.0 & 20.4 & 0.0 & 5.6 & 120.6 \\ \hline
+困難 C2 & OAI\_\allowbreak{}1HZ & 0.925 & — & — & — & — & — \\ \hline
+困難 C2 & QWEN7B\_\allowbreak{}1HZ & 0.125 & — & — & — & — & — \\ \hline
+困難 C1 & OAI\_\allowbreak{}1HZ & 0.7966 & — & — & — & — & — \\ \hline
+困難 C1 & QWEN7B\_\allowbreak{}1HZ & 0.4746 & — & — & — & — & — \\ \hline
+新劇本 S03 & OAI\_\allowbreak{}1HZ & 0.9048 & — & — & — & — & — \\ \hline
+新劇本 S03 & QWEN7B\_\allowbreak{}1HZ & 0.619 & — & — & — & — & — \\ \hline
+合計（3 段） & OAI\_\allowbreak{}1HZ & 0.8583 & 8.0 & 7.0 & 2.0 & 4.0 & 120.0 \\ \hline
+合計（3 段） & QWEN7B\_\allowbreak{}1HZ & 0.3833 & 69.0 & 5.0 & 0.0 & 5.0 & 120.0 \\ \hline
 \end{longtable}}
 \clearpage
 
@@ -1259,11 +1273,13 @@ E8.single.laya\_\allowbreak{}typed.L1 & 56 & docs/\allowbreak{}operations/\allow
 E8.single.laya\_\allowbreak{}typed.L1.noseed & 55 & docs/\allowbreak{}specs/\allowbreak{}REPORT\_\allowbreak{}DELIVERABLE\_\allowbreak{}SPEC.md:82 \\ \hline
 E8.single.laya\_\allowbreak{}typed.L2 & 57 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:30 \\ \hline
 E8.single.laya\_\allowbreak{}typed.L3 & 54 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:30 \\ \hline
+E8B.OAI.API latency p50/\allowbreak{}p95 & 2.327 /\allowbreak{} 5.088 s & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}secondary \\ \hline
 E8B.OAI.always\_\allowbreak{}first\_\allowbreak{}option\_\allowbreak{}hits & 58 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}p1/\allowbreak{}always\_\allowbreak{}first\_\allowbreak{}option\_\allowbreak{}hits \\ \hline
 E8B.OAI.api\_\allowbreak{}s\_\allowbreak{}p95 & 5.088 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}secondary/\allowbreak{}api\_\allowbreak{}s\_\allowbreak{}p95 \\ \hline
 E8B.OAI.b1\_\allowbreak{}follow\_\allowbreak{}rate & 0.6583 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}p2/\allowbreak{}b1\_\allowbreak{}1hz/\allowbreak{}follow\_\allowbreak{}rate \\ \hline
 E8B.OAI.calls & 249 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}cost/\allowbreak{}calls \\ \hline
 E8B.OAI.cost\_\allowbreak{}usd & 0.449501 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}cost/\allowbreak{}usd \\ \hline
+E8B.OAI.end-to-end p95 (cross-hardware estimate) & 5.226 s & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}expansion/\allowbreak{}end\_\allowbreak{}to\_\allowbreak{}end\_\allowbreak{}p95\_\allowbreak{}s \\ \hline
 E8B.OAI.end\_\allowbreak{}to\_\allowbreak{}end\_\allowbreak{}p95\_\allowbreak{}s & 5.226159999999999 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}expansion/\allowbreak{}end\_\allowbreak{}to\_\allowbreak{}end\_\allowbreak{}p95\_\allowbreak{}s \\ \hline
 E8B.OAI.hits & 102 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}p1/\allowbreak{}hits \\ \hline
 E8B.OAI.model & gpt-6.1-terra & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}model \\ \hline
@@ -1273,7 +1289,12 @@ E8B.OAI.rounds\_\allowbreak{}2plus & 119 & report/\allowbreak{}data/\allowbreak{
 E8B.OAI.uniform\_\allowbreak{}expected & 43.15 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}p1/\allowbreak{}uniform\_\allowbreak{}expected \\ \hline
 E8B.OAI.verdict & USABLE & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}verdict \\ \hline
 E8B.QWEN7B.always\_\allowbreak{}first\_\allowbreak{}option\_\allowbreak{}hits & 58 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}QWEN7B/\allowbreak{}p1/\allowbreak{}always\_\allowbreak{}first\_\allowbreak{}option\_\allowbreak{}hits \\ \hline
+E8B.QWEN7B.at\_\allowbreak{}1hz.expired & 56 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}QWEN7B/\allowbreak{}latency/\allowbreak{}at\_\allowbreak{}1hz/\allowbreak{}expired \\ \hline
+E8B.QWEN7B.at\_\allowbreak{}1hz.issued & 57 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}QWEN7B/\allowbreak{}latency/\allowbreak{}at\_\allowbreak{}1hz/\allowbreak{}issued \\ \hline
+E8B.QWEN7B.detector side p95 & 0.133 s & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}QWEN7B/\allowbreak{}latency/\allowbreak{}detector\_\allowbreak{}side\_\allowbreak{}p95\_\allowbreak{}s \\ \hline
+E8B.QWEN7B.end-to-end warm p50/\allowbreak{}p95 & 2.14 /\allowbreak{} 2.2 s & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}QWEN7B/\allowbreak{}latency \\ \hline
 E8B.QWEN7B.end\_\allowbreak{}to\_\allowbreak{}end\_\allowbreak{}p95\_\allowbreak{}s & 2.2 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}QWEN7B/\allowbreak{}latency/\allowbreak{}end\_\allowbreak{}to\_\allowbreak{}end\_\allowbreak{}p95\_\allowbreak{}s \\ \hline
+E8B.QWEN7B.expired answers (1 Hz schedule simulation) & 56/\allowbreak{}57 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}QWEN7B/\allowbreak{}latency/\allowbreak{}at\_\allowbreak{}1hz \\ \hline
 E8B.QWEN7B.hits & 46 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}QWEN7B/\allowbreak{}p1/\allowbreak{}hits \\ \hline
 E8B.QWEN7B.model\_\allowbreak{}follow\_\allowbreak{}rate & 0.3833 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}QWEN7B/\allowbreak{}p2/\allowbreak{}model\_\allowbreak{}1hz/\allowbreak{}follow\_\allowbreak{}rate \\ \hline
 E8B.QWEN7B.p\_\allowbreak{}one\_\allowbreak{}tailed & 0.2977078862426313 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}QWEN7B/\allowbreak{}p1/\allowbreak{}p\_\allowbreak{}one\_\allowbreak{}tailed \\ \hline
@@ -1377,6 +1398,7 @@ cost.E5.AO 正式合計 & 19.132 & docs/\allowbreak{}operations/\allowbreak{}E5\
 cost.E5.AO-L & 1.931 & docs/\allowbreak{}operations/\allowbreak{}E5\_\allowbreak{}REPORT\_\allowbreak{}20261123.md:132 \\ \hline
 cost.E6.新增合計（診斷＋正式＋消融） & 32.571 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:192 \\ \hline
 cost.E7/\allowbreak{}E8.本機模型推論 & 0 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}COLAB\_\allowbreak{}UPLOAD\_\allowbreak{}PACK\_\allowbreak{}SPEC\_\allowbreak{}V1.md:11 \\ \hline
+cost.E8B.雲端模型正式執行（249 次呼叫） & 0.449501 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}cost/\allowbreak{}usd \\ \hline
 e3.a2.adopted & 1423 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:36 \\ \hline
 e3.a2.calls & 1684 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:16 \\ \hline
 e3.a2.not\_\allowbreak{}visible & 62 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:18 \\ \hline
@@ -1454,7 +1476,7 @@ w1.f1.rule & 0.518 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}
 表~\ref{tab:4.14} & 各決策器的延遲 & report/\allowbreak{}data/\allowbreak{}latency.csv \\ \hline
 表~\ref{tab:4.15} & 付費 API 費用（帳本估計與平台對帳並列） & report/\allowbreak{}data/\allowbreak{}costs.csv \\ \hline
 附錄二 & 困難劇本逐段結果 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:42–114 \\ \hline
-附錄二之二 & 視覺輪巡實驗逐段結果 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}per\_\allowbreak{}case、/\allowbreak{}r2/\allowbreak{}groups \\ \hline
+附錄二之二 & 視覺輪巡實驗逐段結果 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}per\_\allowbreak{}case、/\allowbreak{}r2/\allowbreak{}groups、/\allowbreak{}e8b/\allowbreak{}groups \\ \hline
 \end{longtable}}
 \clearpage
 
@@ -1483,7 +1505,7 @@ hardware\_\allowbreak{}versions.json & 硬體、模型與版本 \\ \hline
 evidence\_\allowbreak{}index.csv & 本機證據的相對路徑與 SHA-256 \\ \hline
 number\_\allowbreak{}sources.csv、datapack.json & 每個數字的來源檔案與行號 \\ \hline
 e8\_\allowbreak{}vega\_\allowbreak{}results.json & 視覺輪巡實驗結果（兩輪，第二輪為最終；由實驗流程產生，資料包只讀不改） \\ \hline
-e8\_\allowbreak{}vega\_\allowbreak{}per\_\allowbreak{}case.csv & 視覺輪巡實驗第二輪逐段 × 各組結果與合計 \\ \hline
+e8\_\allowbreak{}vega\_\allowbreak{}per\_\allowbreak{}case.csv & 視覺輪巡實驗第二輪逐段 × 各組結果與合計，另含換看圖模型兩組（逐段跟對率與合計） \\ \hline
 \end{longtable}}
 
 {\fontsize{7.5}{9.0}\linespread{1}\selectfont
@@ -1514,5 +1536,10 @@ E8 & local/\allowbreak{}evidence/\allowbreak{}e8-run-20261128-r1-codex/\allowbre
 E8\_\allowbreak{}VEGA & local/\allowbreak{}evidence/\allowbreak{}e8-vega-20261129/\allowbreak{}e8-vega-outputs/\allowbreak{}e8-vega-run-20261129-r1.zip & \seqsplit{dced07013c4697e44b6e28edec1c618ee8ee4753330dcac0631cadee04959725} & 否（Colab GPU 執行輸出） \\ \hline
 E8\_\allowbreak{}VEGA & local/\allowbreak{}evidence/\allowbreak{}e8-vega-20261129/\allowbreak{}e8-vega-outputs/\allowbreak{}e8-vega-run-20261129-r2.zip & \seqsplit{d953b5d2e43649165051157a705a56dfa708f7a3c13aa27b087aca95f75eca43} & 否（Colab GPU 執行輸出） \\ \hline
 E8\_\allowbreak{}VEGA & local/\allowbreak{}evidence/\allowbreak{}e8-vega-20261129/\allowbreak{}score-r2/\allowbreak{}E8\_\allowbreak{}VEGA\_\allowbreak{}RESULTS.json & \seqsplit{524f7f42092cefc73091924f26948ade0058e83385e09dcb4c679a36f154405f} & 可由評分器在 Mac 重算 \\ \hline
+E8B & local/\allowbreak{}evidence/\allowbreak{}e8b-oai-20261129/\allowbreak{}r1/\allowbreak{}e8b-openai-run-20261129-r1.zip & \seqsplit{a5b34160f50121ec68bfc03a687286fa0254ec5e9f00158c8a9b544686eaa775} & 否（本機檔案已於 2026-11-30 清理時刪除，僅存雜湊） \\ \hline
+E8B & local/\allowbreak{}evidence/\allowbreak{}e8b-oai-20261129/\allowbreak{}score-r1/\allowbreak{}E8B\_\allowbreak{}RESULTS.json & \seqsplit{b3330d9463faca59f0933adb33f0dbb1a74569152a6ac9229b724cf56b0e9fbb} & 否（本機檔案已於 2026-11-30 清理時刪除，僅存雜湊） \\ \hline
+E8B & local/\allowbreak{}evidence/\allowbreak{}e8b-qwen-20261129/\allowbreak{}e8b-qwen-outputs/\allowbreak{}r1/\allowbreak{}e8b-qwen7b-run-20261129-r1.zip & \seqsplit{6643a0ed9304a4404cd0aabc1b12e70530ed1fd7129b1af25914066b3825cb05} & 否（本機檔案已於 2026-11-30 清理時刪除，僅存雜湊） \\ \hline
+E8B & local/\allowbreak{}evidence/\allowbreak{}e8b-qwen-20261129/\allowbreak{}score-r1/\allowbreak{}E8B\_\allowbreak{}RESULTS.json & \seqsplit{34d096c6c9494c93319e54d7dbed06a43d96e5a15ca4c4478f8386c79e3bb372} & 否（本機檔案已於 2026-11-30 清理時刪除，僅存雜湊） \\ \hline
+E8B & local/\allowbreak{}evidence/\allowbreak{}api-usage/\allowbreak{}archived-ledgers/\allowbreak{}e8b-oai-20261129/\allowbreak{}r1/\allowbreak{}ledger/\allowbreak{}usage.jsonl & \seqsplit{693b2810366cb84d1ef4c7008940cbc9c62a059fcd678c7726a205fb5aaf4004} & 否 \\ \hline
 \end{longtable}}
 \end{document}
