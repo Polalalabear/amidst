@@ -30,11 +30,24 @@ def sha(path):
     return h.hexdigest()
 
 
+SKIPPED_NOT_EXECUTED = 'SKIPPED_NOT_EXECUTED'
+
+
+def ollama_skipped(config, root):
+    """D448: the local Qwen weights are not executed by the recorded demo and were deleted
+    from local/. Skip them only when the config says so AND the folder is absent; if the
+    folder exists the usual size/SHA checks still apply (a partial copy still fails)."""
+    models = config['models']
+    return (models.get('execution') == 'NOT_IN_THIS_RECORDED_DEMO'
+            and not owned_path(root, models['ollama_models']).exists())
+
+
 def verify(config_path=None, *, smoke=False, root_8cam=None):
     config, root = configuration(config_path)
     require(shutil.disk_usage(root).free >= MIN_FREE, 'DISK_BELOW_8_GIB')
     manifest = json.loads((REPO/config['dependency_manifest']).read_bytes())
     require(manifest['schema_version'] == 'amidst.demo-owned-files.v1', 'MANIFEST_SCHEMA')
+    skip_ollama = ollama_skipped(config, root); skipped = 0
     paths = set(); total = 0; entries_by_path = {e['path']: e for e in manifest['files']}
     for entry in manifest['files']:
         rel = Path(entry['path'])
@@ -58,15 +71,16 @@ def verify(config_path=None, *, smoke=False, root_8cam=None):
             relative = Path(entry['path']).relative_to('tooling/playwright-core')
             require(sha(node_package/relative) == entry['sha256'], 'NODE_PACKAGE_BYTES_MISMATCH')
             node_files += 1
-    ollama = owned_path(root, config['models']['ollama_models'])
-    model = json.loads((ollama/'manifests/registry.ollama.ai/library/qwen3/1.7b-q4_K_M').read_bytes())
     model_digests = []
-    for item in [model['config'], *model['layers']]:
-        require(item['digest'].startswith('sha256:'), 'MODEL_DIGEST_KIND')
-        digest = item['digest'].removeprefix('sha256:')
-        entry = entries_by_path['models/ollama/blobs/sha256-'+digest]
-        require(entry['sha256'] == digest and entry['bytes'] == item['size'], 'OLLAMA_BLOB_BINDING')
-        model_digests.append(digest)
+    if not skip_ollama:
+        ollama = owned_path(root, config['models']['ollama_models'])
+        model = json.loads((ollama/'manifests/registry.ollama.ai/library/qwen3/1.7b-q4_K_M').read_bytes())
+        for item in [model['config'], *model['layers']]:
+            require(item['digest'].startswith('sha256:'), 'MODEL_DIGEST_KIND')
+            digest = item['digest'].removeprefix('sha256:')
+            entry = entries_by_path['models/ollama/blobs/sha256-'+digest]
+            require(entry['sha256'] == digest and entry['bytes'] == item['size'], 'OLLAMA_BLOB_BINDING')
+            model_digests.append(digest)
     lock_bytes = (REPO/'uv.lock').read_bytes(); lock = tomllib.loads(lock_bytes.decode())
     canon = lambda s: s.lower().replace('_', '-')
     locked = {(canon(p['name']), p['version']) for p in lock['package']}
@@ -120,7 +134,8 @@ def verify(config_path=None, *, smoke=False, root_8cam=None):
                                 'camera_id': tile['camera_id'], 'served_sha256': tile['served_sha256']})
     require(shutil.disk_usage(root).free >= MIN_FREE, 'DISK_BELOW_8_GIB')
     return {'status': 'PASS', 'source_head': manifest['source_head'], 'manifest_sha256': config['dependency_manifest_sha256'],
-            'entries': len(paths), 'bytes': total, 'node_package_files': node_files,
+            'entries': len(paths), 'entries_verified': len(paths) - skipped, 'bytes': total,
+            'ollama': {'status': SKIPPED_NOT_EXECUTED if skip_ollama else 'VERIFIED', 'skipped_entries': skipped}, 'node_package_files': node_files,
             'node_lock_sha256': hashlib.sha256(node_lock_bytes).hexdigest(), 'ollama_blob_digests': model_digests,
             'negative_io_probe_denied': True, 'uv_lock_sha256': hashlib.sha256(lock_bytes).hexdigest(),
             'python': sys.version.split()[0], 'python_prefix': str(Path(sys.prefix)), 'base_prefix': str(Path(sys.base_prefix)),
