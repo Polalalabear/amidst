@@ -36,12 +36,12 @@ python3 report/video/compose.py scenes/scene12.mp4 <out>/wb.mp4 <out>/live_sim.m
 
 ## 待確認
 
-- Scene 3 的 AI 介入數字：規格寫 66.5%／−9.4%，在海報、`report/README.md`、`report/data/` 都找不到來源；動畫目前用海報／報告有的「模擬即時 AI 代理延遲歸零重算 57.4%（−18.5 點）」（`scenes/scene34.html` 開頭常數 `AI_PCT`、`DELTA`），旁白只說「大約七成六」與「反而下降」。
+- （已解決）Scene 3 的 AI 介入數字：規格寫 66.5%／−9.4%，在海報、`report/README.md`、`report/data/` 都找不到來源；已確認並採用 PR #833 分支 `report/data/成果摘要.md` 第 3 節 ①：16 段困難劇本規則 75.9%、模型介入後 66.5%（−9.4 點）（`scenes/scene34.html` 常數 `AI_PCT`、`DELTA`），旁白「大約七成六」「降到大約六成七」。
 - 影片中的 75.9% 為困難劇本 16 段規則基準跟對率（海報）；「186 次回答 98 次過期、中位約 4.8 秒」為模擬即時 Agent（海報）。
 
 ## LOCAL 素材（不進 git）
 
-`local/evidence/demo-video-20261129/`：`amidst_demo_3min.mp4`、各段 mp4（`scene12`、`wb`、`live_sim`、`scene34`）、`narration.m4a`、`subs.srt`、`cue_report.json`、`SHA256SUMS`。成片 `amidst_demo_3min.mp4` SHA-256 `4e61f409bf41255b05c8c335ee80edeee76327e815c9b90f35fe1bc8384dd6c7`（37 MB 全部素材；成片另放使用者的 Downloads/amidst/）。可重建（上述指令），不可逐位元重現（螢幕串流時間點會變）。
+`local/evidence/demo-video-20261129/`：`amidst_demo_3min.mp4`、各段 mp4（`scene12`、`wb`、`live_sim`、`scene34`）、`narration.m4a`、`subs.srt`、`cue_report.json`、`SHA256SUMS`。成片 `amidst_demo_3min.mp4` SHA-256 `34ac25cc65c9b8fedaa0605bd66f5bb88a16af12587d34fec9920e0a2eca2f9d`（37 MB 全部素材；成片另放使用者的 Downloads/amidst/）。可重建（上述指令），不可逐位元重現（螢幕串流時間點會變）。
 
 ## 事故記錄
 
