@@ -69,7 +69,7 @@
   - `e6-formal-det` 是 `scripts/evaluation/e6_detect_formal.py` 和 `scripts/experiments/run_all.sh` 的輸入，重跑 E6 時要重新偵測。
 - **更正（2026-11-30，刪除後發現；#734 後續 PR）**：
   - `e3-652-20261122/` 與 `e3-reappearances-20261122/` 含 E3 16 段的 Ground Truth（`gt-boxes/*.a-log.json`）。不只重跑 E3 需要：E8 重評也讀這 16 檔（`scripts/evaluation/e8_score_run.py`、`scripts/evaluation/e8_independent_r1.py`）。§2 第 3 點與本節原先漏列。本機沒有原檔副本。
-  - 替代：重建檔 `local/evidence/e3-gt-rebuilt-20261130/`（19 檔；`SHA256SUMS` 的 SHA-256 `e608060e8e3f944337ab86b9990c839a5d09ec62e25eb113a978043f15e83385`，`MANIFEST.json` `95ae62491f105a29e3f0858e6a06c1d32df1b673a4b23121f92fb3309b7db70e`）。由 [PR #846](https://github.com/Polalalabear/amidst/pull/846)（本更正時仍是 Draft、未合併）的 `scripts/evaluation/e3_gt_rebuild.mjs` 在 Node 重放產生，不渲染、不推論；核對方法與結果見該 PR 的 `docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md` §7.7。
+  - 替代：重建檔 `local/evidence/e3-gt-rebuilt-20261130/`（19 檔；`SHA256SUMS` 的 SHA-256 `e608060e8e3f944337ab86b9990c839a5d09ec62e25eb113a978043f15e83385`，`MANIFEST.json` `95ae62491f105a29e3f0858e6a06c1d32df1b673a4b23121f92fb3309b7db70e`）。由 `scripts/evaluation/e3_gt_rebuild.mjs`（[PR #846](https://github.com/Polalalabear/amidst/pull/846)，已合併 `b98434e6`）在 Node 重放產生，不渲染、不推論；核對方法與結果見 [`TRACKER_FIRST_REDESIGN_20261130.md`](../evaluation/TRACKER_FIRST_REDESIGN_20261130.md) §7.7。
   - **重建檔不是原檔**：原檔含錄製當下的 `t_capture` 與 source a-log 雜湊，無法逐位元重建，E8 r1 釘選的 GT 清單 SHA-256（`bea9a8fe…`）對不上。`e8_independent_r1.py` 依原資料夾的 `CORPUS.json` 與該清單雜湊檢查，不能直接用重建檔重跑；`e8_score_run.py` 依 `mac_index.json` 的 `gt_roots` 取檔，改指向重建檔後能否得到相同結果，本更正沒有執行驗證（PR #846 §7.7 的閘門是用它自己的腳本核對）。
 
 ### 3.6 舊的報告與交付包（7 項，1.70 GB）
