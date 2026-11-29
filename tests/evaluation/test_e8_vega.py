@@ -74,16 +74,129 @@ def test_options_are_round_ids_plus_not_visible():
 def test_history_uses_own_last_decision_without_old_ids():
     st = V.PatrolState.from_start(START)
     req = request(st)
-    assert 'the start box (initialisation)' in req['questions'][V.QUESTION]['instructions']
+    assert 'the start box on CAM_A at t=0.0 s' in req['questions'][V.QUESTION]['instructions']
     V.apply_reply(st, V.parse_reply(reply('P02'), req), req, 5)
     nxt = V.build_request(case_id='X', tick=10, cands=cands(), cameras=ORDER, adjacency=ADJ, state=st,
                           mosaic_layout={'size': [1, 1], 'missing_frames': []}, image_sha='0' * 64)
     ins = nxt['questions'][V.QUESTION]['instructions']
-    assert 'your earlier choice on CAM_B box [50.0, 30.0, 70.0, 100.0]' in ins and 't=1.0 s' in ins
+    assert 'your earlier choice on CAM_B at t=1.0 s' in ins and 'Cameras next to CAM_B: CAM_A.' in ins
+    assert 'P02' not in ins and '[50.0' not in ins                    # no old ID, no pixel box (r2)
     assert nxt['history']['camera_id'] == 'CAM_B' and nxt['last_status'] == 'OK'
 
 
+LONG_CAMS = ['CAM_BRANCH', 'CAM_ENTRY', 'CAM_EXT_CAR', 'CAM_EXT_CLEAR', 'CAM_R101_IN', 'CAM_W1', 'CAM_W2', 'CAM_WIDE']
+
+
+def test_r2_question_first_and_within_vegaml_token_limits():
+    """r1 overflowed vegaml's silent 256-token instruction cut in every round (question at the end). r2: question first, the
+    worst case of the frozen pack (18 candidates, longest camera names, 3-digit ticks) stays under the conservative budget."""
+    cs = [{'id': f'P{i + 1:02d}', 'camera_id': LONG_CAMS[i % 8], 'box': [100.5, 60.25, 140.75, 170.5], 'score': 0.9876,
+           'ground_xy': [-12.345, 6.789]} for i in range(40)]
+    adj = {c: [d for d in LONG_CAMS if d != c] for c in LONG_CAMS}
+    st = V.PatrolState.from_start({**START, 'camera_id': 'CAM_R101_IN'})
+    st.last_status, st.last_status_tick = 'EXPIRED', 1495
+    req = V.build_request(case_id='X', tick=1500, cands=cs, cameras=LONG_CAMS, adjacency=adj, state=st,
+                          mosaic_layout={'size': [1, 1], 'missing_frames': []}, image_sha='0' * 64)
+    q = req['questions'][V.QUESTION]
+    assert q['instructions'].startswith('Question: which candidate box shows the target')
+    assert V.estimate_tokens(q['instructions']) <= V.INS_TOKEN_BUDGET < V.INS_MAX_TOKENS
+    assert max(V.estimate_tokens(v) for v in q['criteria'].values()) <= V.OPT_TOKEN_BUDGET < V.OPT_MAX_TOKENS
+    assert q['criteria']['P05'] == 'person P05 on CAM_R101_IN, detector score 0.99'
+    assert req['option_order'] == list(q['criteria']) and req['option_order'][-1] == V.NOT_VISIBLE
+    assert '100.5' not in q['instructions'] and '-12.3' not in q['instructions']
+    # the estimate never undercounts digits: every digit is one token
+    assert V.estimate_tokens('t=1500.0') == 8 and V.estimate_tokens('initialisation') == 3
+
+
+def test_request_too_long_is_refused(monkeypatch):
+    monkeypatch.setattr(V, 'INS_TOKEN_BUDGET', 20)
+    with pytest.raises(ValueError, match='INSTRUCTIONS_TOO_LONG'):
+        request()
+
+
+def test_reversed_request_and_order_probe():
+    req = request()
+    rev = V.reversed_request(req)
+    assert rev['option_order'] == ['P03', 'P02', 'P01', V.NOT_VISIBLE] and list(rev['questions'][V.QUESTION]['criteria']) == rev['option_order']
+    assert rev['questions'][V.QUESTION]['instructions'] == req['questions'][V.QUESTION]['instructions']
+    assert req['option_order'][0] == 'P01'                                          # original untouched
+    first = lambda i, q: reply(next(iter(q[V.QUESTION]['criteria'])))               # a position-bound reader
+    p = V.order_probe(first, req, None, V.parse_reply(first(None, req['questions']), req))
+    assert p['choice'] == 'P03' and p['same_choice'] is False
+    assert V.order_probe(first, request(cs=cands()[:1]), None, {'choice': 'P01'}) is None
+
+
+def test_quality_replay_order_probe_is_not_applied():
+    case, rounds = synthetic_case()
+    first = lambda i, q: reply(next(iter(q[V.QUESTION]['criteria'])))
+    a = V.quality_replay(case, rounds, first, load_frame, None, order_probe=True)
+    b = V.quality_replay(case, rounds, first, load_frame, None)
+    assert a['rows'] == b['rows'] and a['counts'] == b['counts']
+    s = V.order_probe_summary(a['records'])
+    assert s['rounds_2plus'] == 4 and s['chose_first_option'] == 4 and s['probes'] == 4
+    assert s['probe_same_choice'] == 0 and s['probe_chose_new_first_option'] == 4
+
+
+def test_mosaic_hash_and_drive_copy_are_outside_timing():
+    case, rounds = synthetic_case()
+    t = iter(range(10 ** 6))
+    saved = []
+
+    def slow_save(rid, img):
+        for _ in range(1000):
+            next(t)                                    # 1000 clock ticks spent saving must not show in any segment
+        saved.append(rid)
+    res = V.quality_replay(case, rounds, lambda i, q: reply('P01'), load_frame, None, save_mosaic=slow_save,
+                           clock=lambda: float(next(t)))
+    for r in res['records']:
+        ts = r['timestamps']
+        assert ts['mosaic_s'] < 50 and ts['build_s'] < 50 and len(r['request']['mosaic']['sha256']) == 64
+    assert len(saved) == 4
+
+
 # ------------------------------------------------------------------------------------------------ reply, ID mapping, timeliness
+def test_parse_reply_keeps_the_whole_vegaml_reply():
+    req = request()
+    out = {'answers': {V.QUESTION: {'choice': 'P02', 'probs': {'P01': 0.2, 'P02': 0.7}, 'confidence': 0.7, 'abstain': False,
+                                    'unbound': True, 'prediction_set': ['P02'], 'settle_steps': 12, 'energy': -1.5,
+                                    'new_field': 1}},
+           'n_tokens': 240, 'latency_ms': 351.2, 'mode': 'image', 'views': 1, 'reader_tokens': {'instructions': 150, 'option_max': 12}}
+    raw = V.parse_reply(out, req)['raw']
+    assert raw['probs'] == {'P01': 0.2, 'P02': 0.7} and raw['confidence'] == 0.7 and raw['new_field'] == 1
+    assert raw['reply_top'] == {'n_tokens': 240, 'latency_ms': 351.2, 'mode': 'image', 'views': 1,
+                                'reader_tokens': {'instructions': 150, 'option_max': 12}}
+    mock = V.parse_reply(V.mock_vega(None, req['questions']), req)['raw']
+    assert 'probs' in mock and 'confidence' in mock and 'n_tokens' in mock['reply_top']
+
+
+def test_vega_ask_counts_reader_tokens_and_first_check_stops_on_truncation():
+    class M:
+        def decide_image(self, image, questions):
+            return reply('P01')
+    req = request()
+    out = V.vega_ask(M(), count_tokens=lambda s: len(s.split()))(None, req['questions'])
+    assert out['reader_tokens']['instructions'] == len(req['questions'][V.QUESTION]['instructions'].split())
+    assert 'reader_tokens' not in V.vega_ask(M())(None, req['questions'])
+    case, rounds = synthetic_case()
+    ok = V.quality_replay(case, rounds, V.vega_ask(M(), count_tokens=lambda s: 10), load_frame, None)
+    fc = V.first_check(ok['records'], 4)
+    assert fc['reader_tokens'][0] == {'instructions': 10, 'option_max': 10} and len(fc['estimated_instruction_tokens']) == 4
+    assert V.first_check(V.quality_replay(case, rounds, V.vega_ask(M()), load_frame, None)['records'], 4)['reader_tokens'] == 'UNKNOWN'
+    long = V.quality_replay(case, rounds, V.vega_ask(M(), count_tokens=lambda s: 300), load_frame, None)
+    with pytest.raises(RuntimeError, match='TRUNCATED'):
+        V.first_check(long['records'], 4)
+
+
+def test_reader_token_counter_uses_model_tokenizer():
+    class Tok:
+        def encode(self, text, add_special_tokens=True):
+            return text.split()
+    class M:
+        tokenizer = Tok()
+    assert V.reader_token_counter(M())('a b c') == 3
+
+
+
 def test_parse_reply_statuses():
     req = request()
     assert V.parse_reply(reply('P03'), req)['status'] == 'OK'
@@ -133,6 +246,11 @@ def test_scheduler_one_in_flight_keeps_newest_and_expires():
                                                     ('SKIP', 20), ('APPLY', 26), ('ISSUE', 26), ('UNAPPLIED', 30)]
     assert next(e for e in ev if e['kind'] == 'ISSUE' and e['tick'] == 26)['frame_tick'] == 25      # newest kept frame
     assert all(e['issue_tick'] >= e['frame_tick'] for e in ev if e['kind'] == 'ISSUE')
+    # a reply landing on a trigger tick: the trigger's own frame is sent, the older kept one is SKIPped (review #812 item 3)
+    co = V.schedule(16, 3, lambda f, i: 6)
+    issues = [e['frame_tick'] for e in co if e['kind'] == 'ISSUE']
+    assert issues == [3, 9, 15] and [e['tick'] for e in co if e['kind'] == 'SKIP'] == [6, 12]
+    assert all(e['frame_tick'] == e['issue_tick'] for e in co if e['kind'] == 'ISSUE')
     late = V.schedule(20, 5, lambda f, i: 11)
     assert next(e for e in late if e['kind'] == 'APPLY')['expired'] is True                            # 11 ticks > 2 periods
     assert next(e for e in V.schedule(20, 5, lambda f, i: 10) if e['kind'] == 'APPLY')['expired'] is False

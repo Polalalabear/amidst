@@ -112,6 +112,7 @@ def score(run_dir: Path, pack: Path, e8_pack: Path, mac_index: Path) -> dict:
                                'unapplied': len(pr.get('unapplied') or [])}
         abst = [p for p in pts if p['status'] == 'ABSTAIN']
         entry['abstain_open_loop'] = {'n': len(abst), 'choice_would_hit': sum(1 for p in abst if p['abstain_choice_hit'])}
+        entry['order_probe'] = V.order_probe_summary(q['records'])      # position check (r2 probe; r1: first-option rate only)
         per_case[cid] = entry
         if q.get('diag'):
             d = q['diag']
@@ -178,6 +179,12 @@ def render_md(r: dict) -> str:
                                                                        for k, v in r['categories_total'].items()]), '']
     st = [[cid, *[c['statuses'].get(s, 0) for s in V.STATUSES]] for cid, c in r['per_case'].items()]
     L += ['## 回覆狀態（1 Hz）', '', VS.table_md(['段', *V.STATUSES], st), '']
+    op = [[cid, c['order_probe']['rounds_2plus'], c['order_probe']['chose_first_option'], c['order_probe']['probes'],
+           c['order_probe']['probe_same_choice'], c['order_probe']['probe_chose_new_first_option']]
+          for cid, c in r['per_case'].items() if c.get('order_probe')]
+    if op:
+        L += ['## 位置檢查（2 個以上候選的輪）', '', '倒序探針不套用；同一人＝倒序後仍選同一個 ID，新第一＝倒序後改選新的第一個選項。', '',
+              VS.table_md(['段', '輪數', '選第一個選項', '倒序探針', '同一人', '新第一'], op), '']
     if r.get('diag_e3c2_t78'):
         d = r['diag_e3c2_t78']
         L += ['## E3-C2 第 78 tick 診斷', '', f"回覆 `{d['status']}` 選 `{d['choice']}`（{d.get('chosen_camera')}）；合格框 {d['qualifying_ids']}；"
