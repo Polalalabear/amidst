@@ -31,13 +31,13 @@
 | 10 | §3 多人同時追蹤與互斥 | 同鏡頭互斥＋跨鏡 1.0 m 合併 `src/amidst/live_mode/people.py:48-86`（`SAME_M` `:25`）；貪婪配對 `people.py:92-132` | 需修改 | 貪婪、單一假設；2 s 沒看到就刪除軌跡（盲區無記憶）；不用外觀。LIVE 上游只替紅／藍偵測投影地面點（`tracker.py:89-100`），所以決策器雖收任何有投影的候選，實際只拿得到紅／藍。B1 本身不使用這個模組（Agent 決策器會用，`src/amidst/live_mode/service_decider.py:188-193`；預設關閉的 relock 也引用）。track id 不是身分。 |
 | 11 | §4 地面信念分布（線上粒子／多假設） | 最接近：盲區假設 `src/amidst/blind_hypothesis/engine.py:899`；展示用下一鏡頭推測 `src/amidst/q1q5/physical_prediction.py:194` | 沒有 | 盲區假設需要**起點和終點兩端觀測**，是事後補洞，不是線上濾波；排序明言不是機率（`src/amidst/blind_hypothesis/engine.py:60`）；設定只有 Office 場景（`configs/blind_hypothesis_v1.json:1`），呼叫端是 Office demo 後端與 `src/amidst/workbench/`（非現行）。 |
 | 12 | §4 運動受 navmesh 約束、盲區擴散 | 格點與測地可達 `src/amidst/blind_hypothesis/engine.py:540`、`:739` | 需修改 | 演算法可借用（不穿牆的格點、前後向可達區），但是模組內部類別、依賴第 2 列的地圖。展示用半徑是「最高速度 × 經過時間」的圓（`scripts/demo_estimate.py:97-105`），前端另做牆面射線裁切。 |
-| 13 | §4 負證據 | 修剪重跑 `src/amidst/blind_hypothesis/pruning.py:151`；檢索結果轉負證據 `src/amidst/blind_hypothesis/retrieval_evidence.py:169`；格點遮罩 `src/amidst/blind_hypothesis/engine.py:1295-1313`；鏡頭層級降分 `src/amidst/q1q5/attention_ranking.py:249-256` | 需修改 | 兩種模組**確實存在**。盲區版是硬刪除（侵蝕後的可見區整塊移除），要求 `SOURCE_MESH_RAYCAST` 可見性（`src/amidst/blind_hypothesis/engine.py:61`），r004 沒有這種輸入。排名版的條件是：最後觀測以來該鏡頭沒有任何人框，且從候選時間窗起點起的空白長度達到可設定門檻（預設 2 s）→ ×0.2，整窗覆蓋完才歸零；不看可視區。兩者都不是 (1 − P_D) 軟更新。 |
+| 13 | §4 負證據 | 修剪重跑 `src/amidst/blind_hypothesis/pruning.py:151`；檢索結果轉負證據 `src/amidst/blind_hypothesis/retrieval_evidence.py:169`；格點遮罩 `src/amidst/blind_hypothesis/engine.py:1295-1313`；鏡頭層級降分 `src/amidst/q1q5/attention_ranking.py:249-256` | 需修改 | 兩種模組**確實存在**。盲區版是硬刪除（侵蝕後的可見區整塊移除），要求 `SOURCE_MESH_RAYCAST` 可見性（`src/amidst/blind_hypothesis/engine.py:61`），r004 沒有這種輸入。排名版看的是覆蓋摘要：最後觀測以來該鏡頭沒有任何人框，且 `coverage_end_us − max(候選窗起點, 最後觀測時刻)` 達到可設定門檻（預設 2 s）時，覆蓋已到窗末就歸零，否則乘降分係數 0.2；不看可視區。兩者都不是 (1 − P_D) 軟更新。 |
 | 14 | §5 本場景 re-ID／屬性模型與標註資料 | 只有明確宣告沒有：`src/amidst/research_accuracy/association.py:144`、`src/amidst/product/appearance.py:139`（`trained_reid` 為 `False`） | 沒有 | 沒有訓練管線或權重。用渲染標籤訓練目前沒有授權（[§3](#3-和專案規則的衝突)）。 |
 | 15 | §6 離線全局最佳化（min-cost flow／平滑） | 最接近：舊研究線的指派 `src/amidst/research_accuracy/pixel.py:133`；兩觀測間 Top-K 路徑與通行時間過濾 `src/amidst/graph/engine.py:343-351` | 沒有 | 以 `min_cost_flow`、`network_simplex`、`viterbi`、`kalman`、`particle`、`forward_backward` 等詞搜尋 `src`、`scripts`，沒有全局關聯或平滑器。`networkx` 已是相依套件（`pyproject.toml:11`）。 |
 | 16 | §7 Q3 問句解析 | `src/amidst/q1q5/nl_query_parse.py:408`；規則版 `src/amidst/q1q5/q3_rules.py:41` | 可直接用 | API → LOCAL → RULES 只在 `mode='API'` 時成立，預設是 `RULES`（`nl_query_parse.py:408`、`:423`）。詞彙是封閉的；付費路徑經 `GuardedNlClient`。 |
 | 17 | §7 Q1 結構化查詢 | `src/amidst/q1q5/q1_search.py:54`；`src/amidst/q1q5/core_query.py:516` | 可直接用 | 查的是偵測索引＋顏色，不是信念；改查信念是擴充。 |
 | 18 | §7 Q2 文字描述找初始目標（看圖） | 最接近：句子只解析成紅／藍 `src/amidst/live_mode/track_sentence.py:13-20`；唯一候選自動當種子 `src/amidst/live_mode/server.py:223-231` | 沒有 | 看圖模型現有用法是拿參考裁切圖比對（`src/amidst/q1q5/agent_service.py:91-96`），不是用文字描述在畫面中定位人。 |
-| 19 | §7 看圖模型傳輸、場景上下文、付費護欄 | 受控傳輸 `src/amidst/live_mode/service_decider.py:48-76`；場景上下文 `src/amidst/q1q5/scene_context.py:148`；護欄 `src/amidst/q1q5/api_budget.py:173`、`:261`；請求建構 `agent_service.py:114`、`:207` | 可直接用 | 「可直接用」限於受控傳輸、場景上下文與 `ApiGuard`。請求建構器接受注入的 transport 與 JPEG bytes，**本身不驗證影像來源、也不強制 ApiGuard**，由呼叫端負責。場景上下文含連通圖、覆蓋多邊形、核定等級與 `physical_walkability: UNKNOWN`（`scene_context.py:183`）。 |
+| 19 | §7 看圖模型傳輸、場景上下文、付費護欄 | 受控傳輸 `src/amidst/live_mode/service_decider.py:48-76`；場景上下文 `src/amidst/q1q5/scene_context.py:148`；護欄 `src/amidst/q1q5/api_budget.py:173`、`:261`；請求建構 `agent_service.py:114`、`:207` | 可直接用 | 「可直接用」限於受控傳輸、場景上下文與 `ApiGuard`。請求建構器接受注入的 transport 與 JPEG bytes，**本身不驗證影像來源、也不強制 ApiGuard**；`build_body` 允許 `include_scene=False`，帶 `previous_response_id` 的續接請求也不重送場景前綴（`agent_service.py:118`、`:126-130`）。所以沿用它不保證每個決策請求符合 D340，接入條件見 [§3](#3-和專案規則的衝突)。場景上下文含連通圖、覆蓋多邊形、核定等級與 `physical_walkability: UNKNOWN`（`scene_context.py:183`）。 |
 | 20 | §7 非同步似然比（不覆寫狀態、可回溯套用） | 回傳的是「選誰」`src/amidst/q1q5/agent_service.py:29-41`、`:207-225`。LIVE：背景執行緒問、答案回來時檢查該人仍連續，才做一次性修正 `service_decider.py:125-133`、`:200-237`。E8 實驗：直接重設追蹤器 `src/amidst/evaluation/e8_handoff.py:93-115` | 需修改 | LIVE 已有非同步、逾時退回與過期檢查；兩條路徑都是覆寫狀態，沒有似然比介面、沒有回溯套用。`evaluation` 套件不可被推論程式依賴。D340 的 Agent 模式讓 Agent 決定；本設計收窄成證據，用到產品模式要改規則文字。 |
 | 21 | §8 可追溯 | 影格與觀測 ID `src/amidst/q1q5/detection_index.py:117`、`:178`；決策紀錄 `src/amidst/q1q5/q5_controller.py:420-437`、串接紀錄 `:438-448`；估計的來源欄位 `scripts/demo_estimate.py:103-108`；正規雜湊 `src/amidst/q1q5/store.py:22` | 需修改 | ID、雜湊與紀錄慣例可沿用；沒有「一次信念更新由哪些觀測造成」的紀錄格式。 |
 | 22 | §9 基準：B1 控制器與輸出列格式 | `scripts/evaluation/e3_f4_run.py:40-41`（設定）、`:269`（重播）→ `src/amidst/live_mode/server.py:290`（`_infer_tracking`）→ `src/amidst/live_mode/tracker.py:118-178` | 可直接用 | 範圍：**作為凍結基準**。`tracking`（`state`、`active_cam`、`est_xy`、`lost_ticks`、`box`）只是評分輸入的一部分：評分還要對齊的 `tick`、GT a-log、tick 長度與影像尺寸；下一台命中另要 `ranking` 與決策點（`scripts/evaluation/e3_f4_score.py:172-190`）。分布要另存。E8 28 段 B1：跟對率 0.7534、錯人 130.2 s（錯鏡 84.4 s）、失聯 138.4 s、盲區誤鎖 117.2 s（`report/data/group_results.csv:26`）。不改 B1 本體。 |
@@ -54,13 +54,13 @@
 
 | 衝突 | 規則來源 | 現況與需要什麼 |
 | --- | --- | --- |
-| 幾何進入推論的範圍 | 幾何檔 `must_not_enter` 含 `RUNTIME_INFERENCE`、`CANDIDATE_RANKING`；D346 例外只放行 `occluders_full_height`、`door_openings`，指定經 `amidst.q1q5.scene_context` 序列化並附來源 SHA-256（檔案第 12–25 行；`scene_context.py:122`、`:125-145` 強制檢查）；牆面裁切另要通過同來源閘門（`live` 0／8） | **現有授權不足以啟用硬幾何限制**。navmesh 需要的欄位未放行；分岔 (b) 要使用者授權 |
-| 實體可通行 `UNKNOWN`、拓撲邊的用途 | [DEVELOPMENT_RULES](../specs/DEVELOPMENT_RULES.md)（walkability 重大問題先停下詢問；圖邊只是配置宣告）；契約 §1、`Q1_Q2_FIRST_DEMO_V1.md:493` | 未驗證的牆面、草稿拓撲和缺邊維持未知，不作硬排除；「當機率先驗」要使用者確認 |
+| 幾何進入推論的範圍 | 幾何檔 `must_not_enter` 含 `RUNTIME_INFERENCE`、`CANDIDATE_RANKING`；D346 例外只放行 `occluders_full_height`、`door_openings`，指定經 `amidst.q1q5.scene_context` 序列化並附來源 SHA-256（檔案第 12–25 行；`scene_context.py:122`、`:125-145` 強制檢查）；牆面裁切另要通過同來源閘門（`live` 0／8） | **現有授權不足以啟用硬幾何限制**。navmesh 需要的欄位未放行；軟先驗（核心文件分岔 b1）和硬排除（b2）各自要使用者授權，授權時沿用 D346 的欄位限定、序列化與來源雜湊方式 |
+| 實體可通行 `UNKNOWN`、拓撲邊的用途 | [DEVELOPMENT_RULES](../specs/DEVELOPMENT_RULES.md)（walkability 重大問題先停下詢問；圖邊只是配置宣告）；契約 §1、`Q1_Q2_FIRST_DEMO_V1.md:493` | 未驗證的牆面、草稿拓撲和缺邊維持未知，不作硬排除；「當軟先驗」要使用者確認 |
 | GT 用途 | DEVELOPMENT_RULES：GT 僅供模擬匯出、評估、除錯顯示，不得進入推論、圖、排序或分數；契約 Q-12：評估結果不得回填圖、ROI、排序等推論端（`Q1_Q2_FIRST_DEMO_V1.md:1233`） | 第 0 階段 oracle 與之後的 oracle 消融只在隔離評估端；評分結果不回填圖、排名、索引、Agent 或參數 |
 | 用渲染標籤訓練供推論使用的權重 | 同上；現有條文沒有授權 | **需使用者先決定用途**；即使隔離訓練與評估資料，也要先取得決定 |
 | 產品範圍 | 契約 §1 第一版排除同色干擾、ByteTrack／OSNet／ReID、跨鏡身分確認、3D 重現與接地（`Q1_Q2_FIRST_DEMO_V1.md:118`）；Q5 來源時間只往前、切鏡由觀測驅動（`:1027-1028`）；決策紀錄禁止回填時間（`q5_controller.py:420-422`） | 產品若要加同色歧義驗收、ReID、地面重建或事後軌跡，要改契約。事後平滑走獨立輸出，保留原決策與紀錄。協調者轉達「使用者說契約 §1 不必看得太重」，本文沒有找到可核對的決策紀錄，實作前列為待確認 |
 | 身分 | `identity_verdict` 一律 `UNCONFIRMED` | 追蹤代號不當身分 |
-| 付費看圖模型與 Agent | `ApiGuard`（付費前 dry-run、核准的額度與用途、帳本）；D340：只送渲染畫面、必附場景上下文、回應格式驗證、規則兜底 | 沿用第 19 列；來源檢查由呼叫端實作 |
+| 付費看圖模型與 Agent | `ApiGuard`（付費前 dry-run、核准的額度與用途、帳本）；D340（[DEVELOPMENT_RULES](../specs/DEVELOPMENT_RULES.md) 第 113–133 行）：每個決策請求必附場景上下文與各項來源 SHA-256、缺項標 `SCENE_CONTEXT_INCOMPLETE`、GT／渲染軌跡／visibility／depth／劇本與真實人物影像不得送出、回應格式驗證、逾時或不合法時規則兜底、身分 `UNCONFIRMED` | 這些都是接入條件，只掛 ApiGuard 不夠；第 19 列元件不全部代為檢查，由呼叫端實作。若用非同步似然比取代產品 Agent 的決策角色，要先改規則（第 20 列） |
 
 ## 4. 靜態幾何可行性檢查
 
@@ -104,12 +104,13 @@ for r in (0.25, 0.30):  # 0.25 = 模擬器牆距；0.30 = 模擬器人際半徑�
 | 2 | 多人聯合追蹤＋地面信念（線上），**只用正觀測**；輸出 B1 格式的 `tick`／`tracking`／`ranking` 與分布 | #6、10（跨鏡合併）、21 的 ID 慣例、22 | 信念濾波、聯合關聯、更新紀錄 | 離線重播凍結偵測；0 推論、0 付費。入口 A 可先做；成效比較走入口 B，結果只算探索 |
 | 3 | 軟負證據 | #13 的概念、#3 | P_D 模型（含偵測門檻）、時間相關處理、**覆蓋紀錄** | 需要可獨立稽核、和凍結包同 source／run／clock／hash 的逐鏡頭逐格評估紀錄；無法證明評估過的格不做負更新（E8 包本身分不出來） |
 | 4 | 固定延遲／整段平滑；workbench-v2 顯示分布與模式 | #15 的相依套件、27 | 平滑器、API 模式欄位、熱圖 | 分岔 (a)；事後結果獨立輸出，不改原決策紀錄 |
-| 5 | navmesh、硬幾何限制、通行時間分布 | #2、3 的裁切與射線、12 | r004 地圖產生器（扣障礙內部） | **分岔 (b) 授權**；`TOPOLOGICAL_ONLY` 邊仍不得當路線依據 |
+| 5a | navmesh 軟先驗、首次抵達的通行時間分布 | #2、3 的裁切與射線、12 | r004 地圖產生器（扣障礙內部）、運動模型 | **分岔 (b1) 授權**；沿用 D346 的欄位、序列化與來源限制；`TOPOLOGICAL_ONLY` 邊仍不得當路線依據 |
+| 5b | 幾何硬排除 | 同 5a | 幾何逐一核對與例外處理 | **分岔 (b2) 另行授權**（核心文件建議先不做） |
 | 6 | 生成未用於設計的驗證劇本，凍結後做一次正式比較 | #25、26、23、24 | 劇本生成器、元件指標 | 錄製前先凍結門檻 |
 | 7 | 本場景 re-ID／屬性模型 | #8、25 | 訓練資料、模型、校準 | 訓練標籤的使用決定；需要大量影像（E8 包只有決策點附近的影格；E3 原始錄製已刪；E6 影格資料夾 `local/evidence/e6-formal-20261127/pixels/` 仍在，SHA-256 不適用：本文只確認存在） |
-| 8 | 看圖模型非同步似然比 | #19、20 | 似然比介面、增量校準、回溯套用 | 看步驟 0 結果；付費走 ApiGuard |
+| 8 | 看圖模型非同步似然比 | #19、20 | 似然比介面、增量校準、回溯套用 | 看步驟 0 結果；付費走 ApiGuard，並滿足 [§3](#3-和專案規則的衝突) 的 D340 接入條件 |
 
-能沿用的主要是偵測、資料格式、追溯慣例、基準與評分（兩端的輸入輸出）；**缺的是中間的狀態估計本身**。若分岔 (b) 不同意，步驟 1–4、6 仍可做，只用視錐覆蓋和速度假設，沒有牆面限制。
+能沿用的主要是偵測、資料格式、追溯慣例、基準與評分（兩端的輸入輸出）；**缺的是中間的狀態估計本身**。若分岔 (b1) 不同意，步驟 1–4、6 仍可做，只用視錐覆蓋和速度假設，沒有牆面限制。
 
 ### 第 0 階段結果會怎麼用
 
