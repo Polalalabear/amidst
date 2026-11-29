@@ -939,7 +939,11 @@
        "share": 0.5
       }
      },
-     "unreachable_or_too_fast_share": 0.5
+     "unreachable_or_too_fast_share": 0.5,
+     "unreachable_or_too_fast_ticks": [
+      211,
+      422
+     ]
     },
     "S2_vmax_2.1": {
      "categories": {
@@ -960,7 +964,11 @@
        "share": 0.0261
       }
      },
-     "unreachable_or_too_fast_share": 0.0261
+     "unreachable_or_too_fast_share": 0.0261,
+     "unreachable_or_too_fast_ticks": [
+      11,
+      422
+     ]
     },
     "S3_tol_0": {
      "categories": {
@@ -981,7 +989,11 @@
        "share": 0.0948
       }
      },
-     "unreachable_or_too_fast_share": 0.0948
+     "unreachable_or_too_fast_share": 0.0948,
+     "unreachable_or_too_fast_ticks": [
+      40,
+      422
+     ]
     },
     "S3_tol_3": {
      "categories": {
@@ -1002,7 +1014,11 @@
        "share": 0.0261
       }
      },
-     "unreachable_or_too_fast_share": 0.0261
+     "unreachable_or_too_fast_share": 0.0261,
+     "unreachable_or_too_fast_ticks": [
+      11,
+      422
+     ]
     },
     "S4_episode_first": {
      "categories": {
@@ -1023,10 +1039,18 @@
        "share": 0.2559
       }
      },
-     "unreachable_or_too_fast_share": 0.2559
+     "unreachable_or_too_fast_share": 0.2559,
+     "unreachable_or_too_fast_ticks": [
+      108,
+      422
+     ]
     }
    },
-   "unreachable_or_too_fast_share": 0.0261
+   "unreachable_or_too_fast_share": 0.0261,
+   "unreachable_or_too_fast_ticks": [
+    11,
+    422
+   ]
   },
   "wrong_person": {
    "categories": {
@@ -1048,6 +1072,10 @@
     }
    },
    "same_color_share": 0.9782,
+   "same_color_ticks": [
+    224,
+    229
+   ],
    "seconds": 45.8
   }
  },
@@ -1055,7 +1083,7 @@
   "scripts/evaluation/e3_f4_run.py": "b98106b52de887c8a1b27cabe72c46c02ba562df39312b6263b467167c1ec680",
   "scripts/evaluation/e3_f4_score.py": "ad8007b35fb0e6749d890991f8209ffee8754aa06b7177347c4922c984e3bd50",
   "scripts/evaluation/e3_gt_rebuild.mjs": "c163b770332e4e5f1253a859f70010d9ddd7c0ea2cd75e2a15cacb46ca05ec3b",
-  "scripts/evaluation/tracker_stage0.py": "85a5eaff257b656ba36d3322d7f097d392aa8184ecd13c3abfe96c79f5092766",
+  "scripts/evaluation/tracker_stage0.py": "82e8e03f6b00da16e011cd4559956de52dc2ee085fba9bdbe8329b5c4f287334",
   "src/amidst/evaluation/e8_handoff.py": "2385ab423d576e2a3663ac515259a8adfe32f2d57aabb5da81f87044d0266e84",
   "src/amidst/evaluation/e8_requests.py": "c5ee559dbd82f0e63cbaab03a8445825b283796f2e56f11fb80c2b8f819ad828",
   "src/amidst/live_mode/server.py": "782f0291940de11ae0f4fbce4ce0366febf2a94d2912e081ac953113dd67b30e",
