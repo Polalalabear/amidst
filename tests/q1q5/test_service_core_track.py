@@ -4,8 +4,10 @@ from dataclasses import replace
 
 import pytest
 
+from amidst.live_mode.tracker import Projector
 from amidst.q1q5.core_query import execute_core_track, CoreRequestError
-from amidst.q1q5.service_core_track import core_track
+from amidst.q1q5.cross_camera_demo import Observation
+from amidst.q1q5.service_core_track import core_track, projected_handoff_gate
 from amidst.q1q5.service_agent_track import ServiceTrackDecider
 from test_core_query_regressions import bound_run, track_request
 from test_q5_controller import seal_parameters
@@ -157,3 +159,83 @@ def test_demo_fallback_rejects_manual_seed_without_silently_delegating():
     assert calls == []
     assert app.call('q_core_track', payload) == {'generic': True}
     assert calls == [('q_core_track', payload, app.authorize)]
+
+
+
+def test_indoor_handoff_uses_projection_sensitivity_and_observation_gap():
+    cameras = []
+    graph = {'cameras': []}
+    observations = {}
+
+    def sample(camera, x, stamp, suffix='', *, bottom=50, outdoor=False):
+        if camera not in {row['camera_id'] for row in cameras}:
+            cameras.append({
+                'camera_id': camera, 'width': 100, 'height': 100,
+                'fx': 100, 'fy': 100, 'cx': 50, 'cy': 50,
+                'camera_to_world': [[1, 0, 0, x], [0, 1, 0, 0], [0, 0, 1, 20], [0, 0, 0, 1]],
+            })
+            graph['cameras'].append({
+                'camera_id': camera, 'covered_regions': [{'region_id': 'OUT_W'}] if outdoor else [],
+            })
+        oid = camera + suffix
+        observations[oid] = (None, {'bbox_xyxy_px': [45, 25, 55, bottom]})
+        return Observation(camera, stamp, oid, .7, frozenset({'red'}))
+
+    source = sample('CAM_W1', 0, 0)
+    room = sample('CAM_R101_IN', 4.99, 200_000)
+    far = sample('CAM_BRANCH', 12.34, 200_000)
+    far_after_gap = sample('CAM_BRANCH', 12.34, 5_000_000, ':late')
+    clipped = sample('CAM_R101_IN', 4.99, 200_000, ':clipped', bottom=96)
+    outside = sample('CAM_EXT_CLEAR', 4.99, 200_000, outdoor=True)
+    gate = projected_handoff_gate({'cameras': cameras}, graph, observations)
+
+    assert gate(source, room, 'ROOM') is None
+    assert gate(source, far, 'BRANCH') == 'CROSS_CAMERA_DISPLACEMENT_EXCEEDED'
+    assert gate(source, far_after_gap, None) is None
+    assert gate(source, clipped, 'ROOM') == 'CROSS_CAMERA_PROJECTION_UNKNOWN'
+    assert gate(source, outside, 'EXIT') == 'CROSS_CAMERA_DISPLACEMENT_EXCEEDED'
+    assert gate(source, outside, None) == 'CROSS_CAMERA_EDGE_UNAVAILABLE'
+
+
+
+def test_indoor_handoff_rejects_when_upward_perturbation_reaches_horizon():
+    # A level camera looks along +Y. The ray through v=50 is horizontal.
+    camera_to_world = [[1, 0, 0, 0], [0, 0, -1, 0], [0, 1, 0, 1], [0, 0, 0, 1]]
+    cameras = [
+        {'camera_id': camera, 'width': 100, 'height': 100, 'fx': 10, 'fy': 10,
+         'cx': 50, 'cy': 50, 'camera_to_world': camera_to_world}
+        for camera in ('A', 'B')
+    ]
+    projector = Projector(cameras)
+    assert projector.ground('A', 50, 60, 100, 100) is not None
+    assert projector.ground('B', 50, 53, 100, 100) is not None
+    assert projector.ground('B', 50, 50, 100, 100) is None  # 53 - 3% of 100
+    assert projector.ground('B', 50, 56, 100, 100) is not None
+
+    observations = {
+        'A:0': (None, {'bbox_xyxy_px': [45, 25, 55, 60]}),
+        'B:1': (None, {'bbox_xyxy_px': [45, 25, 55, 53]}),
+    }
+    graph = {'cameras': [{'camera_id': camera, 'covered_regions': []} for camera in ('A', 'B')]}
+    source = Observation('A', 0, 'A:0', .7, frozenset({'red'}))
+    candidate = Observation('B', 200_000, 'B:1', .7, frozenset({'red'}))
+    gate = projected_handoff_gate({'cameras': cameras}, graph, observations)
+
+    assert gate(source, candidate, 'A_TO_B') == 'CROSS_CAMERA_PROJECTION_UNKNOWN'
+
+
+def test_core_track_reports_indoor_handoff_parameters_in_provenance():
+    run = bound_run()
+    catalog = {'cameras': [{
+        'camera_id': 'A', 'width': 100, 'height': 100, 'fx': 100, 'fy': 100, 'cx': 50, 'cy': 50,
+        'camera_to_world': [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 20], [0, 0, 0, 1]],
+    }]}
+    calibration_sha256 = 'a' * 64
+
+    response = core_track(track_request(run), run, handoff_calibration=(catalog, calibration_sha256))
+
+    assert response['status'] == 'TRACKING'
+    handoff = response['provenance']['recorded_handoff']
+    assert handoff['calibration_sha256'] == calibration_sha256
+    assert handoff['indoor_footpoint_height_fraction'] == 0.03
+    assert handoff['indoor_gap_allowance_m_s'] == 2.5
