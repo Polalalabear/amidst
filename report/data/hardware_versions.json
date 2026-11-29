@@ -60,6 +60,25 @@
       "inference_commit": "7ffa2c2b89277afde17937468d9f0c5cd2f81aa9",
       "pack_manifest_sha256": "fa87372c950d1cb9a45b49abea15bf4a98dbd4f4df7a376ac5cd49bf3df6503f",
       "hardware_source": "report/data/e8_vega_results.json:/r2/latency/hardware"
+    },
+    "E8B_OAI": {
+      "platform": "OpenAI Chat Completions（Mac，經 ApiGuard，caller e8b_vispatrol）",
+      "models": [
+        "gpt-6.1-terra"
+      ],
+      "inference_commit": "47219e2b9006a7cfeded4a6326720296bda8d0dd",
+      "pack_manifest_sha256": "fa87372c950d1cb9a45b49abea15bf4a98dbd4f4df7a376ac5cd49bf3df6503f",
+      "source": "report/data/e8_vega_results.json:/e8b/groups/OAI"
+    },
+    "E8B_QWEN7B": {
+      "platform": "transformers 4.53.3，bf16，greedy，max_new_tokens 64（Colab NVIDIA L4，同一程序跑 RT-DETR）",
+      "models": [
+        "Qwen/Qwen2.5-VL-7B-Instruct @ cc594898137f460bfe9f0759e9844b3ce807cfb5"
+      ],
+      "hardware": "Colab NVIDIA L4 23 GB，bf16",
+      "inference_commit": "d0ae8a188c383b7b6599fca7de6932149911cf25",
+      "pack_manifest_sha256": "fa87372c950d1cb9a45b49abea15bf4a98dbd4f4df7a376ac5cd49bf3df6503f",
+      "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B"
     }
   }
 }

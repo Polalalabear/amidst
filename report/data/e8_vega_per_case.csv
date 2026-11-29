@@ -15,3 +15,11 @@ r2,合計（3 段）,B1_1HZ,0.6583,27.0,3.0,11.0,1.0,120.0,79,120,report/data/e8
 r2,合計（3 段）,B1_5HZ,0.6633,27.6,3.4,9.6,1.6,120.6,400,603,report/data/e8_vega_results.json,/r2/groups/B1_5Hz
 r2,合計（3 段）,VEGA_1HZ,0.2,84.0,12.0,0.0,5.0,120.0,24,120,report/data/e8_vega_results.json,/r2/groups/VEGA
 r2,合計（3 段）,VEGA_PERIOD,0.3416,59.0,20.4,0.0,5.6,120.6,206,603,report/data/e8_vega_results.json,/r2/groups/VEGA_PERIOD
+e8b,E3-C2,OAI_1HZ,0.925,,,,,,,,report/data/e8_vega_results.json,/e8b/groups/OAI/per_case_follow_rate/E3-C2/OAI_1HZ
+e8b,E3-C2,QWEN7B_1HZ,0.125,,,,,,,,report/data/e8_vega_results.json,/e8b/groups/QWEN7B/per_case_follow_rate/E3-C2/QWEN7B_1HZ
+e8b,E3-C1,OAI_1HZ,0.7966,,,,,,,,report/data/e8_vega_results.json,/e8b/groups/OAI/per_case_follow_rate/E3-C1/OAI_1HZ
+e8b,E3-C1,QWEN7B_1HZ,0.4746,,,,,,,,report/data/e8_vega_results.json,/e8b/groups/QWEN7B/per_case_follow_rate/E3-C1/QWEN7B_1HZ
+e8b,E6-S03,OAI_1HZ,0.9048,,,,,,,,report/data/e8_vega_results.json,/e8b/groups/OAI/per_case_follow_rate/E6-S03/OAI_1HZ
+e8b,E6-S03,QWEN7B_1HZ,0.619,,,,,,,,report/data/e8_vega_results.json,/e8b/groups/QWEN7B/per_case_follow_rate/E6-S03/QWEN7B_1HZ
+e8b,合計（3 段）,OAI_1HZ,0.8583,8.0,7.0,2.0,4.0,120.0,103,120,report/data/e8_vega_results.json,/e8b/groups/OAI/p2/model_1hz
+e8b,合計（3 段）,QWEN7B_1HZ,0.3833,69.0,5.0,0.0,5.0,120.0,46,120,report/data/e8_vega_results.json,/e8b/groups/QWEN7B/p2/model_1hz
