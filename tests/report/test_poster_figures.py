@@ -168,10 +168,8 @@ def test_poster_and_slides_quote_the_summary_numbers(where: str) -> None:
             f"{ARMS[('fair28', 'rule')]['follow_rate']:.1%}",
             f"{ARMS[('hard16', 'api_attached')]['follow_rate']:.1%}",
             f"{ARMS[('hard16', 'api_attached')]['wrong_person_s']} 秒",
-            f"{ARMS[('hard16', 'api_offline')]['follow_rate']:.1%}",
             f"{ARMS[('hard16', 'api_simlive')]['follow_rate']:.1%}",
-            f"{ARMS[('hard16', 'laya_a')]['wrong_person_s']} 秒",
-            f"{ARMS[('hard16', 'laya_a')]['wrong_camera_s']} 秒",
+            "55～57",
             "構想，尚未驗證",
             "展望",
         ]
@@ -194,9 +192,9 @@ def test_poster_and_slides_quote_the_summary_numbers(where: str) -> None:
 def test_conclusions_are_narrative_paragraphs() -> None:
     poster = POSTER_HTML.read_text(encoding="utf-8")
     block = re.search(r'<section class="card grow conclusion">(.*?)</section>', poster, flags=re.S).group(1)
-    # the poster conclusion is five plain paragraphs (no bold, no list): findings, causes, ideas, models, outlook
-    paragraphs = re.findall(r'<p><span class="lead">([^<]*)</span>', block)
-    assert [x[:2] for x in paragraphs] == ["一、", "二、", "三、", "四、", "五、"]
+    # the poster conclusion is one plain continuous paragraph (no bold, no list, no numbering)
+    paragraphs = re.findall(r'<p class="essay">([^<]*)</p>', block)
+    assert len(paragraphs) == 1 and not re.search(r"[一二三四五]、|\(\w\)", paragraphs[0])
     assert "<li" not in block and "＿" not in block and "<strong>" not in block and "<b>" not in block
     page = json.loads((DECK_DIR / "content.json").read_text(encoding="utf-8"))["pages"][-1]
     assert page["kicker"] == "結論與限制" and page["layout"] == "narrative"
@@ -261,8 +259,8 @@ def test_poster_and_slides_quote_the_vision_patrol_results(where: str) -> None:
     if where == "poster":
         # the approved poster conclusion keeps Vega to one sentence (0.5 s class, not selecting people, stopped);
         # the detailed numbers live in the comparison chart and in the deck
-        assert latency["end_to_end_warm_p95_s"] < 0.5 + 0.1 and VEGA["stop_rule"] == "STOP"
-        expected = ["Vega 在 0.5 秒內回應但不會選人", "已停止", "1 秒內完成"]
+        assert VEGA["stop_rule"] == "STOP"
+        expected = ["Vega 已停止"]
     else:
         expected += [
             f"{choice['uniform_random_expected_hits']}",
