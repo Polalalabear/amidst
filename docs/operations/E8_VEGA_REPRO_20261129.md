@@ -1,0 +1,115 @@
+# E8 Vega 視覺輪巡：執行與重現（#811，2026-11-29）
+
+定案文件：[E8_VEGA_VISUAL_PATROL_DECISION_20261129.md](E8_VEGA_VISUAL_PATROL_DECISION_20261129.md)（含「實作補充」）。身分一律 `UNCONFIRMED`。模型在 Colab 地端執行，不呼叫付費 API，USD 0；權重下載已同意（D384）。Mac 上不跑真推論，也不渲染。
+
+## 1. 使用者：在 Colab 跑（L4，約 20–40 分鐘）
+
+1. 從 Mac 上傳兩個檔到 Google Drive 的 `MyDrive/amidst/`：
+   - `local/evidence/e8-vega-pack-20261129/e8-vega-pack.zip`（218,104,376 bytes，SHA-256 `845ab62fa2bb905eab7f417521178d711679a08fc91272a8cbfd840229f7375a`）
+   - `local/evidence/e8-vega-pack-20261129/e8-vega-pack.zip.sha256`（上一個 zip 的 SHA 附檔，內容即上列 SHA-256 `845ab62fa2bb905eab7f417521178d711679a08fc91272a8cbfd840229f7375a`）
+2. 在 Colab 開啟 `notebooks/e8_vega_patrol.ipynb`。可以從 GitHub 分支 `codex/feat-e8-vision-patrol` 開，或上傳 repo 裡的這個檔。版本是 `2026-11-29-vega-r1`，寫在第 1 格的 `NOTEBOOK_VERSION_DATE`。
+3. `執行階段 → 變更執行階段類型`，選 **L4 GPU**（建議）。Vega 0.8B 約需 2–4 GB，RT-DETR R18 不到 1 GB，L4 的 22 GB 夠用。也可以用 A100：GPU 型號會寫進 `RUN_NOTES.json`，非 L4 時記為偏離，延遲數字以實際 GPU 為準。
+4. **參數不用改**，第 1 格的預設值就是首批設定：
+   - `SMOKE_MODE = False`
+   - `RUN_LABEL = "r1"`
+   - `PINNED_DEPS = ["vegaml[vision]==0.20.1"]`
+   - `VEGA_READER = None`（官方預設 0.8B reader）
+   - `PERIOD_OVERRIDE_S = None`
+
+   只有重跑時才改 `RUN_LABEL`（例如 `"r2"`），zip 才不會蓋掉前一輪的。
+5. `執行階段 → 全部執行`（Run All）。
+   - notebook 會 clone repo，並 checkout 釘選的 commit `002e62080cc697b8a94df80c1f83dc8d812f6e55`，對不上就停。
+   - 中途斷線就重開，再 Run All：做完的段會從 `MyDrive/amidst/e8-vega-outputs/` 續跑。
+   - **第 6 格做前 10 次檢查**：選項是否等於當輪候選 ID 加 `NOT_VISIBLE`、ID 是否對到正確的鏡頭和框。前 10 次全部錯誤或無效 ID 時會停下，這時把輸出回報給協調者，不要自己改設定。第 5 格的 `decide_image` 簽章沒有影像參數時也會停下。
+6. 跑完把 `MyDrive/amidst/e8-vega-outputs/e8-vega-run-<日期>-r1.zip` 下載到 Mac 的 `~/amidst/local/evidence/e8-vega-<日期>/`。
+
+**預估時間**（還沒在 GPU 上實測）：安裝 vegaml 和下載 reader 約 5 分鐘，上傳及解壓 218 MB 的包約 2 分鐘。Vega 呼叫數依實測週期而定：品質重播 129＋診斷 1，延遲量測 129，週期重播約 650÷（週期／0.2 s）次（例如週期 0.6 s 約 217 次）。每次 0.3–1 s 時，約 5–15 分鐘。另外約 1,000 張拼圖 JPEG 會寫到 Drive。
+
+### 1.1 notebook 各格做什麼
+
+| 格 | 內容 |
+| --- | --- |
+| 1、1B、2 | 設定；clone 並釘選 commit；`pip install vegaml[vision]==0.20.1` |
+| 3 | 硬體來源（GPU、CUDA、git commit）；沒有 GPU 就停 |
+| 4 | 解壓並驗 `MANIFEST.sha256`；`e8_vega.load_pack` 重新掃描每個 JSON（不含 GT、HSV、規則、B1 鍵），確認 129 輪 |
+| 5 | 同一張 GPU 上載入 RT-DETR R18（包內權重，`resize_mode="stretch"`，和凍結索引相同）和 `vegaml.load()`；記錄載入時間、顯存、Vega 版本與 reader snapshot |
+| 6 | 1 Hz 品質重播 129 次（凍結偵測），E3-C2 第 78 tick 診斷 1 次（沿用第 75 tick 之後的歷史，不寫回）；前 10 次檢查 |
+| 7 | 管線延遲：同樣 129 個 8 鏡批次跑真 RT-DETR＋Vega，用單調時鐘量 10 段；暖機 p50／p95、冷啟動、1 Hz 逾期率、候選週期、跳輪與答案年齡 |
+| 8 | 實測週期重播：週期＝暖機端到端 p95，以 0.2 s 格點向上取整；最多一個在途請求；5 Hz 逐 tick 輸出 |
+| 9 | 打包 `quality/`、`period/`、`latency/`、`mosaics/` 和 `RUN_NOTES.json`，加上 `MANIFEST.sha256` → zip 與 `.zip.sha256` |
+
+## 2. Mac：評分（一條指令）
+
+```bash
+python scripts/evaluation/e8_vega_score_run.py --run local/evidence/e8-vega-<日期>/e8-vega-run-<日期>-r1.zip --pack local/evidence/e8-vega-pack-20261129/pack --e8-pack local/evidence/e8-pack-20261128/pack --mac-index local/evidence/e8-pack-20261128/mac_index.json --out local/evidence/e8-vega-<日期>/score
+```
+
+- **輸出**（`--out`）：
+  - `E8_VEGA_RESULTS.json`、`.md`：逐案分數、三段合計、逐點分類、E3-C2 第 78 tick 診斷、延遲分解、是否擴跑。
+  - `e3c2_timeline_1hz.csv`、`e3c2_timeline_period.csv`：E3-C2 時間線。
+  - `latency_breakdown.csv`、`points.csv`。
+- **組名**：
+  - `VEGA_1HZ`：Vega 1 Hz 品質重播。
+  - `B1_1HZ`：同時點的凍結 B1，擴跑門檻的對照。
+  - `VEGA_PERIOD`：實測週期、維持顯示，5 Hz。
+  - `B1_5HZ`：原 5 Hz B1，Demo 參照。
+
+  1 Hz 組每個樣本代表 1 s。
+- **只在 Mac 讀 GT**：GT a-log 從 `mac_index.json` 的 `gt_roots` 讀，評分器是釘選的 `e3_scoring`（SHA `acacce39…`），讀檔前會先檢查 SHA。
+- **結束狀態**：0＝已評分；2＝run 缺段（md 頂端列出缺什麼）。
+- **擴跑門檻**（定案文件「實作補充」第 8 點）：三段合計的 `VEGA_1HZ` 對 `B1_1HZ`，四項都要成立：錯鏡秒數較少、跟對率不降、失聯秒數不增、端到端暖機 p95 ≤ 1 s。逐案分數另外列出。
+- **棄答的開環診斷**：Vega `abstain` 時不套用。評分另列「被棄答的那個選項是否命中」，只作診斷，不改閉迴路結果。
+
+## 3. 重建 Colab 包（Mac）
+
+在 repo 根目錄、commit `002e6208` 上執行，`E=local/evidence`：
+
+```bash
+python scripts/evaluation/build_e8_vega_pack.py --e3 $E/e3-652-20261122/CORPUS.json $E/f4-658-20261122/runs-final-9 --e6 configs/evaluation/e6_scenarios_frozen_v1.json $E/e6-formal-det-20261127 $E/e6-formal-run-20261127/b1 --cameras local/data/live-assets-20261115/cameras.catalog.json --rtdetr local/data/demo-owned-v1/models/rtdetr --out $E/e8-vega-pack-20261129/pack --zip $E/e8-vega-pack-20261129/e8-vega-pack.zip --source-commit 002e62080cc697b8a94df80c1f83dc8d812f6e55
+```
+
+- **耗時**：約 11 s（CPU）。
+- **輸出**：
+  - `MANIFEST.sha256` 的 SHA-256 是 `fa87372c…6503f`。
+  - 閘門 `OK`。
+  - 5,297 個檔（不含 MANIFEST）：3 段、5,216 張來源畫面、129 個 1 Hz 判斷點，以及 RT-DETR 原始碼與權重。
+- **內容一致性**：`PACK_INFO.json` 含建立時間，所以重建後它和 zip 的 SHA 會變；內容一致性以 MANIFEST 中其他檔的 SHA 比對。
+- **不放進包的東西**：GT、HSV 顏色與資格欄位、規則排序、跨鏡合併，以及 B1 的其他輸出。B1 只取 tick 0 起始框。
+
+## 4. LOCAL 產物（相對 `local/evidence/`）
+
+| 路徑 | 大小／檔數 | SHA-256 | 可否重建 |
+| --- | --- | --- | --- |
+| `e8-vega-pack-20261129/e8-vega-pack.zip` | 218,104,376 bytes | `845ab62fa2bb905eab7f417521178d711679a08fc91272a8cbfd840229f7375a` | 用 §3 重建（zip SHA 會變） |
+| `e8-vega-pack-20261129/pack/MANIFEST.sha256` | 5,297 個檔 | `fa87372c950d1cb9a45b49abea15bf4a98dbd4f4df7a376ac5cd49bf3df6503f` | §3 |
+| `e8-vega-pack-20261129/pack/PACK_INFO.json` | — | `83ada722a75d3f239bad31988dd523a921793b40ab50e7789da28bf5eb750632` | §3（內含建立時間） |
+| `e8-vega-pack-20261129/build.json`（打包器輸出） | — | `52e902cd3387f8d77c7e8f38df375c03f735e529e1b365437f205db7c91a20a9` | §3 |
+| `e8-vega-smoke-20261129/score/`（SMOKE 評分輸出，6 個檔，mock Vega，數字沒有意義） | 184 KB | `E8_VEGA_RESULTS.json` `b24d1d976923088c2a6e0e763ad397f0e47b159d7de40cb2b281ee0e307438ae` | §5 的 SMOKE；run zip（`3d2b88ed…`，61 MB）未保留，可重建 |
+
+輸入來源：
+- E3：`e3-652-20261122/CORPUS.json`，B1 為 `f4-658-20261122/runs-final-9`。
+- E6：`e6-formal-det-20261127`，B1 為 `e6-formal-run-20261127/b1`。
+- 鏡頭目錄：`local/data/live-assets-20261115/cameras.catalog.json`（`3eba8572e5a3992b5786cb56ded79a47f00bfc2b6d0ae74878e8f4176b4b899f`）。
+- 鏡頭圖：`configs/q1q5/graphs/r004/camera_graph_v3.json`。
+- RT-DETR：`local/data/demo-owned-v1/models/rtdetr`（權重 `3ba8b5c909c9a1c4f21e96d0a7251ab1a485093955ca327d0061fef8d33c66f0`，由 `OfficialRTDetrR18` 檢查）。
+- Mac 評分另用 `e8-pack-20261128/pack/part2/b1_frozen/` 和 `e8-pack-20261128/mac_index.json`（見 [E8_REPRO_20261128.md](E8_REPRO_20261128.md) §4）。
+
+## 5. 驗證（Mac，2026-11-29）
+
+| 項目 | 結果 |
+| --- | --- |
+| focused 測試 | `test_e8_vega.py`、`test_build_e8_vega_pack.py`、`test_e8_vega_score.py` 共 32 項通過；既有 `test_e8_colab_run.py`、`test_e8_score.py`、`test_build_e8_colab_pack.py` 16 項通過 |
+| 輸入不含 HSV／規則 | 候選只有 `id, camera_id, box, score, ground_xy`；`assert_clean_input` 擋 GT 鍵（`arms.reject_forbidden`、D385 清單）和顏色、規則、合併、B1 鍵；打包後整包重掃 |
+| GT 隔離 | 測試檢查 `e8_vega.py` 和 notebook 的程式碼，不准出現 GT 路徑或欄位、`mac_index`、`b1_frozen`、評分模組；GT 只由 `e8_vega_score_run.py` 讀 |
+| notebook SMOKE | 本機 CPU、mock Vega、凍結框當偵測器，10 個程式格全部跑完：前 10 次檢查通過，品質 129＋診斷 1，延遲 129，週期重播 649，打包 run zip `3d2b88ed…` |
+| Mac 評分 SMOKE | 一條指令跑完，結束碼 0，輸出 6 個檔；E3-C2 時間線 40 列（1 Hz）、200 列（週期） |
+| 真 Vega、真 RT-DETR | 未做：要等使用者在 Colab 跑 |
+
+## 6. 已知限制
+
+- Vega 的影像路徑會用圖片取代 state 文字（vegaml 文件「Images」），所以候選資料和歷史放在題目的 `instructions` 與 `criteria`。官方說明影像路徑可用，但沒有基準數字。
+- vegaml 讀取器沒有文件化的 revision 參數，因此只記錄 HF 快取的 snapshot commit，查不到時記 `UNKNOWN`。套件版本固定為 `vegaml[vision]==0.20.1`。
+- `abstain` 是引擎自己校準的棄答。在我們的場景可能常出現；首批照定案不套用，另列開環診斷。
+- 來源畫面是 320×180，遠處人物只有約 9×22 px，裁圖放大後仍然模糊。
+- 延遲在 Colab 是同程序依序呼叫。Demo 機的攝影機、服務傳送與顯示路徑沒有量，要在 Demo 機另外量。
+- notebook 釘在 `002e6208`。改了推論端程式就要重新產生 notebook（`PINNED_GIT_COMMIT`），並更新本文件。

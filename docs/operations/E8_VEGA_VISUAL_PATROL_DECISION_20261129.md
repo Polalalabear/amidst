@@ -46,10 +46,10 @@ r1 的 116 個單點上，Qwen 3B／7B 分別從文字 L3 的 21／54 點到圖�
 
 審查結論：流程可行，沒有互相矛盾到需要改設計的地方。以下 8 點是原文沒寫死、實作必須選定的細節，依原文意圖補上；第 1 點修正原文「固定 reader revision」。
 
-1. **Vega 介面與版本。** 官方頁面：`pip install 'laya[vision]'`（vegaml 自 laya 0.4.23 起內建），`laya.Agent(vegaml=True)` 載入預設 0.8B reader `nandakishorm/vega-U`；影像只有單一 `image=` 參數（PIL、路徑或 HxWx3 陣列，縮到約 1 MP），所以每輪送一張拼圖。官方頁面沒有寫 vegaml 讀取器的 revision 參數，因此改為：固定 laya 套件版本，記錄 Hugging Face 快取的 reader snapshot commit；查不到時記 `UNKNOWN`，不宣稱已固定。題目用 laya 的 `choice` 型，選項每輪由當輪候選 ID 加 `NOT_VISIBLE` 組成；`abstain` 為棄答，選項外的回覆為無效 ID。
+1. **Vega 介面與版本。** 官方頁面：`pip install 'laya[vision]'`（vegaml 自 laya 0.4.23 起內建），`laya.Agent(vegaml=True)` 載入預設 0.8B reader `nandakishorm/vega-U`；影像只有單一 `image=` 參數（PIL、路徑或 HxWx3 陣列，縮到約 1 MP），所以每輪送一張拼圖。vegaml 文件寫明影像會取代 state 文字，因此候選資料與歷史放在題目的 `instructions` 與 `criteria`（即原文「問題附」）；實作直接用 `vegaml.load()` 與 `decide_image`，套件固定 `vegaml[vision]==0.20.1`。官方頁面沒有寫 vegaml 讀取器的 revision 參數，因此改為：固定 laya 套件版本，記錄 Hugging Face 快取的 reader snapshot commit；查不到時記 `UNKNOWN`，不宣稱已固定。題目用 laya 的 `choice` 型，選項每輪由當輪候選 ID 加 `NOT_VISIBLE` 組成；`abstain` 為棄答，選項外的回覆為無效 ID。
 2. **起始框與 129 次。** 三段的 tick 0 都有凍結 B1 的 `ACQUIRE`（`AUTO_SINGLE`）框，以它為起始框，從 tick 0 來源 RGB 裁參考圖，並作為 Vega 歷史的初始值（標 `INIT`）。1 Hz 判斷點是 tick 5、10、…（tick 0 只初始化）：E3-C1 60、E3-C2 40、E6-S03 29，共 129；E3-C2 第 78 tick 的診斷沿用第 75 tick 之後的歷史，答案不寫回。
 3. **模型輸入。** Colab 包只放當輪 RT-DETR 原框（鏡頭、bbox、分數、地面位置）、來源 RGB、參考圖、鏡頭圖的相鄰關係；HSV 顏色、規則推薦、跨鏡合併與 B1 輸出都不進包。來源畫面 320×180，人物裁圖放大到 64×128，拼圖寬 1280 px。
-4. **失敗時顯示。** `NOT_VISIBLE` 時不顯示框。棄答、無效 ID、錯誤與逾期都不更新顯示與歷史（沿用上一個有效決定），下一輪題目註明上輪狀態，四類分開計數。
+4. **失敗時顯示。** `NOT_VISIBLE` 時不顯示框。棄答、無效 ID、錯誤與逾期都不更新顯示與歷史（沿用上一個有效決定），下一輪題目註明上輪狀態，四類分開計數。Mac 另列「被棄答的那個選項是否命中」作為開環診斷，不改閉迴路結果。
 5. **逾期。** 1 Hz 品質重播是零延遲取樣，只設 60 s 牆鐘逾時（記為錯誤）。實測週期重播以來源時鐘判斷：回覆在請求影格之後超過 2 個週期才可套用，記為逾期、不套用。
 6. **延遲量測批次。** 預先固定為同樣的 129 個 1 Hz 完整 8 鏡批次，涵蓋候選少、多與交接。這一輪用真 RT-DETR 現場偵測，Vega 回覆另存、不評分，呼叫數另列。Colab 是同程序依序呼叫，排隊段照量（預期接近 0）。1 Hz 與候選週期的逾期率、跳輪、答案年齡，用「最多一個在途請求」的排程器套在實測端到端序列上計算。
 7. **實測週期重播的延遲模型。** 套用時間＝請求影格時間＋延遲量測中偵測端（取幀、等鏡、解碼、偵測、候選）的暖機 p95＋這次呼叫實際的拼圖、Vega 與驗證時間，再向上取到 0.2 s 格點。兩次套用之間維持上一個顯示框，以 5 Hz 和原 B1 比。
@@ -57,4 +57,4 @@ r1 的 116 個單點上，Qwen 3B／7B 分別從文字 L3 的 21／54 點到圖�
 
 ## 狀態
 
-本文件記錄使用者已確認的展示範圍、試驗規格與排程。Vega 實跑、管線延遲、可支持週期及紅衣最終走查結果待交付。
+本文件記錄使用者已確認的展示範圍、試驗規格與排程。實作、Colab notebook 與 Mac 評分已完成，執行步驟、LOCAL 產物與驗證見 [E8_VEGA_REPRO_20261129.md](E8_VEGA_REPRO_20261129.md)。Vega 實跑、管線延遲、可支持週期及紅衣最終走查結果待交付。
