@@ -40,6 +40,8 @@ E3CASES = "docs/operations/E3_CASES_20261122.md"
 E3PRE = "docs/evaluation/E3_PREREGISTRATION_20261122.md"
 Q13 = "docs/evaluation/Q1Q3_FUNCTIONAL_20_20261124.md"
 VEGA_RESULT = "report/data/e8_vega_results.json"
+DELREC = "docs/index/LOCAL_DELETION_RECORD_20261130.md"
+E8B_LEDGER_ARCHIVE = "local/evidence/api-usage/archived-ledgers/e8b-oai-20261129/r1/ledger/usage.jsonl"  # local-ref-ignore (SHA-256 from the result file)
 NAME_E8B = "視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）"
 E8B_ARMS = (("OAI", "OpenAI gpt-6.1-terra"), ("QWEN7B", "Qwen2.5-VL-7B"))
 VEGADOC = "docs/operations/E8_VEGA_VISUAL_PATROL_DECISION_20261129.md"
@@ -379,7 +381,7 @@ VEGA_CASE_COLS = ["run", "segment", "group", "follow_rate", "wrong_camera_s", "w
                   "false_lock_s", "visible_s", "correct_samples", "visible_samples", "source_path", "source_line"]
 
 
-def build_vega(H: list, L: list, E: list) -> list[dict]:
+def build_vega(H: list, L: list, E: list, C: list) -> list[dict]:
     """Visual patrol results from report/data/e8_vega_results.json (final run) and its decision document."""
     if not vega_complete():
         return []
@@ -506,6 +508,8 @@ def build_vega(H: list, L: list, E: list) -> list[dict]:
             E.append({"experiment": "E8_VEGA", "local_path": src["score"], "kind": f"評分結果（{r}）",
                       "sha256": src["score_sha256"], "count_size": "", "rebuildable": "可由評分器在 Mac 重算",
                       "source_path": VEGA_RESULT, "source_line": f"/{r}/source/score_sha256"})
+    if "e8b" in json.loads((ROOT / VEGA_RESULT).read_text(encoding="utf-8")):
+        build_e8b_tables(rows, L, E, C)  # appended after the Vega rows
     return rows
 
 
@@ -538,6 +542,88 @@ def build_e8b_hypotheses(H: list) -> None:
                 "通過" if ok else "未通過",
                 f"{base}/expansion/checks/{chk}")
         jcite(f"E8B.{key}.expand_to_28", VEGA_RESULT, f"{base}/expansion/expand_to_28")
+
+
+def build_e8b_tables(rows: list, L: list, E: list, C: list) -> None:
+    """E8b rows of the per-case, latency, cost and LOCAL evidence tables, all read from the result file."""
+    for seg in jget(VEGA_RESULT, "/segments"):
+        for key, _ in E8B_ARMS:  # the result file lists only the follow rate per segment
+            grp = f"{key}_1HZ"
+            ptr = f"/e8b/groups/{key}/per_case_follow_rate/{seg}/{grp}"
+            rows.append({"run": "e8b", "segment": seg, "group": grp,
+                         "follow_rate": jcite(f"E8B.{key}.{seg}.follow_rate", VEGA_RESULT, ptr),
+                         "source_path": VEGA_RESULT, "source_line": ptr})
+    for key, _ in E8B_ARMS:
+        ptr = f"/e8b/groups/{key}/p2/model_1hz"
+        m = jget(VEGA_RESULT, ptr)
+        rows.append({"run": "e8b", "segment": "合計（3 段）", "group": f"{key}_1HZ",
+                     **{k: m[k] for k in ("follow_rate", "wrong_camera_s", "wrong_person_only_s", "lost_s", "false_lock_s")},
+                     "visible_s": float(m["visible_ticks"]),  # 1 Hz: one sample is one second
+                     "correct_samples": m["correct"], "visible_samples": m["visible_ticks"],
+                     "source_path": VEGA_RESULT, "source_line": ptr})
+
+    oai, qwen = "/e8b/groups/OAI", "/e8b/groups/QWEN7B"
+    api = "OpenAI API（gpt-6.1-terra），Mac 執行"
+    gpu = "Colab NVIDIA L4（同程序 RT-DETR＋Qwen2.5-VL-7B）"
+
+    def lat(group, metric, value, pointer, platform):
+        L.append({"experiment": "E8B", "group": group, "metric": metric, "value": value, "platform": platform,
+                  "source_path": VEGA_RESULT, "source_line": pointer})
+        SOURCES.append({"key": f"E8B.{group}.{metric}", "value": value, "path": VEGA_RESULT, "line": pointer,
+                        "evidence": "JSON pointer", "note": ""})
+
+    def pair(a, b):
+        return f"{round(jget(VEGA_RESULT, a), 3)} / {round(jget(VEGA_RESULT, b), 3)} s"
+
+    lat("OAI", "API latency p50/p95", pair(f"{oai}/secondary/api_s_p50", f"{oai}/secondary/api_s_p95"),
+        f"{oai}/secondary", api)
+    lat("OAI", "end-to-end p95 (cross-hardware estimate)",
+        f"{round(jget(VEGA_RESULT, f'{oai}/expansion/end_to_end_p95_s'), 3)} s", f"{oai}/expansion/end_to_end_p95_s",
+        "估計值：偵測端（Colab L4）＋OpenAI API（Mac）")
+    lat("QWEN7B", "end-to-end warm p50/p95",
+        pair(f"{qwen}/latency/end_to_end_p50_s", f"{qwen}/latency/end_to_end_p95_s"), f"{qwen}/latency", gpu)
+    lat("QWEN7B", "detector side p95", f"{round(jget(VEGA_RESULT, f'{qwen}/latency/detector_side_p95_s'), 3)} s",
+        f"{qwen}/latency/detector_side_p95_s", gpu)
+    at = f"{qwen}/latency/at_1hz"
+    lat("QWEN7B", "expired answers (1 Hz schedule simulation)",
+        f"{jget(VEGA_RESULT, f'{at}/expired')}/{jget(VEGA_RESULT, f'{at}/issued')}", at,
+        "把實測延遲代入單一請求排程的模擬（非實跑觀察）")
+
+    item = f"雲端模型正式執行（{jget(VEGA_RESULT, f'{oai}/cost/calls')} 次呼叫）"
+    usd = jget(VEGA_RESULT, f"{oai}/cost/usd")
+    basis = "ApiGuard 帳本；上列平台讀數之後的支出，不含在該讀數內"
+    C.append({"experiment": "E8B", "item": item, "usd": usd, "basis": basis, "source_path": VEGA_RESULT,
+              "source_line": f"{oai}/cost/usd"})
+    SOURCES.append({"key": f"cost.E8B.{item}", "value": usd, "path": VEGA_RESULT, "line": f"{oai}/cost/usd",
+                    "evidence": "JSON pointer", "note": basis})
+
+    gone = "否（本機檔案已於 2026-11-30 清理時刪除，僅存雜湊）"
+    for folder in ("e8b-oai-20261129", "e8b-qwen-20261129"):
+        find(DELREC, f"`{folder}`")  # the deletion must be on record before the table says so
+    for key, label in E8B_ARMS:
+        base = f"/e8b/groups/{key}/source"
+        for kind, path_key, sha_key in (("run zip", "run_zip", "run_zip_sha256"), ("評分結果", "score", "score_sha256")):
+            E.append({"experiment": "E8B", "local_path": jget(VEGA_RESULT, f"{base}/{path_key}"),
+                      "kind": f"{kind}（{label}）", "sha256": jget(VEGA_RESULT, f"{base}/{sha_key}"), "count_size": "",
+                      "rebuildable": gone, "source_path": VEGA_RESULT, "source_line": f"{base}/{sha_key}"})
+    E.append({"experiment": "E8B", "local_path": E8B_LEDGER_ARCHIVE, "kind": "API 帳本（清理時封存的副本）",
+              "sha256": jget(VEGA_RESULT, f"{oai}/cost/ledger_sha256"), "count_size": "", "rebuildable": "否",
+              "source_path": VEGA_RESULT, "source_line": f"{oai}/cost/ledger_sha256"})
+
+
+API_SUMMARY_E8B_PREFIX = "ApiGuard_E8b,"
+
+
+def build_api_cost_summary(costs: list[dict]) -> str:
+    """The poster/slide cost table is hand-kept; only its E8b row (after the D413 platform reading) is generated here."""
+    kept = [ln for ln in (OUT / "api_cost_summary.csv").read_text(encoding="utf-8").splitlines()
+            if not ln.startswith(API_SUMMARY_E8B_PREFIX)]
+    for row_ in costs:
+        if row_["experiment"] == "E8B":
+            kept.append(f'{API_SUMMARY_E8B_PREFIX}e8b_picture_reader_run,{row_["usd"]},USD,LEDGER_AFTER_D413,'
+                        '"E8b 雲端看圖選人的帳本費用；D413 平台讀數之後的支出，上列累計與剩餘額度未扣除",'
+                        f'"{row_["source_path"]}:{row_["source_line"]}"')
+    return "\n".join(kept) + "\n"
 
 
 # ---------------------------------------------------------------- latency, cost, misc prose numbers
@@ -581,7 +667,7 @@ def build_costs():
     c("E5", "AO-L", 1.931, "ApiGuard 帳本上界", E5, "**USD 1.931**")
     c("E6", "新增合計（診斷＋正式＋消融）", 32.571, "ApiGuard 估計", E6REC, "| **新增合計（ApiGuard 估計）** | **32.571** |")
     c("ALL", "累計（ApiGuard 估計）", 70.741, "ApiGuard 估計", E6REC, "| **累計（ApiGuard 估計）** | **70.741** |")
-    c("ALL", "累計（平台對帳）", 48.22, "OpenAI 平台讀數（取代上列估計）", E6REC, "累計 48.22，取代上面的估計值")
+    c("ALL", "累計（平台對帳）", 48.22, "OpenAI 平台讀數，2026-11-27（取代上列估計）", E6REC, "累計 48.22，取代上面的估計值")
     c("E7/E8", "本機模型推論", 0, "Colab 運算由使用者負擔，無付費 API", E7SPEC, "**No paid API calls** in Colab")
     return C
 
@@ -843,7 +929,7 @@ def build() -> dict[str, str]:
     costs = build_costs()
     build_misc()
     ev = build_evidence()
-    vega_cases = build_vega(hyps, lat, ev)
+    vega_cases = build_vega(hyps, lat, ev, costs)
     files = {
         "group_results.csv": to_csv(GROUPS, GROUP_COLS),
         "hard_scenario_per_segment.csv": to_csv(segs, SEG_COLS),
@@ -857,6 +943,7 @@ def build() -> dict[str, str]:
         "number_sources.csv": to_csv(SOURCES, ["key", "value", "path", "line", "evidence", "note"]),
         "hardware_versions.json": json.dumps(build_hardware(), ensure_ascii=False, indent=2) + "\n",
         "scoring_definitions.json": json.dumps(SCORING, ensure_ascii=False, indent=2) + "\n",
+        "api_cost_summary.csv": build_api_cost_summary(costs),
     }
     values = {s["key"]: {"value": s["value"], "source": f"{s['path']}:{s['line']}"} for s in SOURCES}
     files["datapack.json"] = json.dumps({"schema": "report.datapack.v1", "values": values}, ensure_ascii=False,
