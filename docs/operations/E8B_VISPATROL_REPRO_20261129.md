@@ -46,3 +46,20 @@ python scripts/evaluation/e8b_vispatrol_score.py --model OAI --run local/evidenc
 ```
 
 QWEN 組把 `--model QWEN7B`、`--run` 換成下載回來的 zip，並用 `--other-p OAI=<OAI 的 p>` 讓 Holm 一起判定。輸出 `E8B_RESULTS.json`（P1、Holm、位置綁定、判定、P2、停止規則、次要指標、擴跑門檻）和評分器原本的 `E8_VEGA_RESULTS.json`。OAI 的延遲門檻是 §7 第 3 點的跨硬體估計（Vega r2 偵測端 p95 0.138 s＋OAI 呼叫 p95）；QWEN 用 notebook 同 GPU 的實測。
+
+## 4. 結果（OAI r1，2026-11-29）
+
+結果寫在 `report/data/e8_vega_results.json` 的 `e8b.groups.OAI`（Vega 既有數字不改）。LOCAL 證據：`local/evidence/e8b-oai-20261129/`（22 MB，可用 §2 指令重跑但會再花費）：
+
+| 檔 | SHA-256 |
+| --- | --- |
+| `r1/e8b-openai-run-20261129-r1.zip` | `a5b34160f50121ec68bfc03a687286fa0254ec5e9f00158c8a9b544686eaa775` |
+| `score-r1/E8B_RESULTS.json` | `b3330d9463faca59f0933adb33f0dbb1a74569152a6ac9229b724cf56b0e9fbb` |
+| `r1/ledger/usage.jsonl`（249 列，全 OK） | `693b2810366cb84d1ef4c7008940cbc9c62a059fcd678c7726a205fb5aaf4004` |
+| `dry/PRECHECK.json` | `e87c48d60a4c4ff14294698f81787123c1e65781562c7a8c1a7834437e9c8e46` |
+
+- 判定：**可用於選人**（§5）。P1 102/119（亂猜期望 43.15、固定第一框 58、Vega r2 50），單尾 p = 4.9e-36 < Holm 第一步 0.025，不受 QWEN 結果影響。位置綁定不成立（選第一個選項 0.403、倒序新第一 0.185）；停止規則沒有觸發。
+- P2：1 Hz 跟對 103/120（0.858）對同時點 B1 79/120（0.658）；錯鏡 8 s 對 27 s、失聯 2 s 對 11 s、盲區誤鎖 4 s 對 1 s。
+- 錯誤：5 次 ERROR（3.9%）全是 `finish_reason=length`（推理加輸出用滿 300 token），依 §7 記為 ERROR、沿用上一個決定；INVALID_ID 0。
+- 延遲：API p50 2.33 s、p95 5.09 s；跨硬體估計端到端 p95 5.23 s > 1 s，擴跑門檻 4 項只有 3 項成立，不提議 28 段。
+- 花費：249 次，0.4495 USD（dry-run 最壞 0.777；`MAX_USD` 2.00）。累計約 48.22＋0.45＝48.67，低於 90。
