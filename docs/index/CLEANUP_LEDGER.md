@@ -21,6 +21,7 @@
 | `docs/engineering/{CONTROLLED_SCENE_BACKEND_BATCH2_20261020,CONTROLLED_SCENE_BACKEND_FIRST_BATCH_20261018,WORKBENCH_AUDITORIUM_DISPLAY_REPAIR,WORKBENCH_OFFICE_DEMO_VISUAL_ACCEPTANCE}.md`（4 份） | `docs/archive/engineering/` 同名 | 搬移 | D448，#843 |
 | `local/evidence/` 149 項、`local/data/demo-owned-v1/models/ollama/`、`~/amidst-scratchpads/` | 已刪（約 5.0 GiB）；逐項清單與理由見 [`LOCAL_DELETION_RECORD_20261130.md`](LOCAL_DELETION_RECORD_20261130.md) | 刪除 | D448 |
 | `docs/operations/{DEMO_8785_PIN_85bdf6ce_20261129,DEMO_8785_RESTART_20261129,DEMO_PIN_GATE_D422_20261129,AC1_AC8_PIN_5727FC9A_20261127,DEMO_8785_UPDATE_PLAN_20261115,DEMO_8785_UPDATE_PLAN_20261117,GATE_PIN_20261124}.md`＋`demo_update_20261117/receipt.json`（7 md＋1 json） | `docs/archive/operations/` 同名；現行紀錄改為 [`DEMO_8785_PIN.md`](../operations/DEMO_8785_PIN.md)；逐項見 [`ARCHIVE_20261027.md`](../archive/ARCHIVE_20261027.md) §9 | 搬移 | [#849](https://github.com/Polalalabear/amidst/issues/849) |
+| `docs/operations/{LOCAL_FOLDER_FINALIZE_20261115,DEMO_RUNBOOK_20261104}.md`（2 份） | `docs/archive/operations/` 同名；見 [`ARCHIVE_20261027.md`](../archive/ARCHIVE_20261027.md) §10 | 搬移 | D453，[#847](https://github.com/Polalalabear/amidst/issues/847) |
 
 D91 時期（2026-10-27）的封存是**原地加檔頭、不搬**，清單在 [`docs/archive/ARCHIVE_20261027.md`](../archive/ARCHIVE_20261027.md) §1–§6；D408 的搬移也記在同一份的 §7。
 
@@ -28,6 +29,7 @@ D91 時期（2026-10-27）的封存是**原地加檔頭、不搬**，清單在 [
 
 | 日期 | 決策 | PR／commit | 動作 | 內容與證據 |
 | --- | --- | --- | --- | --- |
+| 2026-11-30 | D453、D454 | [#847](https://github.com/Polalalabear/amidst/issues/847) 的收尾 PR（`claude/feat-demo-pin-tidy`） | 搬移＋更新 | 8785 換 pin 到 `f382d9ba`（D454，gate `local/evidence/gate-pin-20261130-f382d9ba/`，`RESULT.txt` SHA-256 `77c91874c30f34fae2e46e7affbdfb3ed50e7b6efe62a2b7771608897258ab52`）；舊 pin 檔備份 `local/demo-pin.85bdf6ce.bak.json`（SHA-256 `e9634938b1cdfe8d892aa3a6176afee2f2fe3b98f21aef291ea4cdc56c370617`）。再封存 2 份舊操作文件（沒有刪除）。上一次 gate `gate-pin-20261129-85bdf6ce` 保留 |
 | 2026-11-30 | 使用者 2026-11-30 同意（#849） | [#849](https://github.com/Polalalabear/amidst/issues/849) 的 PR（`claude/feat-demo-pin-tidy`） | 新增＋搬移＋更新 | 換 pin gate 腳本化（`scripts/demo_gate.py`、`configs/demo_gate_v1.json`、`tests/operations/test_demo_gate.py`）；8785 pin 紀錄併為一份 [`DEMO_8785_PIN.md`](../operations/DEMO_8785_PIN.md)；7 份逐次收據＋1 json 搬到 `docs/archive/operations/`（沒有刪除）；`DEMO_INDEX.md`、`RED_B1_DEMO_20261129.md`、`LOCAL_LAYOUT_D171.md` 改連到該檔 |
 | 2026-11-30 | D448（使用者指示：大整理） | [#843](https://github.com/Polalalabear/amidst/issues/843) 的 PR（`claude/feat-repo-tidy`） | 刪除（LOCAL，協調對話已執行）＋搬移＋更新 | 刪除紀錄文件 [`LOCAL_DELETION_RECORD_20261130.md`](LOCAL_DELETION_RECORD_20261130.md)（約 5.0 GiB）；`check_demo_dependencies.py` 對已刪 ollama 模型記 `SKIPPED_NOT_EXECUTED`；`configs/reproduce/artifact_manifest_v1.json` 標 e3 兩包與 neon-datapack 已刪；搬 14 份已封存文件到 `docs/archive/{operations,engineering}/`；索引（README、CODE_DOC_MAP、DEMO_INDEX）以程式碼重查，核對 commit 見各檔頭。刪除候選表見 PR 描述（等使用者看過才合併） |
 | 2026-11-28 | D409、D420 | [#799](https://github.com/Polalalabear/amidst/issues/799) 的 Draft PR | 唯讀盤點 | §3.7 記錄文件、程式碼、本機資產與針對性測試。264 項資產，18 個初步候選尚待用途核對，5,650,440,038 邏輯 bytes 同內容副本。 |
