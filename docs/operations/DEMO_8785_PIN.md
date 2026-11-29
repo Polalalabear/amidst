@@ -42,31 +42,36 @@ git -C "$SCRATCH/gate" checkout --detach "$TARGET_SHA"
 
 ### 2.2 跑 gate
 
-[`scripts/demo_gate.py`](../../scripts/demo_gate.py) 執行 [`configs/demo_gate_v1.json`](../../configs/demo_gate_v1.json) 列出的檢查。用**候選 checkout 裡的**腳本；`--link-deps` 把 `.venv`、兩組 `node_modules` 和 3D 資產從 `~/amidst` 硬連結到候選（來源路徑見設定檔 `dependency_links`）。`AMIDST_DEMO_HOME` 和 `AMIDST_ROOT_8CAM` 是必需的，缺少就 FAIL。
+[`scripts/demo_gate.py`](../../scripts/demo_gate.py) 執行 [`configs/demo_gate_v1.json`](../../configs/demo_gate_v1.json) 列出的檢查（沒有選項可以換掉清單，改清單要走 PR）。用**候選 checkout 裡的**腳本；`--clone-deps` 把 `.venv`、兩組 `node_modules` 和 3D 資產從 `~/amidst` 以寫入時複製（`cp -c`）複製到候選（來源路徑見設定檔 `dependency_clones`；不用硬連結，候選改檔不會影響來源）。`AMIDST_DEMO_HOME` 和 `AMIDST_ROOT_8CAM` 是必需的，缺少就 FAIL。`--base` 要等於 `~/amidst/local/demo-pin.json` 的 commit。先把輸出資料夾存進 `GATE_DIR`，後面各步沿用：
 
 ```bash
-AMIDST_DEMO_HOME="$HOME/amidst/local/data/demo-owned-v1" AMIDST_ROOT_8CAM="$HOME/amidst/local/data/r004-4actor-natural-walk-eightcam-20261114/bundle/safe" python3 -B "$SCRATCH/gate/scripts/demo_gate.py" run --candidate "$SCRATCH/gate" --base "$PIN_SHA" --demo-checkout "$HOME/amidst" --link-deps --out "$HOME/amidst/local/evidence/gate-pin-$(date +%Y%m%d)-${TARGET_SHA:0:8}"
+GATE_DIR="$HOME/amidst/local/evidence/gate-pin-$(date +%Y%m%d)-${TARGET_SHA:0:8}"
+```
+
+```bash
+AMIDST_DEMO_HOME="$HOME/amidst/local/data/demo-owned-v1" AMIDST_ROOT_8CAM="$HOME/amidst/local/data/r004-4actor-natural-walk-eightcam-20261114/bundle/safe" python3 -B "$SCRATCH/gate/scripts/demo_gate.py" run --candidate "$SCRATCH/gate" --base "$PIN_SHA" --demo-checkout "$HOME/amidst" --clone-deps --out "$GATE_DIR"
 ```
 
 | 檢查（`RESULT.txt` 一行一項） | 內容 |
 | --- | --- |
-| `target`、`preflight` | 候選 checkout 乾淨且不是 demo 資料夾；必需環境變數、依賴、Chrome、node 版本（`.node-version`）、共用帳本、磁碟 |
+| `target`、`preflight` | 候選 checkout 乾淨、不是 demo 資料夾、寫入用資料夾不是 symlink；`--base` 等於目前 pin；必需環境變數、依賴、Chrome、node 版本（`.node-version`）、共用帳本、磁碟 ≥ 8 GiB |
 | `changes-since-base`、`git-diff-check` | 目前 pin 到候選的 commit／檔案清單；`git diff --check` |
-| `unit-node-workbench-v2`、`unit-node-live` | node 測試；超過設定的略過數就 FAIL（live 允許 2 個瀏覽器案例） |
-| `unit-pytest` | 設定檔的清單，加上基準之後新增或修改的 `tests/q1q5/test_*.py`；不允許略過 |
+| `unit-node-workbench-v2`、`unit-node-live` | node 測試；只允許設定檔點名的略過案例（live 的 2 個瀏覽器案例）；todo 也算失敗 |
+| `unit-pytest` | 設定檔的清單，加上基準之後新增或修改的 `tests/q1q5/test_*.py`；略過、deselected、xfail 都算沒跑，不允許 |
 | `dependency-smoke` | `check_demo_dependencies.py --smoke`（經 `qa_demo_update.py`，owned 套件唯讀） |
 | `candidate-server`、`b05-replay-server` | 候選工作台（6 個 run、8CAM `READY`）與 B-05 唯讀播放器（模型呼叫 0），各用隨機 loopback 埠 |
-| `rule-real-e2e-900`／`-1300`、`recorded-full-flow`、`red-b1-demo`、`recorded-query-followups` | 無頭瀏覽器檢查（`tests/browser/ui-redesign/`） |
-| `candidate-server-log` | 伺服器 traceback 只允許瀏覽器關頁造成的連線中斷 |
-| `paid-calls`、`source-unchanged`、`demo-checkout-unchanged`、`ports-unchanged` | 帳本不變且候選沒有帳本列；候選與 demo checkout、pin 檔前後相同；8785／8791 的監聽 PID 前後相同 |
-| `disk`、`cleanup` | 執行中最低可用空間 ≥ 5 GiB；自己的伺服器已停、執行狀態已刪 |
+| `rule-real-e2e-900`／`-1300`、`recorded-full-flow`、`red-b1-demo`、`recorded-query-followups` | 無頭瀏覽器檢查（`tests/browser/ui-redesign/`）；檢查數不得少於設定檔的下限；`red-b1-demo` 的查詢解析要全部是 `RULES` 且 200。瀏覽器只能連本次的兩個服務（[`demo_gate_playwright.mjs`](../../scripts/demo_gate_playwright.mjs)）：後台頁對 8791 的 LIVE 狀態探測會被擋下並記在 `browser-network.log`，有被擋下的寫入請求就 FAIL；瀏覽器程序要全部結束 |
+| `candidate-server-log`、`b05-replay-log` | 伺服器停止後判定。請求錯誤由 [`demo_gate_serve.py`](../../scripts/demo_gate_serve.py) 逐筆寫一行；只允許整條例外鏈都是瀏覽器關頁造成的連線中斷，其他任何輸出都 FAIL |
+| `paid-calls`、`cleanup`、`source-unchanged`、`demo-checkout-unchanged`、`ports-unchanged` | 帳本不變且候選沒有帳本列；自己的伺服器、埠、瀏覽器、暫存狀態都清掉；候選與 demo checkout、pin 檔前後相同；8785／8791 的監聽 PID 前後相同 |
+| `disk` | 執行中最低可用空間 ≥ 5 GiB；低於時後續檢查不再啟動 |
 | `gate-overall` | 以上全部 PASS 才是 PASS |
 
 腳本的限制與注意事項：
 
 - 輸出資料夾必須是新的或空的。重跑用另一個資料夾名稱。
-- 腳本不寫 pin、不連 8785／8791、不付費；`red-b1-demo` 的 G1（會打運行中的 8785）不跑。
-- 本次改動專屬的檢查（例如某個修正的逐筆比對）另外做，寫在 `NOTES.md` 的「執行者補充」，不手改 `RESULT.txt`。改完 `NOTES.md` 後重新封存：
+- `RESULT.txt` 在 `NOTES.md` 和 `SHA256SUMS` 寫成功後才出現。
+- 腳本不寫 pin、不對 8785／8791 發請求、不付費；`red-b1-demo` 的 G1（會打運行中的 8785）不跑。8795／8796 的監聽 PID 只記錄、不判定。
+- 本次改動專屬的檢查（例如某個修正的逐筆比對）腳本不代為判定；另外做，寫在 `NOTES.md` 的「執行者補充」，不手改 `RESULT.txt`。改完 `NOTES.md` 後重新封存（`RESULT.txt` 被改過會拒絕封存）：
 
 ```bash
 python3 -B "$SCRATCH/gate/scripts/demo_gate.py" seal --out "$GATE_DIR"
@@ -74,9 +79,13 @@ python3 -B "$SCRATCH/gate/scripts/demo_gate.py" seal --out "$GATE_DIR"
 
 ### 2.3 核准並更新 `~/amidst`
 
-前提：`RESULT.txt` 全部以 PASS 結尾、修改時間在 24 小時內、使用者已核准。`demo_pin.py approve` 記錄的是 `~/amidst` 當下的 HEAD，**不會比對 gate 的 `target`**，所以更新後要先核對兩者相同。
+前提：使用者已核准；`RESULT.txt` 最後一行是 `gate-overall … PASS`、修改時間在 24 小時內。**先核對再停服務**：`target` 行的 SHA 要等於 `TARGET_SHA`。
 
-1. 8785 若在執行，先在它的終端機分頁按 Ctrl-C 停掉（8785 直接從這個工作樹送前端檔案）。
+```bash
+head -1 "$GATE_DIR/RESULT.txt" && tail -1 "$GATE_DIR/RESULT.txt" && echo "$TARGET_SHA"
+```
+
+1. 8785 若在執行，在它的終端機分頁按 Ctrl-C 停掉（8785 直接從這個工作樹送前端檔案）。
 2. 備份舊 pin（`OLD` 是舊 pin 的短 SHA）：
 
 ```bash
@@ -93,16 +102,16 @@ git -C ~/amidst fetch origin main
 git -C ~/amidst merge --ff-only "$TARGET_SHA"
 ```
 
-4. 核對 HEAD 與 gate 的 `target` 行相同、工作樹乾淨：
+4. 核對 HEAD 等於 `TARGET_SHA`、工作樹乾淨：
 
 ```bash
-git -C ~/amidst rev-parse HEAD && head -1 "$GATE_DIR/RESULT.txt" && git -C ~/amidst status --short
+git -C ~/amidst rev-parse HEAD && git -C ~/amidst status --short
 ```
 
-5. 核准（`--gate` 用相對於 `~/amidst` 的路徑，在 `~/amidst` 裡執行）：
+5. 核准並檢查。`demo_pin.py` 會驗 `RESULT.txt` 列出設定檔的每一項且全 PASS、`target` 等於 HEAD、雜湊與 `SHA256SUMS` 相符。`env -u AMIDST_ROOT` 避免 pin 檔被寫到別處：
 
 ```bash
-cd ~/amidst && python3 scripts/demo_pin.py approve --approved-by Polalalabear --gate "local/evidence/$(basename "$GATE_DIR")/RESULT.txt" && python3 scripts/demo_pin.py check
+cd ~/amidst && env -u AMIDST_ROOT python3 scripts/demo_pin.py approve --approved-by Polalalabear --gate "local/evidence/$(basename "$GATE_DIR")/RESULT.txt" && env -u AMIDST_ROOT -u AMIDST_DEMO_ALLOW_UNPINNED python3 scripts/demo_pin.py check
 ```
 
 回退到舊版需要移動 `~/amidst` 的 HEAD，屬於上面禁止的動作，要使用者決定後才做。
@@ -112,7 +121,7 @@ cd ~/amidst && python3 scripts/demo_pin.py approve --approved-by Polalalabear --
 在一個終端機分頁**前景**執行（背景啟動曾收到結束訊號停止；關掉分頁 8785 就停）：
 
 ```bash
-cd ~/amidst && env -u AMIDST_RECORDED_AGENT -u AMIDST_DEMO_ALLOW_UNPINNED ./start_445_demo.command --port 8785
+cd ~/amidst && env -u AMIDST_ROOT -u AMIDST_RECORDED_AGENT -u AMIDST_DEMO_ALLOW_UNPINNED ./start_445_demo.command --port 8785
 ```
 
 啟動約需一到數分鐘。另一個分頁確認兩者都回 200（本機 shell 有代理，要加 `--noproxy '*'`）：
@@ -143,7 +152,7 @@ gate 通過不代表驗收通過。腳本不驗：以目標 commit 從 `~/amidst
 
 | 日期 | pin commit | 決策 | 核准 | gate 資料夾（`local/evidence/`） | `RESULT.txt` SHA-256 | 備註 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2026-11-29 | `85bdf6ce58884352b7981b7b62750a11a74caeff` | D438 | Polalalabear | `gate-pin-20261129-85bdf6ce` | `fd839f3ff30e3c676b92095661f97a1a77ed427788ba73b43e505edbf7730f20` | 目前 pin |
+| 2026-11-29 | `85bdf6ce58884352b7981b7b62750a11a74caeff` | D438 | Polalalabear | `gate-pin-20261129-85bdf6ce` | `fd839f3ff30e3c676b92095661f97a1a77ed427788ba73b43e505edbf7730f20` | 目前 pin。[封存的 D438 收據](../archive/operations/DEMO_8785_PIN_85bdf6ce_20261129.md)寫「由 `5727fc9a` 換到」，與下一列 D427 及該次 gate `NOTES.md`（當時 HEAD `0c4906d4`）不一致，以後兩者為準 |
 | 2026-11-29 | `0c4906d4b5c0fff07380239441f51a7a180058ad` | D427 | Polalalabear | `gate-pin-20261129-0c4906d4` | `fd03b8c5…c3c4`（紀錄只保留前後段） | 本機已不存在（D448） |
 | 2026-11-27 | `5727fc9ab6a5e16d5ad6897a0a9e450da81fa7b1` | D393（定目標） | 使用者 | `gate-pin-20261127-r5` | `53e5a7be…a04c6`（紀錄只保留前後段） | 本機已不存在（D448） |
 | 2026-11-23 | `c988ed607cb2941bde2b84688f9675213efd2a98` | NONE（#674） | 使用者 | `gate-pin-20261123` | `1f13c82beb36704e7ca653dd0b7041887ce290b2a17f93134654dea9496b92d2` | 本機已不存在（D448） |
