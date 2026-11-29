@@ -31,14 +31,18 @@
 | 檔案 | 日期 | 範圍 | 狀態 |
 | --- | --- | --- | --- |
 | [CLEANUP_LEDGER.md](CLEANUP_LEDGER.md) | 2026-11-27 | 整理總帳（D409）：路徑對照、執行紀錄、全專案大整理盤點、待辦 | 現行；之後的整理都記在這裡 |
+| [DEMO_INDEX.md](DEMO_INDEX.md) | 2026-11-30 | demo 索引（#843、D448）：8785、8791、Agent gateway 的啟動入口、埠、pin、前端、資料來源、gate，以程式碼核對 `origin/main` `55c8b825`；文件與程式不一致表 | 現行 |
+| [LOCAL_DELETION_RECORD_20261130.md](LOCAL_DELETION_RECORD_20261130.md) | 2026-11-30 | 本機 `local/` 刪除紀錄（D448，約 5.0 GiB）：每項的功能、目的、刪除原因 | 已執行 |
 | [SWEEP_D319_PASS1_20261119.md](SWEEP_D319_PASS1_20261119.md) | 2026-11-19 | D319 冗餘清理第一次檢索：src/、frontend/、scripts/、tests/、docs 各主要資料夾 | 已完成並經 Sonnet 全面核對修正（issue #626）；2026-11-19 補記 §2.3（D338） |
 
 ## 對應表
 
 | 檔案 | 內容 |
 | --- | --- |
-| [CODE_DOC_MAP_DELTA_20261124.md](CODE_DOC_MAP_DELTA_20261124.md) | `ea31b643`..`d52ce2f0` 的逐檔差異（91 檔，UNKNOWN 20）；模組級對應已併入下一列 |
-| [CODE_DOC_MAP.md](CODE_DOC_MAP.md) | 程式碼 ↔ 規格／文件對應表（主規格章節、LIVE 模組、其他套件），以及第一輪檢索項目的處理結果 |
+| [CODE_DOC_MAP_DELTA_20261124.md](CODE_DOC_MAP_DELTA_20261124.md) | `ea31b643`..`d52ce2f0` 的逐檔差異（91 檔，UNKNOWN 20）；歷史紀錄，LIVE 的 UNKNOWN 列已在 2026-11-30 併入 `CODE_DOC_MAP.md` §2 |
+| [CODE_DOC_MAP.md](CODE_DOC_MAP.md) | 程式碼 ↔ 規格／文件對應表（主規格章節、LIVE 模組、執行入口 §5、評估與報告入口 §6）；2026-11-30 以程式碼核對，`origin/main` `55c8b825` |
+| [DEMO_INDEX.md](DEMO_INDEX.md) | demo 索引（見上） |
+| [CODE_DOC_MAP_INACTIVE.md](CODE_DOC_MAP_INACTIVE.md) | 非現行部分（其他套件、D319 第一輪處理結果） |
 
 ## 修改紀錄
 
@@ -55,6 +59,8 @@
 | 2026-11-27 | D407 | `CODE_DOC_MAP.md` §1 的 E6 列拆成 E6 預登／R-N、路線與錄製、Agent 組、一次跑完四列，新增 E7、AO-L 延遲歸零與統一分析、報告資料夾、重現包四列，俯視圖 3D 補 #714；CLAUDE.md、AGENTS.md、`docs/README.md` 改指 `COORDINATOR_HANDOFF_20261127b.md`；`Q1Q5_PROGRESS.md` 補到 #755 | 本 PR（分支 `claude/docs-update-20261127`） |
 | 2026-11-27 | D408／D409 | D408（#757）：舊交接併成 `docs/history/COORDINATOR_HANDOFFS_20261025_20261127.md`，`CODE_DOC_MAP.md` 拆出 `CODE_DOC_MAP_INACTIVE.md`。D409：新增整理總帳 `CLEANUP_LEDGER.md`，之後的盤點與整理只記在那裡；AGENTS.md 來源文件清單加連結 | 本 PR（分支 `claude/docs-bigcleanup-inventory-20261127`） |
 | 2026-11-27 | D408／[#756](https://github.com/Polalalabear/amidst/issues/756) | 索引拆成現行與非現行：`CODE_DOC_MAP.md` 只留 §1、§2；§3、§4 原樣搬到新檔 `CODE_DOC_MAP_INACTIVE.md`；舊交接與 Office 文件搬移對照見 `docs/archive/ARCHIVE_20261027.md` §7 | 本 PR |
+
+| 2026-11-30 | D448／[#843](https://github.com/Polalalabear/amidst/issues/843) | 以程式碼重查全部索引：新增 `DEMO_INDEX.md`、`LOCAL_DELETION_RECORD_20261130.md`；`CODE_DOC_MAP.md` 加 §5 執行入口、§6 評估與報告入口並修正 live-mode 列；搬 14 份已封存文件到 `docs/archive/{operations,engineering}/`（見 `CLEANUP_LEDGER.md`） | 本 PR（分支 `claude/feat-repo-tidy`） |
 
 ## 論文素材
 
