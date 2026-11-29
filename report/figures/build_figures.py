@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""Generate Amidst Q1-Q5 report figures from a unified_analysis_v1 JSON file.
+"""Generate Amidst Q1-Q5 report figures from committed JSON inputs.
+
+Two figure sets are written, each as SVG, PNG and JPG:
+- evidence figures (fig1-fig8) from a unified_analysis_v1 JSON file;
+- reader-facing poster/slide/paper figures (fig9-fig12, see poster_figures.py) from
+  hard_case_summary_input.json plus, once it exists, report/data/e8_vega_results.json.
 
 Rules enforced:
-- Reads ONLY a unified_analysis_v1 JSON file (no raw metric recalculation).
+- Reads ONLY those JSON files (no raw metric recalculation).
 - Never imports or modifies scripts/evaluation/.
 - Runs headlessly via matplotlib Agg backend.
 - Marks PLACEHOLDER/MISSING entries explicitly and preserves UNCONFIRMED identity
@@ -23,6 +28,14 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import poster_figures  # noqa: E402
+
+FIGURES_DIR = Path(__file__).resolve().parent
+REPO_ROOT = FIGURES_DIR.parents[1]
+DEFAULT_SUMMARY_INPUT = FIGURES_DIR / "hard_case_summary_input.json"
+DEFAULT_VEGA_RESULTS = REPO_ROOT / "report" / "data" / "e8_vega_results.json"
 
 REQUIRED_TOP_LEVEL_KEYS = (
     "schema_version",
@@ -104,6 +117,7 @@ def _configure_style() -> None:
             "figure.facecolor": "white",
             "axes.facecolor": "#ffffff",
             "svg.fonttype": "none",
+            "svg.hashsalt": "amidst-report",
         }
     )
 
@@ -111,13 +125,15 @@ def _configure_style() -> None:
 def _save_fig(fig: plt.Figure, out_dir: Path, stem: str) -> list[Path]:
     svg_path = out_dir / f"{stem}.svg"
     png_path = out_dir / f"{stem}.png"
-    fig.savefig(svg_path, format="svg", bbox_inches="tight")
+    fig.savefig(svg_path, format="svg", bbox_inches="tight", metadata={"Date": None})
     # Strip matplotlib's trailing spaces on SVG path lines so git diff --check stays clean
     cleaned_svg = "\n".join(line.rstrip() for line in svg_path.read_text(encoding="utf-8").splitlines()) + "\n"
     svg_path.write_text(cleaned_svg, encoding="utf-8", newline="\n")
     fig.savefig(png_path, format="png", dpi=200, bbox_inches="tight")
+    jpg_path = out_dir / f"{stem}.jpg"
+    fig.savefig(jpg_path, format="jpg", dpi=200, bbox_inches="tight", pil_kwargs={"quality": 92})
     plt.close(fig)
-    return [svg_path, png_path]
+    return [svg_path, png_path, jpg_path]
 
 
 def _entry_by_id(entries: list[dict[str, Any]], party_id: str) -> dict[str, Any] | None:
@@ -639,7 +655,20 @@ def build_fig7_e8_early_switch(e8: dict[str, Any], out_dir: Path) -> list[Path]:
     return _save_fig(fig, out_dir, "fig7_e8_early_switch")
 
 
-def build_all_figures(input_path: Path, out_dir: Path) -> dict[str, Any]:
+def _repo_relative(path: Path) -> str:
+    try:
+        return path.resolve().relative_to(REPO_ROOT).as_posix()
+    except ValueError:
+        return path.name
+
+
+def build_all_figures(
+    input_path: Path,
+    out_dir: Path,
+    summary_path: Path | None = None,
+    vega_path: Path = DEFAULT_VEGA_RESULTS,
+) -> dict[str, Any]:
+    """Draw the evidence figures; with ``summary_path`` also the reader-facing set (the CLI default)."""
     if not input_path.is_file():
         raise FileNotFoundError(f"Input JSON not found: {input_path}")
     raw = json.loads(input_path.read_text(encoding="utf-8"))
@@ -659,10 +688,22 @@ def build_all_figures(input_path: Path, out_dir: Path) -> dict[str, Any]:
     if isinstance(data.get("e6_formal_summary"), dict):
         generated_paths.extend(build_fig8_e6_formal_results(data, out_dir))
 
-    try:
-        rel_input = input_path.resolve().relative_to(Path(__file__).resolve().parents[2]).as_posix()
-    except ValueError:
-        rel_input = input_path.name
+    reader_manifest: dict[str, Any] = {}
+    if summary_path is not None:
+        reader_paths, reader = poster_figures.build_all(summary_path, out_dir, vega_path)
+        generated_paths.extend(reader_paths)
+        if reader["layout_problems"]:
+            listing = "; ".join(f"{k}: {', '.join(v)}" for k, v in reader["layout_problems"].items())
+            if reader["reference_font_installed"]:
+                raise ValueError(f"poster figure layout problems: {listing}")
+            print(f"WARNING: layout not verified without {poster_figures.REFERENCE_FONT}: {listing}", file=sys.stderr)
+        reader_manifest = {
+            "summary_input_file": _repo_relative(summary_path),
+            "summary_input_sha256": sha256_file(summary_path),
+            "vega_status": reader["vega_status"],
+            "vega_results_sha256": sha256_file(vega_path) if vega_path.is_file() else None,
+        }
+    rel_input = _repo_relative(input_path)
 
     manifest = {
         "schema_version": data["schema_version"],
@@ -671,6 +712,7 @@ def build_all_figures(input_path: Path, out_dir: Path) -> dict[str, Any]:
         "git_commit": data.get("git_commit", "UNKNOWN"),
         "datapack_manifest_sha256": data["datapack_manifest_sha256"],
         "identity_status": data["identity_status"],
+        **reader_manifest,
         "figures": [
             {
                 "filename": p.name,
@@ -702,7 +744,19 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         "--out-dir",
         type=Path,
         default=default_out,
-        help="Directory where SVG/PNG figures and manifest.json will be written.",
+        help="Directory where SVG/PNG/JPG figures and manifest.json will be written.",
+    )
+    parser.add_argument(
+        "--summary-input",
+        type=Path,
+        default=DEFAULT_SUMMARY_INPUT,
+        help="hard_case_summary_v1 JSON for the poster/slide figures.",
+    )
+    parser.add_argument(
+        "--vega-results",
+        type=Path,
+        default=DEFAULT_VEGA_RESULTS,
+        help="e8_vega_results_v1 JSON; the chart shows a pending row while this file is absent.",
     )
     return parser.parse_args(argv)
 
@@ -710,7 +764,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     try:
-        manifest = build_all_figures(args.input, args.out_dir)
+        manifest = build_all_figures(args.input, args.out_dir, args.summary_input, args.vega_results)
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2
