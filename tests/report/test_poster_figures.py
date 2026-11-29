@@ -393,3 +393,28 @@ def test_printable_deck_is_generated_from_content() -> None:
 
     committed = (REPO_ROOT / "report" / "slides" / "slides_print.html").read_text(encoding="utf-8")
     assert committed == build_print.render_html(build_print.load_content())
+
+
+@pytest.mark.parametrize("field", ["follow_rate", "wrong_camera_s", "lost_s", "wrong_person_only_s"])
+def test_e8b_rule_baseline_must_match_b1_same_time(tmp_path: Path, field: str) -> None:
+    """Every E8b group scores its 1 Hz rule baseline at the same time points as B1_same_time; any mismatch is refused."""
+    def bump(d):
+        d["e8b"]["groups"]["QWEN7B"]["p2"]["b1_1hz"][field] += 1
+    with pytest.raises(ValueError, match="rule baseline"):
+        poster_figures.load_vega(_vega_file(tmp_path, bump))
+
+
+@pytest.mark.parametrize("where", ["poster", "slides"])
+def test_e8b_on_time_assumption_and_open_question_stay_together(where: str) -> None:
+    """The cloud reader's follow rate is quoted with its on-time assumption and the still-open comparison in one sentence;
+    the Qwen follow rate is marked as already assuming on-time answers."""
+    text = poster_text() if where == "poster" else " ".join(deck_strings())
+    groups = VEGA["e8b"]["groups"]
+    oai_rate = f"{groups['OAI']['p2']['model_1hz']['follow_rate'] * 100:.1f}%"
+    qwen_rate = f"{groups['QWEN7B']['p2']['model_1hz']['follow_rate'] * 100:.1f}%"
+    at = text.index(oai_rate)
+    sentence = text[text.rfind("；", 0, at):text.index("未驗證", at) + 3]
+    assert "即時" in sentence and "p95 約 5 秒" in sentence
+    assert f"假設即時仍只 {qwen_rate}" in text
+    block = poster_figures.load_vega(VEGA_RESULTS)
+    assert all("假設即時" in a["label"] for a in block["arms"] if a["id"] in ("QWEN7B", "OAI"))
