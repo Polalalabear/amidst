@@ -257,7 +257,7 @@ def test_poster_and_slides_quote_the_vision_patrol_results(where: str) -> None:
     latency = VEGA["latency"]
     expected = [f"{choice['vega_choice_hits']}/{choice['rounds_2plus']}"]
     if where == "poster":
-        # the poster conclusion gives Vega's follow rate next to the other picture readers (D447);
+        # the poster conclusion gives Vega's follow rate next to the other picture readers (D448);
         # the detailed numbers live in the comparison chart and in the deck
         assert VEGA["stop_rule"] == "STOP"
         expected = [f"Vega 跟對 {vega['follow_rate'] * 100:.1f}%"]
