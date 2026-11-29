@@ -53,6 +53,12 @@ def _list(items: list[str]) -> str:
     return "<ul>" + "".join(f"<li>{escape(item)}</li>" for item in items) + "</ul>"
 
 
+def _emphasised(text: str) -> str:
+    """``**text**`` marks the key points of a narrative paragraph."""
+    parts = text.split("**")
+    return "".join(f"<strong>{escape(part)}</strong>" if index % 2 else escape(part) for index, part in enumerate(parts))
+
+
 def render_body(page: dict[str, Any]) -> str:
     layout = page["layout"]
     callout = f'<div class="am-callout">{escape(page.get("callout", ""))}</div>'
@@ -80,12 +86,9 @@ def render_body(page: dict[str, Any]) -> str:
             for s in page["stats"]
         )
         return f'<div class="am-grid">{stats}</div>'
-    if layout == "columns":
-        columns = "".join(
-            f'<div class="am-column am-tone-{c["tone"]}"><h3>{escape(c["heading"])}</h3>{_list(c["bullets"])}</div>'
-            for c in page["columns"]
-        )
-        return f'<div class="am-columns">{columns}</div>'
+    if layout == "narrative":
+        paragraphs = "".join(f"<p>{_emphasised(text)}</p>" for text in page["paragraphs"])
+        return f'<div class="am-narrative">{paragraphs}</div>'
     raise ValueError(f"UNKNOWN_LAYOUT:{layout}")
 
 

@@ -12,11 +12,12 @@
 | **fig9** | `fig9_system_architecture`、`fig9_system_architecture_wide` | 系統架構與各模組使用的模型、技術；評分端隔離 | 海報（直式比例）、簡報（寬版） |
 | **fig10** | `fig10_decision_flow`、`fig10_decision_flow_wide` | 規則的選框、換鏡、接回，以及四個模型介入點 | 海報、簡報 |
 | **fig11** | `fig11_scenario_types` | 四種困難情境示意與段數（3／5／6／2） | 海報、簡報 |
-| **fig12** | `fig12_hard_case_summary`、`fig12_hard_case_summary_wide` | 困難劇本綜合數據：跟對率、錯人秒、錯鏡秒、失聯秒（十六段、二十八段、視覺輪巡三段） | 海報、簡報 |
+| **fig12** | `fig12_hard_case_summary` | 各做法的跟對率對照同一批劇本的規則基準（啞鈴圖，右欄為百分點差距） | 海報 |
+| **fig12 寬版** | `fig12_hard_case_summary_wide` | 四指標明細：跟對率、錯人秒、錯鏡秒、失聯秒（十六段、二十八段、視覺輪巡三段） | 簡報 |
 
 - 輸入：[`hard_case_summary_input.json`](hard_case_summary_input.json)（`hard_case_summary_v1`）。每個數字轉錄自 `main` 上的結果紀錄，來源檔、章節與 SHA-256 列在 `sources`；`tests/report/test_poster_figures.py` 會解析那些紀錄逐值核對。
 - 參數來源（架構與流程圖）：規則追蹤器 `src/amidst/live_mode/tracker.py`（4 m 閘門、0.4 s 換鏡、3 s 失聯；設定 `scripts/evaluation/e3_f4_run.py`）、模型接手 `src/amidst/live_mode/aopen/`、交接建議 `src/amidst/evaluation/e8_handoff.py`。
-- **視覺輪巡（Vega）：已填。** 輸入是 `report/data/e8_vega_results.json`（`report.e8_vega_results.v1`，`status: COMPLETE`，`final_run: r2`，SHA-256 記在 `manifest.json`）。綜合圖第三區取頂層 `groups` 的 `B1_same_time`（規則，同時間點）與 `VEGA`（每秒一次），四個指標原值；`stop_rule: STOP` 時架構圖與流程圖標「測試後停止」。讀取程式要求頂層 `groups` 與 `final_run` 一致、錯鏡秒不大於錯人秒；檔案缺席或 `status: PENDING` 時畫「結果待補」，其他格式錯誤會讓出圖失敗。輸入 JSON 的 `vega` 區塊只提供待補時的文字，其中的 `expected_schema` 是舊草案，以結果檔實際格式為準。圖上讀數的限制：棄答時沿用上一個框，所以 Vega 的失聯秒是 0，這不代表比規則好。
+- **視覺輪巡（Vega）：已填。** 輸入是 `report/data/e8_vega_results.json`（`report.e8_vega_results.v1`，`status: COMPLETE`，`final_run: r2`，SHA-256 記在 `manifest.json`）。兩張 fig12 的視覺輪巡區取頂層 `groups` 的 `B1_same_time`（規則，同時間點）與 `VEGA`（每秒一次），四個指標原值；`stop_rule: STOP` 時架構圖與流程圖標「測試後停止」。讀取程式要求頂層 `groups` 與 `final_run` 一致、錯鏡秒不大於錯人秒；檔案缺席或 `status: PENDING` 時畫「結果待補」，其他格式錯誤會讓出圖失敗。輸入 JSON 的 `vega` 區塊只提供待補時的文字，其中的 `expected_schema` 是舊草案，以結果檔實際格式為準。圖上讀數的限制：棄答時沿用上一個框，所以 Vega 的失聯秒是 0，這不代表比規則好。
 - 版面檢查：裝有 `PingFang TC`（本組圖的基準字型）時，任何文字超框或重疊都會讓 `build_figures.py` 失敗；沒有該字型時只印警告，輸出不應提交。
 - fig1–fig8 是紀錄用的證據圖，保留內部實驗代號，海報與簡報不再引用。
 

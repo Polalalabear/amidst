@@ -32,10 +32,15 @@ type PageData = {
   rows?: string[][];
   cards?: { tone: string; heading: string; body: string }[];
   stats?: { tone: string; value: string; label: string; detail: string }[];
-  columns?: { tone: string; heading: string; bullets: string[] }[];
+  paragraphs?: string[];
 };
 
 const pagesData = content.pages as PageData[];
+
+/** `**text**` marks the key points of a narrative paragraph. */
+function emphasised(text: string): ReactNode[] {
+  return text.split('**').map((part, index) => (index % 2 ? <strong key={part}>{part}</strong> : part));
+}
 
 function body(page: PageData): ReactNode {
   switch (page.layout) {
@@ -103,18 +108,11 @@ function body(page: PageData): ReactNode {
           </Steps>
         </div>
       );
-    case 'columns':
+    case 'narrative':
       return (
-        <div className="am-columns">
-          {page.columns?.map((column) => (
-            <div key={column.heading} className={`am-column am-tone-${column.tone}`}>
-              <h3>{column.heading}</h3>
-              <ul>
-                {column.bullets.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
+        <div className="am-narrative">
+          {page.paragraphs?.map((paragraph) => (
+            <p key={paragraph}>{emphasised(paragraph)}</p>
           ))}
         </div>
       );

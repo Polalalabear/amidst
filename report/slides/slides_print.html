@@ -70,8 +70,8 @@ html, body { margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-col
 </section>
 <section class="am-page">
 <div class="am-kicker">結論與限制</div>
-<h1 class="am-title">目前的結論，以及還不能說的事</h1>
-<div class="am-body"><div class="am-columns"><div class="am-column am-tone-rule"><h3>預先登記假設的判定</h3><ul><li>Agent 附掛規則：三項皆不成立</li><li>Agent 完全接手：三項不成立，一項（重現鏡頭排序）無法判斷</li><li>改良提示對原提示：無法判斷（不等於沒有差異）</li><li>改良提示對規則：改良後仍未證實優於現有規則</li></ul></div><div class="am-column am-tone-api"><h3>研究限制</h3><ul><li>合成場景，劇本彼此相關</li><li>部分模型組只跑一次或屬探索性</li><li>視覺輪巡只測 3 段，提示實際 token 數 UNKNOWN</li><li>本機模型用雲端 GPU，延遲不代表展示機</li><li>不確認身分，不判斷實體安全與可通行性</li></ul></div><div class="am-column am-tone-laya"><h3>結論與下一步</h3><ul><li>目前展示系統以規則基準為預設</li><li>看圖路線停止；再試需換更大模型或校準棄答</li><li>換鏡建議先經下一次觀測確認再採用</li><li>擴充場景，並以真實影像驗證</li></ul></div></div></div>
+<h1 class="am-title">結論、建議配置與限制</h1>
+<div class="am-body"><div class="am-narrative"><p><strong>目前的證據支持以規則基準做追蹤決策。</strong>預先登記的假設中，Agent 附掛規則的三項<strong>皆不成立</strong>，完全接手三項不成立、一項無法判斷；改良提示相對原提示<strong>無法判斷</strong>，相對規則<strong>改良後仍未證實優於現有規則</strong>。<strong>這個題目設計下，本機模型輸給規則</strong>；<strong>Vega 0.8B 在此輸入設計下不能用於選人</strong>（119 輪全部棄答，命中 50/119、亂猜 43.1），延遲 p50／p95 為 0.489／0.510 秒。</p><p><strong>建議配置（尚未全部實作）。</strong>追蹤與換鏡只由<strong>規則基準</strong>決定，它也是退路。<strong>雲端多模態 API</strong> 解析一句話查詢（已實作），並在規則拿不準時給非同步第二意見，只當建議、逾時作廢（尚未實作）。<strong>Laya</strong> 不放進系統；<strong>Qwen2.5-VL 7B</strong> 不進展示版，最多當 API 不可用時的本機替代，需先驗證。</p><p><strong>限制與下一步。</strong>合成場景，部分結果只跑一次或屬探索性；視覺輪巡僅 3 段，提示的實際 token 數 UNKNOWN。下一步驗證換鏡建議經新觀測確認再採用，並擴充到真實影像。人物身分一律未確認。</p></div></div>
 <div class="am-foot"><span>人物身分一律視為未確認（UNCONFIRMED）</span><span>10 / 10</span></div>
 </section>
 </body>

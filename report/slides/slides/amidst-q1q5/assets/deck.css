@@ -40,7 +40,7 @@
 .am-design img { display: block; width: 1640px; margin: 0 auto 34px; background: #fff; border-radius: 12px; }
 .am-design ul { list-style: none; }
 .am-design li { font-size: 31px; line-height: 1.55; padding-left: 34px; position: relative; margin-top: 10px; }
-.am-design li::before, .am-column li::before { content: ""; position: absolute; left: 4px; top: 0.66em; width: 13px; height: 13px;
+.am-design li::before { content: ""; position: absolute; left: 4px; top: 0.66em; width: 13px; height: 13px;
   border-radius: 50%; background: var(--tone, var(--rule)); }
 
 .am-table { border-collapse: collapse; width: 100%; background: #fff; }
@@ -55,9 +55,7 @@
 .am-label { font-size: 31px; font-weight: 600; margin-top: 8px; }
 .am-detail { font-size: 29px; line-height: 1.6; color: var(--ink-2); margin-top: 14px; }
 
-.am-columns { display: flex; gap: 30px; align-items: stretch; }
-.am-column { flex: 1; background: #fff; border: 1px solid var(--line); border-top: 10px solid var(--tone, var(--rule));
-  border-radius: 16px; padding: 32px 34px 38px; min-height: 620px; }
-.am-column h3 { font-size: 38px; font-weight: 600; margin-bottom: 18px; }
-.am-column ul { list-style: none; }
-.am-column li { font-size: 33px; line-height: 1.6; padding-left: 34px; position: relative; margin-top: 24px; }
+.am-narrative { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 34px 52px 40px; }
+.am-narrative p { font-size: 32px; line-height: 1.75; color: var(--ink-2); margin-top: 20px; text-align: justify; }
+.am-narrative p:first-child { margin-top: 0; }
+.am-narrative strong { color: var(--ink); font-weight: 600; }
