@@ -21,7 +21,7 @@ export const ESTIMATE_REASON_TEXT = Object.freeze({
   FOOT_TRUNCATED_AT_FRAME_BOTTOM: '腳點被畫面底邊截斷，無法估計位置',
   GROUND_PROJECTION_UNDEFINED: '地面投影無定義（框座標或投影結果不是有限數），無法估計位置',
 });
-export function estimateUnknownText(reason) {
+export function estimateUnknownText(reason, showReasonCodes = true) {
   if (reason == null || reason === 'ESTIMATE_SOURCE_MISSING') return SCENE3D_LEGEND.estimateAbsent;
   const displayReasons = {
     LAST_OBSERVED_US_INVALID: '最後觀測時間缺少或無效',
@@ -31,9 +31,9 @@ export function estimateUnknownText(reason) {
     RUN_CLOCK_MISSING: '目前 run 的時鐘缺少',
     SOURCE_CLOCK_MISMATCH: '估計來源時鐘與目前 run 不符',
   };
-  if (Object.hasOwn(displayReasons, reason)) return `估計位置 UNKNOWN：${displayReasons[reason]}（${reason}）`;
-  const text = Object.hasOwn(ESTIMATE_REASON_TEXT, reason) ? ESTIMATE_REASON_TEXT[reason] : null;
-  return text ? `估計位置 UNKNOWN：${text}（${reason}）` : `估計位置 UNKNOWN（${reason}）`;
+  const text = Object.hasOwn(displayReasons, reason) ? displayReasons[reason]
+    : Object.hasOwn(ESTIMATE_REASON_TEXT, reason) ? ESTIMATE_REASON_TEXT[reason] : null;
+  return `估計位置 UNKNOWN${text ? ' · ' + text : ''}${showReasonCodes ? '（' + reason + '）' : ''}`;
 }
 
 const isPair = v => Array.isArray(v) && v.length === 2 && v.every(Number.isFinite);
@@ -125,13 +125,13 @@ export function scene3dStateText(view) {
   return ({ON_CAMERA: '追蹤中', GAP: '盲區（未見目標）', LOST: '目標遺失', PENDING: '目標尚未出現'})[view?.singleView?.segmentKind] ?? '追蹤狀態 UNKNOWN';
 }
 
-export function estimateSummaryText(estimate) {
+export function estimateSummaryText(estimate, showReasonCodes) {
   return estimate.status === 'INFERRED'
     ? `系統估計（推論） · 不確定範圍 ${Number.isFinite(estimate.uncertaintyM) ? `${estimate.uncertaintyM} m` : 'UNKNOWN'} · 身分未確認`
-    : estimateUnknownText(estimate.reason);
+    : estimateUnknownText(estimate.reason, showReasonCodes);
 }
 
-export function buildScene3dModel({ view = null, cameraAsset = null, estimate = null } = {}) {
+export function buildScene3dModel({ view = null, cameraAsset = null, estimate = null, showReasonCodes = true } = {}) {
   const single = view?.singleView ?? {};
   const currentTUs = Number.isFinite(view?.currentTUs) ? view.currentTUs : 0;
   const kind = single.segmentKind ?? SCENE3D_UNKNOWN;
@@ -149,7 +149,7 @@ export function buildScene3dModel({ view = null, cameraAsset = null, estimate = 
   const lastSwitch = switches.at(-1) ?? null;
   const clipped = est.status === 'INFERRED' && est.wallSegments.length > 0 && Number.isFinite(est.uncertaintyM);
   const legend = [SCENE3D_LEGEND.frustum];
-  if (est.status === SCENE3D_UNKNOWN) legend.push(estimateUnknownText(est.reason));
+  if (est.status === SCENE3D_UNKNOWN) legend.push(estimateUnknownText(est.reason, showReasonCodes));
   else legend.push(clipped ? SCENE3D_LEGEND.clipped : SCENE3D_LEGEND.noWalls);
   return {
     available: cameras.length > 0,
@@ -157,7 +157,7 @@ export function buildScene3dModel({ view = null, cameraAsset = null, estimate = 
     currentTUs,
     segmentKind: kind,
     stateText: scene3dStateText(view),
-    estimateText: estimateSummaryText(est),
+    estimateText: estimateSummaryText(est, showReasonCodes),
     activeCameraId: single.activeCameraId ?? null,
     lastObservedCameraId: single.lastObservedCameraId ?? null,
     cameras,

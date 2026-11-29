@@ -205,8 +205,13 @@ def validate_track_request(
         raise CoreRequestError('FORBIDDEN_INFERENCE_INPUT')
     if 'manual_seed' in request:   # F3 (#657): the operator re-selects the target (a local track, from a given time); identity stays UNCONFIRMED
         ms = request['manual_seed']
-        if (not isinstance(ms, Mapping) or set(ms) != {'track_ref', 'at_us'} or not isinstance(ms['track_ref'], str) or not ms['track_ref']
-                or type(ms['at_us']) is not int or ms['at_us'] < 0):
+        if not isinstance(ms, Mapping):
+            raise CoreRequestError('FORBIDDEN_INFERENCE_INPUT')
+        by_track = (set(ms) == {'track_ref', 'at_us'} and isinstance(ms['track_ref'], str) and bool(ms['track_ref'])
+                    and type(ms['at_us']) is int and ms['at_us'] >= 0)
+        by_observation = (set(ms) == {'observation_id'} and isinstance(ms['observation_id'], str)
+                          and bool(ms['observation_id']))
+        if not (by_track or by_observation):
             raise CoreRequestError('FORBIDDEN_INFERENCE_INPUT')
 
     for req_field in ('schema_version', 'session_ref', 'scene_id', 'run_id', 'region_ids', 'time'):

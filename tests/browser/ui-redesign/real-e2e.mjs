@@ -102,7 +102,8 @@ for(const [event,start,end,cameras]of[['B-05','13:00:00','13:00:08',2],['A4-1','
  check(search.hits?.length>0,event+' real search');await decoded(p,'#ui-case1 .ui-shot img',search.hits.length);
  await capture(p,event+'-case1',{status:search.status,hits:search.hits.length});
  if(await p.locator('#ui-q-search').getAttribute('data-open')==='true')await p.locator('#ui-q-search [aria-label=收起查詢窗]').click();
- await p.locator('#ui-case1 .ui-shot').first().click();await decoded(p,'.ui-lb-img',1);await p.getByRole('button',{name:'下一張',exact:true}).click();await decoded(p,'.ui-lb-img',1);await p.getByRole('button',{name:'上一張',exact:true}).click();await decoded(p,'.ui-lb-img',1);await p.keyboard.press('Escape');check(await p.locator('.ui-lightbox').count()===0,'lightbox arrows and Escape');
+ const firstCard=p.locator('#ui-case1 .ui-shot').first(), preview=firstCard.getByRole('button',{name:'看大圖',exact:true});
+ await (await preview.count() ? preview : firstCard).click();await decoded(p,'.ui-lb-img',1);await p.getByRole('button',{name:'下一張',exact:true}).click();await decoded(p,'.ui-lb-img',1);await p.getByRole('button',{name:'上一張',exact:true}).click();await decoded(p,'.ui-lb-img',1);await p.keyboard.press('Escape');check(await p.locator('.ui-lightbox').count()===0,'lightbox arrows and Escape');
  await p.goto(base+'?run='+event+'&screen=case2',{waitUntil:'domcontentloaded'});
  check(await p.locator('#ui-q-track .ui-class-count').count()===0,event+' tracking features contain names without counts');
  await p.locator('#ui-q-track [data-role=classes] [data-value=person]').click();await p.locator('#ui-track-start').fill(start);

@@ -59,7 +59,7 @@ export function mount({store,api,root=document,fetchImpl=globalThis.fetch,fixtur
     const scope=s.q2.resolved_scope??{};
     const key=`${scope.scene_id}:${scope.run_ids?.[0]}`;
     if(mapKey!==key){mapKey=key;map=await data.cameraMap({scene_id:scope.scene_id,run_id:scope.run_ids?.[0]});if(token!==generation)return;}
-    physical=await data.physical({responseRef:ref,asOfUs,timeline});
+    physical=s.responseOrigin==='RECORDED' ? null : await data.physical({responseRef:ref,asOfUs,timeline});
     if(token!==generation)return;
     if(toggle.checked)external=await data.external({responseRef:ref,asOfUs,timeline});
     if(token===generation)render();
