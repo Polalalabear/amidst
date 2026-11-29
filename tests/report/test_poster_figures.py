@@ -411,7 +411,7 @@ def test_e8b_on_time_assumption_and_open_question_stay_together(where: str) -> N
     the Qwen follow rate is marked as already assuming on-time answers."""
     if where == "poster":  # one HTML block element at a time, so a sentence never spans two paragraphs
         raw = re.sub(r"<(style|script)\b.*?</\1>", " ", POSTER_HTML.read_text(encoding="utf-8"), flags=re.S)
-        fields = [html.unescape(re.sub(r"<[^>]+>", "", block)) for block in re.split(r"</(?:p|li|h\d|div|figcaption)>", raw)]
+        fields = [html.unescape(re.sub(r"<[^>]+>", "", block)) for block in re.split(r"</?(?:p|li|h\d|div|figcaption)\b[^>]*>", raw)]
     else:
         fields = list(deck_strings())
     groups = VEGA["e8b"]["groups"]
