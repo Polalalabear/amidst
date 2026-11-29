@@ -15,6 +15,10 @@ Environment (all server side):
                                 (same shape as the ``price_table`` in agent_decision params); no price -> PRICE_UNKNOWN -> denied
   AMIDST_API_USAGE_DIR          ledger dir (default <repo>/local/evidence/api-usage)
 
+Audio calls (TTS / transcription, #836) are priced per character (``usd_per_mchar``) or per audio minute
+(``usd_per_audio_minute``) in the same price file and go through ``ApiGuard.run_audio``; the ledger row then also holds
+``characters`` / ``audio_minutes`` (prompt/completion tokens stay null).
+
 Ledger rows (JSONL, ``usage.jsonl``) hold only: ts, caller, model, outcome, reason, prompt_tokens, completion_tokens,
 cached_tokens, est_cost_usd. Never a key, header, prompt or response. Unknown usage is charged at the worst-case estimate.
 """
@@ -117,6 +121,24 @@ def estimate_cost(prices: Mapping | None, model: str, prompt_tokens: int, comple
     return cost if math.isfinite(cost) and pin >= 0 and pout >= 0 else None
 
 
+def estimate_audio_cost(prices: Mapping | None, model: str, *, characters: int | None = None, minutes: float | None = None) -> float | None:
+    """USD for an audio call priced per character (TTS: ``usd_per_mchar``, per million characters) or per audio minute
+    (``usd_per_audio_minute``). None when the model, the price or the quantity is unusable, so a bad table never looks free."""
+    price = (prices or {}).get(model) if isinstance(prices, Mapping) else None
+    try:
+        if characters is not None and 'usd_per_mchar' in price:
+            qty, rate, per = characters, float(price['usd_per_mchar']), 1e6
+        elif minutes is not None and 'usd_per_audio_minute' in price:
+            qty, rate, per = minutes, float(price['usd_per_audio_minute']), 1.0
+        else:
+            return None
+        if isinstance(qty, bool) or not isinstance(qty, (int, float)) or not math.isfinite(qty) or qty < 0 or not math.isfinite(rate) or rate < 0:
+            return None
+        return qty * rate / per
+    except (TypeError, KeyError, ValueError):
+        return None
+
+
 def response_cached_tokens(value: object, prompt_tokens: int | None) -> int | None:
     """Read only response usage (Responses, parsed Responses, or Chat); never retain the body.
 
@@ -191,17 +213,18 @@ class ApiGuard:
             if row.get('outcome') != 'DENIED':
                 self._unpersisted.append(row)
 
-    def _row(self, caller, model, outcome, reason, pt, ct, cost, cached=None) -> dict:
-        return {'ts': datetime.fromtimestamp(self._clock(), timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'caller': caller, 'model': model,
+    def _row(self, caller, model, outcome, reason, pt, ct, cost, cached=None, extra=None) -> dict:
+        return {**(extra or {}), 'ts': datetime.fromtimestamp(self._clock(), timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'caller': caller, 'model': model,
                 'outcome': outcome, 'reason': reason, 'prompt_tokens': pt, 'completion_tokens': ct, 'cached_tokens': cached,
                 'est_cost_usd': None if cost is None else round(cost, 9)}
 
     # -- gate -------------------------------------------------------------------------------------------------
-    def _check(self, model, est_prompt, max_out) -> tuple[str | None, float | None]:
+    def _check(self, model, est_prompt, max_out, cost=None) -> tuple[str | None, float | None]:
         c = self.config
         if not c.enabled:
             return 'API_DISABLED', None
-        cost = estimate_cost(c.prices, model, est_prompt, max_out)
+        if cost is None:
+            cost = estimate_cost(c.prices, model, est_prompt, max_out)
         if cost is None:
             return 'PRICE_UNKNOWN', None
         if est_prompt + max_out > c.max_tokens_per_call:
@@ -274,6 +297,37 @@ class ApiGuard:
         return GuardResult(True, None, value, charged)
 
 
+    def run_audio(self, caller: str, model: str, *, characters: int | None = None, minutes: float | None = None,
+                  fn: Callable[[], object]) -> GuardResult:
+        """Gate and run one audio call (TTS by characters, transcription by audio minutes). Same caps, rate limit, ledger and
+        denial behaviour as ``run``. The quantity is known before the call, so the charge is the quantity x price (the
+        estimate); an exception from ``fn`` is still charged and re-raised."""
+        if not (isinstance(caller, str) and _CALLER.fullmatch(caller) and isinstance(model, str) and _MODEL.fullmatch(model)):
+            raise ValueError('invalid caller or model')
+        qty = {'characters': characters} if characters is not None else {'audio_minutes': minutes}
+        cost = estimate_audio_cost(self.config.prices, model, characters=characters, minutes=minutes)
+        with self._lock:
+            reason, cost = self._check(model, 0, 0, cost) if cost is not None else ('PRICE_UNKNOWN' if self.config.enabled else 'API_DISABLED', None)
+            if reason is not None:
+                self._append(self._row(caller, model, 'DENIED', reason, None, None, None, extra=qty))
+                return GuardResult(False, reason, None, cost)
+            self._starts.append(self._clock())
+            self._pending_usd += cost
+            self._pending_calls += 1
+        value, outcome, error = None, 'OK', None
+        try:
+            value = fn()
+        except BaseException as exc:  # noqa: BLE001
+            outcome, error = 'ERROR', exc
+        with self._lock:
+            self._pending_usd = max(0.0, self._pending_usd - cost)
+            self._pending_calls = max(0, self._pending_calls - 1)
+            self._append(self._row(caller, model, outcome, None, None, None, cost, extra=qty))
+        if error is not None:
+            raise error
+        return GuardResult(True, None, value, cost)
+
+
 _SHARED: dict = {}
 
 
@@ -308,6 +362,20 @@ def estimate_run(*, questions: int, model: str, avg_prompt_tokens: int, avg_outp
             ('DAILY_CALL_CAP', calls > config.max_calls_per_day),
             ('DAILY_COST_CAP', per_call * calls > config.max_usd_per_day),
             ('TOTAL_BUDGET', per_call * calls > config.max_usd_total)) if hit]
+    return out
+
+
+def estimate_audio_run(*, model: str, calls: int, characters_per_call: int | None = None, minutes_per_call: float | None = None,
+                       prices: Mapping | None = None, config: GuardConfig | None = None) -> dict:
+    """Dry-run for audio calls (TTS / transcription); shown to the user before any paid run."""
+    per_call = estimate_audio_cost(prices, model, characters=characters_per_call, minutes=minutes_per_call)
+    out = {'model': model, 'calls': calls, 'characters_per_call': characters_per_call, 'minutes_per_call': minutes_per_call,
+           'price_known': per_call is not None, 'est_cost_per_call_usd': None if per_call is None else round(per_call, 6),
+           'est_total_usd': None if per_call is None else round(per_call * calls, 6)}
+    if config is not None and per_call is not None:
+        out['would_exceed'] = [name for name, hit in (
+            ('PER_CALL_COST_CAP', per_call > config.max_usd_per_call), ('DAILY_CALL_CAP', calls > config.max_calls_per_day),
+            ('DAILY_COST_CAP', per_call * calls > config.max_usd_per_day), ('TOTAL_BUDGET', per_call * calls > config.max_usd_total)) if hit]
     return out
 
 
