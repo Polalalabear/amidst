@@ -29,7 +29,7 @@
 - `D124`：重新渲染的 run 家族（`scripts/check_event_run_bundle.py:55`、`docs/engineering/R004_D124_RERENDER_RECEIPT.md`）。
 - `ACTUAL_BLENDER`：`source_kind`（Blender 實際渲染來源，`qrun(..., source_kind)`）。
 - `自動種子`：追蹤起點由系統自動選取（`frontend/workbench-v2/core-search-track-model.mjs:751` `AUTO_SEED_LABEL`；`docs/operations/DEMO_SCRIPT_ACCEPTANCE_V1.md` D137）。
-- `SYNTHETIC`、`P1 v4`：資料來源與素材包版本（`docs/operations/DEMO_RUNBOOK_20261104.md`）。
+- `SYNTHETIC`、`P1 v4`：資料來源與素材包版本（`docs/archive/operations/DEMO_RUNBOOK_20261104.md`）。
 
 ## 顯示位置
 

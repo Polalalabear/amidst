@@ -2,13 +2,13 @@
 
 > **2026-11-19 註（D338，#631）：本手冊的埠號與啟動方式已過時，只保留作 11-04 demo 的歷史紀錄。** 本文的 8765（段 B live）、8766（段 A 錄製）、8767（A2 範例）、8780（段 C 複雜事件）是 11-04 的三程序版面。現行：
 > - 工作台 workbench-v2 在 **8785**，由 `scripts/serve_demo_integration.py` 提供，啟動檔 `start_445_demo.command`，`local/demo-pin.json` 鎖定 commit（AGENTS.md、DEVELOPMENT_RULES；舊 `frontend/workbench/` 已於 D268 下線）。
-> - LIVE 即時模式在 **8791**（`start_live_mode.command`；規格 [`LIVE_MODE_AB_V1.md`](../specs/LIVE_MODE_AB_V1.md)、[Q1Q5_PRODUCT_SPEC §4.4](../specs/Q1Q5_PRODUCT_SPEC.md)）。
+> - LIVE 即時模式在 **8791**（`start_live_mode.command`；規格 [`LIVE_MODE_AB_V1.md`](../../specs/LIVE_MODE_AB_V1.md)、[Q1Q5_PRODUCT_SPEC §4.4](../../specs/Q1Q5_PRODUCT_SPEC.md)）。
 > - 收尾步驟裡的「`git checkout main` 換回主線」不適用於 `~/amidst`（8785 pin 資料夾，不切分支，D218）。
 
 > 2026-11-08 起依 D132，GitHub 已整合成四個大問題：A #445（Demo 驗收）、B #479（實驗紀錄）、C #486（大掃除）、D #489（Agentic）。文中舊編號已關閉，括號內註明併入的大問題，以 #93 為準。
 
 - 狀態：依 `mainline/q1q5`@`97030cd`（tree `112229a`）於 2026-11-03 實測整理；攝影機時間標籤依 #404（已關閉，見 #93）@`4fbd8c2`；後端候選快照 403 修正依 #403（已關閉，見 #93）@`6d029ce`；複雜事件播放依 #399（已關閉，見 #93）@`02afeb3`。實測結果與 P1／P2／P3 清單在 [#279（已關閉，見 #93）](https://github.com/Polalalabear/amidst/issues/279) 的實際產出留言。
-- 作者：Claude（Sonnet 5.5 / high）。對照：[`docs/agents/Q1Q5_DEMO_SCRIPT.md`](../agents/Q1Q5_DEMO_SCRIPT.md)（講稿與四條界線）、[`docs/agents/Q1Q5_BROWSER_ACCEPTANCE.md`](../agents/Q1Q5_BROWSER_ACCEPTANCE.md)、[`Q1Q5_DEMO_LAUNCH.md`](Q1Q5_DEMO_LAUNCH.md)。
+- 作者：Claude（Sonnet 5.5 / high）。對照：[`docs/agents/Q1Q5_DEMO_SCRIPT.md`](../../agents/Q1Q5_DEMO_SCRIPT.md)（講稿與四條界線）、[`docs/agents/Q1Q5_BROWSER_ACCEPTANCE.md`](../../agents/Q1Q5_BROWSER_ACCEPTANCE.md)、[`Q1Q5_DEMO_LAUNCH.md`](../../operations/Q1Q5_DEMO_LAUNCH.md)。
 - 範圍：桌機瀏覽器，視窗寬 ≥1280（建議 1440×900）。Demo 播放**預錄影片**；B-05a 是 live 但預期 fail-closed（D113）；複雜事件段**只有影像、無推論、無身分**。
 - 本手冊不含 GT、劇本事件、真實路徑或標準答案；路徑一律用變數，不寫家目錄絕對路徑。
 - 路徑變數（D171、D218）：先在 repo 根（`~/amidst`）執行 `export AMIDST_ARTIFACTS="${AMIDST_ARTIFACTS:-$PWD/local/evidence}"`。舊的 `~/amidst-artifacts`、`~/amidst-demo-state` 已不再使用；state 目錄在 `$AMIDST_ARTIFACTS/demo-state/`（LOCAL，不進 git）。 <!-- local-ref-ignore -->
@@ -171,7 +171,7 @@ node frontend/event-viewer/server.mjs --root "$AMIDST_ARTIFACTS/r004-cx7-d115-20
 講稿要點（必講）：
 
 1. 「這一段**只有影像，沒有任何推論**：沒有追蹤、沒有路線、沒有時間窗、沒有身分判斷。我們只是把複雜事件的各鏡頭畫面放在同一個時鐘上同步播。」
-2. 「這些事件包含一個窗口內多次回到原鏡頭、長時間 LOST、重疊交接、新增鏡頭或路線——**目前的評分器與規則還判斷不了**，這就是第二條線（Line 2，複雜場景）要研究的：盲區區間假設、以負面證據剪枝、可達區域的假設束。研究路線與 D79 決策視窗見 [`docs/evaluation/Q5_DECISION_WINDOW_D79.md`](../evaluation/Q5_DECISION_WINDOW_D79.md)、[兩線計畫](../agents/Q1Q5_TWO_LINE_PLAN_20261027.md)。」
+2. 「這些事件包含一個窗口內多次回到原鏡頭、長時間 LOST、重疊交接、新增鏡頭或路線——**目前的評分器與規則還判斷不了**，這就是第二條線（Line 2，複雜場景）要研究的：盲區區間假設、以負面證據剪枝、可達區域的假設束。研究路線與 D79 決策視窗見 [`docs/evaluation/Q5_DECISION_WINDOW_D79.md`](../../evaluation/Q5_DECISION_WINDOW_D79.md)、[兩線計畫](../../agents/Q1Q5_TWO_LINE_PLAN_20261027.md)。」
 3. 「資料是工程模擬（ENGINEERING），不是真實監視畫面；身分 UNCONFIRMED，物理通行 UNKNOWN。」
 
 只能讀 safe 區：頁面與 server 只送 `A4-1|B4-1/safe/media/<camera>/NNNNNN.png`；`/gt_private/*`、`..`、符號連結一律被拒（2026-11-03 實測 `/gt_private/`、`/gt_private/x`、`/media/B4-1/../gt_private/a` 皆 404）。

@@ -1,6 +1,6 @@
 #!/bin/bash
 # 一鍵啟動 2026-11-04 demo 的全部進程（段 A 錄製、段 B live、段 C 複雜事件），印出工作台網址並開瀏覽器。
-# 指令與參數照 docs/operations/DEMO_RUNBOOK_20261104.md 第 2、3、4 節；不需要、也不讀取 OpenAI key。
+# 指令與參數照 docs/archive/operations/DEMO_RUNBOOK_20261104.md 第 2、3、4 節；不需要、也不讀取 OpenAI key。
 # 可用環境變數覆蓋：P1_BUNDLE、CX7_ROOT、CX8_ROOT、STATE_PARENT、PYTHON、PORT_REC、PORT_LIVE、PORT_CX、NO_OPEN=1
 # 結束：在這個視窗按 Ctrl-C，會關掉三個子進程。
 set -u
