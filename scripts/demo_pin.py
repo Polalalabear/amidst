@@ -6,14 +6,16 @@
 
 The pin lives in ``<root>/local/demo-pin.json`` (git-ignored). ``approve`` records the
 current HEAD only for a clean tree and a gate result (``RESULT.txt`` from
-``scripts/demo_gate.py``) that is at most 24 hours old, has no FAIL line and has at least
-one PASS line. It does not compare the gate's ``target`` line with HEAD: do that before
-approving (``docs/operations/DEMO_8785_PIN.md``). With no pin file ``check`` passes with a
-note: the pin applies once the owner has approved a version.
+``scripts/demo_gate.py``) that is at most 24 hours old and has no FAIL line, lists every
+check of ``configs/demo_gate_v1.json`` as PASS, names HEAD in its ``target`` line and is
+sealed in the ``SHA256SUMS`` beside it (procedure: ``docs/operations/DEMO_8785_PIN.md``).
+With no pin file ``check`` passes with a note: the pin applies once the owner has approved
+a version.
 ``AMIDST_DEMO_ALLOW_UNPINNED=1`` skips the check (QA ports only). Standard library only.
 """
 import argparse
 import datetime
+import importlib.util
 import json
 import os
 import subprocess
@@ -55,6 +57,16 @@ def check():
     return 0
 
 
+def incomplete(gate, head):
+    """Why this gate result cannot pin ``head``, judged against this checkout's gate configuration."""
+    spec = importlib.util.spec_from_file_location('demo_gate', Path(__file__).resolve().with_name('demo_gate.py'))
+    demo_gate = importlib.util.module_from_spec(spec)
+    sys.dont_write_bytecode = True  # the pinned checkout stays untouched
+    spec.loader.exec_module(demo_gate)
+    config = demo_gate.load_config(Path(__file__).resolve().parents[1] / demo_gate.CONFIG_PATH)
+    return demo_gate.verify_result(config, gate, head)
+
+
 def approve(approved_by, gate):
     gate = Path(gate)
     if not approved_by.strip():
@@ -67,6 +79,9 @@ def approve(approved_by, gate):
     head, dirty = state()
     if dirty:
         raise SystemExit('CLEAN_TREE_REQUIRED')
+    problems = incomplete(gate, head)
+    if problems:
+        raise SystemExit('GATE_INCOMPLETE: ' + ' '.join(problems))
     PIN.parent.mkdir(parents=True, exist_ok=True)
     record = {'commit': head, 'approved_by': approved_by, 'date': datetime.date.today().isoformat(), 'gate': str(gate)}
     temporary = PIN.with_suffix('.tmp')

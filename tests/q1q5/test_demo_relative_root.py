@@ -56,6 +56,19 @@ def _git(cwd, *args):
     subprocess.run(['git', '-C', str(cwd), *args], check=True, capture_output=True)
 
 
+def _sealed_gate(tmp_path, head):
+    """A complete passing gate folder of ``head`` for the committed gate configuration."""
+    import demo_gate
+    config = demo_gate.load_config(REPO / demo_gate.CONFIG_PATH)
+    out = tmp_path / 'gate'
+    out.mkdir()
+    names = demo_gate.planned_checks(config) + [demo_gate.OVERALL]
+    (out / 'RESULT.txt').write_text(''.join(
+        f'{name} {head + "-clean" if name == "target" else "ok"} PASS\n' for name in names))
+    demo_gate.write_sums(out)
+    return out / 'RESULT.txt'
+
+
 def test_demo_pin_check_and_approve(tmp_path, monkeypatch):
     import demo_pin
     repo = tmp_path / 'repo'
@@ -72,9 +85,11 @@ def test_demo_pin_check_and_approve(tmp_path, monkeypatch):
     bad.write_text('unit PASS\ncore-e2e FAIL(see log)\n')
     with pytest.raises(SystemExit, match='GATE_NOT_PASSING'):
         demo_pin.approve('user', bad)
-    good = tmp_path / 'gate.txt'
-    good.write_text('unit PASS\ncore-e2e PASS\n')
-    assert demo_pin.approve('user', good) == 0
+    short = tmp_path / 'gate.txt'
+    short.write_text('unit PASS\ncore-e2e PASS\n')
+    with pytest.raises(SystemExit, match='GATE_INCOMPLETE'):
+        demo_pin.approve('user', short)
+    assert demo_pin.approve('user', _sealed_gate(tmp_path, demo_pin.state()[0])) == 0
     assert demo_pin.check() == 0
     (repo / 'new.txt').write_text('x')
     assert demo_pin.check() == 1  # dirty tree

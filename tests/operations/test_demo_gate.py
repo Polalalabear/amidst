@@ -1,13 +1,18 @@
 """Gate configuration, RESULT.txt format and fail-closed behaviour of scripts/demo_gate.py (#849).
 
-No server, browser, node or lsof is started: these run in CI on Linux.
+No candidate server and no real browser is started: these run in CI on Linux. The error-logging
+server wrapper is exercised with a tiny loopback server, the browser guard with a fake Playwright.
 """
 import copy
 import importlib.util
 import json
 import os
 import re
+import shutil
+import signal
 import subprocess
+import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -25,6 +30,7 @@ def load(name):
 gate_module = load('demo_gate')
 demo_pin = load('demo_pin')
 CONFIG_PATH = REPO / 'configs/demo_gate_v1.json'
+HEAD = 'c' * 40
 
 
 @pytest.fixture
@@ -53,16 +59,23 @@ def commit(path, files, message):
     run_git(path, 'commit', '-qm', message)
 
 
-def make_gate(tmp_path, config, *, environ=None, candidate=None, demo=None, base='HEAD', link_deps=False):
-    candidate = candidate or repository(tmp_path / 'candidate', {'a.txt': 'a\n'})
-    demo = demo or repository(tmp_path / 'demo', {'b.txt': 'b\n'})
+def shell(**extra):
+    return {'PATH': os.environ.get('PATH', ''), **extra}
+
+
+def make_gate(tmp_path, config, *, environ=None, candidate=None, demo=None, base='HEAD', clone_deps=False):
+    candidate = candidate or repository(tmp_path / 'candidate', {'.gitignore': 'local/\n'})
+    demo = demo or repository(tmp_path / 'demo', {'.gitignore': 'local/\n'})
     return gate_module.Gate(config, CONFIG_PATH, candidate, base, demo, tmp_path / 'out',
-                            environ=environ if environ is not None else {'PATH': os.environ.get('PATH', '')},
-                            link_deps=link_deps)
+                            environ=environ if environ is not None else shell(), clone_deps=clone_deps)
 
 
 def result_lines(gate):
     return (gate.out / 'RESULT.txt').read_text(encoding='utf-8').splitlines()
+
+
+def preflight_line(gate):
+    return next(line for line in result_lines(gate) if line.startswith('preflight '))
 
 
 # -- committed configuration
@@ -74,24 +87,36 @@ def test_committed_config_points_at_files_in_the_repository(config):
         assert (REPO / check['script']).is_file(), check['script']
     for suite in config['node_suites']:
         assert list(REPO.glob(suite['glob'])), suite['glob']
-    assert (REPO / 'scripts/qa_demo_update.py').is_file()
-    assert (REPO / 'scripts/start_q1q5_demo.py').is_file()
+    for script in ('qa_demo_update.py', 'start_q1q5_demo.py', 'demo_gate_serve.py', 'demo_gate_playwright.mjs'):
+        assert (REPO / 'scripts' / script).is_file()
 
 
 def test_committed_config_covers_the_last_gate(config):
     names = gate_module.planned_checks(config)
     for name in ('unit-node-workbench-v2', 'unit-node-live', 'unit-pytest', 'dependency-smoke', 'rule-real-e2e-900',
                  'rule-real-e2e-1300', 'recorded-full-flow', 'red-b1-demo', 'recorded-query-followups',
-                 'b05-replay-server', 'paid-calls', 'source-unchanged'):
+                 'b05-replay-server', 'candidate-server-log', 'b05-replay-log', 'paid-calls', 'source-unchanged'):
         assert name in names
     for test in ('test_service_core_track', 'test_api', 'test_cross_camera_demo', 'test_demo_track_boxes',
                  'test_nl_query_parse', 'test_clock_mapping'):
         assert f'tests/q1q5/{test}.py' in config['pytest']['paths']
     assert {'AMIDST_DEMO_HOME', 'AMIDST_ROOT_8CAM'} <= set(config['required_env'])
-    real = [c for c in config['browser'] if c['kind'] == 'real-e2e']
-    assert sorted(c['env']['UI_QA_HEIGHT'] for c in real) == ['1300', '900']
-    assert all(c['env']['UI_QA_REQUIRE_8CAM'] == '1' for c in real)
+    browser = {c['name']: c for c in config['browser']}
+    assert [browser[n]['env']['UI_QA_HEIGHT'] for n in ('rule-real-e2e-900', 'rule-real-e2e-1300')] == ['900', '1300']
+    assert all(c['env']['UI_QA_REQUIRE_8CAM'] == '1' for c in config['browser'] if c['kind'] == 'real-e2e')
+    assert {n: c['min_checks'] for n, c in browser.items()} == {
+        'rule-real-e2e-900': 363, 'rule-real-e2e-1300': 363, 'recorded-full-flow': 91, 'red-b1-demo': 20,
+        'recorded-query-followups': 24}
+    assert browser['red-b1-demo']['request_mode'] == 'RULES'
     assert {8785, 8791} <= set(config['protected_ports'])
+
+
+def test_allowed_skips_name_tests_that_exist(config):
+    sources = ''.join(p.read_text(encoding='utf-8') for p in (REPO / 'frontend/live-mode/test').glob('*.test.mjs'))
+    live = next(s for s in config['node_suites'] if s['name'] == 'unit-node-live')
+    assert len(live['allowed_skips']) == 2
+    for name in live['allowed_skips']:
+        assert f"'{name}'" in sources, name
 
 
 def test_replay_manifest_pin_matches_the_server_pin(config):
@@ -106,11 +131,14 @@ def test_replay_manifest_pin_matches_the_server_pin(config):
     (lambda c: c.update(skip_missing_env=True), 'unknown'),
     (lambda c: c.update(required_env=['AMIDST_DEMO_HOME']), 'demo-roots'),
     (lambda c: c.update(protected_ports=[8791]), '8785'),
+    (lambda c: c['required_paths'].remove(gate_module.PLAYWRIGHT), 'playwright'),
     (lambda c: c['browser'][0].update(kind='exit-code-only'), 'browser.kind'),
+    (lambda c: c['browser'][0].pop('min_checks'), 'missing'),
     (lambda c: c['browser'][1].update(name=c['browser'][0]['name']), 'duplicate'),
     (lambda c: c['browser'][0].update(name='two words'), 'names:format'),
     (lambda c: c['browser'][0]['env'].update(UI_QA_BASE_URL='{pin_url}'), 'placeholder'),
-    (lambda c: c['browser'][0]['env'].update(G1_PIN_URL='http://127.0.0.1:8785'), 'forbidden'),
+    (lambda c: c['browser'][0]['env'].update(UI_QA_BASE_URL='http://127.0.0.1:8785'), 'literal-url'),
+    (lambda c: c['browser'][0]['env'].update(G1_PIN_URL='{workbench_url}'), 'forbidden'),
     (lambda c: c['pytest'].update(paths=['/etc/passwd']), 'relative-path'),
     (lambda c: c['pytest'].update(max_skipped=-1), 'max_skipped'),
     (lambda c: c['node_suites'].clear(), 'node_suites'),
@@ -125,10 +153,16 @@ def test_invalid_configuration_is_rejected(tmp_path, config, change, code):
         gate_module.load_config(path)
 
 
-# -- RESULT.txt and demo_pin.py approve
+def test_command_line_offers_no_way_to_replace_the_check_list(capsys):
+    with pytest.raises(SystemExit):
+        gate_module.main(['run', '--help'])
+    assert '--config' not in capsys.readouterr().out
 
-def approve(monkeypatch, tmp_path, result):
-    monkeypatch.setattr(demo_pin, 'state', lambda: ('c' * 40, ''))
+
+# -- RESULT.txt, sealing and demo_pin.py approve
+
+def approve(monkeypatch, tmp_path, result, head=HEAD):
+    monkeypatch.setattr(demo_pin, 'state', lambda: (head, ''))
     monkeypatch.setattr(demo_pin, 'PIN', tmp_path / 'pin/demo-pin.json')
     return demo_pin.approve('tester', result)
 
@@ -136,10 +170,11 @@ def approve(monkeypatch, tmp_path, result):
 def finished_gate(tmp_path, config, failing=()):
     gate = make_gate(tmp_path, config)
     gate.out.mkdir()
-    gate.head, gate.base = 'c' * 40, 'b' * 40
+    gate.head, gate.base = HEAD, 'b' * 40
     gate.facts['started'] = '2026-11-30T00:00:00+08:00'
     for name in gate_module.planned_checks(config):
-        gate.record(name, name not in failing, 'detail with FAIL inside a PASS line')
+        detail = f'{HEAD}-clean-checkout' if name == 'target' else 'detail with FAIL inside a PASS line'
+        gate.record(name, name not in failing, detail)
     return gate
 
 
@@ -150,19 +185,64 @@ def test_all_pass_result_is_accepted_by_demo_pin(tmp_path, config, monkeypatch):
     assert [line.split(' ')[0] for line in lines] == gate_module.planned_checks(config) + ['gate-overall']
     assert all(re.fullmatch(r'[a-z0-9-]+ \S+ PASS', line) for line in lines)
     assert lines[-1].startswith('gate-overall READY-candidate-cccccccc-')
+    assert not (gate.out / 'RESULT.tmp').exists()
     assert approve(monkeypatch, tmp_path, gate.out / 'RESULT.txt') == 0
-    assert (tmp_path / 'pin/demo-pin.json').is_file()
+    assert json.loads((tmp_path / 'pin/demo-pin.json').read_text())['commit'] == HEAD
 
 
 def test_one_failed_check_blocks_approval(tmp_path, config, monkeypatch):
     gate = finished_gate(tmp_path, config, failing={'red-b1-demo'})
     assert gate.finalize() is False
     lines = result_lines(gate)
-    assert [line for line in lines if line.endswith(' FAIL')] == [
-        line for line in lines if line.split(' ')[0] in ('red-b1-demo', 'gate-overall')]
+    assert [line.split(' ')[0] for line in lines if line.endswith(' FAIL')] == ['red-b1-demo', 'gate-overall']
     assert 'failed-red-b1-demo' in lines[-1]
     with pytest.raises(SystemExit, match='GATE_NOT_PASSING'):
         approve(monkeypatch, tmp_path, gate.out / 'RESULT.txt')
+
+
+def test_approve_refuses_a_gate_of_another_commit(tmp_path, config, monkeypatch):
+    gate = finished_gate(tmp_path, config)
+    gate.finalize()
+    with pytest.raises(SystemExit, match='GATE_TARGET_IS_NOT_HEAD'):
+        approve(monkeypatch, tmp_path, gate.out / 'RESULT.txt', head='d' * 40)
+    assert not (tmp_path / 'pin/demo-pin.json').exists()
+
+
+@pytest.mark.parametrize('damage, code', [
+    ('drop-a-check', 'CHECK_LIST_DIFFERS_FROM_CONFIG'),
+    ('one-pass-line', 'CHECK_LIST_DIFFERS_FROM_CONFIG'),
+    ('edit-a-detail', 'RESULT_NOT_SEALED'),
+    ('no-sums', 'RESULT_NOT_SEALED'),
+])
+def test_approve_refuses_incomplete_or_edited_gates(tmp_path, config, monkeypatch, damage, code):
+    gate = finished_gate(tmp_path, config)
+    gate.finalize()
+    result = gate.out / 'RESULT.txt'
+    lines = result_lines(gate)
+    if damage == 'drop-a-check':
+        result.write_text('\n'.join(line for line in lines if not line.startswith('red-b1-demo ')) + '\n')
+        gate_module.write_sums(gate.out)
+    elif damage == 'one-pass-line':
+        result.write_text('unit PASS\n')
+        gate_module.write_sums(gate.out)
+    elif damage == 'edit-a-detail':
+        result.write_text('\n'.join(lines).replace('detail', 'edited', 1) + '\n')
+    else:
+        (gate.out / 'SHA256SUMS').unlink()
+    with pytest.raises(SystemExit, match=code):
+        approve(monkeypatch, tmp_path, result)
+
+
+@pytest.mark.parametrize('broken', ['write_notes', 'write_sums'])
+def test_no_result_is_published_when_sealing_fails(tmp_path, config, monkeypatch, broken):
+    gate = finished_gate(tmp_path, config)
+
+    def full_disk(*args, **kwargs):
+        raise OSError('No space left on device')
+    monkeypatch.setattr(gate_module.Gate if broken == 'write_notes' else gate_module, broken, full_disk)
+    with pytest.raises(OSError):
+        gate.finalize()
+    assert not (gate.out / 'RESULT.txt').exists()
 
 
 def test_checks_that_never_ran_are_failures(tmp_path, config, monkeypatch):
@@ -190,6 +270,23 @@ def test_unplanned_check_names_are_refused(tmp_path, config):
         gate.record('hand-added-check', True, 'x')
 
 
+def test_seal_follows_note_edits_but_never_a_changed_result(tmp_path, config):
+    gate = finished_gate(tmp_path, config)
+    gate.finalize()
+    result = (gate.out / 'RESULT.txt').read_bytes()
+    before = (gate.out / 'SHA256SUMS').read_text(encoding='utf-8')
+    (gate.out / 'NOTES.md').write_text('edited\n', encoding='utf-8')
+    assert gate_module.main(['seal', '--out', str(gate.out)]) == 0
+    after = (gate.out / 'SHA256SUMS').read_text(encoding='utf-8')
+    assert before != after and 'SHA256SUMS' not in after
+    assert f'{gate_module.sha256_file(gate.out / "NOTES.md")}  ./NOTES.md' in after
+    assert (gate.out / 'RESULT.txt').read_bytes() == result
+    (gate.out / 'RESULT.txt').write_text('gate-overall hand-edited PASS\n', encoding='utf-8')
+    assert gate_module.main(['seal', '--out', str(gate.out)]) == 2
+    assert (gate.out / 'SHA256SUMS').read_text(encoding='utf-8') == after
+    assert gate_module.main(['seal', '--out', str(tmp_path / 'nothing')]) == 2
+
+
 # -- fail closed before anything is started
 
 def forbid_processes(monkeypatch):
@@ -203,10 +300,10 @@ def test_missing_required_environment_fails_the_gate(tmp_path, config, monkeypat
     forbid_processes(monkeypatch)
     gate = make_gate(tmp_path, config)
     assert gate.run() == 1
+    line = preflight_line(gate)
+    assert line.endswith(' FAIL')
+    assert 'MISSING_ENV:AMIDST_DEMO_HOME' in line and 'MISSING_ENV:AMIDST_ROOT_8CAM' in line
     lines = result_lines(gate)
-    preflight = next(line for line in lines if line.startswith('preflight '))
-    assert preflight.endswith(' FAIL')
-    assert 'MISSING_ENV:AMIDST_DEMO_HOME' in preflight and 'MISSING_ENV:AMIDST_ROOT_8CAM' in preflight
     assert 'unit-pytest not-run FAIL' in lines
     assert all(line.endswith(' FAIL') for line in lines if not line.startswith('target '))
     assert (gate.out / 'NOTES.md').is_file() and (gate.out / 'SHA256SUMS').is_file()
@@ -216,11 +313,10 @@ def test_missing_required_environment_fails_the_gate(tmp_path, config, monkeypat
 def test_environment_pointing_nowhere_fails(tmp_path, config, monkeypatch):
     forbid_processes(monkeypatch)
     (tmp_path / 'bundle').mkdir()
-    gate = make_gate(tmp_path, config, environ={'PATH': os.environ.get('PATH', ''),
-                                                'AMIDST_DEMO_HOME': str(tmp_path / 'absent'),
-                                                'AMIDST_ROOT_8CAM': str(tmp_path / 'bundle')})
+    gate = make_gate(tmp_path, config, environ=shell(AMIDST_DEMO_HOME=str(tmp_path / 'absent'),
+                                                     AMIDST_ROOT_8CAM=str(tmp_path / 'bundle')))
     assert gate.run() == 1
-    assert any('ENV_NOT_DIRECTORY:AMIDST_DEMO_HOME' in line for line in result_lines(gate))
+    assert 'ENV_NOT_DIRECTORY:AMIDST_DEMO_HOME' in preflight_line(gate)
 
 
 @pytest.mark.parametrize('where', ['same', 'inside'])
@@ -229,12 +325,36 @@ def test_demo_checkout_is_never_used_as_candidate_nor_written(tmp_path, config, 
     demo = repository(tmp_path / 'demo', {'.gitignore': 'local/\n'})
     candidate = demo if where == 'same' else repository(demo / 'local/clone', {'a.txt': 'a\n'})
 
-    def no_link(*args):
-        raise AssertionError('no dependency link may be written')
-    monkeypatch.setattr(gate_module, 'hardlink_dependencies', no_link)
-    gate = make_gate(tmp_path, config, candidate=candidate, demo=demo, link_deps=True)
+    def no_clone(*args):
+        raise AssertionError('no dependency may be written')
+    monkeypatch.setattr(gate_module, 'clone_dependencies', no_clone)
+    gate = make_gate(tmp_path, config, candidate=candidate, demo=demo, clone_deps=True)
     assert gate.run() == 1
-    assert any('CANDIDATE_OVERLAPS_DEMO_CHECKOUT' in line for line in result_lines(gate))
+    assert 'CANDIDATE_OVERLAPS_DEMO_CHECKOUT' in preflight_line(gate)
+
+
+@pytest.mark.parametrize('linked', ['local/evidence', 'local', '.venv'])
+def test_symlinked_write_folders_in_the_candidate_are_refused(tmp_path, config, monkeypatch, linked):
+    forbid_processes(monkeypatch)
+    shared = tmp_path / 'shared'
+    shared.mkdir()
+    candidate = repository(tmp_path / 'candidate', {'.gitignore': 'local\n.venv\n'})
+    (candidate / linked).parent.mkdir(parents=True, exist_ok=True)
+    (candidate / linked).symlink_to(shared)
+    gate = make_gate(tmp_path, config, candidate=candidate, clone_deps=True)
+    assert gate.run() == 1
+    assert f'CANDIDATE_PATH_IS_SYMLINK:{linked}' in preflight_line(gate)
+    assert list(shared.iterdir()) == []
+
+
+def test_base_must_be_the_commit_in_the_demo_pin_file(tmp_path, config, monkeypatch):
+    forbid_processes(monkeypatch)
+    demo = repository(tmp_path / 'demo', {'.gitignore': 'local/\n'})
+    (demo / 'local').mkdir()
+    (demo / 'local/demo-pin.json').write_text(json.dumps({'commit': 'e' * 40}), encoding='utf-8')
+    gate = make_gate(tmp_path, config, demo=demo)          # base = candidate HEAD, an empty diff
+    assert gate.run() == 1
+    assert 'BASE_IS_NOT_THE_CURRENT_PIN:eeeeeeeeeeee' in preflight_line(gate)
 
 
 def test_dirty_candidate_and_unknown_base_fail(tmp_path, config, monkeypatch):
@@ -262,8 +382,7 @@ def test_existing_evidence_is_never_overwritten(tmp_path, config):
                                          ('owned/evidence', 'OUT_INSIDE_SOURCE_DATA')])
 def test_out_may_not_touch_the_demo_worktree_or_source_data(tmp_path, config, where, code):
     (tmp_path / 'owned').mkdir()
-    gate = make_gate(tmp_path, config, environ={'PATH': os.environ.get('PATH', ''),
-                                                'AMIDST_DEMO_HOME': str(tmp_path / 'owned')})
+    gate = make_gate(tmp_path, config, environ=shell(AMIDST_DEMO_HOME=str(tmp_path / 'owned')))
     gate.out = (tmp_path / where).resolve()
     existed = gate.out.exists()
     with pytest.raises(gate_module.GateError, match=code):
@@ -293,86 +412,136 @@ def test_a_crashing_check_is_recorded_and_does_not_stop_the_gate(tmp_path, confi
     assert gate.results['git-diff-check'] == (False, 'RuntimeError:boom')
 
 
-# -- helpers
+def test_checks_are_not_started_below_the_disk_stop_line(tmp_path, config, monkeypatch):
+    gate = make_gate(tmp_path, config)
+    monkeypatch.setattr(gate, 'free_gib', lambda: 4.9)
+    assert gate.guarded('unit-pytest', lambda: pytest.fail('must not start')) is False
+    assert gate.results['unit-pytest'] == (False, 'not-run-disk-4.90-GiB-below-5')
+
+
+# -- judging test output
 
 def test_candidate_environment_drops_paid_pin_and_headful_variables():
-    shell = {'PATH': '/bin', 'HOME': '/h', 'OPENAI_API_KEY': 'k', 'AMIDST_API_ENABLED': '1',
-             'AMIDST_API_MAX_USD_TOTAL': '9', 'AMIDST_RECORDED_AGENT': 'openai', 'AMIDST_HEADFUL': '1',
-             'AMIDST_ROOT': '/x', 'G1_PIN_URL': 'u', 'RECORDED_NL_VERIFY_API': '1', 'UI_QA_BASE_URL': 'u',
-             'http_proxy': 'p', 'HTTPS_PROXY': 'p', 'PYTHONPATH': '/other'}
-    env = gate_module.sanitized_env(shell, {'AMIDST_DEMO_HOME': '/d'})
+    environ = {'PATH': '/bin', 'HOME': '/h', 'OPENAI_API_KEY': 'k', 'AMIDST_API_ENABLED': '1',
+               'AMIDST_API_MAX_USD_TOTAL': '9', 'AMIDST_RECORDED_AGENT': 'openai', 'AMIDST_HEADFUL': '1',
+               'AMIDST_ROOT': '/x', 'G1_PIN_URL': 'u', 'RECORDED_NL_VERIFY_API': '1', 'UI_QA_BASE_URL': 'u',
+               'DEMO_GATE_ALLOWED_ORIGINS': 'u', 'http_proxy': 'p', 'HTTPS_PROXY': 'p', 'PYTHONPATH': '/other'}
+    env = gate_module.sanitized_env(environ, {'AMIDST_DEMO_HOME': '/d'})
     assert env == {'PATH': '/bin', 'HOME': '/h', 'AMIDST_DEMO_HOME': '/d', 'NO_PROXY': '127.0.0.1,localhost',
                    'no_proxy': '127.0.0.1,localhost', 'PYTHONDONTWRITEBYTECODE': '1'}
 
 
-def test_node_summary():
-    text = '✔ a (1ms)\nℹ tests 159\nℹ suites 0\nℹ pass 157\nℹ fail 0\nℹ cancelled 0\nℹ skipped 2\nℹ todo 0\n'
-    assert gate_module.parse_node_summary(text) == {'tests': 159, 'pass': 157, 'fail': 0, 'cancelled': 0,
-                                                    'skipped': 2}
+def node_output(skipped_names=('b one',), skipped=None, todo=0, failed=0):
+    lines = ['✔ a (1ms)', *(f'﹣ {name} (0.427125ms) # SKIP' for name in skipped_names), 'ℹ tests 10',
+             'ℹ suites 0', 'ℹ pass 9', f'ℹ fail {failed}', 'ℹ cancelled 0',
+             f'ℹ skipped {len(skipped_names) if skipped is None else skipped}', f'ℹ todo {todo}']
+    return '\n'.join(lines) + '\n'
+
+
+@pytest.mark.parametrize('output, allowed, passed', [
+    (node_output(), ['b one'], True),
+    (node_output(()), [], True),
+    (node_output(), [], False),                          # a skip nobody allowed
+    (node_output(('b one', 'new skip')), ['b one', 'b two'], False),
+    (node_output(skipped=2), ['b one'], False),          # a skip whose name cannot be read
+    (node_output((), todo=1), [], False),
+    (node_output((), failed=1), [], False),
+])
+def test_node_results_allow_only_the_named_skips(output, allowed, passed):
+    assert gate_module.judge_node(gate_module.parse_node_summary(output), allowed)[0] is passed
+
+
+def test_node_summary_must_exist():
     with pytest.raises(gate_module.GateError, match='NODE_SUMMARY_MISSING'):
         gate_module.parse_node_summary('crashed before the summary\n')
 
 
-def test_pytest_summary():
-    parse = gate_module.parse_pytest_summary
-    assert parse('....\n697 passed in 13.99s\n') == {'passed': 697, 'failed': 0, 'skipped': 0, 'errors': 0}
-    assert parse('SKIPPED [1] x\n685 passed, 12 skipped in 20.01s\n')['skipped'] == 12
-    mixed = parse('== 1 failed, 288 passed, 1 skipped, 2 errors in 90.00s (0:01:30) ==\n')
-    assert mixed == {'passed': 288, 'failed': 1, 'skipped': 1, 'errors': 2}
+@pytest.mark.parametrize('summary, passed', [
+    ('697 passed in 13.99s', True),
+    ('685 passed, 12 skipped in 20.01s', False),
+    ('697 passed, 12 deselected in 13.99s', False),
+    ('696 passed, 1 xfailed in 13.99s', False),
+    ('696 passed, 1 xpassed in 13.99s', False),
+    ('== 1 failed, 288 passed, 2 errors in 90.00s (0:01:30) ==', False),
+])
+def test_pytest_results_count_every_test_that_did_not_run(summary, passed):
+    found = gate_module.parse_pytest_summary(f'....\n{summary}\n')
+    assert gate_module.judge_pytest(found, 0)[0] is passed
+
+
+def test_pytest_summary_must_exist():
     with pytest.raises(gate_module.GateError, match='PYTEST_SUMMARY_MISSING'):
-        parse('INTERNALERROR\n')
+        gate_module.parse_pytest_summary('INTERNALERROR\n')
 
 
-HEADER = 'Traceback (most recent call last):\n'
-PIPE = 'BrokenPipeError: [Errno 32] Broken pipe\n'
-RESET = 'ConnectionResetError: [Errno 54] Connection reset by peer\n'
-FRAME = ('  File "p1_workbench.py", line 257, in do_POST\n'
-         '    except (ValueError,KeyError,TypeError,OSError):return self.reply(403,b)\n    ^^^^\n')
+MARK = gate_module.SERVER_ERROR_MARK
+STARTED = '{"url": "http://127.0.0.1:1/workbench-v2/"}\n'
 
 
-def test_server_log_accepts_interleaved_closed_connection_tracebacks():
-    # Shape seen in a real candidate log: two threads splice separators and print() fragments into lines.
-    log = ('{"url": "http://127.0.0.1:60948/workbench-v2/"}\n' + '-' * 40 + '\n'
-           "Exception occurred during processing of request from ('127.0.0.1', 61362)\n"
-           + HEADER + FRAME + PIPE + '\nDuring handling of the above exception, another exception occurred:\n\n'
-           + 'Exception occurred during processing of request from ' + HEADER + FRAME
-           + '-' * 40 + FRAME + "('127.0.0.1', 62506)\n" + RESET + '-' * 40 + HEADER + FRAME
-           + 'Exception occurred during processing of request from ' + PIPE)
-    passed, detail = gate_module.judge_server_log(log)
-    assert passed, detail
-    assert detail.startswith('3-tracebacks-3-exceptions-BrokenPipeError-2-ConnectionResetError-1-')
-    assert gate_module.judge_server_log('{"url": "x"}\n')[0]
+def request_error(*names):
+    return MARK + json.dumps({'exceptions': list(names)}) + '\n'
+
+
+def test_server_log_accepts_only_closed_connections():
+    log = STARTED + request_error('BrokenPipeError', 'BrokenPipeError') + request_error('ConnectionResetError')
+    assert gate_module.judge_server_log(log) == (True, '1-startup-lines-2-closed-connections-0-unexpected-lines')
 
 
 @pytest.mark.parametrize('log', [
-    HEADER + FRAME + 'ValueError: EXTERNAL_LOCAL_INPUT_DENIED\n',
-    HEADER + FRAME + PIPE + HEADER + FRAME + 'amidst.q1q5.api.APIError: FORBIDDEN\n',
-    HEADER + FRAME + 'KeyboardInterrupt\n',
-    HEADER + FRAME + 'StopIteration\n',          # unrecognised class: traceback without a counted exception
-    HEADER + FRAME,                               # unterminated
-    'ValueError: logged without a traceback\n',
-    PIPE,                                         # allowed class but the counts disagree
+    STARTED + request_error('ValueError'),
+    STARTED + request_error('BrokenPipeError', 'KeyError'),     # a real error behind a closed connection
+    STARTED + request_error(),
+    STARTED + MARK + 'not json\n',
+    STARTED + 'Traceback (most recent call last):\n  x  # BrokenPipeError\nStopIteration\n',
+    STARTED + 'ERROR something went wrong\n',
+    STARTED + STARTED,
+    '',
 ])
 def test_server_log_fails_on_anything_else(log):
     assert not gate_module.judge_server_log(log)[0]
 
 
-@pytest.mark.parametrize('kind, document, passed', [
-    ('real-e2e', {'checks': 363, 'errors': [], 'http': [], 'results': [{}]}, True),
-    ('real-e2e', {'checks': 363, 'errors': ['x'], 'http': []}, False),
-    ('real-e2e', {'checks': 363, 'errors': [], 'http': [500]}, False),
-    ('real-e2e', {'checks': 0, 'errors': [], 'http': []}, False),
-    ('real-e2e', {}, False),
-    ('check-list', {'checks': [{'passed': True}], 'errors': []}, True),
-    ('check-list', {'checks': [{'passed': True}, {'passed': False}], 'errors': []}, False),
-    ('check-list', {'checks': [], 'errors': []}, False),
-    ('check-list', {'checks': [{'passed': True}]}, False),
-    ('check-count', {'checks': 24, 'errors': [], 'realAPI': False}, True),
-    ('check-count', {'checks': 24, 'errors': [], 'realAPI': True}, False),
-    ('check-count', {'checks': 24, 'errors': []}, False),
+def spec(kind, least, **extra):
+    return {'kind': kind, 'min_checks': least, **extra}
+
+
+CHECKS = [{'passed': True}] * 3
+RULES = [{'mode': 'RULES', 'status': 200}]
+
+
+@pytest.mark.parametrize('config_spec, document, passed', [
+    (spec('real-e2e', 363, min_screenshots=1), {'checks': 363, 'errors': [], 'http': [], 'results': [{}]}, True),
+    (spec('real-e2e', 363, min_screenshots=2), {'checks': 363, 'errors': [], 'http': [], 'results': [{}]}, False),
+    (spec('real-e2e', 363), {'checks': 362, 'errors': [], 'http': []}, False),
+    (spec('real-e2e', 1), {'checks': 363, 'errors': ['x'], 'http': []}, False),
+    (spec('real-e2e', 1), {'checks': 363, 'errors': [], 'http': [500]}, False),
+    (spec('real-e2e', 1), {}, False),
+    (spec('check-list', 3), {'checks': CHECKS, 'errors': []}, True),
+    (spec('check-list', 4), {'checks': CHECKS, 'errors': []}, False),
+    (spec('check-list', 1), {'checks': CHECKS + [{'passed': False}], 'errors': []}, False),
+    (spec('check-list', 1), {'checks': CHECKS}, False),
+    (spec('check-list', 3, request_mode='RULES'), {'checks': CHECKS, 'errors': [], 'requests': RULES}, True),
+    (spec('check-list', 3, request_mode='RULES'), {'checks': CHECKS, 'errors': [], 'requests': []}, False),
+    (spec('check-list', 3, request_mode='RULES'),
+     {'checks': CHECKS, 'errors': [], 'requests': RULES + [{'mode': 'API', 'status': 200}]}, False),
+    (spec('check-count', 24), {'checks': 24, 'errors': [], 'realAPI': False}, True),
+    (spec('check-count', 24), {'checks': 23, 'errors': [], 'realAPI': False}, False),
+    (spec('check-count', 24), {'checks': 24, 'errors': [], 'realAPI': True}, False),
+    (spec('check-count', 24), {'checks': 24, 'errors': []}, False),
 ])
-def test_browser_receipts(kind, document, passed):
-    assert gate_module.judge_receipt(kind, document)[0] is passed
+def test_browser_receipts(config_spec, document, passed):
+    assert gate_module.judge_receipt(config_spec, document)[0] is passed
+
+
+@pytest.mark.parametrize('log, passed', [
+    ('GUARD_ACTIVE\n', True),
+    ('GUARD_ACTIVE\nBLOCKED GET http://127.0.0.1:8791 /config\n', True),
+    ('GUARD_ACTIVE\nBLOCKED POST http://127.0.0.1:8791 /config\n', False),
+    ('BLOCKED GET http://127.0.0.1:8791 /config\n', False),
+    ('', False),
+])
+def test_network_guard_log(log, passed):
+    assert gate_module.judge_network(log)[0] is passed
 
 
 def test_changed_tests_since_base_are_selected(tmp_path):
@@ -387,7 +556,9 @@ def test_changed_tests_since_base_are_selected(tmp_path):
     assert gate_module.changed_tests(repo, base, []) == []
 
 
-def test_dependency_links_are_hard_links_and_keep_symlinks(tmp_path):
+# -- helpers that touch processes
+
+def test_dependency_clones_share_nothing_writable_with_the_source(tmp_path):
     source, candidate = tmp_path / 'source', tmp_path / 'candidate'
     (source / '.venv/bin').mkdir(parents=True)
     (source / '.venv/pyvenv.cfg').write_text('home = x\n', encoding='utf-8')
@@ -395,26 +566,124 @@ def test_dependency_links_are_hard_links_and_keep_symlinks(tmp_path):
     (source / 'deps/pkg').mkdir(parents=True)
     (source / 'deps/pkg/a.js').write_text('a\n', encoding='utf-8')
     candidate.mkdir()
-    links = [{'path': '.venv', 'source': '.venv'}, {'path': 'frontend/node_modules', 'source': 'deps'}]
-    assert gate_module.hardlink_dependencies(candidate, source, links) == ['.venv', 'frontend/node_modules']
-    assert (candidate / '.venv/bin/python').is_symlink()
+    items = [{'path': '.venv', 'source': '.venv'}, {'path': 'frontend/node_modules', 'source': 'deps'}]
+    assert gate_module.clone_dependencies(candidate, source, items) == ['.venv', 'frontend/node_modules']
     assert os.readlink(candidate / '.venv/bin/python') == '/nonexistent/python3.12'
-    assert (candidate / '.venv/pyvenv.cfg').stat().st_ino == (source / '.venv/pyvenv.cfg').stat().st_ino
+    cloned = candidate / '.venv/pyvenv.cfg'
+    assert cloned.stat().st_ino != (source / '.venv/pyvenv.cfg').stat().st_ino
+    cloned.chmod(0o600)
+    cloned.write_text('changed by the candidate\n', encoding='utf-8')
+    assert (source / '.venv/pyvenv.cfg').read_text(encoding='utf-8') == 'home = x\n'
     assert (candidate / 'frontend/node_modules/pkg/a.js').read_text(encoding='utf-8') == 'a\n'
-    assert gate_module.hardlink_dependencies(candidate, source, links) == []
+    assert gate_module.clone_dependencies(candidate, source, items) == []
     with pytest.raises(gate_module.GateError, match='DEPENDENCY_SOURCE_MISSING'):
-        gate_module.hardlink_dependencies(candidate, source, [{'path': 'new', 'source': 'absent'}])
+        gate_module.clone_dependencies(candidate, source, [{'path': 'new', 'source': 'absent'}])
 
 
-def test_seal_rewrites_checksums_after_notes_are_edited(tmp_path, config):
-    gate = finished_gate(tmp_path, config)
-    gate.finalize()
-    result = (gate.out / 'RESULT.txt').read_bytes()
-    before = (gate.out / 'SHA256SUMS').read_text(encoding='utf-8')
-    (gate.out / 'NOTES.md').write_text('edited\n', encoding='utf-8')
-    assert gate_module.main(['seal', '--out', str(gate.out)]) == 0
-    after = (gate.out / 'SHA256SUMS').read_text(encoding='utf-8')
-    assert before != after and 'SHA256SUMS' not in after
-    assert f'{gate_module.sha256_file(gate.out / "NOTES.md")}  ./NOTES.md' in after
-    assert (gate.out / 'RESULT.txt').read_bytes() == result
-    assert gate_module.main(['seal', '--out', str(tmp_path / 'nothing')]) == 2
+def test_kill_group_waits_for_children_that_ignore_sigterm():
+    child = 'import signal,time; signal.signal(signal.SIGTERM, signal.SIG_IGN); print("up", flush=True); time.sleep(60)'
+    parent = ('import subprocess,sys; p=subprocess.Popen([sys.executable,"-c",sys.argv[1]],stdout=subprocess.PIPE); '
+              'p.stdout.readline(); print(p.pid, flush=True)')
+    process = subprocess.Popen([sys.executable, '-c', parent, child], stdout=subprocess.PIPE, text=True,
+                               start_new_session=True)
+    grandchild = int(process.stdout.readline())
+    process.wait(30)                                       # the leader has already exited
+    try:
+        assert gate_module.group_alive(process.pid)
+        assert gate_module.kill_group(process, grace_s=2) is True
+        assert not gate_module.group_alive(process.pid)
+    finally:
+        try:
+            os.kill(grandchild, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+
+
+def test_leftover_processes_are_found_by_their_command_line(tmp_path):
+    process = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)', str(tmp_path)])
+    try:
+        deadline = time.monotonic() + 10
+        while process.pid not in gate_module.processes_mentioning(str(tmp_path)):
+            assert time.monotonic() < deadline
+            time.sleep(0.1)
+    finally:
+        process.kill()
+        process.wait()
+
+
+SERVER = '''
+import json, threading, urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, *args): pass
+    def do_GET(self):
+        if self.path == '/closed':
+            try: raise BrokenPipeError(32, 'Broken pipe')
+            except OSError: raise ConnectionResetError(54, 'reset')
+        raise KeyError(self.path)
+server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+server.daemon_threads = False
+thread = threading.Thread(target=server.serve_forever); thread.start()
+print(json.dumps({'url': f'http://127.0.0.1:{server.server_port}/'}), flush=True)
+opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+for path in PATHS:
+    try: opener.open(f'http://127.0.0.1:{server.server_port}{path}', timeout=10)
+    except Exception: pass
+server.shutdown(); server.server_close()
+'''
+
+
+@pytest.mark.parametrize('paths, passed', [(['/closed'] * 8, True), (['/closed', '/real'], False)])
+def test_server_wrapper_writes_one_line_per_request_error(tmp_path, paths, passed):
+    script = tmp_path / 'server.py'
+    script.write_text(f'PATHS = {paths!r}\n{SERVER}', encoding='utf-8')
+    done = subprocess.run([sys.executable, '-B', str(REPO / 'scripts/demo_gate_serve.py'), str(script)],
+                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=60, check=True)
+    errors = [line for line in done.stdout.splitlines() if line.startswith(MARK)]
+    assert len(errors) == len(paths) and 'Traceback' not in done.stdout
+    assert '"ConnectionResetError", "BrokenPipeError"' in errors[0]
+    assert gate_module.judge_server_log(done.stdout)[0] is passed
+
+
+FAKE_PLAYWRIGHT = '''
+export const chromium = {
+  name() { return 'chromium'; },
+  async launch() {
+    const routes = [];
+    return {routes,
+      async newContext(options) { return {options, async route(p, h) { routes.push([p, h]); },
+        async newPage() { return {once() {}}; }, async close() {}}; },
+      async newPage() { throw new Error('unguarded page'); }};
+  },
+};
+'''
+PROBE = '''
+const {chromium} = await import(process.argv[1]);
+const browser = await chromium.launch();
+await browser.newPage();
+const [pattern, handler] = browser.routes[0];
+const outside = ['http://127.0.0.1:8791/config', 'http://127.0.0.1:8785/', 'https://example.invalid/x',
+  'ws://127.0.0.1:5500x/socket', 'http://127.0.0.1:55001/x', 'http://localhost:5500/x'];
+const inside = ['http://127.0.0.1:5500/workbench-v2/', 'http://127.0.0.1:5501/api/q', 'data:image/png;base64,AA',
+  'blob:http://127.0.0.1:5500/a'];
+await handler({request: () => ({url: () => 'http://127.0.0.1:8791/config?x=1', method: () => 'GET'}), abort: () => {}});
+let refused = false;
+try { chromium.connectOverCDP('x'); } catch { refused = true; }
+console.log(JSON.stringify({blocked: outside.filter(u => !pattern.test(u)), passed: inside.filter(u => pattern.test(u)),
+  refused, name: chromium.name()}));
+'''
+
+
+@pytest.mark.skipif(not shutil.which('node'), reason='node not installed')
+def test_browser_guard_refuses_every_other_origin(tmp_path):
+    fake, log = tmp_path / 'playwright.mjs', tmp_path / 'network.log'
+    fake.write_text(FAKE_PLAYWRIGHT, encoding='utf-8')
+    env = {**os.environ, 'DEMO_GATE_PLAYWRIGHT': str(fake), 'DEMO_GATE_NETWORK_LOG': str(log),
+           'DEMO_GATE_ALLOWED_ORIGINS': 'http://127.0.0.1:5500,http://127.0.0.1:5501'}
+    guard = (REPO / 'scripts/demo_gate_playwright.mjs').as_uri()
+    done = subprocess.run(['node', '--input-type=module', '-e', PROBE, guard], env=env, capture_output=True,
+                          text=True, timeout=60, check=True)
+    assert json.loads(done.stdout) == {'blocked': [], 'passed': [], 'refused': True, 'name': 'chromium'}
+    text = log.read_text(encoding='utf-8')
+    assert text == 'GUARD_ACTIVE\nBLOCKED GET http://127.0.0.1:8791 /config\n'
+    assert gate_module.judge_network(text)[0]
