@@ -45,16 +45,16 @@ def test_both_parsers_and_manifest_only_image(tmp_path):
         assert row['response_id'] == 'resp_frozen_fake' and row['response_text']
         GPT.execute_group(pack, key, output, {'test': True}, transport, pace_seconds=0)
     assert len(sent) == 2
-    assert [body['max_output_tokens'] for body in sent] == [256, 48]
+    assert [body['max_output_tokens'] for body in sent] == [256, 1024]
     assert all(body['reasoning'] == {'effort': 'medium'} and 'temperature' not in body and 'seed' not in body for body in sent)
     images = [p for m in sent[1]['input'] for p in m['content'] if p['type'] == 'input_image']
     assert images == [{'type': 'input_image', 'detail': 'high', 'image_url': 'data:image/jpeg;base64,' + base64.b64encode(jpeg).decode()}]
     for denied in ('../../gt-boxes/source.jpg', 'part1/ref/unlisted.jpg', 'part1/ref/../ref/E3-X1.jpg', 'gt-boxes/private.jpg'):
         with pytest.raises(ValueError):
-            GPT.body_of(pack, None, 'text', [('candidate', denied)], 48, include_bytes=True)
+            GPT.body_of(pack, None, 'text', [('candidate', denied)], 'L4', include_bytes=True)
     image.write_bytes(jpeg + b'mutated')
     with pytest.raises(ValueError, match='PACK_SHA_MISMATCH'):
-        GPT.body_of(pack, None, 'text', [('candidate', rel)], 48, include_bytes=True)
+        GPT.body_of(pack, None, 'text', [('candidate', rel)], 'L4', include_bytes=True)
     assert len(guard.ledger_path.read_text().splitlines()) == 2
     records, part2 = load_checkpoints([output])
     assert len(records) == 2 and {r['level'] for r in records} == {'L0', 'L4'} and not part2
@@ -113,3 +113,18 @@ def test_l4_pilot_checks_format_before_continuing(tmp_path, format_invalid):
     assert receipt['format_max_failure_rate'] == 0.10
     GPT.execute_group(pack, GPT.PILOT, tmp_path, {'test': True}, transport, pace_seconds=0)
     assert len(sent) == 10
+
+
+
+def test_offline_precheck_reports_over_run_cap(tmp_path):
+    baseline = tmp_path / 'baseline.json'
+    baseline.write_text(json.dumps({
+        'actual_total_usd': 48.22, 'cap_usd': 90, 'effective_at': '2026-11-27T13:30:00Z',
+    }))
+    estimates = {('L1', 'p0'): ({'a': 6}, 0), ('L2', 'p0'): ({'b': 6}, 0)}
+    args = (tmp_path, estimates, baseline, [], {})
+    receipt = GPT.precheck(*args, estimate_only=True)
+    assert receipt['est_usd'] == 12
+    assert receipt['run_cap_exceeded']
+    with pytest.raises(SystemExit, match='ESTIMATE_OVER_MAX_USD'):
+        GPT.precheck(*args)

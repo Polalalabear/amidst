@@ -25,6 +25,8 @@ PILOT_MAX_FORMAT_FAILURE_RATE = 0.10
 MAX_USD = 10.0
 IMAGE_DETAIL = 'high'
 REASONING_EFFORT = 'medium'
+L0_OUTPUT_TOKENS = 256
+L1_L4_OUTPUT_TOKENS = 1024
 PACK_SHA = 'e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be'
 REPO = Path(__file__).resolve().parents[2]
 
@@ -85,7 +87,7 @@ class FrozenPack:
         return base64.b64encode(raw).decode('ascii') if include_bytes else ''
 
 
-def body_of(pack, system, text, images, output_tokens, *, include_bytes):
+def body_of(pack, system, text, images, level, *, include_bytes):
     content = [{'type': 'input_text', 'text': text}]
     for label, rel in images:
         content.extend(({'type': 'input_text', 'text': label},
@@ -95,6 +97,7 @@ def body_of(pack, system, text, images, output_tokens, *, include_bytes):
     if system is not None:
         messages.append({'role': 'system', 'content': [{'type': 'input_text', 'text': system}]})
     messages.append({'role': 'user', 'content': content})
+    output_tokens = L0_OUTPUT_TOKENS if level == 'L0' else L1_L4_OUTPUT_TOKENS
     return {'model': MODEL, 'input': messages, 'max_output_tokens': output_tokens, 'store': False,
             'reasoning': {'effort': REASONING_EFFORT}}
 
@@ -112,7 +115,7 @@ def dry_run(pack, guard_config):
         amounts, images = {}, 0
         for req in reqs:
             v = e8_requests.render_vlm(req)
-            transport(body_of(pack, v['system'], v['text'], v['images'], v['max_new_tokens'], include_bytes=False))
+            transport(body_of(pack, v['system'], v['text'], v['images'], key[0], include_bytes=False))
             estimate = transport.last_estimate
             if not estimate['price_known'] or estimate['would_exceed']:
                 raise ValueError(f'ApiGuard estimate declined: {key}')
@@ -147,9 +150,9 @@ def execute_group(pack, key, output, fingerprint, transport, *, pace_seconds=1.0
         doc = {'request_id': req['request_id'], 'fingerprint': fingerprint, 'state': 'PENDING'}
         receipt = {}
 
-        def call(system, text, images, max_new):
+        def call(system, text, images, _max_new):
             nonlocal last
-            body = body_of(pack, system, text, images, max_new, include_bytes=True)
+            body = body_of(pack, system, text, images, key[0], include_bytes=True)
             doc['request_body_sha256'] = sha(json.dumps(body, sort_keys=True, ensure_ascii=False).encode())
             doc['image_paths'] = [rel for _, rel in images]
             delay = pace_seconds - (time.monotonic() - last)
@@ -199,7 +202,7 @@ def validate_pilot(checkpoint, output, actual, estimated, remaining):
     pilot_projection(actual, estimated, remaining)
 
 
-def precheck(pack, output, estimates, baseline, ledger_dirs, fingerprint):
+def precheck(output, estimates, baseline, ledger_dirs, fingerprint, *, estimate_only=False):
     summary = []
     for key, (amounts, images) in estimates.items():
         pending = [cost for rid, cost in amounts.items() if load_attempt(record_path(output, key, rid), fingerprint) is None]
@@ -207,7 +210,8 @@ def precheck(pack, output, estimates, baseline, ledger_dirs, fingerprint):
                         'est_usd': round(sum(amounts.values()), 6), 'pending_est_usd': round(sum(pending), 6)})
     pending_total = round(sum(r['pending_est_usd'] for r in summary), 6)
     return {'model': MODEL, 'groups': summary, 'est_usd': round(sum(r['est_usd'] for r in summary), 6),
-            'cumulative': cumulative_check(baseline, ledger_dirs, pending_total, MAX_USD)}
+            'run_cap_usd': MAX_USD, 'run_cap_exceeded': pending_total > MAX_USD,
+            'cumulative': cumulative_check(baseline, ledger_dirs, pending_total, math.inf if estimate_only else MAX_USD)}
 
 
 def run(args):
@@ -226,7 +230,8 @@ def run(args):
         group_ledgers = {key: output / 'ledger' / '_'.join(key) for key in keys}
         ledger_dirs = list(dict.fromkeys([*(path.resolve() for path in args.ledger_dir), *group_ledgers.values()]))
         _, guard = guarded_transport(MAX_USD, output / 'ledger', 0, env={}, opener=deny_network)
-        params = {'model': MODEL, 'store': False, 'image_detail': IMAGE_DETAIL, 'output_caps': {'L0': 256, 'L1-L4': 48},
+        params = {'model': MODEL, 'store': False, 'image_detail': IMAGE_DETAIL,
+                  'output_caps': {'L0': L0_OUTPUT_TOKENS, 'L1-L4': L1_L4_OUTPUT_TOKENS},
                   'reasoning_effort': REASONING_EFFORT, 'temperature': 'OMITTED_UNSUPPORTED_WITH_REASONING',
                   'seed': 'OMITTED_NOT_DOCUMENTED_IN_RESPONSES',
                   'timeout_s': args.timeout, 'level_order': [list(key) for key in keys],
@@ -239,7 +244,7 @@ def run(args):
         fingerprint.update(parameters=params, source_sha256=pins)
         estimates = dry_run(pack, guard.config)
         try:
-            receipt = precheck(pack, output, estimates, args.baseline, ledger_dirs, fingerprint)
+            receipt = precheck(output, estimates, args.baseline, ledger_dirs, fingerprint, estimate_only=not args.execute)
             atomic_write_json(output / 'PRECHECK.json', receipt)
             atomic_write_json(output / 'RUN_NOTES.json', {'scope': 'EXPLORATORY_PART1_ONLY', 'parameters': params,
                                                          'source_sha256': pins, 'git_commit': head})
@@ -248,7 +253,7 @@ def run(args):
                 print(json.dumps(receipt, ensure_ascii=False, indent=2))
                 return
             for key in keys:
-                group_receipt = precheck(pack, output, estimates, args.baseline, ledger_dirs, fingerprint)
+                group_receipt = precheck(output, estimates, args.baseline, ledger_dirs, fingerprint)
                 pending = next(r['pending_est_usd'] for r in group_receipt['groups'] if (r['level'], r['perm']) == key)
                 spent = sum(ledger_total(path) for path in group_ledgers.values())
                 if spent + pending > MAX_USD:
