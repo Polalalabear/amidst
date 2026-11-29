@@ -56,7 +56,7 @@ VEGA_ARMS = (
 VEGA_METRICS = ("follow_rate", "wrong_person_s", "wrong_camera_s", "lost_s")
 ARM_KEYS = ("id", "family", "label", "follow_rate", "wrong_person_s", "wrong_camera_s", "lost_s")
 
-POSTER_STRETCH = 1.095  # vertical spread of the two poster diagrams so the left column is filled
+POSTER_STRETCH = 1.080  # vertical spread of the two poster diagrams so the left column is filled
 
 FIGURE_STEMS = (
     "fig9_system_architecture",
@@ -541,7 +541,7 @@ def _bar(c: Canvas, x: float, y: float, length: float, thickness: float, color: 
 
 
 def rule_gap_chart(data: dict[str, Any], vega: dict[str, Any] | None) -> Canvas:
-    """Poster chart: follow rate of every approach against the rule baseline on the same scripts."""
+    """Poster chart: follow rate of every approach against the rule baseline on the same scripts (regular weight only)."""
     blocks = list(data["datasets"]) + ([vega] if vega else [])
     rows = sum(len(b["arms"]) - 1 for b in blocks)
     legend_h, axis_h, head_h, row_h = 11.0, 9.0, 12.5, 11.4
@@ -565,7 +565,7 @@ def rule_gap_chart(data: dict[str, Any], vega: dict[str, Any] | None) -> Canvas:
     for block in blocks:
         rule = next(a for a in block["arms"] if a["family"] == "rule")
         c.ax.add_patch(Rectangle((0, y + 1.4), 375.0, head_h - 2.2, facecolor=TINT["neutral"], edgecolor="none", zorder=3))
-        c.text(2.5, y + head_h / 2 + 0.3, f"{block['title']}｜規則 {rule['follow_rate']:.1%}", 15.5, weight=600,
+        c.text(2.5, y + head_h / 2 + 0.3, f"{block['title']}｜規則 {rule['follow_rate']:.1%}", 15.5,
                bounds=(0, y, 375, y + head_h + 1))
         y += head_h
         for arm in block["arms"]:
@@ -580,12 +580,12 @@ def rule_gap_chart(data: dict[str, Any], vega: dict[str, Any] | None) -> Canvas:
             c.text(xa - 5.0, cy, f"{arm['follow_rate'] * 100:.1f}%", 14.5, ha="right",
                    bounds=(x0 - 16, y - 1, x1, y + row_h + 1))
             gap = (arm["follow_rate"] - rule["follow_rate"]) * 100
-            c.text(375.0, cy, f"{gap:+.1f}".replace("-", "−"), 16.5, weight=600, ha="right",
+            c.text(375.0, cy, f"{gap:+.1f}".replace("-", "−"), 16.5, ha="right",
                    bounds=(x1 + 6, y - 1, 375.5, y + row_h + 1))
             y += row_h
     if not vega:
         pending = data["vega"]
-        c.text(2.5, y + head_h / 2, pending["label"], 15.5, weight=600)
+        c.text(2.5, y + head_h / 2, pending["label"], 15.5)
         c.text(x0, y + head_h + row_h / 2, pending["pending_text"], 15.5, color=MUTED)
     return c
 
