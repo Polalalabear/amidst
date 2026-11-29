@@ -1,5 +1,7 @@
 # CODE_DOC_MAP 差異清單（2026-11-24）
 
+> 2026-11-30（#843）：歷史紀錄，不再更新。現行對應以 [CODE_DOC_MAP.md](CODE_DOC_MAP.md)（2026-11-30 以程式碼核對）與 [DEMO_INDEX.md](DEMO_INDEX.md) 為準；本檔 LIVE 部分的 UNKNOWN 列（`coverage_map`、`coverage_overlay`、`ui_state`、`live.css`）已併入 `CODE_DOC_MAP.md` §2。
+
 Refs #704；Draft #702。這是唯讀增量清單，不修改 `CODE_DOC_MAP.md`、程式、E5或LIVE資料。
 
 ## 1. 範圍與來源
