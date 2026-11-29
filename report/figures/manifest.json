@@ -1,7 +1,7 @@
 {
   "schema_version": "unified_analysis_v1",
   "input_file": "report/figures/e6_formal_input.json",
-  "input_sha256": "2cf12eb613bb115e1b81b27c08faa5d9ba935d143936daa7f46500b04ff4afd4",
+  "input_sha256": "43372b29da0d8a1e9e39a1934fda9f9c0fc01601c2fe54a05254b2f357d69b4f",
   "git_commit": "f29d5bc2",
   "datapack_manifest_sha256": "4eee05ba92ac954d4916f3000bd0d7c011297a75253ffe860605e74bca881b98",
   "identity_status": "UNCONFIRMED",
@@ -31,20 +31,20 @@
     {
       "filename": "fig2_five_way_comparison.svg",
       "format": "svg",
-      "bytes": 17781,
-      "sha256": "105307a2e8cd22d5bde10174c5ddf0514452ca8ff5f586408ce21995aa784248"
+      "bytes": 17765,
+      "sha256": "8e952a5551f02e3b73a037fcf8238e7743e3f632898819f0ba3e7e3e379c34b6"
     },
     {
       "filename": "fig2_five_way_comparison.png",
       "format": "png",
-      "bytes": 210461,
-      "sha256": "c92eaec130fabc434ebb329dd7754dc55f7db71357d66a95100605b39261571e"
+      "bytes": 205692,
+      "sha256": "7b7f542409f0d420b9bd6787e415c47511fcb038f79b8999e1051660bd1a2433"
     },
     {
       "filename": "fig2_five_way_comparison.jpg",
       "format": "jpg",
-      "bytes": 317433,
-      "sha256": "8e5a1beb0d847bc5bbce9d3326350902f765b74939d8adab3b35aa884617328f"
+      "bytes": 315849,
+      "sha256": "07ddac1e66b14ca202e7f1171f975a9daed57a4679c30ed54d0cbd15326e6569"
     },
     {
       "filename": "fig3_latency_breakdown.svg",

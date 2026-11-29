@@ -35,3 +35,5 @@ E8_VEGA,視覺輪巡實驗,E3-C2、E3-C1、E6-S03（3 段）,B1,規則追蹤與�
 E8_VEGA,視覺輪巡實驗,E3-C2、E3-C1、E6-S03（3 段）,B1_5Hz,規則追蹤與換鏡，原 5 Hz（展示參照）,STOP,3,,0.6633,31.0,27.6,9.6,1.6,,,,,report/data/e8_vega_results.json,/r2/groups/B1_5Hz
 E8_VEGA,視覺輪巡實驗,E3-C2、E3-C1、E6-S03（3 段）,VEGA,Laya Vega 視覺輪巡，1 Hz 品質重播,STOP,3,,0.2,96.0,84.0,0.0,5.0,,,,,report/data/e8_vega_results.json,/r2/groups/VEGA
 E8_VEGA,視覺輪巡實驗,E3-C2、E3-C1、E6-S03（3 段）,VEGA_PERIOD,Laya Vega 視覺輪巡，以實測 0.6 s 週期重播,STOP,3,,0.3416,79.4,59.0,0.0,5.6,,,,,report/data/e8_vega_results.json,/r2/groups/VEGA_PERIOD
+E8B,視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）,E3-C2、E3-C1、E6-S03（3 段）,OAI,OpenAI gpt-6.1-terra 每秒看圖選框；1 Hz 離線評分，假設答案即時送達,DESCRIPTIVE,3,,0.8583,15.0,8.0,2.0,4.0,,,,,report/data/e8_vega_results.json,/e8b/groups/OAI/p2/model_1hz
+E8B,視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）,E3-C2、E3-C1、E6-S03（3 段）,QWEN7B,Qwen2.5-VL-7B 每秒看圖選框；1 Hz 離線評分，假設答案即時送達,DESCRIPTIVE,3,,0.3833,74.0,69.0,0.0,5.0,,,,,report/data/e8_vega_results.json,/e8b/groups/QWEN7B/p2/model_1hz

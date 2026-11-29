@@ -40,6 +40,8 @@ E3CASES = "docs/operations/E3_CASES_20261122.md"
 E3PRE = "docs/evaluation/E3_PREREGISTRATION_20261122.md"
 Q13 = "docs/evaluation/Q1Q3_FUNCTIONAL_20_20261124.md"
 VEGA_RESULT = "report/data/e8_vega_results.json"
+NAME_E8B = "視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）"
+E8B_ARMS = (("OAI", "OpenAI gpt-6.1-terra"), ("QWEN7B", "Qwen2.5-VL-7B"))
 VEGADOC = "docs/operations/E8_VEGA_VISUAL_PATROL_DECISION_20261129.md"
 
 _cache: dict[str, list[str]] = {}
@@ -235,6 +237,18 @@ def build_groups():
                     for f in ("follow_rate", "wrong_person_s", "wrong_camera_s", "lost_s", "blind_false_lock_s")}
             rec.update(vals, status=jget(VEGA_RESULT, "/stop_rule"), source_line=ptr)
         GROUPS.append(rec)
+    if vega_complete() and "e8b" in json.loads((ROOT / VEGA_RESULT).read_text(encoding="utf-8")):
+        for key, label in E8B_ARMS:
+            ptr = f"/e8b/groups/{key}/p2/model_1hz"
+            vals = {f: jcite(f"E8B.{key}.p2.{f}", VEGA_RESULT, f"{ptr}/{f}")
+                    for f in ("follow_rate", "wrong_camera_s", "wrong_person_only_s", "lost_s", "false_lock_s",
+                              "correct", "visible_ticks")}
+            add_group("E8B", NAME_E8B, "E3-C2、E3-C1、E6-S03（3 段）", key,
+                      f"{label} 每秒看圖選框；1 Hz 離線評分，假設答案即時送達", "DESCRIPTIVE", VEGA_RESULT, ptr,
+                      n_segments=3, follow_rate=vals["follow_rate"],
+                      wrong_person_s=round(vals["wrong_person_only_s"] + vals["wrong_camera_s"], 1),
+                      wrong_camera_s=vals["wrong_camera_s"], lost_s=vals["lost_s"],
+                      blind_false_lock_s=vals["false_lock_s"])
 
 
 # ---------------------------------------------------------------- hard-scenario per segment
@@ -359,6 +373,8 @@ def build_hypotheses():
 
 
 # ---------------------------------------------------------------- visual patrol (Vega)
+EXPANSION_CHECKS = (("wrong_camera_fewer", "錯鏡秒少於同時點 B1"), ("follow_rate_not_lower", "跟對率不低於 B1"),
+                    ("lost_not_more", "失聯秒不多於 B1"), ("latency_p95_le_1s", "端到端暖機 p95 ≤ 1 s"))
 VEGA_CASE_COLS = ["run", "segment", "group", "follow_rate", "wrong_camera_s", "wrong_person_only_s", "lost_s",
                   "false_lock_s", "visible_s", "correct_samples", "visible_samples", "source_path", "source_line"]
 
@@ -406,8 +422,7 @@ def build_vega(H: list, L: list, E: list) -> list[dict]:
                                  jcite("E8_VEGA.stop.verdict", VEGA_RESULT, f"{sr}/verdict"), "", "",
                                  "預先宣告的停止規則", "停止此線（STOP）", VEGA_RESULT, f"{sr}/verdict"])))
     ex = f"/{run}/expansion/checks"
-    for chk, label in (("wrong_camera_fewer", "錯鏡秒少於同時點 B1"), ("follow_rate_not_lower", "跟對率不低於 B1"),
-                       ("lost_not_more", "失聯秒不多於 B1"), ("latency_p95_le_1s", "端到端暖機 p95 ≤ 1 s")):
+    for chk, label in EXPANSION_CHECKS:
         ok = jcite(f"E8_VEGA.expansion.{chk}", VEGA_RESULT, f"{ex}/{chk}")
         H.append(dict(zip(HYP_COLS, ["E8_VEGA", NAME_VEGA, "擴跑門檻", "Vega − B1（同時點，3 段合計）", label,
                                      "通過" if ok else "未通過", "", "", "四項都通過才擴跑到 28 段",
@@ -444,6 +459,11 @@ def build_vega(H: list, L: list, E: list) -> list[dict]:
         jcite("E8B.QWEN7B.model_follow_rate", VEGA_RESULT, "/e8b/groups/QWEN7B/p2/model_1hz/follow_rate")
         jcite("E8B.QWEN7B.end_to_end_p95_s", VEGA_RESULT, "/e8b/groups/QWEN7B/latency/end_to_end_p95_s")
         jcite("E8B.OAI.b1_follow_rate", VEGA_RESULT, "/e8b/groups/OAI/p2/b1_1hz/follow_rate")
+        jcite("E8B.QWEN7B.b1_follow_rate", VEGA_RESULT, "/e8b/groups/QWEN7B/p2/b1_1hz/follow_rate")
+        jcite("E8B.QWEN7B.ask_wall_s_p95", VEGA_RESULT, "/e8b/groups/QWEN7B/secondary/ask_wall_s_p95")
+        for k in ("expired", "issued", "skipped"):
+            jcite(f"E8B.QWEN7B.at_1hz.{k}", VEGA_RESULT, f"/e8b/groups/QWEN7B/latency/at_1hz/{k}")
+        build_e8b_hypotheses(H)
 
     # design facts from the decision document
     cite("E8_VEGA.design.rounds", 129, VEGADOC, "按 1 Hz 跑 129 次連續判斷")
@@ -487,6 +507,35 @@ def build_vega(H: list, L: list, E: list) -> list[dict]:
                       "sha256": src["score_sha256"], "count_size": "", "rebuildable": "可由評分器在 Mac 重算",
                       "source_path": VEGA_RESULT, "source_line": f"/{r}/source/score_sha256"})
     return rows
+
+
+def build_e8b_hypotheses(H: list) -> None:
+    """E8b verdict rows (#834): single-choice P1 with Holm, the stop rule and the expansion gate of each model."""
+    def add(hyp, comp, metric, est, interval, p, method, verdict, ptr):
+        H.append(dict(zip(HYP_COLS, ["E8B", NAME_E8B, hyp, comp, metric, est, interval, p, method, verdict,
+                                     VEGA_RESULT, ptr])))
+
+    for key, label in E8B_ARMS:
+        base = f"/e8b/groups/{key}"
+        p1 = jget(VEGA_RESULT, f"{base}/p1")
+        holm = jget(VEGA_RESULT, f"{base}/holm/{key}")
+        usable = jget(VEGA_RESULT, f"{base}/verdict") == "USABLE"
+        add("P1", f"{label} − 均勻亂猜期望（單次選人）", "2 個以上候選時命中", f"{p1['hits']}/{p1['rounds_2plus']}",
+            f"亂猜期望 {p1['uniform_expected']}；固定第一框 {p1['always_first_option_hits']}",
+            f"{p1['p_one_tailed']:.3g}",
+            f"單尾 Poisson-binomial 精確檢定；Holm 門檻 {holm['threshold']}（{'通過' if holm['reject'] else '未通過'}）",
+            "可用於選人" if usable else "不可用於選人", f"{base}/p1")
+        stop = jcite(f"E8B.{key}.stop.verdict", VEGA_RESULT, f"{base}/stop_rule/verdict")
+        add("停止規則", f"{label}（3 段合計）", "判定", stop, "", "", "預先宣告的停止規則（任一觸發即停止）",
+            "未觸發" if not jget(VEGA_RESULT, f"{base}/stop_rule/triggered") else "觸發", f"{base}/stop_rule/verdict")
+        for chk, name in EXPANSION_CHECKS:
+            ok = jcite(f"E8B.{key}.expansion.{chk}", VEGA_RESULT, f"{base}/expansion/checks/{chk}")
+            add("擴跑門檻", f"{label} − B1（同時點，3 段合計）", name, "通過" if ok else "未通過", "", "",
+                "四項都通過才擴跑到 28 段；" + ("OAI 延遲為跨硬體估計" if key == "OAI" and chk == "latency_p95_le_1s"
+                else "延遲為同 GPU 實測" if chk == "latency_p95_le_1s" else "跟對率、錯鏡、失聯取假設即時的離線評分"),
+                "通過" if ok else "未通過",
+                f"{base}/expansion/checks/{chk}")
+        jcite(f"E8B.{key}.expand_to_28", VEGA_RESULT, f"{base}/expansion/expand_to_28")
 
 
 # ---------------------------------------------------------------- latency, cost, misc prose numbers
@@ -714,6 +763,19 @@ def build_hardware():
             inference_commit=jget(VEGA_RESULT, f"/{run}/source/git_commit"),
             pack_manifest_sha256=jget(VEGA_RESULT, f"/{run}/source/pack_manifest_sha256"),
             hardware_source=f"{VEGA_RESULT}:/{run}/latency/hardware")
+        if "e8b" in json.loads((ROOT / VEGA_RESULT).read_text(encoding="utf-8")):
+            oai, qwen = "/e8b/groups/OAI", "/e8b/groups/QWEN7B"
+            hw["experiments"]["E8B_OAI"] = {
+                "platform": jget(VEGA_RESULT, f"{oai}/backend"), "models": [jget(VEGA_RESULT, f"{oai}/model")],
+                "inference_commit": jget(VEGA_RESULT, f"{oai}/source/git_commit"),
+                "pack_manifest_sha256": jget(VEGA_RESULT, f"{oai}/source/pack_manifest_sha256"),
+                "source": f"{VEGA_RESULT}:{oai}"}
+            hw["experiments"]["E8B_QWEN7B"] = {
+                "platform": jget(VEGA_RESULT, f"{qwen}/backend"), "models": [jget(VEGA_RESULT, f"{qwen}/model")],
+                "hardware": jget(VEGA_RESULT, f"{qwen}/source/hardware"),
+                "inference_commit": jget(VEGA_RESULT, f"{qwen}/source/run_git_commit"),
+                "pack_manifest_sha256": jget(VEGA_RESULT, f"{qwen}/source/pack_manifest_sha256"),
+                "source": f"{VEGA_RESULT}:{qwen}"}
     return hw
 
 
