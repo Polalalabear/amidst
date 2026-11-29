@@ -78,7 +78,7 @@ async function exactBox(page, observationId) {
 try {
   if (process.env.G1_PIN_URL) {
     const pin = await observe(process.env.G1_PIN_URL, 'A4-1', 'case1');
-    const landing = await pin.page.goto(pin.url);
+    const landing = await pin.page.goto(pin.url.toString());
     await pin.page.locator('#ui-nl-open').waitFor({state: 'visible'});
     check('G1 · 使用中的 pin 以無頭瀏覽器回應 HTTP 200', landing?.status() === 200);
     await capture(pin.page, 'g1-pinned-8785');

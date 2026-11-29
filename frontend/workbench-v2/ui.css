@@ -288,10 +288,6 @@ body[data-ui="v1"]:has(>#synthetic-api-banner) #ui-v1{top:32px}
 .ui-multi-tile{position:relative}
 /* #772 review-mode decision view (?mode=review only) */
 .ui-review-panel{flex:0 0 clamp(280px,24vw,380px);min-width:0;overflow:auto;background:var(--surface);border-left:1px solid var(--line);padding:12px;font-size:12px}
-@media (max-width:1100px){
-  .ui-workspace:has(>.ui-review-panel){flex-direction:column}
-  .ui-review-panel{flex:0 0 min(32vh,300px);border-left:0;border-top:1px solid var(--line)}
-}
 .ui-review-panel h3{margin:0 0 8px;font-size:14px}
 .ui-review-row{border:1px solid var(--line);border-radius:6px;margin:6px 0;padding:4px 8px}
 .ui-review-row summary{cursor:pointer}
