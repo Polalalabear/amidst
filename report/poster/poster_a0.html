@@ -44,7 +44,7 @@
   strong { color: var(--ink); font-weight: 600; }
 
   ul { list-style: none; }
-  li { font-size: 27pt; line-height: 1.48; color: var(--ink-2); padding-left: 7mm; position: relative; }
+  li { font-size: 26pt; line-height: 1.46; color: var(--ink-2); padding-left: 7mm; position: relative; }
   li::before { content: ""; position: absolute; left: 1mm; top: 0.62em; width: 2.6mm; height: 2.6mm; background: var(--rule); border-radius: 50%; }
   .design li { font-size: 24pt; margin-top: 1mm; }
   .insights li { margin-top: 0.8mm; }
@@ -61,10 +61,10 @@
   .insights li::before { content: counter(n); width: 6.6mm; height: 6.6mm; top: 0.3em; left: 0; color: #fff;
     font-size: 15pt; font-weight: 600; display: flex; align-items: center; justify-content: center; }
   .verdicts { margin-top: 2.5mm; background: #eaf2fc; border-radius: 3mm; padding: 2.5mm 4mm; }
-  .verdicts p { font-size: 25.5pt; line-height: 1.48; }
+  .verdicts p { font-size: 24.5pt; line-height: 1.48; }
   .two { display: flex; gap: 8mm; }
   .two > div { flex: 1; }
-  .two p { font-size: 25pt; line-height: 1.48; }
+  .two p { font-size: 24pt; line-height: 1.48; }
 
   footer { height: 13mm; display: flex; align-items: center; justify-content: space-between; font-size: 18pt;
     color: var(--muted); border-top: 1.2pt solid var(--line); }
@@ -115,7 +115,7 @@
         <ul class="design" style="margin-top:3mm">
           <li><strong>困難劇本 16 段</strong>（可見 825.6 秒、68 個決策點）；再加 12 段新劇本成 <strong>28 段</strong>（116 個決策點）做資訊對齊比較。</li>
           <li>各組使用同一批影格與 RT-DETR 偵測框；Ground Truth 只在評分端讀取。</li>
-          <li>比較組：規則基準、OpenAI gpt-6.1-terra、Laya 文字版（A、B 兩組權重）、Qwen2.5-VL 3B／7B、Laya Vega（進行中）。</li>
+          <li>比較組：規則基準、OpenAI gpt-6.1-terra、Laya 文字版（A、B 兩組權重）、Qwen2.5-VL 3B／7B；另用 Laya Vega 做視覺輪巡（取 3 段，每秒判斷一次）。</li>
         </ul>
         <table>
           <tr><th>跟對率</th><td>目標看得到的時間裡，系統正確框到目標的比例</td></tr>
@@ -128,13 +128,14 @@
       <section class="card grow">
         <h2>結果與結論<small>Results &amp; Conclusions</small></h2>
         <figure><img src="../figures/fig12_hard_case_summary.svg" alt="困難劇本綜合數據：跟對率、錯人秒、錯鏡秒、失聯秒"></figure>
-        <p class="footnote">「未取得」＝該結果紀錄沒有拆出錯鏡秒。兩批劇本的總秒數不同，請在各批內比較。</p>
+        <p class="footnote">「未取得」＝該結果紀錄沒有拆出錯鏡秒。各批劇本的總秒數不同，請在各批內比較。</p>
         <h3>數據洞察</h3>
         <ul class="insights">
-          <li><strong>規則基準兩批跟對率都最高。</strong>錯人秒低於規則的兩組是靠失聯換來的：模擬即時 Agent 失聯 510.6 秒，Qwen 3B 建議組 365.8 秒。</li>
+          <li><strong>規則基準各批跟對率都最高。</strong>錯人秒低於規則的兩組是靠失聯換來的：模擬即時 Agent 失聯 510.6 秒，Qwen 3B 建議組 365.8 秒。</li>
           <li><strong>這個題目設計下，本機模型輸給規則。</strong>Laya A、B 比規則多出的錯誤有 79%、86% 是切錯鏡頭；題目沒給顏色、上一位置與鏡頭關係。</li>
           <li><strong>延遲抵銷即時效果。</strong>模擬即時 Agent 186 次回答有 98 次過期（回應中位數約 4.8 秒）；延遲歸零重算（近似值）跟對率 57.4%，仍低於規則。</li>
           <li><strong>補上資訊仍不夠。</strong>加入顏色與位置、建議立即生效時，Laya B 組比規則多 228 秒錯鏡。</li>
+          <li><strong>Vega 0.8B 在此輸入設計下不能用於選人，延遲可行。</strong>有效測試中，2 個以上候選的 119 輪全部棄答，觸發停止規則；照其選擇套用命中 50/119，接近亂猜（43.1）；跟對 24/120（規則 79/120），且來自沿用起始框。暖機端到端 p95 0.510 秒、週期 0.6 秒。</li>
         </ul>
         <div class="verdicts">
           <p><strong>預先登記的假設：</strong>Agent 附掛規則三項皆<strong>不成立</strong>；Agent 完全接手三項不成立、一項（重現鏡頭排序）無法判斷；改良提示（12 個新劇本家族）相對原提示<strong>無法判斷</strong>，相對規則<strong>改良後仍未證實優於現有規則</strong>。</p>
@@ -142,11 +143,11 @@
         <div class="two">
           <div>
             <h3>研究限制</h3>
-            <p>合成場景，劇本彼此相關；部分模型組只跑一次或屬探索性；本機模型用雲端 GPU，延遲不代表展示機；不確認身分，不判斷實體安全。</p>
+            <p>合成場景，劇本彼此相關；部分模型組只跑一次或屬探索性；視覺輪巡只測 3 段，提示的實際 token 數 UNKNOWN；本機模型用雲端 GPU，延遲不代表展示機；不確認身分，不判斷實體安全。</p>
           </div>
           <div>
             <h3>未來展望</h3>
-            <p>完成 Laya Vega 看圖輪巡實驗；換鏡建議先經下一次觀測確認再採用；擴充場景並以真實影像驗證。</p>
+            <p>看圖路線若再嘗試，需換更大的模型或針對影像校準棄答；換鏡建議先經下一次觀測確認再採用；擴充場景並以真實影像驗證。</p>
           </div>
         </div>
       </section>

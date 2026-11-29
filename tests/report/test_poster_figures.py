@@ -18,6 +18,7 @@ FIGURES_DIR = REPO_ROOT / "report" / "figures"
 DECK_DIR = REPO_ROOT / "report" / "slides" / "slides" / "amidst-q1q5"
 POSTER_HTML = REPO_ROOT / "report" / "poster" / "poster_a0.html"
 SUMMARY_INPUT = FIGURES_DIR / "hard_case_summary_input.json"
+VEGA_RESULTS = REPO_ROOT / "report" / "data" / "e8_vega_results.json"
 
 sys.path.insert(0, str(FIGURES_DIR))
 import poster_figures  # noqa: E402
@@ -25,12 +26,13 @@ import poster_figures  # noqa: E402
 # Issue/PR numbers, decision and experiment ids, arm ids and module codes must not reach readers.
 WORK_CODES = re.compile(
     r"#\d{2,}|\bPR\b|\bD\d{2,3}\b|\bE[3-8]\b|\bH\d[a-d]?\b|\bP[12]\b|\bX\d{1,2}\b|\bAO(?:-L)?\b|\bB[12]\b"
-    r"|DEANCHOR|laya_t|NO_SEED|\bQ[1-5]\b|\bAC\d\b|(?i:\bissue\b)"
+    r"|DEANCHOR|laya_t|NO_SEED|\bQ[1-5]\b|\bAC\d\b|\br[12]\b|(?i:\bissue\b)"
 )
 
 DATA = json.loads(SUMMARY_INPUT.read_text(encoding="utf-8"))
 ARMS = {(d["id"], a["id"]): a for d in DATA["datasets"] for a in d["arms"]}
 SOURCES = {s["id"]: s for s in DATA["sources"]}
+VEGA = json.loads(VEGA_RESULTS.read_text(encoding="utf-8"))
 
 
 def poster_text() -> str:
@@ -177,30 +179,59 @@ def test_reader_facing_text_has_no_work_codes(where: str) -> None:
         strings = deck_strings()
     else:
         with matplotlib.rc_context(poster_figures._rc()):
-            canvases = poster_figures.build_canvases(DATA, None)
-            strings = [s for canvas in canvases.values() for s in canvas.strings]
-            for canvas in canvases.values():
-                matplotlib.pyplot.close(canvas.fig)
+            strings = []
+            for vega in (None, poster_figures.load_vega(VEGA_RESULTS)):
+                canvases = poster_figures.build_canvases(DATA, vega)
+                strings += [s for canvas in canvases.values() for s in canvas.strings]
+                for canvas in canvases.values():
+                    matplotlib.pyplot.close(canvas.fig)
     hits = {m.group(0) for s in strings for m in WORK_CODES.finditer(s)}
     assert not hits, f"{where} shows internal codes: {sorted(hits)}"
 
 
 def test_work_code_pattern_catches_codes_and_allows_product_names() -> None:
-    for code in ("#734", "PR", "D424", "E6", "H8a", "P2", "X12", "AO-L", "B1", "laya_typed", "Q5", "issue"):
+    for code in ("#734", "PR", "D424", "E6", "H8a", "P2", "X12", "AO-L", "B1", "laya_typed", "Q5", "r2", "issue"):
         assert WORK_CODES.search(f"見 {code} 紀錄"), code
-    for name in ("Qwen2.5-VL 3B／7B", "RT-DETR", "SHA-256", "2D／3D", "gpt-6.1-terra", "A0", "QR", "Laya 文字版 B"):
+    for name in ("Qwen2.5-VL 3B／7B", "RT-DETR", "SHA-256", "2D／3D", "gpt-6.1-terra", "A0", "QR", "Laya 文字版 B", "p95",
+                 "Vega 0.8B", "NVIDIA L4"):
         assert not WORK_CODES.search(name), name
 
 
-def _vega_file(tmp_path: Path, **overrides: object) -> Path:
-    arm = {"follow_rate": 0.5, "wrong_person_s": 12.0, "wrong_camera_s": None, "lost_s": 3.0}
-    payload = {
-        "schema": "e8_vega_results_v1", "status": "AVAILABLE", "title": "Laya Vega 看圖輪巡（測試資料）",
-        "note": "三段合成測試資料",
-        "arms": [{"id": "rule", "family": "rule", "label": "規則基準（同時間點）", **arm},
-                 {"id": "vega", "family": "vega", "label": "Laya Vega", **arm}],
-    }
-    payload.update(overrides)
+@pytest.mark.parametrize("where", ["poster", "slides"])
+def test_poster_and_slides_quote_the_vision_patrol_results(where: str) -> None:
+    """Every vision-patrol number shown to readers is read here from the committed result file."""
+    text = poster_text() if where == "poster" else " ".join(deck_strings())
+    text = text.replace("／", "/").replace(" / ", "/")
+    run = VEGA[VEGA["final_run"]]
+    rounds = run["stop_rule"]["counts"]
+    choice = run["choice_quality_open_loop"]
+    vega, rule = run["groups"]["VEGA"], run["groups"]["B1_same_time"]
+    latency = VEGA["latency"]
+    expected = [
+        f"{rounds['abstain']} 輪" if where == "poster" else f"{rounds['abstain']}/{rounds['rounds_2plus']}",
+        f"{choice['vega_choice_hits']}/{choice['rounds_2plus']}",
+        f"{choice['uniform_random_expected_hits']}",
+        f"{vega['correct_samples']}/{vega['visible_samples']}",
+        f"{rule['correct_samples']}/{rule['visible_samples']}",
+        f"{latency['end_to_end_warm_p95_s']:.3f} 秒",
+        f"週期 {latency['candidate_period_s']} 秒",
+        "停止規則",
+        "輸入設計下不能",
+        "起始框",
+        "UNKNOWN",
+    ]
+    for token in expected:
+        assert token in text, f"{where} is missing {token!r}"
+    for stale in ("進行中", "實驗中", "結果待補"):
+        assert stale not in text, f"{where} still says {stale!r}"
+    assert VEGA["stop_rule"] == "STOP" and run["categories_1hz_total"]["CORRECT"] == 0
+
+
+def _vega_file(tmp_path: Path, mutate=None) -> Path:
+    """A copy of the committed result file, optionally broken by ``mutate``."""
+    payload = json.loads(VEGA_RESULTS.read_text(encoding="utf-8"))
+    if mutate:
+        mutate(payload)
     path = tmp_path / "e8_vega_results.json"
     path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
     return path
@@ -209,7 +240,6 @@ def _vega_file(tmp_path: Path, **overrides: object) -> Path:
 def test_vega_row_stays_pending_without_a_result_file(tmp_path: Path) -> None:
     paths, meta = poster_figures.build_all(SUMMARY_INPUT, tmp_path / "out", tmp_path / "absent.json")
     assert meta["vega_status"] == "PENDING"
-    assert DATA["vega"]["status"] == "PENDING"
     assert {p.name for p in paths} == {f"{stem}.{ext}" for stem in poster_figures.FIGURE_STEMS for ext in ("svg", "png", "jpg")}
     for path in paths:
         head = path.read_bytes()[:8]
@@ -221,33 +251,52 @@ def test_vega_row_stays_pending_without_a_result_file(tmp_path: Path) -> None:
             assert b"<?xml" in head or b"<svg" in path.read_bytes()[:400]
 
 
-def test_vega_result_file_fills_the_chart(tmp_path: Path) -> None:
-    path = _vega_file(tmp_path)
-    _, meta = poster_figures.build_all(SUMMARY_INPUT, tmp_path / "out", path)
-    assert meta["vega_status"] == "AVAILABLE"
+def test_pending_status_in_the_result_file_keeps_the_row_pending(tmp_path: Path) -> None:
+    assert poster_figures.load_vega(_vega_file(tmp_path, lambda d: d.__setitem__("status", "PENDING"))) is None
+
+
+def test_committed_vega_results_fill_the_chart(tmp_path: Path) -> None:
+    block = poster_figures.load_vega(VEGA_RESULTS)
+    assert block is not None
+    assert [a["id"] for a in block["arms"]] == ["B1_same_time", "VEGA"]
+    for arm in block["arms"]:
+        for metric in ("follow_rate", "wrong_person_s", "wrong_camera_s", "lost_s"):
+            assert arm[metric] == VEGA["groups"][arm["id"]][metric]
+    assert block["state_text"] == "（測試後停止）"
+    assert "其中 3 段" in block["title"] and "120 秒" in block["note"]
+    _, meta = poster_figures.build_all(SUMMARY_INPUT, tmp_path / "out", VEGA_RESULTS)
+    assert meta["vega_status"] == "AVAILABLE"  # chart row filled; the result file itself says COMPLETE
     if meta["reference_font_installed"]:
         assert meta["layout_problems"] == {}
 
 
 @pytest.mark.parametrize(
-    "overrides",
-    [{"schema": "other"}, {"status": "DONE"}, {"arms": []}, {"arms": [{"id": "vega", "family": "vega", "label": "x"}]},
-     {"arms": [{"id": "vega", "family": "vega", "label": "x", "follow_rate": 54.0, "wrong_person_s": 1,
-                "wrong_camera_s": 1, "lost_s": 1}]}],
+    "mutate",
+    [
+        lambda d: d.__setitem__("schema", "e8_vega_results_v1"),
+        lambda d: d.__setitem__("status", "AVAILABLE"),
+        lambda d: d["groups"].pop("VEGA"),
+        lambda d: d.pop("final_run"),
+        lambda d: d.__setitem__("segments", []),
+        lambda d: d["groups"]["VEGA"].__setitem__("follow_rate", 20.0),
+        lambda d: d["groups"]["VEGA"].__setitem__("wrong_camera_s", 500.0),
+        lambda d: d["groups"]["VEGA"].__setitem__("lost_s", 3.0),  # disagrees with the final run
+    ],
 )
-def test_malformed_vega_file_is_an_error_not_pending(tmp_path: Path, overrides: dict) -> None:
+def test_malformed_vega_file_is_an_error_not_pending(tmp_path: Path, mutate) -> None:
     with pytest.raises(ValueError):
-        poster_figures.load_vega(_vega_file(tmp_path, **overrides))
+        poster_figures.load_vega(_vega_file(tmp_path, mutate))
 
 
 def test_figures_have_no_overflow_or_overlap() -> None:
     if poster_figures.REFERENCE_FONT not in poster_figures.installed_fonts():
         pytest.skip("layout is verified with the reference CJK font only")
     with matplotlib.rc_context(poster_figures._rc()):
-        for stem, canvas in poster_figures.build_canvases(DATA, None).items():
-            problems = canvas.violations()
-            matplotlib.pyplot.close(canvas.fig)
-            assert problems == [], f"{stem}: {problems}"
+        for vega in (None, poster_figures.load_vega(VEGA_RESULTS)):
+            for stem, canvas in poster_figures.build_canvases(DATA, vega).items():
+                problems = canvas.violations()
+                matplotlib.pyplot.close(canvas.fig)
+                assert problems == [], f"{stem}: {problems}"
 
 
 def test_slide_assets_are_exact_copies_of_the_shared_figures() -> None:

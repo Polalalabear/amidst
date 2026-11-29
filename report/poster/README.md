@@ -16,6 +16,6 @@
 
 匯出後確認 PDF 只有一頁、版面沒有超出卡片。
 
-## Vega 結果補上之後
+## 視覺輪巡（Vega）
 
-`report/data/e8_vega_results.json` 出現後重跑 `build_figures.py`，綜合圖會自動畫出 Vega 欄位。海報文字裡的「進行中」「未來展望」兩處需人工改寫，再重匯出 PDF。
+結果取自 `report/data/e8_vega_results.json`（唯讀）。綜合圖由 `build_figures.py` 自動畫出；海報文字（數據洞察第 5 點、研究限制、未來展望、比較組說明）是手寫的，`tests/report/test_poster_figures.py` 會核對其中的數字和結果檔一致。結果檔改變時要同步改文字、重匯出 PDF。
