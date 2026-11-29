@@ -32,6 +32,10 @@ def resolve_manual_seed(selection, tracks, as_of_us):
 
 # Bounded 8CAM demo evidence. The 4 m tolerance uses the LIVE relock radius as an engineering reference.
 MAX_CROSS_CAMERA_DISPLACEMENT_M = 4.0
+# A small vertical change to an indoor box bottom can move a distant floor
+# projection by metres. Use a calibrated sensitivity allowance per box.
+INDOOR_FOOTPOINT_HEIGHT_FRACTION = 0.03
+INDOOR_GAP_ALLOWANCE_M_S = 2.5
 OUTDOOR_REGION = 'OUT_W'
 
 
@@ -44,29 +48,49 @@ def projected_handoff_gate(catalog, camera_graph, observations):
     outdoor = {c['camera_id'] for c in camera_graph['cameras']
                if any(r['region_id'] == OUTDOOR_REGION for r in c['covered_regions'])}
 
-    def point(observation):
-        oid = observation.observation_id
-        if oid not in points:
+    def point(observation, vertical_fraction=0.0):
+        key = observation.observation_id, vertical_fraction
+        if key not in points:
             camera = cameras.get(observation.camera_id)
-            x1, _, x2, y2 = observations[oid][1]['bbox_xyxy_px']
-            xy = (projector.ground(observation.camera_id, (x1 + x2) / 2, y2, camera['width'], camera['height'])
-                  if camera and y2 < camera['height'] - 4 else None)
-            points[oid] = xy if xy is not None and all(isfinite(value) for value in xy) else None
-        return points[oid]
+            x1, _, x2, y2 = observations[observation.observation_id][1]['bbox_xyxy_px']
+            xy = None
+            if camera and y2 < camera['height'] - 4:
+                width, height = camera['width'], camera['height']
+                v = max(0, min(height - 1, y2 + height * vertical_fraction)) if vertical_fraction else y2
+                xy = projector.ground(observation.camera_id, (x1 + x2) / 2, v, width, height)
+            points[key] = xy if xy is not None and all(isfinite(value) for value in xy) else None
+        return points[key]
+
+    def projection_radius(observation, center):
+        high = point(observation, -INDOOR_FOOTPOINT_HEIGHT_FRACTION)
+        low = point(observation, INDOOR_FOOTPOINT_HEIGHT_FRACTION)
+        if high is None or low is None:
+            return None
+        return max(dist(center, high), dist(center, low))
 
     def gate(previous, candidate, edge, same_camera=False):
         if same_camera:
             # Short same-camera gaps: an unknown projection keeps the previous rule.
             a, b = point(previous), point(candidate)
             return 'SAME_CAMERA_DISPLACEMENT_EXCEEDED' if a and b and dist(a, b) > MAX_CROSS_CAMERA_DISPLACEMENT_M else None
-        if (previous.camera_id in outdoor) == (candidate.camera_id in outdoor):
+        from_outdoor = previous.camera_id in outdoor
+        to_outdoor = candidate.camera_id in outdoor
+        if from_outdoor and to_outdoor:
             return None
-        if edge is None:
+        if from_outdoor != to_outdoor and edge is None:
             return 'CROSS_CAMERA_EDGE_UNAVAILABLE'
         a, b = point(previous), point(candidate)
         if a is None or b is None:
             return 'CROSS_CAMERA_PROJECTION_UNKNOWN'
-        if dist(a, b) > MAX_CROSS_CAMERA_DISPLACEMENT_M:
+        limit = MAX_CROSS_CAMERA_DISPLACEMENT_M
+        if not from_outdoor and not to_outdoor:
+            from_radius = projection_radius(previous, a)
+            to_radius = projection_radius(candidate, b)
+            if from_radius is None or to_radius is None:
+                return 'CROSS_CAMERA_PROJECTION_UNKNOWN'
+            elapsed_s = (candidate.timestamp_us - previous.timestamp_us) / 1_000_000
+            limit = max(limit, INDOOR_GAP_ALLOWANCE_M_S * elapsed_s) + from_radius + to_radius
+        if dist(a, b) > limit:
             return 'CROSS_CAMERA_DISPLACEMENT_EXCEEDED'
         return None
 
@@ -140,6 +164,8 @@ def core_track(payload, run, *, decider=None, unavailable_reason=None, demo_defa
             'local_track_bridge_us': next((row['value'] for row in run.bindings.parameter_set['parameters'] if row['name'] == 'link_max_gap_us'), None),
             'outdoor_region': OUTDOOR_REGION,
             'max_cross_camera_displacement_m': MAX_CROSS_CAMERA_DISPLACEMENT_M,
+            'indoor_footpoint_height_fraction': INDOOR_FOOTPOINT_HEIGHT_FRACTION,
+            'indoor_gap_allowance_m_s': INDOOR_GAP_ALLOWANCE_M_S,
         }
     if payload.get('switch_mode') == 'AGENT_SEQUENTIAL':
         rows = [r for r in base.get('association_audit', []) if r.get('reason') == 'AGENT_SERVICE_DECISION']
