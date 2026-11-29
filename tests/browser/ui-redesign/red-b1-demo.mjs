@@ -163,15 +163,15 @@ try {
   const legacy = await observe(candidate, 'A4-1');
   await legacy.page.goto(legacy.url.toString());
   const old = await startPeople(legacy.page);
-  check('G3 · 舊來源追蹤表單沒有顏色', !await legacy.page.locator('#ui-q-track [data-role=colors] [data-value=red]').count());
+  check('G3 · 舊來源追蹤表單可選顏色（#823 重新選種）', await legacy.page.locator('#ui-q-track [data-role=colors] [data-value=red]').count() > 0);
   await legacy.page.locator('#ui-nl-open').click();
   await legacy.page.locator('#nl-spot-input').fill('追蹤紅衣的人');
-  const unexpected = [];
-  legacy.page.on('request', r => { if (r.url().endsWith('/api/q_core_track')) unexpected.push(r); });
+  const colored = legacy.page.waitForResponse(r => r.url().endsWith('/api/q_core_track') && r.request().method() === 'POST');
   await legacy.page.locator('#nl-spot-input').press('Enter');
-  await legacy.page.getByText('此來源不支援按顏色追蹤', {exact: false}).waitFor();
-  check('G3 · 不支援的來源提示換 run，未送改成無色的追蹤', unexpected.length === 0);
-  await capture(legacy.page, 'g3-legacy-color-refusal');
+  const coloredResponse = await colored;
+  check('G3 · 舊來源的紅衣追蹤送出紅色條件並成功', coloredResponse.ok() &&
+    coloredResponse.request().postDataJSON().feature.color_label === 'red');
+  await capture(legacy.page, 'g3-legacy-color-track');
   await legacy.page.locator('.ui-burger').click();
   await legacy.page.locator('#ui-layout [data-layout=multi]').click();
   await seek(legacy.page, 2_000_000);

@@ -1,8 +1,7 @@
 # NL_QUERY_PARSE_V1: one-sentence query → tag panel (N1 Spotlight)
 
-Status: draft for N1 (D210), branch `claude/feat-nl-search`. Implementation: `src/amidst/q1q5/nl_query_parse.py`;
-route `POST /api/nl_query_parse` (`QAPI.call('nl_query_parse', …)`). The parser **only fills the existing tag panel**;
-the Q1/Q2 request builders and the whole query flow below it are unchanged. It never executes a query.
+The N1 Spotlight parser lives in `src/amidst/q1q5/nl_query_parse.py` and serves `POST /api/nl_query_parse`.
+The Workbench can submit the existing query form using that parse. The parse endpoint itself never executes a query.
 
 ## 1. Request
 
@@ -12,6 +11,8 @@ the Q1/Q2 request builders and the whole query flow below it are unchanged. It n
 
 * `text`: non-empty after trimming, ≤ 200 characters. Anything else → `FORBIDDEN_INFERENCE_INPUT`.
 * `mode`: `API` | `LOCAL` | `RULES` (default `RULES`). Same scope check as `q3_parse` (`session_ref`, scene, run).
+
+* `accept_partial`: optional boolean, default false. Only submit true when the user has selected the available intersection.
 
 ## 2. Response (fixed shape)
 
@@ -27,7 +28,7 @@ the Q1/Q2 request builders and the whole query flow below it are unchanged. It n
 | `action` | `"查找"` \| `"追蹤"` \| `null` | `null` when the sentence has no action cue. The UI then keeps the current mode; nothing is guessed. |
 | `location` | `string[]` | canonical `region_ids` of the run, no duplicates |
 | `target` | `string[]` | canonical class labels **or** colour labels of the run (`["person","red"]` = red clothing, person). No duplicates |
-| `time` | `{start,end}` \| `null` | seconds of **elapsed source time** (numbers, `0 ≤ start < end`). `null` when no complete range was given. A single time is not a range: it goes to `unrecognized` |
+| `time` | `{start,end}` \| `null` | seconds of **elapsed source time** (numbers, `0 ≤ start < end`). `null` when no complete range was given. A single Spotlight wall-clock time selects up to one second within the recording |
 | `unrecognized` | `string[]` | pieces of the sentence that matched nothing (≤ 16 items, each ≤ 64 chars). The UI marks them 「未辨識」. Never mapped to a nearest value |
 
 Exactly these five keys; extra or missing keys fail validation. Metadata (`schema_version`, `parser`, `latency_ms`, `cost_usd`,
@@ -49,7 +50,9 @@ prompt; the models still must answer with canonical ids.
   appears in a response, a recording, a log or the front end. Uses the #526 transport/extraction helpers (`agent_providers`).
 * **LOCAL**: Ollama on loopback (`AMIDST_NL_OLLAMA_MODEL`, `AMIDST_NL_OLLAMA_ENDPOINT`, default `http://127.0.0.1:11434`), JSON-schema `format`.
 * **RULES**: `parse_rules` is a pure function with no I/O or model calls. The caller injects clock resolution as a callable.
-* **RULES in Spotlight** interprets two fixed-width `HH:MM:SS` boundaries on the selected run’s declared date and timezone, then returns elapsed source seconds. `M:SS`, single-digit-hour `H:MM:SS` and duration units keep their elapsed meaning. A wall-clock range needs one declared clock. Mixed formats and midnight rollover are rejected. A wholly uncovered range reports `OUT_OF_RANGE`. A range beginning before source zero and ending inside or after the recording reports `TIME_SCOPE_PARTIAL` and can be entered in the wall-time form. The nonnegative elapsed format cannot represent its requested start. Standalone callers such as LIVE and the WP5 pack use elapsed parsing.
+* **Spotlight** interprets `HH:MM:SS` and Chinese AM/PM literals such as `下午一點` on the selected recording's date and timezone. Ranges accept `~`, `～` and `到`. It binds recognized wall times and explicit class/colour tags before applying model interpretations. `M:SS`, single-digit-hour `H:MM:SS` and duration units keep their elapsed meaning. One declared clock is required for wall time. Mixed formats, reversed ranges and midnight rollover are rejected. Standalone LIVE and WP5 callers keep elapsed parsing.
+* A wholly uncovered interval returns HTTP 422 `OUT_OF_RANGE`. A partially covered interval returns HTTP 422 `TIME_SCOPE_PARTIAL`. The optional error `time_scope` contains `requested` and `available` ISO wall-time boundaries. The operator can explicitly retry the intersection using `accept_partial`.
+* The recorded Demo binds `API` to the existing file-queue gateway when `AMIDST_RECORDED_NL_OPENAI=gpt-4o-mini` and the worker is started with `--nl-model gpt-4o-mini`. The worker owns the API key and spend ledger. The Demo audit hook stays in place.
 
 A layer is skipped to the next one when: it is not configured (`NOT_CONFIGURED`), exceeds the timeout (`TIMEOUT`, default 2500 ms per
 remote layer), fails (`UNAVAILABLE`), or returns something that does not pass §2 validation (`SCHEMA_REJECTED`). Validation is
@@ -58,16 +61,15 @@ applied to every model answer before it is returned; RULES output is validated t
 ## 5. Recorded fields
 
 `parser` (`API`|`LOCAL`|`RULES`, the layer that produced the answer), `latency_ms` (wall time of the whole call, all layers),
-`cost_usd` (sum over attempted layers: RULES and LOCAL = `0.0`; API = tokens × the pinned price table, or `null` when
-no price table is pinned. Never estimated). Optional `recorder` receives one row per remote call (request hash, parsed answer, model, usage, wall_ms); recording
+`cost_usd` (sum over attempted layers. RULES and LOCAL are `0.0`. API uses the configured token prices and reported usage when available. An unavailable cost stays `null`, while the gateway ledger retains the guard charge). Optional `recorder` receives one row per remote call (request hash, parsed answer, model, usage, wall_ms); recording
 failures never break a parse. Tests use fake clients or recordings; no real API is called in CI.
 
 ## 6. Front end
 
 The Spotlight bar (⌘K / magnifier, centered, blurred backdrop, Esc closes) shows the parsed fields as chips while typing (debounced, RULES
 locally via the same endpoint) and 「未辨識」 chips for `unrecognized`. Enter fills the existing query window (action → 查找/追蹤 window, location, class,
-colour, start/end) and submits the selected query. Spotlight describes invalid local times and unusable clock mappings in the status message and prevents submission. Settings key `nlParser`: `RULES` (default) | `API` | `LOCAL`.
+colour, start/end) and submits the selected query. Spotlight displays uncovered intervals through a status notification and offers the available intersection for partial coverage. The parser control selects the final mode, while previews use RULES. Settings key `nlParser`: `RULES` (default) | `API` | `LOCAL`.
 
 ## Paid-API guard (shared spend guard)
 
-`mode=API` is only a request. The paid layer runs only when the server opts in (`AMIDST_API_ENABLED=1`) **and** sets `AMIDST_API_MAX_USD_TOTAL` above 0 (default 0). Otherwise the layer reports `API_DISABLED` (or a cap reason: `PRICE_UNKNOWN`, `PER_CALL_TOKEN_CAP`, `PER_CALL_COST_CAP`, `RATE_LIMIT`, `DAILY_CALL_CAP`, `DAILY_COST_CAP`, `TOTAL_BUDGET`) as its `fallback_trail` outcome and the chain falls back to LOCAL, then RULES. Implementation and ledger (`local/evidence/api-usage/usage.jsonl`, LOCAL): `src/amidst/q1q5/api_budget.py`. Dry-run estimate: `scripts/api_budget_estimate.py`.
+`mode=API` is only a request. The paid layer runs only when the server opts in (`AMIDST_API_ENABLED=1`) **and** sets `AMIDST_API_MAX_USD_TOTAL` above 0 (default 0). Otherwise the layer reports `API_DISABLED` (or a cap reason: `PRICE_UNKNOWN`, `PER_CALL_TOKEN_CAP`, `PER_CALL_COST_CAP`, `RATE_LIMIT`, `DAILY_CALL_CAP`, `DAILY_COST_CAP`, `TOTAL_BUDGET`) as its `fallback_trail` outcome and the chain falls back to LOCAL, then RULES. The shared implementation is `src/amidst/q1q5/api_budget.py`. The ledger is `usage.jsonl` in `AMIDST_API_USAGE_DIR`. Use `scripts/api_budget_estimate.py` for the dry-run estimate.

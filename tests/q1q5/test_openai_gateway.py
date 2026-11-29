@@ -308,3 +308,21 @@ def test_strictify_gives_const_and_enum_an_explicit_type():
     p = out['anyOf'][0]['properties']
     assert p['a'] == {'type': 'string', 'enum': ['X']} and p['b'] == {'type': 'null', 'enum': [None]} and p['c'] == {'type': 'string', 'enum': ['p', 'q']}
     assert p['d']['type'] == ['null', 'string'] and p['e']['items'] == {'type': 'string', 'enum': ['r']} and p['f']['items'] == {'type': 'string'}
+
+
+def test_recorded_spotlight_uses_guard_and_provides_only_text_vocabulary(tmp_path):
+    from amidst.q1q5 import nl_query_parse as nlp
+
+    vocab = nlp.vocabulary_from_catalog(run_binding().catalog)
+    expected = {'action': '追蹤', 'target': ['person'], 'location': [], 'time': None, 'unrecognized': []}
+    log = []
+    _, _, provider = wire(tmp_path, call=fake_call(log, text=json.dumps(expected)))
+    result = nlp.GatewayNlClient(provider).parse('追蹤人物', vocab, 1000)
+    assert result.parsed == expected
+    assert result.cost_usd == 0.0006
+    system, user, _, maximum, _, schema = log[0]
+    assert system == nlp.SYSTEM_PROMPT
+    assert json.loads(user) == nlp._request_doc('追蹤人物', vocab)
+    assert maximum == og.MAX_OUTPUT_TOKENS and set(schema['required']) == set(nlp.FIELDS)
+    row = json.loads((tmp_path/'ledger'/og_ledger_name).read_text())
+    assert row['caller'] == 'nl_parse' and row['outcome'] == 'OK'

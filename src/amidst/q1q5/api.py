@@ -49,7 +49,15 @@ def static_response(repo,path):
 
 
 class APIError(ValueError):
-    def __init__(self,code,status=422):self.code=code;self.status=status;super().__init__(code)
+    def __init__(self, code, status=422, *, time_scope=None):
+        self.code, self.status, self.time_scope = code, status, time_scope
+        super().__init__(code)
+
+    def body(self):
+        body = {'error_code': self.code}
+        if self.time_scope is not None:
+            body['time_scope'] = self.time_scope
+        return body
 
 
 def check(ok,code='FORBIDDEN_INFERENCE_INPUT',status=422):
@@ -175,12 +183,12 @@ def _is_multi_run_clarification(bundle):
 
 class QAPI:
     def __init__(self,runs=(),*,max_responses,max_media_refs,recording_store=None,recordings=(),rgb_api=None,
-                 camera_maps=(),camera_display_positions=None,openai_prediction_adapter=None,nl_clients=None,
+                 camera_maps=(),camera_display_positions=None,openai_prediction_adapter=None,nl_clients=None,nl_timeout_ms=2500,
                  track_estimator=None):
         check(type(max_responses) is int and max_responses>0 and type(max_media_refs) is int and max_media_refs>0,'DataIntegrityError',409)
         self.runs={};self.rgb_api=rgb_api;self.max_responses=max_responses;self.max_media_refs=max_media_refs
         self.camera_maps={};self.camera_display_positions=deepcopy(camera_display_positions or {})
-        self.openai_prediction_adapter=openai_prediction_adapter;self.nl_clients=nl_clients
+        self.openai_prediction_adapter=openai_prediction_adapter;self.nl_clients=nl_clients;self.nl_timeout_ms=nl_timeout_ms
         self.track_estimator = track_estimator
         self.recording_store=recording_store;self.recordings={};self.responses={};self.media_refs={};self._frame_refs={};self._active={};self._jobs={};self._recorded_responses={};self._expired=OrderedDict();self._lock=threading.RLock()
         for run in runs:
@@ -537,18 +545,20 @@ class QAPI:
             self._save_response(payload['session_ref'],self._bundle(payload,response,run,provider_audit=audit));return response
         if action=='nl_query_parse':
             # N1 (docs/contracts/NL_QUERY_PARSE_V1.md): fills the tag panel only; no query is executed or saved. Keys stay on the server.
-            check(set(payload)<={'session_ref','context','text','mode'} and {'context','text'}<=set(payload) and isinstance(payload['context'],dict),'FORBIDDEN_INFERENCE_INPUT')
+            check(set(payload)<={'session_ref','context','text','mode','accept_partial'} and {'context','text'}<=set(payload) and isinstance(payload['context'],dict),'FORBIDDEN_INFERENCE_INPUT')
             scope=payload['context'];run=self._run({'session_ref':payload.get('session_ref'),'scene_id':scope.get('scene_id'),'run_ids':scope.get('run_ids')},authorize,allow_multi=True)
             from amidst.q1q5 import nl_query_parse as nlp
-            mode=payload.get('mode','RULES');check(mode in nlp.MODES,'FORBIDDEN_INFERENCE_INPUT')
+            mode=payload.get('mode','RULES');check(mode in nlp.MODES and type(payload.get('accept_partial', False)) is bool,'FORBIDDEN_INFERENCE_INPUT')
             clients=self.nl_clients if self.nl_clients is not None else nlp.clients_from_environment()
             mapping = run.bindings.clock if len(scope['run_ids']) == 1 else None
+            clock_options = {'mapping': mapping, 'accept_partial': payload.get('accept_partial', False)}
             try:
                 return nlp.parse_nl_query(payload['text'], nlp.vocabulary_from_catalog(run.catalog), mode=mode,
-                                          api=clients.get('API'), local=clients.get('LOCAL'),
-                                          wall_window=partial(nlp.resolve_wall_window, mapping=mapping))
+                                          api=clients.get('API'), local=clients.get('LOCAL'), timeout_ms=self.nl_timeout_ms,
+                                          wall_window=partial(nlp.resolve_wall_window, **clock_options),
+                                          elapsed_window=partial(nlp.resolve_elapsed_window, **clock_options) if mapping else None)
             except ClockMappingError as exc:
-                raise APIError(exc.code, 422) from None
+                raise APIError(exc.code, 422, time_scope=getattr(exc, 'time_scope', None)) from None
             except ValueError:raise APIError('FORBIDDEN_INFERENCE_INPUT',422) from None
         if action=='q1_camera_search':
             parse_ref=None
@@ -827,7 +837,7 @@ class QAPI:
                 except ValueError:raise APIError('FORBIDDEN_INFERENCE_INPUT',422) from None
                 data=self.call(action,payload,authorize)
             body=raw_json(data)
-        except APIError as error:status=error.status;body=raw_json({'error_code':error.code})
+        except APIError as error:status=error.status;body=raw_json(error.body())
         except (ValueError,TypeError,KeyError,AttributeError) as error:
             code=getattr(error,'code','FORBIDDEN_INFERENCE_INPUT')
             status=403 if code=='FORBIDDEN_DATA_SCOPE' else 409 if code=='DataIntegrityError' else 422

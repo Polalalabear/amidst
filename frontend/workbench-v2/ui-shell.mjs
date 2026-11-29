@@ -7,12 +7,12 @@ import {
   CASES, NOT_MEASURED, SEARCH_STAGES, TRACK_STAGES,
   loadSettings, readJson, writeJson, SNAPSHOT_KEY, EVENTLOG_KEY, pushEvent, normalizeLog,
   validateSearchForm, validateTrackForm, trackWindow, wallClockText, classDisplay, filterClasses, colorDisplay,
-  stagesModel, wallCards, cardChips, cameraTimeline, initialPlayheadUs, blindShare, floorPlan, trackStateChip, trackJournal,
+  stagesModel, wallCards, cardChips, cameraTimeline, firstObservedSegmentUs, blindShare, floorPlan, trackStateChip, trackJournal,
   parseRoute, nextAfterCover, blindReacquire, reacquireMarker, stagePlan, classGroups, featuredClasses, CAMERA_COUNT_NOTE, timeRangeText, homeScreen, mergeFlicker, JOURNAL_MERGE_GAP_US, startPlaceholder, endPlaceholder, recordingWindow,
   multiTiles, manualCandidates, manualSelectionSupported, agentSummaryText,
 } from './ui-model.mjs';
 import {ZOOM_LEVELS, ZOOM_STORAGE_KEY, normalizeZoom, wallColumns} from './ui-zoom-model.mjs';
-import {PLAIN, cameraName, plainState, gapNote, lostNote, pendingNote, gapLiveNote, lostLiveNote, pendingLiveNote, planHeadText, reacquiredText, speedNoteText, techSummary} from './ui-present.mjs';
+import {PLAIN, cameraName, plainState, gapNote, lostNote, pendingNote, gapLiveNote, lostLiveNote, planHeadText, reacquiredText, speedNoteText, techSummary} from './ui-present.mjs';
 import {countsFromSearch, HISTORY_LIMIT} from './admin-overview-model.mjs';
 import {createPhaseStore, progressPercent} from './search-phase-model.mjs';
 import {sourcePresentation} from './q-tokens.mjs';
@@ -86,7 +86,7 @@ export function mountUi(ctx) {
   const disposers = [];
   let screen = 'cover', queryOpen = false, destroyed = false, lightbox = null;
   let reviewPanel = null;
-  let jumpUs = null;   // set when the playhead was moved to the target's first appearance for the current track result
+  let firstLockUs = null;
   let search = {startedAt: 0, lastForm: null, logged: null}, track = {startedAt: 0, lastForm: null, logged: null, segKey: null};
   let snapshot = readJson(storage, SNAPSHOT_KEY, {}) ?? {};
   let eventLog = normalizeLog(readJson(storage, EVENTLOG_KEY, []));
@@ -274,7 +274,7 @@ export function mountUi(ctx) {
         else b.addEventListener('click', () => pickClass(c));
         b.classList.toggle('on', form.classLabel === c); return b;
       };
-      const full = classGroups(cat.classes, cat.run?.detected_class_counts, w.kind === 'track' ? c => trackClassSupport(c) === 'SUPPORTED' : undefined, featuredClasses(cat.run?.run_id), cat.run?.scene_annotations), keep = new Set(visible);
+      const full = classGroups(cat.classes, cat.run?.detected_class_counts, w.kind === 'track' ? c => trackClassSupport(c) === 'SUPPORTED' : undefined, featuredClasses(cat.run?.run_id, w.kind), cat.run?.scene_annotations), keep = new Set(visible);
       const groups = {grouped: full.grouped, featured: !!full.featured, detected: full.detected.filter(d => keep.has(d.label)), others: full.others.filter(o => keep.has(o.label))};   // groups survive filtering
       if (filtering && !visible.length) classBox.append(el('p', '沒有符合的特徵', 'ui-note ui-small ui-feat-empty', {role: 'status'}));
       else if (!groups.grouped) { for (const c of classes) classBox.append(classChip(c)); }
@@ -522,7 +522,7 @@ export function mountUi(ctx) {
     if (resp && view) updateCase2(s, resp, view);
   }
   function stopTracking() {
-    trackStopped = true; jumpUs = null; track.startedAt = 0; track.logged = null; track.segKey = null;
+    trackStopped = true; firstLockUs = null; track.startedAt = 0; track.logged = null; track.segKey = null;
     store.dispatch({type: 'STOP_CORE_TRACKING'}); phase.dispatch({type: 'SEARCH_END'});
     saveSnapshot({lastTrack: null}); logEvent('已停止前端追蹤顯示', 'UNKNOWN'); setQuery(false); render();
   }
@@ -635,13 +635,17 @@ export function mountUi(ctx) {
     speedSel.addEventListener('change', () => store.dispatch({type: 'SET_SPEED', speed: Number(speedSel.value)}));
     trackParts.speedSel = speedSel;
     const actual = el('span', undefined, 'ui-mono ui-faint ui-small'); actual.id = 'ui-speed-note';
-    const jumpNote = el('span', undefined, 'ui-mono ui-faint ui-small'); jumpNote.id = 'ui-jump-note'; jumpNote.hidden = true;
+    const jumpFirst = el('button', '跳到首次鎖定', 'ui-btn ui-small', {type: 'button'});
+    jumpFirst.id = 'ui-jump-first'; jumpFirst.hidden = true;
+    jumpFirst.addEventListener('click', () => {
+      if (firstLockUs != null) store.dispatch({type: 'SET_T_US', tUs: firstLockUs});
+    });
     const scrub = el('input', undefined, 'ui-scrub', {type: 'range', 'aria-label': '來源時間', step: '1'}); scrub.id = 'ui-scrub';
     scrub.addEventListener('input', () => { const tUs = Number(scrub.value); store.dispatch({type: 'PAUSE'}); store.dispatch({type: 'SET_T_US', tUs}); });
     const nowClock = el('span', '', 'ui-mono ui-track-clock', {'aria-live': 'off', title: '目前播放時間'}); nowClock.id = 'ui-track-clock';   // D147-4: the playhead's wall-clock time
-    ctl.append(play, nowClock, speedSel, actual, jumpNote);   // one timeline only: the scrubber is laid over the camera timeline row
+    ctl.append(play, nowClock, speedSel, actual, jumpFirst);   // one timeline only: the scrubber is laid over the camera timeline row
     ctl.append(stopButton(false));
-    Object.assign(trackParts, {play, actual, jumpNote, scrub, nowClock});
+    Object.assign(trackParts, {play, actual, jumpFirst, scrub, nowClock});
     scrub.className = 'ui-scrub ui-scrub-overlay';
     const bar = el('div', undefined, 'ui-bottombar'); bar.id = 'ui-track-bar'; bar.append(tl, ctl);   // stays at the bottom while the content scrolls
     // aside: floor plan + journal
@@ -664,8 +668,8 @@ export function mountUi(ctx) {
     else { P.note.hidden = false; P.note.textContent = presentOn() ? (kind === 'GAP' ? gapNote(last) : kind === 'LOST' ? lostNote(last) : kind === 'PENDING' ? pendingNote : PLAIN.noFrame) : (kind === 'GAP' ? `盲區 · 沒有畫面（前一鏡頭 ${last ?? '無'}）` : kind === 'LOST' ? `目標遺失（LOST）· 最後出現 ${last ?? '無'}` : 'MISSING · 來源 RGB 未取得'); }
     const showCam = cam && (kind === 'PENDING' || kind === 'GAP' || kind === 'LOST');
     const liveText = !showCam ? '' : presentOn()
-      ? (kind === 'GAP' ? gapLiveNote(cam) : kind === 'LOST' ? lostLiveNote(cam) : pendingLiveNote)
-      : (kind === 'GAP' ? `GAP · 持續播放 ${cameraName(cam)} 鏡頭` : kind === 'LOST' ? `LOST · 持續播放 ${cameraName(cam)} 鏡頭` : 'PENDING · 目標尚未出現');
+      ? (kind === 'GAP' ? gapLiveNote(cam) : kind === 'LOST' ? lostLiveNote(cam) : '尚未鎖定')
+      : (kind === 'GAP' ? `GAP · 持續播放 ${cameraName(cam)} 鏡頭` : kind === 'LOST' ? `LOST · 持續播放 ${cameraName(cam)} 鏡頭` : 'PENDING · 尚未鎖定');
     P.liveNote.textContent = liveText; P.liveNote.hidden = !liveText;
     P.stamp.textContent = sh ? `${cameraName(sh.cam)} · ${wallOf(sh.t)}` : `${cam ? cameraName(cam) : '—'} · ${clock}`; P.stamp.title = nameTitle(sh?.cam ?? cam);
     const fromTxt = kind === 'ON_CAMERA' && prev ? `↳ 從 ${prev.from_camera} 切換` : '';
@@ -701,7 +705,11 @@ export function mountUi(ctx) {
     const sp = stagePlan(resp.single_view, t), kindNow = sp.kind;   // F3 (#657): one source for the title, chip, stage, tiles and plan
     const chip = trackStateChip({singleView: {segmentKind: kindNow}}); trackParts.stateChip.textContent = stateWord(chip.text); trackParts.stateChip.dataset.state = chip.text; trackParts.stateChip.className = `ui-chip ui-chip-${chip.tone}`;
     const locked = kindNow === 'ON_CAMERA';
-    trackParts.title.textContent = `${trackParts.klass} · ${locked ? '已鎖定' : kindNow === 'GAP' ? (presentOn() ? '暫時不在畫面中' : '盲區中') : kindNow === 'LOST' ? `已跟丟${sp.last ? ` · 最後出現在 ${cameraName(sp.last)} 鏡頭` : ''}` : kindNow === 'PENDING' ? '尚未出現' : (presentOn() ? '狀態未明' : view.statusText)}`;
+    // Before the first lock the rule waits for a moment with exactly one person (AMBIGUOUS_FIRST_SEED); say so.
+    const seen = new Set((resp.sightings ?? []).filter(sight => sight.range_us[0] <= t && t < sight.range_us[1]).map(sight => sight.track_ref));
+    const pendingText = seen.size > 1 ? `畫面中有 ${seen.size} 人，尚未鎖定（規則等到只剩一人才自動選；可在多畫面點人物框指定）`
+      : seen.size ? '已偵測到人物，尚未鎖定' : '尚未鎖定';
+    trackParts.title.textContent = `${trackParts.klass} · ${locked ? '已鎖定' : kindNow === 'GAP' ? (sp.cam ? '追蹤中斷 · 播放 ' + cameraName(sp.cam) : '追蹤中斷') : kindNow === 'LOST' ? `已跟丟${sp.last ? ` · 最後出現在 ${cameraName(sp.last)} 鏡頭` : ''}` : kindNow === 'PENDING' ? pendingText : (presentOn() ? '狀態未明' : view.statusText)}`;
     trackParts.title.dataset.kind = kindNow;
     if (trackParts.range) { const win = queriedWindow(s, resp); trackParts.range.textContent = win ? `查詢時段 ${win}` : ''; trackParts.range.hidden = !win; }
     const clock = wallClockText(cm, t) ?? `${(t / 1e6).toFixed(2)} s`;
@@ -743,7 +751,7 @@ export function mountUi(ctx) {
     if (P2.tlKey !== tlKey) {
       P2.tlKey = tlKey; for (const old of [...P2.tlRow.querySelectorAll('.ui-tl-seg')]) old.remove();
       const frag = doc.createDocumentFragment();
-      for (const seg of tl.segments) { const k = seg.kind === 'ON_CAMERA' ? 'observed' : seg.kind === 'GAP' ? 'gap' : seg.kind === 'PENDING' ? 'pending' : 'lost'; const b = el('span', seg.kind === 'ON_CAMERA' ? cameraName(seg.cameraId) : seg.kind === 'GAP' ? '盲區' : seg.kind === 'PENDING' ? '尚未出現' : (presentOn() ? '已跟丟' : 'LOST'), `ui-tl-seg is-${k}`, {'data-kind': seg.kind}); b.style.flex = `${seg.flex} 1 0`; b.addEventListener('click', () => { store.dispatch({type: 'PAUSE'}); store.dispatch({type: 'SET_T_US', tUs: Math.min(seg.startUs, Math.max(0, asOf - 1))}); }); frag.append(b); }
+      for (const seg of tl.segments) { const k = seg.kind === 'ON_CAMERA' ? 'observed' : seg.kind === 'GAP' ? 'gap' : seg.kind === 'PENDING' ? 'pending' : 'lost'; const b = el('span', seg.kind === 'ON_CAMERA' ? cameraName(seg.cameraId) : seg.kind === 'GAP' ? '盲區' : seg.kind === 'PENDING' ? '尚未鎖定' : (presentOn() ? '已跟丟' : 'LOST'), `ui-tl-seg is-${k}`, {'data-kind': seg.kind}); b.style.flex = `${seg.flex} 1 0`; b.addEventListener('click', () => { store.dispatch({type: 'PAUSE'}); store.dispatch({type: 'SET_T_US', tUs: Math.min(seg.startUs, Math.max(0, asOf - 1))}); }); frag.append(b); }
       if (tl.uncovered > 0.001) { const rest = el('span', undefined, 'ui-tl-seg is-empty'); rest.style.flex = `${tl.uncovered} 1 0`; frag.append(rest); }
       P2.tlRow.insertBefore(frag, P2.tlMarker);
     }
@@ -756,7 +764,7 @@ export function mountUi(ctx) {
     trackParts.speedSel.value = String(s.speed);
     { const endTxt = wallClockText(cm, asOf) ?? `${(asOf / 1e6).toFixed(1)} s`, txt = `${clock} / ${endTxt}`; if (trackParts.nowClock.textContent !== txt) trackParts.nowClock.textContent = txt; }
     trackParts.actual.textContent = shownSpeedNote();
-    trackParts.jumpNote.hidden = jumpUs === null; trackParts.jumpNote.textContent = jumpUs === null ? '' : `已跳到第一次出現（${wallClockText(cm, jumpUs) ?? `${(jumpUs / 1e6).toFixed(1)} s`}）`;
+    trackParts.jumpFirst.hidden = firstLockUs === null || firstLockUs <= start;
     trackParts.scrub.min = String(start); trackParts.scrub.max = String(asOf); trackParts.scrub.value = String(s.tUs);
     // floor plan
     renderPlan(s, view, resp);
@@ -949,12 +957,13 @@ export function mountUi(ctx) {
       saveSnapshot({...runIds(), lastSearch: {ms, total: n, perCamera: countsFromSearch(s.coreSearchResponse)}});
       if (screen === 'case1') setQuery(settings.searchPanelOpen);
     }
-    // every new track result (re-track, other event): the playhead starts at the first appearance; the timeline still shows the full window
+    // Start at the requested window. Manual re-selection starts at its observation.
     if (s.coreTrackResponse && s.coreTrackResponse !== prev?.coreTrackResponse) {
-      const [startUs, asOfUs] = playbackBounds(s), first = initialPlayheadUs(s.coreTrackResponse.single_view, {startUs, asOfUs});
-      const manualAt = s.coreTrackResponse.manual_seed?.at_us;   // F3: after a manual re-selection stay (paused) where the operator chose
-      jumpUs = manualAt == null && first.jumped ? first.us : null;
-      const to = manualAt ?? first.us; if (manualAt != null && s.playing) store.dispatch({type: 'PAUSE'});
+      const [startUs, asOfUs] = playbackBounds(s);
+      const manualAt = s.coreTrackResponse.manual_seed?.at_us;
+      firstLockUs = manualAt == null ? firstObservedSegmentUs(s.coreTrackResponse.single_view, {startUs, asOfUs}) : null;
+      const to = manualAt ?? startUs;
+      if (manualAt != null && s.playing) store.dispatch({type: 'PAUSE'});
       if (s.tUs !== to) store.dispatch({type: 'SET_T_US', tUs: to});
     }
     if (s.coreTrackResponse && s.coreTrackResponse !== prev?.coreTrackResponse && track.startedAt && track.logged !== s.coreTrackResponse) {
@@ -1007,14 +1016,20 @@ export function mountUi(ctx) {
   go(initial);
   // N1 Spotlight: the parse fills the chosen query window; Enter in the bar (`run: true`) also starts that query
   // (2026-11-17). Called without options it only fills the window, as before.
-  function applyParsedQuery(parse, _result = null, {kind = null, run = false} = {}) {
+  function applyParsedQuery(parse, result = null, {kind = null, run = false} = {}) {
     const activeRun = store.getState().activeRun;
     const plan = planFromParse(parse, activeRun, screen, kind);
     go(plan.screen);
     const w = plan.kind === 'track' ? q2 : q1;
     w.form.regions.clear(); for (const id of plan.regionIds) w.form.regions.add(id);
     const unsupportedColor = plan.kind === 'track' && plan.colorLabel && activeRun?.core_tracking?.color_filter === false;
-    w.form.classLabel = plan.classLabel; w.form.colorLabel = unsupportedColor ? '' : plan.colorLabel;
+    w.form.classLabel = plan.classLabel || (parse.time && !plan.regionIds.length ? w.form.classLabel || 'person' : '');
+    w.form.colorLabel = unsupportedColor ? '' : plan.colorLabel;
+    const fallback = result?.fallbackTrail?.filter(step => step.outcome !== 'OK') ?? [];
+    if (result?.parser) logEvent('自然語言解析 · ' + result.parser, 'OBSERVED');
+    if (fallback.length) {
+      plan.notes.push('使用 ' + result.parser + ' 解析（' + fallback.map(step => step.parser + ' ' + step.outcome).join('、') + '）');
+    }
     if (plan.start && plan.end) { w.start.value = plan.start; w.end.value = plan.end; }
     renderCatalog(); setQuery(true);
     const notes = unsupportedColor ? [...plan.notes, '此來源不支援按顏色追蹤，請在「資料來源」選擇有顏色追蹤的錄影'] : plan.notes;

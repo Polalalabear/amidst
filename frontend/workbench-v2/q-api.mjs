@@ -58,7 +58,9 @@ export function createQApi({fetchImpl=globalThis.fetch,source='SERVER',fixtureBa
     const options=payload===undefined?{method:'GET',credentials:'same-origin',cache:'no-store'}:{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)};
     const response=await fetchImpl(path,options);const text=await response.text();
     if(!response.ok){let body;try{body=parseRaw(text);}catch{throw new Error('HTTP_'+response.status);}
-      throw new Error(body.error_code??errorFromBody(body,response.status).error?.code??'HTTP_'+response.status);}
+      const error = new Error(body.error_code??errorFromBody(body,response.status).error?.code??'HTTP_'+response.status);
+      error.timeScope = body.time_scope;
+      throw error;}
     return text;
   }
   async function pack(name) {
@@ -276,13 +278,13 @@ export function createQApi({fetchImpl=globalThis.fetch,source='SERVER',fixtureBa
     catch(error){return apiError(error.message);}
   }
   // N1 Spotlight (docs/contracts/NL_QUERY_PARSE_V1.md): the server returns the fixed parse shape; this never executes a query.
-  async function nlParse(run,text,mode='RULES') {
+  async function nlParse(run,text,mode='RULES',{acceptPartial=false}={}) {
     try {
       need(run&&typeof text==='string'&&['API','LOCAL','RULES'].includes(mode),'NL_PARSE_REQUEST');
-      const data=parseRaw(await raw('/api/nl_query_parse',{session_ref:session,context:{scene_id:run.scene_id,run_ids:[run.run_id]},text,mode}));
+      const data=parseRaw(await raw('/api/nl_query_parse',{session_ref:session,context:{scene_id:run.scene_id,run_ids:[run.run_id]},text,mode,...(acceptPartial?{accept_partial:true}:{})}));
       need(data.schema_version==='q-demo.nl-query-parse.v1'&&Array.isArray(data.location)&&Array.isArray(data.target)&&Array.isArray(data.unrecognized)&&['API','LOCAL','RULES'].includes(data.parser),'NL_PARSE_SCHEMA');
       return {ok:true,data:freezeDeep(data)};
-    }catch(error){return apiError(error.message);}
+    }catch(error){return apiError(error.message, undefined, {timeScope:error.timeScope});}
   }
   return Object.freeze({bootstrap,createSession,nlParse,query,coreSearch,coreTrack,artifact,replay,frames,trackBoxes,mediaGrant,initialRequest,seedCandidates,startSession,pollSession,stopSession,manualSeed,activeJob:()=>activeJob,
     getSession:()=>session,getBootstrap:()=>bootstrapData,getOrigin:()=>origin,getRequests:()=>Object.freeze([...requests]),invalidate:()=>epoch.begin('query')});
