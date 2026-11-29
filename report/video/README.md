@@ -49,7 +49,7 @@ python3 report/video/compose.py scenes/introcard.mp4 scenes/scene12.mp4 <out>/wb
 
 ## LOCAL 素材（不進 git）
 
-`local/evidence/demo-video-20261129/`：`amidst_demo_3min.mp4`、各段 mp4（`introcard`、`scene12`、`wb`、`live_sim`、`scene34`、`live_trial_A/B`）、`narration.m4a`、`subs.srt`、`cue_report.json`、`SHA256SUMS`。成片 `amidst_demo_3min.mp4` SHA-256 `077e48c00aab6115f469f273e5ed6524b97756ed60dd3e9bec3b9da2717f94e5`（37 MB 全部素材；成片另放使用者的 Downloads/amidst/）。可重建（上述指令），不可逐位元重現（螢幕串流時間點會變）。
+`local/evidence/demo-video-20261129/`：`amidst_demo_3min.mp4`、各段 mp4（`introcard`、`scene12`、`wb`、`live_sim`、`scene34`、`live_trial_A/B`）、`narration.m4a`、`subs.srt`、`cue_report.json`、`SHA256SUMS`。成片 `amidst_demo_3min.mp4` SHA-256 `ddd6ac177bb9b7387d1626936bdce7329572002ca16728c5c0a946dc42a7e1f1`（37 MB 全部素材；成片另放使用者的 Downloads/amidst/）。可重建（上述指令），不可逐位元重現（螢幕串流時間點會變）。
 
 ## 事故記錄
 
@@ -63,3 +63,5 @@ python3 report/video/compose.py scenes/introcard.mp4 scenes/scene12.mp4 <out>/wb
 **成片配音（使用者選 C）：** `python3 report/video/build_audio.py <out>/audio --tts openai`＝每句 `tts-1-hd`／`nova`，逐句經 `tts_openai.py` → ApiGuard（先 `plan` 乾跑：14 句、593 字、est. USD 0.0176），每句 mp3 快取在 `<out>/audio`（重跑不重複付費）；以每句音檔實際長度對齊字幕與畫面（14 句全部 ≤ 各自時段，atempo 皆 1.0）。實際花費：14 句 est. USD 0.01782（tts-1-hd 依字元計價，估計即實際計費量），加上先前 3 個樣本 0.00682，共 0.02464，皆已記入主帳本（caller `video_tts`）。本機 Whisper 核對：未做（faster-whisper 未安裝，需新增依賴與模型下載）。
 
 **配音修正（使用者試聽後）：** w3 改寫為「接著點進去，開始追蹤。紅框是系統鎖定的目標，旁邊會標示身分未確認，表示只是依外觀追蹤。」（原句含全形冒號「標著：」，音檔在該處有 0.82 s 空白、其後語調怪異）；e1 改為「影像是電腦合成的場景……本系統，讓每一個答案都找得到來源。」（去掉前句的「都是」，全句只剩一個「都」）。只重生這 2 句（est. USD 0.00255，記入主帳本），其餘句子沿用快取。
+
+**結尾加「謝謝觀看」：** 新增 cue e2（tts-1-hd／nova，est. USD 0.00012，記入主帳本）；e1 提早 1 秒開始（169.3 s），e2 於 178.7 s，畫面維持「本系統」結尾定格，總長 3:00。
