@@ -119,6 +119,30 @@ def expansion_decision(vega: dict, b1: dict, latency: dict | None) -> dict:
             'b1': {k: b1[k] for k in ('wrong_camera_s', 'follow_rate', 'lost_s')}}
 
 
+# decision doc, deviation record r2: pre-declared stop rule, judged on the Mac (the r2 notebook always runs to the end)
+STOP_RULE_THRESHOLDS = {'first_option_rate': 0.90, 'probe_new_first_rate': 0.80, 'abstain_rate': 0.90}
+
+
+def stop_rule(summaries: list[dict], thresholds: dict | None = None) -> dict:
+    """Pool ``e8_vega.order_probe_summary`` results (one per case) over the quality rounds with 2+ candidates and apply the stop
+    rule: first-option rate >= 0.90, reversed-probe new-first rate >= 0.80, or abstain rate >= 0.90 -> STOP (no r3).
+    A rate with an empty denominator is None and cannot trigger. Verdict: STOP if any rule fires; CONTINUE if none fires and
+    every rate is known; NOT_DETERMINED otherwise (e.g. a run without the order probe, such as r1, that triggers nothing)."""
+    thr = dict(STOP_RULE_THRESHOLDS if thresholds is None else thresholds)
+    n = sum(s['rounds_2plus'] for s in summaries)
+    probes = sum(s['probes'] for s in summaries)
+    counts = {'rounds_2plus': n, 'chose_first_option': sum(s['chose_first_option'] for s in summaries), 'probes': probes,
+              'probe_chose_new_first_option': sum(s['probe_chose_new_first_option'] for s in summaries),
+              'probe_same_choice': sum(s['probe_same_choice'] for s in summaries),
+              'abstain': sum((s.get('statuses') or {}).get('ABSTAIN', 0) for s in summaries)}
+    rates = {'first_option_rate': counts['chose_first_option'] / n if n else None,
+             'probe_new_first_rate': counts['probe_chose_new_first_option'] / probes if probes else None,
+             'abstain_rate': counts['abstain'] / n if n else None}
+    fired = [k for k, t in thr.items() if rates[k] is not None and rates[k] >= t]
+    verdict = 'STOP' if fired else ('CONTINUE' if all(v is not None for v in rates.values()) else 'NOT_DETERMINED')
+    return {'verdict': verdict, 'triggered': fired, 'rates': rates, 'thresholds': thr, 'counts': counts}
+
+
 def timeline(S, a_by_tick: dict, target: str, vega_rows: list[dict], b1_rows: list[dict], points: list[dict], size: tuple,
              *, stride: int = STRIDE) -> list[dict]:
     """Per decision tick: GT-visible cameras, Vega's answer and class, B1's camera and class (E3-C2 timeline)."""

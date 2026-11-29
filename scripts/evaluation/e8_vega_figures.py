@@ -41,14 +41,16 @@ SEG_ZH = {'grab_s': '取幀', 'wait_cams_s': '等鏡', 'decode_s': '解碼', 'de
 
 def setup() -> None:
     have = {f.name for f in font_manager.fontManager.ttflist}
-    plt.rcParams.update({'font.family': [n for n in FONT_CANDIDATES if n in have][:1] or ['DejaVu Sans'], 'svg.fonttype': 'path',
+    plt.rcParams.update({'font.family': [n for n in FONT_CANDIDATES if n in have][:1] or ['DejaVu Sans'], 'svg.fonttype': 'path', 'svg.hashsalt': 'e8-vega',
                          'axes.edgecolor': GRID, 'axes.labelcolor': INK2, 'xtick.color': INK2, 'ytick.color': INK2,
                          'axes.spines.top': False, 'axes.spines.right': False, 'font.size': 10})
 
 
 def save(fig, out: Path, stem: str) -> list[Path]:
     paths = [out / f'{stem}.svg', out / f'{stem}.png']
-    fig.savefig(paths[0], bbox_inches='tight')
+    fig.savefig(paths[0], bbox_inches='tight', metadata={'Date': None})     # fixed salt, no date: reruns give identical SVGs
+    # matplotlib leaves trailing spaces in SVG path data; strip them so the committed files pass `git diff --check`
+    paths[0].write_text('\n'.join(ln.rstrip() for ln in paths[0].read_text().splitlines()) + '\n')
     fig.savefig(paths[1], dpi=200, bbox_inches='tight')
     plt.close(fig)
     return paths
