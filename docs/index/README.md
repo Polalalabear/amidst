@@ -62,6 +62,7 @@
 
 | 2026-11-30 | D448／[#843](https://github.com/Polalalabear/amidst/issues/843) | 以程式碼重查全部索引：新增 `DEMO_INDEX.md`、`LOCAL_DELETION_RECORD_20261130.md`；`CODE_DOC_MAP.md` 加 §5 執行入口、§6 評估與報告入口並修正 live-mode 列；搬 14 份已封存文件到 `docs/archive/{operations,engineering}/`（見 `CLEANUP_LEDGER.md`） | 本 PR（分支 `claude/feat-repo-tidy`） |
 | 2026-11-30 | [#849](https://github.com/Polalalabear/amidst/issues/849) | 8785 換 pin gate 腳本化（`scripts/demo_gate.py`、`configs/demo_gate_v1.json`）；pin 紀錄併為 `docs/operations/DEMO_8785_PIN.md`，逐次收據搬到 `docs/archive/operations/`；`DEMO_INDEX.md` §5、§6、`CODE_DOC_MAP.md` §5 更新，現行文件不再寫死 pin SHA | 本 PR（分支 `claude/feat-demo-pin-tidy`） |
+| 2026-11-30 | D453、D454／[#847](https://github.com/Polalalabear/amidst/issues/847) | `DEMO_8785_PIN.md` 記錄 pin `f382d9ba`；封存 `LOCAL_FOLDER_FINALIZE_20261115.md`、`DEMO_RUNBOOK_20261104.md`（`ARCHIVE` §10）；`DEMO_INDEX.md`、`EVENT_NAMES.md`、`LOCAL_ASSET_POLICY.md` 更新連結 | 收尾 PR（分支同上） |
 
 ## 論文素材
 
