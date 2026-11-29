@@ -105,7 +105,8 @@ def _continuation_runs(observations):
     return runs
 
 
-def associate(tracks, transitions, *, as_of_us, parameters, decider=None, manual=None, cross_camera_gate=None, local_grace_us=0):
+def associate(tracks, transitions, *, as_of_us, parameters, decider=None, manual=None, start_with_manual=False,
+              cross_camera_gate=None, local_grace_us=0):
     """DEMO_DEFAULT associations, rescanning every indexed time after loss.
 
     Keep ambiguities in the audit and continue. A graph edge plus a <=6 s gap
@@ -121,7 +122,8 @@ def associate(tracks, transitions, *, as_of_us, parameters, decider=None, manual
 
     ``manual=(track_ref, at_us)`` (F3, #657): the operator re-selected the target. At the first sample of that local
     track at or after ``at_us`` it becomes the current track (link_kind MANUAL_TARGET_SELECTION, reason
-    OPERATOR_SELECTION); the automatic rule / Agent continue from there. Identity stays UNCONFIRMED.
+    OPERATOR_SELECTION); the automatic rule / Agent continue from there. An initial observation
+    selection skips earlier automatic associations. Identity stays UNCONFIRMED.
     """
     if type(as_of_us) is not int or as_of_us < 0:
         raise ValueError('AS_OF_INVALID')
@@ -153,6 +155,8 @@ def associate(tracks, transitions, *, as_of_us, parameters, decider=None, manual
     manual_done = manual_track is None
     anchor_at = 0
     for timestamp in times:
+        if start_with_manual and not manual_done and timestamp < manual[1]:
+            continue
         if not manual_done and timestamp >= manual[1] and timestamp in samples[manual_track.track_ref]:
             manual_done = True
             if current is None or current.track_ref != manual_track.track_ref:
@@ -315,9 +319,13 @@ def associate(tracks, transitions, *, as_of_us, parameters, decider=None, manual
         in_chain = {t.track_ref for t, _ in chain}   # F3: a track the Agent adopted over the colour gate stays (rule-only: same set)
         for track in available:
             seed = track.observations[0]
-            if seed.timestamp_us < first_time or (not seed.colors.intersection(anchor_colors) and track.track_ref not in in_chain):
+            initial_selection = start_with_manual and track is manual_track
+            if (seed.timestamp_us < first_time and not initial_selection
+                    or not seed.colors.intersection(anchor_colors) and track.track_ref not in in_chain):
                 continue
             for obs in track.observations:
+                if initial_selection and obs.timestamp_us < first_time:
+                    continue
                 chosen = (track.track_ref, obs.observation_id) in selected
                 if obs.evidence_kind == 'BOX_CONTINUATION' and not chosen:
                     audit.append({'camera_id': track.camera_id, 'timestamp_us': obs.timestamp_us,
@@ -341,10 +349,11 @@ def associate(tracks, transitions, *, as_of_us, parameters, decider=None, manual
     return sightings, events, audit
 
 
-def response(tracks, transitions, *, as_of_us, parameters, clock_mapping_sha256, decider=None, manual=None, cross_camera_gate=None, local_grace_us=0):
+def response(tracks, transitions, *, as_of_us, parameters, clock_mapping_sha256, decider=None, manual=None,
+             start_with_manual=False, cross_camera_gate=None, local_grace_us=0):
     sightings, events, audit = associate(tracks, transitions, as_of_us=as_of_us, parameters=parameters,
-                                         decider=decider, manual=manual, cross_camera_gate=cross_camera_gate,
-                                         local_grace_us=local_grace_us)
+                                         decider=decider, manual=manual, start_with_manual=start_with_manual,
+                                         cross_camera_gate=cross_camera_gate, local_grace_us=local_grace_us)
     single = single_view_sequence([s for s in sightings if s.get('selected_for_single_view', True)],
                                   as_of_us=as_of_us, bridge_gap_us=0 if local_grace_us else 600_000)
     status = 'NO_SIGHTING' if not single else 'LOST' if single[-1]['kind'] == 'LOST' else 'TRACKING'

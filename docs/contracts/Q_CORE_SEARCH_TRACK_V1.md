@@ -155,7 +155,7 @@
 | `time` | `null` 表示「現在」：用 `playback_now_us`（回放時鐘目前時間，整數微秒，必填）；視窗為 `[max(0, now − track_lookback_us), now)`，`track_lookback_us` PROPOSED 預設 60 000 000。非 null 時同 §2.1 的 WALL 範圍，此時 `playback_now_us` 可省略，`as_of_us` 取範圍結束 |
 | 不看未來 | 回應只能用 `source_time_us < as_of_us` 的證據（回放時不偷看之後的畫面） |
 | `switch_mode` | 選填（F3 #657／D340 相容新增）。`RULE_ONLY`（不給時的預設）或 `AGENT_SEQUENTIAL`（失聯時由 Agent 決定，規則是預設和退路）。其他值回 422 `FORBIDDEN_INFERENCE_INPUT` |
-| `manual_seed` | 選填（F3 #657／D340 相容新增）。`{track_ref: 非空字串, at_us: ≥ 0 整數}`，不得有其他鍵；操作者從 `at_us` 起改選這條本地軌跡為目標，身分仍 `UNCONFIRMED`。格式錯回 422 `FORBIDDEN_INFERENCE_INPUT` |
+| `manual_seed` | 選填（F3 #657／D340 相容新增）。`{track_ref: 非空字串, at_us: ≥ 0 整數}` 用於改選本地軌跡；`{observation_id: 非空字串}`（#735）從本次 run 已連結的原始偵測幀起追蹤，未匹配或超出時窗回 `MANUAL_SEED_UNKNOWN`。成功回應附 `manual_seed.track_ref`、`at_us`、`applied`，以觀測選取時另附 `observation_id`。身分仍 `UNCONFIRMED`。格式錯回 422 `FORBIDDEN_INFERENCE_INPUT` |
 
 ### 3.2 類別支援
 

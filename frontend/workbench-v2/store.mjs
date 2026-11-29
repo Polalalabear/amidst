@@ -214,6 +214,8 @@ export function reduce(state,action) {
       }
       return next;
     }
+    case 'SET_REVIEW_MODE':
+      return { ...state, reviewMode: action.enabled === true };
     case 'SET_CORE_SEARCH_RESPONSE':
     case 'SET_CORE_TRACK_RESPONSE':
     case 'SET_CORE_SELECTION':
