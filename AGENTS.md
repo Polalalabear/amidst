@@ -34,7 +34,7 @@ This is an engineering demo, not identity, physical-safety, or formal research a
 - [D79 decision-window document](docs/evaluation/Q5_DECISION_WINDOW_D79.md)
 - [A4/B4 scenario cards v1](https://github.com/Polalalabear/amidst/pull/253) (D89; `docs/evaluation/R004_A4B4_SCENARIO_CARDS_V1.md` once #253 merges)
 - [Progress guide](docs/operations/Q1Q5_PROGRESS.md)
-- [Latest coordinator handoff (2026-11-29)](docs/agents/COORDINATOR_HANDOFF_20261129.md)
+- [Latest coordinator handoff (2026-11-29b)](docs/agents/COORDINATOR_HANDOFF_20261129b.md)
 - [Report deliverable spec (D424)](docs/specs/REPORT_DELIVERABLE_SPEC.md) — poster, written report format and the experiment data pack (`report/`)
 - [E6 plan (D377)](docs/evaluation/E6_PLAN_20261124.md) — current experiment plan: P1/P2, R-N arm, Holm, data separation, staged review
 - [Task board and decision log #93](https://github.com/Polalalabear/amidst/issues/93)
