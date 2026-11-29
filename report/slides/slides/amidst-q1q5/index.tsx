@@ -397,11 +397,11 @@ const Slide05E7LocalModels: AnnotatedPage = () => (
             <Step index={2}>
               <div style={{ ...cardStyle, borderColor: 'rgba(251, 191, 36, 0.5)' }}>
                 <h3 style={{ fontSize: 20, color: '#fbbf24', margin: '0 0 6px' }}>
-                  E8 r1 公平對照（探索性；獨立複核 #782 待做；laya B／C 重播待跑）
+                  E8 r1 公平對照（探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑）
                 </h3>
                 <ul style={{ fontSize: 16.5, lineHeight: 1.48, margin: 0, paddingLeft: 20, color: '#e2e8f0' }}>
-                  <li><strong>單點 (n=116)：</strong><code>laya_typed@L2</code> 57/116 (49.1%, S2 adj p=1.0) vs <code>NEAREST_RED</code> 56/116、B1 54/116；<code>Qwen 7B@L3</code> 54/116、L4 50/116；H1a–d 全 <code>INCONCLUSIVE</code>。</li>
-                  <li><strong>閉迴路 (28 段, 5,450 ticks)：</strong>H2 <strong><code>INCONCLUSIVE</code></strong>（16 家族平均 −11.81 pp, adj p=0.9750）；B1 <strong>75.34%</strong> (錯人 130.2 s) vs <code>B1+laya_typed@L2</code> <strong>53.89%</strong> (錯人 431.0 s, 錯鏡 312.4 s)。</li>
+                  <li><strong>單點 (n=116)：</strong>設計主組 <code>laya_typed@L1</code> 55/116（D424，NO_SEED 計錯）；未套該規則時 <code>laya_typed@L2</code> 57/116 (S2 adj p=1.0) vs <code>NEAREST_RED</code> 56/116、B1 54/116；<code>Qwen 7B@L3</code> 54/116、L4 50/116；H1a–d 全 <code>INCONCLUSIVE</code>。</li>
+                  <li><strong>閉迴路 (28 段, 5,450 ticks)：</strong>設計主組 <code>laya_typed@L1</code> 的 H2 <strong>未檢定</strong>（D424）；L2（探索性）<code>INCONCLUSIVE</code>（16 家族平均 −11.81 pp, adj p=0.9750）；B1 <strong>75.34%</strong> (錯人 130.2 s) vs <code>B1+laya_typed@L2</code> <strong>53.89%</strong> (錯人 431.0 s, 錯鏡 312.4 s)。</li>
                   <li><strong>D416 / D422：</strong>Demo 維持純規則 B1；Colab Pro GPU 延遲 ≠ 本機 demo 延遲。</li>
                 </ul>
               </div>
@@ -411,7 +411,7 @@ const Slide05E7LocalModels: AnnotatedPage = () => (
       </div>
     </div>
     <div style={footerStyle}>
-      <span>E7 D416 (#767) | E8 r1 (#804 @ f29d5bc2): 探索性；獨立複核 #782 待做；laya B／C 重播待跑</span>
+      <span>E7 D416 (#767) | E8 r1 (#804 @ f29d5bc2): 探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑</span>
       <span>Identity: UNCONFIRMED | Slide 5 / 8</span>
     </div>
   </div>
@@ -419,7 +419,7 @@ const Slide05E7LocalModels: AnnotatedPage = () => (
 Slide05E7LocalModels.slideId = '05-e7-local-models';
 Slide05E7LocalModels.transition = { type: 'slide-left', duration: 400 };
 Slide05E7LocalModels.notes =
-  'Present E7 D416 verified numbers from #767 (16 segments, 825.6 s visible): B1 0.759 (28/68 DP) vs laya_text 0.493 (EXPIRED 55/601 = 9.2%, 0 fallback) and laya_typed 0.541 (EXPIRED 50/602 = 8.3%, 0 fallback). Then present E8 r1 exploratory results from #804 (f29d5bc2): label explicitly as 探索性；獨立複核 #782 待做；laya B／C 重播待跑. Part 1 (n=116): laya_typed@L2 57/116 vs NEAREST_RED 56/116, H1a-d INCONCLUSIVE. Part 2 (28 segments, 5,450 ticks): H2 INCONCLUSIVE (16-family mean -11.81 pp, wrong-target +300.8s, blind-lock +81.8s, adj p=0.9750; B1 75.34% vs laya_typed@L2 53.89%). Use exact wording: 這個題目設計下，本機模型輸給規則. Demo stays B1 only.';
+  'Present E7 D416 verified numbers from #767 (16 segments, 825.6 s visible): B1 0.759 (28/68 DP) vs laya_text 0.493 (EXPIRED 55/601 = 9.2%, 0 fallback) and laya_typed 0.541 (EXPIRED 50/602 = 8.3%, 0 fallback). Then present E8 r1 exploratory results from #804 (f29d5bc2): label explicitly as 探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑. Part 1 (n=116): per D424 the design main group is laya_typed@L1 at 55/116 (NO_SEED counted as wrong); the #785 scorer pick laya_typed@L2 57/116 vs NEAREST_RED 56/116 omits that rule. H1a-d INCONCLUSIVE. Part 2 (28 segments, 5,450 ticks): design-main-group H2 is NOT TESTED (no L1 closed loop); the exploratory L2 closed loop is INCONCLUSIVE (16-family mean -11.81 pp, wrong-target +300.8s, blind-lock +81.8s, adj p=0.9750; B1 75.34% vs laya_typed@L2 53.89%). Use exact wording: 這個題目設計下，本機模型輸給規則. Demo stays B1 only.';
 
 /* -------------------------------------------------------------------------- */
 /* Slide 6: E6 Pre-registered Formal Results                                  */
@@ -562,7 +562,7 @@ const Slide08LimitationsFuture: AnnotatedPage = () => (
               <ul style={{ fontSize: 18, lineHeight: 1.52, color: '#e2e8f0' }}>
                 <li>Figures (Fig 1–3, Fig 8) are rendered programmatically from committed <code>e6_formal_input.json</code> (values transcribed from committed evaluation records on <code>main</code>) and shared across slides, A0 poster, and paper (#659).</li>
                 <li><strong>費用透明：</strong>ApiGuard 估計 E6 新增 USD 32.57（累計 70.74）；平台對帳累計 USD 48.22（D413，取代估計），E6 單獨平台費用 <code>UNKNOWN</code>。</li>
-                <li><strong>下一步：</strong>E8 r1（#780）<strong>探索性；獨立複核 #782 待做；laya B／C 重播待跑</strong>（測試跨鏡確認策略）；#765（X12/X13）；Demo 維持規則 B1。</li>
+                <li><strong>下一步：</strong>E8 r1（#780）<strong>探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑</strong>（測試跨鏡確認策略）；#765（X12/X13）；Demo 維持規則 B1。</li>
               </ul>
             </div>
           </Step>
@@ -578,7 +578,7 @@ const Slide08LimitationsFuture: AnnotatedPage = () => (
 Slide08LimitationsFuture.slideId = '08-limitations-future';
 Slide08LimitationsFuture.transition = { type: 'fade', duration: 400 };
 Slide08LimitationsFuture.notes =
-  'Close with honest E6 R9, E7 D416, and E8 r1 boundaries: clearly separate TRUE_DEPARTURE (樣本中無此分層，不報數字（X2）) from unexecuted/uncomputed items (單次配對未執行 X12 #765; S3/S4 未計算 X13 #765, P1/P2 unaffected). Highlight M=12 statistical power, X8 S04/S07 no-seed zero pairs, dual cost display (48.22 reconciliation supersedes 70.74 estimate, E6-only UNKNOWN), E8 r1 next steps (#782 independent recheck and laya B/C confirmation replay), and UNCONFIRMED identity.';
+  'Close with honest E6 R9, E7 D416, and E8 r1 boundaries: clearly separate TRUE_DEPARTURE (樣本中無此分層，不報數字（X2）) from unexecuted/uncomputed items (單次配對未執行 X12 #765; S3/S4 未計算 X13 #765, P1/P2 unaffected). Highlight M=12 statistical power, X8 S04/S07 no-seed zero pairs, dual cost display (48.22 reconciliation supersedes 70.74 estimate, E6-only UNKNOWN), E8 r1 next steps (merging the #782/#810 independent recheck and the laya B/C confirmation replay), and UNCONFIRMED identity.';
 
 export const meta: SlideMeta = {
   title: 'Amidst Q1–Q5 Research Report',

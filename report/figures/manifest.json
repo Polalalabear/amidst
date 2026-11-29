@@ -1,7 +1,7 @@
 {
   "schema_version": "unified_analysis_v1",
   "input_file": "report/figures/e6_formal_input.json",
-  "input_sha256": "ec7ad07ddafea60586ec49ab5fd804d18ec101f2140879930388239714121a6e",
+  "input_sha256": "2cf12eb613bb115e1b81b27c08faa5d9ba935d143936daa7f46500b04ff4afd4",
   "git_commit": "f29d5bc2",
   "datapack_manifest_sha256": "4eee05ba92ac954d4916f3000bd0d7c011297a75253ffe860605e74bca881b98",
   "identity_status": "UNCONFIRMED",
@@ -9,50 +9,50 @@
     {
       "filename": "fig1_e3_e5_summary.svg",
       "format": "svg",
-      "bytes": 24710,
-      "sha256": "6d1c4b7d7f88c0a3e22dcad35255d726e452d4c2713168aa50b3146bd71e00fc"
+      "bytes": 24353,
+      "sha256": "d6bc05d69edb460d6a19f6fd4a617427ac3184b26a90c9aab2d78796221c1e2b"
     },
     {
       "filename": "fig1_e3_e5_summary.png",
       "format": "png",
-      "bytes": 154133,
-      "sha256": "c6c34f97168d5f9f3c703c8aaae7efd81322825fe4cf9cf6ffeb4d64c8b424cc"
+      "bytes": 154120,
+      "sha256": "54fa6919baeaf475270b54056606a37753cf6bb1625b2ec020bd98387766287d"
     },
     {
       "filename": "fig2_five_way_comparison.svg",
       "format": "svg",
-      "bytes": 17974,
-      "sha256": "dc23e4fb3b1bb654eb55b3b8ecda6ca8fea3a5453dee17a9a4617c324754284c"
+      "bytes": 17831,
+      "sha256": "6146deeafca145de582cc58f4a1de9e90c69085f63cf4867f0b16816b3b42977"
     },
     {
       "filename": "fig2_five_way_comparison.png",
       "format": "png",
-      "bytes": 233772,
-      "sha256": "8ff1e5fced8cdc6f1b8dc2d450d64950a47df9777bb36c88254029107270de30"
+      "bytes": 210461,
+      "sha256": "c92eaec130fabc434ebb329dd7754dc55f7db71357d66a95100605b39261571e"
     },
     {
       "filename": "fig3_latency_breakdown.svg",
       "format": "svg",
-      "bytes": 27088,
-      "sha256": "560eb43809cdf42b67a23c45a84438f3e9acf6ac7146d16a44e15a303a3959d1"
+      "bytes": 26966,
+      "sha256": "4238e9a4f52e35f1c5d99bc60fba165bd81fa45bc7eed5864c05b923f782624c"
     },
     {
       "filename": "fig3_latency_breakdown.png",
       "format": "png",
-      "bytes": 200312,
-      "sha256": "d702a4fc696a77144a48bba3c96715a140ec6de7f5876fa8f43466bf9831b9a1"
+      "bytes": 181974,
+      "sha256": "f954e715fffbcb45c52c894b73e5f94e697b94847698367bafb84d19288a0b4e"
     },
     {
       "filename": "fig8_e6_formal_results.svg",
       "format": "svg",
-      "bytes": 42912,
-      "sha256": "639359879e3fdf0f5925cf477add507726985123090639008f764ebe14e417d2"
+      "bytes": 42673,
+      "sha256": "f5fe1520bbfe6438cd9ccd6a68a4579aa66ca708566f31d3558c38366424e78c"
     },
     {
       "filename": "fig8_e6_formal_results.png",
       "format": "png",
-      "bytes": 256374,
-      "sha256": "2cdc88afca13223d8c439482e1f832d18981ec0f2729be6bd69c15bbd4a3d100"
+      "bytes": 273013,
+      "sha256": "8ab05f014a0838a1bf65051f654cc5b1a5ac10e5c62166c07f538337f8574971"
     }
   ]
 }

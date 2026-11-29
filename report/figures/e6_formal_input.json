@@ -4,7 +4,7 @@
   "git_commit": "f29d5bc2",
   "datapack_manifest_sha256": "4eee05ba92ac954d4916f3000bd0d7c011297a75253ffe860605e74bca881b98",
   "identity_status": "UNCONFIRMED",
-  "e8_status": "EXPLORATORY_R1 (#780 / #804 @ f29d5bc2; 探索性；獨立複核 #782 待做；laya B／C 重播待跑)",
+  "e8_status": "EXPLORATORY_R1 (#780 / #804 @ f29d5bc2; 探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑)",
   "hardware_provenance": {
     "platform": "Colab-Pro",
     "is_official_benchmark": false,
@@ -299,7 +299,7 @@
           "n_decision_points": null
         },
         "provenance_source_id": "e8_r1_analysis_md",
-        "notes": "Evaluated in E8 r1 on 28 segments (E3+E6, 5,450 visible ticks; see e8_r1 section — 探索性；獨立複核 #782 待做；laya B／C 重播待跑), not on E7 16-segment scope. Colab Pro GPU latency != local demo latency."
+        "notes": "Evaluated in E8 r1 on 28 segments (E3+E6, 5,450 visible ticks; see e8_r1 section — 探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑), not on E7 16-segment scope. Colab Pro GPU latency != local demo latency."
       }
     ]
   },
@@ -639,7 +639,7 @@
   },
   "e8_r1": {
     "status": "EXPLORATORY",
-    "mandatory_label": "探索性；獨立複核 #782 待做；laya B／C 重播待跑",
+    "mandatory_label": "探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑",
     "source_doc": "docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md",
     "source_commit": "#804 @ f29d5bc2",
     "source_doc_sha256": "fbc40de65c3f28a5175a05c34b4599454ad65b21d0d309298c66b89d92472a34",
@@ -647,7 +647,8 @@
     "source_results_sha256": "5111298bd48c33cc67f88810fc86fb4b84176c549f602eab523a359e9716f55e",
     "identity_status": "UNCONFIRMED",
     "demo_policy": "Demo 維持純規則 B1 為預設（D416 / D422）",
-    "conclusion_wording": "這個題目設計下，E8 r1 非劣性判定 H2 為 INCONCLUSIVE；28 段閉迴路 B1 跟對率 75.34% 優於立即套用 laya_typed@L2（53.89%，錯人 +300.8 s、錯鏡 +228.0 s）。",
+    "d424_ruling": "D424 第 5 點：依預登設計 §2.2 把 8 個 NO_SEED 點計為錯，主組為 laya_typed@L1（55/116）；#785 評分器未套用此規則，記為偏離。r1 沒有 L1 閉迴路，設計主組的 H2 未檢定；L2 閉迴路為探索性。",
+    "conclusion_wording": "這個題目設計下，設計主組 laya_typed@L1 的 H2 未檢定；探索性 L2 閉迴路（原 INCONCLUSIVE 只適用於 L2）28 段 B1 跟對率 75.34% 優於立即套用 laya_typed@L2（53.89%，錯人 +300.8 s、錯鏡 +228.0 s）。",
     "part1_single_point": {
       "n_decision_points": 116,
       "strata": {
@@ -693,9 +694,11 @@
           "L4": 50
         }
       },
-      "selected_arm": "laya_typed@L2",
-      "selected_correct": 57,
-      "selected_accuracy": 0.4914,
+      "selected_arm": "laya_typed@L1",
+      "selected_arm_correct_d424": 55,
+      "scorer_785_selected_arm": "laya_typed@L2",
+      "scorer_785_selected_correct": 57,
+      "scorer_785_selected_accuracy": 0.4914,
       "s2_adj_p": 1.0,
       "h1_verdicts": {
         "H1a": {
@@ -720,7 +723,8 @@
       "n_segments": 28,
       "visible_ticks": 5450,
       "n_decision_points": 116,
-      "h2_verdict": "INCONCLUSIVE",
+      "h2_verdict": "NOT_TESTED",
+      "h2_l2_exploratory_verdict": "INCONCLUSIVE",
       "h2_family_mean_16": {
         "delta_follow_pp": -11.81,
         "delta_wrong_target_s": 300.8,
@@ -769,7 +773,7 @@
           "dp_total": 116
         },
         {
-          "group": "B1 + laya_typed@L2 (SELECTED)",
+          "group": "B1 + laya_typed@L2 (EXPLORATORY)",
           "follow_rate": 0.5389,
           "wrong_target_s": 431.0,
           "wrong_cam_s": 312.4,

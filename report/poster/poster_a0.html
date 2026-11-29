@@ -285,7 +285,7 @@
         <div><strong>Identity Status:</strong> <code>UNCONFIRMED</code> · <strong>Clearance:</strong> <code>UNKNOWN</code></div>
         <div><strong>E6 Formal:</strong> <code>P1 INCONCLUSIVE, P2 NOT_SUPPORTED</code></div>
         <div><strong>E7 (D416):</strong> <code>laya vs B1; demo B1 only</code></div>
-        <div><strong>E8 r1 (#780/#804):</strong> <code>H2 INCONCLUSIVE（探索性；獨立複核 #782 待做；laya B／C 重播待跑）</code></div>
+        <div><strong>E8 r1 (#780/#804):</strong> <code>H2 NOT TESTED (D424) · L2 exploratory（探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑）</code></div>
       </div>
     </header>
 
@@ -367,7 +367,7 @@
             <!-- Rule Baseline Box -->
             <rect x="36" y="258" width="490" height="150" rx="12" fill="#ffffff" stroke="#1d4ed8" stroke-width="2.5" />
             <rect x="36" y="258" width="490" height="36" rx="10" fill="#1d4ed8" />
-            <text x="54" y="282" font-size="17" font-weight="700" fill="#ffffff">Path A: Deterministic Rule Baseline (B1 — LIVE Demo Default, D416)</text>
+            <text x="54" y="282" font-size="17" font-weight="700" fill="#ffffff">Path A: Rule Baseline B1 (LIVE Demo Default, D416)</text>
             <text x="54" y="316" font-size="14" fill="#0f172a">1. Filter red appearance candidates + project to ground plane</text>
             <text x="54" y="340" font-size="14" fill="#0f172a">2. Select nearest candidate within 4.0 m spatial gate</text>
             <text x="54" y="364" font-size="13.5" fill="#0f172a">3. Abstain if none qualifies → low E6 blind-lock (7.8 s; E7: 109.4 s)</text>
@@ -380,7 +380,7 @@
             <text x="574" y="316" font-size="14" fill="#0f172a">1. REQUEST (POLL 2s / LOST_EARLY 1s) → LLM/VLM or local model</text>
             <text x="574" y="340" font-size="14" fill="#0f172a">2. VALIDATION &amp; APPLICATION: chain_box expiry check (AOL 52.7% EXPIRED)</text>
             <text x="574" y="364" font-size="14" fill="#0f172a">3. NeutralTracker (IoU ≥ 0.3) carries adopted box between queries</text>
-            <text x="574" y="392" font-size="13" font-weight="700" fill="#991b1b">E6 P2 NOT_SUPPORTED | E7 laya: 79–86% extra err = wrong cam | E8 r1 H2 INCONCLUSIVE</text>
+            <text x="574" y="392" font-size="13" font-weight="700" fill="#991b1b">E6 P2 NOT_SUPPORTED | E7 laya: 79–86% extra err = wrong cam | E8 r1 H2 not tested</text>
 
             <!-- Provenance Chain Bar -->
             <rect x="36" y="428" width="1126" height="62" rx="10" fill="#0f172a" />
@@ -458,7 +458,7 @@
           </h2>
           <ul>
             <li><strong>E7 D416 (16 seg, 825.6 s):</strong> B1 <strong>75.9%</strong> (28/68 DP) vs <code>laya_text</code> <strong>49.3%</strong> (EXPIRED 55/601, 9.2%) / <code>laya_typed</code> <strong>54.1%</strong> (50/602, 8.3%)；多出錯誤 <strong>79%／86%</strong> 為錯鏡，<strong>72%／65%</strong> 選第 1 候選。</li>
-            <li><strong>E8 r1 (#780/#804, 28 seg, 5,450 ticks)：</strong><strong>探索性；獨立複核 #782 待做；laya B／C 重播待跑</strong>。H2 <strong><code>INCONCLUSIVE</code></strong>（16 家族平均跟對率 −11.81 pp、錯人 +300.8 s, adj p=0.9750）；28 段 B1 <strong>75.34%</strong> vs <code>laya_typed@L2</code> <strong>53.89%</strong>（錯鏡 84.4 vs 312.4 s）。</li>
+            <li><strong>E8 r1 (#780/#804, 28 seg, 5,450 ticks)：</strong><strong>探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑</strong>。設計主組 <code>laya_typed@L1</code>（55/116）的 H2 <strong>未檢定</strong>（D424）；L2 閉迴路（探索性）<code>INCONCLUSIVE</code>（16 家族平均跟對率 −11.81 pp、錯人 +300.8 s, adj p=0.9750）；28 段 B1 <strong>75.34%</strong> vs <code>laya_typed@L2</code> <strong>53.89%</strong>（錯鏡 84.4 vs 312.4 s）。</li>
             <li><strong>延遲與邊界：</strong><code>laya_typed@L2</code> L4 p50 41 ms／p95 44 ms；<code>Qwen 7B@L3</code> p50 1.057 s。Colab Pro GPU 延遲 ≠ 本機 demo 延遲。</li>
           </ul>
         </div>
@@ -492,7 +492,7 @@
           </li>
           <li class="conclusion-item">
             <strong>2. E7 與 E8 r1 結論（D416 / D422）：</strong>
-            <strong>這個題目設計下，本機模型輸給規則</strong>（E7 <code>laya_text</code> 錯人 375.2 s／<code>laya_typed</code> 323.8 s vs B1 114.0 s；E8 r1 28 段 <code>laya_typed@L2</code> 錯人 431.0 s vs B1 130.2 s，H2 <code>INCONCLUSIVE</code>，<strong>探索性；獨立複核 #782 待做；laya B／C 重播待跑</strong>）。Demo 維持純規則 B1 為預設（Ports <code>8785</code>／<code>8791</code>）。
+            <strong>這個題目設計下，本機模型輸給規則</strong>（E7 <code>laya_text</code> 錯人 375.2 s／<code>laya_typed</code> 323.8 s vs B1 114.0 s；E8 r1 28 段 <code>laya_typed@L2</code> 錯人 431.0 s vs B1 130.2 s，設計主組 H2 未檢定、L2 <code>INCONCLUSIVE</code>，<strong>探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑</strong>）。Demo 維持純規則 B1 為預設（Ports <code>8785</code>／<code>8791</code>）。
           </li>
           <li class="conclusion-item">
             <strong>3. 費用並列與研究邊界：</strong>

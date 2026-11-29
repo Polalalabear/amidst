@@ -327,8 +327,10 @@ def test_e6_formal_input_has_available_e7_d416_and_e8_r1_numbers() -> None:
     assert "這個題目設計下" in e7["conclusion_wording"]
 
     e8 = data["e8_r1"]
-    assert e8["mandatory_label"] == "探索性；獨立複核 #782 待做；laya B／C 重播待跑"
-    assert e8["part2_closed_loop"]["h2_verdict"] == "INCONCLUSIVE"
+    assert e8["mandatory_label"] == "探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑"
+    assert e8["part2_closed_loop"]["h2_verdict"] == "NOT_TESTED"  # D424 #5
+    assert e8["part2_closed_loop"]["h2_l2_exploratory_verdict"] == "INCONCLUSIVE"
+    assert e8["part1_single_point"]["selected_arm"] == "laya_typed@L1"
     assert len(e8["part2_closed_loop"]["groups"]) == 8
 
 
@@ -367,7 +369,7 @@ def test_report_wording_cost_direction_and_exclusions() -> None:
         assert "不可能優於規則" not in text, f"{name} must NOT claim '不可能優於規則'"
         assert "laya 不行" not in text, f"{name} must NOT claim 'laya 不行'"
         assert "UNCONFIRMED" in text, f"{name} must preserve UNCONFIRMED identity"
-        assert "探索性；獨立複核 #782 待做；laya B／C 重播待跑" in text, f"{name} must include E8 r1 label"
+        assert "探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑" in text, f"{name} must include E8 r1 label"
 
         # Cost dual display: ApiGuard estimate + platform reconciliation + E6-only UNKNOWN
         for token in ("32.57", "70.74", "48.22", "UNKNOWN"):
