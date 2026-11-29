@@ -28,8 +28,8 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Callable, Iterable
 
-SCHEMA_REQUEST = 'e8_vega_request_v1'
-SCHEMA_RECORD = 'e8_vega_record_v1'
+SCHEMA_REQUEST = 'e8_vega_request_v2'   # r2: question first, per-candidate facts in the options (decision doc, deviation record)
+SCHEMA_RECORD = 'e8_vega_record_v2'
 TICK_S = 0.2                      # r004 5 Hz source clock
 TICK_US = 200_000
 PATROL_STRIDE = 5                 # 1 Hz quality replay on the 5 Hz source
@@ -44,6 +44,13 @@ STALE_PERIODS = 2
 PERIOD_GRID_S = 0.2
 LATENCY_BUDGET_1HZ_S = 1.0
 WARMUP_ROUNDS = 3
+# vegaml 0.20.1 build_prompt(opt_max_tokens=32, ins_max_tokens=256): instructions are silently cut to their first 256 reader
+# tokens and every option text to 32; decide_image passes neither, so the request must fit. r1 overflowed in all 129 rounds.
+INS_MAX_TOKENS = 256
+OPT_MAX_TOKENS = 32
+INS_TOKEN_BUDGET = 200            # conservative local estimate (estimate_tokens) must stay under this
+OPT_TOKEN_BUDGET = 24
+_TOKEN_RE = re.compile(r'\d|[A-Za-z]+|[^\sA-Za-z\d]')
 
 STATUSES = ('OK', 'NOT_VISIBLE', 'ABSTAIN', 'INVALID_ID', 'ERROR', 'EXPIRED')
 FAIL_STATUSES = ('ABSTAIN', 'INVALID_ID', 'ERROR', 'EXPIRED')
@@ -246,45 +253,63 @@ def _fmt_xy(xy) -> str:
     return 'unknown' if xy is None else f'({xy[0]:.2f}, {xy[1]:.2f}) m'
 
 
-def _history_text(state: PatrolState) -> str:
+def estimate_tokens(text: str) -> int:
+    """Conservative reader-token estimate: one per digit and punctuation mark, words one per 6 letters (Qwen-style tokenizers
+    split digits one by one). Used to keep every request under vegaml's silent limits; Colab records the reader's own count."""
+    return sum(1 + (len(m) - 1) // 6 if m[0].isalpha() else 1 for m in _TOKEN_RE.findall(text))
+
+
+_LAST_STATUS_TEXT = {'INIT': 'none yet', 'OK': 'a box was chosen', 'NOT_VISIBLE': 'NOT_VISIBLE (target lost)',
+                     'ABSTAIN': 'you abstained', 'INVALID_ID': 'invalid answer', 'ERROR': 'no answer (error)',
+                     'EXPIRED': 'answer too late (expired)', 'SKIPPED': 'round skipped (busy)'}
+
+
+def _history_text(state: PatrolState, adjacency: dict[str, list[str]]) -> str:
+    """Own history only. The earlier round's ID is not repeated (IDs are unique per round only); box pixels and ground are not
+    spelled out (r2: the picture carries the boxes). Adjacency is given for the camera of the last valid decision only."""
     lb = state.last_box
-    # the earlier round's ID is not repeated: IDs are unique per round only
-    who = 'the start box (initialisation)' if lb['kind'] == 'INIT' else 'your earlier choice'
-    last = {'INIT': 'none yet', 'OK': 'a box was chosen', 'NOT_VISIBLE': 'NOT_VISIBLE (target lost)',
-            'ABSTAIN': 'you abstained', 'INVALID_ID': 'invalid answer', 'ERROR': 'no answer (error)',
-            'EXPIRED': 'answer arrived too late (expired)', 'SKIPPED': 'round skipped (busy)'}[state.last_status]
-    return (f"Your last valid box decision: {who} on {lb['camera_id']} box {_fmt_box(lb['box'])}, ground {_fmt_xy(lb.get('ground_xy'))}, "
-            f"t={lb['tick'] * TICK_S:.1f} s. Last round (t={state.last_status_tick * TICK_S:.1f} s): {last}.")
+    who = 'the start box' if lb['kind'] == 'INIT' else 'your earlier choice'
+    near = ', '.join(adjacency.get(lb['camera_id']) or []) or 'none'
+    return (f"Your last valid decision: {who} on {lb['camera_id']} at t={lb['tick'] * TICK_S:.1f} s. "
+            f"Last round: {_LAST_STATUS_TEXT[state.last_status]}. Cameras next to {lb['camera_id']}: {near}.")
+
+
+def option_text(c: dict) -> str:
+    return f"person {c['id']} on {c['camera_id']}, detector score {c['score']:.2f}"
+
+
+NOT_VISIBLE_TEXT = 'no candidate box shows the target'
 
 
 def build_request(*, case_id: str, tick: int, cands: list[dict], cameras: list[str], adjacency: dict[str, list[str]],
                   state: PatrolState, mosaic_layout: dict, image_sha: str, purpose: str = 'patrol') -> dict:
     """One round's request. ``questions`` is the vegaml/laya ``choice`` question: options = this round's candidate IDs plus
-    NOT_VISIBLE. Candidate data and history are in the question text because the picture replaces the state text."""
+    NOT_VISIBLE. r2 layout (decision doc, deviation record): the question comes first; each option carries its candidate's camera
+    and detector score; the short instructions add the picture legend and the own history. Both stay under vegaml's silent
+    token limits (``INS_TOKEN_BUDGET`` / ``OPT_TOKEN_BUDGET`` on the conservative estimate) or the request is refused."""
     for c in cands:
         if set(c) != set(CANDIDATE_KEYS):
             raise ValueError(f'CANDIDATE_KEYS {sorted(c)}')
     ids = [c['id'] for c in cands]
     if len(ids) != len(set(ids)) or NOT_VISIBLE in ids:
         raise ValueError('CANDIDATE_ID_NOT_UNIQUE')
-    adj = '; '.join(f"{c}: {', '.join(adjacency.get(c) or []) or '-'}" for c in cameras)
-    lines = [f"- {c['id']}: {c['camera_id']}, box {_fmt_box(c['box'])}, score {c['score']:.2f}, ground {_fmt_xy(c['ground_xy'])}"
-             for c in cands]
     instructions = (
-        'Multi-camera patrol. The picture shows, top: the current frame of every camera (name in the corner, each candidate '
-        'person box labelled with its ID); bottom-left: REF, the fixed reference crop of the target taken at the start; '
-        'bottom: one crop per candidate box with its ID. '
-        f't={tick * TICK_S:.1f} s. Candidates this round (camera, box x0,y0,x1,y1 in 320x180 px, detector score, ground position):\n'
-        + ('\n'.join(lines) if lines else '- none') + '\n'
-        f'Camera adjacency: {adj}.\n{_history_text(state)}\n'
-        'Question: based on the reference image REF, which candidate box of this round best shows the target? '
-        'Choose NOT_VISIBLE when no candidate box shows the target.')
-    criteria = {c['id']: f"the target is the person in box {c['id']} on {c['camera_id']}" for c in cands}
-    criteria[NOT_VISIBLE] = 'no candidate box of this round shows the target'
+        'Question: which candidate box shows the target, the person in the reference crop REF? '
+        'Answer NOT_VISIBLE if no candidate box shows the target. '
+        'Picture: top, the current frame of each camera, every candidate box labelled with its ID; bottom left, REF; '
+        f'bottom, one crop per candidate with its ID. Now t={tick * TICK_S:.1f} s, {len(cands)} candidate boxes. '
+        + _history_text(state, adjacency))
+    criteria = {c['id']: option_text(c) for c in cands}
+    criteria[NOT_VISIBLE] = NOT_VISIBLE_TEXT
+    if estimate_tokens(instructions) > INS_TOKEN_BUDGET:
+        raise ValueError(f'INSTRUCTIONS_TOO_LONG {estimate_tokens(instructions)} > {INS_TOKEN_BUDGET}')
+    if any(estimate_tokens(v) > OPT_TOKEN_BUDGET for v in criteria.values()):
+        raise ValueError('OPTION_TOO_LONG')
     req = {'schema_version': SCHEMA_REQUEST, 'request_id': f'{case_id}|t{tick:06d}|{purpose}', 'case_id': case_id, 'tick': tick,
            'source_t_s': round(tick * TICK_S, 3), 'purpose': purpose, 'cameras': list(cameras), 'candidates': [dict(c) for c in cands],
            'history': state.snapshot()['last_box'], 'last_status': state.last_status,
            'questions': {QUESTION: {'type': 'choice', 'instructions': instructions, 'criteria': criteria}},
+           'option_order': list(criteria),        # dumps() sorts keys on disk; this keeps the order sent
            'mosaic': {'sha256': image_sha, 'size': mosaic_layout['size'], 'missing_frames': mosaic_layout['missing_frames']},
            'identity': 'UNCONFIRMED'}
     assert_clean_input(req, req['request_id'])
@@ -314,8 +339,12 @@ def parse_reply(out: Any, request: dict) -> dict:
         ans = out['answers'][QUESTION]
     except (KeyError, TypeError):
         return {'status': 'ERROR', 'choice': None, 'error': 'MALFORMED_REPLY', 'raw': _jsonable(out)}
-    raw = {k: _jsonable(ans.get(k)) for k in ('choice', 'probabilities', 'answer_confidence', 'prediction_set', 'abstain', 'unbound',
-                                              'route', 'route_reason', 'readout', 'settle_steps', 'energy') if k in ans}
+    # the whole answer verbatim (vegaml: probs, confidence, prediction_set, abstain, unbound, settle_steps, energy, choice, readout)
+    # plus the reply's top-level fields (n_tokens, latency_ms, mode, views, and the notebook's reader token counts)
+    raw = _jsonable(ans) if isinstance(ans, dict) else {'answer': _jsonable(ans)}
+    top = {k: _jsonable(v) for k, v in out.items() if k != 'answers'} if isinstance(out, dict) else {}
+    if top:
+        raw = {**raw, 'reply_top': top}
     choice = ans.get('choice')
     if ans.get('abstain'):
         return {'status': 'ABSTAIN', 'choice': choice, 'raw': raw}
@@ -399,11 +428,13 @@ def _round_inputs(rnd: dict, load_frame: Callable, order: list[str]) -> tuple[di
 
 def quality_replay(case: dict, rounds: list[dict], ask: Callable, load_frame: Callable, ref_img, *, stride: int = PATROL_STRIDE,
                    diag_tick: int | None = None, save_mosaic: Callable | None = None, clock: Callable = time.perf_counter,
-                   wall: Callable = time.time, on_record: Callable[[list[dict]], None] | None = None) -> dict:
+                   wall: Callable = time.time, on_record: Callable[[list[dict]], None] | None = None,
+                   order_probe: bool = False) -> dict:
     """1 Hz zero-latency quality replay of one case on the frozen detections. ``case``: {case_id, cameras, adjacency, start}.
     Returns {'records', 'rows' (tick 0 + every decision tick), 'diag' (record or None), 'counts'}. The diagnostic request uses the
     history as it stood before ``diag_tick`` and is never applied. ``on_record(records so far)`` runs after every round (the
-    notebook's first-10 check raises there to stop the run)."""
+    notebook's first-10 check raises there to stop the run). ``order_probe``: every patrol round with 2+ candidates is asked once
+    more with the options reversed (diagnostic, not applied, not timed)."""
     cid, order = case['case_id'], case['cameras']
     by_tick = {r['tick']: r for r in rounds}
     state = PatrolState.from_start(case['start'])
@@ -411,7 +442,8 @@ def quality_replay(case: dict, rounds: list[dict], ask: Callable, load_frame: Ca
     for tick in patrol_ticks(rounds, stride):
         if diag_tick is not None and diag is None and tick > diag_tick:
             diag = _diag(case, by_tick[diag_tick], state, ask, load_frame, ref_img, save_mosaic, clock, wall)
-        rec = _one_round(case, by_tick[tick], state, ask, load_frame, ref_img, save_mosaic, clock, wall, purpose='patrol')
+        rec = _one_round(case, by_tick[tick], state, ask, load_frame, ref_img, save_mosaic, clock, wall, purpose='patrol',
+                         probe=order_probe)
         records.append(rec)
         rows.append(blog_row(tick, state.display))
         if on_record is not None:
@@ -427,22 +459,47 @@ def _prepare(case, rnd, state, load_frame, ref_img, save_mosaic, purpose, clock)
     frames, _ = _round_inputs(rnd, load_frame, order)
     t1 = clock()
     img, layout = build_mosaic(ref_img, frames, rnd['cands'], order)
-    sha = image_sha256(img)
     t2 = clock()
     req = build_request(case_id=case['case_id'], tick=rnd['tick'], cands=rnd['cands'], cameras=order, adjacency=case['adjacency'],
-                        state=state, mosaic_layout=layout, image_sha=sha, purpose=purpose)
+                        state=state, mosaic_layout=layout, image_sha='PENDING', purpose=purpose)
+    seg = {'frames_s': t1 - t0, 'mosaic_s': t2 - t1, 'build_s': clock() - t2}
+    # bookkeeping outside the timed segments (review #812 items 2 and PNG hash): the image hash and the Drive copy
+    req['mosaic']['sha256'] = image_sha256(img)
     if save_mosaic is not None:
         save_mosaic(req['request_id'], img)
-    return req, img, {'frames_s': t1 - t0, 'mosaic_s': t2 - t1, 'build_s': clock() - t2}
+    return req, img, seg
 
 
-def _one_round(case, rnd, state, ask, load_frame, ref_img, save_mosaic, clock, wall, *, purpose):
+def reversed_request(req: dict) -> dict:
+    """Order probe (r2, pre-declared, never applied): the same request with the candidate options in reverse order (NOT_VISIBLE
+    stays last). A choice that follows the position instead of the person shows the reader is position-bound."""
+    q = req['questions'][QUESTION]
+    ids = [k for k in q['criteria'] if k != NOT_VISIBLE][::-1]
+    crit = {k: q['criteria'][k] for k in ids + [NOT_VISIBLE]}
+    return {**req, 'request_id': req['request_id'] + '|rev', 'purpose': 'order_probe', 'option_order': list(crit),
+            'questions': {QUESTION: {**q, 'criteria': crit}}}
+
+
+def order_probe(ask, req, img, parsed, clock=time.perf_counter, wall=time.time) -> dict | None:
+    """Ask the reversed request when the round has 2+ candidates; -> {status, choice, same_choice, raw} (None otherwise)."""
+    if len(req['candidates']) < 2:
+        return None
+    rev = reversed_request(req)
+    p2, _ = ask_once(ask, rev, img, clock=clock, wall=wall)
+    return {'request_id': rev['request_id'], 'option_order': rev['option_order'], 'status': p2['status'], 'choice': p2.get('choice'),
+            'same_choice': p2.get('choice') == parsed.get('choice'), 'error': p2.get('error'), 'raw': p2.get('raw')}
+
+
+def _one_round(case, rnd, state, ask, load_frame, ref_img, save_mosaic, clock, wall, *, purpose, probe: bool = False):
     req, img, seg = _prepare(case, rnd, state, load_frame, ref_img, save_mosaic, purpose, clock)
     parsed, ts = ask_once(ask, req, img, clock=clock, wall=wall)
     t_a = clock()
     applied = apply_reply(state, parsed, req, rnd['tick'])
     ts.update({'apply_mono': clock(), 'apply_s': clock() - t_a, **seg})
-    return _record(req, parsed, ts, apply_tick=rnd['tick'], applied=applied, expired=False, extra={'latency_mode': 'ZERO_LATENCY_1HZ'})
+    extra = {'latency_mode': 'ZERO_LATENCY_1HZ'}
+    if probe:                                  # after apply, outside the round's timestamps; the answer is never applied
+        extra['order_probe'] = order_probe(ask, req, img, parsed, clock, wall)
+    return _record(req, parsed, ts, apply_tick=rnd['tick'], applied=applied, expired=False, extra=extra)
 
 
 def _diag(case, rnd, state, ask, load_frame, ref_img, save_mosaic, clock, wall):
@@ -483,21 +540,20 @@ class Scheduler:
         self.emit(dict(self.pending))
 
     def step(self, t: int) -> None:
+        # 1) a reply due now is applied; 2) this tick's trigger frame is registered (an older kept frame is SKIPped); 3) if
+        # idle, the newest kept frame is sent. Registering before sending keeps the newest frame (review #812 item 3).
         if self.pending is not None and self.pending['apply_tick'] <= t:
             pd, self.pending = self.pending, None
             age = t - pd['frame_tick']
             self.emit({'kind': 'APPLY', 'tick': t, 'frame_tick': pd['frame_tick'], 'issue_tick': pd['issue_tick'], 'age_ticks': age,
                        'expired': age > self.stale * self.p})
-            if self.kept is not None:
-                kept, self.kept = self.kept, None
-                self._issue(kept, t)
         if t > 0 and t % self.p == 0:
-            if self.pending is None:
-                self._issue(t, t)
-            else:
-                if self.kept is not None:
-                    self.emit({'kind': 'SKIP', 'tick': self.kept, 'reason': 'REPLACED_BY_NEWER_FRAME'})
-                self.kept = t
+            if self.kept is not None:
+                self.emit({'kind': 'SKIP', 'tick': self.kept, 'reason': 'REPLACED_BY_NEWER_FRAME'})
+            self.kept = t
+        if self.pending is None and self.kept is not None:
+            kept, self.kept = self.kept, None
+            self._issue(kept, t)
 
     def finish(self, n_ticks: int) -> None:
         if self.kept is not None:
@@ -541,7 +597,7 @@ def period_replay(case: dict, rounds: list[dict], ask: Callable, load_frame: Cal
         req, img, seg = _prepare(case, by_tick[frame_tick], state, load_frame, ref_img, save_mosaic, f'period{period_ticks}', clock)
         req['issue_tick'] = issue_tick
         parsed, ts = ask_once(ask, req, img, clock=clock, wall=wall)
-        model_s = seg['mosaic_s'] + seg['build_s'] + ts['vega_s'] + ts['validate_s']
+        model_s = seg['mosaic_s'] + seg['build_s'] + ts['vega_s'] + ts['validate_s']     # no hash, no Drive write
         ts.update(seg)
         inflight[frame_tick] = (req, parsed, ts, model_s)
         return latency_to_ticks(detector_side_s + model_s)
@@ -606,9 +662,8 @@ def measured_round(*, case: dict, tick: int, frame_paths: dict[str, Any], read_b
     cands = candidates_from_detections(dets, order, ground)
     t_cand = clock()
     img, layout = build_mosaic(ref_img, images, cands, order)
-    sha = image_sha256(img)
     req = build_request(case_id=case['case_id'], tick=tick, cands=cands, cameras=order, adjacency=case['adjacency'], state=state,
-                        mosaic_layout=layout, image_sha=sha, purpose='latency')
+                        mosaic_layout=layout, image_sha='PENDING', purpose='latency')
     t_ready = clock()
     parsed, ts = ask_once(ask, req, img, clock=clock, wall=wall)
     t_a = clock()
@@ -620,6 +675,7 @@ def measured_round(*, case: dict, tick: int, frame_paths: dict[str, Any], read_b
     seg['end_to_end_s'] = t_done - t0
     seg['frames_to_boxes_s'] = t_det - first
     seg['detector_side_s'] = sum(seg[k] for k in DETECTOR_SIDE)
+    req['mosaic']['sha256'] = image_sha256(img)          # after the clock: hashing is bookkeeping, not pipeline work
     rec = _record(req, parsed, {**ts, 'apply_mono': t_done, 'start_mono': t0}, apply_tick=tick, applied=applied, expired=False,
                   extra={'latency_mode': 'PIPELINE_MEASURE', 'segments': seg, 'detector_timing_ms': det_ms,
                          'n_detections_by_camera': {c: len(dets.get(c, [])) for c in order}, 'cameras_missing': [c for c in order if images[c] is None]})
@@ -690,9 +746,36 @@ def first_check(records: list[dict], n: int = 10) -> dict:
     statuses = {s: sum(1 for r in head if r['status'] == s) for s in STATUSES}
     if head and statuses['ERROR'] + statuses['INVALID_ID'] == len(head):
         raise RuntimeError(f'FIRST_CHECK_NO_VALID_ANSWER {statuses}: report to the coordinator, do not change settings')
+    # what reached the reader (review #812 item 1): the reader's own token counts when the notebook could load its tokenizer
+    counts = [((r.get('raw') or {}).get('reply_top') or {}).get('reader_tokens') for r in head]
+    known = [c for c in counts if isinstance(c, dict)]
+    for r, c in zip(head, counts):
+        if isinstance(c, dict) and (c.get('instructions', 0) > INS_MAX_TOKENS or c.get('option_max', 0) > OPT_MAX_TOKENS):
+            raise RuntimeError(f'FIRST_CHECK_TRUNCATED {r["request_id"]} {c}: the reader would cut the question; stop and report')
     return {'n': len(head), 'statuses': statuses, 'candidates': [r['n_candidates'] for r in head],
             'missing_frames': [r['request']['mosaic']['missing_frames'] for r in head],
-            'mosaic_sizes': sorted({tuple(r['request']['mosaic']['size']) for r in head})}
+            'mosaic_sizes': sorted({tuple(r['request']['mosaic']['size']) for r in head}),
+            'estimated_instruction_tokens': [estimate_tokens(r['request']['questions'][QUESTION]['instructions']) for r in head],
+            'reader_tokens': counts if known else 'UNKNOWN',
+            'n_tokens': [((r.get('raw') or {}).get('reply_top') or {}).get('n_tokens') for r in head]}
+
+
+def option_order(req: dict) -> list[str]:
+    """Order the options were sent in (r1 records predate ``option_order``: candidates in ID order, then NOT_VISIBLE)."""
+    return req.get('option_order') or [c['id'] for c in req['candidates']] + [NOT_VISIBLE]
+
+
+def order_probe_summary(records: list[dict]) -> dict:
+    """Position check over the quality rounds with 2+ candidates: how often the reader picked the first option, and how often the
+    reversed request kept the same person (person-bound) vs. picked the new first option (position-bound)."""
+    multi = [r for r in records if r['n_candidates'] >= 2]
+    first = sum(1 for r in multi if r.get('choice') == option_order(r['request'])[0])
+    probes = [r['order_probe'] for r in multi if r.get('order_probe')]
+    same = sum(1 for p in probes if p['same_choice'])
+    rev_first = sum(1 for p in probes if p.get('choice') == p['option_order'][0])
+    return {'rounds_2plus': len(multi), 'chose_first_option': first, 'probes': len(probes), 'probe_same_choice': same,
+            'probe_chose_new_first_option': rev_first,
+            'statuses': {s: sum(1 for r in multi if r['status'] == s) for s in STATUSES}}
 
 
 def frozen_detect(rnd: dict, order: list[str]) -> Callable:
@@ -721,15 +804,53 @@ def mock_vega(image, questions: dict) -> dict:
     else:
         choice, abstain = keys[h % len(keys)], h % 10 == 3
     probs = {k: (0.6 if k == choice else 0.4 / max(1, len(keys) - 1)) for k in keys}
-    return {'answers': {QUESTION: {'choice': choice, 'probabilities': probs, 'answer_confidence': 0.6, 'abstain': abstain,
-                                   'unbound': False, 'prediction_set': [choice]}}}
+    # vegaml's native answer keys (probs, confidence, ...) and top-level fields
+    return {'answers': {QUESTION: {'choice': choice, 'probs': probs, 'confidence': 0.6, 'abstain': abstain, 'unbound': False,
+                                   'prediction_set': [choice], 'settle_steps': 0, 'energy': 0.0}},
+            'n_tokens': estimate_tokens(q['instructions']), 'latency_ms': 0.0, 'mode': 'mock', 'views': 1}
 
 
-def vega_ask(model) -> Callable:
-    """Real backend: ``vegaml.load()`` (default 0.8B reader); ``decide_image(image, questions)`` per the vegaml docs."""
+def vega_ask(model, count_tokens: Callable[[str], int] | None = None) -> Callable:
+    """Real backend: ``vegaml.load()`` (default 0.8B reader); ``decide_image(image, questions)`` per the vegaml docs. With
+    ``count_tokens`` (the reader's tokenizer, ``reader_token_counter``) every reply also carries ``reader_tokens`` =
+    {instructions, option_max}, counted after the call so the timing is the model's own."""
     def ask(image, questions):
-        return model.decide_image(image, questions)
+        out = model.decide_image(image, questions)
+        if count_tokens is not None and isinstance(out, dict):
+            q = questions[QUESTION]
+            try:
+                out = {**out, 'reader_tokens': {'instructions': int(count_tokens(q['instructions'])),
+                                                'option_max': max(int(count_tokens(v)) for v in q['criteria'].values())}}
+            except Exception as exc:               # counting is diagnostic only
+                out = {**out, 'reader_tokens': f'UNKNOWN {type(exc).__name__}'}
+        return out
     return ask
+
+
+def reader_token_counter(model=None, repo_id: str = 'nandakishorm/vega-U') -> Callable[[str], int] | None:
+    """The reader's tokenizer as text -> token count (no special tokens), from the loaded model when it exposes one, else from the
+    HF repo; None when neither works (first_check then reports UNKNOWN and only the local estimate guards the limit)."""
+    tok = None
+    for path in (('tokenizer',), ('tok',), ('reader', 'tokenizer'), ('processor', 'tokenizer'), ('model', 'tokenizer')):
+        o = model
+        for a in path:
+            o = getattr(o, a, None)
+        if o is not None and callable(getattr(o, 'encode', None)):
+            tok = o
+            break
+    if tok is None:
+        try:
+            from transformers import AutoTokenizer
+            tok = AutoTokenizer.from_pretrained(repo_id)
+        except Exception:
+            return None
+
+    def count(text: str) -> int:
+        try:
+            return len(tok.encode(text, add_special_tokens=False))
+        except TypeError:
+            return len(tok.encode(text))
+    return count
 
 
 def vega_provenance(model=None, repo_id: str = 'nandakishorm/vega-U') -> dict:
