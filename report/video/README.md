@@ -54,3 +54,8 @@ python3 report/video/compose.py scenes/introcard.mp4 scenes/scene12.mp4 <out>/wb
 ## 事故記錄
 
 測試 8791 時誤切「LLM 決策」開關，產生 2 次 OpenAI 呼叫（est. USD 0.001529），記在該伺服器自己的 scratch 帳本，已關回；詳見 #836 留言。
+
+## OpenAI TTS（#836，經 ApiGuard）
+
+`tts_openai.py`：`plan`＝乾跑（不連網，估價與上限檢查）、`speak`＝實跑一句。只透過 `ApiGuard.run_audio`（`src/amidst/q1q5/api_budget.py`，新增「依字元數」`usd_per_mchar` 與「依音訊分鐘」`usd_per_audio_minute` 計價；帳本列多記 `characters`／`audio_minutes`，token 欄為 null）。價格表 `configs/agent_eval/audio_price_table_v1.json`（2026-11-29 取自官方定價頁 raw markdown；`gpt-4o-mini-tts` 官方只給每 Mtok token 價且 API 不回傳用量，故以 0.015 USD／分鐘為**估計值**，表內標 `ESTIMATE`；定價頁把三個 TTS 模型都標為 Deprecated，但 `/v1/models` 仍可用）。
+聲音樣本（同一句，3 個）放 `Downloads/amidst/voice_samples/`，選定前不生成全片。樣本三次呼叫合計 est. USD 0.00682，已記入主帳本。

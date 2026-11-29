@@ -1,0 +1,28 @@
+{
+ "status": "PINNED",
+ "date": "2026-11-29",
+ "source": "https://developers.openai.com/api/docs/pricing (raw: https://developers.openai.com/api/docs/pricing.md, fetched 2026-11-29)",
+ "currency": "USD",
+ "note": "Audio price table for ApiGuard.run_audio (#836). Models list verified with GET /v1/models on 2026-11-29. tts-1 / tts-1-hd are priced per million input characters on the pricing page. gpt-4o-mini-tts is priced per token on the page (text input 0.60 and audio output 12.00 USD per Mtok) and the speech API returns no usage; usd_per_audio_minute 0.015 is the ESTIMATE used for the guard and ledger (= 12.00 USD/Mtok x ~1250 audio tokens per minute, the commonly cited OpenAI estimate), NOT a billed figure. Transcription rows are per audio minute from the Transcription table. The pricing page flags the TTS models as Deprecated (still listed by /v1/models).",
+ "models": {
+  "tts-1": {
+   "usd_per_mchar": 15.0
+  },
+  "tts-1-hd": {
+   "usd_per_mchar": 30.0
+  },
+  "gpt-4o-mini-tts": {
+   "usd_per_audio_minute": 0.015,
+   "price_kind": "ESTIMATE"
+  },
+  "whisper-1": {
+   "usd_per_audio_minute": 0.006
+  },
+  "gpt-4o-transcribe": {
+   "usd_per_audio_minute": 0.006
+  },
+  "gpt-4o-mini-transcribe": {
+   "usd_per_audio_minute": 0.003
+  }
+ }
+}
