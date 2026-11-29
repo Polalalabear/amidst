@@ -22,3 +22,15 @@ E8_VEGA,視覺輪巡實驗,擴跑門檻,Vega − B1（同時點，3 段合計）
 E8_VEGA,視覺輪巡實驗,擴跑門檻,Vega − B1（同時點，3 段合計）,跟對率不低於 B1,未通過,,,四項都通過才擴跑到 28 段,未通過,report/data/e8_vega_results.json,/r2/expansion/checks/follow_rate_not_lower
 E8_VEGA,視覺輪巡實驗,擴跑門檻,Vega − B1（同時點，3 段合計）,失聯秒不多於 B1,通過,,,四項都通過才擴跑到 28 段,通過,report/data/e8_vega_results.json,/r2/expansion/checks/lost_not_more
 E8_VEGA,視覺輪巡實驗,擴跑門檻,Vega − B1（同時點，3 段合計）,端到端暖機 p95 ≤ 1 s,通過,,,四項都通過才擴跑到 28 段,通過,report/data/e8_vega_results.json,/r2/expansion/checks/latency_p95_le_1s
+E8B,視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）,P1,OpenAI gpt-6.1-terra − 均勻亂猜期望（單次選人）,2 個以上候選時命中,102/119,亂猜期望 43.15；固定第一框 58,4.89e-36,單尾 Poisson-binomial 精確檢定；Holm 門檻 0.025（通過）,可用於選人,report/data/e8_vega_results.json,/e8b/groups/OAI/p1
+E8B,視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）,停止規則,OpenAI gpt-6.1-terra（3 段合計）,判定,CONTINUE,,,預先宣告的停止規則（任一觸發即停止）,未觸發,report/data/e8_vega_results.json,/e8b/groups/OAI/stop_rule/verdict
+E8B,視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）,擴跑門檻,OpenAI gpt-6.1-terra − B1（同時點，3 段合計）,錯鏡秒少於同時點 B1,通過,,,四項都通過才擴跑到 28 段；跟對率、錯鏡、失聯取假設即時的離線評分,通過,report/data/e8_vega_results.json,/e8b/groups/OAI/expansion/checks/wrong_camera_fewer
+E8B,視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）,擴跑門檻,OpenAI gpt-6.1-terra − B1（同時點，3 段合計）,跟對率不低於 B1,通過,,,四項都通過才擴跑到 28 段；跟對率、錯鏡、失聯取假設即時的離線評分,通過,report/data/e8_vega_results.json,/e8b/groups/OAI/expansion/checks/follow_rate_not_lower
+E8B,視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）,擴跑門檻,OpenAI gpt-6.1-terra − B1（同時點，3 段合計）,失聯秒不多於 B1,通過,,,四項都通過才擴跑到 28 段；跟對率、錯鏡、失聯取假設即時的離線評分,通過,report/data/e8_vega_results.json,/e8b/groups/OAI/expansion/checks/lost_not_more
+E8B,視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）,擴跑門檻,OpenAI gpt-6.1-terra − B1（同時點，3 段合計）,端到端 p95 ≤ 1 s（跨硬體估計）,未通過,,,四項都通過才擴跑到 28 段；Vega r2 偵測端暖機 p95＋OpenAI API p95（API 樣本未排除暖機）,未通過,report/data/e8_vega_results.json,/e8b/groups/OAI/expansion/checks/latency_p95_le_1s
+E8B,視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）,P1,Qwen2.5-VL-7B − 均勻亂猜期望（單次選人）,2 個以上候選時命中,46/119,亂猜期望 43.15；固定第一框 58,0.298,單尾 Poisson-binomial 精確檢定；Holm 門檻 0.05（未通過）,不可用於選人,report/data/e8_vega_results.json,/e8b/groups/QWEN7B/p1
+E8B,視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）,停止規則,Qwen2.5-VL-7B（3 段合計）,判定,CONTINUE,,,預先宣告的停止規則（任一觸發即停止）,未觸發,report/data/e8_vega_results.json,/e8b/groups/QWEN7B/stop_rule/verdict
+E8B,視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）,擴跑門檻,Qwen2.5-VL-7B − B1（同時點，3 段合計）,錯鏡秒少於同時點 B1,未通過,,,四項都通過才擴跑到 28 段；跟對率、錯鏡、失聯取假設即時的離線評分,未通過,report/data/e8_vega_results.json,/e8b/groups/QWEN7B/expansion/checks/wrong_camera_fewer
+E8B,視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）,擴跑門檻,Qwen2.5-VL-7B − B1（同時點，3 段合計）,跟對率不低於 B1,未通過,,,四項都通過才擴跑到 28 段；跟對率、錯鏡、失聯取假設即時的離線評分,未通過,report/data/e8_vega_results.json,/e8b/groups/QWEN7B/expansion/checks/follow_rate_not_lower
+E8B,視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）,擴跑門檻,Qwen2.5-VL-7B − B1（同時點，3 段合計）,失聯秒不多於 B1,通過,,,四項都通過才擴跑到 28 段；跟對率、錯鏡、失聯取假設即時的離線評分,通過,report/data/e8_vega_results.json,/e8b/groups/QWEN7B/expansion/checks/lost_not_more
+E8B,視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）,擴跑門檻,Qwen2.5-VL-7B − B1（同時點，3 段合計）,端到端暖機 p95 ≤ 1 s,未通過,,,四項都通過才擴跑到 28 段；延遲為同 GPU 實測,未通過,report/data/e8_vega_results.json,/e8b/groups/QWEN7B/expansion/checks/latency_p95_le_1s
