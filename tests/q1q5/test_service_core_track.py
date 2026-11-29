@@ -92,13 +92,15 @@ def test_demo_server_limits_core_adapter_to_registered_runs(monkeypatch):
     keys = [('scene', EIGHTCAM_RUN), ('synthetic', 'b05')]
     app.core_track_keys = set(keys)
     app.cross, app.positions = {}, {}
-    app.api = SimpleNamespace(runs={k: object() for k in keys}, call=lambda *args: {'generic': True})
+    run = bound_run()
+    app.calibrations = {keys[0]: ({}, None)}
+    app.api = SimpleNamespace(runs={k: run for k in keys}, call=lambda *args: {'generic': True})
     app.authorize = lambda *args: None
     app.track_decider = lambda *args: (None, 'OFF')
     app.with_estimate = lambda key, doc: dict(doc, display_estimate={'schema_version': 'q-core.display-estimate.v1', 'est_xy': 'UNKNOWN'})
     monkeypatch.setattr(service_core_track, 'core_track', lambda *args, **kw: kw)
     for key in keys:
-        out = app.call('q_core_track', {'session_ref': 'S', 'scene_id': key[0], 'run_id': key[1]})
+        out = app.call('q_core_track', {**track_request(run), 'session_ref': 'S', 'scene_id': key[0], 'run_id': key[1]})
         assert out['demo_default'] == (key[1] == EIGHTCAM_RUN)
     assert app.call('q_core_track', {'session_ref': 'S', 'scene_id': 'other', 'run_id': 'unregistered'}) == {'generic': True}
 

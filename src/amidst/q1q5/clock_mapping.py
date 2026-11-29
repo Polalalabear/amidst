@@ -259,6 +259,13 @@ def _ordered_wall_range(start: str, end: str) -> tuple[datetime, datetime]:
     return first, last
 
 
+def parse_wall_point(mapping: ClockMapping, literal: str) -> str:
+    """Resolve one query time on the selected run's declared date."""
+    day = _iso(mapping.document["wall_origin"]).astimezone(mapping._zone).date()
+    value, _ = _literal(literal, day, mapping._zone)
+    return _in_zone(value, mapping._zone).isoformat()
+
+
 def parse_wall_range(
     mapping: ClockMapping | None, start_literal: str, end_literal: str,
     *, date_literal: str | None = None,

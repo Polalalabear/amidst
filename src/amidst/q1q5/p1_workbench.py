@@ -253,7 +253,7 @@ class P1:
                     u=urlsplit(self.path);require(u.path.startswith('/api/') and not u.query,'API_SCOPE')
                     data=app.call(u.path.removeprefix('/api/'),strict_json(self.rfile.read(size)))
                     return self.reply(200,json.dumps(data,sort_keys=True,separators=(',',':'),allow_nan=False).encode())
-                except APIError as e:return self.reply(e.status,json.dumps({'error_code':e.code}).encode())
+                except APIError as e:return self.reply(e.status,json.dumps(e.body()).encode())
                 except (ValueError,KeyError,TypeError,OSError):return self.reply(403,b'{"error_code":"FORBIDDEN_DATA_SCOPE"}')
         return Handler
 

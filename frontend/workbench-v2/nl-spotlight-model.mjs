@@ -59,10 +59,10 @@ export function planFromParse(parse, run, currentScreen = null, kindOverride = n
 
 // Controller: open/close state, debounced live preview (always RULES: no paid call per keystroke) and Enter. DOM-free.
 export function createSpotlight({parsePreview, parseFinal, apply, schedule = fn => { fn(); }, onChange = () => {}}) {
-  const state = {open: false, text: '', chips: [], options: [], selected: 0, manual: false, status: 'idle', parser: null, latency_ms: null, cost_usd: null, error: null};
+  const state = {open: false, text: '', chips: [], options: [], selected: 0, manual: false, status: 'idle', parser: null, latency_ms: null, cost_usd: null, error: null, timeScope: null};
   let seq = 0;
   const emit = () => onChange({...state, chips: [...state.chips], options: [...state.options]});
-  const reset = () => { state.text = ''; state.chips = []; state.options = []; state.selected = 0; state.manual = false; state.status = 'idle'; state.parser = state.latency_ms = state.cost_usd = state.error = null; };
+  const reset = () => { state.text = ''; state.chips = []; state.options = []; state.selected = 0; state.manual = false; state.status = 'idle'; state.parser = state.latency_ms = state.cost_usd = state.error = state.timeScope = null; };
   const show = r => {
     const before = state.options[state.selected]?.kind;
     state.chips = r.chips ?? []; state.parser = r.parser ?? null; state.latency_ms = r.latency_ms ?? null; state.cost_usd = r.cost_usd ?? null;
@@ -80,27 +80,27 @@ export function createSpotlight({parsePreview, parseFinal, apply, schedule = fn 
     setText(text) {
       state.text = String(text); const mine = ++seq; state.manual = false;
       const sentence = state.text.trim();
-      if (!sentence) { state.chips = []; state.options = []; state.selected = 0; state.status = 'idle'; state.error = null; emit(); return; }
-      state.status = 'previewing'; emit();
+      if (!sentence) { state.chips = []; state.options = []; state.selected = 0; state.status = 'idle'; state.error = null; state.timeScope = null; emit(); return; }
+      state.status = 'previewing'; state.timeScope = null; emit();
       schedule(async () => {
         if (!state.open || mine !== seq) return;
         try { const r = await parsePreview(sentence); if (mine !== seq) return; show(r); state.status = 'previewed'; state.error = null; }
-        catch (e) { if (mine !== seq) return; state.status = 'error'; state.error = e.message ?? String(e); }
+        catch (e) { if (mine !== seq) return; state.status = 'error'; state.error = e.message ?? String(e); state.timeScope = e.timeScope ?? null; }
         emit();
       });
     },
     // Enter: enter the highlighted row (first row when none was picked) and run it. The chosen window is fixed before the
     // final parse so a slower parser cannot change what the user picked.
-    async submit() {
+    async submit({acceptPartial = false} = {}) {
       const text = state.text.trim(); if (!text) return false;
       const picked = state.options[state.selected]?.kind ?? null, manual = Boolean(state.manual);
       const mine = ++seq; state.status = 'parsing'; emit();
       try {
-        const r = await parseFinal(text); if (mine !== seq) return false;
+        const r = await parseFinal(text, {acceptPartial}); if (mine !== seq) return false;
         show(r); state.status = 'done'; state.error = null; emit();
         const kind = manual ? picked : optionsFromParse(r.parse, state.chips)[0]?.kind ?? picked;
         apply(r.parse, r, {kind, run: true}); this.close(); return true;
-      } catch (e) { if (mine !== seq) return false; state.status = 'error'; state.error = e.message ?? String(e); emit(); return false; }
+      } catch (e) { if (mine !== seq) return false; state.status = 'error'; state.error = e.message ?? String(e); state.timeScope = e.timeScope ?? null; emit(); return false; }
     },
   };
 }

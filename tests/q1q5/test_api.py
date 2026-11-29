@@ -216,7 +216,12 @@ def test_nl_query_parse_route_rules_default_and_fake_api_fallback():
     ('14:01:00 到 14:01:20', 'OUT_OF_RANGE'),
     ('13:59:20 到 13:59:40', 'OUT_OF_RANGE'),
     ('13:59:59 到 14:00:20', 'TIME_SCOPE_PARTIAL'),
-    ('14:00:30 到 14:01:00', {'start': 30, 'end': 60}),
+    ('14:00:30 到 14:01:00', 'TIME_SCOPE_PARTIAL'),
+    ('0:30 到 1:00', 'TIME_SCOPE_PARTIAL'),
+    ('14:00:03~14:00:10', {'start': 3, 'end': 10}),
+    ('14:00:03～14:00:10', {'start': 3, 'end': 10}),
+    ('下午兩點', {'start': 0, 'end': 1}),
+    ('14:00:10', {'start': 10, 'end': 11}),
     ('0:00 到 14:00:20', 'TIME_EXPRESSION_INVALID'),
 ])
 def test_nl_rules_run_clock(literal, expected):
@@ -236,6 +241,11 @@ def test_nl_rules_run_clock(literal, expected):
         with pytest.raises(APIError) as exc:
             api.call('nl_query_parse', request, authorize)
         assert exc.value.code == expected
+        if expected == 'TIME_SCOPE_PARTIAL':
+            assert exc.value.body()['time_scope']['available'] == [
+                '2026-11-01T14:00:00+08:00', '2026-11-01T14:00:50+08:00']
+            result = api.call('nl_query_parse', {**request, 'accept_partial': True}, authorize)
+            assert 0 <= result['time']['start'] < result['time']['end'] <= 50
     else:
         result = api.call('nl_query_parse', request, authorize)
         assert result['parser'] == 'RULES' and result['cost_usd'] == 0
