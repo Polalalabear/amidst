@@ -3,8 +3,9 @@
 
     demo_pin.py check                       exit 0 only if HEAD == pin and the tree is clean
     demo_pin.py approve --approved-by NAME --gate RESULT.txt
-    demo_pin.py verify --gate RESULT.txt --head SHA    read only, before stopping the running demo:
-                                            would approve accept it for SHA, and could 8785 restart?
+    demo_pin.py verify --gate RESULT.txt --head SHA --demo-home DIR
+        read only, before stopping the running demo: would approve accept the gate for SHA, and has the
+        disk of the demo's state folder (DIR = the AMIDST_DEMO_HOME 8785 will start with) room to restart?
 
 The pin lives in ``<root>/local/demo-pin.json`` (git-ignored). ``approve`` records the
 current HEAD only for a clean tree and a gate result (``RESULT.txt`` from
@@ -86,16 +87,26 @@ def require_complete(gate, head):
         raise SystemExit('GATE_INCOMPLETE: ' + ' '.join(problems))
 
 
-def verify(gate, head):
+def state_folder(demo_home):
+    """The state folder the 8785 server creates its run in; its disk is what the server checks at startup."""
+    config = json.loads((Path(__file__).resolve().parents[1] / 'configs/demo_integration_local.json').read_text(
+        encoding='utf-8'))
+    folder = Path(demo_home).expanduser() / config['state_root']
+    if not folder.is_dir():
+        raise SystemExit(f'DEMO_STATE_FOLDER_MISSING: {folder}')
+    return folder
+
+
+def verify(gate, head, demo_home):
     """Everything ``approve`` checks about the gate itself, before the running demo is touched.
 
-    Also the free space of the volume holding the gate folder (the demo checkout's ``local/``):
-    a gate may pass below the amount the server needs to start again.
+    Also the free space of the disk holding the demo's state folder: a gate may pass below the
+    amount the server needs to start again.
     """
     gate = Path(gate)
     require_passing(gate)
     require_complete(gate, head)
-    free = shutil.disk_usage(gate.resolve().parent).free
+    free = shutil.disk_usage(state_folder(demo_home)).free
     if free < RESTART_MIN_FREE:
         raise SystemExit(f'DISK_BELOW_8_GIB: {free / 1024 ** 3:.2f} GiB free; keep the running demo, it could not restart')
     print(f'DEMO_PIN gate would be accepted for {head}; {free / 1024 ** 3:.2f} GiB free')
@@ -130,13 +141,14 @@ def main(argv=None):
     vp = sub.add_parser('verify')
     vp.add_argument('--gate', required=True)
     vp.add_argument('--head', required=True, help='full commit SHA the gate must have tested')
+    vp.add_argument('--demo-home', required=True, help='AMIDST_DEMO_HOME the running demo will restart with')
     args = parser.parse_args(argv)
     if args.command == 'check':
         return check()
     if args.command == 'verify':
         if not re.fullmatch(r'[0-9a-f]{40}', args.head):
             raise SystemExit('FULL_HEAD_SHA_REQUIRED')
-        return verify(args.gate, args.head)
+        return verify(args.gate, args.head, args.demo_home)
     return approve(args.approved_by, args.gate)
 
 
