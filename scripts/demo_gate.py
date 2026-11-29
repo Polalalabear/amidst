@@ -576,6 +576,15 @@ class Gate:
         sources = (self.environ.get(name) for name in self.config['required_env'])
         return [self.demo, *(Path(value).expanduser().resolve() for value in sources if value)]
 
+    def temporary_folder_is_protected(self):
+        def protected(value):
+            return any(is_within(Path(value).resolve(), folder) for folder in self.protected_folders())
+
+        # The variables are judged first: gettempdir() writes a probe file into the folder it picks.
+        if any(protected(os.environ[name]) for name in ('TMPDIR', 'TEMP', 'TMP') if os.environ.get(name)):
+            return True
+        return protected(tempfile.gettempdir())
+
     def server_env(self):
         return self.unit_env(AMIDST_API_USAGE_DIR=str(self.run_root / 'api-usage'), PYTHONUNBUFFERED='1')
 
@@ -639,8 +648,7 @@ class Gate:
             problems.append('NO_CURRENT_PIN_IN_DEMO_CHECKOUT')
         elif self.base and pinned != self.base:
             problems.append(f'BASE_IS_NOT_THE_CURRENT_PIN:{pinned[:12]}')
-        temporary = Path(tempfile.gettempdir()).resolve()
-        if any(is_within(temporary, folder) for folder in self.protected_folders()):
+        if self.temporary_folder_is_protected():
             problems.append('TEMP_FOLDER_INSIDE_PROTECTED_FOLDER')
         for name in self.config['required_env']:
             value = self.environ.get(name, '')

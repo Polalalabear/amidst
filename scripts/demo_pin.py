@@ -3,7 +3,8 @@
 
     demo_pin.py check                       exit 0 only if HEAD == pin and the tree is clean
     demo_pin.py approve --approved-by NAME --gate RESULT.txt
-    demo_pin.py verify --gate RESULT.txt --head SHA    read only: would approve accept it for SHA?
+    demo_pin.py verify --gate RESULT.txt --head SHA    read only, before stopping the running demo:
+                                            would approve accept it for SHA, and could 8785 restart?
 
 The pin lives in ``<root>/local/demo-pin.json`` (git-ignored). ``approve`` records the
 current HEAD only for a clean tree and a gate result (``RESULT.txt`` from
@@ -20,6 +21,7 @@ import importlib.util
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -29,6 +31,7 @@ REPO = Path(__file__).resolve().parents[1]
 ROOT = Path(os.environ.get('AMIDST_ROOT') or REPO).expanduser().resolve()
 PIN = ROOT / 'local/demo-pin.json'
 GATE_MAX_AGE_S = 24 * 3600
+RESTART_MIN_FREE = 8 * 1024 ** 3  # the 8785 server refuses to start below this (demo_dependency_config.MIN_FREE)
 
 
 def git(*args):
@@ -84,11 +87,18 @@ def require_complete(gate, head):
 
 
 def verify(gate, head):
-    """Everything ``approve`` checks about the gate itself, before the running demo is touched."""
+    """Everything ``approve`` checks about the gate itself, before the running demo is touched.
+
+    Also the free space of the volume holding the gate folder (the demo checkout's ``local/``):
+    a gate may pass below the amount the server needs to start again.
+    """
     gate = Path(gate)
     require_passing(gate)
     require_complete(gate, head)
-    print(f'DEMO_PIN gate would be accepted for {head}')
+    free = shutil.disk_usage(gate.resolve().parent).free
+    if free < RESTART_MIN_FREE:
+        raise SystemExit(f'DISK_BELOW_8_GIB: {free / 1024 ** 3:.2f} GiB free; keep the running demo, it could not restart')
+    print(f'DEMO_PIN gate would be accepted for {head}; {free / 1024 ** 3:.2f} GiB free')
     return 0
 
 

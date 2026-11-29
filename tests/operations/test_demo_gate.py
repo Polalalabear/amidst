@@ -114,6 +114,12 @@ def test_committed_config_covers_the_last_gate(config):
     assert {8785, 8791} <= set(config['protected_ports'])
 
 
+def test_restart_disk_floor_matches_the_server():
+    source = (REPO / 'scripts/demo_dependency_config.py').read_text(encoding='utf-8')
+    assert re.search(r'^MIN_FREE = 8 \* 1024\*\*3$', source, re.M)
+    assert demo_pin.RESTART_MIN_FREE == 8 * 1024 ** 3
+
+
 def test_allowed_skips_name_tests_that_exist(config):
     sources = ''.join(p.read_text(encoding='utf-8') for p in (REPO / 'frontend/live-mode/test').glob('*.test.mjs'))
     live = next(s for s in config['node_suites'] if s['name'] == 'unit-node-live')
@@ -259,8 +265,14 @@ def test_verify_is_a_read_only_preview_of_approve(tmp_path, config, monkeypatch)
     gate.finalize()
     pin = tmp_path / 'pin/demo-pin.json'
     monkeypatch.setattr(demo_pin, 'PIN', pin)
+    free = {'bytes': 9 * 1024 ** 3}
+    monkeypatch.setattr(demo_pin.shutil, 'disk_usage', lambda path: shutil._ntuple_diskusage(0, 0, free['bytes']))
     result = str(gate.out / 'RESULT.txt')
     assert demo_pin.main(['verify', '--gate', result, '--head', HEAD]) == 0
+    free['bytes'] = int(7.9 * 1024 ** 3)       # the gate passed, but the demo could not start again
+    with pytest.raises(SystemExit, match='DISK_BELOW_8_GIB'):
+        demo_pin.main(['verify', '--gate', result, '--head', HEAD])
+    free['bytes'] = 9 * 1024 ** 3
     with pytest.raises(SystemExit, match='GATE_TARGET_IS_NOT_HEAD'):
         demo_pin.main(['verify', '--gate', result, '--head', 'd' * 40])
     with pytest.raises(SystemExit, match='FULL_HEAD_SHA_REQUIRED'):
@@ -411,6 +423,14 @@ def test_temporary_folder_may_not_sit_in_a_protected_folder(tmp_path, config, mo
     assert gate.run() == 1
     assert 'TEMP_FOLDER_INSIDE_PROTECTED_FOLDER' in preflight_line(gate)
     assert list((gate.demo / 'local/tmp').iterdir()) == []
+
+
+def test_a_protected_tmpdir_is_refused_without_probing_it(tmp_path, config, monkeypatch):
+    gate = make_gate(tmp_path, config)
+    (gate.demo / 'local/tmp').mkdir(parents=True)
+    monkeypatch.setenv('TMPDIR', str(gate.demo / 'local/tmp'))
+    monkeypatch.setattr(gate_module.tempfile, 'gettempdir', lambda: pytest.fail('would write a probe file'))
+    assert gate.temporary_folder_is_protected() is True
 
 
 def test_hard_linked_dependencies_are_refused(tmp_path, config, monkeypatch):
