@@ -3,8 +3,9 @@
 //
 //   PLAYWRIGHT_CORE_MODULE=<...>/playwright-core/index.mjs node report/poster/capture_screenshots.mjs <out-dir> [base-url]
 //
-// <out-dir> receives raw PNGs and capture.json; keep them LOCAL and rebuild the poster JPGs with build_screenshots.py.
-import {mkdir, writeFile} from 'node:fs/promises';
+// <out-dir> receives raw PNGs and capture.json; keep them LOCAL and rebuild the JPGs with build_screenshots.py.
+// ONLY=camera-wall (comma separated) adds just those shots to an existing out-dir and its capture.json.
+import {mkdir, readFile, writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 
@@ -17,7 +18,11 @@ const {chromium} = await import(pathToFileURL(resolve(process.env.PLAYWRIGHT_COR
 await mkdir(output, {recursive: true});
 const browser = await chromium.launch({headless: true,
   executablePath: process.env.CHROME_BIN ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'});
-const receipt = {base, captured_at: new Date().toISOString(), shots: [], posts: [], page_errors: []};
+const only = process.env.ONLY?.split(',') ?? null;
+const want = name => !only || only.includes(name);
+const receipt = only ? JSON.parse(await readFile(resolve(output, 'capture.json'), 'utf8'))
+  : {base, captured_at: new Date().toISOString(), shots: [], posts: [], page_errors: []};
+if (only) receipt.shots = receipt.shots.filter(s => !only.includes(s.file.replace('.png', '')));
 
 const responseFor = (page, endpoint) => page.waitForResponse(r => new URL(r.url()).pathname === '/api/' + endpoint && r.request().method() === 'POST');
 async function open(run, width, height) {
@@ -67,9 +72,32 @@ async function seek(page, at) {
 const facts = (run, sentence, track, at) => ({run, sentence, at_us: at, identity: track.identity_verdict, track_output_sha256: track.output_sha256});
 
 try {
-  // 1. one-sentence query and its results
   const querySentence = '14:00:15～14:00:35 找人';
-  let page = await open('A4-1-8CAM', 1440, 900);
+  let page;
+  let track;
+  // 0. the eight cameras of the synthetic scene, no query yet
+  if (want('camera-wall')) {
+    page = await browser.newPage({viewport: {width: 1440, height: 760}});
+    page.setDefaultTimeout(30000);
+    page.on('pageerror', error => receipt.page_errors.push(String(error)));
+    page.on('request', r => {
+      if (r.method() === 'POST' && r.url().includes('/api/')) receipt.posts.push(new URL(r.url()).pathname);
+    });
+    await page.goto(`${base}?run=A4-1-8CAM&screen=case3`);
+    // Presentation only: switch off the per-frame clock/camera-code label so the scene itself is visible.
+    const hidden = '[data-stamp]::before';
+    await page.addStyleTag({content: `${hidden}{display:none!important}`});
+    const wall = page.locator('#ui-wall-scrub');
+    await wall.waitFor();
+    await page.waitForFunction(() => Number(document.querySelector('#ui-wall-scrub')?.max ?? 0) > 18000000);
+    await wall.evaluate(input => { input.value = '18000000'; input.dispatchEvent(new Event('input', {bubbles: true})); });
+    await page.waitForTimeout(3000);
+    await shot(page, 'camera-wall', {run: 'A4-1-8CAM', at_us: 18000000, hidden_by_style: hidden});
+    await page.close();
+  }
+  if (want('query-parse')) {
+  // 1. one-sentence query and its results
+  page = await open('A4-1-8CAM', 1440, 900);
   await typeSentence(page, querySentence);
   await shot(page, 'query-parse', {run: 'A4-1-8CAM', sentence: querySentence});
   const found = await enter(page);
@@ -80,7 +108,7 @@ try {
   page = await open('A4-1-8CAM', 2100, 1430);
   await typeSentence(page, querySentence);
   await enter(page);
-  let track = await trackFirst(page);
+  track = await trackFirst(page);
   await page.getByRole('button', {name: '多畫面', exact: true}).click();
   await seek(page, 21200000);
   await shot(page, 'eight-cameras', facts('A4-1-8CAM', querySentence, track, 21200000));
@@ -114,6 +142,7 @@ try {
   await shot(page, 'evidence-review', facts('A4-1-8CAM', querySentence, track, null));
   await page.close();
 
+  }
   receipt.posts = [...new Set(receipt.posts)];
   if (receipt.posts.some(p => p.includes(' API') || p.includes(' LOCAL') || p.includes('AGENT'))) throw new Error('MODEL_MODE_REQUESTED');
   await writeFile(resolve(output, 'capture.json'), JSON.stringify(receipt, null, 2) + '\n');

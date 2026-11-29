@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Crop the LOCAL workbench captures into the four poster JPGs and record their provenance.
+"""Crop the LOCAL workbench captures into the poster and slide JPGs and record their provenance.
 
 Raw PNGs come from capture_screenshots.mjs and stay LOCAL. Run from the repository root:
 
     AMIDST_ARTIFACTS=<checkout>/local/evidence python3 report/poster/build_screenshots.py
 
-Writes report/poster/screenshots/*.jpg and manifest.json. Only crops, scaling and plain margins; no content is edited.
+Writes report/poster/screenshots/*.jpg, the slide deck's shot_*.jpg assets and screenshots/manifest.json. Only crops, scaling and plain margins; no content is edited.
 """
 
 from __future__ import annotations
@@ -34,14 +34,38 @@ PANELS: dict[str, list[tuple[str, tuple[int, int, int, int]]]] = {
     "4_evidence_review": [("evidence-review.png", (0, 68, 1440, 1050))],
 }
 DIVIDER = 6
+SLIDE_DIR = REPO_ROOT / "report" / "slides" / "slides" / "amidst-q1q5" / "assets"
+# slide asset -> (parts, output width). Height follows the crop's own aspect; nothing is scaled up.
+# the eight frames of the camera wall, without each tile's header bar; laid out 4 x 2 in the wall's own order
+SCENE_FRAMES = [("camera-wall.png", (x, y, x + 335, y + 187)) for y in (222, 438) for x in (40, 382, 724, 1065)]
+GRIDS = {"shot_scene": 4}  # panels arranged as a grid with this many columns instead of stacked
+SLIDE_PANELS: dict[str, tuple[list[tuple[str, tuple[int, int, int, int]]], int]] = {
+    "shot_scene": (SCENE_FRAMES, 1358),
+    "shot_query": (PANELS["1_query"], 1440),
+    "shot_eight_cameras": (PANELS["2_eight_cameras"], 1600),
+    "shot_camera_switch": (PANELS["3_camera_switch"], 1440),
+    "shot_evidence_review": (PANELS["4_evidence_review"], 1440),
+}
 
 
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def compose(raw_dir: Path, parts: list[tuple[str, tuple[int, int, int, int]]]) -> Image.Image:
+def grid(crops: list[Image.Image], columns: int) -> Image.Image:
+    width, height = crops[0].size
+    rows = (len(crops) + columns - 1) // columns
+    canvas = Image.new("RGB", (columns * width + (columns - 1) * DIVIDER, rows * height + (rows - 1) * DIVIDER), "white")
+    for index, crop in enumerate(crops):
+        canvas.paste(crop, ((index % columns) * (width + DIVIDER), (index // columns) * (height + DIVIDER)))
+    return canvas
+
+
+def compose(raw_dir: Path, parts: list[tuple[str, tuple[int, int, int, int]]], columns: int | None = None) -> Image.Image:
+    """Crop each part, then stack them at a common width (or arrange equal crops as a grid)."""
     crops = [Image.open(raw_dir / name).convert("RGB").crop(box) for name, box in parts]
+    if columns:
+        return grid(crops, columns)
     width = max(c.width for c in crops)
     scaled = [c.resize((width, round(c.height * width / c.width)), Image.LANCZOS) for c in crops]
     height = sum(c.height for c in scaled) + DIVIDER * (len(scaled) - 1)
@@ -53,7 +77,7 @@ def compose(raw_dir: Path, parts: list[tuple[str, tuple[int, int, int, int]]]) -
         if index < len(scaled) - 1:
             ImageDraw.Draw(canvas).rectangle([0, top, width, top + DIVIDER - 1], fill=(201, 200, 193))
             top += DIVIDER
-    return fit(canvas)
+    return canvas
 
 
 def fit(image: Image.Image) -> Image.Image:
@@ -73,24 +97,29 @@ def main() -> int:
         print(f"ERROR: raw captures not found under {CAPTURE_REL}; run capture_screenshots.mjs first.", file=sys.stderr)
         return 2
     OUT_DIR.mkdir(exist_ok=True)
-    panels = []
-    for name, parts in PANELS.items():
-        target = OUT_DIR / f"{name}.jpg"
-        image = compose(raw_dir, parts)
+
+    def write(target: Path, image: Image.Image, parts) -> dict:
         for quality in (88, 84, 80, 74, 68):
             image.save(target, "JPEG", quality=quality, optimize=True)
             if target.stat().st_size < MAX_BYTES:
                 break
         else:
-            print(f"ERROR: {name} stays above {MAX_BYTES} bytes", file=sys.stderr)
-            return 2
-        panels.append({
+            raise ValueError(f"{target.name} stays above {MAX_BYTES} bytes")
+        return {
             "file": target.name, "bytes": target.stat().st_size, "sha256": sha256(target),
             # each recorded path carries its SHA-256 two lines below
             "sources": [{"path": f"local/evidence/{CAPTURE_REL}/{raw}",  # local-ref-ignore
                          "bytes": (raw_dir / raw).stat().st_size,
                          "sha256": sha256(raw_dir / raw), "crop_box": list(box)} for raw, box in parts],
-        })
+        }
+
+    panels = [write(OUT_DIR / f"{name}.jpg", fit(compose(raw_dir, parts)), parts) for name, parts in PANELS.items()]
+    slide_panels = []
+    for name, (parts, width) in SLIDE_PANELS.items():
+        image = compose(raw_dir, parts, GRIDS.get(name))
+        width = min(width, image.width)
+        image = image.resize((width, round(image.height * width / image.width)), Image.LANCZOS)
+        slide_panels.append(write(SLIDE_DIR / f"{name}.jpg", image, parts))
     record = json.loads(capture.read_text(encoding="utf-8"))
     manifest = {
         "schema": "poster_screenshots_v1",
@@ -102,10 +131,11 @@ def main() -> int:
         "api_requests": record["posts"],
         "identity_status": "UNCONFIRMED",
         "panels": panels,
+        "slide_panels": slide_panels,
     }
     (OUT_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8",
                                            newline="\n")
-    for panel in panels:
+    for panel in panels + slide_panels:
         print(f"{panel['file']}: {panel['bytes']} bytes {panel['sha256'][:12]}")
     return 0
 

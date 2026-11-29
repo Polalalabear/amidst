@@ -2,6 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<meta name="identity-status" content="UNCONFIRMED">
 <title>Amidst：多鏡頭人物追蹤與跨鏡交接（A0 海報）</title>
 <style>
   @page { size: 841mm 1189mm; margin: 0; }
@@ -61,8 +62,10 @@
   .shots figcaption { font-size: 18pt; line-height: 1.35; color: var(--ink-2); margin-top: 1.5mm; }
   .footnote { font-size: 17.5pt; line-height: 1.4; color: var(--muted); margin: 1.5mm 0 2.5mm; }
   .conclusion p { font-size: 22.5pt; line-height: 1.53; margin-top: 2.2mm; text-align: justify; }
+  .conclusion p.footnote { font-size: 17.5pt; line-height: 1.4; margin: 1.5mm 0 0; }
+  .conclusion p.cost { margin-top: 1.5mm; }
 
-  footer { height: 13mm; display: flex; align-items: center; justify-content: space-between; font-size: 18pt;
+  footer { height: 13mm; display: flex; align-items: center; justify-content: center; font-size: 20pt;
     color: var(--muted); border-top: 1.2pt solid var(--line); }
 </style>
 </head>
@@ -88,7 +91,7 @@
 
   <section class="abstract">
     <h2>摘要<small>Abstract</small></h2>
-    <p><strong>目標走出鏡頭或進入盲區時，系統能否持續選對人？讓大型模型來判斷，會比簡單規則好嗎？</strong>我們在合成場景的 8 台固定鏡頭上建立可追溯的追蹤流程：RT-DETR 框出人物，依衣著顏色與地面位置篩選，再由規則或模型決定選哪個框、何時換鏡，每個答案都能回到來源影格。在多批困難劇本中比較規則基準、OpenAI Agent 與本機模型後，<strong>規則基準的跟對率都最高（十六段 75.9%、二十八段 75.3%）</strong>；模型方案因回答太慢、選錯鏡頭或棄答而落後。人物身分一律視為未確認。</p>
+    <p>監視系統最容易在目標走出畫面、或被牆和車輛擋住之後跟丟，也不確定接下來該看哪一台鏡頭，認錯一次還可能一路追錯人。本專題要回答：系統能否持續跟對同一個目標、在對的時機換鏡？讓大型 AI 模型來判斷，會比一套簡單的規則更好嗎？我們在電腦合成的室內外場景架設 8 台固定鏡頭，先在每個畫面框出人物，再讓規則、雲端 AI 模型與可自行部署的模型依同一批影像與人物框做選擇，用同一套標準評分，而且每個判斷都能回頭查到是哪一台鏡頭的哪一個畫面。在幾批刻意設計的困難情境中，簡單規則跟對目標的時間比例都最高（兩批主要測試分別為 75.9% 與 75.3%）；AI 模型有的回答太慢而跟丟，有的切錯鏡頭或乾脆不作答，目前還不適合讓它單獨決定換鏡。</p>
   </section>
 
   <div class="columns">
@@ -132,16 +135,14 @@
         <h2>結果與結論<small>Results &amp; Conclusions</small></h2>
         <figure><img src="../figures/fig12_hard_case_summary.svg" alt="各做法的跟對率與同一批劇本的規則基準比較"></figure>
         <p class="footnote">各批長度不同，只在批內比較；二十八段屬探索性；看圖模型跟對時間來自沿用起始框。</p>
-        <p><strong>目前的證據支持以規則基準做追蹤決策。</strong>預先登記的假設中，Agent 附掛規則的三項<strong>皆不成立</strong>，完全接手三項不成立、一項無法判斷；改良提示相對原提示<strong>無法判斷</strong>，相對規則<strong>改良後仍未證實優於現有規則</strong>。<strong>這個題目設計下，本機模型輸給規則</strong>。看圖模型 <strong>Vega 0.8B 在此輸入設計下不能用於選人</strong>：2 個以上候選的 119 輪全部棄答、觸發停止規則，照其選擇套用只命中 50/119（亂猜期望 43.1）；延遲可行，端到端 p50／p95 為 0.489／0.510 秒。</p>
-        <p><strong>建議配置（尚未全部實作）。</strong>每一格的追蹤與換鏡只由<strong>規則基準</strong>決定，它也是模型失敗時的退路。<strong>雲端多模態 API</strong> 用來解析一句話查詢（已實作，經費用護欄；展示預設仍用固定句型），並在規則拿不準時給<strong>非同步的第二意見</strong>，只當建議、逾時作廢（尚未實作）。<strong>Laya</strong> 快但不準，不放進系統；<strong>Qwen2.5-VL 7B</strong> 不進展示版，最多在 API 無法使用時當本機替代，需先驗證。</p>
-        <p><strong>限制與下一步。</strong>合成場景且劇本彼此相關，部分結果只跑一次或屬探索性；視覺輪巡僅 3 段，提示的實際 token 數 UNKNOWN；雲端 GPU 延遲不代表展示機。下一步先驗證「換鏡建議經新觀測確認後才採用」，再擴充到真實影像。人物身分一律未確認。</p>
+        <p class="cost">費用方面，雲端 AI 每呼叫一次估計約 0.01 美元（費用紀錄的高估值平均：1,848 次呼叫、每次 0.01035 美元，不是平台帳單金額）。</p>
+        <p>目前的證據支持由規則做追蹤決策：事先登記的假設中，讓 AI 模型附掛在規則上的三項皆不成立，讓它完全接手的三項不成立、一項無法判斷；改良提示後相對原提示無法判斷，相對規則改良後仍未證實優於現有規則；這個題目設計下，本機模型輸給規則；看圖模型 Vega 0.8B 在此輸入設計下不能用於選人（2 個以上候選的 119 輪全部棄答、觸發停止規則，照它的選擇套用只命中 50/119，亂猜期望 43.1），但回應夠快（中位數 0.489 秒，95% 在 0.510 秒內）。建議的系統配置尚未全部實作：每一格的追蹤與換鏡只由規則決定，模型失敗時也退回規則；雲端 AI 用來讀懂使用者的一句話查詢（已實作，展示預設仍用固定句型），並在規則拿不準時非同步提供只供參考、逾時作廢的第二意見（尚未實作）；Laya 反應快但不準，不放進系統；Qwen2.5-VL 7B 不進展示版，頂多在雲端無法使用時當本機替代，且需先驗證。限制是場景為合成、劇本彼此相關，部分結果只跑一次或屬探索性，看圖模型只測了 3 段、實際送入的文字長度沒有量到，雲端顯示卡上的速度也不代表展示機器；下一步先驗證換鏡建議經新畫面確認才採用，再擴充到真實影像。</p>
       </section>
     </div>
   </div>
 
   <footer>
-    <span>圖表由程式從已提交的實驗結果檔產生；各數字的來源檔與雜湊列於專案儲存庫。</span>
-    <span>身分 UNCONFIRMED · 實體可通行性 UNKNOWN</span>
+    <span>影像為電腦合成場景，人物身分未經確認。</span>
   </footer>
 </main>
 </body>

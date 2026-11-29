@@ -59,3 +59,23 @@
 .am-narrative p { font-size: 32px; line-height: 1.75; color: var(--ink-2); margin-top: 20px; text-align: justify; }
 .am-narrative p:first-child { margin-top: 0; }
 .am-narrative strong { color: var(--ink); font-weight: 600; }
+
+.am-shot { display: flex; gap: 40px; align-items: center; justify-content: center; }
+.am-shot img { display: block; height: 790px; width: auto; max-width: 1210px; border-radius: 14px; border: 1px solid var(--line); }
+.am-shot ul, .am-scene ul { list-style: none; }
+.am-shot ul { flex: 1; }
+.am-shot li, .am-scene li { position: relative; padding-left: 34px; color: var(--ink-2); }
+.am-shot li { font-size: 31px; line-height: 1.65; margin-top: 30px; }
+.am-shot li:first-child { margin-top: 0; }
+.am-shot li::before, .am-scene li::before { content: ""; position: absolute; left: 4px; top: 0.66em; width: 13px; height: 13px;
+  border-radius: 50%; background: var(--rule); }
+.am-scene img { display: block; width: 1700px; height: auto; margin: 0 auto; border-radius: 14px; border: 1px solid var(--line); }
+.am-scene .am-caption { text-align: center; margin: 12px 0 28px; }
+.am-scene li { font-size: 31px; line-height: 1.55; margin-top: 10px; }
+.am-steps { display: flex; gap: 22px; }
+.am-step { flex: 1; background: #fff; border: 1px solid var(--line); border-top: 10px solid var(--rule); border-radius: 16px;
+  padding: 34px 26px 40px; min-height: 420px; }
+.am-step-number { width: 72px; height: 72px; border-radius: 50%; background: var(--rule); color: #fff; font-size: 38px;
+  font-weight: 600; display: flex; align-items: center; justify-content: center; margin-bottom: 34px; }
+.am-step h3 { font-size: 40px; font-weight: 600; margin-bottom: 20px; }
+.am-step p { font-size: 31px; line-height: 1.65; color: var(--ink-2); }
