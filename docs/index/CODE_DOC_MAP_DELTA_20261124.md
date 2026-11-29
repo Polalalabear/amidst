@@ -38,9 +38,9 @@ Refs #704；Draft #702。這是唯讀增量清單，不修改 `CODE_DOC_MAP.md`�
 | M | `frontend/workbench-v2/live-llm-model.mjs` | [AGENT_API_WIRING_AUDIT_20261120.md](../engineering/AGENT_API_WIRING_AUDIT_20261120.md) | 唯一檔名引用 |
 | M | `frontend/workbench-v2/live-llm-model.test.mjs` | UNKNOWN | UNKNOWN：未找到可唯一對應的現行文件引用 |
 | M | `frontend/workbench-v2/q-api.mjs` | [AGENT_API_WIRING_AUDIT_20261120.md](../engineering/AGENT_API_WIRING_AUDIT_20261120.md) | 唯一檔名引用 |
-| M | `frontend/workbench-v2/ui-d139.test.mjs` | [D139_CLASS_COUNTS_AND_REVIEW_20261108.md](../operations/D139_CLASS_COUNTS_AND_REVIEW_20261108.md) | 完整程式路徑引用 |
+| M | `frontend/workbench-v2/ui-d139.test.mjs` | [D139_CLASS_COUNTS_AND_REVIEW_20261108.md](../archive/operations/D139_CLASS_COUNTS_AND_REVIEW_20261108.md) | 完整程式路徑引用 |
 | A | `frontend/workbench-v2/ui-f3.test.mjs` | [CX_H6_8CAM_20261123.md](../operations/CX_H6_8CAM_20261123.md) | 完整程式路徑引用 |
-| M | `frontend/workbench-v2/ui-model.mjs` | [D139_CLASS_COUNTS_AND_REVIEW_20261108.md](../operations/D139_CLASS_COUNTS_AND_REVIEW_20261108.md) | 完整程式路徑引用 |
+| M | `frontend/workbench-v2/ui-model.mjs` | [D139_CLASS_COUNTS_AND_REVIEW_20261108.md](../archive/operations/D139_CLASS_COUNTS_AND_REVIEW_20261108.md) | 完整程式路徑引用 |
 | M | `frontend/workbench-v2/ui-shell.mjs` | [D135_487_MAC_UI_ACCEPTANCE.md](../operations/D135_487_MAC_UI_ACCEPTANCE.md) | 完整程式路徑引用 |
 | M | `scripts/design/build_r004_scene_geometry_2d.py` | [R004_A4B4_SCENARIO_CARDS_V2_1_4ACTOR.md](../evaluation/R004_A4B4_SCENARIO_CARDS_V2_1_4ACTOR.md) | 完整程式路徑引用 |
 | M | `scripts/e3_recompute_frozen.py` | [E3_PREREGISTRATION_20261122.md](../evaluation/E3_PREREGISTRATION_20261122.md) | 完整程式路徑引用 |

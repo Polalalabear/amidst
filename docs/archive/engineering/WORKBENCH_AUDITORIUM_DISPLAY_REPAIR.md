@@ -1,4 +1,4 @@
-> 已封存（2026-10-27，D91），見 [封存索引](../archive/ARCHIVE_20261027.md)。
+> 已封存（2026-10-27，D91），見 [封存索引](../ARCHIVE_20261027.md)。
 
 # Auditorium display restoration — Task C
 
