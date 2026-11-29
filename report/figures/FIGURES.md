@@ -1,9 +1,9 @@
 # Report Figures Catalog (`report/figures/FIGURES.md`)
 
-> **Shared Asset Policy (#734 / #730 / #779 / #659):** Every figure in `report/figures/` is shared across the slide deck (`report/slides/`), the A0 portrait poster (`report/poster/poster_a0.html`), and paper finalization (#659 / #719).
+> **Shared Asset Policy (#734 / #730 / #779 / #659):** The slide deck (`report/slides/`) and the A0 portrait poster (`report/poster/poster_a0.html`) share fig9–fig12 from `report/figures/`; fig1–fig8 are record figures. The written report draws its own figures (`report/paper/make_figures.py` → `report/paper/figures/`).
 > **Figure & narrative number provenance:** Figures (`report/figures/fig*.svg`, `fig*.png`) are rendered programmatically by `report/figures/build_figures.py` from committed `unified_analysis_v1` JSON (`report/figures/e6_formal_input.json` for formal figures; `sample_placeholder_input.json` retained for CI skeleton compatibility), without recalculating raw experiment metrics or modifying `scripts/evaluation/`. The numeric entries in `e6_formal_input.json` and the narrative numbers in `report/poster/poster_a0.html`, `report/slides/slides/amidst-q1q5/index.tsx`, and `report/README_讀者版.md` are transcribed from committed evaluation records on `main` — each citing its exact file path, PR/commit, and full 64-hex SHA-256: `docs/operations/E5_REPORT_20261123.md` (`4833adb7f608973194f24da9e54ea20742f3b6be31c208cf8bec024c638828eb`), PR `#737 @ 2201f978` (AO-L zero-latency approximation), `docs/evaluation/E6_EXECUTION_RECORD_V1.md` Part 2 (`#754 @ 54df53d8`, `d995bad3e9310bba0bd7fde977ed5e0d28257b8293dc6ce1e0c90cb4a470cb7a`), `docs/evaluation/E7_LAYA_ANALYSIS_20261128.md` / `#767` comment `7224614486` (`00dd4f31cf3519e6103277a52233984771e010f32787d10ea7a18d766da67000`) & `#767` comment `7220740583` (`52ebc98a5c5e4c2a2367da6668c626fea5f3bb1b9876211a98950f77031a050c`), and `docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md` (`#804 @ f29d5bc2`, `fbc40de65c3f28a5175a05c34b4599454ad65b21d0d309298c66b89d92472a34`).
 
-## 讀者版圖（海報、簡報、論文共用；fig9–fig12）
+## 讀者版圖（海報、簡報共用；fig9–fig12）
 
 海報與簡報（D424 版）只用這一組圖。圖內沒有工作代號，由 [`poster_figures.py`](poster_figures.py) 在毫米畫布上繪製，字級即印刷字級；SVG 文字轉成外框，換電腦顯示一致。
 
@@ -18,7 +18,7 @@
 - 輸入：[`hard_case_summary_input.json`](hard_case_summary_input.json)（`hard_case_summary_v1`）。每個數字轉錄自 `main` 上的結果紀錄，來源檔、章節與 SHA-256 列在 `sources`；`tests/report/test_poster_figures.py` 會解析那些紀錄逐值核對。
 - 參數來源（架構與流程圖）：規則追蹤器 `src/amidst/live_mode/tracker.py`（4 m 閘門、0.4 s 換鏡、3 s 失聯；設定 `scripts/evaluation/e3_f4_run.py`）、模型接手 `src/amidst/live_mode/aopen/`、交接建議 `src/amidst/evaluation/e8_handoff.py`。
 - **視覺輪巡（Vega）：已填。** 輸入是 `report/data/e8_vega_results.json`（`report.e8_vega_results.v1`，`status: COMPLETE`，`final_run: r2`，SHA-256 記在 `manifest.json`）。兩張 fig12 的視覺輪巡區取頂層 `groups` 的 `B1_same_time`（規則，同時間點）與 `VEGA`（每秒一次），四個指標原值；`stop_rule: STOP` 時架構圖與流程圖標「測試後停止」。讀取程式要求頂層 `groups` 與 `final_run` 一致、錯鏡秒不大於錯人秒；檔案缺席或 `status: PENDING` 時畫「結果待補」，其他格式錯誤會讓出圖失敗。輸入 JSON 的 `vega` 區塊只提供待補時的文字，其中的 `expected_schema` 是舊草案，以結果檔實際格式為準。圖上讀數的限制：棄答時沿用上一個框，所以 Vega 的失聯秒是 0，這不代表比規則好。
-- **E8b 換看圖模型（D448）：已填。** 同一結果檔有 `e8b` 鍵時，視覺輪巡區在 Vega 之後加兩列：`Qwen2.5-VL 7B 看圖選框（本機，假設即時）` 與 `OpenAI 看圖選框（雲端，假設即時）`，取 `e8b.groups.<G>.p2.model_1hz`（錯人秒＝`wrong_person_only_s`＋`wrong_camera_s`），並核對 `p2.b1_1hz` 的跟對率、錯人秒（`wrong_person_only_s`＋`wrong_camera_s`）、錯鏡秒、失聯秒都等於頂層 `B1_same_time`，不一致就拒絕載入。兩列都是 1 Hz 離線評分，假設答案即時送達。OpenAI 列是答案即時送達時的上限：它的端到端 p95 約 5.2 秒（跨硬體估計），實際無法每秒作答；海報註腳與簡報圖說都寫明。跟對率高於規則的點，數值標在點的右側。
+- **E8b 換看圖模型（D448）：已填。** 同一結果檔有 `e8b` 鍵時，視覺輪巡區在 Vega 之後加兩列：`Qwen2.5-VL 7B 看圖選框（本機，假設即時）` 與 `OpenAI 看圖選框（雲端，假設即時）`，取 `e8b.groups.<G>.p2.model_1hz`（錯人秒＝`wrong_person_only_s`＋`wrong_camera_s`），並核對 `p2.b1_1hz` 的跟對率、錯人秒（`wrong_person_only_s`＋`wrong_camera_s`）、錯鏡秒、失聯秒都等於頂層 `B1_same_time`，不一致就拒絕載入。兩列都是 1 Hz 離線評分，假設答案即時送達。OpenAI 列也是假設答案即時送達的離線評分：它的端到端 p95 約 5.2 秒（跨硬體估計），未達 1 秒的擴跑門檻；雲端模型實際能否勝過規則未驗證。海報與簡報都註明即時送達假設與回應延遲。跟對率高於規則的點，數值標在點的右側。
 - 版面檢查：裝有 `PingFang TC`（本組圖的基準字型）時，任何文字超框或重疊都會讓 `build_figures.py` 失敗；沒有該字型時只印警告，輸出不應提交。
 - fig1–fig8 是紀錄用的證據圖，保留內部實驗代號，海報與簡報不再引用。
 
