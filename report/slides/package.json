@@ -2,13 +2,12 @@
   "name": "amidst-q1q5-report-slides",
   "version": "0.1.0",
   "private": true,
-  "description": "Amidst Q1-Q5 Research Report Slide Deck built with open-slide (MIT)",
+  "description": "Amidst report slide deck built with open-slide (MIT)",
   "scripts": {
     "dev": "open-slide dev",
     "build": "open-slide build",
     "preview": "open-slide preview",
-    "export:pdf": "open-slide export --format pdf --out dist/amidst-q1q5-slides.pdf",
-    "export:pptx": "open-slide export --format pptx --out dist/amidst-q1q5-slides.pptx"
+    "export:pdf": "python3 build_print.py --pdf"
   },
   "dependencies": {
     "@open-slide/core": "2.0.0",

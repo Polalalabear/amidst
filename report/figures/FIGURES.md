@@ -3,6 +3,23 @@
 > **Shared Asset Policy (#734 / #730 / #779 / #659):** Every figure in `report/figures/` is shared across the slide deck (`report/slides/`), the A0 portrait poster (`report/poster/poster_a0.html`), and paper finalization (#659 / #719).
 > **Figure & narrative number provenance:** Figures (`report/figures/fig*.svg`, `fig*.png`) are rendered programmatically by `report/figures/build_figures.py` from committed `unified_analysis_v1` JSON (`report/figures/e6_formal_input.json` for formal figures; `sample_placeholder_input.json` retained for CI skeleton compatibility), without recalculating raw experiment metrics or modifying `scripts/evaluation/`. The numeric entries in `e6_formal_input.json` and the narrative numbers in `report/poster/poster_a0.html`, `report/slides/slides/amidst-q1q5/index.tsx`, and `report/README_讀者版.md` are transcribed from committed evaluation records on `main` — each citing its exact file path, PR/commit, and full 64-hex SHA-256: `docs/operations/E5_REPORT_20261123.md` (`4833adb7f608973194f24da9e54ea20742f3b6be31c208cf8bec024c638828eb`), PR `#737 @ 2201f978` (AO-L zero-latency approximation), `docs/evaluation/E6_EXECUTION_RECORD_V1.md` Part 2 (`#754 @ 54df53d8`, `d995bad3e9310bba0bd7fde977ed5e0d28257b8293dc6ce1e0c90cb4a470cb7a`), `docs/evaluation/E7_LAYA_ANALYSIS_20261128.md` / `#767` comment `7224614486` (`00dd4f31cf3519e6103277a52233984771e010f32787d10ea7a18d766da67000`) & `#767` comment `7220740583` (`52ebc98a5c5e4c2a2367da6668c626fea5f3bb1b9876211a98950f77031a050c`), and `docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md` (`#804 @ f29d5bc2`, `fbc40de65c3f28a5175a05c34b4599454ad65b21d0d309298c66b89d92472a34`).
 
+## 讀者版圖（海報、簡報、論文共用；fig9–fig12）
+
+海報與簡報（D424 版）只用這一組圖。圖內沒有工作代號，由 [`poster_figures.py`](poster_figures.py) 在毫米畫布上繪製，字級即印刷字級；SVG 文字轉成外框，換電腦顯示一致。
+
+| 圖 | 檔案（`.svg`／`.png`／`.jpg`） | 內容 | 用在 |
+|---|---|---|---|
+| **fig9** | `fig9_system_architecture`、`fig9_system_architecture_wide` | 系統架構與各模組使用的模型、技術；評分端隔離 | 海報（直式比例）、簡報（寬版） |
+| **fig10** | `fig10_decision_flow`、`fig10_decision_flow_wide` | 規則的選框、換鏡、接回，以及四個模型介入點 | 海報、簡報 |
+| **fig11** | `fig11_scenario_types` | 四種困難情境示意與段數（3／5／6／2） | 海報、簡報 |
+| **fig12** | `fig12_hard_case_summary`、`fig12_hard_case_summary_wide` | 困難劇本綜合數據：跟對率、錯人秒、錯鏡秒、失聯秒；Vega 欄位 | 海報、簡報 |
+
+- 輸入：[`hard_case_summary_input.json`](hard_case_summary_input.json)（`hard_case_summary_v1`）。每個數字轉錄自 `main` 上的結果紀錄，來源檔、章節與 SHA-256 列在 `sources`；`tests/report/test_poster_figures.py` 會解析那些紀錄逐值核對。
+- 參數來源（架構與流程圖）：規則追蹤器 `src/amidst/live_mode/tracker.py`（4 m 閘門、0.4 s 換鏡、3 s 失聯；設定 `scripts/evaluation/e3_f4_run.py`）、模型接手 `src/amidst/live_mode/aopen/`、交接建議 `src/amidst/evaluation/e8_handoff.py`。
+- **Vega：`PENDING`。** 檔案 `report/data/e8_vega_results.json` 不存在（或 `status: "PENDING"`）時，綜合圖畫「實驗進行中，結果待補」。結果檔格式見輸入 JSON 的 `vega.expected_schema`：`schema = "e8_vega_results_v1"`、`status = "AVAILABLE"`、`title`、`note`、`arms[]`（`id`、`family`（`rule`／`vega`）、`label`、`follow_rate`（0–1）、`wrong_person_s`、`wrong_camera_s`（可為 `null`）、`lost_s`）。格式錯誤會讓出圖失敗，不會默默顯示待補。
+- 版面檢查：裝有 `PingFang TC`（本組圖的基準字型）時，任何文字超框或重疊都會讓 `build_figures.py` 失敗；沒有該字型時只印警告，輸出不應提交。
+- fig1–fig8 是紀錄用的證據圖，保留內部實驗代號，海報與簡報不再引用。
+
 ## Mandatory Caveats
 
 - **Identity status:** `UNCONFIRMED` across all figures and evaluations (visual appearance matching only).
@@ -57,4 +74,4 @@ python report/figures/build_figures.py \
   --out-dir report/figures
 ```
 
-`report/figures/manifest.json` is automatically updated with the exact input SHA-256 and output figure SHA-256 hashes (Fig 1–3 and Fig 8, 8 files; optional E8 Fig 4–7 add 8 more files when `e8` is present).
+Every figure is written as SVG, PNG and JPG. `report/figures/manifest.json` records both input SHA-256 values, the Vega status and every output SHA-256 (Fig 1–3, Fig 8 and fig9–fig12; optional E8 Fig 4–7 are added when `e8` is present). `--summary-input` and `--vega-results` override the reader-figure inputs.
