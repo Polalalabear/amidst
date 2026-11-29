@@ -23,7 +23,7 @@
       "path": "CLAUDE.md",
       "ref": "mainline/q1q5@0d785992a57f1f5db142957bdafa65dfadf1f1a2",
       "sha256": "2c64132832d5dede5089b5007b8e6e1d605443d1292fb40e241ee7e6f71e07b8",
-      "status": "現行",
+      "status": "已被 D445-DOCS-CLAUDE-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306"
     },
     {
@@ -127,7 +127,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/feat-ops-progress@43d55046（#548）",
       "sha256": "35917da59579eedec9a74c13b2b99f9424b1b64cd33800cf69d0eca0ca7446df",
-      "status": "現行；D97 後由協調者再刷新，屆時本議題留言更新 SHA",
+      "status": "已被 D445-PROGRESS-3 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306"
     },
     {
@@ -294,7 +294,7 @@
       "path": "CLAUDE.md",
       "ref": "claude/feat-ops-cleanup@fd431b641ce2caa4b3bfe408ef0a187c11ed59af",
       "sha256": "82e1c2820302a6fe7281b24e230494f94075366ef6d6a1e509d55fa23f8be0df",
-      "status": "現行（D200 main、D214 預設分支、D216 分支規則、D218 單一資料夾）",
+      "status": "已被 D445-DOCS-CLAUDE-2 取代",
       "issue_ref": "#486"
     },
     {
@@ -310,7 +310,7 @@
       "path": "CLAUDE.md",
       "ref": "claude/feat-ops-docs@12d0a0d80137ff5037770edd44e092714b115248",
       "sha256": "efe06f6b7d560e9aa1cc9de5d674ed9299ccad97d3a020c9c27a8843ae01756b",
-      "status": "現行（D242 付費 API、D245 gh、D248 分支規則、交接 11-16）",
+      "status": "已被 D445-DOCS-CLAUDE-2 取代",
       "issue_ref": "#93"
     },
     {
@@ -318,7 +318,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/feat-ops-docs@6134567ce3a5eb5b4056dfdb78bcb3d1e589f1c0（#557）",
       "sha256": "d0bbdc34cf1816a6bdd737efee41b3df6a7a0035866e6e044fce307b277ff9bc",
-      "status": "現行；進度導覽補到 #557（D91-4）",
+      "status": "已被 D445-PROGRESS-3 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306"
     },
     {
@@ -334,7 +334,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/feat-ops-docs@c5d447fd1b02a353e8ec64cc71c1db1227f2d04a（#557）",
       "sha256": "970590665cc96939ae9fc6f6acb2c3550cd7371f18a286abb45df1c49306426f",
-      "status": "現行；進度導覽補到 #557＋#490 設計稿搬移註記（D91-4、D250）",
+      "status": "已被 D445-PROGRESS-3 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306"
     },
     {
@@ -350,7 +350,7 @@
       "path": "CLAUDE.md",
       "ref": "claude/feat-ops-docs@89d42aa30acaa49b902832e0d33f5a739794b7ab",
       "sha256": "0109546faee369c76330d1295483fcad2ce5c67cda2f6894af4ad8cf87b6fb3e",
-      "status": "現行（D255 交接規則、交接 11-17）",
+      "status": "已被 D445-DOCS-CLAUDE-2 取代",
       "issue_ref": "#93"
     },
     {
@@ -366,7 +366,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/feat-ops-docs@9235c18b06ab16f8bb51a0879359482ce262a76b",
       "sha256": "a6b1921f91f7d4894cb4a5db2617ddbc31bad1a31f8ae446fcc7bdfee26a946e",
-      "status": "現行；進度導覽補到 #564（D91-4）",
+      "status": "已被 D445-PROGRESS-3 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306"
     },
     {
@@ -382,7 +382,7 @@
       "path": "CLAUDE.md",
       "ref": "claude/feat-ops-docs@a3e526ad01d297c48eda1310da690a5c5c2efa2a",
       "sha256": "c5cc9ea2777b191d0b770e208e4b3ffd8423c930281946fa9dfc3f90ad1d5ef9",
-      "status": "現行（工作清單在 #93 本文，D281）",
+      "status": "已被 D445-DOCS-CLAUDE-2 取代",
       "issue_ref": "#93"
     },
     {
@@ -390,7 +390,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/feat-ops-docs@a3e526ad01d297c48eda1310da690a5c5c2efa2a",
       "sha256": "15aecdbf669cc9541a659292db2b588258b5fe878c5cd418289e49e6745e3d05",
-      "status": "現行；進度導覽補到 #585（D91-4、#580）",
+      "status": "已被 D445-PROGRESS-3 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306"
     },
     {
@@ -406,7 +406,7 @@
       "path": "CLAUDE.md",
       "ref": "claude/feat-ops-docs@15df7496fd7e50ace3ac90726e111b822c2cd80b",
       "sha256": "66804514c01b4424ade23045cbe0866e2a0305ff7deebbfdc069271084d35563",
-      "status": "現行（交接 11-18，D308）",
+      "status": "已被 D445-DOCS-CLAUDE-2 取代",
       "issue_ref": "#93"
     },
     {
@@ -414,7 +414,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/feat-ops-docs@bab9bd85a6b0df0e9efeb5f56c4e55f0109bfbac（#614）",
       "sha256": "c41a6f0bedf9d5af2264b5a68cea4350dc2a09ded57af08386181e6d05199852",
-      "status": "現行；進度導覽補到 #613（D311–D318，D91-4）",
+      "status": "已被 D445-PROGRESS-3 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306"
     },
     {
@@ -422,7 +422,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/feat-ops-docs@1e0f248f9ba32721b4e98f5329f8c1ad5a81677f（晚間交接 PR）",
       "sha256": "895da1603ed887b2f7e0ad1f9fae9bba47d332089e0f49eca9f9cb263cc33b95",
-      "status": "現行；進度導覽補到 #620（D332，D91-4）",
+      "status": "已被 D445-PROGRESS-3 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306"
     },
     {
@@ -438,7 +438,7 @@
       "path": "CLAUDE.md",
       "ref": "claude/feat-ops-docs@2a7d769090905333aaf2835cc93d34d12fb9cfbb",
       "sha256": "c65c5e4e0aa3d04677606930a3087ccd95c83d552d03753f5b1148ee5000520c",
-      "status": "現行（D334 協作規範，2026-11-19）",
+      "status": "已被 D445-DOCS-CLAUDE-2 取代",
       "issue_ref": "#93"
     },
     {
@@ -454,7 +454,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/feat-ops-docs@7550ac8155d6e48fa11c07d5aa8c48eea6921ecf（D338，#631）",
       "sha256": "2f63c396877be1d36d2a8990cb31fc85ba66f34ebe1a29ea1265818354d3f964",
-      "status": "現行；「分類方式」加註整合分支為 main（D200、D338）",
+      "status": "已被 D445-PROGRESS-3 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/631"
     },
     {
@@ -510,7 +510,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/feat-ops-docs@beb72040a575e2e55cc1ef933c8fc10ea2fd06c2（D342）",
       "sha256": "9d2849cea3e95d5439fd4d5a744c6bc48ce7b261185eb4d9676d69b85bd85f76",
-      "status": "現行；進度導覽補到 #650（D342，D91-4）",
+      "status": "已被 D445-PROGRESS-3 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -534,7 +534,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/feat-ops-docs@6b1206d3819ff059dd471af2354b5436b4e1cea3（D342 修正輪）",
       "sha256": "731e52d861207bce89f2b7465c352d17613817df0f64bf254a5166ba2f1ee7ed",
-      "status": "現行；進度導覽補到 #650（D342，D91-4）；2026-11-22：補 #651–#655，#608／#617 移到已完成",
+      "status": "已被 D445-PROGRESS-3 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -566,7 +566,7 @@
       "path": "CLAUDE.md",
       "ref": "claude/docs-refs-20261123@d55c17d08741b7c9d394a83382d78cadb1520f47（D358）",
       "sha256": "143c41321259a2c8bc54d7861db056de5b4e47b8dca917ceb7ff8c40fe5ae3ea",
-      "status": "現行（D358：交接指向 2026-11-23）",
+      "status": "已被 D445-DOCS-CLAUDE-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -582,7 +582,7 @@
       "path": "CLAUDE.md",
       "ref": "claude/docs-handoff-20261123c@691ace2b9ce3ef36b113a98f436d5714c2ce6231（交接 20261123c）",
       "sha256": "3e49cb0976de43dd519aeaa3829ab4b1e269cf8d38bce29267532eac400250df",
-      "status": "現行（交接指向 COORDINATOR_HANDOFF_20261123c）",
+      "status": "已被 D445-DOCS-CLAUDE-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -598,7 +598,7 @@
       "path": "CLAUDE.md",
       "ref": "claude/feat-f5-paper@8271237d5416a70d0dc671e864966eee3fca011d（#715，交接 20261124）",
       "sha256": "8cd3518de3b067de5dc16d8b458ab1fe654e29c572d74d433476737b51e0ede7",
-      "status": "現行（交接指向 COORDINATOR_HANDOFF_20261124；登記不等於核准，由使用者在 PR 審查時決定）",
+      "status": "已被 D445-DOCS-CLAUDE-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -614,7 +614,7 @@
       "path": "CLAUDE.md",
       "ref": "claude/docs-handoff-20261124b@99fac604a442f97f92efbb0f13b0ee4bcb649d6d",
       "sha256": "64067b392df16f6126f547aa8682d34b1f06c90ef7f99dbe384aeb756dcfd2a0",
-      "status": "現行；交接指向 20261124b（D377）；登記不等於核准",
+      "status": "已被 D445-DOCS-CLAUDE-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -622,7 +622,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/docs-handoff-20261124b@99fac604a442f97f92efbb0f13b0ee4bcb649d6d",
       "sha256": "c33dc6dc1ea96d46405ebedf52ae646c1f44ebab8e1c0dfd10421ca7ba537f3d",
-      "status": "現行；進度導覽補到 #722（D91-4）",
+      "status": "已被 D445-PROGRESS-3 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -638,7 +638,7 @@
       "path": "CLAUDE.md",
       "ref": "claude/docs-handoff-20261124b@4d6125a4a5f26fecbdc82f5d95485ee7eea4fa5a",
       "sha256": "1fea449690a0cef3ddac9cb081a47df73a1cb6cd7cc60040f25d6ed5598c9050",
-      "status": "現行；交接指向 COORDINATOR_HANDOFF_20261126；登記不等於核准",
+      "status": "已被 D445-DOCS-CLAUDE-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -654,7 +654,7 @@
       "path": "CLAUDE.md",
       "ref": "claude/docs-update-20261127@2edd32c5c8713d5b59ff38e6552a2aa067a82179",
       "sha256": "43e8bec6dd1b981d095c1852684ab6aee239a1e4f527996e02d4f14d76fee494",
-      "status": "現行；交接指向 COORDINATOR_HANDOFF_20261127b；登記不等於核准",
+      "status": "已被 D445-DOCS-CLAUDE-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -662,7 +662,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/docs-update-20261127@2edd32c5c8713d5b59ff38e6552a2aa067a82179",
       "sha256": "2f6216c3157591edb0d0b53f9b2fbf05fa851cf023675d70331d8fac0ab7115d",
-      "status": "現行；進度導覽補到 #755（D91-4，D407）；登記不等於核准",
+      "status": "已被 D445-PROGRESS-3 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -670,7 +670,7 @@
       "path": "CLAUDE.md",
       "ref": "claude/docs-folder-cleanup-20261127@54265f0387fa11fe07cec05fb69964384e4a97e8",
       "sha256": "4497009dfbdb73671981924fdf83bec7c184eb8689841d83cee0d8a5daf5f7a5",
-      "status": "現行；Office 計畫路徑改為 docs/archive/office/（D408）；登記不等於核准",
+      "status": "已被 D445-DOCS-CLAUDE-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -678,7 +678,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/docs-folder-cleanup-20261127@54265f0387fa11fe07cec05fb69964384e4a97e8",
       "sha256": "d01f9e62a94a69d9ea933f58c25f43cf8e0d4c16e9641fbc2454d3eeb7936cb4",
-      "status": "現行；10-25 交接連結改指向合併文件（D408）；登記不等於核准",
+      "status": "已被 D445-PROGRESS-3 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -702,7 +702,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/docs-ledger-progress-d411@cbd3bc0c03a306e22cfc2ffe87f666453d63af68",
       "sha256": "3f90bf4514f76f4d9bfe3cb554d8ab58bd56702eefba350326ef9e86e704c6a5",
-      "status": "現行；進度導覽補到 #774（D91-4，D411）；登記不等於核准",
+      "status": "已被 D445-PROGRESS-3 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/774"
     },
     {
@@ -710,7 +710,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/docs-handoff-20261128@b42d3ee8e0185ed79383102c3d0db438cc4bb83f",
       "sha256": "6b3ab22d748a5b1426a98879b49d131afc3e6da44850d20220e4d5066c37b4b1",
-      "status": "現行；進度導覽補到 #783（D91-4，D416–D419）；登記不等於核准",
+      "status": "已被 D445-PROGRESS-3 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -734,7 +734,7 @@
       "path": "CLAUDE.md",
       "ref": "claude/docs-rules-20261128@f2cb1dec382f9e57c70ea812f0533905c1cb4633",
       "sha256": "f7177918017b6161084f277721651b9401334abea7d487ccc055cc21a9e6351c",
-      "status": "現行；加「用量與交接節奏」小節（D420）",
+      "status": "已被 D445-DOCS-CLAUDE-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -766,7 +766,7 @@
       "path": "CLAUDE.md",
       "ref": "claude/feat-report-paper@3576846fe61d4b2121c00b18854d533fed9decee",
       "sha256": "6a4ff3691c8a9aa28f74bd6d956a160a0e169def522f279caee48deffc6fadaf",
-      "status": "現行；交接指向改為 20261128（D424）",
+      "status": "已被 D445-DOCS-CLAUDE-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -782,7 +782,7 @@
       "path": "CLAUDE.md",
       "ref": "claude/docs-agy-neon@cbc217a4",
       "sha256": "961b4300ca5df34b1d90888e73537ca7b8ebe3083eb12825779ffaac401c92fb",
-      "status": "現行；加 Neon／agy 用法，交接指向 20261129b（D429）",
+      "status": "已被 D445-DOCS-CLAUDE-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -790,7 +790,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/docs-progress-20261129@5652911961f9fb78d70231b34fb0a10d203228c8",
       "sha256": "e9a556986f7fefd31c35240fc2007d774e3a90ea3600063548e5a9d3e6f974e3",
-      "status": "現行；2026-11-29 批次補列 #784–#834（PR #835 首版）",
+      "status": "已被 D445-PROGRESS-3 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -798,7 +798,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/docs-progress-20261129@f8134e16585e7bc8d1e77e1dd409e4de1c75ec06",
       "sha256": "92f0eb40487bf252224a775f2f3286a44dc9853ac2023106bf34585ff202ee78",
-      "status": "現行；2026-11-29 晚補列 #835–#838，更新 #825、#826、#834、#836（PR #835）",
+      "status": "已被 D445-PROGRESS-3 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -806,8 +806,56 @@
       "path": "CLAUDE.md",
       "ref": "claude/docs-agy-neon@87e1e8ef",
       "sha256": "6e394fe44fc7d1616c22d812195bef1ffe2a15a64f0ac0a14c02caaffba7e37b",
-      "status": "現行；新增 Claude 直接調用 Codex CLI 的規則（D446）",
+      "status": "已被 D445-DOCS-CLAUDE-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/840"
+    },
+    {
+      "id": "D445-PROGRESS",
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "ref": "claude/docs-handoff-20261130@b2f37282f06e6b6d4ab5e4e8b88e430dd9fa8cd0",
+      "sha256": "66c3ee0553cc2557e3193ed3bc0c859d0cb0bdfa9a400dd3a8172f1074909d7e",
+      "status": "已被 D445-PROGRESS-2 取代",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "D445-DOCS-AGENTS",
+      "path": "AGENTS.md",
+      "ref": "claude/docs-handoff-20261130@b2f37282f06e6b6d4ab5e4e8b88e430dd9fa8cd0",
+      "sha256": "6a5b7b3b54c06f3e0460b19162d44a0c676ff8da9c33c3a87b97e7da511edad8",
+      "status": "現行；最新交接改指 20261130（D445）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "D445-DOCS-CLAUDE",
+      "path": "CLAUDE.md",
+      "ref": "claude/docs-handoff-20261130@b2f37282f06e6b6d4ab5e4e8b88e430dd9fa8cd0",
+      "sha256": "6c7c5a57f075775148636d3170c9825cd9e8f77842b33bbaebf3db7ee00d71d0",
+      "status": "已被 D445-DOCS-CLAUDE-2 取代",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "D445-PROGRESS-2",
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "ref": "claude/docs-handoff-20261130@b4d8b6104fe043519b84acdc8085686208c83798",
+      "sha256": "a2634aad2a3ece1cfac7e06c121915330eefae0c3a38d4667b30c1d695418dfd",
+      "status": "已被 D445-PROGRESS-3 取代",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "D445-PROGRESS-3",
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "ref": "claude/docs-handoff-20261130@c4952e54e22fd5f192d67928dae8e360264090ba",
+      "sha256": "895c3b5af0dd927dbd55f67eec972773d47d77b75cc1ee4d5f0c9a2a66b58f1e",
+      "status": "現行；併入 #841 後 #93 列決策號改 D446／D447（#839）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "D445-DOCS-CLAUDE-2",
+      "path": "CLAUDE.md",
+      "ref": "claude/docs-handoff-20261130@c4952e54e22fd5f192d67928dae8e360264090ba",
+      "sha256": "53be9055b9b68b10900b30f17acc139f39a3d99c46ef495ec90bac852b9a33a9",
+      "status": "現行；交接指向 20261130 與 D446 Codex CLI 規則合併後的版本（#839）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     }
   ],
   "authorized_changes": [
@@ -1370,6 +1418,48 @@
       "requires_commit": "87e1e8efbf2ada302731d1b2106721d8d7e617ad",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/840",
       "reason": "D446：CLAUDE.md 記錄 Claude 直接調用 Codex CLI 的規則（#840，PR #841）"
+    },
+    {
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "sha256": "66c3ee0553cc2557e3193ed3bc0c859d0cb0bdfa9a400dd3a8172f1074909d7e",
+      "requires_commit": "b2f37282f06e6b6d4ab5e4e8b88e430dd9fa8cd0",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "D445：協調者交接 2026-11-30、PROGRESS 汰舊批次、AGENTS.md／CLAUDE.md 交接指向 20261130"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "6a5b7b3b54c06f3e0460b19162d44a0c676ff8da9c33c3a87b97e7da511edad8",
+      "requires_commit": "b2f37282f06e6b6d4ab5e4e8b88e430dd9fa8cd0",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "D445：協調者交接 2026-11-30、PROGRESS 汰舊批次、AGENTS.md／CLAUDE.md 交接指向 20261130"
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "6c7c5a57f075775148636d3170c9825cd9e8f77842b33bbaebf3db7ee00d71d0",
+      "requires_commit": "b2f37282f06e6b6d4ab5e4e8b88e430dd9fa8cd0",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "D445：協調者交接 2026-11-30、PROGRESS 汰舊批次、AGENTS.md／CLAUDE.md 交接指向 20261130"
+    },
+    {
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "sha256": "a2634aad2a3ece1cfac7e06c121915330eefae0c3a38d4667b30c1d695418dfd",
+      "requires_commit": "b4d8b6104fe043519b84acdc8085686208c83798",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "D445：#839 Codex 審查修正（關閉日期採 UTC、#734／#735 備註同步）"
+    },
+    {
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "sha256": "895c3b5af0dd927dbd55f67eec972773d47d77b75cc1ee4d5f0c9a2a66b58f1e",
+      "requires_commit": "c4952e54e22fd5f192d67928dae8e360264090ba",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "D445：#839 併入 main（#841 D446）後的版本"
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "53be9055b9b68b10900b30f17acc139f39a3d99c46ef495ec90bac852b9a33a9",
+      "requires_commit": "c4952e54e22fd5f192d67928dae8e360264090ba",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "D445：#839 併入 main（#841 D446）後的版本"
     }
   ]
 }
