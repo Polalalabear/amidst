@@ -189,3 +189,17 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 
 - D394 後續：引用已刪 `local/` 項目的文件，要標「已刪除（D394）」（D394 第 5 點）。還沒做，併進 §3.6 第 5 步一次處理。
 - `claude/docs-handoff-20261124` 的 `c37a0cc4`：決定是否補進合併文件（§3.3）。
+
+## 5. 2026-11-29 清理與 LOCAL 變動（D441）
+
+| 項目 | 處置 | 位置或路徑（相對） | 大小／檔案數 | SHA-256 | 可否重建 |
+| --- | --- | --- | --- | --- | --- |
+| E8 Colab 包 `e8-colab-pack.zip` | 上傳私人 Google Drive，本機副本已刪除 | 收據 `local/evidence/DRIVE_UPLOAD_20261129.txt`、對應 `.sha256` | UNKNOWN | `6c20eae3…`（完整值見收據） | 可由 `local/evidence` 內的產生流程重建（UNKNOWN，待確認） |
+| E8 Vega 包 `e8-vega-pack.zip` | 上傳私人 Google Drive，本機副本已刪除 | 收據 `local/evidence/DRIVE_UPLOAD_20261129.txt` | UNKNOWN | `845ab62f…`（與 E8b Qwen 包逐位元相同） | 同上（UNKNOWN） |
+| E7 Colab 包資料夾 `e7-colab-pack-20261127` | 上傳私人 Google Drive，本機副本已刪除；`pack/` 與 `mac_index.json` 保留 | 收據 `local/evidence/e7-colab-pack-20261127.SHA256SUMS` | 4,255 個檔 | 見 SHA256SUMS 檔 | 可由 `pack/` 與 `mac_index.json` 重建（UNKNOWN，未驗證） |
+| 已結束 session 的 scratchpad clone | 刪除（各 HEAD 已確認在 GitHub 上） | 不入庫（非 repo 內容） | UNKNOWN | — | 可由 GitHub 重新 clone |
+| e8 clone 未提交的 notebook 改動 | 存成 patch 後保留 | `local/archive/cleanup-20261129/e8-clone-4ba20a8c-notebook.patch` | 1 檔 | `574f0186ed038a088a5af2c8cde123b540e317b0a96683bb199c98ccbd336204` | 可由 patch 套用重建 |
+| `~/Library/Caches` 系統快取 | 清除（使用者授權） | 不入庫（系統快取） | 約 2 GiB | — | 系統快取，可重建 |
+| Codex 的系統 TMPDIR 工作目錄 | 未動，留給 Codex 自己清 | 不入庫 | 約 2.5 GB | — | 未處理（UNKNOWN） |
+
+說明：上傳與刪除都有使用者在對話中的明確同意（D441）。本表只記錄「已做」的事實；未驗證的重建與大小以 UNKNOWN 標示。

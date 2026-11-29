@@ -157,11 +157,19 @@ export function classDisplay(label, aliases = {}) {
 export const colorDisplay = label => COLOR_ZH[String(label).toLowerCase()] ?? label;
 
 // Time of a source-clock offset on the declared wall clock (Asia/Taipei), as HH:MM:SS. Null without a clock mapping.
-export function wallClockText(clockMapping, sourceUs) {
-  const origin = Date.parse(clockMapping?.wall_origin ?? '');
+export function wallClockText(clockMapping, sourceUs, {fractional = false} = {}) {
+  const wallOrigin = clockMapping?.wall_origin ?? '';
+  const origin = Date.parse(wallOrigin);
   if (!Number.isFinite(origin) || !Number.isFinite(sourceUs)) return null;
-  const when = new Date(origin + ((sourceUs - (clockMapping.t0_us ?? 0)) / (clockMapping.rate || 1)) / 1000);
-  return taipeiTime(when);
+  const deltaUs = (sourceUs - (clockMapping.t0_us ?? 0)) / (clockMapping.rate || 1);
+  if (!fractional) return taipeiTime(new Date(origin + deltaUs / 1000));
+
+  const originFraction = wallOrigin.match(/\.(\d+)(?:Z|[+-]\d{2}:\d{2})$/)?.[1] ?? '';
+  const subMillisecond = Number(originFraction.padEnd(6, '0').slice(3, 6));
+  const atUs = origin * 1000 + subMillisecond + Math.round(deltaUs);
+  const time = taipeiTime(new Date(Math.floor(atUs / 1000)));
+  const fraction = String(((atUs % 1_000_000) + 1_000_000) % 1_000_000).padStart(6, '0').replace(/0+$/, '');
+  return time && fraction ? `${time}.${fraction}` : time;
 }
 export function taipeiTime(date) {
   try {

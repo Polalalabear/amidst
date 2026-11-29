@@ -1,13 +1,33 @@
 // N1 Spotlight: pure model. Turns a parse (docs/contracts/NL_QUERY_PARSE_V1.md) into chips and into a plan for the existing
 // tag panel. Nothing here runs a query; vocabulary labels come from the run (same source as the tag panel menus).
-import {classDisplay, colorDisplay, wallClockText} from './ui-model.mjs';
+import {classDisplay, colorDisplay, firstObservedSegmentUs, wallClockText} from './ui-model.mjs';
 import {trackClassSupport} from './core-search-track-model.mjs';
 import {placeName} from './place-names.mjs';
 
 export const PARSER_MODES = Object.freeze([['RULES', '固定句型'], ['LOCAL', '本機模型'], ['API', 'API']]);
 export const UNRECOGNIZED_LABEL = '未辨識';
 
-const clock = s => { const t = Math.round(s); return [Math.floor(t / 3600), Math.floor(t / 60) % 60, t % 60].map((v, i) => i ? String(v).padStart(2, '0') : String(v)).join(':'); };
+function eventClockTime(mapping, seconds) {
+  return wallClockText(mapping, Math.round(seconds * 1e6), {fractional: true});
+}
+
+function elapsedTime(seconds) {
+  const whole = Math.floor(seconds);
+  const suffix = (seconds - whole).toFixed(6).slice(1).replace(/0+$/, '').replace(/^\.$/, '');
+  const minutes = String(Math.floor(whole / 60) % 60).padStart(2, '0');
+  return `${Math.floor(whole / 3600)}:${minutes}:${String(whole % 60).padStart(2, '0')}${suffix}`;
+}
+
+export function spotlightPlaybackStart(kind, response) {
+  const [startUs, endUs] = response.resolved_time?.source_range_us ?? [];
+  if (!Number.isSafeInteger(startUs) || !Number.isSafeInteger(endUs) || startUs >= endUs) return null;
+  if (kind === 'track') {
+    return firstObservedSegmentUs(response.single_view, {startUs, asOfUs: Math.min(endUs, response.as_of_us ?? endUs)});
+  }
+  const starts = (response.hits ?? []).filter(hit => hit.target_observed)
+    .map(hit => hit.source_range_us?.[0]).filter(t => Number.isSafeInteger(t) && t >= startUs && t < endUs);
+  return starts.length ? Math.min(...starts) : null;
+}
 
 export function chipsFromParse(parse, run) {
   if (!parse) return [];
@@ -17,7 +37,11 @@ export function chipsFromParse(parse, run) {
   const aliases = run?.supported_classes?.aliases ?? {}, classes = new Set(run?.supported_classes?.class_labels ?? []);
   for (const id of parse.location ?? []) chips.push({kind: 'location', text: placeName(id, regions.get(id)), value: id});
   for (const t of parse.target ?? []) chips.push({kind: 'target', text: classes.has(t) ? classDisplay(t, aliases) : colorDisplay(t), value: t});
-  if (parse.time) chips.push({kind: 'time', text: `${clock(parse.time.start)} – ${clock(parse.time.end)}`});
+  if (parse.time) {
+    const start = eventClockTime(run?.clock_mapping, parse.time.start), end = eventClockTime(run?.clock_mapping, parse.time.end);
+    const text = start && end ? `${start} – ${end}` : `錄影經過 ${elapsedTime(parse.time.start)} – ${elapsedTime(parse.time.end)}`;
+    chips.push({kind: 'time', text});
+  }
   for (const u of parse.unrecognized ?? []) chips.push({kind: 'unrecognized', text: `${UNRECOGNIZED_LABEL}：${u}`, value: u});
   return chips;
 }
@@ -49,8 +73,7 @@ export function planFromParse(parse, run, currentScreen = null, kindOverride = n
   const mapping = run?.clock_mapping;
   let start = null, end = null;
   if (parse.time) {
-    const us = s => Math.round(s * 1e6);
-    start = wallClockText(mapping, us(parse.time.start)); end = wallClockText(mapping, us(parse.time.end));
+    start = eventClockTime(mapping, parse.time.start); end = eventClockTime(mapping, parse.time.end);
     if (!start || !end) { notes.push('此來源沒有時鐘對照，時間未填入'); start = end = null; }
   }
   if (parse.unrecognized?.length) notes.push(`${UNRECOGNIZED_LABEL}：${parse.unrecognized.join('、')}`);
@@ -63,6 +86,10 @@ export function createSpotlight({parsePreview, parseFinal, apply, schedule = fn 
   let seq = 0;
   const emit = () => onChange({...state, chips: [...state.chips], options: [...state.options]});
   const reset = () => { state.text = ''; state.chips = []; state.options = []; state.selected = 0; state.manual = false; state.status = 'idle'; state.parser = state.latency_ms = state.cost_usd = state.error = state.timeScope = null; };
+  const showError = (error, clearPreview = false) => {
+    if (clearPreview) { state.chips = []; state.options = []; state.selected = 0; }
+    state.status = 'error'; state.error = error.message ?? String(error); state.timeScope = error.timeScope ?? null;
+  };
   const show = r => {
     const before = state.options[state.selected]?.kind;
     state.chips = r.chips ?? []; state.parser = r.parser ?? null; state.latency_ms = r.latency_ms ?? null; state.cost_usd = r.cost_usd ?? null;
@@ -81,26 +108,28 @@ export function createSpotlight({parsePreview, parseFinal, apply, schedule = fn 
       state.text = String(text); const mine = ++seq; state.manual = false;
       const sentence = state.text.trim();
       if (!sentence) { state.chips = []; state.options = []; state.selected = 0; state.status = 'idle'; state.error = null; state.timeScope = null; emit(); return; }
-      state.status = 'previewing'; state.timeScope = null; emit();
+      state.status = 'previewing'; state.error = state.timeScope = null; emit();
       schedule(async () => {
         if (!state.open || mine !== seq) return;
         try { const r = await parsePreview(sentence); if (mine !== seq) return; show(r); state.status = 'previewed'; state.error = null; }
-        catch (e) { if (mine !== seq) return; state.status = 'error'; state.error = e.message ?? String(e); state.timeScope = e.timeScope ?? null; }
+        catch (e) { if (mine !== seq) return; showError(e, true); }
         emit();
       });
     },
     // Enter: enter the highlighted row (first row when none was picked) and run it. The chosen window is fixed before the
     // final parse so a slower parser cannot change what the user picked.
     async submit({acceptPartial = false} = {}) {
-      const text = state.text.trim(); if (!text) return false;
+      const text = state.text.trim(); if (!text || state.status === 'parsing' || state.status === 'querying') return false;
       const picked = state.options[state.selected]?.kind ?? null, manual = Boolean(state.manual);
       const mine = ++seq; state.status = 'parsing'; emit();
       try {
         const r = await parseFinal(text, {acceptPartial}); if (mine !== seq) return false;
-        show(r); state.status = 'done'; state.error = null; emit();
+        show(r); state.status = 'querying'; state.error = state.timeScope = null; emit();
         const kind = manual ? picked : optionsFromParse(r.parse, state.chips)[0]?.kind ?? picked;
-        apply(r.parse, r, {kind, run: true}); this.close(); return true;
-      } catch (e) { if (mine !== seq) return false; state.status = 'error'; state.error = e.message ?? String(e); state.timeScope = e.timeScope ?? null; emit(); return false; }
+        await apply(r.parse, r, {kind, run: true}, () => mine === seq);
+        if (mine !== seq) return false;
+        this.close(); return true;
+      } catch (e) { if (mine !== seq) return false; showError(e, state.status === 'parsing'); emit(); return false; }
     },
   };
 }

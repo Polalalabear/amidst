@@ -768,6 +768,38 @@
       "sha256": "6a4ff3691c8a9aa28f74bd6d956a160a0e169def522f279caee48deffc6fadaf",
       "status": "現行；交接指向改為 20261128（D424）",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "D429-DOCS-AGENTS",
+      "path": "AGENTS.md",
+      "ref": "claude/docs-agy-neon@cbc217a4",
+      "sha256": "c50fa6d7766afa23504d8286d5be453ba578a924cd4fe5d54268b862af76c794",
+      "status": "現行；最新交接改指 20261129b（D429）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "D429-DOCS-CLAUDE",
+      "path": "CLAUDE.md",
+      "ref": "claude/docs-agy-neon@cbc217a4",
+      "sha256": "961b4300ca5df34b1d90888e73537ca7b8ebe3083eb12825779ffaac401c92fb",
+      "status": "現行；加 Neon／agy 用法，交接指向 20261129b（D429）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "PR835-P1",
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "ref": "claude/docs-progress-20261129@5652911961f9fb78d70231b34fb0a10d203228c8",
+      "sha256": "e9a556986f7fefd31c35240fc2007d774e3a90ea3600063548e5a9d3e6f974e3",
+      "status": "現行；2026-11-29 批次補列 #784–#834（PR #835 首版）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "PR835-P2",
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "ref": "claude/docs-progress-20261129@f8134e16585e7bc8d1e77e1dd409e4de1c75ec06",
+      "sha256": "92f0eb40487bf252224a775f2f3286a44dc9853ac2023106bf34585ff202ee78",
+      "status": "現行；2026-11-29 晚補列 #835–#838，更新 #825、#826、#834、#836（PR #835）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     }
   ],
   "authorized_changes": [
@@ -1295,6 +1327,34 @@
       "requires_commit": "3576846fe61d4b2121c00b18854d533fed9decee",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "交接指向更新為 20261128（D424）。登記不等於核准"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "c50fa6d7766afa23504d8286d5be453ba578a924cd4fe5d54268b862af76c794",
+      "requires_commit": "64ff4a2ed2826c9bf9aee6b11e6b32faf718b9d5",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "D429：CLAUDE.md 記錄 Neon／agy 用法；AGENTS.md、CLAUDE.md 交接指向 20261129b（#829）"
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "961b4300ca5df34b1d90888e73537ca7b8ebe3083eb12825779ffaac401c92fb",
+      "requires_commit": "64ff4a2ed2826c9bf9aee6b11e6b32faf718b9d5",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "D429：CLAUDE.md 記錄 Neon／agy 用法；AGENTS.md、CLAUDE.md 交接指向 20261129b（#829）"
+    },
+    {
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "sha256": "e9a556986f7fefd31c35240fc2007d774e3a90ea3600063548e5a9d3e6f974e3",
+      "requires_commit": "5652911961f9fb78d70231b34fb0a10d203228c8",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "2026-11-29 批次補列 #784–#834（D91-4）；PR #835"
+    },
+    {
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "sha256": "92f0eb40487bf252224a775f2f3286a44dc9853ac2023106bf34585ff202ee78",
+      "requires_commit": "f8134e16585e7bc8d1e77e1dd409e4de1c75ec06",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "2026-11-29 晚批次補列 #835–#838，更新 #825、#826、#834、#836 狀態（D91-4）；PR #835"
     }
   ]
 }

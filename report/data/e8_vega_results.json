@@ -901,5 +901,399 @@
       },
       "note": "1 Hz 跟對與錯鏡相同，因為兩輪都全部棄答、沿用起始框；r2 不再綁第一個選項，但選擇接近隨機且全部棄答。延遲下降主要來自拼圖段（雜湊移出計時）與 Vega 呼叫變短（題目較短）。"
     }
+  },
+  "e8b": {
+    "issue": 834,
+    "decision": "#93 D435（預先登記在 #834 本文 §1–§7）",
+    "note": "沿用 Vega r2 的 3 段、包、拼圖、題目、評分器；只換看圖模型。Vega 的既有數字不改。",
+    "groups": {
+      "OAI": {
+        "group": "OAI",
+        "run_label": "r1",
+        "status": "VALID",
+        "model": "gpt-6.1-terra",
+        "backend": "OpenAI Chat Completions（Mac，經 ApiGuard，caller e8b_vispatrol）",
+        "verdict": "USABLE",
+        "verdict_final": true,
+        "p1": {
+          "rounds_2plus": 119,
+          "hits": 102,
+          "hit_rate": 0.8571,
+          "uniform_expected": 43.15,
+          "p_one_tailed": 4.890803740214051e-36,
+          "always_first_option_hits": 58,
+          "rounds_with_qualifying_box": 117,
+          "hits_with_qualifying_box": 102,
+          "statuses": {
+            "ERROR": 5,
+            "OK": 114
+          }
+        },
+        "holm": {
+          "OAI": {
+            "p": 4.890803740214051e-36,
+            "reject": true,
+            "status": "FINAL",
+            "threshold": 0.025
+          },
+          "QWEN7B": {
+            "p": 0.2977078862426313,
+            "reject": false,
+            "status": "FINAL",
+            "threshold": 0.05
+          }
+        },
+        "position": {
+          "position_bound": false,
+          "triggered": []
+        },
+        "stop_rule": {
+          "counts": {
+            "abstain": 0,
+            "chose_first_option": 48,
+            "probe_chose_new_first_option": 22,
+            "probe_same_choice": 104,
+            "probes": 119,
+            "rounds_2plus": 119
+          },
+          "rates": {
+            "abstain_rate": 0.0,
+            "first_option_rate": 0.40336134453781514,
+            "probe_new_first_rate": 0.18487394957983194
+          },
+          "thresholds": {
+            "abstain_rate": 0.9,
+            "first_option_rate": 0.9,
+            "probe_new_first_rate": 0.8
+          },
+          "triggered": [],
+          "verdict": "CONTINUE"
+        },
+        "p2": {
+          "b1_1hz": {
+            "correct": 79,
+            "false_lock_s": 1.0,
+            "follow_rate": 0.6583,
+            "lost_s": 11.0,
+            "visible_ticks": 120,
+            "wrong_camera_s": 27.0,
+            "wrong_person_only_s": 3.0
+          },
+          "model_1hz": {
+            "correct": 103,
+            "false_lock_s": 4.0,
+            "follow_rate": 0.8583,
+            "lost_s": 2.0,
+            "visible_ticks": 120,
+            "wrong_camera_s": 8.0,
+            "wrong_person_only_s": 7.0
+          }
+        },
+        "per_case_follow_rate": {
+          "E3-C1": {
+            "OAI_1HZ": 0.7966,
+            "B1_1HZ": 0.4068
+          },
+          "E3-C2": {
+            "OAI_1HZ": 0.925,
+            "B1_1HZ": 1.0
+          },
+          "E6-S03": {
+            "OAI_1HZ": 0.9048,
+            "B1_1HZ": 0.7143
+          }
+        },
+        "categories_1hz": {
+          "BLIND_FALSE_LOCK": 3,
+          "CORRECT": 102,
+          "CORRECT_NONE": 5,
+          "MISSED_BOX": 0,
+          "MODEL_FAILURE": 5,
+          "VISIBLE_NO_QUALIFYING_BOX_NOT_VISIBLE": 2,
+          "VISIBLE_NO_QUALIFYING_BOX_SELECTED": 1,
+          "WRONG_BOX": 11
+        },
+        "diag_e3c2_t78": {
+          "category": "CORRECT",
+          "choice": "P03",
+          "chosen_camera": "CAM_EXT_CAR",
+          "qualifying_ids": [
+            "P03",
+            "P04",
+            "P06"
+          ],
+          "status": "OK"
+        },
+        "secondary": {
+          "api_s_p50": 2.327,
+          "api_s_p95": 5.088,
+          "confidence_2plus_median": 0.96,
+          "error_rate": 0.0388,
+          "invalid_id_rate": 0.0,
+          "abstain_rate": 0.0,
+          "abstain_note": "沒有棄答通道（§7 第 2 點），以 0 計",
+          "error_cause": "5 次皆為 finish_reason=length（推理加輸出用滿 max_completion_tokens 300），依 §7 記為 ERROR",
+          "probe_same_choice_rate": 0.8739
+        },
+        "expansion": {
+          "b1": {
+            "follow_rate": 0.6583,
+            "lost_s": 11.0,
+            "wrong_camera_s": 27.0
+          },
+          "checks": {
+            "follow_rate_not_lower": true,
+            "latency_p95_le_1s": false,
+            "lost_not_more": true,
+            "wrong_camera_fewer": true
+          },
+          "end_to_end_p95_s": 5.226159999999999,
+          "expand_to_28": false,
+          "latency_note": "cross-hardware estimate: Vega r2 RT-DETR detector side p95 0.138 s (Colab L4) + OAI API p95 (Mac)",
+          "vega": {
+            "follow_rate": 0.8583,
+            "lost_s": 2.0,
+            "wrong_camera_s": 8.0
+          }
+        },
+        "cost": {
+          "calls": 249,
+          "usd": 0.449501,
+          "usd_per_call_mean": 0.001805,
+          "prompt_tokens": 307091,
+          "completion_tokens": 28482,
+          "dry_run_worst_usd": 0.77688,
+          "max_usd": 2.0,
+          "ledger": "local/evidence/e8b-oai-20261129/r1/ledger/usage.jsonl",
+          "ledger_sha256": "693b2810366cb84d1ef4c7008940cbc9c62a059fcd678c7726a205fb5aaf4004"
+        },
+        "source": {
+          "run_zip": "local/evidence/e8b-oai-20261129/r1/e8b-openai-run-20261129-r1.zip",
+          "run_zip_sha256": "a5b34160f50121ec68bfc03a687286fa0254ec5e9f00158c8a9b544686eaa775",
+          "score": "local/evidence/e8b-oai-20261129/score-r1/E8B_RESULTS.json",
+          "score_sha256": "b3330d9463faca59f0933adb33f0dbb1a74569152a6ac9229b724cf56b0e9fbb",
+          "pack_manifest_sha256": "fa87372c950d1cb9a45b49abea15bf4a98dbd4f4df7a376ac5cd49bf3df6503f",
+          "scorer_sha256": "acacce396f27e0d7c8bf03d527b22272f2622376ed4a43ae6db0842353f87d08",
+          "git_commit": "47219e2b9006a7cfeded4a6326720296bda8d0dd"
+        }
+      },
+      "QWEN7B": {
+        "group": "QWEN7B",
+        "run_label": "r1",
+        "status": "VALID",
+        "model": "Qwen/Qwen2.5-VL-7B-Instruct @ cc594898137f460bfe9f0759e9844b3ce807cfb5",
+        "backend": "transformers 4.53.3，bf16，greedy，max_new_tokens 64（Colab NVIDIA L4，同一程序跑 RT-DETR）",
+        "verdict": "NOT_USABLE",
+        "verdict_final": true,
+        "p1": {
+          "always_first_option_hits": 58,
+          "hit_rate": 0.3866,
+          "hits": 46,
+          "hits_with_qualifying_box": 46,
+          "p_one_tailed": 0.2977078862426313,
+          "rounds_2plus": 119,
+          "rounds_with_qualifying_box": 117,
+          "statuses": {
+            "OK": 119
+          },
+          "uniform_expected": 43.15
+        },
+        "holm": {
+          "OAI": {
+            "p": 4.890803740214051e-36,
+            "reject": true,
+            "status": "FINAL",
+            "threshold": 0.025
+          },
+          "QWEN7B": {
+            "p": 0.2977078862426313,
+            "reject": false,
+            "status": "FINAL",
+            "threshold": 0.05
+          }
+        },
+        "position": {
+          "position_bound": false,
+          "triggered": []
+        },
+        "stop_rule": {
+          "counts": {
+            "abstain": 0,
+            "chose_first_option": 47,
+            "probe_chose_new_first_option": 21,
+            "probe_same_choice": 84,
+            "probes": 119,
+            "rounds_2plus": 119
+          },
+          "rates": {
+            "abstain_rate": 0.0,
+            "first_option_rate": 0.3949579831932773,
+            "probe_new_first_rate": 0.17647058823529413
+          },
+          "thresholds": {
+            "abstain_rate": 0.9,
+            "first_option_rate": 0.9,
+            "probe_new_first_rate": 0.8
+          },
+          "triggered": [],
+          "verdict": "CONTINUE"
+        },
+        "order_probe_per_case": {
+          "E3-C1": {
+            "chose_first_option": 34,
+            "probe_chose_new_first_option": 4,
+            "probe_same_choice": 36,
+            "probes": 60,
+            "rounds_2plus": 60
+          },
+          "E3-C2": {
+            "chose_first_option": 9,
+            "probe_chose_new_first_option": 3,
+            "probe_same_choice": 30,
+            "probes": 40,
+            "rounds_2plus": 40
+          },
+          "E6-S03": {
+            "chose_first_option": 4,
+            "probe_chose_new_first_option": 14,
+            "probe_same_choice": 18,
+            "probes": 19,
+            "rounds_2plus": 19
+          }
+        },
+        "p2": {
+          "b1_1hz": {
+            "correct": 79,
+            "false_lock_s": 1.0,
+            "follow_rate": 0.6583,
+            "lost_s": 11.0,
+            "visible_ticks": 120,
+            "wrong_camera_s": 27.0,
+            "wrong_person_only_s": 3.0
+          },
+          "model_1hz": {
+            "correct": 46,
+            "false_lock_s": 5.0,
+            "follow_rate": 0.3833,
+            "lost_s": 0.0,
+            "visible_ticks": 120,
+            "wrong_camera_s": 69.0,
+            "wrong_person_only_s": 5.0
+          }
+        },
+        "per_case_follow_rate": {
+          "E3-C1": {
+            "QWEN7B_1HZ": 0.4746,
+            "B1_1HZ": 0.4068
+          },
+          "E3-C2": {
+            "QWEN7B_1HZ": 0.125,
+            "B1_1HZ": 1.0
+          },
+          "E6-S03": {
+            "QWEN7B_1HZ": 0.619,
+            "B1_1HZ": 0.7143
+          }
+        },
+        "categories_1hz": {
+          "BLIND_FALSE_LOCK": 5,
+          "CORRECT": 46,
+          "CORRECT_NONE": 4,
+          "MISSED_BOX": 0,
+          "MODEL_FAILURE": 0,
+          "VISIBLE_NO_QUALIFYING_BOX_NOT_VISIBLE": 0,
+          "VISIBLE_NO_QUALIFYING_BOX_SELECTED": 3,
+          "WRONG_BOX": 71
+        },
+        "diag_e3c2_t78": {
+          "category": "WRONG_BOX",
+          "choice": "P01",
+          "chosen_camera": "CAM_BRANCH",
+          "qualifying_ids": [
+            "P03",
+            "P04",
+            "P06"
+          ],
+          "status": "OK"
+        },
+        "secondary": {
+          "ask_wall_s_p50": 1.976,
+          "ask_wall_s_p95": 2.054,
+          "confidence_2plus_median": 0.9,
+          "error_rate": 0.0,
+          "invalid_id_rate": 0.0,
+          "abstain_rate": 0.0,
+          "abstain_note": "沒有棄答通道（§7 第 2 點），以 0 計",
+          "probe_same_choice_rate": 0.7059
+        },
+        "latency": {
+          "end_to_end_p50_s": 2.14,
+          "end_to_end_p95_s": 2.2,
+          "detector_side_p95_s": 0.133,
+          "n_warm": 126,
+          "candidate_period_s": 2.4,
+          "overrun_rate_1hz": 1.0,
+          "at_1hz": {
+            "answer_age_p50_s": 2.6,
+            "answer_age_p95_s": 3.0,
+            "expired": 56,
+            "issued": 57,
+            "period_s": 1.0,
+            "skipped": 69
+          },
+          "at_candidate_period": {
+            "answer_age_p50_s": 2.2,
+            "answer_age_p95_s": 2.36,
+            "expired": 0,
+            "issued": 126,
+            "period_s": 2.4,
+            "skipped": 0
+          },
+          "note": "notebook 同 GPU（L4）同程序實測，暖機後 126 輪"
+        },
+        "expansion": {
+          "b1": {
+            "follow_rate": 0.6583,
+            "lost_s": 11.0,
+            "wrong_camera_s": 27.0
+          },
+          "checks": {
+            "follow_rate_not_lower": false,
+            "latency_p95_le_1s": false,
+            "lost_not_more": true,
+            "wrong_camera_fewer": false
+          },
+          "end_to_end_p95_s": 2.2003902442502294,
+          "expand_to_28": false,
+          "latency_note": "measured in the run (same GPU, same process)",
+          "vega": {
+            "follow_rate": 0.3833,
+            "lost_s": 0.0,
+            "wrong_camera_s": 69.0
+          }
+        },
+        "cost": {
+          "usd": 0,
+          "paid_api_calls": 0,
+          "note": "Colab 本機推論，無付費 API"
+        },
+        "source": {
+          "run_zip": "local/evidence/e8b-qwen-20261129/e8b-qwen-outputs/r1/e8b-qwen7b-run-20261129-r1.zip",
+          "run_zip_sha256": "6643a0ed9304a4404cd0aabc1b12e70530ed1fd7129b1af25914066b3825cb05",
+          "outer_zip_sha256": "500bb04f0ed4cd112dc974f6feda06a095d39cd82e1d41f3ccb859d6ea605daa",
+          "score": "local/evidence/e8b-qwen-20261129/score-r1/E8B_RESULTS.json",
+          "score_sha256": "34d096c6c9494c93319e54d7dbed06a43d96e5a15ca4c4478f8386c79e3bb372",
+          "pack_zip_sha256": "845ab62fa2bb905eab7f417521178d711679a08fc91272a8cbfd840229f7375a",
+          "pack_manifest_sha256": "fa87372c950d1cb9a45b49abea15bf4a98dbd4f4df7a376ac5cd49bf3df6503f",
+          "scorer_sha256": "acacce396f27e0d7c8bf03d527b22272f2622376ed4a43ae6db0842353f87d08",
+          "run_git_commit": "d0ae8a188c383b7b6599fca7de6932149911cf25",
+          "hardware": "Colab NVIDIA L4 23 GB，bf16",
+          "first_check": "前 10 次 10/10 OK",
+          "deviations": []
+        }
+      }
+    },
+    "conclusion_oai": "gpt-6.1-terra 判定「可用於選人」：P1 102/119（亂猜期望 43.15、固定選第一框 58、Vega r2 50），單尾 p=4.9e-36，Holm 第一步門檻 0.025 已過，結論不受 QWEN 結果影響；沒有位置綁定。P2 1 Hz 跟對 103/120（0.858）對同時點 B1 79/120（0.658）。擴跑門檻 4 項中延遲不成立（估計端到端 p95 5.23 s > 1 s），不提議 28 段。",
+    "conclusion_qwen7b": "Qwen2.5-VL-7B 判定「不可用於選人」：P1 46/119（亂猜期望 43.15、固定選第一框 58），單尾 p=0.298，Holm 第二步門檻 0.05 未過，命中也不高於 58；沒有位置綁定（選第一選項 0.395、倒序新第一 0.176）。P2 1 Hz 跟對 46/120（0.383）對同時點 B1 79/120（0.658），錯鏡 69 s 對 27 s。實測端到端 p95 2.20 s > 1 s，擴跑門檻 4 項只過「失聯不多於 B1」，不提議 28 段。"
   }
 }
