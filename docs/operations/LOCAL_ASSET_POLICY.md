@@ -39,7 +39,7 @@ Refs: #729、#733、#598、D384、D386、D387、D171。
 
 1. **受保護原始資產（只列不刪）**：含 `.blend`、原始影片、GT／`gt_private`／`gt-boxes`、校正資料。
 2. **重現包清單必要項目（#728）**：列於 `configs/reproduce/artifact_manifest_v1.json` 的 `local_path` 及其父目錄／子項目。
-3. **8785 demo 依賴**：`local/data/demo-owned-v1`、`local/demo-pin.json` 及其明確鎖定的依賴項目（見 `configs/demo_dependencies_manifest_v1.json`，不適用單一雜湊）。
+3. **8785 demo 依賴**：`local/data/demo-owned-v1`、`local/demo-pin.json` 及其明確鎖定的依賴項目（見 `configs/demo_dependencies_manifest_v1.json`，不適用單一雜湊）。pin 的更換流程與紀錄只在 [DEMO_8785_PIN.md](DEMO_8785_PIN.md)。
 4. **E3／E5／E7 凍結證據與報告引用**：被非封存（non-archive）之 repo 文件、設定、程式或報告引用的 `local/...` 項目。
 
 ### 3.2 `DELETABLE_CANDIDATE`（可刪候選）
