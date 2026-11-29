@@ -1,6 +1,6 @@
 # demo 索引（8785 錄製 demo、8791 即時模式、Agent gateway）
 
-> **以程式碼核對 2026-11-30，`origin/main` `55c8b825`**（#843，D448）。本表由 code explorer 從入口一路追到 import、讀檔、埠號與 API 路由；沒有執行任何服務，`local/` 不在核對用 clone 裡，所以 `local/` 內容只用 `~/amidst` 的唯讀事實，其餘標 `UNKNOWN`。文件與程式不一致處見 §6。整體對應表在 [CODE_DOC_MAP.md](CODE_DOC_MAP.md)，整理紀錄在 [CLEANUP_LEDGER.md](CLEANUP_LEDGER.md)。
+> **以程式碼核對 2026-11-30，`origin/main` `55c8b825`**（#843，D448）。本表由 code explorer 從入口一路追到 import、讀檔、埠號與 API 路由；沒有執行任何服務，`local/` 不在核對用 clone 裡，所以 `local/` 內容只用 `~/amidst` 的唯讀事實，其餘標 `UNKNOWN`。文件與程式不一致處見 §6（§5 與 §6 第 1、2 列由 #849 更新，同日）。整體對應表在 [CODE_DOC_MAP.md](CODE_DOC_MAP.md)，整理紀錄在 [CLEANUP_LEDGER.md](CLEANUP_LEDGER.md)。
 
 ## 1. 入口總表
 
@@ -40,17 +40,17 @@
 
 ## 5. pin 與 gate
 
-- **目前 pin**（`~/amidst/local/demo-pin.json`，唯讀）：`85bdf6ce58884352b7981b7b62750a11a74caeff`，核准人 Polalalabear，2026-11-29，gate `local/evidence/gate-pin-20261129-85bdf6ce/RESULT.txt`（此 gate 資料夾在 2026-11-30 刪除時保留，見 [LOCAL_DELETION_RECORD_20261130.md](LOCAL_DELETION_RECORD_20261130.md) §4）。
-- `scripts/demo_pin.py approve --approved-by NAME --gate RESULT.txt`：要求工作樹乾淨、gate 檔不超過 24 小時、沒有以 FAIL 結尾的行、至少一行以 PASS 結尾。`RESULT.txt` 是人工用文件列出的指令（見 [DEMO_PIN_GATE_D422_20261129.md](../operations/DEMO_PIN_GATE_D422_20261129.md)）組出來的；`demo_pin.py` 註解提到的 `verify_gate.sh` 不存在。
-- `scripts/check_demo_dependencies.py`（`--smoke --root-8cam …`）：驗證 owned manifest、鎖定環境與真實 RGB 來源。D448 起，若 `models.execution == NOT_IN_THIS_RECORDED_DEMO` 且 `models/ollama` 不存在，ollama 的 6 筆 manifest 項目與模型 SHA 檢查記為 `SKIPPED_NOT_EXECUTED`，不算失敗；資料夾存在時仍照舊逐檔驗證（`tests/q1q5/test_demo_dependencies_ollama_skip.py`）。8785 的正常啟動路徑（`start_445_demo.command`）不會呼叫它；呼叫者是 `scripts/setup_owned_demo.py`（第 31 行，安裝完成後跑 `--smoke`，同檔第 13 行另有 8 GiB 檢查）、`scripts/qa_demo_update.py dependency` 與換 pin 時人工組的 gate（見上）。
-- 相關文件：[DEMO_8785_PIN_85bdf6ce_20261129.md](../operations/DEMO_8785_PIN_85bdf6ce_20261129.md)、[DEMO_8785_RESTART_20261129.md](../operations/DEMO_8785_RESTART_20261129.md)、[DEMO_PIN_GATE_D422_20261129.md](../operations/DEMO_PIN_GATE_D422_20261129.md)、[LIVE_ENTRY_D422_20261129.md](../operations/LIVE_ENTRY_D422_20261129.md)、[DEMO_OWNED_DEPENDENCIES_20261108.md](../operations/DEMO_OWNED_DEPENDENCIES_20261108.md)、歷史入口說明 [DEMO_RUNBOOK_20261104.md](../operations/DEMO_RUNBOOK_20261104.md)（D338：8765／8766／8767／8780 為歷史配置）。
+- **目前 pin、換 pin 流程與歷史**：只記在 [DEMO_8785_PIN.md](../operations/DEMO_8785_PIN.md)（本表不寫 SHA）。機器上的實際值是 `~/amidst/local/demo-pin.json`。
+- `scripts/demo_pin.py approve --approved-by NAME --gate RESULT.txt`：要求工作樹乾淨、gate 檔不超過 24 小時、沒有以 FAIL 結尾的行、至少一行以 PASS 結尾；#849 起還要求列出 `configs/demo_gate_v1.json` 的每一項且全 PASS、`target` 行等於 HEAD、同資料夾 `SHA256SUMS` 列出必要收據且逐檔相符；`demo_pin.py verify --gate … --head SHA` 是停機前的唯讀預檢。`RESULT.txt` 由 `scripts/demo_gate.py run` 依 `configs/demo_gate_v1.json` 在候選 scratch checkout 上產生（#849）：每個檢查一行，缺必需環境變數或沒跑到的檢查記 FAIL；測試 `tests/operations/test_demo_gate.py`。
+- `scripts/check_demo_dependencies.py`（`--smoke --root-8cam …`）：驗證 owned manifest、鎖定環境與真實 RGB 來源。D448 起，若 `models.execution == NOT_IN_THIS_RECORDED_DEMO` 且 `models/ollama` 不存在，ollama 的 6 筆 manifest 項目與模型 SHA 檢查記為 `SKIPPED_NOT_EXECUTED`，不算失敗；資料夾存在時仍照舊逐檔驗證（`tests/q1q5/test_demo_dependencies_ollama_skip.py`）。8785 的正常啟動路徑（`start_445_demo.command`）不會呼叫它；呼叫者是 `scripts/setup_owned_demo.py`（第 31 行，安裝完成後跑 `--smoke`，同檔第 13 行另有 8 GiB 檢查）與 `scripts/qa_demo_update.py dependency`；換 pin gate 的 `dependency-smoke` 走後者。
+- 相關文件：[DEMO_8785_PIN.md](../operations/DEMO_8785_PIN.md)、[LIVE_ENTRY_D422_20261129.md](../operations/LIVE_ENTRY_D422_20261129.md)、[DEMO_OWNED_DEPENDENCIES_20261108.md](../operations/DEMO_OWNED_DEPENDENCIES_20261108.md)、歷史入口說明 [DEMO_RUNBOOK_20261104.md](../operations/DEMO_RUNBOOK_20261104.md)（D338：8765／8766／8767／8780 為歷史配置）；逐次換 pin 收據已封存（[ARCHIVE §9](../archive/ARCHIVE_20261027.md#9-2026-11-30-搬移8785-pin-收據849)）。
 
 ## 6. 文件與程式不一致
 
 | # | 文件說法 | 程式實際 | 處理 |
 | ---: | --- | --- | --- |
-| 1 | `DEMO_PIN_GATE_D422_20261129.md` 寫 pin 是 `5727fc9a`；`DEMO_8785_PIN_85bdf6ce_20261129.md` 寫已換到 `85bdf6ce` | `local/demo-pin.json` 現為 `85bdf6ce`（D438） | 以 `85bdf6ce` 為準；D422 文件記的是換 pin 前的 gate。本 PR 不改文件 |
-| 2 | `demo_pin.py` 註解引用 `verify_gate.sh` | repo 沒有這個檔 | 記錄；留給 `demo_pin.py` 的下一個改動 |
+| 1 | 逐次換 pin 收據各自寫當時的「目前 pin」 | 實際值只在 `local/demo-pin.json` | 已處理（#849）：收據封存，現行紀錄只有 [DEMO_8785_PIN.md](../operations/DEMO_8785_PIN.md) |
+| 2 | `demo_pin.py` 註解曾引用 `verify_gate.sh` | repo 沒有這個檔 | 已處理（#849）：註解改指 `scripts/demo_gate.py` |
 | 3 | README 的 real-data demo 沒提 checkout 內 `.venv` | `start_445_demo.command` 沒有 `.venv` 就結束 | 記錄；README 屬他人 PR 的範圍外 |
 | 4 | `start_all_demo.ps1` 標頭寫空間門檻 1 GiB | `.ps1` 預檢 1 GiB，後續 P1 啟動（`p1_workbench.py:171`）仍檢查 8 GiB；`start_all_demo.command:55` 預檢 8 GiB；8785 伺服器在 `P1.__init__` 檢查 8 GiB；`start_445_demo.command` 本身沒有磁碟檢查 | 記錄 |
 | 5 | `serve_demo_integration.py` 註解：agent 預設關、`agent_queue` 為 None | `main()` 一律傳 `agent_queue`；環境變數 gate 讓實際仍是關 | 只是註解過時，行為一致 |

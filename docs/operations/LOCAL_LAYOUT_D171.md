@@ -24,7 +24,7 @@ Before the move, set `AMIDST_DEMO_HOME` to the real owned package (for example `
 
 ## Demo pin
 
-`scripts/demo_pin.py approve --approved-by NAME --gate RESULT.txt` writes `local/demo-pin.json` for a clean tree and a passing, fresh `verify_gate.sh` result. `start_445_demo.command` runs `demo_pin.py check`: with a pin file, HEAD must equal the pin and the tree must be clean (`AMIDST_DEMO_ALLOW_UNPINNED=1` for QA ports only). Without a pin file it starts as before.
+`scripts/demo_pin.py approve --approved-by NAME --gate RESULT.txt` writes `local/demo-pin.json` for a clean tree and a passing, fresh `RESULT.txt` from `scripts/demo_gate.py` (procedure and pin history: [DEMO_8785_PIN.md](DEMO_8785_PIN.md)). `start_445_demo.command` runs `demo_pin.py check`: with a pin file, HEAD must equal the pin and the tree must be clean (`AMIDST_DEMO_ALLOW_UNPINNED=1` for QA ports only). Without a pin file it starts as before.
 
 ## Session scripts (`scripts/local/`, not installed by this PR)
 

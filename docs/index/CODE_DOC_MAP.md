@@ -74,6 +74,7 @@
 | 入口 | 實際程式 | 說明文件 |
 | --- | --- | --- |
 | `start_445_demo.command`（8785） | `scripts/demo_pin.py check`、`scripts/serve_demo_integration.py`、`frontend/workbench-v2/` | [DEMO_INDEX.md](DEMO_INDEX.md) §1–§3、§5 |
+| `scripts/demo_gate.py run`／`seal`（8785 換 pin gate，手動執行；#849） | `configs/demo_gate_v1.json`、`scripts/demo_gate_serve.py`、`scripts/demo_gate_playwright.mjs`、`scripts/qa_demo_update.py`、`scripts/start_q1q5_demo.py`、`tests/browser/ui-redesign/`；產出給 `scripts/demo_pin.py approve`；測試 `tests/operations/test_demo_gate.py` | [DEMO_8785_PIN.md](../operations/DEMO_8785_PIN.md)、[DEMO_INDEX.md](DEMO_INDEX.md) §5 |
 | `start_live_mode.command`／`.ps1`（8791） | `scripts/start_live_mode.py`、`src/amidst/live_mode/server.py`、`frontend/live-mode/` | [DEMO_INDEX.md](DEMO_INDEX.md) §4 |
 | `start_agent_gateway.command` | `scripts/openai_agent_gateway.py`（檔案佇列，無埠） | [DEMO_INDEX.md](DEMO_INDEX.md) §1 |
 | `start_demo.command`、`start_all_demo.command`／`.ps1` | `scripts/start_q1q5_demo.py`；`scripts/start_q1q5_p1.py`＋`frontend/event-viewer/server.mjs`（8766／8765／8780，舊配置） | [DEMO_INDEX.md](DEMO_INDEX.md) §1、§6 |
