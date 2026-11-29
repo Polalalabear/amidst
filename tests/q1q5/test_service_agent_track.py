@@ -7,6 +7,7 @@ import pytest
 from amidst.q1q5.core_query import CoreRequestError, validate_track_request
 from amidst.q1q5.cross_camera_demo import Observation, Parameters, Track, response
 from amidst.q1q5.service_agent_track import AUDIT_REASON, ServiceTrackDecider
+from amidst.q1q5.service_core_track import resolve_manual_seed
 
 EDGES = {('A', 'B'): 'AB'}
 VERDICT = {'red': 'STRONG', 'blue': 'NONE'}
@@ -55,6 +56,20 @@ def blue_case():
 def test_rule_mode_without_decider_is_unchanged_and_the_rule_rejects_the_blue_track():
     result, events, audit = run(blue_case())
     assert not events and audit[0]['reason'] == 'COLOR_NOT_COMPATIBLE'
+
+
+def test_initial_observation_inside_local_track_drives_single_view():
+    tracks = [track('A', [0, 200_000, 400_000]), track('B', [800_000, 1_000_000])]
+    seed = resolve_manual_seed({'observation_id': 'A:200000'}, tracks, 1_600_000)
+    result, _, audit = response(tracks, EDGES, as_of_us=1_600_000, parameters=Parameters(),
+                                clock_mapping_sha256='a' * 64, manual=(seed['track_ref'], seed['at_us']),
+                                start_with_manual=True)
+    assert result['single_view'][0]['range_us'][0] == 200_000
+    assert result['single_view'][0]['camera_id'] == 'A'
+    assert result['sightings'][0]['observation_ids'] == ['A:200000', 'A:400000']
+    assert audit[0]['reason'] == 'OPERATOR_SELECTION'
+    with pytest.raises(CoreRequestError, match='MANUAL_SEED_UNKNOWN'):
+        resolve_manual_seed({'observation_id': 'A:200000'}, tracks, 200_000)
 
 
 def test_agent_select_of_a_colour_incompatible_track_is_adopted_with_audit():

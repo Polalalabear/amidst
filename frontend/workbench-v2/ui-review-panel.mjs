@@ -1,4 +1,4 @@
-// #772: read-only step-by-step decision view for ?mode=review on the v1 front desk.
+// Read-only step-by-step decision view opened from the front desk or ?mode=review.
 // Every value is copied from the tracking response the screen already holds (association_audit, sightings, agent, provenance);
 // nothing is inferred, no request is made, only the fixed FIELDS below are ever shown (so no other key of an audit row can leak), and a field the response does not carry is shown as UNKNOWN. Never mounted in presentation mode.
 
@@ -48,20 +48,31 @@ export function mountReviewPanel({doc, host, store, onSeek}) {
   const el = (tag, text, cls) => { const n = doc.createElement(tag); if (text !== undefined) n.textContent = text; if (cls) n.className = cls; return n; };
   const panel = el('aside', undefined, 'ui-review-panel'); panel.id = 'ui-review-panel'; panel.setAttribute('aria-label', '審核模式 · 逐步決策');
   host.append(panel);
-  let key = '';
+  let lastResponse, allRows = [], countLabel = null, shownCount = -1;
   const render = s => {
     const resp = s.coreTrackResponse, t = s.tUs;
-    const k = JSON.stringify([resp?.output_sha256 ?? null, Math.floor(t / 1000)]);
-    if (k === key) return; key = k;
+    const changed = resp !== lastResponse;
+    if (changed) { lastResponse = resp; allRows = decisionRows(resp); }
+    const rows = allRows.filter(r => r.timestamp_us === null || r.timestamp_us <= t);
+    const countText = `播放時間 ${(t / 1e6).toFixed(2)} s 之前的決策：${rows.length} 筆`;
+    if (!changed && rows.length === shownCount) {
+      if (countLabel) countLabel.textContent = countText;
+      return;
+    }
+    shownCount = rows.length; countLabel = null;
     panel.replaceChildren(el('h3', '審核模式 · 逐步決策（只讀）'));
     if (!resp) { panel.append(el('p', '尚未載入追蹤結果。', 'ui-muted')); return; }
     const sum = reviewSummary(resp), head = el('div', undefined, 'ui-review-head');
     head.append(el('p', `來源 ${sum.producer} · 參考資料讀取旗標 ${sum.read_flag} · 參數 ${sum.parameter_mode} · 正式資格 ${sum.formal_eligible}`, 'ui-mono ui-small'));
+    if (s.lastRequest?.schema_version === 'q-core.track-request.v1') {
+      const rule = (s.lastRequest.switch_mode ?? 'RULE_ONLY') === 'RULE_ONLY';
+      head.append(el('p', rule ? '這次追蹤請求使用規則（B1）' : '這次追蹤請求使用 Agent', 'ui-small'));
+    }
     if (sum.agent) head.append(el('p', `Agent ${sum.agent.switch_mode} · 可用 ${sum.agent.available} · 決策 ${sum.agent.decisions} · 採用 ${sum.agent.adopted} · fallback ${sum.agent.fallbacks} · 實際使用 ${sum.agent.agent_used}${sum.agent.unavailable_reason !== 'UNKNOWN' ? ' · ' + sum.agent.unavailable_reason : ''}`, 'ui-mono ui-small'));
     head.append(el('p', '身分未確認 · 物理通行與碰撞 UNKNOWN', 'ui-mono ui-small'));
     panel.append(head);
-    const rows = decisionRows(resp).filter(r => r.timestamp_us === null || r.timestamp_us <= t);
-    panel.append(el('p', `播放時間 ${(t / 1e6).toFixed(2)} s 之前的決策：${rows.length} 筆`, 'ui-small ui-muted'));
+    countLabel = el('p', countText, 'ui-small ui-muted');
+    panel.append(countLabel);
     for (const r of rows) {
       const d = el('details', undefined, 'ui-review-row'), sm = el('summary', `${r.timestamp_us === null ? '—' : (r.timestamp_us / 1e6).toFixed(2) + ' s'} · ${r.title}`);
       d.append(sm);

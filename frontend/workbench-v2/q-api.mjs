@@ -148,7 +148,12 @@ export function createQApi({fetchImpl=globalThis.fetch,source='SERVER',fixtureBa
       need(session&&request?.schema_version===expected+'-request.v1'&&request.session_ref===session,'CORE_REQUEST');
       need(Object.keys(request).every(k=>['schema_version','session_ref','scene_id','run_id','time','region_ids','feature','playback_now_us',...(kind==='track'?['switch_mode','manual_seed']:[])].includes(k)),'CORE_REQUEST_FIELDS');   // F3 #657: track only
       if(kind==='track'&&'switch_mode' in request)need(['RULE_ONLY','AGENT_SEQUENTIAL'].includes(request.switch_mode),'CORE_REQUEST_FIELDS');
-      if(kind==='track'&&'manual_seed' in request)need(typeof request.manual_seed?.track_ref==='string'&&Number.isSafeInteger(request.manual_seed?.at_us)&&request.manual_seed.at_us>=0&&Object.keys(request.manual_seed).length===2,'CORE_REQUEST_FIELDS');
+      if(kind==='track'&&'manual_seed' in request){
+        const seed=request.manual_seed;
+        const byTrack=typeof seed?.track_ref==='string'&&seed.track_ref.length>0&&Number.isSafeInteger(seed.at_us)&&seed.at_us>=0&&Object.keys(seed).length===2;
+        const byObservation=typeof seed?.observation_id==='string'&&seed.observation_id.length>0&&Object.keys(seed).length===1;
+        need(byTrack||byObservation,'CORE_REQUEST_FIELDS');
+      }
       noPrivate(request);
       const run=bootstrapData?.runs.find(r=>r.scene_id===request.scene_id&&r.run_id===request.run_id);
       need(run&&run.clock_mapping?.content_sha256&&Array.isArray(request.region_ids)&&request.region_ids.every(x=>typeof x==='string'),'CORE_REQUEST_SCOPE');
@@ -171,6 +176,7 @@ export function createQApi({fetchImpl=globalThis.fetch,source='SERVER',fixtureBa
       }else{
         need(Number.isSafeInteger(data.as_of_us)&&Array.isArray(data.sightings)&&data.sightings.every(s=>run.camera_ids.includes(s.camera_id)&&s.range_us?.[1]<=data.as_of_us),'CORE_RESPONSE_TIME');
         if(request.time===null)need(data.as_of_us===request.playback_now_us,'CORE_RESPONSE_TIME');
+        if(request.manual_seed?.observation_id)need(data.manual_seed?.applied===true&&data.manual_seed.observation_id===request.manual_seed.observation_id,'MANUAL_SEED_UNKNOWN');
       }
       need(data.output_sha256===await contentHash(data,{excludeRoot:['output_sha256','stats']}),'CORE_RESPONSE_HASH');
       noPrivate(data);return {ok:true,data:freezeDeep(data)};
