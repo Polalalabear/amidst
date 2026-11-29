@@ -97,7 +97,9 @@ def validate_parse(obj, vocab: NlVocabulary) -> dict:
 
 # ---- RULES (pure) ----------------------------------------------------------------------------------------------
 _TIME = re.compile(r'\d+:\d{2}(?::\d{2})?(?:\.\d+)?|\d+\s*分(?:\s*\d+\s*秒)?|\d+(?:\.\d+)?\s*秒')
-_WALL_TOKEN = re.compile(r'\d{2}:\d{2}:\d{2}(?:\.\d+)?')
+_WALL_TOKEN = re.compile(r'\d{2}:\d{2}:\d{2}(?:\.\d+)?|(?:上午|下午)\s*[零〇一二三四五六七八九十兩\d]+\s*[點点](?:半|[零〇一二三四五六七八九十兩\d]+分)?')
+_SPOTLIGHT_TIME = re.compile(f'{_WALL_TOKEN.pattern}|{_TIME.pattern}')
+_TIME_SEPARATOR = re.compile(r'[~～〜–—]|到|至')
 _FIND = ('查找', '查詢', '搜尋', '尋找', '找出', '找', '哪些鏡頭', '哪幾台', '哪台', '拍到')
 _TRACK = (*TRACKING_VERBS, '追')
 _FILLERS = tuple(sorted({*GRAMMAR, *_FIND, *_TRACK, '請', '一下', '出現', '看看', '查'}, key=len, reverse=True))
@@ -121,21 +123,48 @@ def _seconds(token: str):
     return int(total) if float(total).is_integer() else total
 
 
-def resolve_wall_window(tokens, *, mapping):
-    from amidst.q1q5.clock_mapping import ClockMappingError, parse_wall_range
 
-    if len(tokens) != 2 or not all(_WALL_TOKEN.fullmatch(token) for token in tokens):
-        raise ClockMappingError('TIME_EXPRESSION_INVALID', 'Use two wall-clock boundaries')
+def resolve_wall_window(tokens, *, mapping, accept_partial=False):
+    from amidst.q1q5.clock_mapping import ClockMappingError, parse_wall_point, parse_wall_range
+
+    if not 1 <= len(tokens) <= 2 or not all(_WALL_TOKEN.fullmatch(token) for token in tokens):
+        raise ClockMappingError('TIME_EXPRESSION_INVALID', 'Use valid wall-clock boundaries')
     if mapping is None:
         raise ClockMappingError('CLOCK_MAPPING_MISSING', 'Select one run with a declared clock')
-    start, end = parse_wall_range(mapping, *tokens)
-    start_us, end_us = mapping.wall_to_source(start), mapping.wall_to_source(end)
-    if end_us <= 0 or start_us >= mapping.duration_us:
-        raise ClockMappingError('OUT_OF_RANGE', 'Wall range falls outside the selected run')
-    if start_us < 0:
-        # The Spotlight wire format cannot represent a negative source offset.
-        raise ClockMappingError('TIME_SCOPE_PARTIAL', 'Wall range starts before source zero')
-    return {'start': start_us / 1_000_000, 'end': end_us / 1_000_000}
+    if len(tokens) == 1:
+        start = parse_wall_point(mapping, tokens[0])
+        start_us = mapping.wall_to_source(start)
+        end_us = min(start_us + 1_000_000, mapping.duration_us) if 0 <= start_us < mapping.duration_us else start_us
+        requested = [start, mapping.source_to_wall(end_us)] if end_us > start_us else [start]
+    else:
+        requested = list(parse_wall_range(mapping, *tokens))
+        start_us, end_us = (mapping.wall_to_source(boundary) for boundary in requested)
+    return _covered_window(start_us, end_us, mapping, accept_partial, requested)
+
+
+def resolve_elapsed_window(window, *, mapping, accept_partial=False):
+    start_us, end_us = (round(window[key] * 1_000_000) for key in ('start', 'end'))
+    return _covered_window(start_us, end_us, mapping, accept_partial)
+
+
+def _covered_window(start_us, end_us, mapping, accept_partial, requested=None):
+    from amidst.q1q5.clock_mapping import ClockMappingError
+
+    a, b = max(0, start_us), min(end_us, mapping.duration_us)
+    if a >= b or ((a, b) != (start_us, end_us) and not accept_partial):
+        code = 'OUT_OF_RANGE' if a >= b else 'TIME_SCOPE_PARTIAL'
+        error = ClockMappingError(code, 'Wall range falls outside the selected run')
+        error.time_scope = {
+            'requested': requested or [mapping.source_to_wall(start_us), mapping.source_to_wall(end_us)],
+            'available': [mapping.source_to_wall(0), mapping.source_to_wall(mapping.duration_us)],
+        }
+        raise error
+    return {'start': a / 1_000_000, 'end': b / 1_000_000}
+
+
+def spotlight_wall_tokens(text):
+    tokens = [m.group() for m in _SPOTLIGHT_TIME.finditer(text)]
+    return tokens if any(_WALL_TOKEN.fullmatch(token) for token in tokens) else []
 
 
 def parse_rules(text: str, vocab: NlVocabulary, *, wall_window: Callable[[list[str]], dict] | None = None) -> dict:
@@ -154,16 +183,18 @@ def parse_rules(text: str, vocab: NlVocabulary, *, wall_window: Callable[[list[s
     for _, end, term, _ in groups[1]:
         if not term.endswith('色') and text[end:end + 1] == '色':
             hide(end, end + 1)
-    times = list(_TIME.finditer(text))
+    times = list((_SPOTLIGHT_TIME if wall_window is not None else _TIME).finditer(text))
     for m in times:
         hide(m.start(), m.end())
     rest = ''.join(' ' if hidden else ch for ch, hidden in zip(text, mask, strict=True))
     for phrase in _FILLERS:
         rest = rest.replace(phrase, ' ')
+    if len(times) == 2:
+        rest = _TIME_SEPARATOR.sub(' ', rest)
     pieces = list(dict.fromkeys(p for p in rest.split() if p))
     window = None
     tokens = [match.group() for match in times]
-    if wall_window is not None and len(tokens) >= 2 and any(_WALL_TOKEN.fullmatch(token) for token in tokens):
+    if wall_window is not None and any(_WALL_TOKEN.fullmatch(token) for token in tokens):
         window = wall_window(tokens)
     else:
         seconds = [_seconds(token) for token in tokens]
@@ -283,6 +314,33 @@ class OpenAINlClient:
         return ClientResult(parsed, *usage, cost)
 
 
+class GatewayNlClient:
+    """The recorded server sends only text and vocabulary to its guarded worker."""
+
+    def __init__(self, provider):
+        self.provider = provider
+
+    def parse(self, text, vocab, timeout_ms):
+        from amidst.q1q5.llm_provider import ProviderError
+
+        try:
+            result = self.provider.generate(
+                model=self.provider.api_model,
+                prompt=SYSTEM_PROMPT + '\n' + json.dumps(_request_doc(text, vocab), ensure_ascii=False, sort_keys=True),
+                template=SYSTEM_PROMPT, template_version=SCHEMA_VERSION, options={},
+                timeout_ms=timeout_ms, nl_schema=response_schema(vocab),
+            )
+        except ProviderError as exc:
+            reasons = exc.record['validation_errors']
+            raise NlClientError(reasons[0] if reasons else exc.code) from None
+        try:
+            parsed = json.loads(result.text)
+        except (TypeError, ValueError):
+            raise NlClientError('SCHEMA_REJECTED') from None
+        record = result.record
+        return ClientResult(parsed, record['prompt_tokens'], record['completion_tokens'], record.get('est_cost_usd'))
+
+
 class OllamaNlClient:
     name = 'LOCAL'
     provider_kind = 'OLLAMA_LOOPBACK'
@@ -348,13 +406,20 @@ def clients_from_environment(env: Mapping | None = None, guard=None) -> dict:
 
 # ---- orchestration ---------------------------------------------------------------------------------------------
 def parse_nl_query(text, vocab: NlVocabulary, *, mode: str = 'RULES', api=None, local=None, timeout_ms: int = DEFAULT_TIMEOUT_MS,
-                   clock: Callable[[], float] = time.monotonic, wall_window: Callable[[list[str]], dict] | None = None) -> dict:
+                   clock: Callable[[], float] = time.monotonic, wall_window: Callable[[list[str]], dict] | None = None,
+                   elapsed_window: Callable[[dict], dict] | None = None) -> dict:
     if not isinstance(text, str) or not text.strip() or len(text.strip()) > MAX_TEXT:
         raise ValueError('text must be 1..200 characters')
     if mode not in MODES:
         raise ValueError('mode')
     text = text.strip()
     t_start = clock()
+    wall_tokens = spotlight_wall_tokens(text) if wall_window is not None else []
+    explicit = parse_rules(text, vocab, wall_window=wall_window) if wall_window is not None else None
+    if elapsed_window and explicit and explicit['time'] is not None and not wall_tokens:
+        explicit['time'] = elapsed_window(explicit['time'])
+    # Preserve explicit clock and feature tokens. The model handles the remaining wording.
+    intent_text = _SPOTLIGHT_TIME.sub(' ', text).strip(' ～~〜–—到至') if wall_tokens else text
     chain = {'API': [('API', api), ('LOCAL', local)], 'LOCAL': [('LOCAL', local)], 'RULES': []}[mode]
     trail, costs = [], []
     result = None
@@ -366,9 +431,18 @@ def parse_nl_query(text, vocab: NlVocabulary, *, mode: str = 'RULES', api=None, 
         outcome, parsed = 'OK', None
         cost = 0.0 if name == 'LOCAL' else None   # an attempted paid call whose cost is not reported stays unknown
         try:
-            res = client.parse(text, vocab, timeout_ms)
+            res = client.parse(intent_text or text, vocab, timeout_ms)
             cost = res.cost_usd
             parsed = validate_parse(res.parsed, vocab)
+            if explicit is not None:
+                if explicit['time'] is not None:
+                    parsed['time'] = explicit['time']
+                for labels in (vocab.class_labels, vocab.color_labels):
+                    known = [label for label in explicit['target'] if label in labels]
+                    if known:
+                        parsed['target'] = [label for label in parsed['target'] if label not in labels] + known
+                if not explicit['unrecognized'] and explicit['target']:
+                    parsed['unrecognized'] = []
         except NlClientError as exc:
             outcome = exc.code
         except NlSchemaError:
@@ -385,10 +459,12 @@ def parse_nl_query(text, vocab: NlVocabulary, *, mode: str = 'RULES', api=None, 
             break
     if result is None:
         s = clock()
-        parsed = validate_parse(parse_rules(text, vocab, wall_window=wall_window), vocab)
+        parsed = validate_parse(explicit if explicit is not None else parse_rules(text, vocab), vocab)
         trail.append({'parser': 'RULES', 'outcome': 'OK', 'latency_ms': round((clock() - s) * 1000.0, 3)})
         costs.append(0.0)
         result = ('RULES', parsed)
+    if elapsed_window and result[1]['time'] is not None and not (explicit and explicit['time'] is not None):
+        result[1]['time'] = elapsed_window(result[1]['time'])
     total_cost = None if any(c is None for c in costs) else round(sum(costs), 9)
     return {'schema_version': SCHEMA_VERSION, **result[1], 'parser': result[0], 'latency_ms': round((clock() - t_start) * 1000.0, 3),
             'cost_usd': total_cost, 'fallback_trail': trail}

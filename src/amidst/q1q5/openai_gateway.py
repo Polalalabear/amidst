@@ -33,6 +33,8 @@ from amidst.q1q5.store import canonical_hash
 ENV_SWITCH = 'AMIDST_RECORDED_AGENT'
 API_MODEL = 'gpt-6.1-terra'            # D237 default
 PRICES = {'gpt-6.1-sol': (2.0, 10.0), 'gpt-6.1-terra': (1.0, 5.0), 'gpt-6-astra': (10.0, 50.0)}   # USD per Mtok (D237)
+NL_API_MODEL = 'gpt-4o-mini'
+NL_PRICES = {NL_API_MODEL: (0.15, 0.60)}
 AUTH_REF = 'issue:601#D306'
 CALLER = 'recorded_agent'
 QUEUE_DIRNAME = 'agent-gateway'
@@ -171,7 +173,7 @@ class GatewayProvider:
             return False, 'MODEL_NOT_ENABLED'
         return True, None
 
-    def generate(self, *, model, prompt, template, template_version, options, timeout_ms, expected_digest=None) -> CallResult:
+    def generate(self, *, model, prompt, template, template_version, options, timeout_ms, expected_digest=None, nl_schema=None) -> CallResult:
         _require(isinstance(model, str) and re.fullmatch(r'[A-Za-z0-9_.:/-]+', model), 'Invalid model tag')
         _require(all(isinstance(v, str) and v for v in (prompt, template, template_version)) and prompt.startswith(template + '\n'),
                  'Prompt and versioned template are required')
@@ -181,7 +183,9 @@ class GatewayProvider:
         wire = {'model': self.api_model, 'system': template, 'user': prompt[len(template) + 1:],
                 'max_output_tokens': MAX_OUTPUT_TOKENS}
         from amidst.q1q5.llm_guidance import Q5_MARKER, q5_schema
-        if template.startswith(Q5_MARKER):   # same guided output the Ollama path uses; built from the controller's own payload only
+        if nl_schema is not None:
+            wire.update(schema=nl_schema, purpose='nl_parse')
+        elif template.startswith(Q5_MARKER):   # same guided output the Ollama path uses; built from the controller's own payload only
             try:
                 wire['schema'] = wrap_schema(q5_schema(json.loads(wire['user'])))
             except (ValueError, KeyError, TypeError):
@@ -232,6 +236,8 @@ class GatewayProvider:
             resp_path.unlink()
         except OSError:
             pass
+        if nl_schema is not None:
+            record['est_cost_usd'] = doc.get('est_cost_usd')
         record['prompt_tokens'], record['completion_tokens'] = (doc.get(k) if type(doc.get(k)) is int else None for k in ('prompt_tokens', 'completion_tokens'))
         if isinstance(doc.get('api_model_id'), str) and re.fullmatch(r'[A-Za-z0-9_.:/-]{1,100}', doc['api_model_id']):
             record['api_model_id'] = doc['api_model_id']
@@ -533,6 +539,11 @@ class GatewayWorker:
             _require(type(max_out) is int and 1 <= max_out <= MAX_OUTPUT_TOKENS, 'bad token cap')
             deadline = req.get('deadline_unix')
             _require(isinstance(deadline, (int, float)), 'bad deadline')
+            purpose = req.get('purpose')
+            _require(purpose is None or purpose == 'nl_parse', 'invalid purpose')
+            if purpose == 'nl_parse':
+                from amidst.q1q5.nl_query_parse import SYSTEM_PROMPT
+                _require(system == SYSTEM_PROMPT, 'bad parse prompt')
             schema = req.get('schema')
             _require(schema is None or isinstance(schema, dict) and len(json.dumps(schema)) <= 65536 and not _LOCAL_PATH.search(json.dumps(schema)), 'bad schema')
         except GatewayError:
@@ -545,6 +556,8 @@ class GatewayWorker:
         if not self.env.get('OPENAI_API_KEY'):   # refuse before ApiGuard so a keyless attempt is never charged
             return self._late(rid, deadline, 'DENIED', 'NO_API_KEY')
         est_prompt = (len(system) + len(user)) // 3 + 50
+        if purpose == 'nl_parse':
+            est_prompt = (len(system) + len(user) + len(json.dumps(schema))) // 2 + 50
         api_model = req['model']
 
         usage = {}
@@ -555,7 +568,7 @@ class GatewayWorker:
             return {'text': text, 'api_model_id': served}, pt, ct
 
         try:
-            out = self.guard.run(CALLER, api_model, est_prompt, max_out, fn)
+            out = self.guard.run(purpose or CALLER, api_model, est_prompt, max_out, fn)
         except (socket.timeout, TimeoutError):
             return self._late(rid, deadline, 'TIMEOUT', 'TIMEOUT')
         except urllib.error.HTTPError as exc:   # never echo bodies or messages: they can carry request details
@@ -569,6 +582,8 @@ class GatewayWorker:
             return self._late(rid, deadline, 'ERROR', type(exc).__name__[:40])
         if not out.allowed:
             return self._late(rid, deadline, 'DENIED', out.reason)
+        if purpose == 'nl_parse':
+            usage['est_cost_usd'] = out.est_cost_usd
         return self._late(rid, deadline, 'OK', None, text=out.value['text'], api_model_id=out.value['api_model_id'], **usage)
 
     def _handle_service(self, req: dict, rid: str) -> str:
