@@ -217,7 +217,7 @@ export async function bootstrap(root=document,{api:providedApi=null,url=root.bas
         request.manual_seed=seed.observationId ? {observation_id:seed.observationId} : {track_ref:seed.trackRef,at_us:Math.trunc(seed.atUs)};
       }
       const result=await execute(request);
-      const text=result.ok?`${kind==='search'?'查找':'追蹤'}回應：${result.data.status}`:failureText(result.error?.code);if(coreFeedback)setRefusalFeedback(coreFeedback,text,result.ok?null:result.error?.code);return {ok:Boolean(result.ok),text,code:result.ok?null:result.error?.code??'REQUEST_FAILED'};
+      const text=result.ok?`${kind==='search'?'查找':'追蹤'}回應：${result.data.status}`:failureText(result.error?.code);if(coreFeedback)setRefusalFeedback(coreFeedback,text,result.ok?null:result.error?.code);return {ok:Boolean(result.ok),data:result.data,text,code:result.ok?null:result.error?.code??'REQUEST_FAILED'};
     }catch(error){const text=ERROR_TEXT[error.message]??`UNKNOWN · ${error.message}`;if(coreFeedback)coreFeedback.textContent=text;return {ok:false,text,code:error.message};}
   }
   context.submitCore=submitCore;context.subscribeCatalog=fn=>{catalogListeners.add(fn);return()=>catalogListeners.delete(fn);};

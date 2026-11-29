@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {chipsFromParse, planFromParse, createSpotlight, PARSER_MODES, UNRECOGNIZED_LABEL} from './nl-spotlight-model.mjs';
+import {chipsFromParse, planFromParse, createSpotlight, PARSER_MODES, spotlightPlaybackStart, UNRECOGNIZED_LABEL} from './nl-spotlight-model.mjs';
 import {loadSettings, normalizeSettings, DEFAULT_SETTINGS} from './ui-model.mjs';
 
 const run = {supported_classes: {class_labels: ['person', 'car'], aliases: {人: 'person', 車: 'car'}, color_vocabulary: {labels: ['red', 'blue']}},
@@ -11,9 +11,37 @@ const parse = (o = {}) => ({action: '追蹤', location: ['R1'], target: ['person
 test('chips show action, region label, class, colour, time and 未辨識 pieces', () => {
   const chips = chipsFromParse(parse({unrecognized: ['戴眼鏡']}), run);
   assert.deepEqual(chips.map(c => c.kind), ['action', 'location', 'target', 'target', 'time', 'unrecognized']);
-  assert.equal(chips[1].text, '西入口'); assert.equal(chips[2].text, '人物'); assert.equal(chips[3].text, '紅色'); assert.equal(chips[4].text, '0:00:10 – 0:00:30');
+  assert.equal(chips[1].text, '西入口'); assert.equal(chips[2].text, '人物'); assert.equal(chips[3].text, '紅色'); assert.equal(chips[4].text, '13:00:10 – 13:00:30');
   assert.equal(chips[5].text, `${UNRECOGNIZED_LABEL}：戴眼鏡`);
   assert.deepEqual(chipsFromParse(null, run), []);
+});
+
+test('preview and query form share the event clock, including fractional times', () => {
+  const parsed = parse({time: {start: 0.2, end: 1.2}});
+  const event = {...run, clock_mapping: {...run.clock_mapping, wall_origin: '2026-11-01T14:00:00+08:00'}};
+  assert.equal(chipsFromParse(parsed, event).find(c => c.kind === 'time').text, '14:00:00.2 – 14:00:01.2');
+  const {start, end} = planFromParse(parsed, event);
+  assert.deepEqual([start, end], ['14:00:00.2', '14:00:01.2']);
+  assert.equal(chipsFromParse(parsed, {...event, clock_mapping: null}).find(c => c.kind === 'time').text,
+    '錄影經過 0:00:00.2 – 0:00:01.2');
+});
+
+test('playback starts at the first observed match inside the requested window', () => {
+  const resolved_time = {source_range_us: [200_000, 2_000_000]};
+  const hits = [
+    {target_observed: false, source_range_us: [200_000, 500_000]},
+    {target_observed: true, source_range_us: [2_000_000, 2_000_000]},
+    {target_observed: true, source_range_us: [450_000, 650_000]},
+    {target_observed: true, source_range_us: [300_000, 500_000]},
+  ];
+  assert.equal(spotlightPlaybackStart('search', {resolved_time, hits}), 300_000);
+  assert.equal(spotlightPlaybackStart('search', {resolved_time, hits: hits.slice(0, 2)}), null);
+  const single_view = [
+    {kind: 'GAP', range_us: [200_000, 500_000]},
+    {kind: 'ON_CAMERA', range_us: [500_000, 700_000]},
+  ];
+  assert.equal(spotlightPlaybackStart('track', {resolved_time, single_view}), 500_000);
+  assert.equal(spotlightPlaybackStart('track', {resolved_time, single_view: single_view.slice(0, 1)}), null);
 });
 
 test('plan: search fills regions, class, colour and wall-clock times; track drops regions', () => {
@@ -71,6 +99,24 @@ test('controller: empty text does nothing; a failed parse keeps the bar open and
   const c = createSpotlight({parsePreview: async () => ({chips: []}), parseFinal: async () => { throw new Error('PARSE_FAILED'); }, apply() { throw new Error('must not apply'); }});
   c.open(); assert.equal(await c.submit(), false); c.setText('x'); assert.equal(await c.submit(), false);
   assert.equal(c.state.open, true); assert.equal(c.state.error, 'PARSE_FAILED'); assert.equal(c.state.status, 'error');
+});
+
+test('controller keeps the original sentence when a submitted query has no match', async () => {
+  let rejectQuery;
+  const c = createSpotlight({
+    parsePreview: async () => ({chips: []}),
+    parseFinal: async () => ({chips: [], parse: {}}),
+    apply: () => new Promise((_, reject) => { rejectQuery = reject; }),
+  });
+  c.open(); c.setText('下午兩點 紅衣人');
+  const pending = c.submit();
+  await Promise.resolve();
+  assert.equal(await c.submit(), false);
+  rejectQuery(new Error('NO_MATCH'));
+  assert.equal(await pending, false);
+  assert.equal(c.state.open, true);
+  assert.equal(c.state.text, '下午兩點 紅衣人');
+  assert.equal(c.state.error, 'NO_MATCH');
 });
 
 test('settings: nlParser defaults to the fixed-pattern parser and normalizes unknown values', () => {
