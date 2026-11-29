@@ -22,10 +22,10 @@ cat ~/amidst/local/demo-pin.json
 
 ### 2.1 準備候選 checkout
 
-磁碟可用空間要在 8 GiB 以上（8785 伺服器、B-05 播放器和依賴檢查都有這個保護值）。先設定後面各步沿用的變數：`SCRATCH` 是自己的 scratchpad 目錄，`TARGET_SHA` 是目標 commit 的完整 SHA，目前 pin 從本機 pin 檔讀。本流程需要已有 pin；第一次建立 pin 不在範圍內。
+磁碟可用空間要在 8 GiB 以上（8785 伺服器、B-05 播放器和依賴檢查都有這個保護值）。先設定後面各步沿用的變數：`SCRATCH` 是自己的 scratchpad 目錄，`TARGET_SHA` 是目標 commit 的完整 SHA，`DEMO_HOME` 是 8785 使用的 owned 套件（gate、停機前預檢和啟動**三處要用同一個值**），目前 pin 從本機 pin 檔讀。本流程需要已有 pin；第一次建立 pin 不在範圍內。
 
 ```bash
-SCRATCH=/path/to/scratchpad; TARGET_SHA=0000000000000000000000000000000000000000
+SCRATCH=/path/to/scratchpad; TARGET_SHA=0000000000000000000000000000000000000000; DEMO_HOME="$HOME/amidst/local/data/demo-owned-v1"
 ```
 
 ```bash
@@ -59,7 +59,7 @@ GATE_DIR="$HOME/amidst/local/evidence/gate-pin-$(date +%Y%m%d)-${TARGET_SHA:0:8}
 ```
 
 ```bash
-AMIDST_DEMO_HOME="$HOME/amidst/local/data/demo-owned-v1" AMIDST_ROOT_8CAM="$HOME/amidst/local/data/r004-4actor-natural-walk-eightcam-20261114/bundle/safe" python3 -B "$SCRATCH/gate/scripts/demo_gate.py" run --candidate "$SCRATCH/gate" --base "$PIN_SHA" --demo-checkout "$HOME/amidst" --clone-deps --out "$GATE_DIR"
+AMIDST_DEMO_HOME="$DEMO_HOME" AMIDST_ROOT_8CAM="$HOME/amidst/local/data/r004-4actor-natural-walk-eightcam-20261114/bundle/safe" python3 -B "$SCRATCH/gate/scripts/demo_gate.py" run --candidate "$SCRATCH/gate" --base "$PIN_SHA" --demo-checkout "$HOME/amidst" --clone-deps --out "$GATE_DIR"
 ```
 
 | 檢查（`RESULT.txt` 一行一項） | 內容 |
@@ -96,14 +96,14 @@ git -C ~/amidst fetch origin main
 ```
 
 ```bash
-env -u AMIDST_ROOT python3 -B "$SCRATCH/gate/scripts/demo_pin.py" verify --gate "$GATE_DIR/RESULT.txt" --head "$TARGET_SHA"
+env -u AMIDST_ROOT python3 -B "$SCRATCH/gate/scripts/demo_pin.py" verify --gate "$GATE_DIR/RESULT.txt" --head "$TARGET_SHA" --demo-home "$DEMO_HOME"
 ```
 
 ```bash
 git -C ~/amidst merge-base --is-ancestor HEAD "$TARGET_SHA" && git -C ~/amidst status --short && echo FAST_FORWARD_OK
 ```
 
-第二項用候選 checkout 的腳本驗「`approve` 會不會接受這份收據」：設定檔每一項全 PASS、`target` 等於 `TARGET_SHA`、必要收據齊全且雜湊相符；同時要求 gate 資料夾所在磁碟（也是 8785 `state` 的磁碟）可用空間 ≥ 8 GiB。**低於 8 GiB 就保留現行服務**：gate 的停工線是 5 GiB，可能 PASS 但停掉後的 8785 啟動不了（`DISK_BELOW_8_GIB`）。第三項要印出 `FAST_FORWARD_OK` 且之前沒有任何狀態行。
+第二項用候選 checkout 的腳本驗「`approve` 會不會接受這份收據」：設定檔每一項全 PASS、`target` 等於 `TARGET_SHA`、必要收據齊全且雜湊相符；同時要求 `DEMO_HOME` 的 `state` 目錄所在磁碟（8785 啟動時檢查的那顆）可用空間 ≥ 8 GiB。**低於 8 GiB 就保留現行服務**：gate 的停工線是 5 GiB，可能 PASS 但停掉後的 8785 啟動不了（`DISK_BELOW_8_GIB`）。第三項要印出 `FAST_FORWARD_OK` 且之前沒有任何狀態行。
 
 1. 8785 若在執行，在它的終端機分頁按 Ctrl-C 停掉（8785 直接從這個工作樹送前端檔案）。
 2. 備份舊 pin：
@@ -137,10 +137,10 @@ cd ~/amidst && env -u AMIDST_ROOT python3 scripts/demo_pin.py approve --approved
 在一個終端機分頁**前景**執行（背景啟動曾收到結束訊號停止；關掉分頁 8785 就停）：
 
 ```bash
-cd ~/amidst && env -u AMIDST_ROOT -u AMIDST_RECORDED_AGENT -u AMIDST_DEMO_ALLOW_UNPINNED ./start_445_demo.command --port 8785
+cd ~/amidst && env -u AMIDST_ROOT -u AMIDST_RECORDED_AGENT -u AMIDST_DEMO_ALLOW_UNPINNED AMIDST_DEMO_HOME="$HOME/amidst/local/data/demo-owned-v1" ./start_445_demo.command --port 8785
 ```
 
-啟動約需一到數分鐘。另一個分頁確認兩者都回 200（本機 shell 有代理，要加 `--noproxy '*'`）：
+啟動指令明寫 `AMIDST_DEMO_HOME`，避免沿用 shell 裡別的值（§2.1 的 `DEMO_HOME` 若不是預設值，這裡也要改成同一個）。啟動約需一到數分鐘。另一個分頁確認兩者都回 200（本機 shell 有代理，要加 `--noproxy '*'`）：
 
 ```bash
 curl --noproxy '*' -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8785/workbench-v2/

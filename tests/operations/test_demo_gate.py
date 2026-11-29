@@ -265,21 +265,32 @@ def test_verify_is_a_read_only_preview_of_approve(tmp_path, config, monkeypatch)
     gate.finalize()
     pin = tmp_path / 'pin/demo-pin.json'
     monkeypatch.setattr(demo_pin, 'PIN', pin)
-    free = {'bytes': 9 * 1024 ** 3}
-    monkeypatch.setattr(demo_pin.shutil, 'disk_usage', lambda path: shutil._ntuple_diskusage(0, 0, free['bytes']))
+    home = tmp_path / 'demo-home'
+    (home / 'state').mkdir(parents=True)
+    free = {home / 'state': 9 * 1024 ** 3}     # only the state folder's disk matters; every other disk is full
+    monkeypatch.setattr(demo_pin.shutil, 'disk_usage',
+                        lambda path: shutil._ntuple_diskusage(0, 0, free.get(Path(path), 0)))
     result = str(gate.out / 'RESULT.txt')
-    assert demo_pin.main(['verify', '--gate', result, '--head', HEAD]) == 0
-    free['bytes'] = int(7.9 * 1024 ** 3)       # the gate passed, but the demo could not start again
+
+    def verify(head=HEAD, demo_home=home):
+        return demo_pin.main(['verify', '--gate', result, '--head', head, '--demo-home', str(demo_home)])
+
+    assert verify() == 0
+    free[home / 'state'] = int(7.9 * 1024 ** 3)  # the gate passed, but the demo could not start again
     with pytest.raises(SystemExit, match='DISK_BELOW_8_GIB'):
-        demo_pin.main(['verify', '--gate', result, '--head', HEAD])
-    free['bytes'] = 9 * 1024 ** 3
+        verify()
+    free[home / 'state'] = 9 * 1024 ** 3
+    with pytest.raises(SystemExit, match='DEMO_STATE_FOLDER_MISSING'):
+        verify(demo_home=tmp_path / 'elsewhere')
     with pytest.raises(SystemExit, match='GATE_TARGET_IS_NOT_HEAD'):
-        demo_pin.main(['verify', '--gate', result, '--head', 'd' * 40])
+        verify('d' * 40)
     with pytest.raises(SystemExit, match='FULL_HEAD_SHA_REQUIRED'):
-        demo_pin.main(['verify', '--gate', result, '--head', HEAD[:8]])
+        verify(HEAD[:8])
+    with pytest.raises(SystemExit):              # the state disk can never be left unstated
+        demo_pin.main(['verify', '--gate', result, '--head', HEAD])
     (gate.out / 'logs/unit-pytest.log').unlink()
     with pytest.raises(SystemExit, match='EVIDENCE_MISSING_OR_CHANGED'):
-        demo_pin.main(['verify', '--gate', result, '--head', HEAD])
+        verify()
     assert not pin.exists()
 
 
