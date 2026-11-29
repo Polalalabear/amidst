@@ -28,6 +28,8 @@ MODELS="$LOCAL/data/demo-owned-v1/models/rtdetr"
 - 版本 `5e4c7a106d85ea72b4bcf20de8cb65bae63d791b` 含 #794、#798、#802。下載目錄修正前的整套無頭 Node 159 通過；Python 415 通過。A 選 B4-1／T、開始前後、轉視角、WASD、Esc 回選單、A 記錄下載和兩次錄製重播均驗證。A 的舊 grid／Esc 斷言按現行行為更新。B 以藍衣 RULES 句子、影像框／地圖／清單三種入口、改選／停止、下載與輪替驗收。B 測試重跑時下載移到一次性子目錄，避免讀取上一輪固定 session 的舊檔；在既有輸出目錄重跑 8/8 通過。
 - 真 LIVE handler 搭配合成 JPEG 的 B 無頭驗收，藍衣先在 `left`、遺失後第 47 tick 於 `entry` 進 `NEEDS_CONFIRM`，由 B 的改選與候選按鈕接回，第 48 tick 顯示 `entry・跟蹤中`，再停止。下載記錄有 start、reselect、pick、stop，協定違規 0。#676 原事件原因 `UNKNOWN`。
 - 另起獨立 LIVE port 以 B4-1／T 和本地 RT-DETR MPS 跑同一局，B 選藍衣後自動鎖定單一候選，回 TRACKING 後停止。A 11 ticks、B 10 ticks，協定違規與頁面錯誤皆 0。離線評分 `PARTIAL`，`MISPICK`，該段 7 ticks 為 `UNKNOWN`。10 筆評分器的 capture→B 延遲樣本含 2 筆缺 `t_display` 的 tick，p50／p95 為 1,240.8／1,507.3 ms，HUD 延遲同值。`/track/start`／`stop` 從瀏覽器操作到收到 HTTP headers 為 51.0／1,055.9 ms，各一次。輪詢對 `/infer` p95 的因果影響、C-7 逐步成本、人工阻擋腳本人物與正式環境表現未驗。沒有付費 LLM 呼叫，USD 0。
+- 未驗：#574 §8.5 的偵測延遲 p50／p95 本次未回報。
+- 未驗：#574 §8.6 的 B 紅衣雙候選→點選→追蹤→改選→停止流程本次未驗。真 RT-DETR 同局的操作紀錄只有 `start`、`stop`，由系統自動鎖定單一候選，沒有點選或改選。
 
 ## LOCAL 收據與重建
 
