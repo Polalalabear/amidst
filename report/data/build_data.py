@@ -40,6 +40,7 @@ E3CASES = "docs/operations/E3_CASES_20261122.md"
 E3PRE = "docs/evaluation/E3_PREREGISTRATION_20261122.md"
 Q13 = "docs/evaluation/Q1Q3_FUNCTIONAL_20_20261124.md"
 VEGA_RESULT = "report/data/e8_vega_results.json"
+VEGADOC = "docs/operations/E8_VEGA_VISUAL_PATROL_DECISION_20261129.md"
 
 _cache: dict[str, list[str]] = {}
 SOURCES: list[dict] = []  # number -> file -> line
@@ -63,6 +64,31 @@ def cite(key: str, value, path: str, fragment: str, note: str = ""):
     ln = find(path, fragment)
     SOURCES.append({"key": key, "value": value, "path": path, "line": ln, "evidence": fragment, "note": note})
     return value
+
+
+_json_cache: dict[str, dict] = {}
+
+
+def jget(path: str, pointer: str):
+    """Value at a JSON pointer (``/a/b/0``) in a committed JSON file."""
+    if path not in _json_cache:
+        _json_cache[path] = json.loads((ROOT / path).read_text(encoding="utf-8"))
+    node = _json_cache[path]
+    for part in pointer.strip("/").split("/"):
+        node = node[int(part)] if isinstance(node, list) else node[part]
+    return node
+
+
+def jcite(key: str, path: str, pointer: str, note: str = ""):
+    """Record a number read from a JSON file; the source is ``path:pointer``."""
+    value = jget(path, pointer)
+    SOURCES.append({"key": key, "value": value, "path": path, "line": pointer, "evidence": "JSON pointer",
+                    "note": note})
+    return value
+
+
+def vega_complete() -> bool:
+    return (ROOT / VEGA_RESULT).exists() and jget(VEGA_RESULT, "/status") == "COMPLETE"
 
 
 def cells(line: str) -> list[str]:
@@ -195,10 +221,19 @@ def build_groups():
                   n_segments=28, follow_rate=round(num(c[1]) / 100, 4), wrong_person_s=num(c[2]),
                   wrong_camera_s=num(c[3]), lost_s=num(c[4]), blind_false_lock_s=num(c[5]),
                   dp_correct=num(c[6]), dp_total=116)
-    for g, d in [("B1", "規則追蹤與換鏡（同時點參照）"), ("VEGA", "Laya Vega 視覺輪巡（1 Hz）")]:
+    vega_groups = [("B1_same_time", "B1", "規則追蹤與換鏡，與 Vega 同時點（1 Hz）取樣"),
+                   ("B1_5Hz", "B1_5Hz", "規則追蹤與換鏡，原 5 Hz（展示參照）"),
+                   ("VEGA", "VEGA", "Laya Vega 視覺輪巡，1 Hz 品質重播"),
+                   ("VEGA_PERIOD", "VEGA_PERIOD", "Laya Vega 視覺輪巡，以實測 0.6 s 週期重播")]
+    for key, g, d in vega_groups:
         rec = {c: "" for c in GROUP_COLS}
         rec.update(experiment="E8_VEGA", experiment_name=NAME_VEGA, dataset="E3-C2、E3-C1、E6-S03（3 段）",
                    group=g, group_desc=d, status="PENDING", n_segments=3, source_path=VEGA_RESULT, source_line="")
+        if vega_complete():
+            ptr = f"/{jget(VEGA_RESULT, '/final_run')}/groups/{key}"
+            vals = {f: jcite(f"E8_VEGA.{g}.{f}", VEGA_RESULT, f"{ptr}/{f}")
+                    for f in ("follow_rate", "wrong_person_s", "wrong_camera_s", "lost_s", "blind_false_lock_s")}
+            rec.update(vals, status=jget(VEGA_RESULT, "/stop_rule"), source_line=ptr)
         GROUPS.append(rec)
 
 
@@ -321,6 +356,118 @@ def build_hypotheses():
     h("E8", NAME_E8, "S2", "laya_typed@L2 − NEAREST_RED（單點）", "多數決正確差", "+0.86 個百分點", "",
       "Holm 調整後 p = 1.000", "家族層級符號翻轉；Holm m=13", "無法判斷", E8R, "多 0.86 個百分點，S2 的 Holm 調整後 p=1.000")
     return H
+
+
+# ---------------------------------------------------------------- visual patrol (Vega)
+VEGA_CASE_COLS = ["run", "segment", "group", "follow_rate", "wrong_camera_s", "wrong_person_only_s", "lost_s",
+                  "false_lock_s", "visible_s", "correct_samples", "visible_samples", "source_path", "source_line"]
+
+
+def build_vega(H: list, L: list, E: list) -> list[dict]:
+    """Visual patrol results from report/data/e8_vega_results.json (final run) and its decision document."""
+    if not vega_complete():
+        return []
+    run = jget(VEGA_RESULT, "/final_run")
+    rows = []
+    for seg in jget(VEGA_RESULT, "/segments"):
+        for grp in ("B1_1HZ", "B1_5HZ", "VEGA_1HZ", "VEGA_PERIOD"):
+            ptr = f"/{run}/per_case/{seg}/scores/{grp}"
+            sc = jget(VEGA_RESULT, ptr)
+            rows.append({"run": run, "segment": seg, "group": grp, **{k: sc.get(k, "") for k in VEGA_CASE_COLS[3:9]},
+                         "source_path": VEGA_RESULT, "source_line": ptr})
+            for k in ("follow_rate", "wrong_camera_s"):
+                SOURCES.append({"key": f"E8_VEGA.{seg}.{grp}.{k}", "value": sc[k], "path": VEGA_RESULT, "line": ptr,
+                                "evidence": "JSON pointer", "note": ""})
+    for grp, label in (("B1_same_time", "B1_1HZ"), ("B1_5Hz", "B1_5HZ"), ("VEGA", "VEGA_1HZ"),
+                       ("VEGA_PERIOD", "VEGA_PERIOD")):
+        ptr = f"/{run}/groups/{grp}"
+        g = jget(VEGA_RESULT, ptr)
+        rows.append({"run": run, "segment": "合計（3 段）", "group": label,
+                     **{k: g.get(k, "") for k in ("follow_rate", "wrong_camera_s", "wrong_person_only_s", "lost_s",
+                                                  "visible_s", "correct_samples", "visible_samples")},
+                     "false_lock_s": g["blind_false_lock_s"], "source_path": VEGA_RESULT, "source_line": ptr})
+        jcite(f"E8_VEGA.{grp}.correct_samples", VEGA_RESULT, f"{ptr}/correct_samples")
+        jcite(f"E8_VEGA.{grp}.visible_samples", VEGA_RESULT, f"{ptr}/visible_samples")
+
+    # stop rule and expansion gate (pre-declared), as verdict rows
+    sr = f"/{run}/stop_rule"
+    n2 = jcite("E8_VEGA.stop.rounds_2plus", VEGA_RESULT, f"{sr}/counts/rounds_2plus")
+    for metric, count_key, rate_key in (("2 個以上候選時棄答", "abstain", "abstain_rate"),
+                                        ("2 個以上候選時選第一個選項", "chose_first_option", "first_option_rate"),
+                                        ("倒序探針改選新的第一個選項", "probe_chose_new_first_option",
+                                         "probe_new_first_rate")):
+        cnt = jcite(f"E8_VEGA.stop.{count_key}", VEGA_RESULT, f"{sr}/counts/{count_key}")
+        thr = jcite(f"E8_VEGA.stop.threshold.{rate_key}", VEGA_RESULT, f"{sr}/thresholds/{rate_key}")
+        hit = rate_key in jget(VEGA_RESULT, f"{sr}/triggered")
+        H.append(dict(zip(HYP_COLS, ["E8_VEGA", NAME_VEGA, "停止規則", "Vega（3 段合計）", metric,
+                                     f"{cnt}/{n2}", f"門檻 ≥ {thr:.2f}", "", "預先宣告的停止規則（任一觸發即停止）",
+                                     "觸發" if hit else "未觸發", VEGA_RESULT, f"{sr}/counts/{count_key}"])))
+    H.append(dict(zip(HYP_COLS, ["E8_VEGA", NAME_VEGA, "停止規則", "Vega（3 段合計）", "判定",
+                                 jcite("E8_VEGA.stop.verdict", VEGA_RESULT, f"{sr}/verdict"), "", "",
+                                 "預先宣告的停止規則", "停止此線（STOP）", VEGA_RESULT, f"{sr}/verdict"])))
+    ex = f"/{run}/expansion/checks"
+    for chk, label in (("wrong_camera_fewer", "錯鏡秒少於同時點 B1"), ("follow_rate_not_lower", "跟對率不低於 B1"),
+                       ("lost_not_more", "失聯秒不多於 B1"), ("latency_p95_le_1s", "端到端暖機 p95 ≤ 1 s")):
+        ok = jcite(f"E8_VEGA.expansion.{chk}", VEGA_RESULT, f"{ex}/{chk}")
+        H.append(dict(zip(HYP_COLS, ["E8_VEGA", NAME_VEGA, "擴跑門檻", "Vega − B1（同時點，3 段合計）", label,
+                                     "通過" if ok else "未通過", "", "", "四項都通過才擴跑到 28 段",
+                                     "通過" if ok else "未通過", VEGA_RESULT, f"{ex}/{chk}"])))
+    jcite("E8_VEGA.expand_to_28", VEGA_RESULT, f"/{run}/expansion/expand_to_28")
+
+    # open-loop choice quality (answers not applied)
+    cq = f"/{run}/choice_quality_open_loop"
+    for k in ("rounds_2plus", "rounds_with_qualifying_box", "vega_choice_hits", "probe_choice_hits",
+              "always_first_option_hits", "uniform_random_expected_hits"):
+        jcite(f"E8_VEGA.choice.{k}", VEGA_RESULT, f"{cq}/{k}")
+    for k in ("confidence_2plus_median", "confidence_2plus_max", "unbound"):
+        jcite(f"E8_VEGA.reply.{k}", VEGA_RESULT, f"/{run}/reply_stats/{k}")
+    jcite("E8_VEGA.stop.probe_same_choice", VEGA_RESULT, f"{sr}/counts/probe_same_choice")
+    jcite("E8_VEGA.r1.unbound", VEGA_RESULT, f"/{run}/vs_r1/unbound/r1")
+    jcite("E8_VEGA.r1.first_option_rate", VEGA_RESULT, f"/{run}/vs_r1/first_option_rate/r1")
+    jcite("E8_VEGA.diag.choice", VEGA_RESULT, f"/{run}/diag_e3c2_t78/status")
+
+    # design facts from the decision document
+    cite("E8_VEGA.design.rounds", 129, VEGADOC, "按 1 Hz 跑 129 次連續判斷")
+    cite("E8_VEGA.design.rounds_per_case", "60／40／29", VEGADOC, "E3-C1 60、E3-C2 40、E6-S03 29，共 129")
+    cite("E8_VEGA.design.crop", "64×128", VEGADOC, "人物裁圖放大到 64×128，拼圖寬 1280 px")
+    cite("E8_VEGA.design.mosaic_width_px", 1280, VEGADOC, "人物裁圖放大到 64×128，拼圖寬 1280 px")
+    cite("E8_VEGA.design.reader", "0.8B", VEGADOC, "載入預設 0.8B reader `nandakishorm/vega-U`")
+    cite("E8_VEGA.design.package", "vegaml[vision]==0.20.1", VEGADOC, "套件固定 `vegaml[vision]==0.20.1`")
+    cite("E8_VEGA.r1.token_limit", 256, VEGADOC, "靜默截在前 256 個 reader token")
+    cite("E8_VEGA.r1.prompt_chars", "1,055–2,138", VEGADOC, "r1 每輪題目 1,055–2,138 字元")
+    cite("E8_VEGA.r1.question_token_min", 369, VEGADOC, "保守估計 129 輪的題目都在第 369 個 token 之後")
+    cite("E8_VEGA.r2.prompt_tokens", "157–159", VEGADOC, "保守估計 157–159 token")
+    cite("E8_VEGA.r2.reject_tokens", 200, VEGADOC, "超過 200 token 的請求直接拒送")
+    cite("E8_VEGA.gate.p95_s", 1, VEGADOC, "1 Hz 可運行的門檻是端到端 p95 ≤ 1 秒")
+
+    # latency (final run; r1 for comparison)
+    lat = f"/{run}/latency"
+    hw = jget(VEGA_RESULT, f"{lat}/hardware")
+    for metric, k in (("end-to-end warm p50 (s)", "end_to_end_warm_p50_s"),
+                      ("end-to-end warm p95 (s)", "end_to_end_warm_p95_s"),
+                      ("Vega call warm p95 (s)", "vega_call_warm_p95_s"),
+                      ("detector side warm p95 (s)", "detector_side_warm_p95_s"),
+                      ("mosaic warm p95 (s)", "mosaic_warm_p95_s"),
+                      ("cold start (s)", "cold_start_s"), ("candidate period (s)", "candidate_period_s"),
+                      ("expired rate", "expired_rate"), ("warm rounds", "n_warm")):
+        v = jcite(f"E8_VEGA.latency.{k}", VEGA_RESULT, f"{lat}/{k}")
+        L.append({"experiment": "E8_VEGA", "group": f"VEGA ({run})", "metric": metric,
+                  "value": round(v, 3) if isinstance(v, float) else v, "platform": hw,
+                  "source_path": VEGA_RESULT, "source_line": f"{lat}/{k}"})
+    for k in ("end_to_end_warm_p50_s", "end_to_end_warm_p95_s", "candidate_period_s"):
+        jcite(f"E8_VEGA.r1.latency.{k}", VEGA_RESULT, f"/r1/latency/{k}")
+
+    # LOCAL evidence (SHA-256 recorded in the results file)
+    for r in ("r1", "r2"):
+        src = jget(VEGA_RESULT, f"/{r}/source")
+        E.append({"experiment": "E8_VEGA", "local_path": src["run_zip"], "kind": f"run zip（{r}）",
+                  "sha256": src["run_zip_sha256"], "count_size": "", "rebuildable": "否（Colab GPU 執行輸出）",
+                  "source_path": VEGA_RESULT, "source_line": f"/{r}/source/run_zip_sha256"})
+        if "score" in src:
+            E.append({"experiment": "E8_VEGA", "local_path": src["score"], "kind": f"評分結果（{r}）",
+                      "sha256": src["score_sha256"], "count_size": "", "rebuildable": "可由評分器在 Mac 重算",
+                      "source_path": VEGA_RESULT, "source_line": f"/{r}/source/score_sha256"})
+    return rows
 
 
 # ---------------------------------------------------------------- latency, cost, misc prose numbers
@@ -524,7 +671,8 @@ HARDWARE = {
                "models": ["convaiinnovations/laya @246177e5（laya_text、laya_typed）", "Qwen/Qwen2.5-VL-3B-Instruct"]},
         "E8": {"platform": "Colab NVIDIA L4、bf16，notebook 2026-11-28-e8-r4，推論程式 pin 62981f08；評分在 Mac",
                "models": ["laya_text、laya_typed（convaiinnovations/laya）", "Qwen2.5-VL-3B", "Qwen2.5-VL-7B"]},
-        "E8_VEGA": {"platform": "PENDING（Colab GPU，RT-DETR 與 Vega 同卡）", "models": ["Laya Vega 預設 0.8B reader"]},
+        "E8_VEGA": {"platform": "Colab NVIDIA L4，同程序 RT-DETR＋Vega；評分在 Mac",
+                    "models": ["Laya Vega 預設 0.8B reader nandakishorm/vega-U（vegaml[vision]==0.20.1）"]},
     },
 }
 
@@ -538,6 +686,15 @@ def build_hardware():
     hw["experiments"]["E8"]["source"] = f"{E8R}:{find(E8R, '執行紀錄是 NVIDIA L4、bf16')}"
     hw["experiments"]["E3"]["source"] = f"{F4}:{find(F4, '## 9. 花費（ApiGuard，`gpt-6.1-terra`）')}"
     hw["experiments"]["E6"]["source"] = f"{E6REC}:{find(E6REC, '| 模型 | `gpt-6.1-terra`')}"
+    if vega_complete():
+        run = jget(VEGA_RESULT, "/final_run")
+        hw["experiments"]["E8_VEGA"].update(
+            source=f"{VEGADOC}:{find(VEGADOC, '套件固定 `vegaml[vision]==0.20.1`')}",
+            hardware=jget(VEGA_RESULT, f"/{run}/latency/hardware"),
+            notebook=jget(VEGA_RESULT, f"/{run}/source/notebook"),
+            inference_commit=jget(VEGA_RESULT, f"/{run}/source/git_commit"),
+            pack_manifest_sha256=jget(VEGA_RESULT, f"/{run}/source/pack_manifest_sha256"),
+            hardware_source=f"{VEGA_RESULT}:/{run}/latency/hardware")
     return hw
 
 
@@ -603,6 +760,7 @@ def build() -> dict[str, str]:
     costs = build_costs()
     build_misc()
     ev = build_evidence()
+    vega_cases = build_vega(hyps, lat, ev)
     files = {
         "group_results.csv": to_csv(GROUPS, GROUP_COLS),
         "hard_scenario_per_segment.csv": to_csv(segs, SEG_COLS),
@@ -612,6 +770,7 @@ def build() -> dict[str, str]:
         "latency.csv": to_csv(lat),
         "costs.csv": to_csv(costs),
         "evidence_index.csv": to_csv(ev),
+        "e8_vega_per_case.csv": to_csv(vega_cases, VEGA_CASE_COLS),
         "number_sources.csv": to_csv(SOURCES, ["key", "value", "path", "line", "evidence", "note"]),
         "hardware_versions.json": json.dumps(build_hardware(), ensure_ascii=False, indent=2) + "\n",
         "scoring_definitions.json": json.dumps(SCORING, ensure_ascii=False, indent=2) + "\n",

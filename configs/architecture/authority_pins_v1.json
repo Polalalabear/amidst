@@ -1311,6 +1311,20 @@
       "requires_commit": "3576846fe61d4b2121c00b18854d533fed9decee",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "交接指向更新為 20261128（D424）。登記不等於核准"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "c50fa6d7766afa23504d8286d5be453ba578a924cd4fe5d54268b862af76c794",
+      "requires_commit": "64ff4a2ed2826c9bf9aee6b11e6b32faf718b9d5",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "D429：CLAUDE.md 記錄 Neon／agy 用法；AGENTS.md、CLAUDE.md 交接指向 20261129b（#829）"
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "961b4300ca5df34b1d90888e73537ca7b8ebe3083eb12825779ffaac401c92fb",
+      "requires_commit": "64ff4a2ed2826c9bf9aee6b11e6b32faf718b9d5",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "D429：CLAUDE.md 記錄 Neon／agy 用法；AGENTS.md、CLAUDE.md 交接指向 20261129b（#829）"
     }
   ]
 }
