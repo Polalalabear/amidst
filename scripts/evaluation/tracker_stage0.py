@@ -10,11 +10,13 @@ timestamps, so the same inputs give the same bytes. Identity stays UNCONFIRMED.
 from __future__ import annotations
 
 import argparse
+import contextlib
+import copy
 import hashlib
 import json
 import math
 import sys
-import tempfile
+import types
 from collections import Counter, defaultdict, deque
 from fractions import Fraction
 from pathlib import Path
@@ -29,6 +31,7 @@ from e6_verdict_run import window_ticks  # noqa: E402
 from amidst.evaluation import e6_verdict as V  # noqa: E402
 from amidst.evaluation import e8_handoff as H  # noqa: E402
 from amidst.evaluation import e8_score as S8  # noqa: E402
+from amidst.live_mode import tracker as live_tracker  # noqa: E402
 
 SCHEMA = 'amidst.tracker-stage0.v1'
 SCORER = ROOT / 'src' / 'amidst' / 'evaluation' / 'e3_scoring.py'
@@ -40,6 +43,10 @@ B1_GRAPH_SHA = '9896be113bf6e2b5f2d9344f1227484674fda2c2bb983d32a70d8ffcc4adfc7e
 CLASS_GRAPH_SHA = 'e250413a0d0a2aeb61bd98bb1763236b1e39127f919cee1ee3ca3bd906b78409'
 # The same 28-line list for the approved §7.7 set: 16 rebuilt E3 files (e3_gt_rebuild.mjs, deterministic) + 12 E6 originals.
 REBUILT_GT_LIST_SHA = 'd29f30614cbf9c65d424715fce03ede8d892c3517b0df65bffc505104d1bfb69'
+NO_CATALOG_FILE = Path('/dev/null/calibration-is-passed-in-memory')       # cannot exist: a replay that re-read a file would fail
+CODE_FILES = ('scripts/evaluation/tracker_stage0.py', 'src/amidst/evaluation/e8_handoff.py', 'src/amidst/evaluation/e8_requests.py',
+              'scripts/evaluation/e3_f4_run.py', 'scripts/evaluation/e3_f4_score.py', 'src/amidst/live_mode/server.py',
+              'src/amidst/live_mode/tracker.py', 'scripts/evaluation/e3_gt_rebuild.mjs')
 GT_LIST_SHA = 'bea9a8fe84d8b3ce30c08f1e339ce9e29f53e78b4f068b431a229d2eefb06f8f'  # 28 'case_id sha256' lines (E8 r1)
 E8_B1 = {'follow_rate': 0.7534, 'wrong_person_s': 130.2, 'wrong_camera_s': 84.4, 'lost_s': 138.4, 'false_lock_s': 117.2,
          'dp_correct': 62, 'dp_n': 116}
@@ -81,6 +88,26 @@ def read_pinned(path: Path, want_sha: str, code: str) -> bytes:
     if hashlib.sha256(raw).hexdigest() != want_sha:
         raise SystemExit(f'{code} {Path(path).name}')
     return raw
+
+
+def load_scorer(path: Path = SCORER, want_sha: str = F4.SCORER_SHA):
+    """The pinned scorer (acacce39...) executed from the bytes that were hashed."""
+    raw = read_pinned(path, want_sha, 'SCORER_SHA_MISMATCH')
+    module = types.ModuleType('e3_scoring_pinned')
+    sys.modules[module.__name__] = module                    # dataclasses need the module registered
+    exec(compile(raw, str(path), 'exec'), module.__dict__)
+    return module
+
+
+@contextlib.contextmanager
+def calibration(cameras: list):
+    """``e3_f4_run.replay`` loads the camera catalog by path on every call; hand it the verified calibration instead."""
+    original = live_tracker.load_cameras
+    live_tracker.load_cameras = lambda arg=None: copy.deepcopy(cameras)
+    try:
+        yield
+    finally:
+        live_tracker.load_cameras = original
 
 
 def load_graph(path: Path, want_sha: str) -> dict:
@@ -419,8 +446,7 @@ def f4_case_differences(per_case: dict, report: dict) -> tuple[int, list]:
     return compared, bad
 
 
-def load_inputs(pack: PinnedPack, idx: dict, gt_dirs: list[Path], workdir: Path) -> dict:
-    """``workdir``: a private folder for the one file the replay re-opens by path (the camera catalog, written from verified bytes)."""
+def load_inputs(pack: PinnedPack, idx: dict, gt_dirs: list[Path]) -> dict:
     cases = json.loads(pack.read('part2/cases.json'))
     gt, gt_sha, source, pins = {}, {}, {}, original_pins()
     for cid in sorted(cases):
@@ -436,14 +462,12 @@ def load_inputs(pack: PinnedPack, idx: dict, gt_dirs: list[Path], workdir: Path)
     listing = ''.join(f'{cid} {gt_sha[cid]}\n' for cid in sorted(gt_sha))
     def lines(rel):
         return [json.loads(x) for x in pack.read(rel).decode().splitlines() if x.strip()]
-    catalog = Path(workdir) / 'cameras.catalog.json'
-    catalog.write_bytes(pack.read('part2/cameras.catalog.json'))
     return {'cases': cases, 'dps': idx['decision_points'], 'gt': gt, 'gt_sha256': gt_sha, 'gt_source_by_case': source,
             'gt_list_sha256': hashlib.sha256(listing.encode()).hexdigest(),
             'ticks': {c: lines(m['ticks']) for c, m in cases.items()},
             'b1': {c: json.loads(pack.read(m['b1_frozen']))['rows'] for c, m in cases.items()},
             'scene': {c: json.loads(pack.read(m['scene'])) for c, m in cases.items()},
-            'catalog': catalog}
+            'cameras': json.loads(pack.read('part2/cameras.catalog.json'))['cameras']}
 
 
 def regimes(inp: dict) -> dict:
@@ -557,7 +581,8 @@ def replay_arm(S, inp: dict, graph: dict, mode: str | None, only: str | None) ->
             dec = OracleDecider(S, {t['tick']: t for t in inp['gt'][cid]['ticks']}, mode=mode, only_trigger=only, case_id=cid,
                                 dataset_group=meta['dataset_group'], camera_ids=meta['cameras'],
                                 cands_by_tick={r['tick']: r['cands'] for r in rows})
-        res = H.run_case(rows, meta['cameras'], inp['catalog'], graph, inp['scene'][cid], dec)
+        with calibration(inp['cameras']):
+            res = H.run_case(rows, meta['cameras'], NO_CATALOG_FILE, graph, inp['scene'][cid], dec)
         rows_by_case[cid] = res['rows']
         if dec is not None:
             info['diagnostics'].update(dec.diag)
@@ -643,17 +668,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument('--f4-report', type=Path, help='local/evidence/f4-658-20261122/report.json (required with rebuilt GT)')
     ap.add_argument('--out', type=Path, required=True)
     a = ap.parse_args(argv)
-    with tempfile.TemporaryDirectory() as work:
-        return run(a, Path(work))
-
-
-def run(a: argparse.Namespace, work: Path) -> int:
+    code = {p: sha_file(ROOT / p) for p in CODE_FILES}               # before anything is computed; checked again before writing
     b1_graph, class_graph = load_graph(B1_GRAPH, B1_GRAPH_SHA), load_graph(CLASS_GRAPH, CLASS_GRAPH_SHA)
     idx = json.loads(read_pinned(a.mac_index, MAC_INDEX_SHA, 'G0A_PIN_MISMATCH'))
     pack = PinnedPack(a.pack, PACK_MANIFEST_SHA)
     n_files = pack.verify_all()
-    S = F4.load_scorer(SCORER)
-    inp = load_inputs(pack, idx, a.gt_dir, work)
+    S = load_scorer()
+    inp = load_inputs(pack, idx, a.gt_dir)
     gt_set = check_gt_set(inp)
     check_tick_coverage(inp)
     pinned = gt_set == 'original'
@@ -684,12 +705,10 @@ def run(a: argparse.Namespace, work: Path) -> int:
                        'gt_source': gt_set, 'gt_source_by_case': inp['gt_source_by_case'],
                        'gt_pinned_to_e8_r1': pinned, 'gt_list_sha256': inp['gt_list_sha256'], 'gt_sha256': inp['gt_sha256'],
                        'scorer_sha256': F4.SCORER_SHA, 'b1_graph_sha256': B1_GRAPH_SHA, 'class_graph_sha256': CLASS_GRAPH_SHA},
-            'code_sha256': {p: sha_file(ROOT / p) for p in ('scripts/evaluation/tracker_stage0.py',
-                            'src/amidst/evaluation/e8_handoff.py', 'src/amidst/evaluation/e8_requests.py',
-                            'scripts/evaluation/e3_f4_run.py', 'scripts/evaluation/e3_f4_score.py',
-                            'src/amidst/live_mode/server.py', 'src/amidst/live_mode/tracker.py',
-                            'scripts/evaluation/e3_gt_rebuild.mjs')},
+            'code_sha256': code,
             'parameters': {'v_max_mps': V_MAX, 'tolerance_m': NEAR_M, 'overlap_iou': OVERLAP_IOU, 'tick_s': TICK_S}}
+    if code != {p: sha_file(ROOT / p) for p in CODE_FILES}:
+        raise SystemExit('CODE_CHANGED_DURING_RUN')
     a.out.mkdir(parents=True, exist_ok=True)
     segments = res['breakdown']['wrong_camera'].pop('segments')
     dump(a.out / 'breakdown.json', {**meta, 'b1': res['b1'], 'breakdown': res['breakdown'], 'verdicts': res['verdicts']})

@@ -11,7 +11,7 @@ sys.path.insert(0, str(ROOT / 'scripts' / 'evaluation'))
 
 import tracker_stage0 as T  # noqa: E402
 
-S = T.F4.load_scorer(T.SCORER)
+S = T.load_scorer()
 
 ADJ = T.camera_adjacency(
     {'transitions': [{'from_camera_id': 'CAM_A', 'to_camera_id': 'CAM_B'}, {'from_camera_id': 'CAM_B', 'to_camera_id': 'CAM_C'}]},
@@ -150,11 +150,9 @@ def box_at(cam_x, x):
     return [u - 8, 50.0, u + 8, 90.0]
 
 
-def synthetic(tmp_path, n=60):
+def synthetic(n=60):
     """T walks +x on CAM_A and leaves; A (same colour) stands nearby on both cameras; T is hidden for a while, then on CAM_B."""
     cams = {'CAM_A': 0.0, 'CAM_B': 8.0}
-    catalog = tmp_path / 'cameras.json'
-    catalog.write_text(json.dumps({'cameras': [camera(c, x) for c, x in cams.items()]}))
     ticks, gt_ticks = [], []
     for k in range(n):
         people = {'T': 0.1 * k, 'A': -3.0 if k < 3 else min(0.1 * k + 2.0, 5.0)}
@@ -171,17 +169,19 @@ def synthetic(tmp_path, n=60):
         ticks.append({'tick': k, 'dets': dets, 'cands': cands})
         gt_ticks.append({'tick': k, 'actors': actors})
     graph = {'cameras': [{'camera_id': c} for c in cams], 'transitions': [{'from_camera_id': 'CAM_A', 'to_camera_id': 'CAM_B'}]}
+    calib = [camera(c, x) for c, x in cams.items()]
     inp = {'cases': {'S1': {'family': 'S', 'dataset_group': 'e3', 'cameras': list(cams)}},
            'dps': [{'case_id': 'S1', 'base_id': 'S1|t30', 'tick': 30, 'type': 'REAPPEAR', 'gt_regime_frozen': None}],
            'gt': {'S1': {'actor_id': 'T', 'ticks': gt_ticks}}, 'ticks': {'S1': ticks}, 'scene': {'S1': {'overlaps': []}},
-           'catalog': catalog}
+           'cameras': calib}
     rows, _ = T.replay_arm(S, inp, graph, None, None)
     inp['b1'] = rows
     return inp, graph
 
 
-def test_closed_loop_oracle_and_breakdown_are_exhaustive_and_deterministic(tmp_path):
-    inp, graph = synthetic(tmp_path)
+def test_closed_loop_oracle_and_breakdown_are_exhaustive_and_deterministic():
+    original = T.live_tracker.load_cameras
+    inp, graph = synthetic()
     first = T.analyze(S, inp, graph, graph)
     b1, arms = first['b1']['totals'], first['arms']
     assert b1['wrong_person_s'] + b1['false_lock_s'] > 0                      # B1 follows the same-colour person
@@ -197,6 +197,8 @@ def test_closed_loop_oracle_and_breakdown_are_exhaustive_and_deterministic(tmp_p
     assert set(arms) == set(T.ARMS)
     assert set(arms['ORACLE_PERFECT@AMBIGUOUS_ONLY'].get('asks') or {}) <= {'AMBIGUOUS'}
     assert json.dumps(first, sort_keys=True) == json.dumps(T.analyze(S, inp, graph, graph), sort_keys=True)
+    assert T.live_tracker.load_cameras is original                             # the replay patch is undone
+    assert not T.NO_CATALOG_FILE.exists()
 
 
 def test_ambiguous_only_ignores_other_triggers():
@@ -236,6 +238,14 @@ def test_gt_source_accepts_only_pinned_originals_or_listed_rebuilds(tmp_path):
     (tmp_path / 'SHA256SUMS').write_text(f'{digest}  gt-boxes/E3-A1.a-log.json\n')
     assert T.gt_source_of('E3-A1', path, raw, doc, {}) == 'rebuilt'
     assert len(T.original_pins()) >= 28
+
+
+def test_scorer_runs_the_hashed_bytes(tmp_path):
+    assert T.load_scorer().classify(T.load_scorer().Tick(0, None, visible=frozenset({'CAM_A'}))) == 'LOST'
+    changed = tmp_path / 'e3_scoring.py'
+    changed.write_bytes(T.SCORER.read_bytes() + b'\n')
+    with pytest.raises(SystemExit, match='SCORER_SHA_MISMATCH'):
+        T.load_scorer(changed)
 
 
 def test_graph_must_be_the_preregistered_bytes(tmp_path):
