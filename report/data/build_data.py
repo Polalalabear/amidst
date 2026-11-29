@@ -529,9 +529,11 @@ def build_e8b_hypotheses(H: list) -> None:
         add("停止規則", f"{label}（3 段合計）", "判定", stop, "", "", "預先宣告的停止規則（任一觸發即停止）",
             "未觸發" if not jget(VEGA_RESULT, f"{base}/stop_rule/triggered") else "觸發", f"{base}/stop_rule/verdict")
         for chk, name in EXPANSION_CHECKS:
+            if key == "OAI" and chk == "latency_p95_le_1s":  # not a warm-up-excluded measurement
+                name = "端到端 p95 ≤ 1 s（跨硬體估計）"
             ok = jcite(f"E8B.{key}.expansion.{chk}", VEGA_RESULT, f"{base}/expansion/checks/{chk}")
             add("擴跑門檻", f"{label} − B1（同時點，3 段合計）", name, "通過" if ok else "未通過", "", "",
-                "四項都通過才擴跑到 28 段；" + ("OAI 延遲為跨硬體估計" if key == "OAI" and chk == "latency_p95_le_1s"
+                "四項都通過才擴跑到 28 段；" + ("Vega r2 偵測端暖機 p95＋OpenAI API p95（API 樣本未排除暖機）" if key == "OAI" and chk == "latency_p95_le_1s"
                 else "延遲為同 GPU 實測" if chk == "latency_p95_le_1s" else "跟對率、錯鏡、失聯取假設即時的離線評分"),
                 "通過" if ok else "未通過",
                 f"{base}/expansion/checks/{chk}")
