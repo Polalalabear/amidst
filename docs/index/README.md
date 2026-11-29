@@ -61,6 +61,7 @@
 | 2026-11-27 | D408／[#756](https://github.com/Polalalabear/amidst/issues/756) | 索引拆成現行與非現行：`CODE_DOC_MAP.md` 只留 §1、§2；§3、§4 原樣搬到新檔 `CODE_DOC_MAP_INACTIVE.md`；舊交接與 Office 文件搬移對照見 `docs/archive/ARCHIVE_20261027.md` §7 | 本 PR |
 
 | 2026-11-30 | D448／[#843](https://github.com/Polalalabear/amidst/issues/843) | 以程式碼重查全部索引：新增 `DEMO_INDEX.md`、`LOCAL_DELETION_RECORD_20261130.md`；`CODE_DOC_MAP.md` 加 §5 執行入口、§6 評估與報告入口並修正 live-mode 列；搬 14 份已封存文件到 `docs/archive/{operations,engineering}/`（見 `CLEANUP_LEDGER.md`） | 本 PR（分支 `claude/feat-repo-tidy`） |
+| 2026-11-30 | [#849](https://github.com/Polalalabear/amidst/issues/849) | 8785 換 pin gate 腳本化（`scripts/demo_gate.py`、`configs/demo_gate_v1.json`）；pin 紀錄併為 `docs/operations/DEMO_8785_PIN.md`，逐次收據搬到 `docs/archive/operations/`；`DEMO_INDEX.md` §5、§6、`CODE_DOC_MAP.md` §5 更新，現行文件不再寫死 pin SHA | 本 PR（分支 `claude/feat-demo-pin-tidy`） |
 
 ## 論文素材
 
