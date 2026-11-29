@@ -1,0 +1,9 @@
+experiment,group,metric,value,platform,source_path,source_line
+E3,A2,model latency p50/p95,4.9 / 10.7 s,OpenAI API（gpt-6.1-terra），Mac 執行,docs/operations/F4_E3_REPORT_658.md,155
+E5,AO,model latency p50/p95,4557 / 11052 ms,OpenAI API（gpt-6.1-terra），Mac 執行,docs/operations/E5_REPORT_20261123.md,43
+E5,AO-L,model latency p50/p95,4784 / 10524 ms,OpenAI API（gpt-6.1-terra），Mac 執行,docs/operations/E5_REPORT_20261123.md,123
+E5,AO-L,expired answers,98/186,OpenAI API（gpt-6.1-terra），Mac 執行,docs/operations/E5_REPORT_20261123.md,123
+E8,laya_typed@L2,measured latency p50/p95,41 / 44 ms,"Colab NVIDIA L4, bf16",docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,97
+E8,laya_typed@L2,first-call latency,11.433 s,"Colab NVIDIA L4, bf16",docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,97
+E8,Qwen7B@L3,recorded inference p50/p95,1.057 / 1.201 s,"Colab NVIDIA L4, bf16",docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,98
+E8,laya_typed@L2,530 calls total model time,36.97 s,"Colab NVIDIA L4, bf16",docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,9
