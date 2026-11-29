@@ -441,6 +441,8 @@ def build_vega(H: list, L: list, E: list) -> list[dict]:
         jcite("E8B.OAI.api_s_p95", VEGA_RESULT, "/e8b/groups/OAI/secondary/api_s_p95")
         jcite("E8B.OAI.end_to_end_p95_s", VEGA_RESULT, "/e8b/groups/OAI/expansion/end_to_end_p95_s")
         jcite("E8B.OAI.model_follow_rate", VEGA_RESULT, "/e8b/groups/OAI/p2/model_1hz/follow_rate")
+        jcite("E8B.QWEN7B.model_follow_rate", VEGA_RESULT, "/e8b/groups/QWEN7B/p2/model_1hz/follow_rate")
+        jcite("E8B.QWEN7B.end_to_end_p95_s", VEGA_RESULT, "/e8b/groups/QWEN7B/latency/end_to_end_p95_s")
         jcite("E8B.OAI.b1_follow_rate", VEGA_RESULT, "/e8b/groups/OAI/p2/b1_1hz/follow_rate")
 
     # design facts from the decision document

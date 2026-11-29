@@ -481,6 +481,8 @@ E8B.OAI.calls,249,report/data/e8_vega_results.json,/e8b/groups/OAI/cost/calls,JS
 E8B.OAI.api_s_p95,5.088,report/data/e8_vega_results.json,/e8b/groups/OAI/secondary/api_s_p95,JSON pointer,
 E8B.OAI.end_to_end_p95_s,5.226159999999999,report/data/e8_vega_results.json,/e8b/groups/OAI/expansion/end_to_end_p95_s,JSON pointer,
 E8B.OAI.model_follow_rate,0.8583,report/data/e8_vega_results.json,/e8b/groups/OAI/p2/model_1hz/follow_rate,JSON pointer,
+E8B.QWEN7B.model_follow_rate,0.3833,report/data/e8_vega_results.json,/e8b/groups/QWEN7B/p2/model_1hz/follow_rate,JSON pointer,
+E8B.QWEN7B.end_to_end_p95_s,2.2,report/data/e8_vega_results.json,/e8b/groups/QWEN7B/latency/end_to_end_p95_s,JSON pointer,
 E8B.OAI.b1_follow_rate,0.6583,report/data/e8_vega_results.json,/e8b/groups/OAI/p2/b1_1hz/follow_rate,JSON pointer,
 E8_VEGA.design.rounds,129,docs/operations/E8_VEGA_VISUAL_PATROL_DECISION_20261129.md,39,按 1 Hz 跑 129 次連續判斷,
 E8_VEGA.design.rounds_per_case,60／40／29,docs/operations/E8_VEGA_VISUAL_PATROL_DECISION_20261129.md,50,E3-C1 60、E3-C2 40、E6-S03 29，共 129,
