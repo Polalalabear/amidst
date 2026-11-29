@@ -711,9 +711,22 @@ class Gate:
             self.step(spec['name'], lambda spec=spec: self.check_browser(spec))
         self.step('candidate-server-log', self.check_server_log)
 
-    def run(self):
+    def check_out(self):
+        """Refuse, before writing anything, an --out that would overwrite evidence or touch protected folders."""
+        def within(folder):
+            return self.out == folder or folder in self.out.parents
+
+        if within(self.demo) and not within(self.demo / 'local'):
+            raise GateError(f'OUT_IN_DEMO_WORKTREE:{self.out}')
+        for name in self.config['required_env']:
+            value = self.environ.get(name)
+            if value and within(Path(value).expanduser().resolve()):
+                raise GateError(f'OUT_INSIDE_SOURCE_DATA:{name}')
         if self.out.exists() and (not self.out.is_dir() or any(self.out.iterdir())):
             raise GateError(f'OUT_MUST_BE_NEW_OR_EMPTY:{self.out}')
+
+    def run(self):
+        self.check_out()
         self.out.mkdir(parents=True, exist_ok=True)
         self.facts['started'] = _now()
         interrupted, watcher, ready = False, None, False

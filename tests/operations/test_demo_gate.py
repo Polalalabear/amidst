@@ -215,9 +215,10 @@ def test_missing_required_environment_fails_the_gate(tmp_path, config, monkeypat
 
 def test_environment_pointing_nowhere_fails(tmp_path, config, monkeypatch):
     forbid_processes(monkeypatch)
+    (tmp_path / 'bundle').mkdir()
     gate = make_gate(tmp_path, config, environ={'PATH': os.environ.get('PATH', ''),
                                                 'AMIDST_DEMO_HOME': str(tmp_path / 'absent'),
-                                                'AMIDST_ROOT_8CAM': str(tmp_path)})
+                                                'AMIDST_ROOT_8CAM': str(tmp_path / 'bundle')})
     assert gate.run() == 1
     assert any('ENV_NOT_DIRECTORY:AMIDST_DEMO_HOME' in line for line in result_lines(gate))
 
@@ -254,6 +255,26 @@ def test_existing_evidence_is_never_overwritten(tmp_path, config):
     with pytest.raises(gate_module.GateError, match='OUT_MUST_BE_NEW_OR_EMPTY'):
         gate.run()
     assert (gate.out / 'RESULT.txt').read_text(encoding='utf-8') == 'old PASS\n'
+
+
+@pytest.mark.parametrize('where, code', [('demo/docs/gate', 'OUT_IN_DEMO_WORKTREE'),
+                                         ('demo', 'OUT_IN_DEMO_WORKTREE'),
+                                         ('owned/evidence', 'OUT_INSIDE_SOURCE_DATA')])
+def test_out_may_not_touch_the_demo_worktree_or_source_data(tmp_path, config, where, code):
+    (tmp_path / 'owned').mkdir()
+    gate = make_gate(tmp_path, config, environ={'PATH': os.environ.get('PATH', ''),
+                                                'AMIDST_DEMO_HOME': str(tmp_path / 'owned')})
+    gate.out = (tmp_path / where).resolve()
+    existed = gate.out.exists()
+    with pytest.raises(gate_module.GateError, match=code):
+        gate.run()
+    assert gate.out.exists() is existed and not (gate.out / 'RESULT.txt').exists()
+
+
+def test_out_under_the_demo_local_folder_is_allowed(tmp_path, config):
+    gate = make_gate(tmp_path, config)
+    gate.out = gate.demo / 'local/evidence/gate-pin-x'
+    gate.check_out()
 
 
 def test_command_line_requires_base_demo_checkout_and_out(capsys):
