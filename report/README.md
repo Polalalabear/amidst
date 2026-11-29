@@ -1,6 +1,6 @@
 # Amidst Q1–Q5 Research Report Package (`report/`)
 
-> **Status (2026-11-29):** Delivery package — A0 poster PDF, 16:9 slide PDF, written report `.docx` and experiment data pack — plus the shared figure pipeline (#734). Vega (visual patrol) is complete (`report/data/e8_vega_results.json`, `status: COMPLETE`, final run r2, stop rule STOP); the report and data pack include it, and the poster, slides and shared figures are refilled by the poster workflow (see the table below).
+> **Status (2026-11-29):** Delivery package — A0 poster PDF, 16:9 slide PDF, written report (`.docx`, plus a LaTeX/PDF version from the same source) and experiment data pack — plus the shared figure pipeline (#734). Vega (visual patrol) is complete (`report/data/e8_vega_results.json`, `status: COMPLETE`, final run r2, stop rule STOP); the report and data pack include it, and the poster, slides and shared figures are refilled by the poster workflow (see the table below).
 > **Reader-friendly guide (Traditional Chinese):** See [`report/README_讀者版.md`](README_讀者版.md).
 > **Data status:**
 > - **E3 / E5:** Frozen verdicts/metrics preserved unchanged (`docs/operations/E5_REPORT_20261123.md`, SHA-256 `4833adb7f608973194f24da9e54ea20742f3b6be31c208cf8bec024c638828eb`). AO-L Zero-Latency approximation (`0.5741`, `+0.3260`, `27/68` DP, `calibration_delta -0.0107`) from PR `#737 @ 2201f978`.
@@ -15,6 +15,7 @@
 | A0 直式海報 | [`report/poster/poster_a0.pdf`](poster/poster_a0.pdf)（原始檔 `poster_a0.html`） | 見 [`poster/README.md`](poster/README.md) | 待海報流程回填（結果已在 `data/e8_vega_results.json`） |
 | 簡報（16:9，9 頁） | [`report/slides/amidst_q1q5_slides.pdf`](slides/amidst_q1q5_slides.pdf)（文字來源 `slides/amidst-q1q5/content.json`） | 見 [`slides/README.md`](slides/README.md) | 待海報流程回填 |
 | 專題書面報告 | [`report/paper/amidst_q1q5_report.docx`](paper/amidst_q1q5_report.docx) | `python report/paper/build_paper.py`，見 [`paper/README.md`](paper/README.md) | 已填入：第四章 4.7 視覺輪巡實驗、摘要、第五章結論與後續方向（第二輪有效、停止規則觸發、延遲可行） |
+| 專題書面報告（LaTeX／PDF 版） | [`report/paper/latex/amidst_q1q5_report.pdf`](paper/latex/amidst_q1q5_report.pdf)（原始檔 [`amidst_q1q5_report.tex`](paper/latex/amidst_q1q5_report.tex)，圖引用 `paper/figures/`） | `python report/paper/build_latex.py --pdf`（需 XeLaTeX、ctex），或 `cd report/paper/latex && latexmk -xelatex amidst_q1q5_report.tex`；見 [`paper/README.md`](paper/README.md) | 與 `.docx` 同源，內容相同 |
 | 實驗數據資料包 | [`report/data/`](data/)（逐組、逐段、假設、延遲、費用、證據索引、數字來源） | `python3 report/data/build_data.py`，見 [`data/README.md`](data/README.md) | 已列入：`data/e8_vega_results.json`（`status: COMPLETE`，最終為第二輪）→ `group_results.csv`、`e8_vega_per_case.csv`、`hypotheses.csv`（停止規則與擴跑門檻）、`latency.csv`、`evidence_index.csv`、`number_sources.csv` |
 | 共用圖 | [`report/figures/`](figures/)（fig1–3、fig8、fig9–fig12，SVG／PNG／JPG） | 見 [`figures/FIGURES.md`](figures/FIGURES.md) | 待海報流程回填（`manifest.json` 目前 `vega_status: PENDING`）；視覺輪巡評分圖在 `figures/e8_vega_r2/` |
 
@@ -59,7 +60,9 @@ report/
 │   ├── README.md                          # Blanks to fill, F9 field update
 │   ├── build_paper.py                     # One command: data pack → figures → .docx
 │   ├── docx_lib.py, make_figures.py       # Layout helpers and report-only figures
-│   ├── figures/*.jpg                      # Report-only figures generated from report/data/
+│   ├── build_latex.py                     # Same content → latex/amidst_q1q5_report.tex (+ --pdf: latexmk -xelatex)
+│   ├── figures/*.jpg                      # Report-only figures generated from report/data/ (used by .docx and .tex)
+│   ├── latex/amidst_q1q5_report.{tex,pdf} # LaTeX source and compiled PDF (deliverable)
 │   └── amidst_q1q5_report.docx            # Written report (deliverable)
 ├── data/
 │   ├── README.md                          # Data-pack contents, scoring definitions, regeneration
@@ -105,6 +108,7 @@ python report/figures/build_figures.py \
 python3 report/data/build_data.py          # data pack only (standard library)
 python3 report/data/build_data.py --check  # committed files match a fresh build
 python report/paper/build_paper.py         # data pack + report figures + .docx (python-docx, matplotlib)
+python report/paper/build_latex.py --pdf   # same content → latex/amidst_q1q5_report.tex and .pdf (XeLaTeX, ctex)
 ```
 
 Open the `.docx` in Word and update fields (F9) to fill the table of contents and the lists of figures and tables.

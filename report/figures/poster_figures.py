@@ -2,7 +2,8 @@
 
 Everything is drawn on a millimetre canvas with font sizes in points, so a figure placed at its
 authored width prints at exactly those sizes. Text carries no internal work codes. Numbers come
-only from ``hard_case_summary_input.json`` (and, when present, the Vega result file it names).
+only from ``hard_case_summary_input.json`` and, for the vision-patrol rows, from
+``report/data/e8_vega_results.json``.
 
 ``Canvas.violations()`` reports text that leaves its box or collides with other text; the tests
 fail on any violation when the reference CJK font is installed.
@@ -46,8 +47,16 @@ TINT = {"rule": "#eaf2fc", "api": "#fdeee7", "laya": "#e6f6ef", "qwen": "#fdf3d9
 GT_EDGE = "#b3261e"
 
 SUMMARY_SCHEMA = "hard_case_summary_v1"
-VEGA_SCHEMA = "e8_vega_results_v1"
+VEGA_SCHEMA = "report.e8_vega_results.v1"
+# (group key in the result file, colour family, reader label); the rule arm is sampled at the same time points
+VEGA_ARMS = (
+    ("B1_same_time", "rule", "規則基準（同時間點）"),
+    ("VEGA", "vega", "Laya Vega 看圖選框"),
+)
+VEGA_METRICS = ("follow_rate", "wrong_person_s", "wrong_camera_s", "lost_s")
 ARM_KEYS = ("id", "family", "label", "follow_rate", "wrong_person_s", "wrong_camera_s", "lost_s")
+
+POSTER_STRETCH = 1.080  # vertical spread of the two poster diagrams so the left column is filled
 
 FIGURE_STEMS = (
     "fig9_system_architecture",
@@ -82,11 +91,14 @@ def line_height(size: float) -> float:
 
 
 class Canvas:
-    """Millimetre drawing surface with y pointing down."""
+    """Millimetre drawing surface with y pointing down.
 
-    def __init__(self, width: float, height: float) -> None:
+    ``stretch`` spreads the layout vertically (positions and shapes, not font sizes) to fill a taller slot.
+    """
+
+    def __init__(self, width: float, height: float, stretch: float = 1.0) -> None:
         self.width, self.height = width, height
-        full = ((width + 2 * EDGE_PAD) / MM_PER_INCH, (height + 2 * EDGE_PAD) / MM_PER_INCH)
+        full = ((width + 2 * EDGE_PAD) / MM_PER_INCH, (height + 2 * EDGE_PAD) * stretch / MM_PER_INCH)
         self.fig = plt.figure(figsize=full, dpi=100)
         self.ax = self.fig.add_axes((0, 0, 1, 1))
         self.ax.set_xlim(-EDGE_PAD, width + EDGE_PAD)
@@ -193,9 +205,10 @@ def L(text: str, size: float, color: str = INK, weight: int = 400) -> tuple[str,
 
 
 # --------------------------------------------------------------------------------------------- architecture
-def _decision_cards(c: Canvas, cards, positions, title_size, body_size) -> None:
+def _decision_cards(c: Canvas, cards, positions, title_size, body_size, vega_state: str) -> None:
     for (family, title, lines), (x, y, w, h) in zip(cards, positions):
-        content = [L(title, title_size, INK, 600)] + [L(t, body_size, INK2, weight) for t, weight in lines]
+        content = [L(title, title_size, INK, 600)] + [L(t.format(vega=vega_state), body_size, INK2, weight)
+                                                      for t, weight in lines]
         c.node(x, y, w, h, content, family=family, lw=2.4, dashed=False)
 
 
@@ -203,7 +216,7 @@ DECISION_CARDS = (
     ("rule", "規則基準", [("Python 追蹤器", 400), ("位置連續＋換鏡規則", 400), ("不呼叫模型", 400)]),
     ("api", "API Agent", [("OpenAI API", 600), ("gpt-6.1-terra", 400), ("看圖＋場景資訊", 400)]),
     ("qwen", "Qwen 系列", [("本機 VLM", 600), ("Qwen2.5-VL 3B／7B", 400), ("雲端 GPU 推論", 400)]),
-    ("laya", "Laya", [("文字版：ModernBERT", 600), ("影像版：Vega", 600), ("（影像版實驗中）", 400)]),
+    ("laya", "Laya", [("文字版：ModernBERT", 600), ("影像版：Vega", 600), ("{vega}", 400)]),
 )
 
 
@@ -211,13 +224,13 @@ POSTER_CARDS = (
     ("rule", "規則基準", [("Python 追蹤器", 600), ("位置連續判斷", 400), ("固定換鏡規則", 400), ("不呼叫模型", 400)]),
     ("api", "API Agent", [("OpenAI API", 600), ("gpt-6.1-terra", 400), ("看圖＋場景資訊", 400), ("判斷選哪個框", 400)]),
     ("qwen", "Qwen 系列", [("本機 VLM", 600), ("Qwen2.5-VL", 400), ("3B／7B", 400), ("雲端 GPU 推論", 400)]),
-    ("laya", "Laya", [("文字版", 600), ("ModernBERT", 400), ("影像版 Vega", 600), ("（實驗中）", 400)]),
+    ("laya", "Laya", [("文字版", 600), ("ModernBERT", 400), ("影像版 Vega", 600), ("{vega}", 400)]),
 )
 
 
-def architecture(layout: str = "poster") -> Canvas:
+def architecture(layout: str = "poster", vega_state: str = "（實驗中）") -> Canvas:
     if layout == "poster":
-        c = Canvas(375, 372)
+        c = Canvas(375, 372, POSTER_STRETCH)
         c.node(0, 1, 375, 40, [L("合成場景：8 台固定鏡頭", 24, INK, 600),
                                L("Blender 場景資產・Three.js／WebGL 重播・每秒 5 格・320×180", 18, INK2)])
         c.arrow([(92, 41), (92, 54)])
@@ -232,7 +245,7 @@ def architecture(layout: str = "poster") -> Canvas:
         c.arrow([(45, 142), (330, 142)], head=0)
         for x in xs:
             c.arrow([(x + 45, 142), (x + 45, 150)], head=2.8)
-        _decision_cards(c, POSTER_CARDS, [(x, 151, 90, 78) for x in xs], 23, 17.5)
+        _decision_cards(c, POSTER_CARDS, [(x, 151, 90, 78) for x in xs], 23, 17.5, vega_state)
         for x in xs:
             c.arrow([(x + 45, 229), (x + 45, 238)], head=0)
         c.arrow([(45, 238), (330, 238)], head=0)
@@ -263,7 +276,7 @@ def architecture(layout: str = "poster") -> Canvas:
     c.arrow([(152, 110), (160, 110)], head=3)
     c.box(160, 13, 156, 128, fill=SURFACE, edge=LINE, lw=1.4)
     _decision_cards(c, DECISION_CARDS, [(163, 16, 73.5, 60), (239.5, 16, 73.5, 60), (163, 79, 73.5, 59), (239.5, 79, 73.5, 59)],
-                    17.5, 13)
+                    17.5, 13, vega_state)
     c.node(324, 14, 76, 58, [L("切換與顯示", 19, INK, 600), L("Workbench 網頁", 14.5, INK2), L("2D／3D 畫面", 14.5, INK2)])
     c.node(324, 81, 76, 58, [L("證據紀錄", 19, INK, 600), L("時間・鏡頭・版本", 14.5, INK2), L("影格 SHA-256", 14.5, INK2)])
     c.arrow([(316, 43), (324, 43)], head=3)
@@ -279,10 +292,10 @@ def architecture(layout: str = "poster") -> Canvas:
 
 
 # --------------------------------------------------------------------------------------------- decision flow
-def decision_flow(layout: str = "poster") -> Canvas:
+def decision_flow(layout: str = "poster", vega_state: str = "（實驗中）") -> Canvas:
     # Rule parameters: 4 m gate, 2 ticks (0.4 s) before switching, 15 ticks (3 s) before LOST.
     if layout == "poster":
-        c = Canvas(375, 392)
+        c = Canvas(375, 392, POSTER_STRETCH)
 
         def main(y, h, lines):
             c.node(118, y, 146, h, lines, family="rule")
@@ -313,7 +326,7 @@ def decision_flow(layout: str = "poster") -> Canvas:
                                  L("就切到那台鏡頭", 16.5, INK2)], family="rule")
         c.arrow([(52, 337), (52, 377.5), (118, 377.5)])
         # model intervention points
-        c.node(278, 1, 97, 100, [L("④ Laya Vega", 20, INK, 600), L("（實驗中）", 16, INK2), L("拿同一批人物框，", 16, INK2),
+        c.node(278, 1, 97, 100, [L("④ Laya Vega", 20, INK, 600), L(vega_state, 16, INK2), L("拿同一批人物框，", 16, INK2),
                                  L("看參考圖與各鏡頭", 16, INK2), L("自己選，取代規則", 16, INK2)], family="vega", dashed=True)
         c.arrow([(278, 75), (193, 75)], color=FAMILY["vega"], dashed=True, head=3)
         c.node(278, 112, 97, 80, [L("① Agent 覆核", 20, INK, 600), L("附掛在規則上：", 16, INK2),
@@ -358,7 +371,7 @@ def decision_flow(layout: str = "poster") -> Canvas:
     c.arrow([(351, 170.5), (390, 170.5), (390, 100)], head=2.8)
     c.node(55, 117, 105, 34, [L("起點：全場只有一個", 13.5, INK, 600), L("紅衣位置時鎖定", 13.5, INK, 600)], dashed=True)
     c.arrow([(141, 117), (141, 100)], dashed=True, head=2.8)
-    c.node(0, 1, 104, 44, [L("④ Laya Vega（實驗中）", 13.5, INK, 600), L("看參考圖與各鏡頭，", 12.5, INK2),
+    c.node(0, 1, 104, 44, [L(f"④ Laya Vega{vega_state}", 13.5, INK, 600), L("看參考圖與各鏡頭，", 12.5, INK2),
                            L("自己選框，取代規則", 12.5, INK2)], family="vega", dashed=True)
     c.arrow([(104, 40), (111, 46), (111, 68), (114, 68)], color=FAMILY["vega"], dashed=True, head=2.8)
     c.node(118, 1, 90, 44, [L("① Agent 覆核", 14.5, INK, 600), L("附掛規則：失聯、", 12.5, INK2),
@@ -466,7 +479,11 @@ def _validate_arm(arm: Any) -> None:
 
 
 def load_vega(path: Path | None) -> dict[str, Any] | None:
-    """The Vega result block, or None while it is pending. A malformed file is an error, never 'pending'."""
+    """Chart block built from the vision-patrol result file, or None while it is pending.
+
+    Only the committed ``report.e8_vega_results.v1`` layout is read; a malformed file is an error,
+    never 'pending'. Top-level groups must agree with the run named by ``final_run``.
+    """
     if path is None or not path.is_file():
         return None
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -474,14 +491,33 @@ def load_vega(path: Path | None) -> dict[str, Any] | None:
         raise ValueError(f"{path.name}: schema must be {VEGA_SCHEMA!r}")
     if data.get("status") == "PENDING":
         return None
-    if data.get("status") != "AVAILABLE":
-        raise ValueError(f"{path.name}: status must be AVAILABLE or PENDING")
-    for key in ("title", "note", "arms"):
-        if not data.get(key):
-            raise ValueError(f"{path.name}: missing {key!r}")
-    for arm in data["arms"]:
-        _validate_arm(arm)
-    return data
+    if data.get("status") != "COMPLETE":
+        raise ValueError(f"{path.name}: status must be COMPLETE or PENDING")
+    try:
+        segments = list(data["segments"])
+        final = data[data["final_run"]]
+        visible_s = float(final["groups"]["VEGA"]["visible_s"])
+        arms = []
+        for key, family, label in VEGA_ARMS:
+            group = data["groups"][key]
+            arm = {"id": key, "family": family, "label": label, **{m: group[m] for m in VEGA_METRICS}}
+            _validate_arm(arm)
+            if arm["wrong_camera_s"] is not None and arm["wrong_camera_s"] > arm["wrong_person_s"]:
+                raise ValueError(f"{path.name}: {key} wrong-camera seconds exceed wrong-person seconds")
+            if any(final["groups"][key][m] != group[m] for m in VEGA_METRICS):
+                raise ValueError(f"{path.name}: {key} differs between the top level and the final run")
+            arms.append(arm)
+        stopped = data["stop_rule"] == "STOP"
+    except (KeyError, TypeError) as error:
+        raise ValueError(f"{path.name}: missing or malformed field {error}") from error
+    if not segments:
+        raise ValueError(f"{path.name}: segments is empty")
+    return {
+        "title": f"視覺輪巡：看圖模型自己選框（其中 {len(segments)} 段）",
+        "note": f"每秒判斷一次、可見時間 {visible_s:.0f} 秒；棄答時沿用上一個框",
+        "state_text": "（測試後停止）" if stopped else "（已測試）",
+        "arms": arms,
+    }
 
 
 METRICS = (
@@ -504,45 +540,81 @@ def _bar(c: Canvas, x: float, y: float, length: float, thickness: float, color: 
                              edgecolor="none", zorder=3))
 
 
-def summary_chart(data: dict[str, Any], vega: dict[str, Any] | None, layout: str = "poster") -> Canvas:
-    poster = layout == "poster"
-    width, height = (375.0, 434.0) if poster else (400.0, 188.0)
+def rule_gap_chart(data: dict[str, Any], vega: dict[str, Any] | None) -> Canvas:
+    """Poster chart: follow rate of every approach against the rule baseline on the same scripts (regular weight only)."""
+    blocks = list(data["datasets"]) + ([vega] if vega else [])
+    rows = sum(len(b["arms"]) - 1 for b in blocks)
+    legend_h, axis_h, head_h, row_h = 11.0, 9.0, 12.5, 11.4
+    height = legend_h + axis_h + head_h * len(blocks) + row_h * rows + (0 if vega else head_h + row_h) + 1.5
+    c = Canvas(375.0, height)
+    x0, x1 = 136.0, 318.0
+
+    def at(value: float) -> float:
+        return x0 + value * (x1 - x0)
+
+    c.ax.add_patch(Circle((3.5, 5.0), 2.6, facecolor=FAMILY["neutral"], edgecolor="none", zorder=4))
+    c.text(8.5, 5.0, "各做法的跟對率（越高越好）", 15, color=INK2)
+    c.ax.add_patch(Rectangle((90.0, 1.4), 2.2, 7.2, facecolor=FAMILY["rule"], edgecolor="none", zorder=4))
+    c.text(95.0, 5.0, "同一批劇本的規則基準", 15, color=INK2)
+    c.text(375.0, 5.0, "差距（百分點）", 15, color=INK2, ha="right")
+    top = legend_h + axis_h
+    for tick in (0.0, 0.25, 0.5, 0.75, 1.0):
+        c.arrow([(at(tick), top), (at(tick), height - 1)], color="#e4e3dd", lw=1.0, head=0)
+        c.text(at(tick), legend_h + axis_h / 2, f"{tick:.0%}", 13, color=MUTED, ha="center")
+    y = top
+    for block in blocks:
+        rule = next(a for a in block["arms"] if a["family"] == "rule")
+        c.ax.add_patch(Rectangle((0, y + 1.4), 375.0, head_h - 2.2, facecolor=TINT["neutral"], edgecolor="none", zorder=3))
+        c.text(2.5, y + head_h / 2 + 0.3, f"{block['title']}｜規則 {rule['follow_rate']:.1%}", 15.5,
+               bounds=(0, y, 375, y + head_h + 1))
+        y += head_h
+        for arm in block["arms"]:
+            if arm is rule:
+                continue
+            cy = y + row_h / 2
+            xa, xr = at(arm["follow_rate"]), at(rule["follow_rate"])
+            c.text(2.5, cy, arm["label"], 15.5, bounds=(0, y - 1, x0 - 16, y + row_h + 1))
+            c.arrow([(xa, cy), (xr, cy)], color="#a9a8a1", lw=2.4, head=0)
+            c.ax.add_patch(Rectangle((xr - 1.1, cy - 4.1), 2.2, 8.2, facecolor=FAMILY["rule"], edgecolor="none", zorder=5))
+            c.ax.add_patch(Circle((xa, cy), 3.1, facecolor=FAMILY[arm["family"]], edgecolor=SURFACE, linewidth=1.2, zorder=6))
+            c.text(xa - 5.0, cy, f"{arm['follow_rate'] * 100:.1f}%", 14.5, ha="right",
+                   bounds=(x0 - 16, y - 1, x1, y + row_h + 1))
+            gap = (arm["follow_rate"] - rule["follow_rate"]) * 100
+            c.text(375.0, cy, f"{gap:+.1f}".replace("-", "−"), 16.5, ha="right",
+                   bounds=(x1 + 6, y - 1, 375.5, y + row_h + 1))
+            y += row_h
+    if not vega:
+        pending = data["vega"]
+        c.text(2.5, y + head_h / 2, pending["label"], 15.5)
+        c.text(x0, y + head_h + row_h / 2, pending["pending_text"], 15.5, color=MUTED)
+    return c
+
+
+def summary_chart(data: dict[str, Any], vega: dict[str, Any] | None) -> Canvas:
+    """Slide chart: four metrics for every group."""
+    width, height = 400.0, 188.0
     c = Canvas(width, height)
-    label_w = 118.0 if poster else 112.0
-    panel_gap = 3.0
+    label_w, panel_gap = 112.0, 3.0
     panel_w = (width - label_w - panel_gap * 4) / 4
-    size = {"head": 20, "sub": 14.5, "block": 20, "note": 15, "label": 16.5, "value": 17} if poster else \
-        {"head": 13.5, "sub": 10.5, "block": 13, "note": 10.5, "label": 12, "value": 11.5}
-    head_h = 23.0 if poster else 13.0
-    block_h = 26.0 if poster else 10.0
-    gap_h = 6.0 if poster else 2.0
-    pending_h = 24.0 if poster else 12.0
+    size = {"head": 13.5, "sub": 10.5, "block": 13, "note": 10.5, "label": 12, "value": 11.5}
+    head_h, block_h, gap_h, pending_h, value_room = 13.0, 10.0, 2.0, 12.0, 17.0
     panel_x = [label_w + panel_gap + i * (panel_w + panel_gap) for i in range(4)]
-    value_room = 21.0 if poster else 17.0
     for x, (_, title, direction) in zip(panel_x, METRICS):
-        if poster:
-            c.stack(x + panel_w / 2, head_h / 2, [L(title, size["head"], INK, 600), L(direction, size["sub"], MUTED)],
-                    bounds=(x, 0, x + panel_w, head_h))
-        else:
-            c.stack(x + panel_w / 2, head_h / 2, [L(title, size["head"], INK, 600), L(direction, size["sub"], MUTED)],
-                    bounds=(x, -0.5, x + panel_w, head_h + 0.5))
+        c.stack(x + panel_w / 2, head_h / 2, [L(title, size["head"], INK, 600), L(direction, size["sub"], MUTED)],
+                bounds=(x, -0.5, x + panel_w, head_h + 0.5))
 
     blocks = list(data["datasets"]) + ([vega] if vega else [])
     rows = sum(len(b["arms"]) for b in blocks)
     fixed = head_h + len(blocks) * block_h + len(data["datasets"]) * gap_h + (0 if vega else block_h + pending_h)
-    row_h = min((height - fixed - 1.0) / rows, 31.0 if poster else 13.0)
+    row_h = min((height - fixed - 1.0) / rows, 13.0)
     bar_h = row_h * 0.56
     y = head_h
     for block in blocks:
         c.arrow([(0, y + 1.2), (width, y + 1.2)], color=LINE, lw=1.2, head=0)
-        if poster:
-            c.text(0, y + 9.0, block["title"], size["block"], weight=600)
-            c.text(0, y + 20.0, block["note"], size["note"], color=MUTED)
-        else:
-            title = c.text(0, y + 6.0, block["title"], size["block"], weight=600)
-            c.fig.canvas.draw()
-            right = c.ax.transData.inverted().transform((title.get_window_extent().x1, 0))[0]
-            c.text(right + 5, y + 6.0, block["note"], size["note"], color=MUTED)
+        title = c.text(0, y + 6.0, block["title"], size["block"], weight=600)
+        c.fig.canvas.draw()
+        right = c.ax.transData.inverted().transform((title.get_window_extent().x1, 0))[0]
+        c.text(right + 5, y + 6.0, block["note"], size["note"], color=MUTED)
         y += block_h
         for arm in block["arms"]:
             cy = y + row_h / 2
@@ -588,14 +660,15 @@ def summary_chart(data: dict[str, Any], vega: dict[str, Any] | None, layout: str
 
 # --------------------------------------------------------------------------------------------- entry points
 def build_canvases(data: dict[str, Any], vega: dict[str, Any] | None) -> dict[str, Canvas]:
+    state = vega["state_text"] if vega else "（實驗中）"
     return {
-        "fig9_system_architecture": architecture("poster"),
-        "fig9_system_architecture_wide": architecture("wide"),
-        "fig10_decision_flow": decision_flow("poster"),
-        "fig10_decision_flow_wide": decision_flow("wide"),
+        "fig9_system_architecture": architecture("poster", state),
+        "fig9_system_architecture_wide": architecture("wide", state),
+        "fig10_decision_flow": decision_flow("poster", state),
+        "fig10_decision_flow_wide": decision_flow("wide", state),
         "fig11_scenario_types": scenario_types(data["scenarios"]),
-        "fig12_hard_case_summary": summary_chart(data, vega, "poster"),
-        "fig12_hard_case_summary_wide": summary_chart(data, vega, "wide"),
+        "fig12_hard_case_summary": rule_gap_chart(data, vega),
+        "fig12_hard_case_summary_wide": summary_chart(data, vega),
     }
 
 

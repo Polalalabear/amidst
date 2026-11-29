@@ -700,6 +700,7 @@ def test_static_only_wp3_files_import_new_modules_and_default_off_unchanged():
         ROOT / 'scripts/run_frame_eval.py',
         ROOT / 'scripts/capture_agent_payloads.py',   # offline payload capture (#643), no network
         ROOT / 'scripts/run_w2_agent.py',   # W2 (#645): transport helper only, every paid call through ApiGuard
+        ROOT / 'src/amidst/evaluation/e8b_vispatrol.py',   # E8b (#834): transport helper + URL constant only, every paid call through ApiGuard.run
     }
     pattern = re.compile(r'\b(?:agent_providers|agent_recording)\b')
     offenders = []
