@@ -51,7 +51,13 @@ VEGA_SCHEMA = "report.e8_vega_results.v1"
 # (group key in the result file, colour family, reader label); the rule arm is sampled at the same time points
 VEGA_ARMS = (
     ("B1_same_time", "rule", "規則基準（同時間點）"),
-    ("VEGA", "vega", "Laya Vega 看圖選框"),
+    ("VEGA", "vega", "Laya Vega 看圖選框（本機）"),
+)
+# E8b (#834): same 3 segments, packs, question and scorer as Vega r2; only the picture-reading model changes.
+# The 1 Hz replay is read from ``e8b.groups.<G>.p2.model_1hz``; wrong-person seconds = wrong person only + wrong camera.
+E8B_ARMS = (
+    ("QWEN7B", "qwen", "Qwen2.5-VL 7B 看圖選框（本機，假設即時）"),
+    ("OAI", "api", "OpenAI 看圖選框（雲端，假設即時）"),
 )
 VEGA_METRICS = ("follow_rate", "wrong_person_s", "wrong_camera_s", "lost_s")
 ARM_KEYS = ("id", "family", "label", "follow_rate", "wrong_person_s", "wrong_camera_s", "lost_s")
@@ -507,6 +513,19 @@ def load_vega(path: Path | None) -> dict[str, Any] | None:
             if any(final["groups"][key][m] != group[m] for m in VEGA_METRICS):
                 raise ValueError(f"{path.name}: {key} differs between the top level and the final run")
             arms.append(arm)
+        rule_1hz = data["groups"]["B1_same_time"]
+        for key, family, label in E8B_ARMS if "e8b" in data else ():
+            p2 = data["e8b"]["groups"][key]["p2"]
+            b1 = p2["b1_1hz"]
+            if (b1["follow_rate"], b1["wrong_person_only_s"] + b1["wrong_camera_s"], b1["wrong_camera_s"], b1["lost_s"]) != (
+                    rule_1hz["follow_rate"], rule_1hz["wrong_person_s"], rule_1hz["wrong_camera_s"], rule_1hz["lost_s"]):
+                raise ValueError(f"{path.name}: e8b {key} rule baseline differs from B1_same_time")
+            m = p2["model_1hz"]
+            arm = {"id": key, "family": family, "label": label, "follow_rate": m["follow_rate"],
+                   "wrong_person_s": m["wrong_person_only_s"] + m["wrong_camera_s"], "wrong_camera_s": m["wrong_camera_s"],
+                   "lost_s": m["lost_s"]}
+            _validate_arm(arm)
+            arms.append(arm)
         stopped = data["stop_rule"] == "STOP"
     except (KeyError, TypeError) as error:
         raise ValueError(f"{path.name}: missing or malformed field {error}") from error
@@ -514,7 +533,8 @@ def load_vega(path: Path | None) -> dict[str, Any] | None:
         raise ValueError(f"{path.name}: segments is empty")
     return {
         "title": f"視覺輪巡：看圖模型自己選框（其中 {len(segments)} 段）",
-        "note": f"每秒判斷一次、可見時間 {visible_s:.0f} 秒；棄答時沿用上一個框",
+        "note": (f"每秒判斷一次、可見時間 {visible_s:.0f} 秒；Vega 棄答時沿用上一個框；Qwen、OpenAI 為離線評分，假設答案即時送達"
+                 if "e8b" in data else f"每秒判斷一次、可見時間 {visible_s:.0f} 秒；棄答時沿用上一個框"),
         "state_text": "（測試後停止）" if stopped else "（已測試）",
         "arms": arms,
     }
@@ -577,8 +597,12 @@ def rule_gap_chart(data: dict[str, Any], vega: dict[str, Any] | None) -> Canvas:
             c.arrow([(xa, cy), (xr, cy)], color="#a9a8a1", lw=2.4, head=0)
             c.ax.add_patch(Rectangle((xr - 1.1, cy - 4.1), 2.2, 8.2, facecolor=FAMILY["rule"], edgecolor="none", zorder=5))
             c.ax.add_patch(Circle((xa, cy), 3.1, facecolor=FAMILY[arm["family"]], edgecolor=SURFACE, linewidth=1.2, zorder=6))
-            c.text(xa - 5.0, cy, f"{arm['follow_rate'] * 100:.1f}%", 14.5, ha="right",
-                   bounds=(x0 - 16, y - 1, x1, y + row_h + 1))
+            if xa > xr:  # above the rule: label on the right of the dot, clear of the connector
+                c.text(xa + 5.0, cy, f"{arm['follow_rate'] * 100:.1f}%", 14.5, ha="left",
+                       bounds=(x0 - 16, y - 1, x1 + 6, y + row_h + 1))
+            else:
+                c.text(xa - 5.0, cy, f"{arm['follow_rate'] * 100:.1f}%", 14.5, ha="right",
+                       bounds=(x0 - 16, y - 1, x1, y + row_h + 1))
             gap = (arm["follow_rate"] - rule["follow_rate"]) * 100
             c.text(375.0, cy, f"{gap:+.1f}".replace("-", "−"), 16.5, ha="right",
                    bounds=(x1 + 6, y - 1, 375.5, y + row_h + 1))
