@@ -4,8 +4,9 @@
     demo_pin.py check                       exit 0 only if HEAD == pin and the tree is clean
     demo_pin.py approve --approved-by NAME --gate RESULT.txt
     demo_pin.py verify --gate RESULT.txt --head SHA --demo-home DIR
-        read only, before stopping the running demo: would approve accept the gate for SHA, and has the
-        disk of the demo's state folder (DIR = the AMIDST_DEMO_HOME 8785 will start with) room to restart?
+        read only, before stopping the running demo: would approve accept the gate for SHA for at least
+        another hour, and can 8785 restart (DIR = the AMIDST_DEMO_HOME it will start with is a canonical
+        path, its state folder is writable with room on its disk, and uv is on PATH)?
 
 The pin lives in ``<root>/local/demo-pin.json`` (git-ignored). ``approve`` records the
 current HEAD only for a clean tree and a gate result (``RESULT.txt`` from
@@ -33,6 +34,7 @@ ROOT = Path(os.environ.get('AMIDST_ROOT') or REPO).expanduser().resolve()
 PIN = ROOT / 'local/demo-pin.json'
 GATE_MAX_AGE_S = 24 * 3600
 RESTART_MIN_FREE = 8 * 1024 ** 3  # the 8785 server refuses to start below this (demo_dependency_config.MIN_FREE)
+VERIFY_MARGIN_S = 3600  # the gate must stay fresh while the demo is stopped, fast-forwarded and approved
 
 
 def git(*args):
@@ -88,12 +90,20 @@ def require_complete(gate, head):
 
 
 def state_folder(demo_home):
-    """The state folder the 8785 server creates its run in; its disk is what the server checks at startup."""
+    """The state folder the 8785 server creates its run in; its disk is what the server checks at startup.
+
+    Judged like ``demo_dependency_config``: the owned root and the folder must be canonical absolute paths.
+    """
     config = json.loads((Path(__file__).resolve().parents[1] / 'configs/demo_integration_local.json').read_text(
         encoding='utf-8'))
-    folder = Path(demo_home).expanduser() / config['state_root']
+    home = Path(demo_home).expanduser()
+    folder = home / config['state_root']
     if not folder.is_dir():
         raise SystemExit(f'DEMO_STATE_FOLDER_MISSING: {folder}')
+    if home != home.resolve() or folder != folder.resolve():
+        raise SystemExit(f'DEMO_HOME_NOT_CANONICAL_ABSOLUTE_PATH: {home} (the server would refuse to start)')
+    if not os.access(folder, os.W_OK | os.X_OK):
+        raise SystemExit(f'DEMO_STATE_FOLDER_NOT_WRITABLE: {folder}')
     return folder
 
 
@@ -106,6 +116,10 @@ def verify(gate, head, demo_home):
     gate = Path(gate)
     require_passing(gate)
     require_complete(gate, head)
+    if time.time() - gate.stat().st_mtime > GATE_MAX_AGE_S - VERIFY_MARGIN_S:
+        raise SystemExit('GATE_EXPIRES_WITHIN_1H: run the gate again before touching the running demo')
+    if not shutil.which('uv'):
+        raise SystemExit('UV_NOT_ON_PATH: start_445_demo.command could not start the demo from this shell')
     free = shutil.disk_usage(state_folder(demo_home)).free
     if free < RESTART_MIN_FREE:
         raise SystemExit(f'DISK_BELOW_8_GIB: {free / 1024 ** 3:.2f} GiB free; keep the running demo, it could not restart')

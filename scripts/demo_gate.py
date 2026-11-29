@@ -528,6 +528,7 @@ class Gate:
         self.run_root = self.candidate / 'local/evidence/demo-gate' / f'{stamp}-{os.getpid()}'
         self.state = self.run_root / 'state'
         self.tmp = self.browser_tmp = None  # short system temp folder of this run (tests, servers, browsers)
+        self.temp_base = None
         self.owns_run_root = False
         self.chrome = self.environ.get('CHROME_EXECUTABLE') or config['chrome']
         self.disk_min = None
@@ -583,7 +584,11 @@ class Gate:
         # The variables are judged first: gettempdir() writes a probe file into the folder it picks.
         if any(protected(os.environ[name]) for name in ('TMPDIR', 'TEMP', 'TMP') if os.environ.get(name)):
             return True
-        return protected(tempfile.gettempdir())
+        folder = tempfile.gettempdir()
+        if protected(folder):
+            return True
+        self.temp_base = Path(folder)
+        return False
 
     def server_env(self):
         return self.unit_env(AMIDST_API_USAGE_DIR=str(self.run_root / 'api-usage'), PYTHONUNBUFFERED='1')
@@ -656,6 +661,9 @@ class Gate:
                 problems.append(f'MISSING_ENV:{name}')
             elif not Path(value).expanduser().is_dir():
                 problems.append(f'ENV_NOT_DIRECTORY:{name}')
+            elif Path(value).expanduser() != Path(value).expanduser().resolve():
+                # the server refuses a relative or symlinked owned root, so the gate may not accept one
+                problems.append(f'ENV_NOT_CANONICAL_ABSOLUTE_PATH:{name}')
         cloned = []
         if self.clone_deps and not problems:  # never write into a checkout that failed the identity checks
             try:
@@ -699,11 +707,10 @@ class Gate:
         return not problems
 
     def free_gib(self):
-        paths = [self.candidate if self.candidate.is_dir() else self.out]
+        """The least free space of every disk the gate writes to or the demo restarts from."""
         home = self.environ.get('AMIDST_DEMO_HOME')
-        if home and Path(home).expanduser().is_dir():
-            paths.append(Path(home).expanduser())
-        return min(shutil.disk_usage(p).free for p in paths) / GIB
+        paths = [self.candidate, self.out, self.temp_base, self.tmp, Path(home).expanduser() if home else None]
+        return min(shutil.disk_usage(p).free for p in paths if p is not None and p.is_dir()) / GIB
 
     def watch_disk(self):
         def sample():
