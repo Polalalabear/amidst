@@ -28,6 +28,12 @@ EXPECTED_FIGURE_STEMS = (
 DATAPACK_MANIFEST_SHA256 = "4eee05ba92ac954d4916f3000bd0d7c011297a75253ffe860605e74bca881b98"
 E6_FORMAL_INPUT = FIGURES_DIR / "e6_formal_input.json"
 FIG8_STEM = "fig8_e6_formal_results"
+POSTER_FIGURE_STEMS = (
+    "fig9_system_architecture",
+    "fig10_decision_flow",
+    "fig11_scenario_types",
+    "fig12_hard_case_summary",
+)
 
 
 def test_report_directory_structure() -> None:
@@ -50,6 +56,11 @@ def test_report_directory_structure() -> None:
         DATA_DIR / "e7_laya_results.csv",
         DATA_DIR / "e8_r1_results.csv",
         DATA_DIR / "api_cost_summary.csv",
+        FIGURES_DIR / "poster_figures.py",
+        FIGURES_DIR / "hard_case_summary_input.json",
+        SLIDES_DIR / "build_print.py",
+        SLIDES_DIR / "slides" / "amidst-q1q5" / "content.json",
+        SLIDES_DIR / "slides" / "amidst-q1q5" / "assets" / "deck.css",
     ]
     for path in expected_paths:
         assert path.is_file(), f"Missing required report file: {path}"
@@ -65,46 +76,44 @@ def test_slides_package_json_pins_open_slide_cli_exact_version() -> None:
     )
 
     scripts = pkg.get("scripts", {})
-    assert "export:pdf" in scripts and "pdf" in scripts["export:pdf"].lower()
-    assert "export:pptx" in scripts and "pptx" in scripts["export:pptx"].lower()
+    assert "build_print.py --pdf" in scripts["export:pdf"]
+    # @open-slide/core 2.0.0 has no export subcommand
+    assert not any("open-slide export" in command for command in scripts.values())
 
 
 def test_slides_have_speaker_notes_transitions_and_reveals() -> None:
-    deck_src = (SLIDES_DIR / "slides" / "amidst-q1q5" / "index.tsx").read_text(encoding="utf-8")
+    deck_dir = SLIDES_DIR / "slides" / "amidst-q1q5"
+    deck_src = (deck_dir / "index.tsx").read_text(encoding="utf-8")
+    content = json.loads((deck_dir / "content.json").read_text(encoding="utf-8"))
 
-    # Verify all 8 slides exist and each has non-empty speaker notes and a SlideTransition object
-    slide_names = re.findall(r"const (Slide\d+\w+): AnnotatedPage", deck_src)
-    assert len(slide_names) == 8, f"Expected 8 slides in storyline, found {len(slide_names)}: {slide_names}"
+    # Storyline: question -> architecture -> decision flow -> design -> results -> conclusions
+    kickers = [page["kicker"] for page in content["pages"]]
+    wanted = ["問題", "系統架構", "決策流程", "實驗設計", "結果", "結論與限制"]
+    assert [k for k in kickers if k in wanted] == wanted
+    for page in content["pages"]:
+        assert page.get("notes", "").strip(), f"slide {page['kicker']} is missing speaker notes"
 
-    for name in slide_names:
-        assert re.search(rf"{name}\.notes\s*=\s*['\"`]", deck_src) or re.search(
-            rf"{name}\.notes\s*=\s*\n\s*['\"`]", deck_src
-        ), f"Slide {name} is missing speaker notes"
-        assert re.search(
-            rf"{name}\.transition\s*=\s*\{{\s*type:\s*['\"][a-z-]+['\"],\s*duration:\s*\d+\s*\}}",
-            deck_src,
-        ), f"Slide {name} is missing a SlideTransition object with duration"
-
-    assert "export const notes" in deck_src
-    assert "export const speakerNotes" in deck_src
+    # open-slide 2.0.0 module shape: default Page[], index-aligned notes, WAAPI SlideTransition, Steps/Step
+    assert "export default pagesData.map(makePage)" in deck_src
+    assert "export const notes: (string | undefined)[]" in deck_src
+    assert re.search(r"export const transition: SlideTransition = \{\s*duration: \d+,\s*enter: \{\s*keyframes:", deck_src)
     assert "<Steps>" in deck_src and "<Step " in deck_src, "Deck must use progressive reveal (<Steps>/<Step>)"
-
-    # Verify shared figures are referenced
-    for stem in (*EXPECTED_FIGURE_STEMS, FIG8_STEM):
-        assert f"{stem}.svg" in deck_src, f"Slide deck must reference shared figure {stem}.svg"
+    for page in content["pages"]:
+        if page.get("figure"):
+            assert f"from './assets/{page['figure']}'" in deck_src, f"deck must import {page['figure']}"
 
 
 def test_poster_is_a0_portrait_and_shares_figures() -> None:
     poster_html = (POSTER_DIR / "poster_a0.html").read_text(encoding="utf-8")
     assert "@page" in poster_html
     assert "841mm 1189mm" in poster_html, "Poster must target A0 portrait (841mm 1189mm)"
-    for stem in (*EXPECTED_FIGURE_STEMS, FIG8_STEM):
+    for stem in POSTER_FIGURE_STEMS:
         assert f"../figures/{stem}.svg" in poster_html, f"Poster must reference ../figures/{stem}.svg"
+    assert poster_html.count('<div class="frame">QR</div>') == 2
+    assert "展示影片" in poster_html and "GitHub" in poster_html
+    assert poster_html.count('<div class="column">') == 2
+    assert poster_html.count('<section class="card') == 5, "three blocks on the left, two on the right"
     assert "UNCONFIRMED" in poster_html
-    assert "PLACEHOLDER" in poster_html
-    assert "sub-ms CPU" not in poster_html
-    assert "(VISIBLE / FULL_BLIND)" in poster_html
-    assert DATAPACK_MANIFEST_SHA256 in poster_html
 
 
 def test_build_figures_runs_headlessly_on_sample_input(tmp_path: Path) -> None:
@@ -184,7 +193,8 @@ def test_build_figures_draws_e8_figures_when_section_present(tmp_path: Path) -> 
                                          "fig7_e8_early_switch"):
         assert (out_dir / f"{stem}.svg").is_file() and (out_dir / f"{stem}.png").is_file()
     manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))
-    assert len(manifest["figures"]) == 14
+    names = {item["filename"] for item in manifest["figures"]}
+    assert {f"fig6_e8_part2_errors.{ext}" for ext in ("svg", "png", "jpg")} <= names
 
 
 @pytest.mark.parametrize(
@@ -245,7 +255,10 @@ def test_build_figures_generates_fig8_on_e6_formal_input(tmp_path: Path) -> None
     manifest = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["schema_version"] == "unified_analysis_v1"
     assert manifest["identity_status"] == "UNCONFIRMED"
-    assert len(manifest["figures"]) == 8
+    assert manifest["vega_status"] in ("PENDING", "AVAILABLE")
+    stems = (*EXPECTED_FIGURE_STEMS, FIG8_STEM, *POSTER_FIGURE_STEMS)
+    names = {item["filename"] for item in manifest["figures"]}
+    assert {f"{stem}.{ext}" for stem in stems for ext in ("svg", "png", "jpg")} <= names
 
     for stem in (*EXPECTED_FIGURE_STEMS, FIG8_STEM):
         svg_file = tmp_path / f"{stem}.svg"
@@ -335,30 +348,22 @@ def test_e6_formal_input_has_available_e7_d416_and_e8_r1_numbers() -> None:
 
 
 def test_report_wording_cost_direction_and_exclusions() -> None:
-    poster_html = (POSTER_DIR / "poster_a0.html").read_text(encoding="utf-8")
-    deck_src = (SLIDES_DIR / "slides" / "amidst-q1q5" / "index.tsx").read_text(encoding="utf-8")
+    """Evidence documents keep the full verdict wording; poster and slides are covered by test_poster_figures.py."""
     figures_md = (FIGURES_DIR / "FIGURES.md").read_text(encoding="utf-8")
     report_readme = (REPORT_DIR / "README.md").read_text(encoding="utf-8")
     reader_readme = (REPORT_DIR / "README_讀者版.md").read_text(encoding="utf-8")
     formal_json = E6_FORMAL_INPUT.read_text(encoding="utf-8")
 
-    # Fig 8 referenced in poster, slides, and FIGURES.md (old fig4_e6 removed)
-    assert f"../figures/{FIG8_STEM}.svg" in poster_html
-    assert f"{FIG8_STEM}.svg" in deck_src
     assert f"{FIG8_STEM}.svg" in figures_md and f"{FIG8_STEM}.png" in figures_md
-    assert "fig4_e6_formal_results" not in poster_html
-    assert "fig4_e6_formal_results" not in deck_src
     assert "fig4_e6_formal_results" not in figures_md
 
     # No stale awaiting #732 or awaiting PR #726
-    for doc_name, text in (("FIGURES.md", figures_md), ("report/README.md", report_readme), ("index.tsx", deck_src)):
+    for doc_name, text in (("FIGURES.md", figures_md), ("report/README.md", report_readme)):
         assert "awaiting PR #726" not in text, f"{doc_name} still has stale awaiting PR #726 text"
         assert "awaiting #732" not in text, f"{doc_name} still has stale awaiting #732 text"
 
     # Required conclusion wording & forbidden wording across all report artifacts
     for name, text in (
-        ("poster_a0.html", poster_html),
-        ("index.tsx", deck_src),
         ("FIGURES.md", figures_md),
         ("report/README.md", report_readme),
         ("README_讀者版.md", reader_readme),
