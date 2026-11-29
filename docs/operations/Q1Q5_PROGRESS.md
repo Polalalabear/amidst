@@ -1,7 +1,7 @@
 # Q1–Q5 進度導覽
 
-快照時間：2026-11-29（#784–#834 批次補列；`gh` 重查全部 PR 與 issue 的開關狀態；`main` `9083ca4a`）。資料來源：GitHub 上全部 PR 與 issue。
-本文涵蓋 **483 個 PR 與 351 個 issue，共 834 項**（編號 #1–#834 連續，無缺號），每項只列在一個主分類下。
+快照時間：2026-11-29（#835–#838 批次補列；`gh` 重查全部 PR 與 issue 的開關狀態；`main` `ec55e1da`）。資料來源：GitHub 上全部 PR 與 issue。
+本文涵蓋 **486 個 PR 與 352 個 issue，共 838 項**（編號 #1–#838 連續，無缺號），每項只列在一個主分類下。
 維護方式（D91-4）：本文的列由協調者批次補列，一般 PR／issue 不必各自更新，2026-11-10 起主線改為 `main`（D200），PR 的 base 一律是 `main`；`mainline/q1q5` 凍結，staging 已不再使用。即時狀態仍以[任務板 #93](https://github.com/Polalalabear/amidst/issues/93)為準。
 
 ## 分類方式
@@ -27,19 +27,20 @@
 | [共用：r004 場景、資料、索引與儲存](#共用r004-場景資料索引與儲存) | 51 | 0 | 0 | 0 | 51 |
 | [共用：工作台、HTTP 與 Demo](#共用工作台http-與-demo) | 62 | 0 | 0 | 0 | 62 |
 | [Line 2 複雜場景](#line-2-複雜場景) | 50 | 0 | 0 | 0 | 50 |
-| [流程：任務板、交接與文件](#流程任務板交接與文件) | 122 | 4 | 0 | 0 | 126 |
-| [Agent：WP／DP4 與評估](#agentwpdp4-與評估) | 114 | 8 | 2 | 0 | 124 |
+| [流程：任務板、交接與文件](#流程任務板交接與文件) | 123 | 4 | 0 | 0 | 127 |
+| [Agent：WP／DP4 與評估](#agentwpdp4-與評估) | 116 | 9 | 2 | 0 | 127 |
 | [即時模式（Live mode）](#即時模式live-mode) | 60 | 3 | 4 | 0 | 67 |
 | [4 人場景、8 鏡頭與 N6 素材（#516）](#4-人場景8-鏡頭與-n6-素材516) | 16 | 0 | 0 | 0 | 16 |
-| [Demo 整合、前台 UI 與 8785 更新（#445）](#demo-整合前台-ui-與-8785-更新445) | 57 | 1 | 2 | 0 | 60 |
+| [Demo 整合、前台 UI 與 8785 更新（#445）](#demo-整合前台-ui-與-8785-更新445) | 58 | 0 | 2 | 0 | 60 |
 | [W 系列：D126 查找與追蹤核心](#w-系列d126-查找與追蹤核心) | 61 | 0 | 0 | 0 | 61 |
 | [大掃除、CI 與可攜性（#486）](#大掃除ci-與可攜性486) | 34 | 1 | 2 | 0 | 37 |
 | [暫停：跨鏡頭盲區 3D 重建線](#暫停跨鏡頭盲區-3d-重建線) | 38 | 0 | 0 | 0 | 38 |
 | [歷史：Office Demo 與 Phase 1／2](#歷史office-demo-與-phase-12) | 36 | 0 | 0 | 0 | 36 |
-| **合計** | **807** | **17** | **10** | **0** | **834** |
+| **合計** | **811** | **17** | **10** | **0** | **838** |
 
 ## 最近改動（2026-10-23 起）
 
+- 2026-11-29 晚（協調者批次補列，D91-4）：快照擴大到 #1–#838。新增 #835–#838（PR #835 本批 PROGRESS 與權威收據；#836 三分鐘 demo 影片 issue 已關閉（`ec55e1da`，PR #838）；#837 E8b Draft；#826 合併 `85bdf6ce`、#825 關閉）。#834 OAI 組完成，Qwen 組等使用者跑 Colab；#734 狀態更新。
 - 2026-11-29（協調者批次補列，D91-4）：快照擴大到 #1–#834。新增 #784–#834（PR 與 issue 依主題列在對應分類）；#775、#776 已由後續工作完成並關閉；#825 審查完畢（NEEDS_CHANGES，D430），#734、#735 狀態行已更新；已關閉或已合併的進行中項目移到「已完成」。
 - 2026-11-28（協調者批次補列，D91-4，D416–D419，隨交接 PR #783）：快照擴大到 #1–#783。新增 #775–#783：派工 #775、#776 與交接 #783 列在「流程」，#777（總帳 D411，`0374f762`）已合併，#778 診斷 B-05 雜湊差異（`0b8b400a`）列在「Demo 整合」，#779 關閉不處理（併入 #734），E8 線 #780–#782 列在「Agent：WP／DP4 與評估」。移到「已完成」：#777、#778、#773（關閉，D419）、#779、#730（關閉，併入 #734）、#774（已完成，隨 #777）。下一批補列時再加入 #784 之後的新項目。
 - 2026-11-28 決定 D416–D419（全文見 [#93](https://github.com/Polalalabear/amidst/issues/93)）：D416 laya 不進 demo，demo 只用 B1；D417 E8 完整版，Claude 主做；D418 開放 #771、#772 認領；D419 AC7 接受 B-05 雜湊差異（single_view 相同且 `parameter_set` 只差 D313 兩個逾時鍵）。
@@ -441,7 +442,7 @@
 
 ## 流程：任務板、交接與文件
 
-### 已完成（122）
+### 已完成（123）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
@@ -567,6 +568,7 @@
 | [#824](https://github.com/Polalalabear/amidst/pull/824) | PR | docs(handoff): 協調者交接 2026-11-29 | — | 已合併 `main`（2026-11-29，`583e8275`） |
 | [#829](https://github.com/Polalalabear/amidst/issues/829) | Issue | docs: CLAUDE.md 記錄以 agy CLI 調用 Neon（D429） | — | 已完成關閉（2026-11-29） |
 | [#830](https://github.com/Polalalabear/amidst/pull/830) | PR | docs: Neon/agy 用法（D429）＋協調者交接 2026-11-29b（#829） | — | 已合併 `main`（2026-11-29，`f0739373`） |
+| [#826](https://github.com/Polalalabear/amidst/pull/826) | PR | fix: gate indoor 8CAM handoffs by projected displacement (#825) | — | 已合併 `main`（2026-11-29，`85bdf6ce`） |
 
 ### 進行中（4）
 
@@ -575,11 +577,11 @@
 | [#93](https://github.com/Polalalabear/amidst/issues/93) | Issue | Q1–Q5 任務板（從這裡開始） | Q1、Q2、Q3、Q4、Q5 | Q1–Q5 任務板；決定已到 D419（下一個 D420）；工作清單在本文 |
 | [#479](https://github.com/Polalalabear/amidst/issues/479) | Issue | B｜實驗紀錄與研究報告（LaTeX 紀錄、RQ1–RQ5、延遲、評估） | — | 進行中；issue 開著；owner:argon |
 | [#674](https://github.com/Polalalabear/amidst/issues/674) | Issue | 更新紀錄（append-only，所有更新的唯一紀錄） | — | append-only 更新紀錄 |
-| [#826](https://github.com/Polalalabear/amidst/pull/826) | PR | fix: gate indoor 8CAM handoffs by projected displacement (#825) | — | 開啟中（Draft） |
+| [#835](https://github.com/Polalalabear/amidst/pull/835) | PR | docs(progress): 補列 #784–#834 並更新已完成狀態（2026-11-29） | — | 開啟中 |
 
 ## Agent：WP／DP4 與評估
 
-### 已完成（114）
+### 已完成（116）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
@@ -697,19 +699,22 @@
 | [#818](https://github.com/Polalalabear/amidst/issues/818) | Issue | 分析：Vega Colab r1 與預錄工作台重播回報 | — | 已完成關閉（2026-11-29） |
 | [#822](https://github.com/Polalalabear/amidst/pull/822) | PR | docs: Vega r1 實跑與預錄工作台問題分析 | — | 已合併 `main`（2026-11-29，`35b1e9d4`） |
 | [#832](https://github.com/Polalalabear/amidst/pull/832) | PR | feat(report): 論文報告與資料包回填視覺輪巡（Vega）結果（#734） | — | 已合併 `main`（2026-11-29，`9083ca4a`） |
+| [#836](https://github.com/Polalalabear/amidst/issues/836) | Issue | 三分鐘 demo 影片＋配音（海報 QR） | — | 已完成關閉（2026-11-29） |
+| [#838](https://github.com/Polalalabear/amidst/pull/838) | PR | feat(report): 三分鐘 demo 影片（腳本、分鏡、合成流程；海報 QR） | — | 已合併 `main`（2026-11-29，`ec55e1da`） |
 
-### 進行中（8）
+### 進行中（9）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
 | [#727](https://github.com/Polalalabear/amidst/issues/727) | Issue | E7 本地／Colab 決策器（laya、Qwen 類 VLM、擴散語言模型）延遲與決策評測（移機後） | — | E7：#737／#749／#751–#753 已合併；notebook 可從 GitHub main 在 Colab 一鍵跑（pin `594268b9`），使用者執行中 |
 | [#732](https://github.com/Polalalabear/amidst/issues/732) | Issue | FEAT-EXP-RUN：Mac 一鍵執行實驗與產出分析檔（渲染 12 段、API 組、Colab、評分） | — | FEAT-EXP-RUN：G1–G6 已合併（#741、#743、#745、#746、#748、#750）；E6 正式一次跑完執行中（D402–D406）；E6 結果紀錄 #754 已合併（`54df53d8`） |
-| [#734](https://github.com/Polalalabear/amidst/issues/734) | Issue | FEAT-REPORT：完整報告資料夾（海報、open-slide 簡報、圖、PDF） | — | FEAT-REPORT：#832 已合併 `9083ca4a`；#831、#833 等使用者看預覽 |
+| [#734](https://github.com/Polalalabear/amidst/issues/734) | Issue | FEAT-REPORT：完整報告資料夾（海報、open-slide 簡報、圖、PDF） | — | FEAT-REPORT：#832 已合併 `9083ca4a`；#831（`597dc808`）、#833 等使用者審閱 |
 | [#780](https://github.com/Polalalabear/amidst/issues/780) | Issue | E8：Agent 與規則公平對照（資訊逐級、交接點決策、一鍵 Colab） | — | 進行中；D417 Claude 主做；owner:claude |
 | [#803](https://github.com/Polalalabear/amidst/issues/803) | Issue | E8：Colab r1 實跑產物初步分析（Codex） | — | 進行中；owner:codex |
 | [#831](https://github.com/Polalalabear/amidst/pull/831) | PR | feat(report): 海報與簡報補上視覺輪巡（Vega）結果（#734） | — | 開啟中 |
 | [#833](https://github.com/Polalalabear/amidst/pull/833) | PR | feat(report): 論文報告加出 LaTeX 版與 PDF，與 docx 同源（#734） | — | 開啟中 |
-| [#834](https://github.com/Polalalabear/amidst/issues/834) | Issue | E8b 視覺輪巡：OpenAI 與 Qwen-VL 對照（預先登記） | — | 進行中；owner:claude |
+| [#834](https://github.com/Polalalabear/amidst/issues/834) | Issue | E8b 視覺輪巡：OpenAI 與 Qwen-VL 對照（預先登記） | — | E8b：OAI 組完成（102/119，0.4495 USD，PR #837）；Qwen 組等使用者跑 Colab；owner:claude |
+| [#837](https://github.com/Polalalabear/amidst/pull/837) | PR | E8b 視覺輪巡：OAI／Qwen-VL 轉接器、Qwen Colab notebook、OAI r1 結果（#834） | — | 開啟中（Draft） |
 
 ### 未完成（2）
 
@@ -827,7 +832,7 @@
 
 ## Demo 整合、前台 UI 與 8785 更新（#445）
 
-### 已完成（57）
+### 已完成（58）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
@@ -888,12 +893,12 @@
 | [#823](https://github.com/Polalalabear/amidst/pull/823) | PR | fix(workbench): 預錄重鎖、播放起點與自然語言中段查詢 | — | 已合併 `main`（2026-11-29，`0c4906d4`） |
 | [#827](https://github.com/Polalalabear/amidst/issues/827) | Issue | Spotlight：事件時鐘預覽、命中起播與查無返回搜尋 | — | 已完成關閉（2026-11-29） |
 | [#828](https://github.com/Polalalabear/amidst/pull/828) | PR | fix: resolve Spotlight against the event clock and play matching footage (#827) | — | 已合併 `main`（2026-11-29，`0685b8c6`） |
+| [#825](https://github.com/Polalalabear/amidst/issues/825) | Issue | 預錄 8CAM：室內跨鏡位移檢查與相機校正誤差（#819 後續） | — | 已由 #826 合併 `85bdf6ce` 完成並關閉（2026-11-29） |
 
-### 進行中（1）
+### 進行中（0）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
-| [#825](https://github.com/Polalalabear/amidst/issues/825) | Issue | 預錄 8CAM：室內跨鏡位移檢查與相機校正誤差（#819 後續） | — | 審查完畢（NEEDS_CHANGES，D430）；等 Codex 補文件與測試；owner:codex |
 
 ### 未完成（2）
 
