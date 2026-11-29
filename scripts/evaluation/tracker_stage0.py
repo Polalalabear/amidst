@@ -37,6 +37,10 @@ MAC_INDEX_SHA = '403718ac45cb4f3b804cae79aa6cbd0eb195c1ad5e69a679b0f05d4178548e7
 GT_LIST_SHA = 'bea9a8fe84d8b3ce30c08f1e339ce9e29f53e78b4f068b431a229d2eefb06f8f'  # 28 'case_id sha256' lines (E8 r1)
 E8_B1 = {'follow_rate': 0.7534, 'wrong_person_s': 130.2, 'wrong_camera_s': 84.4, 'lost_s': 138.4, 'false_lock_s': 117.2,
          'dp_correct': 62, 'dp_n': 116}
+REBUILT_KIND = 'REBUILT_NOT_PINNED_ORIGINAL'            # provenance.kind written by e3_gt_rebuild.mjs (§7.7)
+F4_REPORT_SHA = '90edd70194db3fc9127286a5a8aadb8774588ad42feba11b1bc731049b31825c'   # frozen E3 scores (F4_E3_REPORT_658.md §10)
+GT_PIN_FILES = ('configs/evaluation/e3_live_cases_v1.json', 'configs/evaluation/e3_reappearances_v1.json',
+                'configs/evaluation/e6_scenarios_frozen_v1.json')
 
 TICK_US, TICK_S, SIZE = 200_000, 0.2, (320, 180)
 TARGET, SAME_COLOR, OTHER_COLOR = 'T', ('A', 'B'), ('C',)
@@ -324,10 +328,49 @@ def verify_pack(pack: Path) -> int:
     return n
 
 
+def original_pins() -> dict:
+    """case_id -> SHA-256 of the pinned original GT sidecar, from the repo's frozen catalogs."""
+    out = {}
+    for rel in GT_PIN_FILES:
+        doc = json.loads((ROOT / rel).read_text())
+        out.update({c['case_id']: c['gt_sha256'] for c in doc.get('cases') or doc.get('formal_cases')})
+    return out
+
+
+def gt_source_of(cid: str, path: Path, raw: bytes, doc: dict, pins: dict) -> str:
+    """'original' (bytes equal the pin) or 'rebuilt' (declared in provenance and listed in its folder's SHA256SUMS); else stop."""
+    digest = hashlib.sha256(raw).hexdigest()
+    if (doc.get('provenance') or {}).get('kind') == REBUILT_KIND:
+        sums = path.parent.parent / 'SHA256SUMS'
+        if not sums.is_file() or f'{digest}  gt-boxes/{path.name}' not in sums.read_text().splitlines():
+            raise SystemExit(f'GT_REBUILT_NOT_IN_SHA256SUMS {cid}')
+        return 'rebuilt'
+    if pins.get(cid) != digest:
+        raise SystemExit(f'GT_ORIGINAL_PIN_MISMATCH {cid}')
+    return 'original'
+
+
+def f4_case_differences(per_case: dict, report: dict) -> tuple[int, list]:
+    """Gate G0d (§7.7): B1 per case against the frozen F4 E3 report. Returns (cases compared, differing cases)."""
+    compared, bad = 0, []
+    for cid, row in sorted(per_case.items()):
+        frozen = report['per_case'].get(f'{cid}|B1')
+        if frozen is None:
+            continue
+        p = frozen['primary']
+        compared += 1
+        mine = (row['wrong_person_s'], round(row['follow_rate'] * row['visible_ticks']), row['visible_ticks'], row['lost_s'],
+                row['false_lock_s'])
+        want = (round(p['wp_s'], 1), round(p['correct']), round(p['visible']), round(p['lost_s'], 1), round(p['false_lock_s'], 1))
+        if mine != want:
+            bad.append({'case_id': cid, 'got': mine, 'frozen': want})
+    return compared, bad
+
+
 def load_inputs(pack: Path, mac_index: Path, gt_dirs: list[Path]) -> dict:
     idx = json.loads(mac_index.read_text())
     cases = json.loads((pack / 'part2' / 'cases.json').read_text())
-    gt, gt_sha = {}, {}
+    gt, gt_sha, source, pins = {}, {}, {}, original_pins()
     for cid in sorted(cases):
         roots = [Path(d) for d in gt_dirs] or [Path(idx['gt_roots'][cid])]
         path = next((r / 'gt-boxes' / f'{cid}.a-log.json' for r in roots if (r / 'gt-boxes' / f'{cid}.a-log.json').is_file()), None)
@@ -337,9 +380,10 @@ def load_inputs(pack: Path, mac_index: Path, gt_dirs: list[Path]) -> dict:
         gt[cid], gt_sha[cid] = json.loads(raw), hashlib.sha256(raw).hexdigest()
         if gt[cid].get('actor_id') != TARGET:
             raise SystemExit(f'GT_TARGET_UNEXPECTED {cid}')
+        source[cid] = gt_source_of(cid, path, raw, gt[cid], pins)
     listing = ''.join(f'{cid} {gt_sha[cid]}\n' for cid in sorted(gt_sha))
     jl = lambda rel: [json.loads(x) for x in (pack / rel).read_text().splitlines() if x.strip()]
-    return {'cases': cases, 'dps': idx['decision_points'], 'gt': gt, 'gt_sha256': gt_sha,
+    return {'cases': cases, 'dps': idx['decision_points'], 'gt': gt, 'gt_sha256': gt_sha, 'gt_source_by_case': source,
             'gt_list_sha256': hashlib.sha256(listing.encode()).hexdigest(),
             'ticks': {c: jl(m['ticks']) for c, m in cases.items()},
             'b1': {c: json.loads((pack / m['b1_frozen']).read_text())['rows'] for c, m in cases.items()},
@@ -521,8 +565,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument('--mac-index', type=Path, required=True)
     ap.add_argument('--gt-dir', type=Path, action='append', default=[],
                     help='root(s) holding gt-boxes/<case>.a-log.json; default = the roots recorded in the Mac index')
-    ap.add_argument('--allow-unpinned-gt', action='store_true',
-                    help='only after a recorded decision (§7.7): run although the GT files differ from the E8 r1 pinned list')
+    ap.add_argument('--allow-rebuilt-gt', action='store_true',
+                    help='the recorded §7.7 decision: accept GT files rebuilt by e3_gt_rebuild.mjs (needs --f4-report, gate G0d)')
+    ap.add_argument('--f4-report', type=Path, help='local/evidence/f4-658-20261122/report.json (required with rebuilt GT)')
     ap.add_argument('--out', type=Path, required=True)
     a = ap.parse_args(argv)
     if sha_file(a.pack / 'MANIFEST.sha256') != PACK_MANIFEST_SHA or sha_file(a.mac_index) != MAC_INDEX_SHA:
@@ -531,7 +576,10 @@ def main(argv: list[str] | None = None) -> int:
     S = F4.load_scorer(SCORER)
     inp = load_inputs(a.pack, a.mac_index, a.gt_dir)
     pinned = inp['gt_list_sha256'] == GT_LIST_SHA
-    if not pinned and not a.allow_unpinned_gt:
+    rebuilt = sorted(c for c, s in inp['gt_source_by_case'].items() if s == 'rebuilt')
+    if rebuilt and not (a.allow_rebuilt_gt and a.f4_report):
+        raise SystemExit(f'GT_REBUILT_NEEDS_DECISION_AND_F4_REPORT {rebuilt}')
+    if not rebuilt and not pinned:
         raise SystemExit(f"GT_PIN_MISMATCH list sha256 {inp['gt_list_sha256']}")
     b1_graph, class_graph = json.loads(B1_GRAPH.read_text()), json.loads(CLASS_GRAPH.read_text())
     rows, _ = replay_arm(S, inp, b1_graph, None, None)
@@ -539,22 +587,32 @@ def main(argv: list[str] | None = None) -> int:
     failed = [c for c, r in gate_b.items() if not r['ok']]
     if failed:
         raise SystemExit(f'G0B_B1_NOT_REPRODUCED {failed}')
-    totals = score_group(S, inp, inp['b1'], regimes(inp))['totals']
-    got = {k: totals[k] for k in E8_B1}
+    scored = score_group(S, inp, inp['b1'], regimes(inp))
+    got = {k: scored['totals'][k] for k in E8_B1}
     if got != E8_B1:
         raise SystemExit(f'G0C_B1_TOTALS_DIFFER {got} != {E8_B1}')
+    g0d = None
+    if rebuilt:
+        if sha_file(a.f4_report) != F4_REPORT_SHA:
+            raise SystemExit('G0D_F4_REPORT_PIN_MISMATCH')
+        compared, bad = f4_case_differences(scored['per_case'], json.loads(a.f4_report.read_text()))
+        if bad or compared != len(rebuilt):
+            raise SystemExit(f'G0D_E3_CASES_DIFFER compared {compared} of {len(rebuilt)}: {bad}')
+        g0d = {'f4_report_sha256': F4_REPORT_SHA, 'rebuilt_cases_identical': compared}
     res = analyze(S, inp, b1_graph, class_graph)
     meta = {'schema': SCHEMA, 'identity': 'UNCONFIRMED', 'exploratory': True,
             'gates': {'G0a_pack_files_verified': n_files, 'G0b_b1_reproduced_cases': len(gate_b) - len(failed),
-                      'G0c_b1_totals': got},
+                      'G0c_b1_totals': got, 'G0d_f4_per_case': g0d},
             'inputs': {'pack_manifest_sha256': PACK_MANIFEST_SHA, 'mac_index_sha256': MAC_INDEX_SHA,
+                       'gt_source': 'rebuilt' if rebuilt else 'original', 'gt_source_by_case': inp['gt_source_by_case'],
                        'gt_pinned_to_e8_r1': pinned, 'gt_list_sha256': inp['gt_list_sha256'], 'gt_sha256': inp['gt_sha256'],
                        'scorer_sha256': F4.SCORER_SHA, 'b1_graph_sha256': sha_file(B1_GRAPH),
                        'class_graph_sha256': sha_file(CLASS_GRAPH)},
             'code_sha256': {p: sha_file(ROOT / p) for p in ('scripts/evaluation/tracker_stage0.py',
                             'src/amidst/evaluation/e8_handoff.py', 'src/amidst/evaluation/e8_requests.py',
                             'scripts/evaluation/e3_f4_run.py', 'scripts/evaluation/e3_f4_score.py',
-                            'src/amidst/live_mode/server.py', 'src/amidst/live_mode/tracker.py')},
+                            'src/amidst/live_mode/server.py', 'src/amidst/live_mode/tracker.py',
+                            'scripts/evaluation/e3_gt_rebuild.mjs')},
             'parameters': {'v_max_mps': V_MAX, 'tolerance_m': NEAR_M, 'overlap_iou': OVERLAP_IOU, 'tick_s': TICK_S}}
     a.out.mkdir(parents=True, exist_ok=True)
     segments = res['breakdown']['wrong_camera'].pop('segments')

@@ -212,5 +212,31 @@ def test_main_refuses_unpinned_inputs(tmp_path):
     assert not (tmp_path / 'out').exists()
 
 
+def test_gt_source_accepts_only_pinned_originals_or_listed_rebuilds(tmp_path):
+    folder = tmp_path / 'gt-boxes'
+    folder.mkdir()
+    path = folder / 'E3-A1.a-log.json'
+    doc = {'provenance': {'kind': T.REBUILT_KIND}}
+    raw = json.dumps(doc).encode()
+    digest = T.hashlib.sha256(raw).hexdigest()
+    assert T.gt_source_of('E3-A1', path, raw, {'provenance': {}}, {'E3-A1': digest}) == 'original'
+    with pytest.raises(SystemExit, match='GT_ORIGINAL_PIN_MISMATCH'):
+        T.gt_source_of('E3-A1', path, raw, {'provenance': {}}, {'E3-A1': '0' * 64})
+    with pytest.raises(SystemExit, match='GT_REBUILT_NOT_IN_SHA256SUMS'):
+        T.gt_source_of('E3-A1', path, raw, doc, {})
+    (tmp_path / 'SHA256SUMS').write_text(f'{digest}  gt-boxes/E3-A1.a-log.json\n')
+    assert T.gt_source_of('E3-A1', path, raw, doc, {}) == 'rebuilt'
+    assert len(T.original_pins()) >= 28
+
+
+def test_f4_per_case_gate():
+    row = {'wrong_person_s': 1.2, 'follow_rate': 0.5, 'visible_ticks': 10, 'lost_s': 0.4, 'false_lock_s': 0.0}
+    frozen = {'wp_s': 1.2000000001, 'correct': 5.0, 'visible': 10.0, 'lost_s': 0.4, 'false_lock_s': 0.0}
+    report = {'per_case': {'E3-A1|B1': {'primary': frozen}}}
+    assert T.f4_case_differences({'E3-A1': row, 'E6-S01': row}, report) == (1, [])
+    compared, bad = T.f4_case_differences({'E3-A1': {**row, 'lost_s': 0.6}}, report)
+    assert compared == 1 and bad[0]['case_id'] == 'E3-A1'
+
+
 def test_nothing_under_src_imports_this_script():
     assert not [p for p in (ROOT / 'src').rglob('*.py') if 'tracker_stage0' in p.read_text(errors='ignore')]
