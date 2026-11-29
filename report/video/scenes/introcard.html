@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>Amidst — Intro Card</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #141413;
+      color: #faf9f5;
+      font-family: Inter, 'Noto Sans TC', 'PingFang TC', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      background: #141413;
+      overflow: hidden;
+    }
+
+    /* Subtle workbench grid in upper safe area (bottom 120px kept completely blank) */
+    #grid-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1920px;
+      height: 960px;
+      background-image:
+        linear-gradient(to right, #232220 1px, transparent 1px),
+        linear-gradient(to bottom, #232220 1px, transparent 1px);
+      background-size: 64px 64px;
+      background-position: center center;
+      mask-image: radial-gradient(ellipse 75% 70% at 50% 48%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.35) 70%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 48%, rgba(0, 0, 0, 0.95) 0%, rgba(0, 0, 0, 0.35) 70%, transparent 100%);
+    }
+
+    /* Centered title block within top 960px so bottom 120px remains completely empty */
+    #content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 1920px;
+      height: 960px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 160px;
+    }
+
+    .eyebrow {
+      font-family: Inter, 'Noto Sans TC', 'PingFang TC', sans-serif;
+      font-size: 24px;
+      font-weight: 600;
+      color: #d97757;
+      letter-spacing: 0.38em;
+      padding-left: 0.38em;
+      line-height: 1.4;
+    }
+
+    .divider {
+      width: 56px;
+      height: 1.5px;
+      background: #3d3d3a;
+      margin: 28px 0 34px;
+    }
+
+    .title {
+      font-family: 'Source Serif 4', 'Noto Serif TC', Georgia, serif;
+      font-size: 64px;
+      font-weight: 600;
+      color: #faf9f5;
+      line-height: 1.42;
+      letter-spacing: 0.04em;
+    }
+
+    .title .line {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div id="grid-layer"></div>
+    <div id="content">
+      <div class="eyebrow">組別 A3</div>
+      <div class="divider"></div>
+      <h1 class="title">
+        <span class="line">Agent AI 驅動之</span>
+        <span class="line">智慧監控數位孿生系統</span>
+      </h1>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const TOTAL_FRAMES = 90; // 3.0s @ 30fps
+      const gridEl = document.getElementById('grid-layer');
+      const contentEl = document.getElementById('content');
+
+      const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t), 3);
+      const easeInOutCubic = (t) => {
+        t = clamp(t);
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      };
+
+      window.__renderFrame = function renderFrame(n) {
+        const frame = Math.max(0, Math.min(TOTAL_FRAMES - 1, Math.floor(n)));
+
+        // 0.0s - 0.5s (frames 0..15): fade in
+        // 0.5s - 2.5s (frames 15..75): hold
+        // 2.5s - 3.0s (frames 75..89): fade out
+        let opacity = 1;
+        let offsetY = 0;
+
+        if (frame < 15) {
+          const t = easeOutCubic(frame / 15);
+          opacity = t;
+          offsetY = lerp(12, 0, t);
+        } else if (frame > 75) {
+          const t = easeInOutCubic((frame - 75) / 14);
+          opacity = 1 - t;
+          offsetY = lerp(0, -6, t);
+        }
+
+        gridEl.style.opacity = String(opacity);
+        contentEl.style.opacity = String(opacity);
+        contentEl.style.transform = `translateY(${offsetY.toFixed(2)}px)`;
+      };
+
+      // Preview mid-frame by default when opened directly
+      window.__renderFrame(45);
+    })();
+  </script>
+</body>
+</html>

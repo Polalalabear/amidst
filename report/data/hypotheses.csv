@@ -14,3 +14,11 @@ E6,去錨定實驗,P2,DEANCHOR_HIST_SUM − B1,p_h（IUT max）,0.9990234375,,p_
 E8,資訊分級公平對照實驗,H2,B1+laya_typed@L2 − B1（非劣性，探索性）,跟對率差（家族平均）,−11.81 個百分點,容許 −5 個百分點,Holm 調整後 p = 0.9750,三元件平移容許值後單尾符號翻轉；Holm m=5,L2 探索性；設計主組 L1 未檢定,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,54
 E8,資訊分級公平對照實驗,H1a–d,模型@L2/L3 − FIRST_RED（單點）,Holm 調整後 p,0.8767／0.2325／0.8767／0.8767,,,家族層級符號翻轉；Holm m=5,無法判斷,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,34
 E8,資訊分級公平對照實驗,S2,laya_typed@L2 − NEAREST_RED（單點）,多數決正確差,+0.86 個百分點,,Holm 調整後 p = 1.000,家族層級符號翻轉；Holm m=13,無法判斷,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,34
+E8_VEGA,視覺輪巡實驗,停止規則,Vega（3 段合計）,2 個以上候選時棄答,119/119,門檻 ≥ 0.90,,預先宣告的停止規則（任一觸發即停止）,觸發,report/data/e8_vega_results.json,/r2/stop_rule/counts/abstain
+E8_VEGA,視覺輪巡實驗,停止規則,Vega（3 段合計）,2 個以上候選時選第一個選項,0/119,門檻 ≥ 0.90,,預先宣告的停止規則（任一觸發即停止）,未觸發,report/data/e8_vega_results.json,/r2/stop_rule/counts/chose_first_option
+E8_VEGA,視覺輪巡實驗,停止規則,Vega（3 段合計）,倒序探針改選新的第一個選項,25/119,門檻 ≥ 0.80,,預先宣告的停止規則（任一觸發即停止）,未觸發,report/data/e8_vega_results.json,/r2/stop_rule/counts/probe_chose_new_first_option
+E8_VEGA,視覺輪巡實驗,停止規則,Vega（3 段合計）,判定,STOP,,,預先宣告的停止規則,停止此線（STOP）,report/data/e8_vega_results.json,/r2/stop_rule/verdict
+E8_VEGA,視覺輪巡實驗,擴跑門檻,Vega − B1（同時點，3 段合計）,錯鏡秒少於同時點 B1,未通過,,,四項都通過才擴跑到 28 段,未通過,report/data/e8_vega_results.json,/r2/expansion/checks/wrong_camera_fewer
+E8_VEGA,視覺輪巡實驗,擴跑門檻,Vega − B1（同時點，3 段合計）,跟對率不低於 B1,未通過,,,四項都通過才擴跑到 28 段,未通過,report/data/e8_vega_results.json,/r2/expansion/checks/follow_rate_not_lower
+E8_VEGA,視覺輪巡實驗,擴跑門檻,Vega − B1（同時點，3 段合計）,失聯秒不多於 B1,通過,,,四項都通過才擴跑到 28 段,通過,report/data/e8_vega_results.json,/r2/expansion/checks/lost_not_more
+E8_VEGA,視覺輪巡實驗,擴跑門檻,Vega − B1（同時點，3 段合計）,端到端暖機 p95 ≤ 1 s,通過,,,四項都通過才擴跑到 28 段,通過,report/data/e8_vega_results.json,/r2/expansion/checks/latency_p95_le_1s

@@ -22,7 +22,7 @@ import {
   AUTO_SEED_LABEL, trackClassSupport, reasonChips, buildCoreTrackingViewModel, SUPPORTED_SPEEDS, ERROR_TEXT, trackRefusalText, setRefusalFeedback,
 } from './core-search-track-model.mjs';
 import {eventDisplayName} from './event-names.mjs';
-import {planFromParse} from './nl-spotlight-model.mjs';
+import {planFromParse, spotlightPlaybackStart} from './nl-spotlight-model.mjs';
 import {placeName, nameTitle} from './place-names.mjs';
 import {agentSwitchView} from './agent-switch-model.mjs';
 import {mountSpotlight} from './nl-spotlight-view.mjs';
@@ -311,21 +311,21 @@ export function mountUi(ctx) {
     if (run && !q1.start.value && !q1.end.value) { q1.start.value = wallClockText(run.clock_mapping, 0) ?? ''; q1.end.value = wallClockText(run.clock_mapping, run.clock_mapping?.source_duration_us) ?? ''; }
   }
 
-  async function submitQuery(w, manualSeed = null) {
+  async function submitQuery(w, manualSeed = null, playAtMatch = false) {
     const form = {start: w.start.value, end: w.end.value, regionIds: w.kind === 'track' && !TRACK_REGION_ENABLED ? [] : [...w.form.regions], classLabel: w.form.classLabel, colorLabel: w.form.colorLabel};
     const run = store.getState().activeRun;
     const check = w.kind === 'search' ? validateSearchForm(form) : validateTrackForm(form);
-    if (!check.ok) { w.feedback.textContent = check.text; w.feedback.dataset.state = 'error'; return; }
+    if (!check.ok) { w.feedback.textContent = check.text; w.feedback.dataset.state = 'error'; return {ok: false, code: check.code}; }
     if (w.kind === 'track') {
       const win = trackWindow(form.start, form.end, run?.clock_mapping);
-      if (!win.ok) { w.feedback.textContent = win.text; w.feedback.dataset.state = 'error'; return; }
+      if (!win.ok) { w.feedback.textContent = win.text; w.feedback.dataset.state = 'error'; return {ok: false, code: win.code}; }
       trackStopped = false; form.start = win.start; form.end = win.end;   // always concrete times, never empty
     }
     w.feedback.textContent = ''; w.feedback.dataset.state = '';
     const now = performance.now();
     phase.dispatch({type: 'SEARCH_START', mode: w.kind === 'search' ? 'find' : 'track'});
     if (w.kind === 'search') { search = {startedAt: now, lastForm: {...form, classLabel: form.classLabel, regionIds: form.regionIds}, logged: null}; logEvent('送出查找', 'UNKNOWN'); }
-    else { track = {startedAt: now, lastForm: {...form}, logged: null, segKey: null}; logEvent('送出追蹤', 'UNKNOWN'); }
+    else { track = {startedAt: now, lastForm: {...form}, logged: null, segKey: null, playAtMatch}; logEvent('送出追蹤', 'UNKNOWN'); }
     setQuery(settings.searchPanelOpen || w.kind === 'track' ? queryOpen : false);
     render();
     const result = await ctx.submitCore(w.kind, manualSeed ? {...form, manualSeed} : form);
@@ -335,6 +335,7 @@ export function mountUi(ctx) {
       setRefusalFeedback(w.feedback, text, presentOn() ? null : result?.code); w.feedback.dataset.state = 'error';
       phase.dispatch({type: 'SEARCH_END'}); setQuery(true); render();
     }
+    return result;
   }
 
   const missText = m => presentOn() ? m.message : `${m.code} · ${m.message}`;
@@ -974,7 +975,7 @@ export function mountUi(ctx) {
       logEvent(`追蹤${trackStateChip(view).text === 'UNKNOWN' ? '：' + s.coreTrackResponse.status : '已鎖定'}`, trackStateChip(view).text === 'OBSERVED' ? 'OBSERVED' : 'UNKNOWN');
       if (screen === 'case2') setQuery(false);
       // first lock: start playing when the source allows it
-      if (!s.coreTrackResponse.manual_seed && canPlayNow(s) && !s.playing) store.dispatch({type: 'PLAY'});
+      if (!track.playAtMatch && !s.coreTrackResponse.manual_seed && canPlayNow(s) && !s.playing) store.dispatch({type: 'PLAY'});
     }
     // segment changes while playing → event log + snapshot
     if (s.coreTrackResponse && track.logged === s.coreTrackResponse) {
@@ -1016,7 +1017,7 @@ export function mountUi(ctx) {
   go(initial);
   // N1 Spotlight: the parse fills the chosen query window; Enter in the bar (`run: true`) also starts that query
   // (2026-11-17). Called without options it only fills the window, as before.
-  function applyParsedQuery(parse, result = null, {kind = null, run = false} = {}) {
+  function applyParsedQuery(parse, result = null, {kind = null, run = false} = {}, isCurrent = () => true) {
     const activeRun = store.getState().activeRun;
     const plan = planFromParse(parse, activeRun, screen, kind);
     go(plan.screen);
@@ -1030,12 +1031,44 @@ export function mountUi(ctx) {
     if (fallback.length) {
       plan.notes.push('使用 ' + result.parser + ' 解析（' + fallback.map(step => step.parser + ' ' + step.outcome).join('、') + '）');
     }
-    if (plan.start && plan.end) { w.start.value = plan.start; w.end.value = plan.end; }
+    const window = plan.start && plan.end ? plan : run && !parse.time ? recordingWindow(activeRun?.clock_mapping) : null;
+    if (window) { w.start.value = window.start; w.end.value = window.end; }
     renderCatalog(); setQuery(true);
     const notes = unsupportedColor ? [...plan.notes, '此來源不支援按顏色追蹤，請在「資料來源」選擇有顏色追蹤的錄影'] : plan.notes;
     w.feedback.textContent = notes.join('；'); w.feedback.dataset.state = notes.length ? 'error' : '';
-    if (run && !unsupportedColor) { const notes = w.feedback.textContent; submitQuery(w).then(() => { if (notes && !w.feedback.textContent) { w.feedback.textContent = notes; w.feedback.dataset.state = 'error'; } }); }
-    return plan;
+    if (!run) return plan;
+    return runSpotlightQuery();
+
+    async function runSpotlightQuery() {
+      if (unsupportedColor) throw new Error('COLOR_TRACKING_UNSUPPORTED');
+      if (!window) throw new Error('CLOCK_MAPPING_MISSING');
+      const playAtMatch = integration() && Boolean(plan.classLabel);
+      const response = await submitQuery(w, null, playAtMatch);
+      if (destroyed || !isCurrent() || store.getState().activeRun !== activeRun) return plan;
+      if (!response?.ok) throw new Error(response?.code ?? 'REQUEST_FAILED');
+      if (notes.length && !w.feedback.textContent) { w.feedback.textContent = notes.join('；'); w.feedback.dataset.state = 'error'; }
+      if (!playAtMatch) {
+        if (plan.kind === 'search' && response.data.hits?.length === 0) throw new Error('NO_MATCH');
+        return plan;
+      }
+
+      const data = plan.kind === 'track' ? store.getState().coreTrackResponse : store.getState().coreSearchResponse;
+      if (data !== response.data) return plan;
+      const startUs = spotlightPlaybackStart(plan.kind, data);
+      if (startUs === null) throw new Error('NO_MATCH');
+      if (plan.kind === 'track') {
+        store.dispatch({type: 'SET_T_US', tUs: startUs});
+        store.dispatch({type: 'PLAY'});
+      } else {
+        const wall = ctx.wallPlayback?.get();
+        if (wall) {
+          ctx.wallPlayback.set({selection: {kind: 'run', scene_id: activeRun.scene_id, run_id: activeRun.run_id},
+            cameras: null, startUs, playing: true, restart: wall.restart + 1});
+          go('case3');
+        }
+      }
+      return plan;
+    }
   }
   const spotlight = ctx.api?.nlParse ? mountSpotlight({host, store, api: ctx.api, getMode: () => settings.nlParser, apply: applyParsedQuery}) : null;
   if (spotlight) { searchBtn.addEventListener('click', () => spotlight.toggle()); disposers.push(() => spotlight.destroy()); } else searchBtn.hidden = true;

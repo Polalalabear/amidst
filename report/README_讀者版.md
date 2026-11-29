@@ -9,13 +9,13 @@
 
 | 交付物 | 檔案 | 怎麼重產 | 視覺輪巡（Vega）欄位 |
 | --- | --- | --- | --- |
-| A0 直式海報 | [`report/poster/poster_a0.pdf`](poster/poster_a0.pdf)（原始檔 `poster_a0.html`） | 見 [`poster/README.md`](poster/README.md) | 待填 |
-| 簡報（16:9，9 頁） | [`report/slides/amidst_q1q5_slides.pdf`](slides/amidst_q1q5_slides.pdf)（文字來源 `slides/amidst-q1q5/content.json`） | 見 [`slides/README.md`](slides/README.md) | 待填 |
-| 專題書面報告 | [`report/paper/amidst_q1q5_report.docx`](paper/amidst_q1q5_report.docx) | `python report/paper/build_paper.py`，見 [`paper/README.md`](paper/README.md) | 待填（第四章 4.7、摘要、結論以黃底【待填】標示） |
-| 實驗數據資料包 | [`report/data/`](data/)（逐組、逐段、假設、延遲、費用、證據索引、數字來源） | `python3 report/data/build_data.py`，見 [`data/README.md`](data/README.md) | 待填（`data/e8_vega_results.json`，`status: PENDING`） |
-| 共用圖 | [`report/figures/`](figures/)（fig1–3、fig8、fig9–fig12，SVG／PNG／JPG） | 見 [`figures/FIGURES.md`](figures/FIGURES.md) | 待填（`manifest.json` 的 `vega_status: PENDING`） |
+| A0 直式海報 | [`report/poster/poster_a0.pdf`](poster/poster_a0.pdf)（原始檔 `poster_a0.html`） | 見 [`poster/README.md`](poster/README.md) | 待海報流程回填（結果已在 `data/e8_vega_results.json`） |
+| 簡報（16:9，9 頁） | [`report/slides/amidst_q1q5_slides.pdf`](slides/amidst_q1q5_slides.pdf)（文字來源 `slides/amidst-q1q5/content.json`） | 見 [`slides/README.md`](slides/README.md) | 待海報流程回填 |
+| 專題書面報告 | [`report/paper/amidst_q1q5_report.docx`](paper/amidst_q1q5_report.docx) | `python report/paper/build_paper.py`，見 [`paper/README.md`](paper/README.md) | 已填入：第四章 4.7 視覺輪巡實驗、摘要、第五章結論與後續方向（第二輪有效、停止規則觸發、延遲可行） |
+| 實驗數據資料包 | [`report/data/`](data/)（逐組、逐段、假設、延遲、費用、證據索引、數字來源） | `python3 report/data/build_data.py`，見 [`data/README.md`](data/README.md) | 已列入：`data/e8_vega_results.json`（`status: COMPLETE`，最終為第二輪）→ `group_results.csv`、`e8_vega_per_case.csv`、`hypotheses.csv`（停止規則與擴跑門檻）、`latency.csv`、`evidence_index.csv`、`number_sources.csv` |
+| 共用圖 | [`report/figures/`](figures/)（fig1–3、fig8、fig9–fig12，SVG／PNG／JPG） | 見 [`figures/FIGURES.md`](figures/FIGURES.md) | 待海報流程回填（`manifest.json` 目前 `vega_status: PENDING`）；視覺輪巡評分圖在 `figures/e8_vega_r2/` |
 
-封面與誌謝的學校、系所、指導教授、學生姓名與學號都留空，由使用者自己填（海報、簡報、報告各一處；位置見各自的 README）。視覺輪巡結果出來後，把 `report/data/e8_vega_results.json` 填好、`status` 改為 `COMPLETE`，再依序重產圖、報告、海報與簡報 PDF。
+封面與誌謝的學校、系所、指導教授、學生姓名與學號都留空，由使用者自己填（海報、簡報、報告各一處；位置見各自的 README）。視覺輪巡實驗已完成（第二輪有效；預先宣告的停止規則判定停止，本機小型視覺模型不能用於選人，延遲可行），結果檔為 `report/data/e8_vega_results.json`（`status: COMPLETE`）。報告與資料包已據此重產；海報、簡報與共用圖由海報流程回填。
 
 ---
 
@@ -49,7 +49,7 @@ Amidst Q1–Q5 是一個**可追溯的多鏡頭人物追蹤與跨鏡交接評估
   - `fig5_e8_position_bias`：各模型／級別的「選第一個候選比率」與三種打亂順序（p0/p1/p2）一致率。
   - `fig6_e8_part2_errors`：E8 第二部分 28 段閉迴路的錯誤秒數拆解（同鏡錯人、錯鏡、盲區誤鎖、失聯）。
   - `fig7_e8_early_switch`：各組相較 B1 提早或延後切對鏡頭的秒數分布。
-- **fig9–fig12（海報、簡報、論文共用的讀者版圖）：** `fig9_system_architecture` 系統架構與各模組使用的模型；`fig10_decision_flow` 規則的選框、換鏡、接回與模型介入點；`fig11_scenario_types` 四種困難情境；`fig12_hard_case_summary` 困難劇本綜合數據（跟對率、錯人秒、錯鏡秒、失聯秒），其中視覺輪巡（Vega）欄位待填。
+- **fig9–fig12（海報、簡報、論文共用的讀者版圖）：** `fig9_system_architecture` 系統架構與各模組使用的模型；`fig10_decision_flow` 規則的選框、換鏡、接回與模型介入點；`fig11_scenario_types` 四種困難情境；`fig12_hard_case_summary` 困難劇本綜合數據（跟對率、錯人秒、錯鏡秒、失聯秒），其中視覺輪巡（Vega）欄位由海報流程回填。
 - **Fig 8（`fig8_e6_formal_results`）— E6 正式評估主圖（海報核心圖）：** 左圖為決策點準確率 `full_track_dp_acc` 與跟對率（越高越好），右圖為錯人秒與盲區誤鎖秒的**絕對秒數**（越低越好）。虛線右側灰底為探索性消融（`+NO_IMAGE`、`+NO_SPATIAL`，不進 Holm 校正）。
 
 ---
@@ -68,7 +68,7 @@ Amidst Q1–Q5 是一個**可追溯的多鏡頭人物追蹤與跨鏡交接評估
 
 ## 4. 數字總表與來源
 
-詳細 CSV 檔位於 [`report/data/`](data/)：海報與簡報用的 `e6_formal_results.csv`、`e7_laya_results.csv`、`e8_r1_results.csv`、`api_cost_summary.csv`，以及書面報告用的實驗數據資料包（`group_results.csv`、`hard_scenario_per_segment.csv`、`hypotheses.csv` 等，每個數字附來源檔案與行號；說明見 [`data/README.md`](data/README.md)）。視覺輪巡結果檔 `e8_vega_results.json` 待填。
+詳細 CSV 檔位於 [`report/data/`](data/)：海報與簡報用的 `e6_formal_results.csv`、`e7_laya_results.csv`、`e8_r1_results.csv`、`api_cost_summary.csv`，以及書面報告用的實驗數據資料包（`group_results.csv`、`hard_scenario_per_segment.csv`、`hypotheses.csv` 等，每個數字附來源檔案與行號；說明見 [`data/README.md`](data/README.md)）。視覺輪巡結果檔 `e8_vega_results.json`（`status: COMPLETE`）的逐段結果另整理在 `e8_vega_per_case.csv`。
 
 ### 4.1 E6 正式結果（`M=12, N_dp=48`）
 來源：`docs/evaluation/E6_EXECUTION_RECORD_V1.md` 第二部（`#754 @ 54df53d8`，SHA-256 `d995bad3e9310bba0bd7fde977ed5e0d28257b8293dc6ce1e0c90cb4a470cb7a`）。

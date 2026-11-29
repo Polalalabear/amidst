@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <title>Amidst — Scene 1 & Scene 2</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #141413;
+      font-family: Inter, 'Noto Sans TC', 'PingFang TC', sans-serif;
+    }
+    canvas {
+      display: block;
+      width: 1920px;
+      height: 1080px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage" width="1920" height="1080"></canvas>
+  <script>
+    (() => {
+      const W = 1920;
+      const H = 1080;
+      const FPS = 30;
+      const TOTAL_FRAMES = 750; // 25.0s exactly
+
+      const C = {
+        bg: '#141413',
+        surface: '#1f1e1d',
+        surface2: '#262624',
+        line: '#30302e',
+        lineStrong: '#3d3d3a',
+        grid: '#232220',
+        observed: '#7fb59a',
+        observedBorder: '#3f7d62',
+        inferred: '#6a9bcc',
+        accent: '#d97757',
+        target: '#d4724f',
+        mutedRed: '#8f4a37',
+        amber: '#E39B2F',
+        err: '#F08C8C',
+        text: '#faf9f5',
+        muted: '#b0aea5',
+        faint: '#9c9a92',
+        dim: '#73726c',
+      };
+
+      const FONT = "Inter, 'Noto Sans TC', 'PingFang TC', sans-serif";
+      const SERIF = "'Source Serif 4', 'Noto Serif TC', Georgia, serif";
+      const MONO = "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Monaco, Consolas, monospace";
+
+      const canvas = document.getElementById('stage');
+      const ctx = canvas.getContext('2d');
+
+      // Math & easing helpers
+      const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const invLerp = (a, b, v) => clamp((v - a) / (b - a), 0, 1);
+      const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t), 3);
+      const easeInOutCubic = (t) => {
+        t = clamp(t);
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      };
+      const easeOutBack = (t) => {
+        t = clamp(t);
+        const c1 = 1.70158;
+        const c3 = c1 + 1;
+        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+      };
+
+      function roundRectPath(c, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + rr, y);
+        c.arcTo(x + w, y, x + w, y + h, rr);
+        c.arcTo(x + w, y + h, x, y + h, rr);
+        c.arcTo(x, y + h, x, y, rr);
+        c.arcTo(x, y, x + w, y, rr);
+        c.closePath();
+      }
+
+      // Floorplan geometry in local coordinates: 1520 x 760
+      const FP = {
+        w: 1520,
+        h: 760,
+        cx: 960,
+        cy: 485, // bottom at 485 + 380 = 865, leaving > 210px clear at bottom (subtitle zone is bottom 120px)
+        wall: { x: 645, y: 318, w: 230, h: 28 }, // Glowing partition wall (隔間牆)
+      };
+
+      // 8 cameras in floorplan local coordinates
+      const CAMERAS = [
+        { id: 'CAM-01', x: 38,   y: 380, angle: 0,    spread: 26, radius: 380, labelDx: 18,  labelDy: -34 },
+        { id: 'CAM-02', x: 46,   y: 48,  angle: 34,   spread: 28, radius: 310, labelDx: 22,  labelDy: -6  },
+        { id: 'CAM-03', x: 760,  y: 162, angle: 90,   spread: 36, radius: 335, labelDx: 0,   labelDy: -34 },
+        { id: 'CAM-04', x: 1474, y: 205, angle: 146,  spread: 32, radius: 420, labelDx: -48, labelDy: -34 },
+        { id: 'CAM-05', x: 46,   y: 712, angle: -34,  spread: 28, radius: 310, labelDx: 22,  labelDy: 12  },
+        { id: 'CAM-06', x: 580,  y: 718, angle: -66,  spread: 28, radius: 285, labelDx: 0,   labelDy: 24  },
+        { id: 'CAM-07', x: 1474, y: 565, angle: -152, spread: 28, radius: 315, labelDx: -48, labelDy: 24  },
+        { id: 'CAM-08', x: 1055, y: 718, angle: -82,  spread: 28, radius: 280, labelDx: 0,   labelDy: 24  },
+      ];
+
+      // Background ambient workbench canvas
+      function drawBackground(frame) {
+        ctx.fillStyle = C.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle radial vignette
+        const grad = ctx.createRadialGradient(W / 2, H * 0.44, 120, W / 2, H * 0.48, 1080);
+        grad.addColorStop(0, 'rgba(38, 38, 36, 0.28)');
+        grad.addColorStop(0.55, 'rgba(20, 20, 19, 0.0)');
+        grad.addColorStop(1, 'rgba(10, 10, 9, 0.42)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle macro dot matrix across canvas
+        ctx.fillStyle = C.grid;
+        for (let x = 40; x < W; x += 80) {
+          for (let y = 40; y < H - 120; y += 80) {
+            ctx.fillRect(x, y, 2, 2);
+          }
+        }
+      }
+
+      // Draw architectural floorplan (reused in Scene 1 full and Scene 2 at 15% opacity)
+      function drawFloorplan(frame, opts = {}) {
+        const {
+          scale = 1,
+          alpha = 1,
+          fovRevealProgress = 1, // 0..8
+          cam01Alert = 0,        // 0..1 amber flash intensity
+          wallGlow = 0,          // 0..1 partition wall highlight
+          cam03Active = 0,       // 0..1
+          cam04Alert = 0,        // 0..1
+          showRoomLabels = true,
+        } = opts;
+
+        if (alpha <= 0.001) return;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(FP.cx, FP.cy);
+        ctx.scale(scale, scale);
+        ctx.translate(-FP.w / 2, -FP.h / 2);
+
+        // Interior dark blueprint fill
+        roundRectPath(ctx, 0, 0, FP.w, FP.h, 12);
+        ctx.fillStyle = 'rgba(31, 30, 29, 0.92)';
+        ctx.fill();
+
+        // Clip to building interior for blueprint grid
+        ctx.save();
+        roundRectPath(ctx, 0, 0, FP.w, FP.h, 12);
+        ctx.clip();
+
+        // 1.5px subtle grid lines
+        ctx.strokeStyle = 'rgba(48, 48, 46, 0.65)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let x = 40; x < FP.w; x += 40) {
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, FP.h);
+        }
+        for (let y = 40; y < FP.h; y += 40) {
+          ctx.moveTo(0, y);
+          ctx.lineTo(FP.w, y);
+        }
+        ctx.stroke();
+
+        // Subtle corridor floor shading
+        ctx.fillStyle = 'rgba(38, 38, 36, 0.55)';
+        ctx.fillRect(0, 270, 1180, 220);      // Main horizontal corridor
+        ctx.fillRect(1180, 0, 340, 760);      // Right vertical corridor / corner hall
+
+        // Draw 8 Camera FOV cones (inside building clip)
+        CAMERAS.forEach((cam, idx) => {
+          const localP = clamp(fovRevealProgress - idx, 0, 1);
+          if (localP <= 0.001) return;
+          const easeP = easeOutCubic(localP);
+          const rad = cam.radius * easeP;
+          const a0 = ((cam.angle - cam.spread) * Math.PI) / 180;
+          const a1 = ((cam.angle + cam.spread) * Math.PI) / 180;
+
+          let isAlert = false;
+          let alertStrength = 0;
+          let fovColor = C.observed;
+          if (idx === 0 && cam01Alert > 0) {
+            isAlert = true;
+            alertStrength = cam01Alert;
+            fovColor = C.amber;
+          } else if (idx === 3 && cam04Alert > 0) {
+            isAlert = true;
+            alertStrength = cam04Alert;
+            fovColor = C.accent;
+          }
+
+          const g = ctx.createRadialGradient(cam.x, cam.y, 10, cam.x, cam.y, Math.max(12, rad));
+          if (idx === 0 && cam01Alert > 0) {
+            g.addColorStop(0, `rgba(227, 155, 47, ${0.28 + 0.14 * alertStrength})`);
+            g.addColorStop(0.75, `rgba(227, 155, 47, ${0.11 + 0.06 * alertStrength})`);
+            g.addColorStop(1, 'rgba(227, 155, 47, 0.015)');
+          } else if (idx === 3 && cam04Alert > 0) {
+            g.addColorStop(0, `rgba(217, 119, 87, ${0.26 + 0.12 * alertStrength})`);
+            g.addColorStop(0.75, `rgba(217, 119, 87, ${0.10 + 0.05 * alertStrength})`);
+            g.addColorStop(1, 'rgba(217, 119, 87, 0.015)');
+          } else {
+            const boost = (idx === 2 && cam03Active > 0) ? 0.08 * cam03Active : 0;
+            g.addColorStop(0, `rgba(127, 181, 154, ${0.22 + boost})`);
+            g.addColorStop(0.75, `rgba(127, 181, 154, ${0.08 + boost * 0.45})`);
+            g.addColorStop(1, 'rgba(127, 181, 154, 0.01)');
+          }
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(cam.x, cam.y);
+          ctx.arc(cam.x, cam.y, rad, a0, a1);
+          ctx.closePath();
+          ctx.fillStyle = g;
+          ctx.fill();
+
+          // FOV edge border
+          ctx.strokeStyle = isAlert
+            ? (idx === 0 ? `rgba(227, 155, 47, ${0.65 + 0.3 * alertStrength})` : `rgba(217, 119, 87, ${0.6 + 0.3 * alertStrength})`)
+            : 'rgba(63, 125, 98, 0.65)';
+          ctx.lineWidth = isAlert ? 2.0 : 1.2;
+          ctx.stroke();
+
+          // Subtle concentric range arc inside FOV
+          ctx.beginPath();
+          ctx.arc(cam.x, cam.y, rad * 0.58, a0, a1);
+          ctx.strokeStyle = isAlert ? 'rgba(227, 155, 47, 0.24)' : 'rgba(127, 181, 154, 0.18)';
+          ctx.setLineDash([5, 6]);
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        ctx.restore(); // end interior clip
+
+        // Interior architectural walls
+        ctx.save();
+        ctx.strokeStyle = C.lineStrong;
+        ctx.lineWidth = 2.5;
+        ctx.lineCap = 'square';
+        ctx.shadowBlur = 0;
+
+        ctx.beginPath();
+        // Classroom A (top-left: 0..440, 0..270) with doorway at x=275..365
+        ctx.moveTo(440, 0); ctx.lineTo(440, 270);
+        ctx.moveTo(0, 270); ctx.lineTo(275, 270);
+        ctx.moveTo(365, 270); ctx.lineTo(540, 270);
+
+        // Upper central observation divider (open bays so CAM-03 sees down)
+        ctx.moveTo(980, 270); ctx.lineTo(1180, 270);
+        ctx.moveTo(1180, 0); ctx.lineTo(1180, 270);
+
+        // Classroom B (bottom-left: 0..440, 490..760) with doorway at x=275..365
+        ctx.moveTo(440, 490); ctx.lineTo(440, 760);
+        ctx.moveTo(0, 490); ctx.lineTo(275, 490);
+        ctx.moveTo(365, 490); ctx.lineTo(1180, 490);
+        ctx.moveTo(1180, 490); ctx.lineTo(1180, 760);
+
+        // Subtle hallway divider in lower middle
+        ctx.moveTo(820, 490); ctx.lineTo(820, 650);
+        ctx.stroke();
+
+        // Doorway dashed threshold markers
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = C.line;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(275, 270); ctx.lineTo(365, 270);
+        ctx.moveTo(275, 490); ctx.lineTo(365, 490);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+
+        // Partition Wall (隔間牆) inside corridor
+        const pw = FP.wall;
+        ctx.save();
+        const wallColor = wallGlow > 0.05 ? C.amber : C.observedBorder;
+        ctx.shadowColor = wallGlow > 0.05 ? 'rgba(227, 155, 47, 0.45)' : 'transparent';
+        ctx.shadowBlur = wallGlow > 0.05 ? 4 * wallGlow : 0;
+        roundRectPath(ctx, pw.x, pw.y, pw.w, pw.h, 5);
+        ctx.fillStyle = wallGlow > 0.05
+          ? `rgba(227, 155, 47, ${0.18 + 0.18 * wallGlow})`
+          : 'rgba(38, 38, 36, 0.9)';
+        ctx.fill();
+        ctx.strokeStyle = wallColor;
+        ctx.lineWidth = 2.0 + wallGlow * 0.8;
+        ctx.stroke();
+
+        // Diagonal structural hatch inside partition wall
+        ctx.save();
+        roundRectPath(ctx, pw.x, pw.y, pw.w, pw.h, 5);
+        ctx.clip();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = wallGlow > 0.05 ? 'rgba(227, 155, 47, 0.48)' : 'rgba(127, 181, 154, 0.28)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let hx = pw.x - 30; hx < pw.x + pw.w + 30; hx += 16) {
+          ctx.moveTo(hx, pw.y + pw.h);
+          ctx.lineTo(hx + 22, pw.y);
+        }
+        ctx.stroke();
+        ctx.restore();
+        ctx.restore();
+
+        // Room labels (clean architectural blueprint typography)
+        if (showRoomLabels) {
+          ctx.save();
+          ctx.font = `600 18px ${FONT}`;
+          ctx.fillStyle = C.faint;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('教室 A', 220, 130);
+          ctx.fillText('教室 B', 220, 625);
+          ctx.fillText('主走廊', 525, 380);
+          ctx.fillText('轉角區', 1350, 380);
+          ctx.font = `600 15px ${FONT}`;
+          ctx.fillStyle = wallGlow > 0.1 ? C.amber : C.muted;
+          ctx.fillText('隔間牆', pw.x + pw.w / 2, pw.y - 16);
+          ctx.restore();
+        }
+
+        // Outer restrained frame
+        ctx.save();
+        roundRectPath(ctx, 0, 0, FP.w, FP.h, 12);
+        ctx.strokeStyle = C.lineStrong;
+        ctx.lineWidth = 2.0;
+        ctx.shadowBlur = 0;
+        ctx.stroke();
+
+        // Corner accent ticks on outer frame
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = C.observed;
+        ctx.lineWidth = 2.0;
+        const cLen = 22;
+        const corners = [
+          [0, 0, 1, 1],
+          [FP.w, 0, -1, 1],
+          [0, FP.h, 1, -1],
+          [FP.w, FP.h, -1, -1],
+        ];
+        corners.forEach(([cx, cy, dx, dy]) => {
+          ctx.beginPath();
+          ctx.moveTo(cx + dx * cLen, cy);
+          ctx.lineTo(cx, cy);
+          ctx.lineTo(cx, cy + dy * cLen);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // Draw 8 Camera icons and CAM-01..08 badges
+        CAMERAS.forEach((cam, idx) => {
+          const localP = clamp(fovRevealProgress - idx, 0, 1);
+          if (localP <= 0.001) return;
+          const pop = easeOutBack(localP);
+
+          const isCam1Alert = idx === 0 && cam01Alert > 0;
+          const isCam4Alert = idx === 3 && cam04Alert > 0;
+          const color = isCam1Alert ? C.amber : (isCam4Alert ? C.accent : C.observed);
+
+          // Camera node
+          ctx.save();
+          ctx.translate(cam.x, cam.y);
+          ctx.scale(pop, pop);
+
+          // Outer subtle ring
+          ctx.beginPath();
+          ctx.arc(0, 0, 14, 0, Math.PI * 2);
+          ctx.fillStyle = isCam1Alert ? 'rgba(227, 155, 47, 0.18)' : (isCam4Alert ? 'rgba(217, 119, 87, 0.18)' : 'rgba(127, 181, 154, 0.14)');
+          ctx.fill();
+
+          // Directional camera body
+          ctx.save();
+          ctx.rotate((cam.angle * Math.PI) / 180);
+          ctx.fillStyle = C.surface;
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.8;
+          ctx.shadowBlur = 0;
+          roundRectPath(ctx, -9, -6.5, 16, 13, 3);
+          ctx.fill();
+          ctx.stroke();
+          // Lens hood
+          ctx.beginPath();
+          ctx.moveTo(7, -4);
+          ctx.lineTo(13, -7);
+          ctx.lineTo(13, 7);
+          ctx.lineTo(7, 4);
+          ctx.closePath();
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.restore();
+          ctx.restore();
+
+          // CAM-XX pill label
+          ctx.save();
+          ctx.globalAlpha = alpha * clamp(localP * 1.6, 0, 1);
+          const lx = cam.x + cam.labelDx;
+          const ly = cam.y + cam.labelDy;
+          const pwPill = 78;
+          const phPill = 24;
+          roundRectPath(ctx, lx - pwPill / 2, ly - phPill / 2, pwPill, phPill, 6);
+          ctx.fillStyle = isCam1Alert
+            ? 'rgba(44, 33, 18, 0.95)'
+            : (isCam4Alert ? 'rgba(46, 28, 22, 0.95)' : 'rgba(31, 30, 29, 0.94)');
+          ctx.fill();
+          ctx.strokeStyle = isCam1Alert || isCam4Alert ? color : C.observedBorder;
+          ctx.lineWidth = isCam1Alert || isCam4Alert ? 1.8 : 1.2;
+          ctx.stroke();
+
+          ctx.font = `700 13px ${MONO}`;
+          ctx.fillStyle = color;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(cam.id, lx, ly + 0.5);
+          ctx.restore();
+        });
+
+        ctx.restore();
+      }
+
+      // Helper to convert floorplan local coord -> canvas world coord
+      function fpToWorld(lx, ly, scale = 1) {
+        return {
+          x: FP.cx + (lx - FP.w / 2) * scale,
+          y: FP.cy + (ly - FP.h / 2) * scale,
+        };
+      }
+
+      // Draw person dot
+      function drawPersonDot(x, y, color, opts = {}) {
+        const {
+          radius = 12,
+          ringScale = 1,
+          alpha = 1,
+          isTarget = true,
+          pulse = 0,
+        } = opts;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        // Subtle halo
+        const haloR = radius * (2.2 + 0.45 * pulse) * ringScale;
+        const grad = ctx.createRadialGradient(x, y, radius * 0.4, x, y, haloR);
+        grad.addColorStop(0, isTarget ? 'rgba(212, 114, 79, 0.34)' : 'rgba(143, 74, 55, 0.26)');
+        grad.addColorStop(1, 'rgba(212, 114, 79, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(x, y, haloR, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Outer ring
+        ctx.beginPath();
+        ctx.arc(x, y, radius * (1.55 + 0.25 * pulse), 0, Math.PI * 2);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = isTarget ? 2.0 : 1.4;
+        ctx.stroke();
+
+        // Core dot
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = isTarget ? 4 : 0;
+        ctx.fill();
+
+        // Crisp inner highlight
+        ctx.shadowBlur = 0;
+        ctx.beginPath();
+        ctx.arc(x - radius * 0.25, y - radius * 0.25, radius * 0.32, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(250, 249, 245, 0.48)';
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // Draw corner-bracket tracking box around (x, y)
+      function drawTrackingBox(x, y, size, color, label = '', alpha = 1) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        const half = size / 2;
+        const b = Math.min(14, size * 0.28);
+
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.4;
+        ctx.shadowBlur = 0;
+
+        // 4 corner brackets
+        const segs = [
+          [x - half, y - half + b, x - half, y - half, x - half + b, y - half],
+          [x + half - b, y - half, x + half, y - half, x + half, y - half + b],
+          [x - half, y + half - b, x - half, y + half, x - half + b, y + half],
+          [x + half - b, y + half, x + half, y + half, x + half, y + half - b],
+        ];
+        segs.forEach(([x1, y1, x2, y2, x3, y3]) => {
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.lineTo(x3, y3);
+          ctx.stroke();
+        });
+
+        if (label) {
+          ctx.shadowBlur = 0;
+          ctx.font = `700 13px ${MONO}`;
+          const tw = ctx.measureText(label).width + 14;
+          const bx = x - tw / 2;
+          const by = y - half - 26;
+          roundRectPath(ctx, bx, by, tw, 20, 4);
+          ctx.fillStyle = color;
+          ctx.fill();
+          ctx.fillStyle = C.bg;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, x, by + 10.5);
+        }
+        ctx.restore();
+      }
+
+      // Draw alert pill
+      function drawAlertPill(x, y, title, subtitle, color, alpha = 1, pulse = 0) {
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+
+        ctx.font = `800 22px ${MONO}, ${FONT}`;
+        const w1 = ctx.measureText(title).width;
+        ctx.font = `600 14px ${FONT}`;
+        const w2 = subtitle ? ctx.measureText(subtitle).width : 0;
+        const boxW = Math.max(w1, w2) + 40;
+        const boxH = subtitle ? 64 : 44;
+
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 3 * pulse;
+        roundRectPath(ctx, x - boxW / 2, y - boxH / 2, boxW, boxH, 10);
+        ctx.fillStyle = 'rgba(31, 30, 29, 0.96)';
+        ctx.fill();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.0;
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `800 21px ${MONO}, ${FONT}`;
+        ctx.fillStyle = color;
+        ctx.fillText(title, x, subtitle ? y - 10 : y + 1);
+
+        if (subtitle) {
+          ctx.font = `600 14px ${FONT}`;
+          ctx.fillStyle = C.text;
+          ctx.fillText(subtitle, x, y + 16);
+        }
+        ctx.restore();
+      }
+
+      // Target trajectory across Scene 1 (frames 90..449) in floorplan local coords
+      function getTargetLocalPos(frame) {
+        if (frame < 90) return { x: 110, y: 382 };
+        if (frame <= 209) {
+          // 0:03-0:07: Walk right out of CAM-01 FOV (edge at x~415)
+          const t = invLerp(90, 209, frame);
+          return {
+            x: lerp(115, 530, t),
+            y: 382 + Math.sin(t * Math.PI * 1.5) * 8,
+          };
+        }
+        if (frame <= 329) {
+          // 0:07-0:11: Walk behind glowing partition wall (x: 645..875, y: 318..346) at y ~ 405
+          const t = invLerp(210, 329, frame);
+          return {
+            x: lerp(530, 1070, t),
+            y: lerp(390, 408, easeInOutCubic(t)),
+          };
+        }
+        // 0:11-0:15: Enter right corner intersection (x~1260, y~395) and weave with 2 look-alikes
+        const t = invLerp(330, 449, frame);
+        if (t < 0.30) {
+          const u = easeOutCubic(t / 0.30);
+          return {
+            x: lerp(1070, 1255, u),
+            y: lerp(408, 392, u),
+          };
+        }
+        const u = (t - 0.30) / 0.70;
+        const ang = u * Math.PI * 2.1;
+        return {
+          x: 1265 + Math.cos(ang) * 52 + u * 25,
+          y: 392 + Math.sin(ang * 1.3) * 44,
+        };
+      }
+
+      // 2 Muted Red look-alikes for 0:11-0:15 (frames 330..449)
+      function getLookalikePositions(frame) {
+        const t = invLerp(330, 449, frame);
+        // Passerby A enters from top-right corridor
+        let ax, ay;
+        if (t < 0.30) {
+          const u = easeOutCubic(t / 0.30);
+          ax = lerp(1310, 1280, u);
+          ay = lerp(215, 368, u);
+        } else {
+          const u = (t - 0.30) / 0.70;
+          const ang = u * Math.PI * 2.1 + 2.1;
+          ax = 1272 + Math.cos(ang * 1.15) * 56;
+          ay = 395 + Math.sin(ang) * 48;
+        }
+
+        // Passerby B enters from bottom-right corridor
+        let bx, by;
+        if (t < 0.30) {
+          const u = easeOutCubic(t / 0.30);
+          bx = lerp(1240, 1258, u);
+          by = lerp(575, 422, u);
+        } else {
+          const u = (t - 0.30) / 0.70;
+          const ang = u * Math.PI * 2.1 + 4.2;
+          bx = 1268 + Math.cos(ang) * 48 - u * 12;
+          by = 398 + Math.sin(ang * 1.25) * 46;
+        }
+        return [
+          { x: ax, y: ay },
+          { x: bx, y: by },
+        ];
+      }
+
+      // Render Scene 1 (frames 0..449)
+      function renderScene1(frame) {
+        // 0:00-0:03 floorplan expand + 8 FOVs reveal
+        const expandP = easeOutCubic(invLerp(0, 34, frame));
+        const fpScale = lerp(0.28, 1.0, expandP);
+        const fpAlpha = clamp(invLerp(0, 18, frame), 0, 1);
+
+        // FOVs light up sequentially from frame 24 to 86
+        const fovReveal = invLerp(24, 86, frame) * 8;
+
+        // Event states
+        const cam01LostActive = frame >= 146 && frame <= 218;
+        const cam01Flash = cam01LostActive
+          ? (0.5 + 0.5 * Math.sin((frame - 146) * 0.55)) * clamp(invLerp(218, 206, frame), 0, 1)
+          : 0;
+
+        const targetLocal = getTargetLocalPos(frame);
+        const behindWall = frame >= 235 && frame <= 306;
+        const wallGlow = behindWall
+          ? 0.55 + 0.45 * Math.sin((frame - 235) * 0.32)
+          : (frame > 306 && frame <= 325 ? invLerp(325, 306, frame) * 0.5 : 0);
+
+        const cam03Active = frame >= 205 && frame <= 318 ? 1 : 0;
+        const idSwitchActive = frame >= 364 && frame <= 449;
+        const cam04Flash = idSwitchActive ? (0.5 + 0.5 * Math.sin((frame - 364) * 0.65)) : 0;
+
+        // Draw floorplan
+        drawFloorplan(frame, {
+          scale: fpScale,
+          alpha: fpAlpha,
+          fovRevealProgress: fovReveal,
+          cam01Alert: cam01Flash,
+          wallGlow,
+          cam03Active,
+          cam04Alert: cam04Flash,
+          showRoomLabels: true,
+        });
+
+        // Target & tracking overlays start at frame 90 (0:03)
+        if (frame >= 90) {
+          const targetAppear = easeOutCubic(invLerp(90, 102, frame));
+          const tw = fpToWorld(targetLocal.x, targetLocal.y, fpScale);
+          const pulse = 0.5 + 0.5 * Math.sin(frame * 0.22);
+
+          // Draw subtle motion trail behind target
+          ctx.save();
+          ctx.beginPath();
+          const trailSteps = 18;
+          for (let i = trailSteps; i >= 0; i--) {
+            const tf = Math.max(90, frame - i * 2);
+            const lp = getTargetLocalPos(tf);
+            const wp = fpToWorld(lp.x, lp.y, fpScale);
+            if (i === trailSteps) ctx.moveTo(wp.x, wp.y);
+            else ctx.lineTo(wp.x, wp.y);
+          }
+          ctx.strokeStyle = 'rgba(212, 114, 79, 0.36)';
+          ctx.lineWidth = 3;
+          ctx.lineCap = 'round';
+          ctx.stroke();
+          ctx.restore();
+
+          // 0:03-0:07: CAM-01 lock-on line & LOST alert
+          const cam1W = fpToWorld(CAMERAS[0].x, CAMERAS[0].y, fpScale);
+          if (frame < 146) {
+            ctx.save();
+            ctx.strokeStyle = C.observed;
+            ctx.lineWidth = 2;
+            ctx.setLineDash([8, 6]);
+            ctx.lineDashOffset = -frame * 1.8;
+            ctx.shadowBlur = 0;
+            ctx.beginPath();
+            ctx.moveTo(cam1W.x, cam1W.y);
+            ctx.lineTo(tw.x, tw.y);
+            ctx.stroke();
+            ctx.restore();
+
+            drawTrackingBox(tw.x, tw.y, 48, C.observed, 'TARGET', targetAppear);
+          } else if (cam01LostActive) {
+            const fadeOut = clamp(invLerp(218, 206, frame), 0, 1);
+            // Expanding amber lost ring at FOV boundary
+            const exitW = fpToWorld(412, 385, fpScale);
+            const ringP = ((frame - 146) % 28) / 28;
+            ctx.save();
+            ctx.globalAlpha = (1 - ringP) * 0.85 * fadeOut;
+            ctx.beginPath();
+            ctx.arc(exitW.x, exitW.y, 16 + ringP * 54, 0, Math.PI * 2);
+            ctx.strokeStyle = C.amber;
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            ctx.restore();
+
+            // Broken dashed line stub from CAM-01
+            ctx.save();
+            ctx.globalAlpha = 0.75 * fadeOut;
+            ctx.strokeStyle = C.amber;
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 8]);
+            ctx.beginPath();
+            ctx.moveTo(cam1W.x, cam1W.y);
+            ctx.lineTo(exitW.x - 16, exitW.y);
+            ctx.stroke();
+            ctx.restore();
+
+            // Prominent LOST pill near CAM-01
+            const popIn = easeOutBack(invLerp(146, 156, frame));
+            ctx.save();
+            ctx.translate(cam1W.x + 175, cam1W.y - 108);
+            ctx.scale(popIn, popIn);
+            drawAlertPill(0, 0, '⚠ LOST', 'CAM-01 走出視野', C.amber, fadeOut, cam01Flash);
+            ctx.restore();
+          }
+
+          // 0:07-0:11: CAM-03 line -> hits glowing partition wall -> breaks + '?' & signal interruption ripples
+          if (frame >= 208 && frame <= 325) {
+            const cam3W = fpToWorld(CAMERAS[2].x, CAMERAS[2].y, fpScale);
+            const wallTopY = fpToWorld(0, FP.wall.y, fpScale).y;
+
+            if (!behindWall && frame < 235) {
+              // Acquired by CAM-03 before wall
+              const acq = invLerp(208, 220, frame);
+              ctx.save();
+              ctx.globalAlpha = acq;
+              ctx.strokeStyle = C.observed;
+              ctx.lineWidth = 2;
+              ctx.setLineDash([8, 6]);
+              ctx.lineDashOffset = -frame * 1.8;
+              ctx.beginPath();
+              ctx.moveTo(cam3W.x, cam3W.y);
+              ctx.lineTo(tw.x, tw.y);
+              ctx.stroke();
+              ctx.restore();
+              drawTrackingBox(tw.x, tw.y, 48, C.observed, 'TARGET', acq);
+            } else if (behindWall) {
+              const bwAlpha = clamp(invLerp(235, 244, frame), 0, 1) * clamp(invLerp(306, 297, frame), 0, 1);
+
+              // Severed line from CAM-03 hitting top of partition wall
+              const hitT = (wallTopY - cam3W.y) / (tw.y - cam3W.y);
+              const hitX = lerp(cam3W.x, tw.x, hitT);
+
+              ctx.save();
+              ctx.globalAlpha = bwAlpha;
+              ctx.strokeStyle = C.amber;
+              ctx.lineWidth = 2.2;
+              ctx.setLineDash([7, 7]);
+              ctx.beginPath();
+              ctx.moveTo(cam3W.x, cam3W.y);
+              ctx.lineTo(hitX, wallTopY - 4);
+              ctx.stroke();
+
+              // Break spark X at wall face
+              ctx.setLineDash([]);
+              ctx.lineWidth = 2.6;
+              ctx.beginPath();
+              ctx.moveTo(hitX - 8, wallTopY - 12);
+              ctx.lineTo(hitX + 8, wallTopY + 4);
+              ctx.moveTo(hitX + 8, wallTopY - 12);
+              ctx.lineTo(hitX - 8, wallTopY + 4);
+              ctx.stroke();
+              ctx.restore();
+
+              // Expanding signal-interruption broken ripples behind wall
+              for (let r = 0; r < 3; r++) {
+                const rp = ((frame - 235 + r * 12) % 36) / 36;
+                const rr = 26 + rp * 76;
+                ctx.save();
+                ctx.globalAlpha = (1 - rp) * 0.8 * bwAlpha;
+                ctx.strokeStyle = C.amber;
+                ctx.lineWidth = 2.4;
+                // Draw 4 broken arcs to look like disrupted signal waves
+                for (let a = 0; a < 4; a++) {
+                  const startA = a * (Math.PI / 2) + 0.25 + rp * 0.4;
+                  const endA = startA + Math.PI / 2 - 0.55;
+                  ctx.beginPath();
+                  ctx.arc(tw.x, tw.y, rr, startA, endA);
+                  ctx.stroke();
+                }
+                ctx.restore();
+              }
+
+              // Pulsing '?' badge behind wall
+              const qPop = easeOutBack(invLerp(235, 247, frame));
+              ctx.save();
+              ctx.globalAlpha = bwAlpha;
+              ctx.translate(tw.x, tw.y - 46);
+              ctx.scale(qPop, qPop);
+              ctx.beginPath();
+              ctx.arc(0, 0, 24, 0, Math.PI * 2);
+              ctx.fillStyle = 'rgba(31, 30, 29, 0.96)';
+              ctx.fill();
+              ctx.strokeStyle = C.amber;
+              ctx.lineWidth = 2.2;
+              ctx.shadowColor = C.amber;
+              ctx.shadowBlur = 3;
+              ctx.stroke();
+              ctx.shadowBlur = 0;
+              ctx.font = `900 28px ${MONO}`;
+              ctx.fillStyle = C.amber;
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText('?', 0, 2);
+              ctx.restore();
+
+              // Concise occlusion label below wall
+              drawAlertPill(tw.x, tw.y + 66, '訊號中斷', '隔間牆視線遮蔽', C.amber, bwAlpha, wallGlow);
+            }
+          }
+
+          // Draw Target red dot (dimmed slightly when occluded behind wall)
+          drawPersonDot(tw.x, tw.y, C.target, {
+            radius: 12,
+            alpha: behindWall ? 0.42 : targetAppear,
+            isTarget: true,
+            pulse,
+          });
+
+          // 0:11-0:15: 2 Muted Red look-alikes + ID SWITCH jumping box
+          if (frame >= 330) {
+            const lAlpha = easeOutCubic(invLerp(330, 344, frame));
+            const lookalikes = getLookalikePositions(frame).map((p) => fpToWorld(p.x, p.y, fpScale));
+
+            lookalikes.forEach((p, i) => {
+              drawPersonDot(p.x, p.y, C.mutedRed, {
+                radius: 11,
+                alpha: lAlpha,
+                isTarget: false,
+                pulse: 0.5 + 0.5 * Math.sin(frame * 0.18 + i * 2.2),
+              });
+            });
+
+            // Tracking box behavior in CAM-04 corner
+            const candidates = [
+              { pos: tw, id: 'ID #01' },
+              { pos: lookalikes[0], id: 'ID #02' },
+              { pos: lookalikes[1], id: 'ID #03' },
+            ];
+
+            if (!idSwitchActive) {
+              // Locked onto true target entering corner
+              const cam4W = fpToWorld(CAMERAS[3].x, CAMERAS[3].y, fpScale);
+              ctx.save();
+              ctx.globalAlpha = lAlpha * 0.7;
+              ctx.strokeStyle = C.observed;
+              ctx.lineWidth = 1.8;
+              ctx.setLineDash([8, 6]);
+              ctx.lineDashOffset = -frame * 1.8;
+              ctx.beginPath();
+              ctx.moveTo(cam4W.x, cam4W.y);
+              ctx.lineTo(tw.x, tw.y);
+              ctx.stroke();
+              ctx.restore();
+              drawTrackingBox(tw.x, tw.y, 48, C.observed, 'ID #01', lAlpha);
+            } else {
+              // Rapid erratic jumping among the 3 dots (ID SWITCH)
+              const jumpOrder = [0, 1, 2, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 1, 0];
+              const stepIdx = Math.floor((frame - 364) / 5);
+              const curIdx = jumpOrder[stepIdx % jumpOrder.length];
+              const prevIdx = jumpOrder[Math.max(0, stepIdx - 1) % jumpOrder.length];
+              const cur = candidates[curIdx];
+              const prev = candidates[prevIdx];
+
+              const flashOn = ((frame - 364) % 6) < 4;
+              const boxColor = flashOn ? C.accent : C.amber;
+
+              // Glitch jump line between previous and current target
+              if (curIdx !== prevIdx) {
+                ctx.save();
+                ctx.strokeStyle = 'rgba(217, 119, 87, 0.78)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.moveTo(prev.pos.x, prev.pos.y);
+                ctx.lineTo(cur.pos.x, cur.pos.y);
+                ctx.stroke();
+                ctx.restore();
+              }
+
+              // Ghost box on previous position + active flashing box on current
+              drawTrackingBox(prev.pos.x, prev.pos.y, 46, 'rgba(217, 119, 87, 0.35)', '', 0.65);
+              const jitterX = Math.sin(frame * 2.7) * 2.5;
+              const jitterY = Math.cos(frame * 3.1) * 2.5;
+              drawTrackingBox(cur.pos.x + jitterX, cur.pos.y + jitterY, 52, boxColor, cur.id, 1);
+
+              // Prominent ID SWITCH alert badge
+              const alertW = fpToWorld(1270, 268, fpScale);
+              const pop = easeOutBack(invLerp(364, 374, frame));
+              ctx.save();
+              ctx.translate(alertW.x, alertW.y);
+              ctx.scale(pop, pop);
+              drawAlertPill(0, 0, 'ID SWITCH', '同色目標混淆跳動', C.accent, 1, cam04Flash);
+              ctx.restore();
+            }
+          }
+        }
+      }
+
+      // =========================================================================
+      // SCENE 2 (0:15 - 0:25, frames 450..749)
+      // =========================================================================
+
+      const CARDS = [
+        { x: 110,  y: 205, w: 380, h: 550, num: '01', title: '自然語言查詢' },
+        { x: 550,  y: 205, w: 380, h: 550, num: '02', title: '外觀特徵篩選' },
+        { x: 990,  y: 205, w: 380, h: 550, num: '03', title: '跨鏡接力追蹤' },
+        { x: 1430, y: 205, w: 380, h: 550, num: '04', title: '來源畫面驗證' },
+      ];
+
+      // Draw connector beam between card i and card i+1
+      function drawConnectorBeam(frame, cardIdx, progress) {
+        if (progress <= 0.001) return;
+        const cA = CARDS[cardIdx];
+        const cB = CARDS[cardIdx + 1];
+        const x1 = cA.x + cA.w;
+        const x2 = cB.x;
+        const y = cA.y + cA.h / 2;
+        const curX = lerp(x1, x2, easeOutCubic(progress));
+
+        ctx.save();
+        // Base beam
+        ctx.strokeStyle = C.observed;
+        ctx.lineWidth = 2.6;
+        ctx.shadowBlur = 0;
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.lineTo(curX, y);
+        ctx.stroke();
+
+        // Arrowhead at destination once connected
+        if (progress >= 0.85) {
+          const aAlpha = invLerp(0.85, 1.0, progress);
+          ctx.globalAlpha = aAlpha;
+          ctx.fillStyle = C.observed;
+          ctx.beginPath();
+          ctx.moveTo(x2, y);
+          ctx.lineTo(x2 - 11, y - 7);
+          ctx.lineTo(x2 - 11, y + 7);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        // Subtle travelling pulse dot along beam
+        const pulseT = ((frame * 0.045) + cardIdx * 0.3) % 1;
+        if (pulseT < progress) {
+          const px = lerp(x1, x2, pulseT);
+          const g = ctx.createRadialGradient(px, y, 1, px, y, 9);
+          g.addColorStop(0, C.text);
+          g.addColorStop(0.45, 'rgba(127, 181, 154, 0.75)');
+          g.addColorStop(1, 'rgba(127, 181, 154, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(px, y, 9, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Draw card shell
+      function drawCardShell(card, activeAmt, accentColor, entryAlpha, slideY) {
+        ctx.save();
+        ctx.globalAlpha = entryAlpha;
+        ctx.translate(0, slideY);
+
+        // Card background surface
+        roundRectPath(ctx, card.x, card.y, card.w, card.h, 16);
+        ctx.fillStyle = 'rgba(31, 30, 29, 0.96)';
+        ctx.fill();
+
+        // Restrained thin border
+        ctx.shadowColor = accentColor;
+        ctx.shadowBlur = activeAmt > 0.05 ? 3 * activeAmt : 0;
+        ctx.strokeStyle = activeAmt > 0.05 ? accentColor : C.line;
+        ctx.lineWidth = 1.4 + 0.8 * activeAmt;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Top subtle header bar
+        ctx.save();
+        roundRectPath(ctx, card.x, card.y, card.w, card.h, 16);
+        ctx.clip();
+        ctx.fillStyle = activeAmt > 0.1
+          ? 'rgba(127, 181, 154, 0.07)'
+          : 'rgba(38, 38, 36, 0.55)';
+        ctx.fillRect(card.x, card.y, card.w, 64);
+
+        ctx.strokeStyle = C.line;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(card.x, card.y + 64);
+        ctx.lineTo(card.x + card.w, card.y + 64);
+        ctx.stroke();
+        ctx.restore();
+
+        // Step number pill
+        roundRectPath(ctx, card.x + 22, card.y + 18, 42, 28, 6);
+        ctx.fillStyle = activeAmt > 0.1 ? accentColor : C.surface2;
+        ctx.fill();
+        ctx.font = `800 15px ${MONO}`;
+        ctx.fillStyle = activeAmt > 0.1 ? C.bg : C.muted;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(card.num, card.x + 43, card.y + 32.5);
+
+        // Step title (serif)
+        ctx.font = `700 22px ${SERIF}`;
+        ctx.fillStyle = activeAmt > 0.1 ? C.text : C.muted;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(card.title, card.x + 78, card.y + 32);
+
+        ctx.restore();
+      }
+
+      // Card 1 Content: Typewriter "找紅衣的人 14:10:00 到 14:10:10" with Cyan highlight boxes on "紅衣" and time range
+      function drawCard1Content(frame, card, entryAlpha, slideY) {
+        const localF = frame - 450;
+        const fullText = '找紅衣的人 14:10:00 到 14:10:10';
+        const line1 = '找紅衣的人';
+        const line2 = '14:10:00 到 14:10:10';
+        // Typewriter progress: frames 462..514 (52 frames)
+        const typeP = invLerp(12, 64, localF);
+        const totalChars = line1.length + line2.length;
+        const shownCount = Math.floor(typeP * totalChars);
+        const shown1 = line1.slice(0, Math.min(line1.length, shownCount));
+        const shown2 = shownCount > line1.length ? line2.slice(0, shownCount - line1.length) : '';
+
+        // Highlight pills illuminate after each phrase finishes typing
+        const redHL = easeOutCubic(invLerp(30, 44, localF));
+        const timeHL = easeOutCubic(invLerp(56, 70, localF));
+        const chipsP = easeOutCubic(invLerp(64, 80, localF));
+
+        ctx.save();
+        ctx.globalAlpha = entryAlpha;
+        ctx.translate(0, slideY);
+
+        const cx = card.x + card.w / 2;
+
+        // Prompt label
+        ctx.font = `600 15px ${FONT}`;
+        ctx.fillStyle = C.muted;
+        ctx.textAlign = 'left';
+        ctx.fillText('自然語言指令輸入', card.x + 28, card.y + 106);
+
+        // Dark search input box
+        const boxX = card.x + 24;
+        const boxY = card.y + 124;
+        const boxW = card.w - 48;
+        const boxH = 152;
+        roundRectPath(ctx, boxX, boxY, boxW, boxH, 12);
+        ctx.fillStyle = C.bg;
+        ctx.fill();
+        ctx.strokeStyle = C.lineStrong;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Top mini prompt icon row
+        ctx.font = `700 13px ${MONO}`;
+        ctx.fillStyle = C.accent;
+        ctx.fillText('QUERY >', boxX + 16, boxY + 26);
+
+        // Line 1: 找 [紅衣] 的人
+        const fontL1 = `700 28px ${FONT}`;
+        ctx.font = fontL1;
+        ctx.textBaseline = 'middle';
+        const l1Y = boxY + 68;
+        let curX = boxX + 20;
+
+        // Draw char-by-char or segmented for exact highlight box on "紅衣"
+        const seg1a = shown1.slice(0, 1);           // 找
+        const seg1b = shown1.slice(1, 3);           // 紅衣
+        const seg1c = shown1.slice(3);              // 的人
+
+        ctx.fillStyle = C.text;
+        ctx.fillText(seg1a, curX, l1Y);
+        curX += ctx.measureText(seg1a).width;
+
+        if (seg1b.length > 0) {
+          const wRed = ctx.measureText(seg1b).width;
+          if (redHL > 0.01 && seg1b === '紅衣') {
+            ctx.save();
+            ctx.globalAlpha = entryAlpha * redHL;
+            roundRectPath(ctx, curX - 5, l1Y - 21, wRed + 10, 42, 7);
+            ctx.fillStyle = 'rgba(217, 119, 87, 0.22)';
+            ctx.fill();
+            ctx.strokeStyle = C.accent;
+            ctx.lineWidth = 1.8;
+            ctx.shadowBlur = 0;
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.fillStyle = C.text;
+          ctx.fillText(seg1b, curX, l1Y);
+          curX += wRed;
+        }
+        if (seg1c.length > 0) {
+          ctx.fillStyle = C.text;
+          ctx.fillText(seg1c, curX, l1Y);
+          curX += ctx.measureText(seg1c).width;
+        }
+
+        // Line 2: [14:10:00 到 14:10:10]
+        const fontL2 = `700 23px ${MONO}, ${FONT}`;
+        ctx.font = fontL2;
+        const l2Y = boxY + 118;
+        const l2X = boxX + 20;
+        const wTime = ctx.measureText(shown2).width;
+
+        if (shown2.length > 0) {
+          if (timeHL > 0.01) {
+            ctx.save();
+            ctx.globalAlpha = entryAlpha * timeHL;
+            roundRectPath(ctx, l2X - 6, l2Y - 19, wTime + 12, 38, 7);
+            ctx.fillStyle = 'rgba(127, 181, 154, 0.18)';
+            ctx.fill();
+            ctx.strokeStyle = C.observed;
+            ctx.lineWidth = 1.8;
+            ctx.shadowBlur = 0;
+            ctx.stroke();
+            ctx.restore();
+          }
+          ctx.fillStyle = C.text;
+          ctx.fillText(shown2, l2X, l2Y);
+        }
+
+        // Blinking cursor
+        const cursorBlink = Math.floor(frame / 10) % 2 === 0;
+        if (cursorBlink && localF >= 8) {
+          const isOnLine2 = shownCount >= line1.length;
+          const cxCur = isOnLine2 ? (l2X + wTime + 4) : (curX + 4);
+          const cyCur = isOnLine2 ? l2Y : l1Y;
+          ctx.fillStyle = C.accent;
+          ctx.fillRect(cxCur, cyCur - 14, 3, 28);
+        }
+
+        // Parsed structured entities section below input box
+        if (chipsP > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = entryAlpha * chipsP;
+          const py = card.y + 318;
+
+          // Divider arrow down
+          ctx.strokeStyle = C.lineStrong;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(cx, boxY + boxH + 10);
+          ctx.lineTo(cx, py - 14);
+          ctx.stroke();
+          ctx.fillStyle = C.observed;
+          ctx.beginPath();
+          ctx.moveTo(cx, py - 8);
+          ctx.lineTo(cx - 6, py - 18);
+          ctx.lineTo(cx + 6, py - 18);
+          ctx.closePath();
+          ctx.fill();
+
+          // Chip 1: 外觀特徵 -> 紅衣
+          roundRectPath(ctx, boxX, py, boxW, 66, 10);
+          ctx.fillStyle = C.surface2;
+          ctx.fill();
+          ctx.strokeStyle = C.lineStrong;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          ctx.font = `600 14px ${FONT}`;
+          ctx.fillStyle = C.muted;
+          ctx.textAlign = 'left';
+          ctx.fillText('外觀條件', boxX + 18, py + 23);
+
+          // Target swatch dot
+          ctx.beginPath();
+          ctx.arc(boxX + 26, py + 47, 7, 0, Math.PI * 2);
+          ctx.fillStyle = C.target;
+          ctx.fill();
+          ctx.font = `700 18px ${FONT}`;
+          ctx.fillStyle = C.text;
+          ctx.fillText('紅衣（目標穿著）', boxX + 42, py + 47);
+
+          // Chip 2: 時間區間
+          const py2 = py + 82;
+          roundRectPath(ctx, boxX, py2, boxW, 66, 10);
+          ctx.fillStyle = C.surface2;
+          ctx.fill();
+          ctx.strokeStyle = C.lineStrong;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          ctx.font = `600 14px ${FONT}`;
+          ctx.fillStyle = C.muted;
+          ctx.fillText('時間區間', boxX + 18, py2 + 23);
+
+          ctx.font = `700 18px ${MONO}`;
+          ctx.fillStyle = C.text;
+          ctx.fillText('14:10:00 — 14:10:10', boxX + 18, py2 + 47);
+
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // Helper to draw stylized human silhouette
+      function drawHumanSilhouette(cx, cy, scale, shirtColor, alpha = 1) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(cx, cy);
+        ctx.scale(scale, scale);
+
+        // Head
+        ctx.beginPath();
+        ctx.arc(0, -44, 12, 0, Math.PI * 2);
+        ctx.fillStyle = shirtColor === C.target ? C.text : C.faint;
+        ctx.fill();
+
+        // Torso (shirt)
+        roundRectPath(ctx, -16, -28, 32, 40, 10);
+        ctx.fillStyle = shirtColor;
+        ctx.shadowBlur = 0;
+        ctx.fill();
+
+        // Legs
+        roundRectPath(ctx, -13, 14, 11, 34, 5);
+        ctx.fillStyle = shirtColor === C.target ? C.muted : C.dim;
+        ctx.fill();
+        roundRectPath(ctx, 2, 14, 11, 34, 5);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // Card 2 Content: Filter icon + monochrome silhouettes -> box target human figure
+      function drawCard2Content(frame, card, entryAlpha, slideY) {
+        const localF = frame - 540; // activates at frame 540 (0:18)
+        const activeP = easeOutCubic(invLerp(0, 18, localF));
+        const scanP = invLerp(8, 38, localF);
+        const lockP = easeOutBack(invLerp(30, 46, localF));
+
+        ctx.save();
+        ctx.globalAlpha = entryAlpha;
+        ctx.translate(0, slideY);
+
+        const cx = card.x + card.w / 2;
+
+        // Top Filter / Funnel Icon (篩選圖示)
+        const fy = card.y + 132;
+        ctx.save();
+        ctx.translate(cx, fy);
+        // Circle backdrop
+        ctx.beginPath();
+        ctx.arc(0, 0, 38, 0, Math.PI * 2);
+        ctx.fillStyle = activeP > 0.1 ? 'rgba(127, 181, 154, 0.10)' : 'rgba(38, 38, 36, 0.7)';
+        ctx.fill();
+        ctx.strokeStyle = activeP > 0.1 ? C.observedBorder : C.lineStrong;
+        ctx.lineWidth = 1.8;
+        ctx.shadowBlur = 0;
+        ctx.stroke();
+
+        // Funnel geometry
+        ctx.beginPath();
+        ctx.moveTo(-20, -14);
+        ctx.lineTo(20, -14);
+        ctx.lineTo(6, 2);
+        ctx.lineTo(6, 18);
+        ctx.lineTo(-6, 13);
+        ctx.lineTo(-6, 2);
+        ctx.closePath();
+        ctx.strokeStyle = activeP > 0.1 ? C.observed : C.muted;
+        ctx.lineWidth = 2.2;
+        ctx.stroke();
+        ctx.restore();
+
+        // Silhouette stage box
+        const stageX = card.x + 24;
+        const stageY = card.y + 196;
+        const stageW = card.w - 48;
+        const stageH = 236;
+        roundRectPath(ctx, stageX, stageY, stageW, stageH, 12);
+        ctx.fillStyle = C.bg;
+        ctx.fill();
+        ctx.strokeStyle = activeP > 0.1 ? C.lineStrong : C.line;
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // 5 silhouettes across stage; index 3 (center-right) is the target
+        const targetIdx = 3;
+        const positions = [0, 1, 2, 3, 4].map((i) => ({
+          x: stageX + 38 + i * 64,
+          y: stageY + 124,
+        }));
+
+        const dimOthers = lerp(0.75, 0.22, clamp(invLerp(24, 42, localF)));
+        positions.forEach((p, idx) => {
+          const isRed = idx === targetIdx;
+          const shirtColor = isRed ? C.target : '#4a4946';
+          const alpha = isRed ? 1.0 : dimOthers;
+          drawHumanSilhouette(p.x, p.y, isRed && lockP > 0 ? lerp(0.95, 1.08, clamp(lockP)) : 0.92, shirtColor, entryAlpha * alpha);
+        });
+
+        // Sweeping scanner bar
+        if (localF >= 8 && localF <= 42) {
+          const sx = lerp(stageX + 12, stageX + stageW - 12, scanP);
+          ctx.save();
+          ctx.strokeStyle = C.observed;
+          ctx.lineWidth = 2.2;
+          ctx.shadowColor = C.observed;
+          ctx.shadowBlur = 3;
+          ctx.beginPath();
+          ctx.moveTo(sx, stageY + 14);
+          ctx.lineTo(sx, stageY + stageH - 14);
+          ctx.stroke();
+
+          const sg = ctx.createLinearGradient(sx - 36, 0, sx, 0);
+          sg.addColorStop(0, 'rgba(127, 181, 154, 0)');
+          sg.addColorStop(1, 'rgba(127, 181, 154, 0.18)');
+          ctx.fillStyle = sg;
+          ctx.fillRect(Math.max(stageX, sx - 36), stageY + 14, Math.min(36, sx - stageX), stageH - 28);
+          ctx.restore();
+        }
+
+        // Locked bounding box around red silhouette
+        if (localF >= 30) {
+          const tp = positions[targetIdx];
+          const bw = 58 * lerp(1.3, 1.0, clamp(lockP));
+          const bh = 136 * lerp(1.25, 1.0, clamp(lockP));
+          ctx.save();
+          ctx.globalAlpha = entryAlpha * clamp(lockP, 0, 1);
+          ctx.strokeStyle = C.observed;
+          ctx.lineWidth = 2.4;
+          ctx.shadowBlur = 0;
+
+          // Corner brackets around red figure
+          const x0 = tp.x - bw / 2;
+          const y0 = tp.y - bh / 2 - 4;
+          const x1 = tp.x + bw / 2;
+          const y1 = tp.y + bh / 2 - 4;
+          const b = 14;
+          [
+            [x0, y0 + b, x0, y0, x0 + b, y0],
+            [x1 - b, y0, x1, y0, x1, y0 + b],
+            [x0, y1 - b, x0, y1, x0 + b, y1],
+            [x1 - b, y1, x1, y1, x1, y1 - b],
+          ].forEach(([a1, b1, a2, b2, a3, b3]) => {
+            ctx.beginPath();
+            ctx.moveTo(a1, b1);
+            ctx.lineTo(a2, b2);
+            ctx.lineTo(a3, b3);
+            ctx.stroke();
+          });
+
+          // Tag above box
+          ctx.shadowBlur = 0;
+          roundRectPath(ctx, tp.x - 32, y0 - 24, 64, 20, 4);
+          ctx.fillStyle = C.accent;
+          ctx.fill();
+          ctx.font = `700 12px ${FONT}`;
+          ctx.fillStyle = C.text;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('紅衣目標', tp.x, y0 - 13.5);
+          ctx.restore();
+        }
+
+        // Bottom status pill
+        const badgeP = easeOutCubic(invLerp(36, 50, localF));
+        if (badgeP > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = entryAlpha * badgeP;
+          roundRectPath(ctx, stageX, card.y + 456, stageW, 56, 10);
+          ctx.fillStyle = 'rgba(127, 181, 154, 0.10)';
+          ctx.fill();
+          ctx.strokeStyle = C.observedBorder;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.font = `700 18px ${FONT}`;
+          ctx.fillStyle = C.observed;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('已從畫面篩選出紅衣人形', cx, card.y + 484);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // Card 3 Content: Mini Map with CAM-01 -> CAM-04 cyan dashed relay path
+      function drawCard3Content(frame, card, entryAlpha, slideY) {
+        const localF = frame - 600; // activates at frame 600 (0:20)
+        const activeP = easeOutCubic(invLerp(0, 16, localF));
+        const pathP = easeInOutCubic(invLerp(10, 48, localF));
+
+        ctx.save();
+        ctx.globalAlpha = entryAlpha;
+        ctx.translate(0, slideY);
+
+        const cx = card.x + card.w / 2;
+        const mapX = card.x + 24;
+        const mapY = card.y + 104;
+        const mapW = card.w - 48; // 332
+        const mapH = 316;
+
+        // Mini-map outer container
+        roundRectPath(ctx, mapX, mapY, mapW, mapH, 12);
+        ctx.fillStyle = C.bg;
+        ctx.fill();
+        ctx.strokeStyle = activeP > 0.1 ? C.observedBorder : C.line;
+        ctx.lineWidth = 1.6;
+        ctx.shadowBlur = 0;
+        ctx.stroke();
+
+        // Mini grid inside map
+        ctx.save();
+        roundRectPath(ctx, mapX, mapY, mapW, mapH, 12);
+        ctx.clip();
+        ctx.strokeStyle = C.grid;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let gx = mapX + 28; gx < mapX + mapW; gx += 28) {
+          ctx.moveTo(gx, mapY); ctx.lineTo(gx, mapY + mapH);
+        }
+        for (let gy = mapY + 28; gy < mapY + mapH; gy += 28) {
+          ctx.moveTo(mapX, gy); ctx.lineTo(mapX + mapW, gy);
+        }
+        ctx.stroke();
+
+        // Mini architectural walls (matching Scene 1 silhouette)
+        ctx.strokeStyle = C.lineStrong;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        // Top-left & bottom-left rooms
+        ctx.moveTo(mapX + 100, mapY); ctx.lineTo(mapX + 100, mapY + 108);
+        ctx.moveTo(mapX, mapY + 108); ctx.lineTo(mapX + 118, mapY + 108);
+        ctx.moveTo(mapX + 100, mapY + 206); ctx.lineTo(mapX + 100, mapY + mapH);
+        ctx.moveTo(mapX, mapY + 206); ctx.lineTo(mapX + 245, mapY + 206);
+        ctx.moveTo(mapX + 245, mapY); ctx.lineTo(mapX + 245, mapY + 108);
+        ctx.moveTo(mapX + 245, mapY + 206); ctx.lineTo(mapX + 245, mapY + mapH);
+        ctx.stroke();
+
+        // Mini partition wall
+        ctx.fillStyle = 'rgba(127, 181, 154, 0.22)';
+        ctx.fillRect(mapX + 145, mapY + 128, 52, 10);
+
+        // CAM-01 FOV (left) & CAM-04 FOV (right-upper corner)
+        const c1 = { x: mapX + 30, y: mapY + 158 };
+        const c4 = { x: mapX + 302, y: mapY + 98 };
+
+        const drawMiniFov = (pt, deg, spread, rad, glow) => {
+          const a0 = ((deg - spread) * Math.PI) / 180;
+          const a1 = ((deg + spread) * Math.PI) / 180;
+          const g = ctx.createRadialGradient(pt.x, pt.y, 4, pt.x, pt.y, rad);
+          g.addColorStop(0, `rgba(127, 181, 154, ${0.30 * glow})`);
+          g.addColorStop(1, 'rgba(127, 181, 154, 0.015)');
+          ctx.beginPath();
+          ctx.moveTo(pt.x, pt.y);
+          ctx.arc(pt.x, pt.y, rad, a0, a1);
+          ctx.closePath();
+          ctx.fillStyle = g;
+          ctx.fill();
+          ctx.strokeStyle = `rgba(63, 125, 98, ${0.75 * glow})`;
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        };
+
+        drawMiniFov(c1, 0, 28, 96, Math.max(0.25, activeP));
+        drawMiniFov(c4, 145, 32, 112, Math.max(0.25, pathP));
+
+        // Relay waypoints from CAM-01 to CAM-04
+        const pts = [
+          { x: mapX + 54,  y: mapY + 158 },
+          { x: mapX + 135, y: mapY + 166 },
+          { x: mapX + 218, y: mapY + 168 },
+          { x: mapX + 266, y: mapY + 138 },
+        ];
+
+        // Compute polyline length
+        const segLens = [];
+        let totalLen = 0;
+        for (let i = 0; i < pts.length - 1; i++) {
+          const d = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+          segLens.push(d);
+          totalLen += d;
+        }
+
+        // Draw animated inferred dashed relay path
+        if (pathP > 0.01) {
+          const drawDist = totalLen * pathP;
+          let acc = 0;
+          let tip = pts[0];
+
+          ctx.save();
+          ctx.strokeStyle = C.inferred;
+          ctx.lineWidth = 3.0;
+          ctx.setLineDash([10, 7]);
+          ctx.lineDashOffset = -frame * 1.6;
+          ctx.shadowColor = C.inferred;
+          ctx.shadowBlur = 2;
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y);
+
+          for (let i = 0; i < segLens.length; i++) {
+            const sl = segLens[i];
+            if (acc + sl <= drawDist) {
+              ctx.lineTo(pts[i + 1].x, pts[i + 1].y);
+              tip = pts[i + 1];
+              acc += sl;
+            } else {
+              const frac = (drawDist - acc) / sl;
+              tip = {
+                x: lerp(pts[i].x, pts[i + 1].x, frac),
+                y: lerp(pts[i].y, pts[i + 1].y, frac),
+              };
+              ctx.lineTo(tip.x, tip.y);
+              break;
+            }
+          }
+          ctx.stroke();
+          ctx.restore();
+
+          // Target dot riding along relay path
+          drawPersonDot(tip.x, tip.y, C.target, {
+            radius: 7.5,
+            alpha: entryAlpha,
+            isTarget: true,
+            pulse: 0.5 + 0.5 * Math.sin(frame * 0.25),
+          });
+        }
+
+        // Camera badges inside mini-map
+        const drawMiniBadge = (pt, label, ox, oy, lit) => {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
+          ctx.fillStyle = lit ? C.observed : C.muted;
+          ctx.fill();
+
+          roundRectPath(ctx, pt.x + ox - 34, pt.y + oy - 12, 68, 24, 5);
+          ctx.fillStyle = 'rgba(31, 30, 29, 0.94)';
+          ctx.fill();
+          ctx.strokeStyle = lit ? C.observedBorder : C.lineStrong;
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          ctx.font = `700 12px ${MONO}`;
+          ctx.fillStyle = lit ? C.observed : C.muted;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, pt.x + ox, pt.y + oy + 0.5);
+          ctx.restore();
+        };
+
+        drawMiniBadge(c1, 'CAM-01', 26, -34, activeP > 0.1);
+        drawMiniBadge(c4, 'CAM-04', -26, -32, pathP > 0.7);
+        ctx.restore(); // end mini-map clip
+
+        // Bottom relay status chip
+        const chipP = easeOutCubic(invLerp(30, 48, localF));
+        if (chipP > 0.01) {
+          ctx.save();
+          ctx.globalAlpha = entryAlpha * chipP;
+          roundRectPath(ctx, mapX, card.y + 456, mapW, 56, 10);
+          ctx.fillStyle = 'rgba(127, 181, 154, 0.10)';
+          ctx.fill();
+          ctx.strokeStyle = C.observedBorder;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          ctx.font = `700 18px ${MONO}, ${FONT}`;
+          ctx.fillStyle = C.observed;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('CAM-01  →  CAM-04 接力', cx, card.y + 484);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // Card 4 Content: Timestamp Thumbnail Card "CAM-04 | 14:12:08" + Traceback arrow to source frame + Green Check VERIFIED
+      function drawCard4Content(frame, card, entryAlpha, slideY) {
+        const localF = frame - 660; // activates at frame 660 (0:22)
+        const activeP = easeOutCubic(invLerp(0, 16, localF));
+        const arrowP = easeInOutCubic(invLerp(16, 36, localF));
+        const verifyP = easeOutBack(invLerp(32, 50, localF));
+        const verified = localF >= 32;
+
+        ctx.save();
+        ctx.globalAlpha = entryAlpha;
+        ctx.translate(0, slideY);
+
+        const cx = card.x + card.w / 2;
+        const padX = card.x + 24;
+        const innerW = card.w - 48; // 332
+
+        // 1. Surveillance Thumbnail Card (縮圖卡)
+        const thumbY = card.y + 98;
+        const thumbH = 198;
+        roundRectPath(ctx, padX, thumbY, innerW, thumbH, 12);
+        ctx.fillStyle = C.bg;
+        ctx.fill();
+        ctx.strokeStyle = verified ? C.observed : (activeP > 0.1 ? C.observedBorder : C.line);
+        ctx.lineWidth = verified ? 2.0 : 1.5;
+        ctx.stroke();
+
+        // CCTV Perspective Scene inside thumbnail
+        ctx.save();
+        roundRectPath(ctx, padX, thumbY, innerW, thumbH - 40, 12);
+        ctx.clip();
+
+        // Hallway perspective lines
+        const vpX = padX + innerW * 0.52;
+        const vpY = thumbY + 62;
+        ctx.strokeStyle = C.lineStrong;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(padX, thumbY); ctx.lineTo(vpX, vpY);
+        ctx.moveTo(padX + innerW, thumbY); ctx.lineTo(vpX, vpY);
+        ctx.moveTo(padX, thumbY + 158); ctx.lineTo(vpX, vpY);
+        ctx.moveTo(padX + innerW, thumbY + 158); ctx.lineTo(vpX, vpY);
+        ctx.strokeRect(vpX - 42, vpY - 26, 84, 52);
+        ctx.stroke();
+
+        // Subtle scanlines
+        ctx.fillStyle = 'rgba(250, 249, 245, 0.025)';
+        for (let sy = thumbY; sy < thumbY + 158; sy += 6) {
+          ctx.fillRect(padX, sy, innerW, 2);
+        }
+
+        // Red-shirt person in CCTV frame + detection box
+        const px = padX + innerW * 0.54;
+        const py = thumbY + 94;
+        drawHumanSilhouette(px, py, 0.72, C.target, entryAlpha);
+        drawTrackingBox(px, py - 4, 62, verified ? C.observed : C.observedBorder, '', entryAlpha * Math.max(0.3, activeP));
+
+        // REC indicator top-right of thumbnail
+        ctx.beginPath();
+        ctx.arc(padX + innerW - 56, thumbY + 18, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = C.accent;
+        ctx.fill();
+        ctx.font = `700 11px ${MONO}`;
+        ctx.fillStyle = C.muted;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('REC', padX + innerW - 46, thumbY + 18.5);
+        ctx.restore();
+
+        // Timestamp bar at bottom of thumbnail: "CAM-04 | 14:12:08"
+        ctx.fillStyle = C.surface2;
+        ctx.fillRect(padX + 1, thumbY + thumbH - 40, innerW - 2, 39);
+        ctx.strokeStyle = C.line;
+        ctx.beginPath();
+        ctx.moveTo(padX, thumbY + thumbH - 40);
+        ctx.lineTo(padX + innerW, thumbY + thumbH - 40);
+        ctx.stroke();
+
+        ctx.font = `800 18px ${MONO}`;
+        ctx.fillStyle = C.text;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('CAM-04  |  14:12:08', cx, thumbY + thumbH - 20);
+
+        // 2. Source Filmstrip (原始影格) + Curved Traceback Arrow (回溯箭頭)
+        const stripY = card.y + 344;
+        const stripH = 74;
+
+        ctx.font = `600 13px ${FONT}`;
+        ctx.fillStyle = C.muted;
+        ctx.textAlign = 'left';
+        ctx.fillText('原始影格來源', padX + 4, stripY - 14);
+
+        // 4 mini filmstrip frames
+        const fw = 74;
+        const fGap = 12;
+        for (let i = 0; i < 4; i++) {
+          const fx = padX + i * (fw + fGap);
+          const isSrc = i === 1;
+          roundRectPath(ctx, fx, stripY, fw, stripH, 7);
+          ctx.fillStyle = isSrc ? 'rgba(127, 181, 154, 0.14)' : C.surface2;
+          ctx.fill();
+          ctx.strokeStyle = isSrc && arrowP > 0.6
+            ? C.observed
+            : C.line;
+          ctx.lineWidth = isSrc ? 1.8 : 1.2;
+          ctx.stroke();
+
+          // Tiny silhouette inside frame
+          drawHumanSilhouette(fx + fw / 2, stripY + 38, 0.36, isSrc ? C.target : '#4a4946', entryAlpha * (isSrc ? 1 : 0.45));
+          ctx.font = `600 10px ${MONO}`;
+          ctx.fillStyle = isSrc ? C.text : C.dim;
+          ctx.textAlign = 'center';
+          ctx.fillText(`14:12:${String(7 + i).padStart(2, '0')}`, fx + fw / 2, stripY + stripH - 9);
+        }
+
+        // Animated curved traceback arrow from Thumbnail Card back to highlighted source frame (index 1)
+        if (arrowP > 0.01) {
+          const srcX = padX + 1 * (fw + fGap) + fw / 2;
+          const startX = padX + innerW - 32;
+          const startY = thumbY + thumbH + 4;
+          const endX = srcX;
+          const endY = stripY - 4;
+          const cpX = (startX + endX) / 2 + 22;
+          const cpY = (startY + endY) / 2 + 12;
+
+          ctx.save();
+          ctx.strokeStyle = C.observed;
+          ctx.lineWidth = 2.4;
+          ctx.shadowBlur = 0;
+
+          // Sample quadratic curve up to arrowP
+          const steps = 24;
+          const maxStep = Math.max(1, Math.floor(steps * arrowP));
+          ctx.beginPath();
+          let tipX = startX, tipY = startY, prevX = startX, prevY = startY;
+          for (let s = 0; s <= maxStep; s++) {
+            const u = (s / steps);
+            const qx = (1 - u) * (1 - u) * startX + 2 * (1 - u) * u * cpX + u * u * endX;
+            const qy = (1 - u) * (1 - u) * startY + 2 * (1 - u) * u * cpY + u * u * endY;
+            if (s === 0) ctx.moveTo(qx, qy);
+            else ctx.lineTo(qx, qy);
+            prevX = tipX; prevY = tipY;
+            tipX = qx; tipY = qy;
+          }
+          ctx.stroke();
+
+          // Arrowhead pointing to source frame
+          const ang = Math.atan2(tipY - prevY, tipX - prevX);
+          ctx.fillStyle = C.observed;
+          ctx.beginPath();
+          ctx.moveTo(tipX, tipY);
+          ctx.lineTo(tipX - 11 * Math.cos(ang - 0.5), tipY - 11 * Math.sin(ang - 0.5));
+          ctx.lineTo(tipX - 11 * Math.cos(ang + 0.5), tipY - 11 * Math.sin(ang + 0.5));
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 3. Checkmark + VERIFIED Badge
+        if (verified) {
+          const vp = clamp(verifyP, 0, 1);
+          ctx.save();
+          ctx.globalAlpha = entryAlpha * vp;
+          ctx.translate(cx, card.y + 484);
+          ctx.scale(lerp(0.85, 1.0, vp), lerp(0.85, 1.0, vp));
+
+          roundRectPath(ctx, -innerW / 2, -30, innerW, 60, 12);
+          ctx.fillStyle = 'rgba(127, 181, 154, 0.14)';
+          ctx.fill();
+          ctx.strokeStyle = C.observed;
+          ctx.lineWidth = 2.0;
+          ctx.shadowColor = C.observed;
+          ctx.shadowBlur = 3;
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          // Circle with checkmark
+          const chkX = -92;
+          ctx.beginPath();
+          ctx.arc(chkX, 0, 16, 0, Math.PI * 2);
+          ctx.fillStyle = C.observed;
+          ctx.fill();
+
+          ctx.strokeStyle = C.bg;
+          ctx.lineWidth = 3.2;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.beginPath();
+          ctx.moveTo(chkX - 7, 0);
+          ctx.lineTo(chkX - 2, 6);
+          ctx.lineTo(chkX + 8, -6);
+          ctx.stroke();
+
+          // VERIFIED text
+          ctx.font = `900 22px ${MONO}`;
+          ctx.fillStyle = C.observed;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('VERIFIED', chkX + 26, -5);
+
+          ctx.font = `600 13px ${FONT}`;
+          ctx.fillStyle = C.text;
+          ctx.fillText('可回溯原始來源畫面', chkX + 26, 15);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      // Render Scene 2 (frames 450..749)
+      function renderScene2(frame) {
+        const localF = frame - 450;
+
+        // Floorplan shrinks slightly and recedes to 15% opacity background (per spec)
+        const transP = easeInOutCubic(invLerp(0, 22, localF));
+        const bgScale = lerp(1.0, 0.86, transP);
+        const bgAlpha = lerp(1.0, 0.15, transP);
+
+        drawFloorplan(frame, {
+          scale: bgScale,
+          alpha: bgAlpha,
+          fovRevealProgress: 8,
+          cam01Alert: 0,
+          wallGlow: 0,
+          cam03Active: 0,
+          cam04Alert: 0,
+          showRoomLabels: false,
+        });
+
+        // Subtle centered Scene 2 section header at top (no top-left small text, no bottom-right text)
+        const headerAlpha = easeOutCubic(invLerp(8, 24, localF));
+        ctx.save();
+        ctx.globalAlpha = headerAlpha;
+        ctx.font = `700 34px ${SERIF}`;
+        ctx.fillStyle = C.text;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('系統運作流程', W / 2, 112);
+
+        // Thin restrained underline under header
+        const ulGrad = ctx.createLinearGradient(W / 2 - 140, 0, W / 2 + 140, 0);
+        ulGrad.addColorStop(0, 'rgba(217, 119, 87, 0)');
+        ulGrad.addColorStop(0.5, C.accent);
+        ulGrad.addColorStop(1, 'rgba(217, 119, 87, 0)');
+        ctx.fillStyle = ulGrad;
+        ctx.fillRect(W / 2 - 140, 140, 280, 2);
+        ctx.restore();
+
+        // Card activation levels
+        const c1Active = easeOutCubic(invLerp(4, 18, localF));
+        const c2Active = easeOutCubic(invLerp(90, 106, localF));  // 0:18 = frame 540
+        const c3Active = easeOutCubic(invLerp(150, 166, localF)); // 0:20 = frame 600
+        const c4Active = easeOutCubic(invLerp(210, 226, localF)); // 0:22 = frame 660
+        const c4Verified = localF >= 242; // frame 692
+
+        // Beams between cards
+        const beam1 = invLerp(76, 94, localF);   // Card 1 -> 2 around 0:17.5–0:18.1
+        const beam2 = invLerp(136, 154, localF); // Card 2 -> 3 around 0:19.5–0:20.1
+        const beam3 = invLerp(196, 214, localF); // Card 3 -> 4 around 0:21.5–0:22.1
+
+        drawConnectorBeam(frame, 0, beam1);
+        drawConnectorBeam(frame, 1, beam2);
+        drawConnectorBeam(frame, 2, beam3);
+
+        // Staggered entrance of the 4 cards
+        const actives = [c1Active, c2Active, c3Active, c4Active];
+        CARDS.forEach((card, idx) => {
+          const ent = easeOutCubic(invLerp(4 + idx * 4, 22 + idx * 4, localF));
+          const slideY = lerp(28, 0, ent);
+          const accent = (idx === 3 && c4Verified) ? C.observed : C.observedBorder;
+
+          drawCardShell(card, actives[idx], accent, ent, slideY);
+
+          if (idx === 0) drawCard1Content(frame, card, ent, slideY);
+          if (idx === 1) drawCard2Content(frame, card, ent, slideY);
+          if (idx === 2) drawCard3Content(frame, card, ent, slideY);
+          if (idx === 3) drawCard4Content(frame, card, ent, slideY);
+        });
+      }
+
+      // Deterministic frame renderer exposed to Playwright
+      window.__renderFrame = function renderFrame(n) {
+        const frame = Math.max(0, Math.min(TOTAL_FRAMES - 1, Math.floor(n)));
+        drawBackground(frame);
+
+        if (frame < 450) {
+          renderScene1(frame);
+        } else {
+          renderScene2(frame);
+        }
+      };
+
+      // Render frame 0 immediately for preview
+      window.__renderFrame(0);
+    })();
+  </script>
+</body>
+</html>

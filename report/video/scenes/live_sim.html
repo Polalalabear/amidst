@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>LIVE 示意動畫（模擬畫面）</title>
+<style>
+html,body{margin:0;width:1920px;height:1080px;background:#141413;overflow:hidden;font-family:"Noto Sans TC","PingFang TC",Inter,sans-serif;color:#faf9f5}
+canvas{position:absolute;left:0;top:0}
+</style></head><body>
+<canvas id="c" width="1920" height="1080"></canvas>
+<script>
+// LIVE mode, schematic (NOT a recording). State is a pure function of the frame number: window.__renderFrame(n), 30 fps, 40 s.
+const FPS = 30, DUR = 40, LAG = 1.0;                       // measured LIVE latency is about 1 s (0.4-1.4 s)
+const C = { bg: '#141413', cyan: '#7fb59a', red: '#d97757', dim: '#8f4a37', amber: '#E39B2F', grid: 'rgba(127,181,154,.12)', wall: 'rgba(127,181,154,.55)', text: '#faf9f5', sub: '#b0aea5' };
+const cv = document.getElementById('c'), g = cv.getContext('2d');
+
+// world (metres-ish): corridor y=0, entrance hall at left, room R101 at right end. x 0..60, y -10..14
+const cams = [
+  { id: 'CAM-01', x: 4,  y: 4,  a: 0,        fov: 1.0, r: 18, region: [0, 16] },
+  { id: 'CAM-02', x: 20, y: -6, a: 0.0,      fov: 0.9, r: 20, region: [16, 32] },
+  { id: 'CAM-03', x: 36, y: -6, a: 0.0,      fov: 0.9, r: 20, region: [32, 48] },
+  { id: 'CAM-04', x: 56, y: 8,  a: Math.PI,  fov: 1.1, r: 16, region: [48, 62] },
+];
+// operator keyframes: [t, x, y, keys] — human-like: accelerate, hesitate, jitter, stop, turn, run back
+const KEY = [
+  [0.0, 3, 0], [1.2, 3, 0], [6.0, 14, 0], [7.0, 15.2, 0], [7.8, 15.4, 0.6], [8.4, 15.4, -0.5], [9.2, 15.9, 0.3], [9.8, 15.6, 0.3],
+  [10.6, 14.6, 0.3], [11.2, 14.4, 0.2], [12.4, 18.5, 0], [13.2, 19.0, 0], [18.5, 38, 0], [19.2, 39.5, 0], [20.4, 40.2, 0],
+  [21.2, 40.2, 0], [22.0, 40.0, 0], [28.2, 14, 0], [29.5, 6, 0], [30.6, 5.0, 0], [40, 5.0, 0],
+];
+const KEYS_AT = [ // [t0, t1, keys]  keyboard state for the on-screen keycaps
+  [1.2, 6.8, 'W'], [7.0, 7.9, 'W D'], [8.0, 8.7, 'D'], [8.8, 9.6, 'A'], [9.6, 10.4, 'W'], [10.6, 11.4, 'S'], [11.4, 12.6, 'W Shift'], [12.6, 18.8, 'W'], [19.2, 20.5, 'W'],
+  [22.2, 28.4, 'W Shift'], [28.4, 30.2, 'W']];
+const ease = k => k * k * (3 - 2 * k);
+function pos(t) {
+  t = Math.max(0, Math.min(DUR, t));
+  let i = 0; while (i < KEY.length - 2 && KEY[i + 1][0] < t) i++;
+  const a = KEY[i], b = KEY[i + 1], k = Math.max(0, Math.min(1, (t - a[0]) / (b[0] - a[0])));
+  const e = (b[0] - a[0]) > 2.5 ? (0.12 * ease(k) + 0.88 * k) : ease(k);       // long legs: near-constant speed; short ones accelerate/stop
+  return [a[1] + (b[1] - a[1]) * e, a[2] + (b[2] - a[2]) * e];
+}
+function heading(t) { const p = pos(t - .15), q = pos(t + .15); return Math.atan2(q[1] - p[1], q[0] - p[0]); }
+function camOf(x) { return cams.find(c => x >= c.region[0] && x < c.region[1]) || cams[3]; }
+const inGap = x => (x > 30.5 && x < 33.2) || (x > 47 && x < 48.5);   // short blind spots between FOVs
+
+function plan(ox, oy, s, alpha, opts) {
+  const X = x => ox + x * s, Y = y => oy + y * s;
+  g.save(); g.globalAlpha = alpha;
+  g.strokeStyle = C.grid; g.lineWidth = 1.5;
+  for (let x = -2; x <= 64; x += 4) { g.beginPath(); g.moveTo(X(x), Y(-10)); g.lineTo(X(x), Y(14)); g.stroke(); }
+  for (let y = -10; y <= 14; y += 4) { g.beginPath(); g.moveTo(X(-2), Y(y)); g.lineTo(X(64), Y(y)); g.stroke(); }
+  g.strokeStyle = C.wall; g.shadowColor = C.cyan; g.shadowBlur = 2; g.lineWidth = 2.5;
+  g.strokeRect(X(0), Y(-2.2), 62 * s, 4.4 * s);                                        // corridor
+  g.strokeRect(X(0), Y(2.2), 14 * s, 9 * s);                                           // entrance hall
+  g.strokeRect(X(48), Y(-2.2), 14 * s, 14.5 * s);                                      // room R101
+  g.shadowBlur = 0;
+  cams.forEach(c => {
+    const act = opts.active === c.id;
+    g.fillStyle = act ? 'rgba(127,181,154,.28)' : 'rgba(127,181,154,.08)';
+    g.beginPath(); g.moveTo(X(c.x), Y(c.y)); g.arc(X(c.x), Y(c.y), c.r * s, c.a - c.fov / 2 + (c.y < 0 ? Math.PI / 2 : 0) * 0 + (c.id === 'CAM-02' || c.id === 'CAM-03' ? Math.PI / 2 : 0), c.a + c.fov / 2 + (c.id === 'CAM-02' || c.id === 'CAM-03' ? Math.PI / 2 : 0)); g.closePath(); g.fill();
+    g.fillStyle = act ? C.cyan : C.sub; g.beginPath(); g.arc(X(c.x), Y(c.y), 5, 0, 7); g.fill();
+    g.fillStyle = act ? C.cyan : C.sub; g.font = '600 20px Inter,sans-serif'; g.fillText(c.id, X(c.x) + 9, Y(c.y) - 9);
+  });
+  g.restore();
+  return { X, Y };
+}
+function person(x, y, col, r, glow) { g.save(); g.shadowColor = col; g.shadowBlur = glow; g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.restore(); }
+function key(x, y, w, label, on) { g.save(); g.fillStyle = on ? C.cyan : 'rgba(255,255,255,.06)'; g.strokeStyle = on ? C.cyan : 'rgba(255,255,255,.28)'; g.lineWidth = 2; g.beginPath(); g.roundRect(x, y, w, 56, 10); g.fill(); g.stroke();
+  g.fillStyle = on ? '#141413' : C.text; g.font = '700 24px Inter,sans-serif'; g.textAlign = 'center'; g.fillText(label, x + w / 2, y + 37); g.restore(); }
+function text(s, x, y, size, col, weight = 500, align = 'left') { g.fillStyle = col; g.font = weight + ' ' + size + 'px "Noto Sans TC","PingFang TC",Inter,sans-serif'; g.textAlign = align; g.fillText(s, x, y); g.textAlign = 'left'; }
+
+window.__renderFrame = function (n) {
+  const t = n / FPS;
+  g.clearRect(0, 0, 1920, 1080); g.fillStyle = C.bg; g.fillRect(0, 0, 1920, 1080);
+  // divider + titles
+  g.strokeStyle = 'rgba(127,181,154,.45)'; g.lineWidth = 2; g.beginPath(); g.moveTo(960, 40); g.lineTo(960, 1040); g.stroke();
+  text('A · 操作者', 60, 80, 40, C.text, 700); text('用鍵盤控制角色', 60, 118, 24, C.sub);
+  text('B · 系統追蹤', 1020, 80, 40, C.text, 700); text('只看八台鏡頭畫面 · 規則模式', 1020, 118, 24, C.sub);
+  // badge
+  g.save(); g.strokeStyle = C.amber; g.fillStyle = 'rgba(227,155,47,.14)'; g.lineWidth = 2; g.beginPath(); g.roundRect(1650, 36, 230, 54, 12); g.fill(); g.stroke(); g.restore();
+  text('模擬畫面', 1765, 74, 30, C.amber, 700, 'center');
+
+  // ---- A: operator ----
+  const p = pos(t), hd = heading(t);
+  const sA = 14.6, oxA = 40, oyA = 330;
+  const pa = plan(oxA, oyA, sA, 1, { active: null });
+  const px = pa.X(p[0]), py = pa.Y(p[1]);
+  // follow-glow trail
+  for (let k = 1; k <= 10; k++) { const q = pos(t - k * 0.12); g.globalAlpha = .06 * (11 - k); person(pa.X(q[0]), pa.Y(q[1]), C.red, 9, 0); } g.globalAlpha = 1;
+  // facing wedge
+  g.save(); g.fillStyle = 'rgba(217,119,87,.22)'; g.beginPath(); g.moveTo(px, py); g.arc(px, py, 70, hd - .5, hd + .5); g.closePath(); g.fill(); g.restore();
+  person(px, py, C.red, 15, 4);
+  // decoy same-colour people (dark red)
+  [[20, 7], [41, 8]].forEach(d => person(pa.X(d[0]), pa.Y(d[1]), C.dim, 11, 6));
+  // keycaps
+  const cur = (KEYS_AT.find(k => t >= k[0] && t < k[1]) || [0, 0, ''])[2].split(' ');
+  key(250, 800, 80, 'W', cur.includes('W')); key(150, 866, 80, 'A', cur.includes('A')); key(250, 866, 80, 'S', cur.includes('S')); key(350, 866, 80, 'D', cur.includes('D'));
+  key(480, 866, 150, 'Shift 跑', cur.includes('Shift'));
+  const spd = Math.hypot(...pos(t + .1).map((v, i) => v - pos(t - .1)[i])) / .2;
+  text('速度 ' + spd.toFixed(1) + ' m/s', 480, 820, 28, spd > 3.5 ? C.amber : C.cyan, 600);
+  const say = t < 6 ? '我先往前走' : (t < 12.6 ? '我亂動一下⋯⋯' : (t < 22 ? '繼續走' : '跑回去，換回原來那台鏡頭'));
+
+  // ---- B: system (sees the world LAG seconds late) ----
+  const q = pos(t - LAG), cam = camOf(q[0]), gap = inGap(q[0]) || t < LAG + .4;
+  const sB = 7.4, oxB = 1000, oyB = 310;
+  const pb = plan(oxB, oyB, sB, 1, { active: gap ? null : cam.id });
+  const qx = pb.X(q[0]), qy = pb.Y(q[1]);
+  g.save(); g.setLineDash([8, 6]); g.strokeStyle = gap ? C.amber : C.cyan; g.lineWidth = 3; g.beginPath(); g.arc(qx, qy, 17, 0, 7); g.stroke(); g.restore();
+  [[20, 7], [41, 8]].forEach(d => person(pb.X(d[0]), pb.Y(d[1]), C.dim, 7, 0));
+  // live (undelayed) position, faint, to show the gap
+  g.globalAlpha = .35; person(pb.X(p[0]), pb.Y(p[1]), C.red, 7, 0); g.globalAlpha = 1;
+  // feed panel
+  const fx = 1000, fy = 500, fw = 860, fh = 360;
+  g.save(); g.fillStyle = '#1f1e1d'; g.strokeStyle = gap ? C.amber : C.cyan; g.lineWidth = 3; g.shadowColor = gap ? C.amber : C.cyan; g.shadowBlur = 3; g.beginPath(); g.roundRect(fx, fy, fw, fh, 14); g.fill(); g.stroke(); g.restore();
+  text(gap ? '目標不在任何畫面（失聯）' : cam.id + ' · 追蹤中', fx + 20, fy + 38, 28, gap ? C.amber : C.cyan, 700);
+  if (!gap) {
+    // schematic corridor-view: person slides across the feed according to position inside the camera region
+    const k = (q[0] - cam.region[0]) / (cam.region[1] - cam.region[0]), bx = fx + 170 + k * (fw - 340), by = fy + fh - 150;
+    g.fillStyle = 'rgba(255,255,255,.04)'; g.fillRect(fx + 20, fy + 60, fw - 40, fh - 80);
+    g.fillStyle = C.red; g.beginPath(); g.roundRect(bx - 22, by - 40, 44, 96, 18); g.fill();
+    g.strokeStyle = C.red; g.lineWidth = 4; g.shadowColor = C.red; g.shadowBlur = 3; g.strokeRect(bx - 40, by - 62, 80, 140); g.shadowBlur = 0;
+    text('目標（紅衣）· 身分未確認', bx - 40, by - 72, 22, C.red, 600);
+  } else { text('？', fx + fw / 2, fy + fh / 2 + 30, 120, C.amber, 700, 'center'); }
+  // camera switch toast
+  const lastCam = camOf(pos(Math.max(0, t - LAG - 0.001))[0]);
+  const sw = [[0, 'CAM-01'], [31.3 , 'CAM-03']];
+  const prevCam = camOf(pos(t - LAG - 0.9)[0]);
+  if (!gap && prevCam.id !== cam.id) { g.save(); g.fillStyle = 'rgba(127,181,154,.16)'; g.strokeStyle = C.cyan; g.lineWidth = 2; g.beginPath(); g.roundRect(fx + fw / 2 - 190, fy + 56, 380, 52, 12); g.fill(); g.stroke(); g.restore();
+    text('切鏡 ' + prevCam.id + ' → ' + cam.id, fx + fw / 2, fy + 92, 28, C.cyan, 700, 'center'); }
+  // latency bar
+  text('系統延遲 約 ' + LAG.toFixed(1) + ' 秒（實測 0.4–1.4 秒）', 1000, 905, 28, C.amber, 600);
+  g.fillStyle = 'rgba(227,155,47,.25)'; g.fillRect(1000, 920, 860, 10); g.fillStyle = C.amber; g.fillRect(1000, 920, 860 * (LAG / 2), 10);
+  text(t < 22 ? '黃虛線圈 ＝ 系統看到的位置；半透明紅點 ＝ 真人現在的位置' : '跑回去，系統也跟著追', 1000, 962, 24, C.sub, 500);
+};
+window.__frames = FPS * DUR;
+window.__renderFrame(0);
+</script></body></html>
