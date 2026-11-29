@@ -94,3 +94,87 @@
 1. 何時開工（建議先做 N4）。
 2. N6 是否使用 re-ID（契約 §1 排除範圍）。
 3. 是否另外渲染驗證用場景（渲染依 D344 不用事先問，但會占用磁碟與時間）。
+
+## 7. 第 0 階段預先登記（D451）
+
+本節在計算任何分類或 oracle 數字之前 commit。第 0 階段做 (a) B1 錯誤來源拆解與 (b) N4 的 oracle 增益上限：0 推論、0 付費、不渲染。全部是**探索性**分析（同一批 28 段，沒有多重比較校正，不改任何既有判定）。寫本節前讀過程式、圖設定與輸入檔格式，沒有算過任何分類或 oracle 結果。
+
+### 7.1 資料與閘門
+
+| 項目 | 來源 |
+| --- | --- |
+| 案例 | E8 r1 的 28 段（E3 16＋E6 12），116 決策點 |
+| B1 逐 tick 記錄 | `local/evidence/e8-pack-20261128/pack/part2/b1_frozen/<case>.json`（凍結 B1 b-log） |
+| 偵測與候選（oracle 重播用） | 同 pack 的 `part2/ticks/<case>.jsonl`、`part2/cameras.catalog.json`、`part2/scene/*.json` |
+| 決策點與分層 | `local/evidence/e8-pack-20261128/mac_index.json`（SHA-256 `403718ac45cb4f3b804cae79aa6cbd0eb195c1ad5e69a679b0f05d4178548e7a`） |
+| pack MANIFEST | SHA-256 `e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be` |
+| B1 搜尋圖 | `configs/q1q5/graphs/r004/camera_graph_v3.json`（`9896be11…`，與凍結 b-log 的 `graph_sha256` 相同） |
+| 分類用的圖 | `camera_graph_v3_1.json`（`e250413a…`） |
+| 評分器 | `src/amidst/evaluation/e3_scoring.py`（`acacce39…`），primary 準則 |
+| GT | `<root>/gt-boxes/<case>.a-log.json`，只由 `scripts/evaluation/tracker_stage0.py` 讀取；`src/` 不新增任何讀 GT 的路徑 |
+
+**GT 現況（寫本節時）**：E6 的 12 檔在 `local/evidence/e6-formal-20261127/gt-boxes/`。E3 的 16 檔原在 `local/evidence/e3-652-20261122/` 與 `e3-reappearances-20261122/`，2026-11-30 D448 清理時整個資料夾刪除（[刪除紀錄](../index/LOCAL_DELETION_RECORD_20261130.md)），本機找不到副本。E3 GT 的取得方式（還原原檔、可核對的決定性重建、或改範圍）要由協調者決定，決定以 §7.7 附註 commit 後才計算任何數字。
+
+**閘門**（任一不過就停，不出結果）：
+
+- G0a：pack 檔案雜湊與 `MANIFEST.sha256` 一致。
+- G0b：用 pack 輸入重播純 B1（`e8_handoff.run_case`，decider 為空），28 段每列 `tracking` 與凍結 b-log 相同。
+- G0c：用本次 GT 評分的 B1 加總等於 E8 r1 表：跟對率 0.7534、錯人 130.2 s、錯鏡 84.4 s、失聯 138.4 s、盲區誤鎖 117.2 s、決策點 62/116。
+
+### 7.2 共同定義
+
+- 1 tick = 0.2 s。逐 tick 類別沿用 `e3_scoring.classify`（`ticks_from_live`，`e3_scoring.py:360-402`）。**顯示中** = `state == TRACKING`、`lost_ticks == 0`、有 `active_cam` 與 `est_xy`。
+- **框下的人**（只用於分類錯誤）：有框時，對該鏡頭有 GT 框的非目標角色逐一用 `judge_box`（primary），命中者取 IoU 最大（同值再比框中心是否在身體框內、角色代號）；沒有命中 → `NONE`。沒有框（位置顯示）時，取 `est_xy` 1.5 m 內最近的非目標在場角色，否則 `NONE`。
+- 角色：T 目標；A、B 與 T 同屬紅色系（同色）；C 藍衣。
+
+### 7.3 (a) 錯鏡（`WRONG_CAMERA`）
+
+單位是**段**：同一案例內連續、類別為 `WRONG_CAMERA` 且顯示同一台鏡頭 Cw 的 tick；段內每個 tick 用段的類別。**錨點** = 段開始前最後一個 `CORRECT` tick（鏡頭 C0、位置 p0、時間 t0）；**進入點** = 段第一個 tick（Cw、p1、t1）。位置用 B1 自己的 `est_xy`。依序取第一個符合：
+
+| 類別 | 判定 |
+| --- | --- |
+| `NO_ANCHOR` | 段之前沒有 `CORRECT` tick |
+| `GRAPH_UNREACHABLE`（連通圖上不可達） | C0 ≠ Cw 且圖上沒有無向路徑。圖 = `camera_graph_v3_1` 的 transitions（視為無向）＋ scene context 中含 `CAM_ENTRY` 且 `overlap_iou ≥ 0.05` 的重疊邊（`CAM_ENTRY` 依 D74 不在圖內） |
+| `TOO_FAST`（可達但速度不可能） | `max(0, ‖p1 − p0‖ − 1.5 m) / (t1 − t0) > 2.5 m/s` |
+| `POSSIBLE`（可達且可能，真正的歧義） | 其餘，含 C0 = Cw（目標離開而 B1 留在原鏡頭） |
+
+- 通行時間先驗：圖檔沒有任何通行時間（`nominal_path_length_m` 全是 null），所以用**直線距離下限**除以最高速度。2.5 m/s 是模擬器的跑速（`frontend/live-mode/src/sim.mjs:3` `RUN`）；1.5 m 是系統既有的同一人／投影容差（`BOX_RADIUS_M`、`MERGE_M`）。直線距離不超過實際步行距離，所以 `TOO_FAST` 偏保守。
+- 事先聲明：讀圖後可知上述圖包含全部 8 台鏡頭且連通，`GRAPH_UNREACHABLE` 在結構上應為 0；類別仍保留以對應任務定義。
+- 描述用交叉表（不參與門檻）：C0 = Cw 或換鏡、非相鄰（圖距離 ≥ 2）、進入點框下的人、錨點到進入點的秒數。
+- 敏感度（不參與門檻，另列各自是否改變判定）：S1 逐步鏈——錨點到進入點之間任兩個相鄰「顯示中」tick 的所需速度超過上限就算 `TOO_FAST`（同時保留錨點判定）；S2 速度上限 2.1 m/s（`configs/evaluation/e6_routes_v1.json`）；S3 容差 0 m 與 3.0 m；S4 以「兩個 `CORRECT` 之間的第一個錯鏡段」代表整段錯誤。
+
+### 7.4 (a) 同鏡頭錯人（`WRONG_PERSON`）與盲區誤鎖（`FALSE_LOCK`）
+
+同鏡頭錯人逐 tick 依框下的人分為互斥四類：`SAME_COLOR_A`（T↔A）、`SAME_COLOR_B`（T↔B）、`OTHER_C`、`NONE`。同色混淆 = A＋B。
+
+盲區誤鎖（目標在所有鏡頭都不可見而 B1 仍顯示）逐 tick 記兩個軸，組合互斥：
+
+- **鎖到誰**（依序）：框下的人（A／B／C）；否則 B1 `est_xy` 距目標真實位置 ≤ 1.5 m → `TARGET_NEAR`（目標部分遮擋、低於 GT 可見門檻）；否則 `NONE`。
+- **怎麼開始**（以連續 `FALSE_LOCK` 段的前一個 tick 判定）：`CARRIED`（前一 tick 為 `CORRECT`）、`AFTER_GAP`（前一 tick 沒有顯示）、`FROM_WRONG`（前一 tick 是其他錯誤或顯示類別）、`AT_START`（案例第一個 tick）。
+
+### 7.5 (b) N4 oracle
+
+- **接口**：`E8HandoffDecider`（`src/amidst/evaluation/e8_handoff.py`），`ZERO_LATENCY`，請求等級 L2；閉迴路用 `e8_handoff.run_case` 重播凍結偵測。套用方式與現行 Agent 完全相同（`_apply`：`SELECT` 把追蹤器重設到選項地面點；`NOT_VISIBLE` 設為 LOST 並 1 s 不顯示；`KEEP` 不動）。
+- **觸發時點** = 程式中實際詢問 Agent 的條件（`e8_handoff.py:75-90`）：取得目標之後，兩次詢問至少隔 5 tick；`LOST`（`lost_ticks ≥ 2`，持續失聯每 5 tick）、`SWITCH`（本 tick 有 `SWITCH`／`REACQUIRE` 事件）、`AMBIGUOUS`（TRACKING、`lost_ticks = 0`、T−1 估計 4 m 內 ≥ 2 個紅色候選且其中兩個相距 ≥ 1.5 m，至多每 10 tick）。
+- **正確候選**：選項的代表框（實際會顯示的框）在目標可見的鏡頭上對目標 `judge_box` primary 命中；多個取 IoU 最大，同值取選項順序在前者。
+- **回答規則**（依序）：① 目標在所有鏡頭不可見 → `NOT_VISIBLE`；② B1 當下顯示依評分器為 `CORRECT` → `KEEP`；③ 允許集合內有正確候選 → `SELECT`；④ B1 當下有顯示但不正確 → `NOT_VISIBLE`（沒有可指的正確候選，不讓錯的框繼續）；⑤ 其他 → `KEEP`。
+- **完美 oracle**：允許集合 = 全部選項。**受限 oracle（前兩名）**：允許集合 = 含紅色的選項中距 T−1 估計最近的兩個（距離缺值時依偵測分數由高到低排在後面）；規則其餘相同。
+- 敏感度：兩種 oracle 各再跑一次只用 `AMBIGUOUS` 觸發。
+- 指標：跟對率（可見 tick 加權）、錯人秒（含錯鏡）、錯鏡秒、失聯秒、盲區誤鎖秒、決策點正確 / 116（`full_track_dp_correct`，分層沿用 E8 評分）、詢問與各答案次數、目標可見但沒有正確候選的詢問次數；逐段與逐家族加總；錯人秒下降比例另附 16 家族 cluster bootstrap 95% 區間（seed 660、2000 次，描述用）。
+- 這是「在現行接口與觸發下誠實回答」的貪婪上限，不是數學最優策略的上限。oracle 改變軌跡後，觸發時點也隨之改變。
+
+### 7.6 繼續／停止門檻（定稿）
+
+令 r = 1 −（完美 oracle 錯人秒 ÷ B1 錯人秒），主觸發組。
+
+| 判準 | 條件 | 判定 |
+| --- | --- | --- |
+| Agent 線 | r < 30% | 停掉 Agent 線，只做追蹤器 |
+| Agent 線 | 30% ≤ r ≤ 60% | Agent 線排在 N1 之後 |
+| Agent 線 | r > 60% | N3／N5 提前 |
+| N1／N2 | （`GRAPH_UNREACHABLE`＋`TOO_FAST`）秒 ÷ 錯鏡秒 ≥ 40% | N1／N2 優先；未達則此判準不給優先（不是停止） |
+| N6 | （`SAME_COLOR_A`＋`SAME_COLOR_B`）秒 ÷ 同鏡頭錯人秒 ≥ 40% | 建議做 N6，re-ID 列入選項（仍需使用者決定） |
+
+受限 oracle 與敏感度只描述，不改門檻判定。
+
+輸出：`docs/evaluation/tracker_stage0_20261130/` 的 JSON（不含時間戳、鍵排序，同輸入兩次逐位相同），並記錄輸入與程式雜湊。
