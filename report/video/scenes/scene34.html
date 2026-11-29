@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080, initial-scale=1.0" />
+<title>本系統 — Scene 3 &amp; Scene 4</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+  html, body {
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #141413;
+    color: #faf9f5;
+    font-family: 'Inter', 'Noto Sans TC', 'PingFang TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+  #stage {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    background: #141413;
+    overflow: hidden;
+  }
+  svg#scene-svg {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    display: block;
+  }
+  .serif {
+    font-family: 'Source Serif 4', 'Noto Serif TC', Georgia, serif;
+  }
+  .mono {
+    font-family: 'JetBrains Mono', 'SF Mono', 'Menlo', 'Noto Sans TC', monospace;
+  }
+  .label-chip {
+    letter-spacing: 0.08em;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="scene-svg" viewBox="0 0 1920 1080" width="1920" height="1080" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- Privacy Face Blur Filter (Scene 4.1 only) -->
+      <filter id="blur-face" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur stdDeviation="9" />
+      </filter>
+
+      <!-- Flat / Restrained Workbench Gradients -->
+      <radialGradient id="bg-radial" cx="50%" cy="42%" r="65%">
+        <stop offset="0%" stop-color="#1a1918" />
+        <stop offset="65%" stop-color="#141413" />
+        <stop offset="100%" stop-color="#111110" />
+      </radialGradient>
+
+      <linearGradient id="bar-observed" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#7fb59a" stop-opacity="0.92" />
+        <stop offset="100%" stop-color="#3f7d62" stop-opacity="0.72" />
+      </linearGradient>
+
+      <linearGradient id="bar-amber" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#E39B2F" stop-opacity="0.92" />
+        <stop offset="100%" stop-color="#9e6a1c" stop-opacity="0.72" />
+      </linearGradient>
+
+      <linearGradient id="fov-grad" x1="0" y1="0" x2="1" y2="0.4">
+        <stop offset="0%" stop-color="#7fb59a" stop-opacity="0.22" />
+        <stop offset="100%" stop-color="#7fb59a" stop-opacity="0.03" />
+      </linearGradient>
+
+      <linearGradient id="card-bg-surface" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#222120" stop-opacity="0.96" />
+        <stop offset="100%" stop-color="#1f1e1d" stop-opacity="0.98" />
+      </linearGradient>
+
+      <linearGradient id="card-bg-amber" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#25211c" stop-opacity="0.96" />
+        <stop offset="100%" stop-color="#1f1e1d" stop-opacity="0.98" />
+      </linearGradient>
+
+      <linearGradient id="card-bg-dark" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1f1e1d" stop-opacity="0.96" />
+        <stop offset="100%" stop-color="#1a1918" stop-opacity="0.98" />
+      </linearGradient>
+
+      <linearGradient id="vs-divider" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#3d3d3a" stop-opacity="0" />
+        <stop offset="30%" stop-color="#7fb59a" stop-opacity="0.55" />
+        <stop offset="70%" stop-color="#E39B2F" stop-opacity="0.55" />
+        <stop offset="100%" stop-color="#3d3d3a" stop-opacity="0" />
+      </linearGradient>
+
+      <linearGradient id="observed-track-grad" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0%" stop-color="#3f7d62" stop-opacity="0.85" />
+        <stop offset="50%" stop-color="#7fb59a" stop-opacity="1" />
+        <stop offset="100%" stop-color="#7fb59a" stop-opacity="0.9" />
+      </linearGradient>
+
+      <!-- Background 1.5px grid pattern -->
+      <pattern id="bg-grid" width="80" height="80" patternUnits="userSpaceOnUse">
+        <path d="M 80 0 L 0 0 0 80" fill="none" stroke="#232220" stroke-opacity="0.85" stroke-width="1.5" />
+      </pattern>
+
+      <!-- Floorplan finer grid pattern (1.5px semi-transparent) -->
+      <pattern id="floor-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+        <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#30302e" stroke-opacity="0.65" stroke-width="1.5" />
+      </pattern>
+
+      <!-- Arrow markers -->
+      <marker id="arrow-observed" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 0 1 L 11 6 L 0 11 z" fill="#7fb59a" />
+      </marker>
+      <marker id="arrow-amber" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 0 1 L 11 6 L 0 11 z" fill="#E39B2F" />
+      </marker>
+      <marker id="arrow-purple" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto">
+        <path d="M 0 1 L 11 6 L 0 11 z" fill="#CC6FAE" />
+      </marker>
+      <marker id="arrow-err" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+        <path d="M 0 1 L 11 6 L 0 11 z" fill="#F08C8C" />
+      </marker>
+
+      <!-- Clip for Latency floorplan -->
+      <clipPath id="floorplan-clip">
+        <rect x="110" y="195" width="1130" height="545" rx="14" />
+      </clipPath>
+    </defs>
+
+    <!-- Persistent Background -->
+    <rect x="0" y="0" width="1920" height="1080" fill="url(#bg-radial)" />
+    <rect id="bg-grid-rect" x="0" y="0" width="1920" height="1080" fill="url(#bg-grid)" />
+
+    <!-- Subtle top HUD frame corners (never touching bottom 120px) -->
+    <g id="hud-chrome" opacity="0.9">
+      <path d="M 48 86 L 48 44 L 90 44" fill="none" stroke="#3d3d3a" stroke-width="1.5" />
+      <path d="M 1872 86 L 1872 44 L 1830 44" fill="none" stroke="#3d3d3a" stroke-width="1.5" />
+      <!-- Top-left section badge -->
+      <g id="hud-badge" transform="translate(76, 52)">
+        <rect x="0" y="0" width="445" height="38" rx="6" fill="#1f1e1d" stroke="#3d3d3a" stroke-width="1.5" />
+        <circle cx="20" cy="19" r="5" fill="#7fb59a" />
+        <text id="hud-badge-text" x="36" y="25" fill="#b0aea5" font-size="18" font-weight="600" class="label-chip">SCENE 3 // 規則引擎 VS. 大型 AI 模型</text>
+      </g>
+      <!-- Top-right subtle system tag -->
+      <text id="hud-right-tag" x="1844" y="76" text-anchor="end" fill="#73726c" font-size="16" font-weight="500" class="mono">本系統 // 評估比較</text>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- SCENE 3.1 (0.0s - 6.0s | video 2:20 - 2:26): Title VS     -->
+    <!-- ========================================================= -->
+    <g id="s3-1" opacity="0">
+      <!-- Top Title -->
+      <g id="s3-1-header">
+        <text x="960" y="168" text-anchor="middle" fill="#9c9a92" font-size="24" font-weight="500" letter-spacing="4">跨鏡追蹤決策架構比較</text>
+        <text x="960" y="232" text-anchor="middle" fill="#faf9f5" font-size="48" font-weight="700" class="serif">
+          <tspan fill="#7fb59a">規則引擎 (Rule-Based)</tspan>
+          <tspan fill="#73726c" font-size="38">  vs  </tspan>
+          <tspan fill="#E39B2F">大型語言模型介入 (LLM-Assisted)</tspan>
+        </text>
+      </g>
+
+      <!-- Left Card: Rule-Based -->
+      <g id="s3-1-left" transform="translate(130, 295)">
+        <rect x="0" y="0" width="710" height="510" rx="20" fill="url(#card-bg-surface)" stroke="#3f7d62" stroke-width="1.8" />
+        <rect x="14" y="14" width="682" height="482" rx="14" fill="none" stroke="#30302e" stroke-width="1" />
+        <!-- Icon: Deterministic Rule Graph -->
+        <g transform="translate(355, 138)">
+          <circle cx="0" cy="0" r="68" fill="#7fb59a" fill-opacity="0.08" stroke="#3f7d62" stroke-width="1.5" />
+          <circle cx="0" cy="0" r="52" fill="none" stroke="#3f7d62" stroke-width="1.2" stroke-dasharray="6 6" />
+          <!-- Circuit / tracking nodes -->
+          <rect x="-32" y="-28" width="22" height="22" rx="4" fill="#7fb59a" fill-opacity="0.18" stroke="#7fb59a" stroke-width="1.8" />
+          <rect x="10" y="-28" width="22" height="22" rx="4" fill="#7fb59a" fill-opacity="0.18" stroke="#7fb59a" stroke-width="1.8" />
+          <rect x="-11" y="10" width="22" height="22" rx="4" fill="#7fb59a" fill-opacity="0.38" stroke="#7fb59a" stroke-width="1.8" />
+          <line x1="-10" y1="-17" x2="10" y2="-17" stroke="#7fb59a" stroke-width="1.8" />
+          <line x1="-21" y1="-6" x2="0" y2="10" stroke="#7fb59a" stroke-width="1.8" />
+          <line x1="21" y1="-6" x2="0" y2="10" stroke="#7fb59a" stroke-width="1.8" />
+        </g>
+        <text x="355" y="266" text-anchor="middle" fill="#7fb59a" font-size="42" font-weight="700" class="serif">規則引擎</text>
+        <text x="355" y="308" text-anchor="middle" fill="#b0aea5" font-size="24" font-weight="500" class="mono">Rule-Based Engine</text>
+        <line x1="90" y1="342" x2="620" y2="342" stroke="#30302e" stroke-width="1.5" />
+        <!-- Feature pills -->
+        <g transform="translate(65, 376)">
+          <rect x="0" y="0" width="180" height="48" rx="24" fill="#262624" stroke="#3f7d62" stroke-width="1.5" />
+          <text x="90" y="31" text-anchor="middle" fill="#faf9f5" font-size="20" font-weight="600">逐幀即時判定</text>
+
+          <rect x="200" y="0" width="180" height="48" rx="24" fill="#262624" stroke="#3f7d62" stroke-width="1.5" />
+          <text x="290" y="31" text-anchor="middle" fill="#faf9f5" font-size="20" font-weight="600">毫秒級延遲</text>
+
+          <rect x="400" y="0" width="180" height="48" rx="24" fill="#262624" stroke="#3f7d62" stroke-width="1.5" />
+          <text x="490" y="31" text-anchor="middle" fill="#faf9f5" font-size="20" font-weight="600">邏輯完全可溯</text>
+        </g>
+        <text x="355" y="466" text-anchor="middle" fill="#9c9a92" font-size="20">依空間動線、外觀特徵與時間視窗穩定接力</text>
+      </g>
+
+      <!-- Center VS Emblem -->
+      <g id="s3-1-vs" transform="translate(960, 550)">
+        <line x1="0" y1="-255" x2="0" y2="255" stroke="url(#vs-divider)" stroke-width="1.5" />
+        <circle cx="0" cy="0" r="54" fill="#141413" stroke="#3d3d3a" stroke-width="2" />
+        <circle cx="0" cy="0" r="46" fill="none" stroke="#7fb59a" stroke-width="2" stroke-dasharray="144 144" stroke-dashoffset="36" />
+        <circle cx="0" cy="0" r="46" fill="none" stroke="#E39B2F" stroke-width="2" stroke-dasharray="144 144" stroke-dashoffset="180" />
+        <text x="0" y="13" text-anchor="middle" fill="#faf9f5" font-size="36" font-weight="800" class="mono">VS</text>
+      </g>
+
+      <!-- Right Card: LLM-Assisted -->
+      <g id="s3-1-right" transform="translate(1080, 295)">
+        <rect x="0" y="0" width="710" height="510" rx="20" fill="url(#card-bg-amber)" stroke="#E39B2F" stroke-width="1.8" stroke-opacity="0.72" />
+        <rect x="14" y="14" width="682" height="482" rx="14" fill="none" stroke="#30302e" stroke-width="1" />
+        <!-- Icon: Cloud LLM Node -->
+        <g transform="translate(355, 138)">
+          <circle cx="0" cy="0" r="68" fill="#E39B2F" fill-opacity="0.08" stroke="#E39B2F" stroke-width="1.5" stroke-opacity="0.55" />
+          <circle cx="0" cy="0" r="52" fill="none" stroke="#E39B2F" stroke-width="1.2" stroke-dasharray="6 6" stroke-opacity="0.5" />
+          <!-- Cloud + Neural dots -->
+          <path d="M -28 16 C -38 16 -44 8 -42 -2 C -40 -11 -32 -16 -24 -15 C -20 -28 -6 -34 7 -30 C 18 -27 25 -17 25 -7 C 35 -6 42 2 41 11 C 40 19 33 24 24 24 L -24 24 C -26 24 -27 16 -28 16 Z" fill="#E39B2F" fill-opacity="0.16" stroke="#E39B2F" stroke-width="2" />
+          <circle cx="-12" cy="2" r="4" fill="#E39B2F" />
+          <circle cx="0" cy="-8" r="4" fill="#E39B2F" />
+          <circle cx="14" cy="2" r="4" fill="#E39B2F" />
+          <line x1="-12" y1="2" x2="0" y2="-8" stroke="#E39B2F" stroke-width="1.5" />
+          <line x1="0" y1="-8" x2="14" y2="2" stroke="#E39B2F" stroke-width="1.5" />
+          <line x1="-12" y1="2" x2="14" y2="2" stroke="#E39B2F" stroke-width="1.5" />
+        </g>
+        <text x="355" y="266" text-anchor="middle" fill="#E39B2F" font-size="42" font-weight="700" class="serif">大型語言模型介入</text>
+        <text x="355" y="308" text-anchor="middle" fill="#b0aea5" font-size="24" font-weight="500" class="mono">LLM-Assisted Decision</text>
+        <line x1="90" y1="342" x2="620" y2="342" stroke="#30302e" stroke-width="1.5" />
+        <!-- Feature pills -->
+        <g transform="translate(65, 376)">
+          <rect x="0" y="0" width="180" height="48" rx="24" fill="#262624" stroke="#E39B2F" stroke-opacity="0.6" stroke-width="1.5" />
+          <text x="90" y="31" text-anchor="middle" fill="#faf9f5" font-size="20" font-weight="600">雲端語意推論</text>
+
+          <rect x="200" y="0" width="180" height="48" rx="24" fill="#262624" stroke="#E39B2F" stroke-opacity="0.6" stroke-width="1.5" />
+          <text x="290" y="31" text-anchor="middle" fill="#faf9f5" font-size="20" font-weight="600">多模態判斷</text>
+
+          <rect x="400" y="0" width="180" height="48" rx="24" fill="#262624" stroke="#E39B2F" stroke-opacity="0.6" stroke-width="1.5" />
+          <text x="490" y="31" text-anchor="middle" fill="#faf9f5" font-size="20" font-weight="600">數秒級回應</text>
+        </g>
+        <text x="355" y="466" text-anchor="middle" fill="#9c9a92" font-size="20">將畫面送至雲端大模型協助識別與決策</text>
+      </g>
+
+      <!-- Bottom question prompt (above 120px safe zone) -->
+      <g id="s3-1-prompt" transform="translate(960, 875)">
+        <rect x="-410" y="-28" width="820" height="54" rx="27" fill="#1f1e1d" stroke="#3d3d3a" stroke-width="1.5" />
+        <text x="0" y="7" text-anchor="middle" fill="#b0aea5" font-size="23" font-weight="500">在刻意設計的困難情境中，讓大型 AI 模型直接介入會更好嗎？</text>
+      </g>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- SCENE 3.2 (6.0s - 15.0s | video 2:26 - 2:35): Bar Chart   -->
+    <!-- ========================================================= -->
+    <g id="s3-2" opacity="0">
+      <!-- Header -->
+      <text x="960" y="152" text-anchor="middle" fill="#faf9f5" font-size="44" font-weight="700" class="serif">困難情境追蹤準確率比較</text>
+      <text x="960" y="196" text-anchor="middle" fill="#9c9a92" font-size="22" font-weight="400">目標正確跟隨時間比例（越高越穩定）</text>
+
+      <!-- Chart container card -->
+      <rect x="210" y="230" width="1500" height="635" rx="20" fill="url(#card-bg-dark)" stroke="#3d3d3a" stroke-width="1.5" />
+
+      <!-- Y-axis gridlines: chart bottom y=740, top y=310 (height=430px for 100%) -->
+      <g id="s3-2-grid">
+        <!-- 100% -->
+        <line x1="330" y1="310" x2="1610" y2="310" stroke="#30302e" stroke-width="1.5" stroke-dasharray="6 6" />
+        <text x="308" y="317" text-anchor="end" fill="#73726c" font-size="20" class="mono">100%</text>
+        <!-- 75% -->
+        <line x1="330" y1="417.5" x2="1610" y2="417.5" stroke="#30302e" stroke-width="1.5" stroke-dasharray="6 6" />
+        <text x="308" y="424.5" text-anchor="end" fill="#73726c" font-size="20" class="mono">75%</text>
+        <!-- 50% -->
+        <line x1="330" y1="525" x2="1610" y2="525" stroke="#30302e" stroke-width="1.5" stroke-dasharray="6 6" />
+        <text x="308" y="532" text-anchor="end" fill="#73726c" font-size="20" class="mono">50%</text>
+        <!-- 25% -->
+        <line x1="330" y1="632.5" x2="1610" y2="632.5" stroke="#30302e" stroke-width="1.5" stroke-dasharray="6 6" />
+        <text x="308" y="639.5" text-anchor="end" fill="#73726c" font-size="20" class="mono">25%</text>
+        <!-- 0% baseline -->
+        <line x1="330" y1="740" x2="1610" y2="740" stroke="#3d3d3a" stroke-width="2" />
+        <text x="308" y="747" text-anchor="end" fill="#9c9a92" font-size="20" class="mono">0%</text>
+      </g>
+
+      <!-- Bar 1: Rule-Based (Observed #7fb59a) centered at x=640, width=240 -->
+      <g id="s3-2-bar1-group">
+        <rect id="s3-2-bar1" x="520" y="740" width="240" height="0" rx="8" fill="url(#bar-observed)" stroke="#3f7d62" stroke-width="2" />
+        <rect id="s3-2-bar1-cap" x="520" y="740" width="240" height="6" rx="3" fill="#7fb59a" opacity="0" />
+        <text id="s3-2-val1" x="640" y="715" text-anchor="middle" fill="#7fb59a" font-size="54" font-weight="800" class="mono">0.0%</text>
+        <text x="640" y="790" text-anchor="middle" fill="#faf9f5" font-size="28" font-weight="700">純規則追蹤（穩定跟隨）</text>
+        <text x="640" y="824" text-anchor="middle" fill="#9c9a92" font-size="20" class="mono">Rule-Based Engine</text>
+      </g>
+
+      <!-- Bar 2: AI-Assisted (Amber #E39B2F) centered at x=1160, width=240 -->
+      <g id="s3-2-bar2-group">
+        <rect id="s3-2-bar2" x="1040" y="740" width="240" height="0" rx="8" fill="url(#bar-amber)" stroke="#E39B2F" stroke-width="2" />
+        <rect id="s3-2-bar2-cap" x="1040" y="740" width="240" height="6" rx="3" fill="#E39B2F" opacity="0" />
+        <text id="s3-2-val2" x="1160" y="715" text-anchor="middle" fill="#E39B2F" font-size="54" font-weight="800" class="mono">0.0%</text>
+        <text x="1160" y="790" text-anchor="middle" fill="#faf9f5" font-size="28" font-weight="700">AI 介入判斷</text>
+        <text x="1160" y="824" text-anchor="middle" fill="#9c9a92" font-size="20" class="mono">LLM-Assisted</text>
+      </g>
+
+      <!-- Delta Drop Bracket & Badge (#F08C8C) -->
+      <g id="s3-2-delta" opacity="0">
+        <!-- Dashed reference line from Bar 1 top to above Bar 2 -->
+        <line id="s3-2-refline" x1="760" y1="413.6" x2="1410" y2="413.6" stroke="#7fb59a" stroke-opacity="0.65" stroke-width="2" stroke-dasharray="8 6" />
+        <!-- Dashed line from Bar 2 top to bracket -->
+        <line id="s3-2-refline2" x1="1280" y1="493.2" x2="1410" y2="493.2" stroke="#E39B2F" stroke-opacity="0.65" stroke-width="2" stroke-dasharray="8 6" />
+        <!-- Vertical downward arrow -->
+        <line id="s3-2-drop-arrow" x1="1385" y1="418" x2="1385" y2="486" stroke="#F08C8C" stroke-width="3" marker-end="url(#arrow-err)" />
+        <!-- Badge -->
+        <g id="s3-2-delta-badge" transform="translate(1412, 422)">
+          <rect x="0" y="0" width="228" height="68" rx="14" fill="#2a1d1d" stroke="#F08C8C" stroke-width="2" />
+          <text id="s3-2-delta-text" x="114" y="45" text-anchor="middle" fill="#F08C8C" font-size="34" font-weight="800" class="mono">▼ -9.4%</text>
+        </g>
+      </g>
+
+      <!-- Mandatory Footnote above bottom 120px safe zone -->
+      <text x="960" y="912" text-anchor="middle" fill="#9c9a92" font-size="22" font-weight="500" letter-spacing="1.5">※ 合成場景、劇本彼此相關</text>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- SCENE 3.3 (15.0s - 24.0s | video 2:35 - 2:44): Latency    -->
+    <!-- ========================================================= -->
+    <g id="s3-3" opacity="0">
+      <!-- Header -->
+      <text x="960" y="148" text-anchor="middle" fill="#faf9f5" font-size="42" font-weight="700" class="serif">雲端 AI 延遲模擬：回應到達時，目標早已離開</text>
+
+      <!-- Left/Main: Architectural Floorplan Panel -->
+      <g id="s3-3-floorplan">
+        <!-- Outer crisp frame -->
+        <rect x="110" y="195" width="1130" height="545" rx="14" fill="#1a1918" stroke="#3d3d3a" stroke-width="2" />
+        <rect x="110" y="195" width="1130" height="545" rx="14" fill="url(#floor-grid)" />
+
+        <g clip-path="url(#floorplan-clip)">
+          <!-- Architectural Walls -->
+          <!-- Top corridor wall + room partitions -->
+          <path d="M 110 315 L 440 315 L 440 195 M 440 315 L 780 315 L 780 195 M 780 315 L 1040 315" fill="none" stroke="#7fb59a" stroke-opacity="0.55" stroke-width="2.2" />
+          <!-- Bottom corridor wall + room partitions -->
+          <path d="M 110 615 L 520 615 L 520 740 M 520 615 L 1040 615" fill="none" stroke="#7fb59a" stroke-opacity="0.55" stroke-width="2.2" />
+          <!-- Room labels -->
+          <text x="275" y="262" text-anchor="middle" fill="#9c9a92" fill-opacity="0.7" font-size="18" font-weight="600" letter-spacing="2">教室 A</text>
+          <text x="610" y="262" text-anchor="middle" fill="#9c9a92" fill-opacity="0.7" font-size="18" font-weight="600" letter-spacing="2">教室 B</text>
+          <text x="315" y="688" text-anchor="middle" fill="#9c9a92" fill-opacity="0.7" font-size="18" font-weight="600" letter-spacing="2">隔間區</text>
+          <text x="580" y="346" text-anchor="middle" fill="#73726c" font-size="16" letter-spacing="3">主要走廊 CORRIDOR</text>
+
+          <!-- Camera Exit Boundary Line (x = 1040) -->
+          <line x1="1040" y1="315" x2="1040" y2="615" stroke="#E39B2F" stroke-width="2.5" stroke-dasharray="10 8" stroke-opacity="0.85" />
+          <text x="1055" y="348" fill="#E39B2F" font-size="18" font-weight="600">畫面邊界</text>
+          <text x="1055" y="372" fill="#9c9a92" font-size="15">離開 CAM-01</text>
+
+          <!-- CAM-01 FOV Cone -->
+          <polygon points="170,335 940,295 940,635 170,560" fill="url(#fov-grad)" stroke="#3f7d62" stroke-opacity="0.55" stroke-width="1.5" />
+          <!-- Camera Icon -->
+          <g transform="translate(158, 335)">
+            <rect x="-18" y="-12" width="32" height="24" rx="4" fill="#262624" stroke="#7fb59a" stroke-width="1.8" />
+            <polygon points="14,-7 26,-13 26,13 14,7" fill="#7fb59a" fill-opacity="0.75" />
+            <text x="-16" y="-20" fill="#7fb59a" font-size="17" font-weight="700" class="mono">CAM-01</text>
+          </g>
+
+          <!-- Point A Anchor (x=310, y=465) -->
+          <g id="s3-3-pointA" transform="translate(310, 465)">
+            <circle cx="0" cy="0" r="26" fill="none" stroke="#9c9a92" stroke-width="1.5" stroke-dasharray="5 5" />
+            <circle cx="0" cy="0" r="5" fill="#9c9a92" />
+            <text x="0" y="76" text-anchor="middle" fill="#b0aea5" font-size="20" font-weight="700">A 點 (t = 0.0s)</text>
+          </g>
+
+          <!-- Target movement trail -->
+          <line id="s3-3-trail" x1="310" y1="465" x2="310" y2="465" stroke="#d4724f" stroke-width="4" stroke-dasharray="10 8" stroke-opacity="0.8" />
+
+          <!-- Target Red Dot -->
+          <g id="s3-3-target" transform="translate(310, 465)">
+            <circle id="s3-3-target-ring" cx="0" cy="0" r="30" fill="#d4724f" fill-opacity="0.16" stroke="#d97757" stroke-width="2" />
+            <circle cx="0" cy="0" r="14" fill="#d4724f" />
+            <circle cx="0" cy="0" r="5" fill="#faf9f5" />
+            <rect x="-54" y="-62" width="108" height="30" rx="6" fill="#291d19" stroke="#d97757" stroke-width="1.5" />
+            <text x="0" y="-42" text-anchor="middle" fill="#faf9f5" font-size="16" font-weight="700">目標（紅衣）</text>
+          </g>
+
+          <!-- Delayed AI Bounding Box landing on empty Point A at 4.8s -->
+          <g id="s3-3-ai-box" transform="translate(310, 465)" opacity="0">
+            <rect x="-44" y="-44" width="88" height="88" rx="8" fill="#E39B2F" fill-opacity="0.14" stroke="#E39B2F" stroke-width="3" stroke-dasharray="10 6" />
+            <!-- Corner brackets -->
+            <path d="M -44 -26 L -44 -44 L -26 -44 M 26 -44 L 44 -44 L 44 -26 M 44 26 L 44 44 L 26 44 M -26 44 L -44 44 L -44 26" fill="none" stroke="#E39B2F" stroke-width="3.5" />
+            <!-- Empty cross -->
+            <line x1="-14" y1="-14" x2="14" y2="14" stroke="#E39B2F" stroke-width="3" />
+            <line x1="14" y1="-14" x2="-14" y2="14" stroke="#E39B2F" stroke-width="3" />
+            <!-- Warning Badge -->
+            <g transform="translate(0, -104)">
+              <rect x="-148" y="-26" width="296" height="58" rx="10" fill="#262017" stroke="#E39B2F" stroke-width="2" />
+              <text x="0" y="0" text-anchor="middle" fill="#E39B2F" font-size="24" font-weight="800" class="mono">TIMEOUT / MISSED</text>
+              <text x="0" y="22" text-anchor="middle" fill="#faf9f5" font-size="15" font-weight="600">AI 框落在空地・目標已離開畫面</text>
+            </g>
+          </g>
+        </g>
+
+        <!-- Target Exited Indicator on right edge of floorplan -->
+        <g id="s3-3-exited-badge" transform="translate(1138, 465)" opacity="0">
+          <rect x="-86" y="-22" width="172" height="44" rx="8" fill="#2a1d1d" stroke="#F08C8C" stroke-width="1.8" />
+          <text x="0" y="6" text-anchor="middle" fill="#F08C8C" font-size="18" font-weight="700">目標已走出畫面 →</text>
+        </g>
+      </g>
+
+      <!-- Request & Response Dashed Beams between Point A (310, 465) and Cloud AI (1350, 390) -->
+      <g id="s3-3-beams">
+        <!-- Request beam (Point A -> Cloud AI) -->
+        <path id="s3-3-req-path" d="M 310 435 C 520 250, 1080 250, 1345 340" fill="none" stroke="#7fb59a" stroke-width="3" stroke-dasharray="12 8" opacity="0" marker-end="url(#arrow-observed)" />
+        <g id="s3-3-req-label" transform="translate(830, 245)" opacity="0">
+          <rect x="-112" y="-18" width="224" height="34" rx="17" fill="#1f1e1d" stroke="#3f7d62" stroke-width="1.5" />
+          <text x="0" y="5" text-anchor="middle" fill="#7fb59a" font-size="17" font-weight="600">0.0s 發送雲端推論請求</text>
+        </g>
+
+        <!-- Response beam (Cloud AI -> Point A) -->
+        <path id="s3-3-res-path" d="M 1345 455 C 1080 565, 580 565, 355 480" fill="none" stroke="#E39B2F" stroke-width="3" stroke-dasharray="12 8" opacity="0" marker-end="url(#arrow-amber)" />
+        <g id="s3-3-res-label" transform="translate(860, 562)" opacity="0">
+          <rect x="-126" y="-18" width="252" height="36" rx="18" fill="#262017" stroke="#E39B2F" stroke-width="1.8" />
+          <text x="0" y="6" text-anchor="middle" fill="#E39B2F" font-size="18" font-weight="700">4.8s 雲端回應終於抵達</text>
+        </g>
+      </g>
+
+      <!-- Right: Cloud AI Server Card -->
+      <g id="s3-3-cloud" transform="translate(1350, 195)">
+        <rect x="0" y="0" width="460" height="545" rx="16" fill="url(#card-bg-amber)" stroke="#E39B2F" stroke-width="1.8" stroke-opacity="0.7" />
+        <text x="230" y="52" text-anchor="middle" fill="#E39B2F" font-size="26" font-weight="700" class="serif">雲端大型 AI 模型</text>
+        <text x="230" y="82" text-anchor="middle" fill="#9c9a92" font-size="17" class="mono">Cloud VLM / LLM Inference</text>
+        <line x1="40" y1="104" x2="420" y2="104" stroke="#30302e" stroke-width="1.5" />
+
+        <!-- Animated Processing Ring -->
+        <g transform="translate(230, 240)">
+          <circle cx="0" cy="0" r="82" fill="#E39B2F" fill-opacity="0.06" stroke="#3d3d3a" stroke-width="2" />
+          <circle id="s3-3-spinner" cx="0" cy="0" r="70" fill="none" stroke="#E39B2F" stroke-width="5" stroke-dasharray="110 330" stroke-linecap="round" />
+          <!-- Cloud icon inside -->
+          <path d="M -24 14 C -33 14 -38 7 -36 -2 C -35 -10 -27 -14 -20 -13 C -16 -24 -4 -29 6 -26 C 16 -23 22 -14 22 -6 C 31 -5 36 2 35 10 C 34 17 28 21 20 21 L -20 21 Z" fill="#E39B2F" fill-opacity="0.18" stroke="#E39B2F" stroke-width="2" />
+          <text id="s3-3-cloud-timer" x="0" y="60" text-anchor="middle" fill="#faf9f5" font-size="22" font-weight="700" class="mono">0.0s</text>
+        </g>
+
+        <!-- Status box -->
+        <rect x="40" y="365" width="380" height="72" rx="12" fill="#1a1918" stroke="#3d3d3a" stroke-width="1.5" />
+        <text id="s3-3-cloud-status" x="230" y="408" text-anchor="middle" fill="#b0aea5" font-size="24" font-weight="700">等待請求...</text>
+
+        <!-- Latency explanation -->
+        <text x="230" y="476" text-anchor="middle" fill="#9c9a92" font-size="18">網路傳輸 + 影像編碼 + 模型推論</text>
+        <text x="230" y="506" text-anchor="middle" fill="#b0aea5" font-size="19" font-weight="600">單次往返延遲 ≈ 4.8 秒</text>
+      </g>
+
+      <!-- Bottom 0s - 5s Timeline Progress Bar (y=795..910, above 120px safe zone) -->
+      <g id="s3-3-timeline" transform="translate(110, 785)">
+        <rect x="0" y="0" width="1700" height="122" rx="14" fill="#1f1e1d" stroke="#3d3d3a" stroke-width="1.5" />
+        <text x="34" y="38" fill="#b0aea5" font-size="21" font-weight="700">回應時間軸（0s – 5s）</text>
+        <text id="s3-3-time-readout" x="1666" y="38" text-anchor="end" fill="#7fb59a" font-size="26" font-weight="800" class="mono">t = 0.0s</text>
+
+        <!-- Track bar: x=34 to x=1666 (width=1632) -->
+        <rect x="34" y="58" width="1632" height="18" rx="9" fill="#262624" />
+        <rect id="s3-3-progress-fill" x="34" y="58" width="0" height="18" rx="9" fill="#7fb59a" />
+        <!-- 4.8s marker: 34 + 1632 * (4.8/5.0) = 1600.7 -->
+        <line x1="1600.7" y1="50" x2="1600.7" y2="84" stroke="#E39B2F" stroke-width="3" />
+        <text x="1590" y="106" text-anchor="end" fill="#E39B2F" font-size="17" font-weight="700" class="mono">4.8s AI 回應</text>
+
+        <!-- Ticks 0s..5s -->
+        <text x="34" y="106" text-anchor="start" fill="#9c9a92" font-size="17" class="mono">0.0s</text>
+        <text x="360.4" y="106" text-anchor="middle" fill="#73726c" font-size="17" class="mono">1.0s</text>
+        <text x="686.8" y="106" text-anchor="middle" fill="#73726c" font-size="17" class="mono">2.0s</text>
+        <text x="1013.2" y="106" text-anchor="middle" fill="#73726c" font-size="17" class="mono">3.0s</text>
+        <text x="1339.6" y="106" text-anchor="middle" fill="#73726c" font-size="17" class="mono">4.0s</text>
+        <text x="1666" y="106" text-anchor="end" fill="#9c9a92" font-size="17" class="mono">5.0s</text>
+      </g>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- SCENE 3.4 (24.0s - 30.0s | video 2:44 - 2:50): Dual-Track -->
+    <!-- ========================================================= -->
+    <g id="s3-4" opacity="0">
+      <!-- Header -->
+      <text x="960" y="152" text-anchor="middle" fill="#faf9f5" font-size="44" font-weight="700" class="serif">雙軌協作架構：即時追蹤與 AI 參考分離</text>
+      <text x="960" y="196" text-anchor="middle" fill="#9c9a92" font-size="22">每一刻的追蹤交給規則引擎，大型模型只在旁提供非同步語意建議</text>
+
+      <!-- Main Architecture Frame -->
+      <rect x="110" y="232" width="1700" height="655" rx="20" fill="url(#card-bg-dark)" stroke="#3d3d3a" stroke-width="1.5" />
+
+      <!-- UPPER TRACK: Thin dashed #CC6FAE AI Advisor -->
+      <g id="s3-4-upper">
+        <!-- Branch up from Input node (x=310, y=640) to Upper track (y=360) and back down to Output (x=1610, y=640) -->
+        <path id="s3-4-purple-line" d="M 310 580 L 310 385 Q 310 360 335 360 L 1585 360 Q 1610 360 1610 385 L 1610 568" fill="none" stroke="#CC6FAE" stroke-width="2.5" stroke-dasharray="10 8" stroke-opacity="0.85" marker-end="url(#arrow-purple)" />
+
+        <!-- Track Title Pill -->
+        <g transform="translate(960, 286)">
+          <rect x="-270" y="-22" width="540" height="44" rx="22" fill="#261f24" stroke="#CC6FAE" stroke-width="1.5" stroke-dasharray="6 4" />
+          <text x="0" y="7" text-anchor="middle" fill="#faf9f5" font-size="23" font-weight="700">AI 顧問：非同步提供語意參考</text>
+        </g>
+
+        <!-- Upper Track Nodes -->
+        <!-- Async Queue -->
+        <g transform="translate(530, 316)">
+          <rect x="0" y="0" width="230" height="88" rx="12" fill="#262624" stroke="#CC6FAE" stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="6 4" />
+          <text x="115" y="38" text-anchor="middle" fill="#faf9f5" font-size="22" font-weight="700">非同步採樣佇列</text>
+          <text x="115" y="66" text-anchor="middle" fill="#CC6FAE" font-size="16" class="mono">Non-Blocking Async</text>
+        </g>
+
+        <!-- Cloud AI Advisor -->
+        <g transform="translate(845, 316)">
+          <rect x="0" y="0" width="250" height="88" rx="12" fill="#292126" stroke="#CC6FAE" stroke-width="2" />
+          <text x="125" y="38" text-anchor="middle" fill="#faf9f5" font-size="23" font-weight="700">大型 AI 顧問模型</text>
+          <text x="125" y="66" text-anchor="middle" fill="#CC6FAE" font-size="16" class="mono">Semantic Advisory</text>
+        </g>
+
+        <!-- Reference Hints -->
+        <g transform="translate(1180, 316)">
+          <rect x="0" y="0" width="240" height="88" rx="12" fill="#262624" stroke="#CC6FAE" stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="6 4" />
+          <text x="120" y="38" text-anchor="middle" fill="#faf9f5" font-size="22" font-weight="700">語意參考標註</text>
+          <text x="120" y="66" text-anchor="middle" fill="#b0aea5" font-size="16">僅供輔助・不阻塞主線</text>
+        </g>
+
+        <!-- Animated slow purple pulses -->
+        <circle id="s3-4-p-dot1" cx="400" cy="360" r="6" fill="#CC6FAE" />
+        <circle id="s3-4-p-dot2" cx="1100" cy="360" r="6" fill="#CC6FAE" />
+      </g>
+
+      <!-- Separator hint -->
+      <text x="960" y="486" text-anchor="middle" fill="#73726c" font-size="18" letter-spacing="3">──────────────  非同步解耦邊界（零阻塞）  ──────────────</text>
+
+      <!-- LOWER / MAIN TRACK: Thick solid Observed (#7fb59a) Real-Time Rule Engine -->
+      <g id="s3-4-lower">
+        <!-- Thick solid observed rail (y=640) -->
+        <line x1="190" y1="640" x2="1730" y2="640" stroke="#7fb59a" stroke-opacity="0.18" stroke-width="16" stroke-linecap="round" />
+        <line x1="190" y1="640" x2="1730" y2="640" stroke="url(#observed-track-grad)" stroke-width="6" stroke-linecap="round" />
+
+        <!-- Fast animated observed packets -->
+        <circle id="s3-4-c-dot1" cx="250" cy="640" r="8" fill="#faf9f5" stroke="#7fb59a" stroke-width="3" />
+        <circle id="s3-4-c-dot2" cx="650" cy="640" r="8" fill="#faf9f5" stroke="#7fb59a" stroke-width="3" />
+        <circle id="s3-4-c-dot3" cx="1050" cy="640" r="8" fill="#faf9f5" stroke="#7fb59a" stroke-width="3" />
+        <circle id="s3-4-c-dot4" cx="1450" cy="640" r="8" fill="#faf9f5" stroke="#7fb59a" stroke-width="3" />
+
+        <!-- Node 1: Stream Input -->
+        <g transform="translate(195, 582)">
+          <rect x="0" y="0" width="230" height="116" rx="14" fill="#262624" stroke="#3f7d62" stroke-width="2" />
+          <text x="115" y="46" text-anchor="middle" fill="#faf9f5" font-size="24" font-weight="700">多鏡影像串流</text>
+          <text x="115" y="80" text-anchor="middle" fill="#7fb59a" font-size="18" font-weight="600" class="mono">8 CAMs @ 30fps</text>
+        </g>
+
+        <!-- Node 2: Rule Engine Core -->
+        <g transform="translate(555, 574)">
+          <rect x="0" y="0" width="330" height="132" rx="16" fill="#212925" stroke="#7fb59a" stroke-width="2.5" />
+          <text x="165" y="48" text-anchor="middle" fill="#7fb59a" font-size="28" font-weight="800" class="serif">即時規則引擎</text>
+          <text x="165" y="82" text-anchor="middle" fill="#faf9f5" font-size="19" font-weight="500">外觀特徵・幾何區域・動線規則</text>
+          <text x="165" y="110" text-anchor="middle" fill="#b0aea5" font-size="16" class="mono">Latency &lt; 10ms / frame</text>
+        </g>
+
+        <!-- Node 3: Cross-Camera Relay -->
+        <g transform="translate(1025, 582)">
+          <rect x="0" y="0" width="280" height="116" rx="14" fill="#262624" stroke="#3f7d62" stroke-width="2" />
+          <text x="140" y="46" text-anchor="middle" fill="#faf9f5" font-size="24" font-weight="700">跨鏡接力追蹤</text>
+          <text x="140" y="80" text-anchor="middle" fill="#b0aea5" font-size="18">無縫換鏡・缺口標記</text>
+        </g>
+
+        <!-- Node 4: Verified Output -->
+        <g transform="translate(1445, 582)">
+          <rect x="0" y="0" width="280" height="116" rx="14" fill="#262624" stroke="#3f7d62" stroke-width="2" />
+          <text x="140" y="46" text-anchor="middle" fill="#faf9f5" font-size="24" font-weight="700">即時軌跡與證據</text>
+          <text x="140" y="80" text-anchor="middle" fill="#7fb59a" font-size="18" font-weight="600">逐幀可回溯來源</text>
+        </g>
+
+        <!-- Track Title Pill below -->
+        <g transform="translate(960, 804)">
+          <rect x="-320" y="-26" width="640" height="52" rx="26" fill="#212925" stroke="#3f7d62" stroke-width="2" />
+          <text x="0" y="9" text-anchor="middle" fill="#7fb59a" font-size="26" font-weight="800">即時規則引擎：負責每一幀追蹤</text>
+        </g>
+      </g>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- SCENE 4.1 (30.0s - 35.0s | video 2:50 - 2:55): Ethics     -->
+    <!-- ========================================================= -->
+    <g id="s4-1" opacity="0">
+      <!-- Header -->
+      <text x="960" y="148" text-anchor="middle" fill="#faf9f5" font-size="42" font-weight="700" class="serif">合成資料與隱私保護設計</text>
+
+      <!-- Left Panel: 3D Wireframe Building -->
+      <g id="s4-1-left" transform="translate(115, 195)">
+        <rect x="0" y="0" width="815" height="710" rx="20" fill="url(#card-bg-surface)" stroke="#3d3d3a" stroke-width="1.8" />
+        <!-- Inner frame -->
+        <rect x="26" y="26" width="763" height="494" rx="14" fill="#161615" stroke="#30302e" stroke-width="1.5" />
+        <rect x="26" y="26" width="763" height="494" rx="14" fill="url(#floor-grid)" opacity="0.65" />
+
+        <!-- Dynamic 3D Wireframe Building container (updated by JS per frame) -->
+        <g id="s4-1-wireframe" transform="translate(407, 290)"></g>
+
+        <!-- Corner tag -->
+        <rect x="46" y="46" width="210" height="34" rx="6" fill="#1f1e1d" stroke="#3f7d62" stroke-width="1.2" />
+        <text x="151" y="69" text-anchor="middle" fill="#7fb59a" font-size="16" font-weight="600" class="mono">SYNTHETIC 3D ENV</text>
+
+        <!-- Bottom Statement -->
+        <text x="407" y="588" text-anchor="middle" fill="#7fb59a" font-size="36" font-weight="800" class="serif">100% 合成模擬場景</text>
+        <text x="407" y="638" text-anchor="middle" fill="#b0aea5" font-size="22">所有測試影像皆由電腦模擬生成，無真實人物入鏡</text>
+      </g>
+
+      <!-- Right Panel: Silhouette Privacy & Color Sampling -->
+      <g id="s4-1-right" transform="translate(990, 195)">
+        <rect x="0" y="0" width="815" height="710" rx="20" fill="url(#card-bg-dark)" stroke="#3d3d3a" stroke-width="1.8" />
+        <!-- Inner viewport -->
+        <rect x="26" y="26" width="763" height="494" rx="14" fill="#161615" stroke="#30302e" stroke-width="1.5" />
+        <rect x="26" y="26" width="763" height="494" rx="14" fill="url(#floor-grid)" opacity="0.5" />
+
+        <!-- Corner tag -->
+        <rect x="46" y="46" width="230" height="34" rx="6" fill="#2a1d1d" stroke="#F08C8C" stroke-opacity="0.7" stroke-width="1.2" />
+        <text x="161" y="69" text-anchor="middle" fill="#F08C8C" font-size="16" font-weight="600" class="mono">PRIVACY-FIRST FILTER</text>
+
+        <!-- Human Silhouette centered at x=340, y=285 -->
+        <g transform="translate(335, 285)">
+          <!-- Blurred Head / Face -->
+          <circle cx="0" cy="-148" r="46" fill="#52504c" filter="url(#blur-face)" />
+          <!-- Pixelation / mosaic blocks on face -->
+          <g opacity="0.65">
+            <rect x="-24" y="-172" width="16" height="16" fill="#73726c" />
+            <rect x="-8" y="-172" width="16" height="16" fill="#3d3d3a" />
+            <rect x="8" y="-172" width="16" height="16" fill="#52504c" />
+            <rect x="-24" y="-156" width="16" height="16" fill="#3d3d3a" />
+            <rect x="-8" y="-156" width="16" height="16" fill="#73726c" />
+            <rect x="8" y="-156" width="16" height="16" fill="#3d3d3a" />
+            <rect x="-24" y="-140" width="16" height="16" fill="#52504c" />
+            <rect x="-8" y="-140" width="16" height="16" fill="#3d3d3a" />
+            <rect x="8" y="-140" width="16" height="16" fill="#73726c" />
+          </g>
+
+          <!-- Prohibition Symbol over Face -->
+          <g id="s4-1-prohibit" transform="translate(0, -148)">
+            <circle cx="0" cy="0" r="54" fill="#F08C8C" fill-opacity="0.10" stroke="#F08C8C" stroke-width="4.5" />
+            <line x1="-38" y1="-38" x2="38" y2="38" stroke="#F08C8C" stroke-width="5" stroke-linecap="round" />
+          </g>
+
+          <!-- Neck & Shoulders & Torso (Target Red Clothing Highlighted: #d4724f / #d97757) -->
+          <path d="M -22 -96 L 22 -96 L 28 -80 L 74 -62 C 88 -56 96 -42 96 -24 L 96 66 C 96 76 88 82 78 82 L 64 82 L 64 4 L 58 4 L 58 96 L -58 96 L -58 4 L -64 4 L -64 82 L -78 82 C -88 82 -96 76 -96 66 L -96 -24 C -96 -42 -88 -56 -74 -62 L -28 -80 Z" fill="#d4724f" fill-opacity="0.82" stroke="#d97757" stroke-width="2" />
+
+          <!-- Lower legs (neutral muted dark silhouette) -->
+          <path d="M -54 102 L 54 102 L 46 218 L 10 218 L 4 148 L -4 148 L -10 218 L -46 218 Z" fill="#3d3d3a" fill-opacity="0.75" stroke="#52504c" stroke-width="1.5" />
+
+          <!-- Color Sampling Frame around Clothing Torso -->
+          <g id="s4-1-sample-box">
+            <rect x="-74" y="-76" width="148" height="182" rx="8" fill="#7fb59a" fill-opacity="0.08" stroke="#7fb59a" stroke-width="2" />
+            <!-- Corner brackets -->
+            <path d="M -74 -50 L -74 -76 L -48 -76 M 48 -76 L 74 -76 L 74 -50 M 74 80 L 74 106 L 48 106 M -48 106 L -74 106 L -74 80" fill="none" stroke="#7fb59a" stroke-width="4" />
+            <!-- Animated horizontal scan line -->
+            <line id="s4-1-scanline" x1="-70" y1="0" x2="70" y2="0" stroke="#7fb59a" stroke-width="2" />
+          </g>
+
+          <!-- Leader Callout 1: Face Prohibition -->
+          <line x1="60" y1="-148" x2="140" y2="-148" stroke="#F08C8C" stroke-width="2" stroke-dasharray="6 4" />
+          <g transform="translate(148, -176)">
+            <rect x="0" y="0" width="256" height="58" rx="10" fill="#2a1d1d" stroke="#F08C8C" stroke-width="1.6" />
+            <text x="128" y="26" text-anchor="middle" fill="#F08C8C" font-size="19" font-weight="700">臉部模糊・禁止辨識</text>
+            <text x="128" y="48" text-anchor="middle" fill="#b0aea5" font-size="14" class="mono">NO FACE / ID RECOGNITION</text>
+          </g>
+
+          <!-- Leader Callout 2: Torso Color Swatch -->
+          <line x1="80" y1="12" x2="140" y2="12" stroke="#7fb59a" stroke-width="2" />
+          <g transform="translate(148, -32)">
+            <rect x="0" y="0" width="256" height="92" rx="10" fill="#1f1e1d" stroke="#3f7d62" stroke-width="1.6" />
+            <rect x="16" y="20" width="44" height="52" rx="6" fill="#d4724f" stroke="#faf9f5" stroke-opacity="0.5" stroke-width="1.5" />
+            <text x="76" y="40" fill="#7fb59a" font-size="19" font-weight="700">衣著色塊取樣</text>
+            <text x="76" y="66" fill="#b0aea5" font-size="15" class="mono">COLOR: #D4724F</text>
+          </g>
+        </g>
+
+        <!-- Bottom Statement -->
+        <text x="407" y="588" text-anchor="middle" fill="#faf9f5" font-size="31" font-weight="800" class="serif">僅比對外觀特徵・不進行人臉與身分辨識</text>
+        <text x="407" y="638" text-anchor="middle" fill="#9c9a92" font-size="22">只分析衣著外觀與跨鏡時空軌跡，保障隱私安全</text>
+      </g>
+    </g>
+
+    <!-- ========================================================= -->
+    <!-- SCENE 4.2 (35.0s - 40.0s | video 2:55 - 3:00): Outro      -->
+    <!-- ========================================================= -->
+    <g id="s4-2" opacity="0">
+      <!-- Brand Title: 本系統 (serif, flat, restrained, vertically centered) -->
+      <g id="s4-2-title" transform="translate(960, 475)">
+        <text x="0" y="0" text-anchor="middle" fill="#faf9f5" font-size="124" font-weight="700" letter-spacing="14" class="serif">本系統</text>
+      </g>
+
+      <!-- Clean Restrained Divider -->
+      <line id="s4-2-divider" x1="720" y1="532" x2="1200" y2="532" stroke="#7fb59a" stroke-width="1.8" stroke-opacity="0.7" />
+
+      <!-- Subtitle character-by-character container -->
+      <g id="s4-2-subtitle" transform="translate(960, 602)">
+        <text id="s4-2-subtext" x="0" y="0" text-anchor="middle" fill="#b0aea5" font-size="40" font-weight="500" letter-spacing="6"></text>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<script>
+// ============================================================================
+// 實驗數據常數
+// ============================================================================
+const RULE_PCT = 75.9;
+const AI_PCT = 66.5;   // 16 段困難劇本：模型介入後跟對率（report/data/成果摘要.md 第 3 節 ①）
+const DELTA = -9.4;    // 66.5 - 75.9
+
+const FPS = 30;
+const TOTAL_FRAMES = 1200; // 40.0s (Scene 3: 0-30s, Scene 4: 30-40s)
+
+// Helper math utilities
+function clamp(v, min, max) {
+  return Math.max(min, Math.min(max, v));
+}
+function lerp(a, b, t) {
+  return a + (b - a) * t;
+}
+function smoothstep(edge0, edge1, x) {
+  const t = clamp((x - edge0) / (edge1 - edge0), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+function easeOutCubic(t) {
+  const c = clamp(t, 0, 1);
+  return 1 - Math.pow(1 - c, 3);
+}
+function easeOutBack(t) {
+  const c = clamp(t, 0, 1);
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(c - 1, 3) + c1 * Math.pow(c - 1, 2);
+}
+function windowFade(t, tInStart, tInEnd, tOutStart, tOutEnd) {
+  if (t <= tInStart || t >= tOutEnd) return 0;
+  if (t < tInEnd) return smoothstep(tInStart, tInEnd, t);
+  if (t > tOutStart) return 1 - smoothstep(tOutStart, tOutEnd, t);
+  return 1;
+}
+
+// Cache DOM nodes
+const el = {
+  hudChrome: document.getElementById('hud-chrome'),
+  hudBadgeText: document.getElementById('hud-badge-text'),
+  hudRightTag: document.getElementById('hud-right-tag'),
+
+  s31: document.getElementById('s3-1'),
+  s31Header: document.getElementById('s3-1-header'),
+  s31Left: document.getElementById('s3-1-left'),
+  s31Right: document.getElementById('s3-1-right'),
+  s31Vs: document.getElementById('s3-1-vs'),
+  s31Prompt: document.getElementById('s3-1-prompt'),
+
+  s32: document.getElementById('s3-2'),
+  s32Bar1: document.getElementById('s3-2-bar1'),
+  s32Bar1Cap: document.getElementById('s3-2-bar1-cap'),
+  s32Val1: document.getElementById('s3-2-val1'),
+  s32Bar2: document.getElementById('s3-2-bar2'),
+  s32Bar2Cap: document.getElementById('s3-2-bar2-cap'),
+  s32Val2: document.getElementById('s3-2-val2'),
+  s32Delta: document.getElementById('s3-2-delta'),
+  s32Refline: document.getElementById('s3-2-refline'),
+  s32Refline2: document.getElementById('s3-2-refline2'),
+  s32DropArrow: document.getElementById('s3-2-drop-arrow'),
+  s32DeltaBadge: document.getElementById('s3-2-delta-badge'),
+  s32DeltaText: document.getElementById('s3-2-delta-text'),
+
+  s33: document.getElementById('s3-3'),
+  s33Trail: document.getElementById('s3-3-trail'),
+  s33Target: document.getElementById('s3-3-target'),
+  s33TargetRing: document.getElementById('s3-3-target-ring'),
+  s33AiBox: document.getElementById('s3-3-ai-box'),
+  s33ExitedBadge: document.getElementById('s3-3-exited-badge'),
+  s33ReqPath: document.getElementById('s3-3-req-path'),
+  s33ReqLabel: document.getElementById('s3-3-req-label'),
+  s33ResPath: document.getElementById('s3-3-res-path'),
+  s33ResLabel: document.getElementById('s3-3-res-label'),
+  s33Spinner: document.getElementById('s3-3-spinner'),
+  s33CloudTimer: document.getElementById('s3-3-cloud-timer'),
+  s33CloudStatus: document.getElementById('s3-3-cloud-status'),
+  s33TimeReadout: document.getElementById('s3-3-time-readout'),
+  s33ProgressFill: document.getElementById('s3-3-progress-fill'),
+
+  s34: document.getElementById('s3-4'),
+  s34Upper: document.getElementById('s3-4-upper'),
+  s34Lower: document.getElementById('s3-4-lower'),
+  s34PDot1: document.getElementById('s3-4-p-dot1'),
+  s34PDot2: document.getElementById('s3-4-p-dot2'),
+  s34CDot1: document.getElementById('s3-4-c-dot1'),
+  s34CDot2: document.getElementById('s3-4-c-dot2'),
+  s34CDot3: document.getElementById('s3-4-c-dot3'),
+  s34CDot4: document.getElementById('s3-4-c-dot4'),
+
+  s41: document.getElementById('s4-1'),
+  s41Left: document.getElementById('s4-1-left'),
+  s41Right: document.getElementById('s4-1-right'),
+  s41Wireframe: document.getElementById('s4-1-wireframe'),
+  s41Scanline: document.getElementById('s4-1-scanline'),
+
+  s42: document.getElementById('s4-2'),
+  s42Title: document.getElementById('s4-2-title'),
+  s42Subtext: document.getElementById('s4-2-subtext'),
+  s42Divider: document.getElementById('s4-2-divider')
+};
+
+// Pre-build 3D wireframe building SVG elements for Scene 4.1
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const buildingEdges = [];
+const buildingFovs = [];
+(function init3DBuilding() {
+  // Multi-story architectural wireframe: 3 floors (y = -110, 0, 110), footprint x in [-160,160], z in [-110,110]
+  const floors = [-105, 0, 105];
+  const xs = [-165, -55, 55, 165];
+  const zs = [-105, 0, 105];
+
+  function addEdge(p1, p2, accent = false) {
+    const line = document.createElementNS(SVG_NS, 'line');
+    line.setAttribute('stroke', accent ? '#7fb59a' : '#3f7d62');
+    line.setAttribute('stroke-width', accent ? '1.8' : '1.3');
+    line.setAttribute('stroke-opacity', accent ? '0.88' : '0.45');
+    el.s41Wireframe.appendChild(line);
+    buildingEdges.push({ p1, p2, line });
+  }
+
+  // Floor grids
+  floors.forEach((y, fi) => {
+    const isOuterFloor = fi === 0 || fi === 2;
+    xs.forEach((x, xi) => {
+      const outer = isOuterFloor && (xi === 0 || xi === 3);
+      addEdge([x, y, zs[0]], [x, y, zs[2]], outer);
+    });
+    zs.forEach((z, zi) => {
+      const outer = isOuterFloor && (zi === 0 || zi === 2);
+      addEdge([xs[0], y, z], [xs[3], y, z], outer);
+    });
+  });
+
+  // Vertical columns
+  xs.forEach((x, xi) => {
+    zs.forEach((z, zi) => {
+      const isCorner = (xi === 0 || xi === 3) && (zi === 0 || zi === 2);
+      if (isCorner || (xi === 1 && zi === 0) || (xi === 2 && zi === 2)) {
+        addEdge([x, floors[0], z], [x, floors[2], z], isCorner);
+      }
+    });
+  });
+
+  // Subtle camera FOV triangles inside the middle floor
+  const fovDefs = [
+    [[-165, 0, -105], [-55, 0, -20], [-85, 0, 50]],
+    [[165, 0, 105], [55, 0, 15], [95, 0, -45]]
+  ];
+  fovDefs.forEach((pts) => {
+    const poly = document.createElementNS(SVG_NS, 'polygon');
+    poly.setAttribute('fill', '#7fb59a');
+    poly.setAttribute('fill-opacity', '0.14');
+    poly.setAttribute('stroke', '#7fb59a');
+    poly.setAttribute('stroke-opacity', '0.55');
+    poly.setAttribute('stroke-width', '1.2');
+    el.s41Wireframe.appendChild(poly);
+    buildingFovs.push({ pts, poly });
+  });
+})();
+
+function project3D(pt, yaw, pitch) {
+  const [x, y, z] = pt;
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  const cp = Math.cos(pitch), sp = Math.sin(pitch);
+
+  const x1 = x * cy - z * sy;
+  const z1 = x * sy + z * cy;
+  const y2 = y * cp - z1 * sp;
+  const z2 = y * sp + z1 * cp;
+
+  const scale = 780 / (780 + z2);
+  return [x1 * scale, y2 * scale];
+}
+
+function update3DBuilding(tLocal) {
+  const yaw = 0.58 + Math.sin(tLocal * 0.55) * 0.22;
+  const pitch = 0.42;
+  for (const e of buildingEdges) {
+    const [x1, y1] = project3D(e.p1, yaw, pitch);
+    const [x2, y2] = project3D(e.p2, yaw, pitch);
+    e.line.setAttribute('x1', x1.toFixed(1));
+    e.line.setAttribute('y1', y1.toFixed(1));
+    e.line.setAttribute('x2', x2.toFixed(1));
+    e.line.setAttribute('y2', y2.toFixed(1));
+  }
+  for (const f of buildingFovs) {
+    const ptsStr = f.pts.map((p) => {
+      const [px, py] = project3D(p, yaw, pitch);
+      return `${px.toFixed(1)},${py.toFixed(1)}`;
+    }).join(' ');
+    f.poly.setAttribute('points', ptsStr);
+  }
+}
+
+// Subtitle string for Scene 4.2
+const OUTRO_SUBTITLE = '讓每一個答案都找得到來源';
+
+// ============================================================================
+// Deterministic frame renderer: window.__renderFrame(frameIndex)
+// ============================================================================
+window.__renderFrame = function renderFrame(frame) {
+  const f = clamp(Math.floor(frame), 0, TOTAL_FRAMES - 1);
+  const t = f / FPS; // 0.000 .. 39.967
+
+  // --- HUD Chrome ---
+  if (t < 30.0) {
+    el.hudChrome.setAttribute('opacity', '0.9');
+    el.hudBadgeText.textContent = 'SCENE 3 // 規則引擎 VS. 大型 AI 模型';
+    el.hudRightTag.textContent = '本系統 // 評估比較';
+  } else if (t < 35.0) {
+    el.hudChrome.setAttribute('opacity', '0.9');
+    el.hudBadgeText.textContent = 'SCENE 4 // 倫理與隱私聲明';
+    el.hudRightTag.textContent = '本系統 // 倫理與隱私';
+  } else {
+    // Fade out HUD chrome cleanly for brand outro
+    const chromeOp = 0.9 * (1 - smoothstep(35.0, 35.6, t));
+    el.hudChrome.setAttribute('opacity', chromeOp.toFixed(3));
+  }
+
+  // ==========================================================================
+  // SCENE 3.1: 0.0s - 6.0s (video 2:20 - 2:26)
+  // ==========================================================================
+  const op31 = windowFade(t, 0.0, 0.45, 5.45, 6.0);
+  el.s31.setAttribute('opacity', op31.toFixed(3));
+  if (op31 > 0) {
+    const pHeader = easeOutCubic(clamp((t - 0.1) / 0.7, 0, 1));
+    const pLeft = easeOutCubic(clamp((t - 0.45) / 0.85, 0, 1));
+    const pRight = easeOutCubic(clamp((t - 0.65) / 0.85, 0, 1));
+    const pVs = easeOutBack(clamp((t - 0.95) / 0.65, 0, 1));
+    const pPrompt = smoothstep(1.6, 2.3, t);
+
+    el.s31Header.setAttribute('transform', `translate(0, ${((1 - pHeader) * -24).toFixed(1)})`);
+    el.s31Left.setAttribute('transform', `translate(${(130 - (1 - pLeft) * 60).toFixed(1)}, 295)`);
+    el.s31Left.setAttribute('opacity', pLeft.toFixed(3));
+    el.s31Right.setAttribute('transform', `translate(${(1080 + (1 - pRight) * 60).toFixed(1)}, 295)`);
+    el.s31Right.setAttribute('opacity', pRight.toFixed(3));
+    el.s31Vs.setAttribute('transform', `translate(960, 550) scale(${(0.4 + 0.6 * pVs).toFixed(3)})`);
+    el.s31Vs.setAttribute('opacity', clamp((t - 0.9) / 0.4, 0, 1).toFixed(3));
+    el.s31Prompt.setAttribute('opacity', pPrompt.toFixed(3));
+  }
+
+  // ==========================================================================
+  // SCENE 3.2: 6.0s - 15.0s (video 2:26 - 2:35) — Bar Chart
+  // ==========================================================================
+  const op32 = windowFade(t, 5.8, 6.35, 14.45, 15.0);
+  el.s32.setAttribute('opacity', op32.toFixed(3));
+  if (op32 > 0) {
+    const chartBottom = 740;
+    const chartHeight = 430; // 100% = 430px
+
+    const pBar1 = easeOutCubic(clamp((t - 6.5) / 1.9, 0, 1));
+    const curRule = RULE_PCT * pBar1;
+    const h1 = (curRule / 100) * chartHeight;
+    const y1 = chartBottom - h1;
+
+    el.s32Bar1.setAttribute('y', y1.toFixed(1));
+    el.s32Bar1.setAttribute('height', h1.toFixed(1));
+    el.s32Bar1Cap.setAttribute('y', y1.toFixed(1));
+    el.s32Bar1Cap.setAttribute('opacity', pBar1 > 0.02 ? '1' : '0');
+    el.s32Val1.setAttribute('y', (y1 - 22).toFixed(1));
+    el.s32Val1.textContent = `${curRule.toFixed(1)}%`;
+
+    const pBar2 = easeOutCubic(clamp((t - 7.3) / 1.9, 0, 1));
+    const curAi = AI_PCT * pBar2;
+    const h2 = (curAi / 100) * chartHeight;
+    const y2 = chartBottom - h2;
+
+    el.s32Bar2.setAttribute('y', y2.toFixed(1));
+    el.s32Bar2.setAttribute('height', h2.toFixed(1));
+    el.s32Bar2Cap.setAttribute('y', y2.toFixed(1));
+    el.s32Bar2Cap.setAttribute('opacity', pBar2 > 0.02 ? '1' : '0');
+    el.s32Val2.setAttribute('y', (y2 - 22).toFixed(1));
+    el.s32Val2.textContent = `${curAi.toFixed(1)}%`;
+
+    // Position Delta bracket dynamically from RULE_PCT & AI_PCT constants
+    const yRuleFinal = chartBottom - (RULE_PCT / 100) * chartHeight;
+    const yAiFinal = chartBottom - (AI_PCT / 100) * chartHeight;
+    const yMid = (yRuleFinal + yAiFinal) / 2;
+
+    el.s32Refline.setAttribute('y1', yRuleFinal.toFixed(1));
+    el.s32Refline.setAttribute('y2', yRuleFinal.toFixed(1));
+    el.s32Refline2.setAttribute('y1', yAiFinal.toFixed(1));
+    el.s32Refline2.setAttribute('y2', yAiFinal.toFixed(1));
+    el.s32DropArrow.setAttribute('y1', (yRuleFinal + 4).toFixed(1));
+    el.s32DropArrow.setAttribute('y2', (yAiFinal - 6).toFixed(1));
+    el.s32DeltaBadge.setAttribute('transform', `translate(1412, ${(yMid - 34).toFixed(1)})`);
+    const signStr = DELTA < 0 ? `${DELTA.toFixed(1)}%` : `+${DELTA.toFixed(1)}%`;
+    el.s32DeltaText.textContent = `▼ ${signStr}`;
+
+    const pDelta = smoothstep(9.35, 10.15, t);
+    el.s32Delta.setAttribute('opacity', pDelta.toFixed(3));
+  }
+
+  // ==========================================================================
+  // SCENE 3.3: 15.0s - 24.0s (video 2:35 - 2:44) — Latency Simulation
+  // ==========================================================================
+  const op33 = windowFade(t, 14.8, 15.35, 23.45, 24.0);
+  el.s33.setAttribute('opacity', op33.toFixed(3));
+  if (op33 > 0) {
+    // Map t in [15.8, 21.3] -> simulated time simT in [0.0, 5.0]
+    const simT = clamp(((t - 15.8) / 5.5) * 5.0, 0, 5.0);
+    const barW = 1632 * (simT / 5.0);
+    el.s33ProgressFill.setAttribute('width', barW.toFixed(1));
+
+    // Color shift of timeline bar
+    if (simT < 2.0) {
+      el.s33ProgressFill.setAttribute('fill', '#7fb59a');
+      el.s33TimeReadout.setAttribute('fill', '#7fb59a');
+    } else if (simT < 4.8) {
+      el.s33ProgressFill.setAttribute('fill', '#E39B2F');
+      el.s33TimeReadout.setAttribute('fill', '#E39B2F');
+    } else {
+      el.s33ProgressFill.setAttribute('fill', '#F08C8C');
+      el.s33TimeReadout.setAttribute('fill', '#F08C8C');
+    }
+    el.s33TimeReadout.textContent = `t = ${simT.toFixed(1)}s`;
+
+    // Target movement along corridor: starts at Point A (310, 465), exits right past 1040 before 4.8s
+    // At simT = 0.0 -> x = 310; at simT = 4.8 -> x = 1280 (completely out of floorplan clip x=1240)
+    const targetX = 310 + (simT / 4.8) * 970;
+    const targetY = 465 + Math.sin(simT * 2.2) * 8;
+    el.s33Target.setAttribute('transform', `translate(${targetX.toFixed(1)}, ${targetY.toFixed(1)})`);
+    const ringPulse = 26 + Math.sin(t * 7) * 5;
+    el.s33TargetRing.setAttribute('r', ringPulse.toFixed(1));
+
+    // Trail from Point A to targetX (clamped to clip)
+    el.s33Trail.setAttribute('x2', Math.min(targetX, 1240).toFixed(1));
+
+    // Exited badge appears once target passes camera exit boundary x=1040 (around simT ~ 3.6s)
+    const exitedOp = smoothstep(3.55, 3.95, simT);
+    el.s33ExitedBadge.setAttribute('opacity', exitedOp.toFixed(3));
+
+    // Request beam (0.0s -> 1.5s)
+    const reqOp = simT > 0.02 ? (simT < 4.8 ? smoothstep(0.02, 0.35, simT) * (simT > 1.8 ? 0.35 : 1.0) : 0.22) : 0;
+    el.s33ReqPath.setAttribute('opacity', reqOp.toFixed(3));
+    el.s33ReqPath.setAttribute('stroke-dashoffset', (-t * 90).toFixed(1));
+    el.s33ReqLabel.setAttribute('opacity', (simT > 0.05 ? smoothstep(0.05, 0.4, simT) : 0).toFixed(3));
+
+    // Cloud AI spinner & status
+    if (simT <= 0.02) {
+      el.s33CloudStatus.textContent = '待命中...';
+      el.s33CloudStatus.setAttribute('fill', '#9c9a92');
+      el.s33CloudTimer.textContent = '0.0s';
+    } else if (simT < 4.8) {
+      const spinAngle = (t * 220) % 360;
+      el.s33Spinner.setAttribute('transform', `rotate(${spinAngle.toFixed(1)})`);
+      el.s33CloudStatus.textContent = '雲端推論中...';
+      el.s33CloudStatus.setAttribute('fill', '#E39B2F');
+      el.s33CloudTimer.textContent = `${simT.toFixed(1)}s`;
+    } else {
+      el.s33CloudStatus.textContent = '回應完成（已逾時）';
+      el.s33CloudStatus.setAttribute('fill', '#F08C8C');
+      el.s33CloudTimer.textContent = '4.8s';
+    }
+
+    // Response beam & AI bounding box landing on empty Point A at simT >= 4.8s
+    const resOp = smoothstep(4.65, 4.85, simT);
+    el.s33ResPath.setAttribute('opacity', resOp.toFixed(3));
+    el.s33ResPath.setAttribute('stroke-dashoffset', (-t * 110).toFixed(1));
+    el.s33ResLabel.setAttribute('opacity', resOp.toFixed(3));
+
+    const boxOp = smoothstep(4.78, 4.92, simT);
+    // Slight alert pulse after landing
+    const boxFlash = simT >= 4.8 ? (0.85 + 0.15 * Math.sin((t - 21.0) * 10)) : 1;
+    el.s33AiBox.setAttribute('opacity', (boxOp * boxFlash).toFixed(3));
+  }
+
+  // ==========================================================================
+  // SCENE 3.4: 24.0s - 30.0s (video 2:44 - 2:50) — Dual-Track Architecture
+  // ==========================================================================
+  const op34 = windowFade(t, 23.8, 24.35, 29.45, 30.0);
+  el.s34.setAttribute('opacity', op34.toFixed(3));
+  if (op34 > 0) {
+    const pLower = easeOutCubic(clamp((t - 24.2) / 0.85, 0, 1));
+    const pUpper = easeOutCubic(clamp((t - 25.0) / 0.9, 0, 1));
+    el.s34Lower.setAttribute('opacity', pLower.toFixed(3));
+    el.s34Upper.setAttribute('opacity', pUpper.toFixed(3));
+
+    // Fast observed data packets streaming left -> right along x=190..1730
+    const spanC = 1540;
+    const speedC = 420; // px/s
+    const cDots = [el.s34CDot1, el.s34CDot2, el.s34CDot3, el.s34CDot4];
+    cDots.forEach((dot, idx) => {
+      const x = 190 + ((t * speedC + idx * (spanC / 4)) % spanC);
+      dot.setAttribute('cx', x.toFixed(1));
+    });
+
+    // Slow async purple packets along upper rail x=335..1585
+    const spanP = 1250;
+    const speedP = 115; // px/s (noticeably slower/async)
+    const pDots = [el.s34PDot1, el.s34PDot2];
+    pDots.forEach((dot, idx) => {
+      const x = 335 + ((t * speedP + idx * (spanP / 2)) % spanP);
+      dot.setAttribute('cx', x.toFixed(1));
+    });
+  }
+
+  // ==========================================================================
+  // SCENE 4.1: 30.0s - 35.0s (video 2:50 - 2:55) — Ethics & Synthetic Scene
+  // ==========================================================================
+  const op41 = windowFade(t, 29.8, 30.35, 34.45, 35.0);
+  el.s41.setAttribute('opacity', op41.toFixed(3));
+  if (op41 > 0) {
+    const tLocal = t - 30.0;
+    const pL = easeOutCubic(clamp(tLocal / 0.75, 0, 1));
+    const pR = easeOutCubic(clamp((tLocal - 0.25) / 0.75, 0, 1));
+
+    el.s41Left.setAttribute('transform', `translate(${(115 - (1 - pL) * 40).toFixed(1)}, 195)`);
+    el.s41Left.setAttribute('opacity', pL.toFixed(3));
+    el.s41Right.setAttribute('transform', `translate(${(990 + (1 - pR) * 40).toFixed(1)}, 195)`);
+    el.s41Right.setAttribute('opacity', pR.toFixed(3));
+
+    // Rotate 3D wireframe building gently
+    update3DBuilding(tLocal);
+
+    // Animate clothing sampling scan line smoothly inside torso box (-70..100)
+    const scanY = -66 + ((Math.sin(tLocal * 2.6 - 1.2) + 1) / 2) * 162;
+    el.s41Scanline.setAttribute('y1', scanY.toFixed(1));
+    el.s41Scanline.setAttribute('y2', scanY.toFixed(1));
+  }
+
+  // ==========================================================================
+  // SCENE 4.2: 35.0s - 40.0s (video 2:55 - 3:00) — Outro (Hold to last frame)
+  // ==========================================================================
+  const op42 = smoothstep(34.85, 35.45, t);
+  el.s42.setAttribute('opacity', op42.toFixed(3));
+  if (op42 > 0) {
+    const tLocal = t - 35.0;
+
+    // Title gentle scale-in & lock (vertically centered)
+    const pTitle = easeOutCubic(clamp(tLocal / 0.85, 0, 1));
+    const titleScale = 0.94 + 0.06 * pTitle;
+    el.s42Title.setAttribute('transform', `translate(960, 475) scale(${titleScale.toFixed(4)})`);
+    el.s42Title.setAttribute('opacity', pTitle.toFixed(3));
+
+    // Subtitle character-by-character reveal (35.5s -> 37.3s)
+    const charProg = clamp((t - 35.5) / 1.8, 0, 1);
+    const charCount = Math.round(charProg * OUTRO_SUBTITLE.length);
+    el.s42Subtext.textContent = OUTRO_SUBTITLE.slice(0, charCount);
+
+    // Divider line expand from center
+    const pDiv = easeOutCubic(clamp((t - 35.8) / 0.7, 0, 1));
+    const halfW = 240 * pDiv;
+    el.s42Divider.setAttribute('x1', (960 - halfW).toFixed(1));
+    el.s42Divider.setAttribute('x2', (960 + halfW).toFixed(1));
+    el.s42Divider.setAttribute('opacity', pDiv.toFixed(3));
+  }
+};
+
+// Render initial frame 0 on load
+window.__renderFrame(0);
+</script>
+</body>
+</html>
