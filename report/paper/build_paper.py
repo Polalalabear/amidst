@@ -273,7 +273,9 @@ def front_matter(P: Paper):
         f"最後的視覺輪巡實驗讓可看圖的本機小型模型自主選人：題目修正後，2 個以上候選的 {P.v('E8_VEGA.stop.rounds_2plus')} 輪全部棄答，"
         f"觸發預先宣告的停止規則，開環選擇命中 {P.v('E8_VEGA.choice.vega_choice_hits')}／{P.v('E8_VEGA.choice.rounds_2plus')}，"
         f"接近隨機期望的 {P.v('E8_VEGA.choice.uniform_random_expected_hits')}；"
-        f"端到端暖機延遲 p50／p95 為 {P.v('E8_VEGA.latency.end_to_end_warm_p50_s', '.3f')}／{P.v('E8_VEGA.latency.end_to_end_warm_p95_s', '.3f')} 秒，延遲可行。")
+        f"端到端暖機延遲 p50／p95 為 {P.v('E8_VEGA.latency.end_to_end_warm_p50_s', '.3f')}／{P.v('E8_VEGA.latency.end_to_end_warm_p95_s', '.3f')} 秒，延遲可行。"
+        f"換用雲端看圖模型的補充實驗中，同樣的單次選人命中 {P.v('E8B.OAI.hits')}／{P.v('E8B.OAI.rounds_2plus')}，判定可用；"
+        f"本機 Qwen 7B 為 {P.v('E8B.QWEN7B.hits')}／{P.v('E8B.QWEN7B.rounds_2plus')}，判定不可用；這是單點選人，不是追蹤閉迴路。")
     P.p("綜合而言，在本研究的場景與配置下，規則方法 B1 的整體表現最好，展示系統以 B1 為預設；"
         "Agent 的主要失敗來自目標不在畫面時仍選人與錯選鏡頭，而不是單張影格的辨識能力。"
         "本研究也提供可重現的實驗數據資料包與預先登記流程，作為後續驗證「何時採用模型建議」等改良策略的基礎。")
@@ -483,7 +485,7 @@ def chapter4(P: Paper):
            ["去錨定與歷史實驗", "減少跟錯後的錨定能否改善 Agent，並勝過規則", "新劇本 12 段", "去錨定 vs 原版；改良組 vs B1", "無法判斷；不成立"],
            ["本機決策器延遲實驗", "低延遲本機模型能否取代雲端 Agent", "困難劇本 16 段", "laya vs B1", "探索性（不公平對照）"],
            ["資訊分級公平對照實驗", "給本機模型不少於規則的資訊後是否優於規則", "28 段、116 點", "各模型 vs 同級規則；閉迴路 vs B1", "無法判斷；主組閉迴路未檢定"],
-           ["視覺輪巡實驗", "看圖的本機小型模型自主輪巡能否減少錯鏡", "3 段", "Vega vs B1（同時點）", "停止規則觸發；延遲可行"]],
+           ["視覺輪巡實驗", "看圖的本機小型模型自主輪巡能否減少錯鏡", "3 段", "Vega vs B1（同時點）；補充換看圖模型", "停止規則觸發；延遲可行；補充：雲端模型單次選人可用、本機 Qwen 7B 不可用"]],
           [3.2, 4.2, 2.2, 2.6, 2.4], size=9.5)
     P.p("所有實驗都遵守相同原則：輸入與偵測先凍結並記錄雜湊；評分器檔案雜湊固定；"
         "Agent 組的費用、延遲與失敗呼叫逐筆記錄；失敗的呼叫照預登算錯，不排除、不重跑。")
@@ -773,6 +775,25 @@ def chapter4(P: Paper):
         f"週期 {P.v('E8_VEGA.r1.latency.candidate_period_s')} 秒，第二輪較快，主要因為題目變短與計時範圍修正。"
         "擴跑門檻中延遲與失聯兩項通過，跟對率與錯鏡兩項未通過，因此不擴大到 28 段。")
     P.fig("vega_choice_latency", "視覺輪巡實驗第二輪的開環選人命中與管線延遲分解")
+    P.h3("補充實驗：換用其他看圖模型")
+    P.p("Vega 停止後，另做一組預先登記的補充實驗，檢查「看圖選人」做不到是 Vega 這個模型的問題，還是這種輸入設計本身的問題。"
+        "沿用第二輪的 3 段劇本、拼圖、題目文字、候選與評分器，只換看圖模型：雲端的 "
+        f"{P.v('E8B.OAI.model')}（經 API 預算守門員呼叫）與本機的 Qwen2.5-VL-7B。"
+        "主要指標是 2 個以上候選的輪中選中合格框的次數，以單尾二項檢定對照均勻隨機的期望值，兩組以 Holm 法校正。")
+    trows = []
+    for g, label in (("OAI", "雲端模型"), ("QWEN7B", "本機 Qwen 7B")):
+        trows.append([label, f"{P.v(f'E8B.{g}.hits')}／{P.v(f'E8B.{g}.rounds_2plus')}", P.v(f"E8B.{g}.uniform_expected"),
+                      P.v(f"E8B.{g}.always_first_option_hits"), P.v(f"E8B.{g}.p_one_tailed", ".3g"),
+                      "可用於選人" if P.v(f"E8B.{g}.verdict") == "USABLE" else "不可用於選人"])
+    tb = P.tab("補充實驗：兩種看圖模型的單次選人命中（2 個以上候選的輪）", ["模型", "命中", "隨機期望", "永遠選第一框", "單尾 p", "判定"],
+               trows, [2.5, 2.0, 2.0, 2.8, 1.8, 2.5], source="report/data/e8_vega_results.json:/e8b/groups")
+    P.p(f"結果如{tb}：雲端模型命中 {P.v('E8B.OAI.hits')}／{P.v('E8B.OAI.rounds_2plus')}，遠高於隨機期望 {P.v('E8B.OAI.uniform_expected')} "
+        f"與永遠選第一框的 {P.v('E8B.OAI.always_first_option_hits')}，Holm 校正後通過，判定可用於選人；"
+        f"本機 Qwen 7B 命中 {P.v('E8B.QWEN7B.hits')}／{P.v('E8B.QWEN7B.rounds_2plus')}，與隨機期望無法區分（p = {P.v('E8B.QWEN7B.p_one_tailed', '.3f')}），"
+        f"判定不可用於選人。雲端模型 {P.v('E8B.OAI.calls')} 次呼叫共花費 {P.v('E8B.OAI.cost_usd', '.4f')} 美元，"
+        f"API 回應 p95 約 {P.v('E8B.OAI.api_s_p95', '.1f')} 秒，換算端到端 p95 為 {P.v('E8B.OAI.end_to_end_p95_s', '.1f')} 秒，超過 1 秒的即時門檻。"
+        "這個結果只回答「單次看圖能不能選對人」：它說明輸入設計本身可行，Vega 失敗在模型能力；"
+        "但它不是追蹤閉迴路，把看圖選人接回追蹤器後何時採用、如何避免一次錯選被延續，仍是未解決的問題。")
     P.h3("討論")
     P.p(f"在本研究的輸入設計下，{P.v('E8_VEGA.design.reader')} 的本機小型視覺模型不能用於選人：題目被截斷時它只依選項位置作答，"
         "題目修正後則全部棄答，而它若被迫作答的選擇也接近隨機。另一方面，偵測與模型在同一張 GPU 上的端到端延遲約半秒，"
@@ -827,7 +848,10 @@ def chapter5(P: Paper):
                f"可看圖的本機小型模型（Vega {P.v('E8_VEGA.design.reader')}）自主輪巡時，題目修正後 2 個以上候選的輪全部棄答，"
                f"觸發預先宣告的停止規則，選擇命中接近隨機，跟對 {P.v('E8_VEGA.VEGA.correct_samples')}／{P.v('E8_VEGA.VEGA.visible_samples')}"
                f" 遠低於規則的 {P.v('E8_VEGA.B1_same_time.correct_samples')}／{P.v('E8_VEGA.B1_same_time.visible_samples')}："
-               "本機小型視覺模型不能用於選人；但同一張 GPU 上偵測加模型的端到端延遲約半秒，延遲可行。"])
+               "本機小型視覺模型不能用於選人；但同一張 GPU 上偵測加模型的端到端延遲約半秒，延遲可行。",
+               f"換用雲端看圖模型的補充實驗中，單次看圖選人命中 {P.v('E8B.OAI.hits')}／{P.v('E8B.OAI.rounds_2plus')}，判定可用；"
+               f"本機 Qwen 7B 命中 {P.v('E8B.QWEN7B.hits')}／{P.v('E8B.QWEN7B.rounds_2plus')}，與隨機無法區分。"
+               "這只是單點選人，不是追蹤閉迴路；把看圖選人接回追蹤的問題仍在。"])
     P.h2("研究限制")
     P.bullets(["影像來自合成三維場景，人物動作與外觀變化少於真實監視畫面；結論限於本研究的場景、劇本與配置。",
                "系統不做身分確認，跨鏡頭結果只是條件相符的候選；拓撲圖不代表可通行性。",

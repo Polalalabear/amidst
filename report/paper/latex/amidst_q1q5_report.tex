@@ -114,7 +114,7 @@
 
 監視系統常需要在多台攝影機之間找到符合條件的人，並在目標離開畫面時判斷下一台該看哪裡。本專題建立一套多鏡頭目標搜尋與追蹤系統，涵蓋五項功能：依條件找攝影機（Q1）、在畫面中找人（Q2）、解析使用者問句（Q3）、判斷影格是否含目標（Q4），以及目標離開時決定換哪台攝影機（Q5），並要求每個答案都能追溯到原始偵測與影格。系統以 RT-DETR 建立離線偵測索引，以紅色衣著條件、地面投影與 4 公尺距離閘門逐格追蹤，並依鏡頭拓撲圖決定換鏡，稱為規則方法 B1。\par
 
-為檢驗大型語言模型或視覺語言模型的 Agent 能否改善換鏡決策，本研究在合成三維場景的困難劇本上進行六組預先登記的對照實驗，所有組別共用同一份凍結偵測與同一個評分器。在 16 段、68 個決策點的困難劇本上，規則方法的錯人秒為 114.0 秒，依附在追蹤器上的看圖 Agent 為 243.8 秒，錯人秒差為 +129.8 s（95\% 區間 [36.2, 218.5]），假設不成立；完全開放的 Agent 與加入延遲的模擬即時版本同樣不成立。針對 Agent 跟錯後常延續同一錯人的現象設計的去錨定實驗，在新的 12 段劇本上，去錨定相對原版無法判斷，改良組相對規則不成立。本機決策器在原題目設計下輸給規則，原因是請求中的資訊少於規則；改為資訊分級的公平對照後，單點判斷與同級資訊的規則相近，閉迴路立即採用模型建議則造成更多錯鏡。最後的視覺輪巡實驗讓可看圖的本機小型模型自主選人：題目修正後，2 個以上候選的 119 輪全部棄答，觸發預先宣告的停止規則，開環選擇命中 50／119，接近隨機期望的 43.1；端到端暖機延遲 p50／p95 為 0.489／0.510 秒，延遲可行。\par
+為檢驗大型語言模型或視覺語言模型的 Agent 能否改善換鏡決策，本研究在合成三維場景的困難劇本上進行六組預先登記的對照實驗，所有組別共用同一份凍結偵測與同一個評分器。在 16 段、68 個決策點的困難劇本上，規則方法的錯人秒為 114.0 秒，依附在追蹤器上的看圖 Agent 為 243.8 秒，錯人秒差為 +129.8 s（95\% 區間 [36.2, 218.5]），假設不成立；完全開放的 Agent 與加入延遲的模擬即時版本同樣不成立。針對 Agent 跟錯後常延續同一錯人的現象設計的去錨定實驗，在新的 12 段劇本上，去錨定相對原版無法判斷，改良組相對規則不成立。本機決策器在原題目設計下輸給規則，原因是請求中的資訊少於規則；改為資訊分級的公平對照後，單點判斷與同級資訊的規則相近，閉迴路立即採用模型建議則造成更多錯鏡。最後的視覺輪巡實驗讓可看圖的本機小型模型自主選人：題目修正後，2 個以上候選的 119 輪全部棄答，觸發預先宣告的停止規則，開環選擇命中 50／119，接近隨機期望的 43.1；端到端暖機延遲 p50／p95 為 0.489／0.510 秒，延遲可行。換用雲端看圖模型的補充實驗中，同樣的單次選人命中 102／119，判定可用；本機 Qwen 7B 為 46／119，判定不可用；這是單點選人，不是追蹤閉迴路。\par
 
 綜合而言，在本研究的場景與配置下，規則方法 B1 的整體表現最好，展示系統以 B1 為預設；Agent 的主要失敗來自目標不在畫面時仍選人與錯選鏡頭，而不是單張影格的辨識能力。本研究也提供可重現的實驗數據資料包與預先登記流程，作為後續驗證「何時採用模型建議」等改良策略的基礎。\par
 
@@ -310,7 +310,7 @@ Q1–Q3 在規則模式下以 20 句事先寫好預期答案的問句驗收（�
 去錨定與歷史實驗 & 減少跟錯後的錨定能否改善 Agent，並勝過規則 & 新劇本 12 段 & 去錨定 vs 原版；改良組 vs B1 & 無法判斷；不成立 \\ \hline
 本機決策器延遲實驗 & 低延遲本機模型能否取代雲端 Agent & 困難劇本 16 段 & laya vs B1 & 探索性（不公平對照） \\ \hline
 資訊分級公平對照實驗 & 給本機模型不少於規則的資訊後是否優於規則 & 28 段、116 點 & 各模型 vs 同級規則；閉迴路 vs B1 & 無法判斷；主組閉迴路未檢定 \\ \hline
-視覺輪巡實驗 & 看圖的本機小型模型自主輪巡能否減少錯鏡 & 3 段 & Vega vs B1（同時點） & 停止規則觸發；延遲可行 \\ \hline
+視覺輪巡實驗 & 看圖的本機小型模型自主輪巡能否減少錯鏡 & 3 段 & Vega vs B1（同時點）；補充換看圖模型 & 停止規則觸發；延遲可行；補充：雲端模型單次選人可用、本機 Qwen 7B 不可用 \\ \hline
 \end{longtable}}
 
 所有實驗都遵守相同原則：輸入與偵測先凍結並記錄雜湊；評分器檔案雜湊固定；Agent 組的費用、延遲與失敗呼叫逐筆記錄；失敗的呼叫照預登算錯，不排除、不重跑。\par
@@ -656,7 +656,26 @@ Vega（0.6 s 週期） & 0.342 & 206／603 & 79.4 & 59.0 & 0.0 & 5.6 \\ \hline
 \caption{視覺輪巡實驗第二輪的開環選人命中與管線延遲分解}\label{fig:4.7}
 \end{figure}
 
-\subsection{討論}\label{sec:4.7.4}
+\subsection{補充實驗：換用其他看圖模型}\label{sec:4.7.4}
+
+Vega 停止後，另做一組預先登記的補充實驗，檢查「看圖選人」做不到是 Vega 這個模型的問題，還是這種輸入設計本身的問題。沿用第二輪的 3 段劇本、拼圖、題目文字、候選與評分器，只換看圖模型：雲端的 gpt-6.1-terra（經 API 預算守門員呼叫）與本機的 Qwen2.5-VL-7B。主要指標是 2 個以上候選的輪中選中合格框的次數，以單尾二項檢定對照均勻隨機的期望值，兩組以 Holm 法校正。\par
+
+{\fontsize{10.5}{12.6}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 2.5cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.0cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.0cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.5cm-2\tabcolsep-0.4pt\relax}|}
+\caption{補充實驗：兩種看圖模型的單次選人命中（2 個以上候選的輪）}\label{tab:4.13} \\
+\hline
+\textbf{模型} & \textbf{命中} & \textbf{隨機期望} & \textbf{永遠選第一框} & \textbf{單尾 p} & \textbf{判定} \\ \hline
+\endfirsthead
+\hline
+\textbf{模型} & \textbf{命中} & \textbf{隨機期望} & \textbf{永遠選第一框} & \textbf{單尾 p} & \textbf{判定} \\ \hline
+\endhead
+雲端模型 & 102／119 & 43.15 & 58 & 4.89e-36 & 可用於選人 \\ \hline
+本機 Qwen 7B & 46／119 & 43.15 & 58 & 0.298 & 不可用於選人 \\ \hline
+\end{longtable}}
+
+結果如表~\ref{tab:4.13}：雲端模型命中 102／119，遠高於隨機期望 43.15 與永遠選第一框的 58，Holm 校正後通過，判定可用於選人；本機 Qwen 7B 命中 46／119，與隨機期望無法區分（p = 0.298），判定不可用於選人。雲端模型 249 次呼叫共花費 0.4495 美元，API 回應 p95 約 5.1 秒，換算端到端 p95 為 5.2 秒，超過 1 秒的即時門檻。這個結果只回答「單次看圖能不能選對人」：它說明輸入設計本身可行，Vega 失敗在模型能力；但它不是追蹤閉迴路，把看圖選人接回追蹤器後何時採用、如何避免一次錯選被延續，仍是未解決的問題。\par
+
+\subsection{討論}\label{sec:4.7.5}
 
 在本研究的輸入設計下，0.8B 的本機小型視覺模型不能用於選人：題目被截斷時它只依選項位置作答，題目修正後則全部棄答，而它若被迫作答的選擇也接近隨機。另一方面，偵測與模型在同一張 GPU 上的端到端延遲約半秒，遠低於 1 秒的門檻，表示「本機看圖決策」在速度上可行，限制在模型的選人能力與輸入介面。依預先宣告的停止規則，這條實驗線到此停止；若要再試，例如換用更大的讀取模型或針對影像輸入做棄答校準，屬於新的實驗。本實驗只有三段劇本，屬工程驗證；讀取模型的分詞器在執行環境中沒有載入成功，實際 token 數未取得，題目長度只以保守估計把關。此外，第一輪的經驗也說明本機模型的輸入上限會靜默截斷內容，任何本機模型的比較都應先確認模型實際收到的輸入。\par
 
@@ -682,7 +701,7 @@ Vega（0.6 s 週期） & 0.342 & 206／603 & 79.4 & 59.0 & 0.0 & 5.6 \\ \hline
 
 {\fontsize{9.5}{11.4}\linespread{1}\selectfont
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 2.2cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 3.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 3.6cm-2\tabcolsep-0.4pt\relax}|}
-\caption{各決策器的延遲}\label{tab:4.13} \\
+\caption{各決策器的延遲}\label{tab:4.14} \\
 \hline
 \textbf{實驗} & \textbf{組別} & \textbf{項目} & \textbf{數值} & \textbf{平台} \\ \hline
 \endfirsthead
@@ -710,7 +729,7 @@ Vega（0.6 s 週期） & 0.342 & 206／603 & 79.4 & 59.0 & 0.0 & 5.6 \\ \hline
 
 {\fontsize{9.5}{11.4}\linespread{1}\selectfont
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 2.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 4.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 5.6cm-2\tabcolsep-0.4pt\relax}|}
-\caption{付費 API 費用（帳本估計與平台對帳並列）}\label{tab:4.14} \\
+\caption{付費 API 費用（帳本估計與平台對帳並列）}\label{tab:4.15} \\
 \hline
 \textbf{實驗} & \textbf{項目} & \textbf{USD} & \textbf{計算口徑} \\ \hline
 \endfirsthead
@@ -742,6 +761,7 @@ Vega（0.6 s 週期） & 0.342 & 206／603 & 79.4 & 59.0 & 0.0 & 5.6 \\ \hline
 \item 去錨定相對原版 Agent 無法判斷（不等於無差異），改良組相對規則不成立：改良後仍未證實優於現有規則。
 \item 本機決策器在原題目設計下輸給規則，原因是輸入資訊少於規則；資訊公平後單點判斷與同級規則相當，閉迴路立即採用模型建議則造成更多錯鏡，設計主組的閉迴路假設尚未檢定。
 \item 可看圖的本機小型模型（Vega 0.8B）自主輪巡時，題目修正後 2 個以上候選的輪全部棄答，觸發預先宣告的停止規則，選擇命中接近隨機，跟對 24／120 遠低於規則的 79／120：本機小型視覺模型不能用於選人；但同一張 GPU 上偵測加模型的端到端延遲約半秒，延遲可行。
+\item 換用雲端看圖模型的補充實驗中，單次看圖選人命中 102／119，判定可用；本機 Qwen 7B 命中 46／119，與隨機無法區分。這只是單點選人，不是追蹤閉迴路；把看圖選人接回追蹤的問題仍在。
 \end{dotlist}
 
 \section{研究限制}\label{sec:5.2}
@@ -1235,6 +1255,23 @@ E8.single.laya\_\allowbreak{}typed.L1 & 56 & docs/\allowbreak{}operations/\allow
 E8.single.laya\_\allowbreak{}typed.L1.noseed & 55 & docs/\allowbreak{}specs/\allowbreak{}REPORT\_\allowbreak{}DELIVERABLE\_\allowbreak{}SPEC.md:82 \\ \hline
 E8.single.laya\_\allowbreak{}typed.L2 & 57 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:30 \\ \hline
 E8.single.laya\_\allowbreak{}typed.L3 & 54 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:30 \\ \hline
+E8B.OAI.always\_\allowbreak{}first\_\allowbreak{}option\_\allowbreak{}hits & 58 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}p1/\allowbreak{}always\_\allowbreak{}first\_\allowbreak{}option\_\allowbreak{}hits \\ \hline
+E8B.OAI.api\_\allowbreak{}s\_\allowbreak{}p95 & 5.088 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}secondary/\allowbreak{}api\_\allowbreak{}s\_\allowbreak{}p95 \\ \hline
+E8B.OAI.calls & 249 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}cost/\allowbreak{}calls \\ \hline
+E8B.OAI.cost\_\allowbreak{}usd & 0.449501 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}cost/\allowbreak{}usd \\ \hline
+E8B.OAI.end\_\allowbreak{}to\_\allowbreak{}end\_\allowbreak{}p95\_\allowbreak{}s & 5.226159999999999 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}expansion/\allowbreak{}end\_\allowbreak{}to\_\allowbreak{}end\_\allowbreak{}p95\_\allowbreak{}s \\ \hline
+E8B.OAI.hits & 102 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}p1/\allowbreak{}hits \\ \hline
+E8B.OAI.model & gpt-6.1-terra & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}model \\ \hline
+E8B.OAI.p\_\allowbreak{}one\_\allowbreak{}tailed & 4.890803740214051e-36 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}p1/\allowbreak{}p\_\allowbreak{}one\_\allowbreak{}tailed \\ \hline
+E8B.OAI.rounds\_\allowbreak{}2plus & 119 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}p1/\allowbreak{}rounds\_\allowbreak{}2plus \\ \hline
+E8B.OAI.uniform\_\allowbreak{}expected & 43.15 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}p1/\allowbreak{}uniform\_\allowbreak{}expected \\ \hline
+E8B.OAI.verdict & USABLE & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}verdict \\ \hline
+E8B.QWEN7B.always\_\allowbreak{}first\_\allowbreak{}option\_\allowbreak{}hits & 58 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}QWEN7B/\allowbreak{}p1/\allowbreak{}always\_\allowbreak{}first\_\allowbreak{}option\_\allowbreak{}hits \\ \hline
+E8B.QWEN7B.hits & 46 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}QWEN7B/\allowbreak{}p1/\allowbreak{}hits \\ \hline
+E8B.QWEN7B.p\_\allowbreak{}one\_\allowbreak{}tailed & 0.2977078862426313 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}QWEN7B/\allowbreak{}p1/\allowbreak{}p\_\allowbreak{}one\_\allowbreak{}tailed \\ \hline
+E8B.QWEN7B.rounds\_\allowbreak{}2plus & 119 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}QWEN7B/\allowbreak{}p1/\allowbreak{}rounds\_\allowbreak{}2plus \\ \hline
+E8B.QWEN7B.uniform\_\allowbreak{}expected & 43.15 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}QWEN7B/\allowbreak{}p1/\allowbreak{}uniform\_\allowbreak{}expected \\ \hline
+E8B.QWEN7B.verdict & NOT\_\allowbreak{}USABLE & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}QWEN7B/\allowbreak{}verdict \\ \hline
 E8\_\allowbreak{}VEGA.B1.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 1.0 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}B1\_\allowbreak{}same\_\allowbreak{}time \\ \hline
 E8\_\allowbreak{}VEGA.B1.lost\_\allowbreak{}s & 11.0 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}B1\_\allowbreak{}same\_\allowbreak{}time \\ \hline
 E8\_\allowbreak{}VEGA.B1.wrong\_\allowbreak{}camera\_\allowbreak{}s & 27.0 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}B1\_\allowbreak{}same\_\allowbreak{}time \\ \hline
@@ -1404,8 +1441,9 @@ w1.f1.rule & 0.518 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}
 表~\ref{tab:4.10} & 資訊分級實驗第二部分：閉迴路完整追蹤（28 段） & report/\allowbreak{}data/\allowbreak{}group\_\allowbreak{}results.csv（experiment=E8） \\ \hline
 表~\ref{tab:4.11} & 視覺輪巡實驗第二輪各組合計（3 段） & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}per\_\allowbreak{}case.csv（合計列） \\ \hline
 表~\ref{tab:4.12} & 視覺輪巡實驗的停止規則與擴跑門檻 & report/\allowbreak{}data/\allowbreak{}hypotheses.csv（experiment=E8\_\allowbreak{}VEGA） \\ \hline
-表~\ref{tab:4.13} & 各決策器的延遲 & report/\allowbreak{}data/\allowbreak{}latency.csv \\ \hline
-表~\ref{tab:4.14} & 付費 API 費用（帳本估計與平台對帳並列） & report/\allowbreak{}data/\allowbreak{}costs.csv \\ \hline
+表~\ref{tab:4.13} & 補充實驗：兩種看圖模型的單次選人命中（2 個以上候選的輪） & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups \\ \hline
+表~\ref{tab:4.14} & 各決策器的延遲 & report/\allowbreak{}data/\allowbreak{}latency.csv \\ \hline
+表~\ref{tab:4.15} & 付費 API 費用（帳本估計與平台對帳並列） & report/\allowbreak{}data/\allowbreak{}costs.csv \\ \hline
 附錄二 & 困難劇本逐段結果 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:42–114 \\ \hline
 附錄二之二 & 視覺輪巡實驗逐段結果 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}per\_\allowbreak{}case、/\allowbreak{}r2/\allowbreak{}groups \\ \hline
 \end{longtable}}
