@@ -705,8 +705,11 @@ export function mountUi(ctx) {
     const sp = stagePlan(resp.single_view, t), kindNow = sp.kind;   // F3 (#657): one source for the title, chip, stage, tiles and plan
     const chip = trackStateChip({singleView: {segmentKind: kindNow}}); trackParts.stateChip.textContent = stateWord(chip.text); trackParts.stateChip.dataset.state = chip.text; trackParts.stateChip.className = `ui-chip ui-chip-${chip.tone}`;
     const locked = kindNow === 'ON_CAMERA';
-    const hasCandidate = resp.sightings?.some(sight => sight.range_us[0] <= t && t < sight.range_us[1]);
-    trackParts.title.textContent = `${trackParts.klass} · ${locked ? '已鎖定' : kindNow === 'GAP' ? (sp.cam ? '追蹤中斷 · 播放 ' + cameraName(sp.cam) : '追蹤中斷') : kindNow === 'LOST' ? `已跟丟${sp.last ? ` · 最後出現在 ${cameraName(sp.last)} 鏡頭` : ''}` : kindNow === 'PENDING' ? (hasCandidate ? '已偵測到人物，尚未鎖定' : '尚未鎖定') : (presentOn() ? '狀態未明' : view.statusText)}`;
+    // Before the first lock the rule waits for a moment with exactly one person (AMBIGUOUS_FIRST_SEED); say so.
+    const seen = new Set((resp.sightings ?? []).filter(sight => sight.range_us[0] <= t && t < sight.range_us[1]).map(sight => sight.track_ref));
+    const pendingText = seen.size > 1 ? `畫面中有 ${seen.size} 人，尚未鎖定（規則等到只剩一人才自動選；可在多畫面點人物框指定）`
+      : seen.size ? '已偵測到人物，尚未鎖定' : '尚未鎖定';
+    trackParts.title.textContent = `${trackParts.klass} · ${locked ? '已鎖定' : kindNow === 'GAP' ? (sp.cam ? '追蹤中斷 · 播放 ' + cameraName(sp.cam) : '追蹤中斷') : kindNow === 'LOST' ? `已跟丟${sp.last ? ` · 最後出現在 ${cameraName(sp.last)} 鏡頭` : ''}` : kindNow === 'PENDING' ? pendingText : (presentOn() ? '狀態未明' : view.statusText)}`;
     trackParts.title.dataset.kind = kindNow;
     if (trackParts.range) { const win = queriedWindow(s, resp); trackParts.range.textContent = win ? `查詢時段 ${win}` : ''; trackParts.range.hidden = !win; }
     const clock = wallClockText(cm, t) ?? `${(t / 1e6).toFixed(2)} s`;

@@ -394,7 +394,8 @@ class Demo(P1):
             key = row['scene_id'], row['run_id']
             row['camera_map'] = self.api._camera_map(*key)
             row['core_tracking'] = {
-                'color_filter': key in self.core_track_keys,
+                # #823: a colour, region or mid-recording window reseeds through core_track on every recorded run.
+                'color_filter': key in self.core_track_keys or key in self.cross,
                 'select_observation': key in self.core_track_keys or key in self.cross,
             }
         return value

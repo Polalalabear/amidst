@@ -189,3 +189,23 @@ def test_recorded_replay_preserves_linked_return_and_exposes_missing_frame():
                            as_of_us=400_000, parameters=Parameters(), clock_mapping_sha256='a'*64,
                            local_grace_us=600_000)
     assert short['single_view'][-1]['camera_id'] == 'B'
+
+
+def test_recorded_gate_rejects_far_same_camera_reacquisition_inside_grace():
+    target = track('A', [0, 200_000])
+    other = Track('A', 'synthetic:A-other', tuple(Observation('A', t, f'A-other:{t}', .7, frozenset(['red']))
+                                                  for t in (400_000, 600_000)))
+    calls = []
+
+    def gate(previous, candidate, edge, same_camera=False):
+        calls.append((previous.observation_id, candidate.observation_id, edge, same_camera))
+        return 'SAME_CAMERA_DISPLACEMENT_EXCEEDED' if same_camera else None
+
+    result, _, audit = response([target, other], {}, as_of_us=800_000, parameters=Parameters(),
+                                clock_mapping_sha256='a'*64, cross_camera_gate=gate, local_grace_us=600_000)
+    assert calls[0] == ('A:200000', 'A-other:400000', None, True)
+    assert any(row.get('reason') == 'SAME_CAMERA_DISPLACEMENT_EXCEEDED' for row in audit)
+    assert [s['kind'] for s in result['single_view']] == ['ON_CAMERA', 'LOST']
+    # Without the recorded gate the earlier rule still adopts the same-camera candidate.
+    plain, _, _ = response([target, other], {}, as_of_us=800_000, parameters=Parameters(), clock_mapping_sha256='a'*64)
+    assert plain['single_view'][-1]['kind'] == 'ON_CAMERA'

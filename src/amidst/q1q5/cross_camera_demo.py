@@ -114,6 +114,7 @@ def associate(tracks, transitions, *, as_of_us, parameters, decider=None, manual
     Colour comes from evaluated person observations up to the decision time.
     The recorded-only local grace may bridge a short break in an already-linked
     camera track when its next observation is in the requested replay window.
+    The same gate then also checks a same-camera reacquisition inside that grace.
 
     ``decider`` is an optional injected object (WP2, see agent_wiring.py) with
     ``handoff(ctx)`` and ``continuation(ctx)``; each returns ``(choice, audit_row)``.
@@ -215,6 +216,10 @@ def associate(tracks, transitions, *, as_of_us, parameters, decider=None, manual
                     reason = 'WAITING_FOR_LOCAL_TRACK'
                 elif cross_camera_gate is not None:
                     reason = cross_camera_gate(last, samples[candidate.track_ref][timestamp], edge)
+                row['reason'] = reason
+            elif reason is None and cross_camera_gate is not None and gap <= local_grace_us:
+                # A short same-camera break is not a reason to adopt someone standing far from the last box.
+                reason = cross_camera_gate(last, samples[candidate.track_ref][timestamp], None, same_camera=True)
                 row['reason'] = reason
             audit.append(row)
             if reason is None:
