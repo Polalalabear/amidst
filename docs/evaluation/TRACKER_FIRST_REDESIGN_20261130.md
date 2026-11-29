@@ -204,7 +204,7 @@
 
 數字全部來自 [`tracker_stage0_20261130/`](tracker_stage0_20261130/) 的 JSON：`breakdown.json`（§8.1）、`oracle.json`（§8.2）、`wrong_camera_segments.json`（逐段錯鏡）。GT 來源 `rebuilt`（§7.7），`gt_pinned_to_e8_r1: false`。閘門全過：G0a pack 2,872 檔、G0b B1 重播 28/28 逐列相同、G0c B1 加總等於 E8 r1 表、G0d E3 16/16 段等於凍結 F4 報告。同輸入跑兩次，三個 JSON 逐位相同。
 
-Codex 審查後加嚴（定義與門檻不變，指標數字與加嚴前相同）：審查者用反例證明，只改非目標框或換一份分類圖，G0a–G0d 仍會全過、判定卻會翻轉。現在兩張圖的雜湊必須等於 §7.1；非 E8 釘選的 GT 只接受審查過的這一組（28 份清單雜湊 `d29f30614cbf9c65d424715fce03ede8d892c3517b0df65bffc505104d1bfb69`，E3 全為重建、E6 全為原檔）；每個 B1 與偵測 tick 必須有且只有一列含目標的 GT；門檻用精確分子分母比較。圖、pack 檔案、Mac index 與 F4 報告都只讀一次，驗雜湊和解析用同一份 bytes。
+Codex 審查後加嚴（定義與門檻不變，指標數字與加嚴前相同）：審查者用反例證明，只改非目標框或換一份分類圖，G0a–G0d 仍會全過、判定卻會翻轉。現在兩張圖的雜湊必須等於 §7.1；非 E8 釘選的 GT 只接受審查過的這一組（28 份清單雜湊 `d29f30614cbf9c65d424715fce03ede8d892c3517b0df65bffc505104d1bfb69`，E3 全為重建、E6 全為原檔）；每個 B1 與偵測 tick 必須有且只有一列含目標的 GT；門檻用精確分子分母比較。讀圖、pack 檔案、Mac index、F4 報告與評分器時，驗雜湊和解析用同一份 bytes（G0a 先掃整包，實際使用的檔案再讀一次並重驗）；相機校準解析一次，各組重播共用記憶體裡這份；程式檔雜湊在計算前記錄，寫檔前再核對沒有變動。
 
 ### 8.1 (a) B1 錯在哪
 
@@ -303,6 +303,6 @@ python scripts/evaluation/tracker_stage0.py --pack local/evidence/e8-pack-202611
 
 | repo 輸出 | SHA-256 |
 | --- | --- |
-| `tracker_stage0_20261130/breakdown.json` | `e54a64095386ca8ad590e81894794fd8d23d36b1d22a2a0783bf1943ba12a048` |
-| `tracker_stage0_20261130/oracle.json` | `dfc09fa701a47ddcf33b43cdd30cc00bd59468d74b616bf235f5cb0c13fec1e9` |
+| `tracker_stage0_20261130/breakdown.json` | `e7d3355998b459b2a47f039755ad8cba41f84ffba464420411194e2bf7d135b9` |
+| `tracker_stage0_20261130/oracle.json` | `b1c10c1c664d27ffcd79030af5f32d817586855bd0232e30efc63505c7e8118c` |
 | `tracker_stage0_20261130/wrong_camera_segments.json` | `8ec7e2017065750f4efb12444a7858c1d2f92f38c30e5faabfabaff47874a142` |
