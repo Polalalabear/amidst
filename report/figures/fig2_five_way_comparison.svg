@@ -329,7 +329,7 @@ L 824.32725 29.52
     <text style="font-weight: 700; font-size: 9px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: start; fill: #0f172a" x="530.96264" y="245.186079" transform="rotate(-0 530.96264 245.186079)">54.1%  (DP acc: 17.6%)</text>
    </g>
    <g id="text_23">
-    <text style="font-weight: 700; font-size: 8.8px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #334155" x="504.635047" y="276.545173" transform="rotate(-0 504.635047 276.545173)">See E8 r1 (28 seg; 探索性, #782 待複核)</text>
+    <text style="font-weight: 700; font-size: 8.8px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #334155" x="504.635047" y="276.545173" transform="rotate(-0 504.635047 276.545173)">See E8 r1 (28 seg; 探索性)</text>
    </g>
    <g id="text_24">
     <text style="font-weight: 700; font-size: 12px; font-family: 'Microsoft JhengHei', 'Noto Sans CJK TC', 'PingFang TC', 'WenQuanYi Zen Hei', 'DejaVu Sans', sans-serif; text-anchor: middle; fill: #0f172a" x="546.94725" y="17.52" transform="rotate(-0 546.94725 17.52)">Five-Way Comparison (e3_16_segments (825.6 s visible, 68 DP)): Script Answer / Rule / API / Local Models</text>

@@ -4,7 +4,7 @@
   "git_commit": "f29d5bc2",
   "datapack_manifest_sha256": "4eee05ba92ac954d4916f3000bd0d7c011297a75253ffe860605e74bca881b98",
   "identity_status": "UNCONFIRMED",
-  "e8_status": "EXPLORATORY_R1 (#780 / #804 @ f29d5bc2; 探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑)",
+  "e8_status": "EXPLORATORY_R1 (#780 / #804 @ f29d5bc2; 探索性；獨立複核 #782（#810）已合併 c00559d6；laya B／C 重播依 D423 延後)",
   "hardware_provenance": {
     "platform": "Colab-Pro",
     "is_official_benchmark": false,
@@ -284,7 +284,7 @@
         "label": "Local Qwen-VL (E8 r1: 28 seg)",
         "category": "local_vlm",
         "status": "PLACEHOLDER",
-        "placeholder_tag": "See E8 r1 (28 seg; 探索性, #782 待複核)",
+        "placeholder_tag": "See E8 r1 (28 seg; 探索性)",
         "acceleration": "cuda_bf16",
         "metrics": {
           "wrong_target_s": null,
@@ -299,7 +299,7 @@
           "n_decision_points": null
         },
         "provenance_source_id": "e8_r1_analysis_md",
-        "notes": "Evaluated in E8 r1 on 28 segments (E3+E6, 5,450 visible ticks; see e8_r1 section — 探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑), not on E7 16-segment scope. Colab Pro GPU latency != local demo latency."
+        "notes": "Evaluated in E8 r1 on 28 segments (E3+E6, 5,450 visible ticks; see e8_r1 section — 探索性；獨立複核 #782（#810）已合併 c00559d6；laya B／C 重播依 D423 延後), not on E7 16-segment scope. Colab Pro GPU latency != local demo latency."
       }
     ]
   },
@@ -639,7 +639,7 @@
   },
   "e8_r1": {
     "status": "EXPLORATORY",
-    "mandatory_label": "探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑",
+    "mandatory_label": "探索性；獨立複核 #782（#810）已合併 c00559d6；laya B／C 重播依 D423 延後",
     "source_doc": "docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md",
     "source_commit": "#804 @ f29d5bc2",
     "source_doc_sha256": "fbc40de65c3f28a5175a05c34b4599454ad65b21d0d309298c66b89d92472a34",

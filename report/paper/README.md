@@ -11,4 +11,4 @@
 1. 在 Word 開啟時選「更新功能變數」，或全選後按 F9，產生目錄、圖目錄、表目錄與頁碼。
 2. 填入留空欄位（「＿＿＿」）：封面的學校、系所、指導教授、學生姓名、學號；誌謝中的指導教授與致謝人名。
    LaTeX 版把這些欄位集中在 `.tex` 開頭的巨集（`\SchoolName`、`\DepartmentName`、`\AdvisorName`、`\StudentName`、`\StudentID`、`\ReportDate`、`\AckNameOne`～`\AckNameThree`），未填時 PDF 顯示底線空格；改完重編即可（重跑 `build_latex.py` 會覆寫 `.tex`，要保留已填的巨集請先備份，或直接改 `build_latex.py` 的 `MACROS`）。
-3. 視覺輪巡實驗（第四章 4.7）已依 `report/data/e8_vega_results.json`（`status: COMPLETE`）填入；該檔若再更新，重跑產生程式即可，摘要與第五章的句子也由程式從資料包取數。
+3. 視覺輪巡實驗（第四章 4.7）已依 `report/data/e8_vega_results.json`（`status: COMPLETE`）填入；該檔若再更新，重跑產生程式即可，摘要與第五章的句子也由程式從資料包取數。換看圖模型補充實驗（4.7.4、表 4.13，以及摘要與第五章的對應句子）取自同一檔的 `e8b` 鍵（資料包鍵名 `E8B.*`）。

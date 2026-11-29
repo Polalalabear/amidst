@@ -21,3 +21,5 @@
 ## 視覺輪巡（Vega）
 
 結果取自 `report/data/e8_vega_results.json`（唯讀）。比較圖由 `build_figures.py` 自動畫出；海報結論段的數字是手寫的，`tests/report/test_poster_figures.py` 會核對它們和結果檔一致。結果檔改變時要同步改文字、重匯出 PDF。
+
+換看圖模型（E8b）取同一檔的 `e8b` 鍵：比較圖在 Vega 之後加 Qwen 7B 與 OpenAI 兩列（1 Hz 離線評分、假設答案即時送達），結果與結論段另有手寫句子。

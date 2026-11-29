@@ -1045,6 +1045,110 @@
    "value": 5.6,
    "source": "report/data/e8_vega_results.json:/r2/groups/VEGA_PERIOD/blind_false_lock_s"
   },
+  "E8B.OAI.p2.follow_rate": {
+   "value": 0.8583,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/p2/model_1hz/follow_rate"
+  },
+  "E8B.OAI.p2.wrong_camera_s": {
+   "value": 8.0,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/p2/model_1hz/wrong_camera_s"
+  },
+  "E8B.OAI.p2.wrong_person_only_s": {
+   "value": 7.0,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/p2/model_1hz/wrong_person_only_s"
+  },
+  "E8B.OAI.p2.lost_s": {
+   "value": 2.0,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/p2/model_1hz/lost_s"
+  },
+  "E8B.OAI.p2.false_lock_s": {
+   "value": 4.0,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/p2/model_1hz/false_lock_s"
+  },
+  "E8B.OAI.p2.correct": {
+   "value": 103,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/p2/model_1hz/correct"
+  },
+  "E8B.OAI.p2.visible_ticks": {
+   "value": 120,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/p2/model_1hz/visible_ticks"
+  },
+  "E8B.OAI.n_segments": {
+   "value": 3,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/p2/model_1hz"
+  },
+  "E8B.OAI.follow_rate": {
+   "value": 0.8583,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/p2/model_1hz"
+  },
+  "E8B.OAI.wrong_person_s": {
+   "value": 15.0,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/p2/model_1hz"
+  },
+  "E8B.OAI.wrong_camera_s": {
+   "value": 8.0,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/p2/model_1hz"
+  },
+  "E8B.OAI.lost_s": {
+   "value": 2.0,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/p2/model_1hz"
+  },
+  "E8B.OAI.blind_false_lock_s": {
+   "value": 4.0,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/p2/model_1hz"
+  },
+  "E8B.QWEN7B.p2.follow_rate": {
+   "value": 0.3833,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/p2/model_1hz/follow_rate"
+  },
+  "E8B.QWEN7B.p2.wrong_camera_s": {
+   "value": 69.0,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/p2/model_1hz/wrong_camera_s"
+  },
+  "E8B.QWEN7B.p2.wrong_person_only_s": {
+   "value": 5.0,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/p2/model_1hz/wrong_person_only_s"
+  },
+  "E8B.QWEN7B.p2.lost_s": {
+   "value": 0.0,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/p2/model_1hz/lost_s"
+  },
+  "E8B.QWEN7B.p2.false_lock_s": {
+   "value": 5.0,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/p2/model_1hz/false_lock_s"
+  },
+  "E8B.QWEN7B.p2.correct": {
+   "value": 46,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/p2/model_1hz/correct"
+  },
+  "E8B.QWEN7B.p2.visible_ticks": {
+   "value": 120,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/p2/model_1hz/visible_ticks"
+  },
+  "E8B.QWEN7B.n_segments": {
+   "value": 3,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/p2/model_1hz"
+  },
+  "E8B.QWEN7B.follow_rate": {
+   "value": 0.3833,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/p2/model_1hz"
+  },
+  "E8B.QWEN7B.wrong_person_s": {
+   "value": 74.0,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/p2/model_1hz"
+  },
+  "E8B.QWEN7B.wrong_camera_s": {
+   "value": 69.0,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/p2/model_1hz"
+  },
+  "E8B.QWEN7B.lost_s": {
+   "value": 0.0,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/p2/model_1hz"
+  },
+  "E8B.QWEN7B.blind_false_lock_s": {
+   "value": 5.0,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/p2/model_1hz"
+  },
   "E8.single.laya_text.L0": {
    "value": 54,
    "source": "docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md:29"
@@ -1940,6 +2044,74 @@
   "E8B.OAI.b1_follow_rate": {
    "value": 0.6583,
    "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/p2/b1_1hz/follow_rate"
+  },
+  "E8B.QWEN7B.b1_follow_rate": {
+   "value": 0.6583,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/p2/b1_1hz/follow_rate"
+  },
+  "E8B.QWEN7B.ask_wall_s_p95": {
+   "value": 2.054,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/secondary/ask_wall_s_p95"
+  },
+  "E8B.QWEN7B.at_1hz.expired": {
+   "value": 56,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/latency/at_1hz/expired"
+  },
+  "E8B.QWEN7B.at_1hz.issued": {
+   "value": 57,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/latency/at_1hz/issued"
+  },
+  "E8B.QWEN7B.at_1hz.skipped": {
+   "value": 69,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/latency/at_1hz/skipped"
+  },
+  "E8B.OAI.stop.verdict": {
+   "value": "CONTINUE",
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/stop_rule/verdict"
+  },
+  "E8B.OAI.expansion.wrong_camera_fewer": {
+   "value": true,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/expansion/checks/wrong_camera_fewer"
+  },
+  "E8B.OAI.expansion.follow_rate_not_lower": {
+   "value": true,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/expansion/checks/follow_rate_not_lower"
+  },
+  "E8B.OAI.expansion.lost_not_more": {
+   "value": true,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/expansion/checks/lost_not_more"
+  },
+  "E8B.OAI.expansion.latency_p95_le_1s": {
+   "value": false,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/expansion/checks/latency_p95_le_1s"
+  },
+  "E8B.OAI.expand_to_28": {
+   "value": false,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/OAI/expansion/expand_to_28"
+  },
+  "E8B.QWEN7B.stop.verdict": {
+   "value": "CONTINUE",
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/stop_rule/verdict"
+  },
+  "E8B.QWEN7B.expansion.wrong_camera_fewer": {
+   "value": false,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/expansion/checks/wrong_camera_fewer"
+  },
+  "E8B.QWEN7B.expansion.follow_rate_not_lower": {
+   "value": false,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/expansion/checks/follow_rate_not_lower"
+  },
+  "E8B.QWEN7B.expansion.lost_not_more": {
+   "value": true,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/expansion/checks/lost_not_more"
+  },
+  "E8B.QWEN7B.expansion.latency_p95_le_1s": {
+   "value": false,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/expansion/checks/latency_p95_le_1s"
+  },
+  "E8B.QWEN7B.expand_to_28": {
+   "value": false,
+   "source": "report/data/e8_vega_results.json:/e8b/groups/QWEN7B/expansion/expand_to_28"
   },
   "E8_VEGA.design.rounds": {
    "value": 129,
