@@ -22,7 +22,17 @@ cat ~/amidst/local/demo-pin.json
 
 ### 2.1 準備候選 checkout
 
-寫明目標 commit（完整 SHA）與目前 pin（§1）。磁碟可用空間要在 8 GiB 以上（8785 伺服器、B-05 播放器和依賴檢查都有這個保護值）。在 scratchpad 建精簡 clone，`SCRATCH` 換成自己的 scratchpad 目錄：
+磁碟可用空間要在 8 GiB 以上（8785 伺服器、B-05 播放器和依賴檢查都有這個保護值）。先設定後面各步沿用的變數：`SCRATCH` 是自己的 scratchpad 目錄，`TARGET_SHA` 是目標 commit 的完整 SHA，目前 pin 從本機 pin 檔讀。本流程需要已有 pin；第一次建立 pin 不在範圍內。
+
+```bash
+SCRATCH=/path/to/scratchpad; TARGET_SHA=0000000000000000000000000000000000000000
+```
+
+```bash
+PIN_SHA=$(python3 -c 'import json,os;print(json.load(open(os.path.expanduser("~/amidst/local/demo-pin.json")))["commit"])'); OLD=${PIN_SHA:0:8}; echo "$PIN_SHA"
+```
+
+在 scratchpad 建精簡 clone：
 
 ```bash
 git clone --shared --no-checkout ~/amidst "$SCRATCH/gate"
@@ -42,7 +52,7 @@ git -C "$SCRATCH/gate" checkout --detach "$TARGET_SHA"
 
 ### 2.2 跑 gate
 
-[`scripts/demo_gate.py`](../../scripts/demo_gate.py) 執行 [`configs/demo_gate_v1.json`](../../configs/demo_gate_v1.json) 列出的檢查（沒有選項可以換掉清單，改清單要走 PR）。用**候選 checkout 裡的**腳本；`--clone-deps` 把 `.venv`、兩組 `node_modules` 和 3D 資產從 `~/amidst` 以寫入時複製（`cp -c`）複製到候選（來源路徑見設定檔 `dependency_clones`；不用硬連結，候選改檔不會影響來源）。`AMIDST_DEMO_HOME` 和 `AMIDST_ROOT_8CAM` 是必需的，缺少就 FAIL。`--base` 要等於 `~/amidst/local/demo-pin.json` 的 commit。先把輸出資料夾存進 `GATE_DIR`，後面各步沿用：
+[`scripts/demo_gate.py`](../../scripts/demo_gate.py) 執行 [`configs/demo_gate_v1.json`](../../configs/demo_gate_v1.json) 列出的檢查（沒有選項可以換掉清單，改清單要走 PR）。用**候選 checkout 裡的**腳本；`--clone-deps` 把 `.venv`、兩組 `node_modules` 和 3D 資產從 `~/amidst` 以寫入時複製（`cp -c`）複製到候選（來源路徑見設定檔 `dependency_clones`；不用硬連結，候選改檔不會影響來源）。`AMIDST_DEMO_HOME` 和 `AMIDST_ROOT_8CAM` 是必需的，缺少就 FAIL。`--base` 要等於 `~/amidst/local/demo-pin.json` 的 commit，pin 檔缺失也 FAIL。`--out` 若在 `~/amidst` 裡，只能是 `local/evidence/gate-*`。先把輸出資料夾存進 `GATE_DIR`，後面各步沿用：
 
 ```bash
 GATE_DIR="$HOME/amidst/local/evidence/gate-pin-$(date +%Y%m%d)-${TARGET_SHA:0:8}"
@@ -54,13 +64,13 @@ AMIDST_DEMO_HOME="$HOME/amidst/local/data/demo-owned-v1" AMIDST_ROOT_8CAM="$HOME
 
 | 檢查（`RESULT.txt` 一行一項） | 內容 |
 | --- | --- |
-| `target`、`preflight` | 候選 checkout 乾淨、不是 demo 資料夾、寫入用資料夾不是 symlink；`--base` 等於目前 pin；必需環境變數、依賴、Chrome、node 版本（`.node-version`）、共用帳本、磁碟 ≥ 8 GiB |
+| `target`、`preflight` | 候選 checkout 乾淨、不是 demo 資料夾、寫入用資料夾不是 symlink、依賴沒有和來源共用檔案；系統暫存資料夾不在受保護資料夾內；`--base` 等於目前 pin；必需環境變數、依賴、Chrome、node 版本（`.node-version`）、共用帳本、磁碟 ≥ 8 GiB |
 | `changes-since-base`、`git-diff-check` | 目前 pin 到候選的 commit／檔案清單；`git diff --check` |
 | `unit-node-workbench-v2`、`unit-node-live` | node 測試；只允許設定檔點名的略過案例（live 的 2 個瀏覽器案例）；todo 也算失敗 |
 | `unit-pytest` | 設定檔的清單，加上基準之後新增或修改的 `tests/q1q5/test_*.py`；略過、deselected、xfail 都算沒跑，不允許 |
 | `dependency-smoke` | `check_demo_dependencies.py --smoke`（經 `qa_demo_update.py`，owned 套件唯讀） |
 | `candidate-server`、`b05-replay-server` | 候選工作台（6 個 run、8CAM `READY`）與 B-05 唯讀播放器（模型呼叫 0），各用隨機 loopback 埠 |
-| `rule-real-e2e-900`／`-1300`、`recorded-full-flow`、`red-b1-demo`、`recorded-query-followups` | 無頭瀏覽器檢查（`tests/browser/ui-redesign/`）；檢查數不得少於設定檔的下限；`red-b1-demo` 的查詢解析要全部是 `RULES` 且 200。瀏覽器只能連本次的兩個服務（[`demo_gate_playwright.mjs`](../../scripts/demo_gate_playwright.mjs)）：後台頁對 8791 的 LIVE 狀態探測會被擋下並記在 `browser-network.log`，有被擋下的寫入請求就 FAIL；瀏覽器程序要全部結束 |
+| `rule-real-e2e-900`／`-1300`、`recorded-full-flow`、`red-b1-demo`、`recorded-query-followups` | 無頭瀏覽器檢查（`tests/browser/ui-redesign/`）；檢查數不得少於設定檔的下限；`red-b1-demo` 的查詢解析要全部是 `RULES` 且 200。瀏覽器只能連本次的兩個服務（[`demo_gate_playwright.mjs`](../../scripts/demo_gate_playwright.mjs)）：後台頁對 8791 的 LIVE 狀態探測會被擋下並記在 `browser-network.log`，有被擋下的寫入請求就 FAIL；Chrome 另外無法解析 8785／8791／8795／8796（擋轉址與 WebSocket），`page.request` 不跟轉址；瀏覽器程序要全部結束 |
 | `candidate-server-log`、`b05-replay-log` | 伺服器停止後判定。請求錯誤由 [`demo_gate_serve.py`](../../scripts/demo_gate_serve.py) 逐筆寫一行；只允許整條例外鏈都是瀏覽器關頁造成的連線中斷，其他任何輸出都 FAIL |
 | `paid-calls`、`cleanup`、`source-unchanged`、`demo-checkout-unchanged`、`ports-unchanged` | 帳本不變且候選沒有帳本列；自己的伺服器、埠、瀏覽器、暫存狀態都清掉；候選與 demo checkout、pin 檔前後相同；8785／8791 的監聽 PID 前後相同 |
 | `disk` | 執行中最低可用空間 ≥ 5 GiB；低於時後續檢查不再啟動 |
@@ -71,7 +81,7 @@ AMIDST_DEMO_HOME="$HOME/amidst/local/data/demo-owned-v1" AMIDST_ROOT_8CAM="$HOME
 - 輸出資料夾必須是新的或空的。重跑用另一個資料夾名稱。
 - `RESULT.txt` 在 `NOTES.md` 和 `SHA256SUMS` 寫成功後才出現。
 - 腳本不寫 pin、不對 8785／8791 發請求、不付費；`red-b1-demo` 的 G1（會打運行中的 8785）不跑。8795／8796 的監聽 PID 只記錄、不判定。
-- 本次改動專屬的檢查（例如某個修正的逐筆比對）腳本不代為判定；另外做，寫在 `NOTES.md` 的「執行者補充」，不手改 `RESULT.txt`。改完 `NOTES.md` 後重新封存（`RESULT.txt` 被改過會拒絕封存）：
+- 本次改動專屬的檢查（例如某個修正的逐筆比對）腳本不代為判定；另外做，寫在 `NOTES.md` 的「執行者補充」，不手改 `RESULT.txt`。改完 `NOTES.md`（或在資料夾裡新增檔案）後重新封存；其他已封存的檔案（含 `RESULT.txt`）被改過或不見會拒絕：
 
 ```bash
 python3 -B "$SCRATCH/gate/scripts/demo_gate.py" seal --out "$GATE_DIR"
@@ -79,24 +89,30 @@ python3 -B "$SCRATCH/gate/scripts/demo_gate.py" seal --out "$GATE_DIR"
 
 ### 2.3 核准並更新 `~/amidst`
 
-前提：使用者已核准；`RESULT.txt` 最後一行是 `gate-overall … PASS`、修改時間在 24 小時內。**先核對再停服務**：`target` 行的 SHA 要等於 `TARGET_SHA`。
+前提：使用者已核准，gate 的 `RESULT.txt` 在 24 小時內。**停 8785 之前先做完三項唯讀檢查**，任一失敗就停下回報：
 
 ```bash
-head -1 "$GATE_DIR/RESULT.txt" && tail -1 "$GATE_DIR/RESULT.txt" && echo "$TARGET_SHA"
+git -C ~/amidst fetch origin main
 ```
 
+```bash
+env -u AMIDST_ROOT python3 -B "$SCRATCH/gate/scripts/demo_pin.py" verify --gate "$GATE_DIR/RESULT.txt" --head "$TARGET_SHA"
+```
+
+```bash
+git -C ~/amidst merge-base --is-ancestor HEAD "$TARGET_SHA" && git -C ~/amidst status --short && echo FAST_FORWARD_OK
+```
+
+第二項用候選 checkout 的腳本驗「`approve` 會不會接受這份收據」：設定檔每一項全 PASS、`target` 等於 `TARGET_SHA`、必要收據齊全且雜湊相符。第三項要印出 `FAST_FORWARD_OK` 且之前沒有任何狀態行。
+
 1. 8785 若在執行，在它的終端機分頁按 Ctrl-C 停掉（8785 直接從這個工作樹送前端檔案）。
-2. 備份舊 pin（`OLD` 是舊 pin 的短 SHA）：
+2. 備份舊 pin：
 
 ```bash
 cp ~/amidst/local/demo-pin.json ~/amidst/local/demo-pin.$OLD.bak.json
 ```
 
 3. 只快轉到 gate 測過的那個 commit（不要 `pull` 到更新的 main）：
-
-```bash
-git -C ~/amidst fetch origin main
-```
 
 ```bash
 git -C ~/amidst merge --ff-only "$TARGET_SHA"
@@ -108,7 +124,7 @@ git -C ~/amidst merge --ff-only "$TARGET_SHA"
 git -C ~/amidst rev-parse HEAD && git -C ~/amidst status --short
 ```
 
-5. 核准並檢查。`demo_pin.py` 會驗 `RESULT.txt` 列出設定檔的每一項且全 PASS、`target` 等於 HEAD、雜湊與 `SHA256SUMS` 相符。`env -u AMIDST_ROOT` 避免 pin 檔被寫到別處：
+5. 核准並檢查。`approve` 重驗上面第二項的全部內容，並要求 `target` 等於 HEAD。`env -u AMIDST_ROOT` 避免 pin 檔被寫到別處：
 
 ```bash
 cd ~/amidst && env -u AMIDST_ROOT python3 scripts/demo_pin.py approve --approved-by Polalalabear --gate "local/evidence/$(basename "$GATE_DIR")/RESULT.txt" && env -u AMIDST_ROOT -u AMIDST_DEMO_ALLOW_UNPINNED python3 scripts/demo_pin.py check
