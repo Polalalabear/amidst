@@ -752,6 +752,22 @@
       "sha256": "614bef82554bfee8abf28dd3d9ffa0d47fe21b503fab4f96f7539441e9531331",
       "status": "現行；加 q_track_boxes 唯讀端點說明（#771）；登記不等於核准",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/771"
+    },
+    {
+      "id": "D424-DOCS-AGENTS",
+      "path": "AGENTS.md",
+      "ref": "claude/feat-report-paper@3576846fe61d4b2121c00b18854d533fed9decee",
+      "sha256": "5ab301f0889c8560ea0d61ae746b19d5f2010d241afb207404bdc8eec9320f42",
+      "status": "現行；Source-of-truth 加交付規格（D424），最新交接改指 20261128",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "D424-DOCS-CLAUDE",
+      "path": "CLAUDE.md",
+      "ref": "claude/feat-report-paper@3576846fe61d4b2121c00b18854d533fed9decee",
+      "sha256": "6a4ff3691c8a9aa28f74bd6d956a160a0e169def522f279caee48deffc6fadaf",
+      "status": "現行；交接指向改為 20261128（D424）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     }
   ],
   "authorized_changes": [
@@ -1265,6 +1281,20 @@
       "requires_commit": "452194dce7ce7116375c7c25f2c666901ca07a6f",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/771",
       "reason": "加 q_track_boxes 唯讀端點說明（#771）。只改文件敘述，規則不變；登記不等於核准"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "5ab301f0889c8560ea0d61ae746b19d5f2010d241afb207404bdc8eec9320f42",
+      "requires_commit": "3576846fe61d4b2121c00b18854d533fed9decee",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "Source-of-truth 加 REPORT_DELIVERABLE_SPEC（D424 第 3 點），交接指向更新。登記不等於核准"
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "6a4ff3691c8a9aa28f74bd6d956a160a0e169def522f279caee48deffc6fadaf",
+      "requires_commit": "3576846fe61d4b2121c00b18854d533fed9decee",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "交接指向更新為 20261128（D424）。登記不等於核准"
     }
   ]
 }
