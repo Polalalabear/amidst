@@ -1,0 +1,29 @@
+model,level,correct_majority,total,note,scoring,source_path,source_line
+laya_text,L0,54,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,29
+laya_text,L0c,43,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,29
+laya_text,L1,55,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,29
+laya_text,L2,56,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,29
+laya_text,L3,55,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,29
+laya_text,L4,,116,not run,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,29
+laya_typed,L0,49,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,30
+laya_typed,L0c,49,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,30
+laya_typed,L1,56,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,30
+laya_typed,L2,57,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,30
+laya_typed,L3,54,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,30
+laya_typed,L4,,116,not run,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,30
+Qwen 3B,L0,45,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,31
+Qwen 3B,L0c,7,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,31
+Qwen 3B,L1,14,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,31
+Qwen 3B,L2,24,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,31
+Qwen 3B,L3,21,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,31
+Qwen 3B,L4,15,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,31
+Qwen 7B,L0,51,116,p0 only,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,32
+Qwen 7B,L0c,37,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,32
+Qwen 7B,L1,47,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,32
+Qwen 7B,L2,52,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,32
+Qwen 7B,L3,54,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,32
+Qwen 7B,L4,50,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,32
+B1 (KEEP),rule,54,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,34
+FIRST_RED,rule,46,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,34
+NEAREST_RED,rule,56,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,34
+laya_typed,L1,55,116,design-rule rescoring: 8 NO_SEED points counted wrong; primary group per ruling,E8 design §2.2 (NO_SEED counted wrong),docs/specs/REPORT_DELIVERABLE_SPEC.md,82

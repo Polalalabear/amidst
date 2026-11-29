@@ -1,0 +1,59 @@
+{
+  "detector": {
+    "model": "RT-DETR（R18，letterbox），不另做 NMS",
+    "weights_sha256_prefix": "3ba8b5c9…66f0",
+    "source": "docs/specs/Q1Q5_PRODUCT_SPEC.md:94",
+    "runtime": "torch 2.6.0、torchvision 0.21.0（新劇本偵測，Mac MPS）",
+    "runtime_source": "docs/operations/EXP_RUN_732_20261127.md:76"
+  },
+  "frames": {
+    "resolution": "320×180",
+    "rate": "5 Hz（tick 200 ms）",
+    "cameras": 8,
+    "source": "docs/operations/E3_CASES_20261122.md:46"
+  },
+  "scorer": {
+    "file": "src/amidst/evaluation/e3_scoring.py",
+    "sha256": "acacce396f27e0d7c8bf03d527b22272f2622376ed4a43ae6db0842353f87d08"
+  },
+  "experiments": {
+    "E3": {
+      "platform": "Mac（推論與評分）",
+      "model": "gpt-6.1-terra（OpenAI Responses API，經 ApiGuard）",
+      "source": "docs/operations/F4_E3_REPORT_658.md:221"
+    },
+    "E5": {
+      "platform": "Mac",
+      "model": "gpt-6.1-terra",
+      "poll": "2.0 s"
+    },
+    "E6": {
+      "platform": "Mac（偵測用 MPS）",
+      "model": "gpt-6.1-terra",
+      "source": "docs/evaluation/E6_EXECUTION_RECORD_V1.md:49"
+    },
+    "E7": {
+      "platform": "Colab（Python 3.13，NVIDIA L4）＋Mac 重播評分",
+      "models": [
+        "convaiinnovations/laya @246177e5（laya_text、laya_typed）",
+        "Qwen/Qwen2.5-VL-3B-Instruct"
+      ],
+      "source": "docs/evaluation/E7_COLAB_UPLOAD_PACK_SPEC_V1.md:9"
+    },
+    "E8": {
+      "platform": "Colab NVIDIA L4、bf16，notebook 2026-11-28-e8-r4，推論程式 pin 62981f08；評分在 Mac",
+      "models": [
+        "laya_text、laya_typed（convaiinnovations/laya）",
+        "Qwen2.5-VL-3B",
+        "Qwen2.5-VL-7B"
+      ],
+      "source": "docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md:15"
+    },
+    "E8_VEGA": {
+      "platform": "PENDING（Colab GPU，RT-DETR 與 Vega 同卡）",
+      "models": [
+        "Laya Vega 預設 0.8B reader"
+      ]
+    }
+  }
+}

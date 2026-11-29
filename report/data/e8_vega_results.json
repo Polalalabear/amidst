@@ -1,0 +1,43 @@
+{
+  "schema": "report.e8_vega_results.v1",
+  "status": "PENDING",
+  "note": "視覺輪巡實驗結果待交付；欄位為預定結構，數值留空。結果產生後由實驗負責人覆寫本檔（status 改為 COMPLETE）。",
+  "design_source": "docs/operations/E8_VEGA_VISUAL_PATROL_DECISION_20261129.md（定案文件；合併後生效）",
+  "segments": [
+    "E3-C2",
+    "E3-C1",
+    "E6-S03"
+  ],
+  "sampling": "1 Hz，129 次連續判斷＋E3-C2 第 78 tick 診斷 1 次",
+  "groups": {
+    "B1_same_time": {
+      "follow_rate": null,
+      "wrong_person_s": null,
+      "wrong_camera_s": null,
+      "lost_s": null,
+      "blind_false_lock_s": null
+    },
+    "B1_5Hz": {
+      "follow_rate": null,
+      "wrong_person_s": null,
+      "wrong_camera_s": null,
+      "lost_s": null,
+      "blind_false_lock_s": null
+    },
+    "VEGA": {
+      "follow_rate": null,
+      "wrong_person_s": null,
+      "wrong_camera_s": null,
+      "lost_s": null,
+      "blind_false_lock_s": null
+    }
+  },
+  "latency": {
+    "end_to_end_warm_p50_s": null,
+    "end_to_end_warm_p95_s": null,
+    "cold_start_s": null,
+    "expired_rate": null,
+    "hardware": null
+  },
+  "expand_to_28": null
+}
