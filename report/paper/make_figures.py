@@ -216,13 +216,14 @@ def fig_summary(rows):
              ("模擬即時\n（AO-L − B1）", "E5", "AO-L", "B1"),
              ("去錨定新劇本\n（選定組 − B1）", "E6", "DEANCHOR_HIST_SUM", "B1"),
              ("本機決策器\n（laya typed − B1）", "E7", "laya_typed", "B1"),
-             ("資訊分級閉迴路\n（laya typed L2 − B1）", "E8", "B1+laya_typed@L2", "B1")]
+             ("資訊分級閉迴路\n（laya typed L2 − B1）", "E8", "B1+laya_typed@L2", "B1"),
+             ("視覺輪巡 3 段\n（Vega − 同時點 B1）", "E8_VEGA", "VEGA", "B1")]
     d = []
     for _, e, a, b in pairs:
         base = rows if e != "E5" else rows
         bg = g(base, "E3", "B1") if e == "E5" else g(base, e, b)
         d.append((f(g(base, e, a)["follow_rate"]) - f(bg["follow_rate"])) * 100)
-    fig, ax = plt.subplots(figsize=(9, 3.6))
+    fig, ax = plt.subplots(figsize=(10, 3.6))
     ax.bar(range(len(d)), d, color=[AGENT if v < 0 else RULE for v in d])
     ax.axhline(0, color="#333333", lw=0.8)
     for i, v in enumerate(d):
@@ -230,7 +231,81 @@ def fig_summary(rows):
     ax.set_xticks(range(len(d)), [p[0] for p in pairs], fontsize=8.5)
     ax.set_ylabel("跟對率差（百分點）"); ax.grid(axis="y", color=GRID); ax.set_axisbelow(True)
     fig.tight_layout()
-    return save(fig, "fig4_6_summary_follow_rate_gap.jpg")
+    return save(fig, "fig4_8_summary_follow_rate_gap.jpg")
+
+
+def vega_cases() -> list[dict]:
+    with open(DATA / "e8_vega_per_case.csv", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def datapack() -> dict:
+    import json
+    return json.loads((DATA / "datapack.json").read_text(encoding="utf-8"))["values"]
+
+
+SEG_LABEL = {"E3-C1": "困難劇本 C1", "E3-C2": "困難劇本 C2", "E6-S03": "新劇本 S03", "合計（3 段）": "3 段合計"}
+
+
+def fig_vega_cases():
+    rows = vega_cases()
+    segs = [r["segment"] for r in rows if r["group"] == "B1_1HZ"]
+    pick = lambda seg, grp, k: f(next(r for r in rows if r["segment"] == seg and r["group"] == grp)[k])  # noqa: E731
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
+    y = list(range(len(segs)))
+    for ax, key, title, fmt in ((axes[0], "follow_rate", "跟對率（1 Hz，目標可見樣本）", "{:.2f}"),
+                                (axes[1], "wrong_camera_s", "錯鏡秒（1 Hz，每樣本 1 s）", "{:.0f}")):
+        b1 = [pick(s, "B1_1HZ", key) for s in segs]
+        vg = [pick(s, "VEGA_1HZ", key) for s in segs]
+        ax.barh([i - 0.2 for i in y], b1, height=0.38, color=RULE, label="B1（同時點）")
+        ax.barh([i + 0.2 for i in y], vg, height=0.38, color=LOCAL, label="Vega 視覺輪巡")
+        for i in y:
+            ax.text(b1[i], i - 0.2, " " + fmt.format(b1[i]), va="center", fontsize=8)
+            ax.text(vg[i], i + 0.2, " " + fmt.format(vg[i]), va="center", fontsize=8)
+        ax.set_yticks(y, [SEG_LABEL.get(s, s) for s in segs]); ax.invert_yaxis()
+        ax.set_title(title, fontsize=10, loc="left"); ax.grid(axis="x", color=GRID); ax.set_axisbelow(True)
+        ax.set_xlim(0, max(b1 + vg) * 1.2)
+    axes[0].legend(frameon=False, loc="lower right", fontsize=8)
+    fig.tight_layout()
+    return save(fig, "fig4_6_vega_cases.jpg")
+
+
+def fig_vega_choice_latency():
+    v = datapack()
+    val = lambda k: float(v[k]["value"])  # noqa: E731
+    fig, axes = plt.subplots(1, 2, figsize=(10, 3.4), gridspec_kw={"width_ratios": [1, 1.25]})
+    ax = axes[0]
+    n = int(val("E8_VEGA.choice.rounds_2plus"))
+    items = [("永遠選第一個框", val("E8_VEGA.choice.always_first_option_hits"), NEUTRAL),
+             ("倒序探針的選擇", val("E8_VEGA.choice.probe_choice_hits"), "#a5c88f"),
+             ("Vega 的選擇", val("E8_VEGA.choice.vega_choice_hits"), LOCAL),
+             ("均勻隨機期望值", val("E8_VEGA.choice.uniform_random_expected_hits"), "#cccccc")]
+    ax.barh(range(len(items)), [x for _, x, _ in items], color=[c for _, _, c in items])
+    for i, (_, x, _) in enumerate(items):
+        ax.text(x, i, f" {x:g}", va="center", fontsize=8)
+    ax.set_yticks(range(len(items)), [l for l, _, _ in items]); ax.invert_yaxis()
+    ax.set_xlim(0, n); ax.set_xlabel(f"命中輪數（2 個以上候選的 {n} 輪，答案未套用）")
+    ax.set_title("選人能力（開環診斷）", fontsize=10, loc="left", pad=16); ax.grid(axis="x", color=GRID); ax.set_axisbelow(True)
+    ax = axes[1]
+    lat = [("RT-DETR 偵測端 p95", val("E8_VEGA.latency.detector_side_warm_p95_s"), RULE),
+           ("拼圖與題目 p95", val("E8_VEGA.latency.mosaic_warm_p95_s"), NEUTRAL),
+           ("Vega 呼叫 p95", val("E8_VEGA.latency.vega_call_warm_p95_s"), LOCAL),
+           ("端到端 p50", val("E8_VEGA.latency.end_to_end_warm_p50_s"), "#555555"),
+           ("端到端 p95", val("E8_VEGA.latency.end_to_end_warm_p95_s"), "#333333")]
+    ax.barh(range(len(lat)), [x for _, x, _ in lat], color=[c for _, _, c in lat])
+    for i, (_, x, _) in enumerate(lat):
+        ax.text(x, i, f" {x:.3f} s", va="center", fontsize=8)
+    period = val("E8_VEGA.latency.candidate_period_s")
+    tr = ax.get_xaxis_transform()
+    ax.axvline(period, color=AGENT, ls="--", lw=1)
+    ax.text(period, 1.01, f"候選週期 {period:g} s", color=AGENT, fontsize=8, ha="center", transform=tr)
+    ax.axvline(1.0, color="#c62828", ls=":", lw=1)
+    ax.text(1.0, 1.01, "門檻 1 s", color="#c62828", fontsize=8, ha="center", transform=tr)
+    ax.set_yticks(range(len(lat)), [l for l, _, _ in lat]); ax.invert_yaxis(); ax.set_xlim(0, 1.15)
+    ax.set_xlabel("秒（暖機）"); ax.set_title("管線延遲（同一張 GPU 執行偵測與 Vega）", fontsize=10, loc="left", pad=16)
+    ax.grid(axis="x", color=GRID); ax.set_axisbelow(True)
+    fig.tight_layout()
+    return save(fig, "fig4_7_vega_choice_latency.jpg")
 
 
 def build_all() -> dict[str, Path]:
@@ -238,6 +313,7 @@ def build_all() -> dict[str, Path]:
     return {"research_flow": fig_research_flow(), "architecture": fig_architecture(),
             "tracking_flow": fig_tracking_flow(), "hard_groups": fig_hard_groups(rows), "e6": fig_e6(rows),
             "e7": fig_e7(rows), "e8_single": fig_e8_single(), "e8_closed": fig_e8_closed(rows),
+            "vega_cases": fig_vega_cases(), "vega_choice_latency": fig_vega_choice_latency(),
             "summary": fig_summary(rows)}
 
 
