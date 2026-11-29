@@ -80,3 +80,36 @@ def test_l4_pilot_stops_on_either_limit(actual, remaining):
     with pytest.raises(RuntimeError, match='L4_P0_COST_REVIEW_REQUIRED'):
         GPT.pilot_projection(actual, 1, remaining)
     assert GPT.pilot_projection(2, 1, 8) == 10
+
+
+@pytest.mark.parametrize('format_invalid', [False, True])
+def test_l4_pilot_checks_format_before_continuing(tmp_path, format_invalid):
+    valid = '{"answer":"KEEP","confidence":"low","option":null}'
+    requests = [{**req('L4', image_refs={'reference': None, 'frames': {}}), 'request_id': f'req-{i}'}
+                for i in range(10)]
+    pack = SimpleNamespace(groups={GPT.PILOT: requests})
+    sent = []
+
+    def opener(request, *, timeout):
+        sent.append(request)
+        index = len(sent) - 1
+        status = 'incomplete' if index == 0 else 'completed'
+        text = 'not JSON' if index == 1 and format_invalid else valid
+        return io.BytesIO(json.dumps({
+            'id': f'resp_{index}', 'status': status,
+            'output': [{'content': [{'type': 'output_text', 'text': text}]}],
+            'usage': {'input_tokens': 10, 'output_tokens': 3},
+        }).encode())
+
+    transport, _ = GPT.guarded_transport(10, tmp_path / 'ledger', 10, env={'OPENAI_API_KEY': 'fake'}, opener=opener)
+    checkpoint = GPT.execute_group(pack, GPT.PILOT, tmp_path, {'test': True}, transport, pace_seconds=0)
+    if format_invalid:
+        with pytest.raises(RuntimeError, match='L4_P0_FORMAT_REVIEW_REQUIRED'):
+            GPT.validate_pilot(checkpoint, tmp_path, 0, 1, 2)
+    else:
+        GPT.validate_pilot(checkpoint, tmp_path, 0, 1, 2)
+    receipt = json.loads((tmp_path / 'L4_P0_PILOT.json').read_text())
+    assert receipt['format_failures'] == (2 if format_invalid else 1)
+    assert receipt['format_max_failure_rate'] == 0.10
+    GPT.execute_group(pack, GPT.PILOT, tmp_path, {'test': True}, transport, pace_seconds=0)
+    assert len(sent) == 10

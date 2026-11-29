@@ -32,7 +32,7 @@ L4 每個順序計入 1,036 個圖像輸入。D413 台帳基準為已用 USD 48.
 
 模型端只讀請求及 L4 的影像。Mac 評分端透過修正後的 `e8_score_run.py` 讀 Colab 格式 checkpoint，使用同一個 `scoring_only/answer_table.json` 和 `mac_index.json`。報同一組逐點正確率、多數決、三種順序的一致率、位置偏好與格式失敗數，E3／E6 分開列出。GPT 是第一部分的補充比較，沿用 E8 已預登的主要模型及閉迴路選擇。
 
-#785 `5d712cc1` 已合併。`own_box_hits` 現以 `(group, level, perm, request_id)` 為鍵，GPT checkpoint 直接交同一份已修正的 Mac 評分器。輸出路徑與普通 Colab Part 1 相容，GPT 不進預登檢定與主組選擇。#782 的 `NO_SEED` 分數差異另待裁決。
+#785 `5d712cc1` 已合併。`own_box_hits` 現以 `(group, level, perm, request_id)` 為鍵，GPT checkpoint 直接交同一份已修正的 Mac 評分器。輸出路徑與普通 Colab Part 1 相容，GPT 不進預登檢定與主組選擇。D424 第 5 點以預登規則計 8 個 `NO_SEED` 為錯。r1 單點主組為 `laya_typed@L1`，其 H2 未檢定，L2 閉迴路列探索性。
 
 ## D422 dry-run 與預先檢查
 
@@ -51,8 +51,8 @@ PYTHONPATH=src .venv/bin/python -B scripts/evaluation/e8_gpt_part1.py --dry-run 
 ```
 
 - D422 逐筆重新渲染並核對 15 組、1,740 筆，L4 各順序 1,036 張 JPEG 引用。估算 USD 5.209377。D413 基準 USD 48.22，指定後續 LOCAL ledger 新支出 USD 0，預計累計 USD 53.429377。實際支出 USD 0，沒有新增付費帳本列。
-- 受核准的正式執行先跑 L4 p0，估算 USD 1.245906。該組帳本金額超過 USD 2.491812，或實際試跑加剩餘估算超過 USD 10，停止並回 #781。程式保留每筆 Response ID、原始輸出文字、狀態、usage、請求 body hash。`RUN_NOTES.json` 記錄 256／48 token cap、模型、影像 detail、順序與 timeout；固定 `reasoning.effort=medium`（Terra 的預設）。此 reasoning 設定不支援自訂 `temperature`，Responses 請求也未列 `seed`，因此省略。 [Terra 模型規格](https://developers.openai.com/api/docs/models/gpt-6.1-terra) · [GPT-6 相容參數](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6-astra) · [Responses 請求欄位](https://developers.openai.com/api/reference/resources/responses/methods/create)
-- 圖片只從 manifest 註冊的 `part1/ref` 和 `part1/frames` 讀取，驗 SHA、JPEG 檔頭與路徑。假 Responses opener 驗證兩種 parser、傳送 JPEG 的原始位元組、拒絕未列入／越界／內容變動的圖、Colab checkpoint 相容、送出但未落盤時停止，以及兩種 pilot 停止條件。
+- 受核准的正式執行先跑 L4 p0，估算 USD 1.245906。該組帳本金額超過 USD 2.491812，或實際試跑加剩餘估算超過 USD 10，停止並回 #781。L4 p0 另有固定 10% 格式停損。回應狀態非 `completed` 或為 `FORMAT_INVALID` 的請求按聯集計一次，超過 10% 時於其餘 14 組前停止。`L4_P0_PILOT.json` 記錄分子、分母與比例。程式保留每筆 Response ID、原始輸出文字、狀態、usage、請求 body hash。`RUN_NOTES.json` 記錄 256／48 token cap、模型、影像 detail、順序與 timeout；目前核准的組合是 256／48 與 `reasoning.effort=medium`。48 tokens 包含推理，可能截斷 L1–L4 的回答。輸出設定待 #781 協調者裁定，正式執行延後。此 reasoning 設定不支援自訂 `temperature`，Responses 請求也未列 `seed`，因此省略。 [Terra 模型規格](https://developers.openai.com/api/docs/models/gpt-6.1-terra) · [GPT-6 相容參數](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6-astra) · [Responses 請求欄位](https://developers.openai.com/api/reference/resources/responses/methods/create)
+- 圖片只從 manifest 註冊的 `part1/ref` 和 `part1/frames` 讀取，驗 SHA、JPEG 檔頭與路徑。假 Responses opener 驗證兩種 parser、傳送 JPEG 的原始位元組、拒絕未列入／越界／內容變動的圖、Colab checkpoint 相容、送出但未落盤時停止，以及 pilot 成本、格式停損。
 - LOCAL 收據 `local/evidence/d422-e8-gpt-dry-run-20261129/`。`PRECHECK.json`、`RUN_NOTES.json`、`STATUS.json` 與 `MANIFEST.sha256` 可由上述指令重建。真實 L4 p0 帳本金額、整輪模型結果和實際 API 接受度留待核准後驗證。
 
 ## 估算的 LOCAL 依據

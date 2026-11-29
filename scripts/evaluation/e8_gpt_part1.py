@@ -21,6 +21,7 @@ from e6_arms_run import MODEL, atomic_write_json, cumulative_check, guarded_tran
 
 LEVELS = ('L0', 'L1', 'L2', 'L3', 'L4')
 PILOT = ('L4', 'p0')
+PILOT_MAX_FORMAT_FAILURE_RATE = 0.10
 MAX_USD = 10.0
 IMAGE_DETAIL = 'high'
 REASONING_EFFORT = 'medium'
@@ -172,10 +173,30 @@ def execute_group(pack, key, output, fingerprint, transport, *, pace_seconds=1.0
     return save_group_checkpoint(output, MODEL, '_'.join(key), result, fingerprint)
 
 
+def pilot_format_receipt(checkpoint):
+    records = json.loads(checkpoint.read_text())['result']['records']
+    failures = sum(row['response_status'] != 'completed' or row['error'] == 'FORMAT_INVALID'
+                   for row in records)
+    rate = failures / len(records)
+    return {'format_total': len(records), 'format_failures': failures, 'format_failure_rate': rate,
+            'format_max_failure_rate': PILOT_MAX_FORMAT_FAILURE_RATE}
+
+
 def pilot_projection(actual, estimated, remaining):
     if actual > 2 * estimated or actual + remaining > MAX_USD:
         raise RuntimeError('L4_P0_COST_REVIEW_REQUIRED')
     return round(actual + remaining, 6)
+
+
+def validate_pilot(checkpoint, output, actual, estimated, remaining):
+    receipt = pilot_format_receipt(checkpoint)
+    atomic_write_json(output / 'L4_P0_PILOT.json', {
+        **receipt, 'estimate_usd': estimated, 'actual_ledger_usd': actual,
+        'projected_total_usd': round(actual + remaining, 6),
+    })
+    if receipt['format_failure_rate'] > PILOT_MAX_FORMAT_FAILURE_RATE:
+        raise RuntimeError('L4_P0_FORMAT_REVIEW_REQUIRED')
+    pilot_projection(actual, estimated, remaining)
 
 
 def precheck(pack, output, estimates, baseline, ledger_dirs, fingerprint):
@@ -208,7 +229,8 @@ def run(args):
         params = {'model': MODEL, 'store': False, 'image_detail': IMAGE_DETAIL, 'output_caps': {'L0': 256, 'L1-L4': 48},
                   'reasoning_effort': REASONING_EFFORT, 'temperature': 'OMITTED_UNSUPPORTED_WITH_REASONING',
                   'seed': 'OMITTED_NOT_DOCUMENTED_IN_RESPONSES',
-                  'timeout_s': args.timeout, 'level_order': [list(key) for key in keys]}
+                  'timeout_s': args.timeout, 'level_order': [list(key) for key in keys],
+                  'pilot_max_format_failure_rate': PILOT_MAX_FORMAT_FAILURE_RATE}
         pins = {name: sha((REPO / name).read_bytes()) for name in ('scripts/evaluation/e8_gpt_part1.py',
                 'src/amidst/evaluation/e8_requests.py', 'src/amidst/evaluation/e8_score.py', 'scripts/evaluation/e8_score_run.py')}
         head = subprocess.check_output(['git', '-C', str(REPO), 'rev-parse', 'HEAD'], text=True).strip()
@@ -233,14 +255,12 @@ def run(args):
                     raise RuntimeError('RUN_COST_REVIEW_REQUIRED')
                 other_spend = sum(ledger_total(path) for group, path in group_ledgers.items() if group != key)
                 transport, _ = guarded_transport(MAX_USD - other_spend, group_ledgers[key], args.timeout)
-                execute_group(pack, key, output, fingerprint, transport)
+                checkpoint = execute_group(pack, key, output, fingerprint, transport)
                 if key == PILOT:
                     estimated = sum(estimates[PILOT][0].values())
                     actual = ledger_total(group_ledgers[PILOT])
                     remaining = sum(sum(estimates[k][0].values()) for k in keys if k != PILOT)
-                    projected = pilot_projection(actual, estimated, remaining)
-                    atomic_write_json(output / 'L4_P0_PILOT.json', {'estimate_usd': estimated, 'actual_ledger_usd': actual,
-                                                                    'projected_total_usd': projected})
+                    validate_pilot(checkpoint, output, actual, estimated, remaining)
             atomic_write_json(output / 'STATUS.json', {'status': 'COMPLETE'})
         except (Exception, SystemExit, KeyboardInterrupt) as exc:
             atomic_write_json(output / 'STATUS.json', {'status': 'STOPPED', 'reason': str(exc)})
