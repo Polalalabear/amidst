@@ -1,0 +1,13 @@
+# TeX auxiliary files (build_latex.py writes them to a temporary directory; these cover a manual latexmk run)
+*.aux
+*.log
+*.toc
+*.lof
+*.lot
+*.out
+*.fls
+*.fdb_latexmk
+*.xdv
+*.synctex.gz
+*.bbl
+*.blg

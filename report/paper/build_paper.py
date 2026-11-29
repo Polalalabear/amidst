@@ -7,6 +7,7 @@ report/paper/amidst_q1q5_report.docx. Requires python-docx and matplotlib (pip i
 Every number in the text comes from report/data/datapack.json or the CSV tables, which record the
 source file and line on main. Open the .docx in Word and press F9 (or accept "update fields") to fill
 the table of contents, list of figures and list of tables.
+The LaTeX/PDF version (report/paper/build_latex.py) runs the same content functions (BODY) with a LaTeX writer.
 """
 from __future__ import annotations
 
@@ -29,6 +30,9 @@ import docx_lib as L  # noqa: E402
 OUT = HERE / "amidst_q1q5_report.docx"
 TITLE = "多鏡頭監視影像的目標搜尋、追蹤與換鏡決策：規則方法與 Agent 決策器的實證比較"
 CN_NUM = "一二三四五六七八九十"
+# Fields the author fills in by hand. The .docx shows underscores; the LaTeX version turns each into a macro.
+FIELDS = {"school": "學校", "department": "系所", "advisor": "指導教授", "student": "學生姓名", "student_id": "學號",
+          "date": "日期", "ack1": "致謝人名一", "ack2": "致謝人名二", "ack3": "致謝人名三"}
 
 
 # ------------------------------------------------------------------ data access
@@ -51,13 +55,50 @@ def load():
 class Paper:
     def __init__(self):
         self.dp, self.t, self.figs, self.vega = load()
-        self.doc = L.new_document()
+        self.doc = self.new_output()
         self.used: dict[str, str] = {}
         self.table_sources: list[tuple[str, str, str]] = []
         self.refs: dict[str, int] = {}
         self.chapter = 0
         self.sec2 = self.sec3 = 0
         self.fig_n = self.tab_n = self.eq_n = 0
+
+    # -------------------------------------------------------------- output (docx; build_latex.py overrides these)
+    def new_output(self):
+        return L.new_document()
+
+    def blank(self, field: str) -> str:
+        """A field the author fills in by hand (cover / acknowledgements); see FIELDS."""
+        if field not in FIELDS:
+            raise SystemExit(f"unknown field {field}")
+        return "＿＿＿＿＿＿"
+
+    def front_section(self):
+        L.new_section(self.doc, header_text=None, page_fmt="lowerRoman", start=1)
+
+    def front_h1(self, text: str):
+        self.doc.add_paragraph(text, style="Heading 1")
+
+    def page_break(self):
+        L.page_break(self.doc)
+
+    def plain_heading(self, text: str, level: int):
+        """Unnumbered heading inside the appendix (listed in the table of contents)."""
+        self.doc.add_paragraph(text, style=f"Heading {level}")
+
+    def raw_table(self, header, rows, widths=None, size=10.5):
+        """Table without a numbered caption (appendix listings)."""
+        L.table(self.doc, header, rows, widths, size=size)
+
+    def toc_pages(self):
+        for title, instr, ph in (("目錄", 'TOC \\o "1-3" \\h \\z \\u', "（開啟檔案時請選擇更新功能變數，或按 F9 產生目錄）"),
+                                 ("圖目錄", 'TOC \\h \\z \\t "圖名,1"', "（按 F9 產生圖目錄）"),
+                                 ("表目錄", 'TOC \\h \\z \\t "表名,1"', "（按 F9 產生表目錄）")):
+            L.page_break(self.doc)
+            self.doc.add_paragraph(title, style="前置標題")  # same look as Heading 1, not listed in the TOC
+            p = self.doc.add_paragraph()
+            p.paragraph_format.first_line_indent = Pt(0)
+            L.add_field(p, instr, ph)
 
     # -------------------------------------------------------------- numbers
     def v(self, key: str, fmt: str | None = None) -> str:
@@ -205,17 +246,16 @@ def cover(P: Paper):
 
 
 def front_matter(P: Paper):
-    d = P.doc
-    L.new_section(d, header_text=None, page_fmt="lowerRoman", start=1)
-    d.add_paragraph("誌謝", style="Heading 1")
-    P.p("本專題得以完成，首先感謝指導教授＿＿＿＿＿＿老師在研究方向、實驗設計與論文寫作上的耐心指導，"
+    P.front_section()
+    P.front_h1("誌謝")
+    P.p(f"本專題得以完成，首先感謝指導教授{P.blank('advisor')}老師在研究方向、實驗設計與論文寫作上的耐心指導，"
         "尤其提醒我們「每個答案都要能追溯到原始證據」與「先寫下要驗證的假設，再動手實作」，成為整個專題的工作原則。")
-    P.p("感謝＿＿＿＿＿＿、＿＿＿＿＿＿與＿＿＿＿＿＿在情境設計、標註檢查與展示演練中提供的協助，"
+    P.p(f"感謝{P.blank('ack1')}、{P.blank('ack2')}與{P.blank('ack3')}在情境設計、標註檢查與展示演練中提供的協助，"
         "也感謝家人與同學在專題期間的支持。專題過程使用了多種 AI 工具輔助程式開發與文件整理（見第五章），"
         "所有實驗數字均由程式自原始紀錄重算並逐一核對來源，文責由作者自負。")
 
-    L.page_break(d)
-    d.add_paragraph("摘要", style="Heading 1")
+    P.page_break()
+    P.front_h1("摘要")
     e3wp, e3a2 = P.gv("E3", "B1", "wrong_person_s"), P.gv("E3", "A2", "wrong_person_s")
     P.p("監視系統常需要在多台攝影機之間找到符合條件的人，並在目標離開畫面時判斷下一台該看哪裡。"
         "本專題建立一套多鏡頭目標搜尋與追蹤系統，涵蓋五項功能：依條件找攝影機（Q1）、在畫面中找人（Q2）、"
@@ -233,21 +273,16 @@ def front_matter(P: Paper):
         f"最後的視覺輪巡實驗讓可看圖的本機小型模型自主選人：題目修正後，2 個以上候選的 {P.v('E8_VEGA.stop.rounds_2plus')} 輪全部棄答，"
         f"觸發預先宣告的停止規則，開環選擇命中 {P.v('E8_VEGA.choice.vega_choice_hits')}／{P.v('E8_VEGA.choice.rounds_2plus')}，"
         f"接近隨機期望的 {P.v('E8_VEGA.choice.uniform_random_expected_hits')}；"
-        f"端到端暖機延遲 p50／p95 為 {P.v('E8_VEGA.latency.end_to_end_warm_p50_s', '.3f')}／{P.v('E8_VEGA.latency.end_to_end_warm_p95_s', '.3f')} 秒，延遲可行。")
+        f"端到端暖機延遲 p50／p95 為 {P.v('E8_VEGA.latency.end_to_end_warm_p50_s', '.3f')}／{P.v('E8_VEGA.latency.end_to_end_warm_p95_s', '.3f')} 秒，延遲可行。"
+        f"換用雲端看圖模型的補充實驗中，同樣的單次選人命中 {P.v('E8B.OAI.hits')}／{P.v('E8B.OAI.rounds_2plus')}，判定可用；"
+        f"本機 Qwen 7B 為 {P.v('E8B.QWEN7B.hits')}／{P.v('E8B.QWEN7B.rounds_2plus')}，判定不可用；這是單點選人，不是追蹤閉迴路。")
     P.p("綜合而言，在本研究的場景與配置下，規則方法 B1 的整體表現最好，展示系統以 B1 為預設；"
         "Agent 的主要失敗來自目標不在畫面時仍選人與錯選鏡頭，而不是單張影格的辨識能力。"
         "本研究也提供可重現的實驗數據資料包與預先登記流程，作為後續驗證「何時採用模型建議」等改良策略的基礎。")
-    L.para(d, "**關鍵詞：多鏡頭追蹤、換鏡決策、RT-DETR、規則方法、Agent 決策器、視覺語言模型、預先登記、可追溯性**",
-           indent=False)
+    P.p("**關鍵詞：多鏡頭追蹤、換鏡決策、RT-DETR、規則方法、Agent 決策器、視覺語言模型、預先登記、可追溯性**",
+        indent=False)
 
-    for title, instr, ph in (("目錄", 'TOC \\o "1-3" \\h \\z \\u', "（開啟檔案時請選擇更新功能變數，或按 F9 產生目錄）"),
-                             ("圖目錄", 'TOC \\h \\z \\t "圖名,1"', "（按 F9 產生圖目錄）"),
-                             ("表目錄", 'TOC \\h \\z \\t "表名,1"', "（按 F9 產生表目錄）")):
-        L.page_break(d)
-        d.add_paragraph(title, style="前置標題")  # same look as Heading 1, not listed in the TOC
-        p = d.add_paragraph()
-        p.paragraph_format.first_line_indent = Pt(0)
-        L.add_field(p, instr, ph)
+    P.toc_pages()
 
 
 # ------------------------------------------------------------------ chapter 1
@@ -450,7 +485,7 @@ def chapter4(P: Paper):
            ["去錨定與歷史實驗", "減少跟錯後的錨定能否改善 Agent，並勝過規則", "新劇本 12 段", "去錨定 vs 原版；改良組 vs B1", "無法判斷；不成立"],
            ["本機決策器延遲實驗", "低延遲本機模型能否取代雲端 Agent", "困難劇本 16 段", "laya vs B1", "探索性（不公平對照）"],
            ["資訊分級公平對照實驗", "給本機模型不少於規則的資訊後是否優於規則", "28 段、116 點", "各模型 vs 同級規則；閉迴路 vs B1", "無法判斷；主組閉迴路未檢定"],
-           ["視覺輪巡實驗", "看圖的本機小型模型自主輪巡能否減少錯鏡", "3 段", "Vega vs B1（同時點）", "停止規則觸發；延遲可行"]],
+           ["視覺輪巡實驗", "看圖的本機小型模型自主輪巡能否減少錯鏡", "3 段", "Vega vs B1（同時點）；補充換看圖模型", "停止規則觸發；延遲可行；補充：雲端模型單次選人可用、本機 Qwen 7B 不可用"]],
           [3.2, 4.2, 2.2, 2.6, 2.4], size=9.5)
     P.p("所有實驗都遵守相同原則：輸入與偵測先凍結並記錄雜湊；評分器檔案雜湊固定；"
         "Agent 組的費用、延遲與失敗呼叫逐筆記錄；失敗的呼叫照預登算錯，不排除、不重跑。")
@@ -496,7 +531,7 @@ def chapter4(P: Paper):
     P.h2("困難劇本對照實驗（完全開放 Agent 與模擬即時）")
     P.h3("設計")
     P.p(f"依附整合的結果引出一個問題：若讓 Agent 完全接管決策、只以中性追蹤器延續它選的框，表現是否會改善？"
-        "AO 組由 Agent 每 {P.v('e5.poll_s')} 秒或失聯時決策，可從所有偵測（含低分、顏色不符）中選擇；AO-L 是同一設計的模擬即時版本，"
+        f"AO 組由 Agent 每 {P.v('e5.poll_s')} 秒或失聯時決策，可從所有偵測（含低分、顏色不符）中選擇；AO-L 是同一設計的模擬即時版本，"
         "答案在提問時間加上實測延遲後才生效，若屆時框已無法串回提問時刻則記為過期、不套用。"
         "AO 重複 3 次，AO-L 重複 1 次，與 B1 比較。另以零費用重算一個「延遲歸零」的近似版本，把 AO-L 的既有答案提前套用。")
     P.h3("指標")
@@ -740,6 +775,25 @@ def chapter4(P: Paper):
         f"週期 {P.v('E8_VEGA.r1.latency.candidate_period_s')} 秒，第二輪較快，主要因為題目變短與計時範圍修正。"
         "擴跑門檻中延遲與失聯兩項通過，跟對率與錯鏡兩項未通過，因此不擴大到 28 段。")
     P.fig("vega_choice_latency", "視覺輪巡實驗第二輪的開環選人命中與管線延遲分解")
+    P.h3("補充實驗：換用其他看圖模型")
+    P.p("Vega 停止後，另做一組預先登記的補充實驗，檢查「看圖選人」做不到是 Vega 這個模型的問題，還是這種輸入設計本身的問題。"
+        "沿用第二輪的 3 段劇本、拼圖、題目文字、候選與評分器，只換看圖模型：雲端的 "
+        f"{P.v('E8B.OAI.model')}（經 API 預算守門員呼叫）與本機的 Qwen2.5-VL-7B。"
+        "主要指標是 2 個以上候選的輪中選中合格框的次數，以單尾二項檢定對照均勻隨機的期望值，兩組以 Holm 法校正。")
+    trows = []
+    for g, label in (("OAI", "雲端模型"), ("QWEN7B", "本機 Qwen 7B")):
+        trows.append([label, f"{P.v(f'E8B.{g}.hits')}／{P.v(f'E8B.{g}.rounds_2plus')}", P.v(f"E8B.{g}.uniform_expected"),
+                      P.v(f"E8B.{g}.always_first_option_hits"), P.v(f"E8B.{g}.p_one_tailed", ".3g"),
+                      "可用於選人" if P.v(f"E8B.{g}.verdict") == "USABLE" else "不可用於選人"])
+    tb = P.tab("補充實驗：兩種看圖模型的單次選人命中（2 個以上候選的輪）", ["模型", "命中", "隨機期望", "永遠選第一框", "單尾 p", "判定"],
+               trows, [2.5, 2.0, 2.0, 2.8, 1.8, 2.5], source="report/data/e8_vega_results.json:/e8b/groups")
+    P.p(f"結果如{tb}：雲端模型命中 {P.v('E8B.OAI.hits')}／{P.v('E8B.OAI.rounds_2plus')}，遠高於隨機期望 {P.v('E8B.OAI.uniform_expected')} "
+        f"與永遠選第一框的 {P.v('E8B.OAI.always_first_option_hits')}，Holm 校正後通過，判定可用於選人；"
+        f"本機 Qwen 7B 命中 {P.v('E8B.QWEN7B.hits')}／{P.v('E8B.QWEN7B.rounds_2plus')}，與隨機期望無法區分（p = {P.v('E8B.QWEN7B.p_one_tailed', '.3f')}），"
+        f"判定不可用於選人。雲端模型 {P.v('E8B.OAI.calls')} 次呼叫共花費 {P.v('E8B.OAI.cost_usd', '.4f')} 美元，"
+        f"API 回應 p95 約 {P.v('E8B.OAI.api_s_p95', '.1f')} 秒，換算端到端 p95 為 {P.v('E8B.OAI.end_to_end_p95_s', '.1f')} 秒，超過 1 秒的即時門檻。"
+        "這個結果只回答「單次看圖能不能選對人」：它說明輸入設計本身可行，Vega 失敗在模型能力；"
+        "但它不是追蹤閉迴路，把看圖選人接回追蹤器後何時採用、如何避免一次錯選被延續，仍是未解決的問題。")
     P.h3("討論")
     P.p(f"在本研究的輸入設計下，{P.v('E8_VEGA.design.reader')} 的本機小型視覺模型不能用於選人：題目被截斷時它只依選項位置作答，"
         "題目修正後則全部棄答，而它若被迫作答的選擇也接近隨機。另一方面，偵測與模型在同一張 GPU 上的端到端延遲約半秒，"
@@ -794,7 +848,10 @@ def chapter5(P: Paper):
                f"可看圖的本機小型模型（Vega {P.v('E8_VEGA.design.reader')}）自主輪巡時，題目修正後 2 個以上候選的輪全部棄答，"
                f"觸發預先宣告的停止規則，選擇命中接近隨機，跟對 {P.v('E8_VEGA.VEGA.correct_samples')}／{P.v('E8_VEGA.VEGA.visible_samples')}"
                f" 遠低於規則的 {P.v('E8_VEGA.B1_same_time.correct_samples')}／{P.v('E8_VEGA.B1_same_time.visible_samples')}："
-               "本機小型視覺模型不能用於選人；但同一張 GPU 上偵測加模型的端到端延遲約半秒，延遲可行。"])
+               "本機小型視覺模型不能用於選人；但同一張 GPU 上偵測加模型的端到端延遲約半秒，延遲可行。",
+               f"換用雲端看圖模型的補充實驗中，單次看圖選人命中 {P.v('E8B.OAI.hits')}／{P.v('E8B.OAI.rounds_2plus')}，判定可用；"
+               f"本機 Qwen 7B 命中 {P.v('E8B.QWEN7B.hits')}／{P.v('E8B.QWEN7B.rounds_2plus')}，與隨機無法區分。"
+               "這只是單點選人，不是追蹤閉迴路；把看圖選人接回追蹤的問題仍在。"])
     P.h2("研究限制")
     P.bullets(["影像來自合成三維場景，人物動作與外觀變化少於真實監視畫面；結論限於本研究的場景、劇本與配置。",
                "系統不做身分確認，跨鏡頭結果只是條件相符的候選；拓撲圖不代表可通行性。",
@@ -835,17 +892,16 @@ def chapter5(P: Paper):
 def references(P: Paper):
     P.h1("參考文獻", numbered=False, header="參考文獻")
     for key, n in sorted(P.refs.items(), key=lambda kv: kv[1]):
-        L.para(P.doc, f"[{n}] {REFS[key]}", style="參考文獻")
+        P.p(f"[{n}] {REFS[key]}", style="參考文獻")
 
 
 def appendices(P: Paper):
-    d = P.doc
     P.h1("附錄", numbered=False, header="附錄")
     P.chapter = "附"
 
-    d.add_paragraph("附錄一　實驗名稱與內部代號對照", style="Heading 2")
+    P.plain_heading("附錄一　實驗名稱與內部代號對照", 2)
     P.p("正文以描述性名稱稱呼各實驗；原始紀錄與資料包使用下列代號。", indent=True)
-    L.table(d, ["正文名稱", "資料包代號", "組別代號"],
+    P.raw_table(["正文名稱", "資料包代號", "組別代號"],
             [["困難劇本對照實驗（依附整合）", "E3", "B1、B2、A1、A2、A3"],
              ["困難劇本對照實驗（完全開放 Agent、模擬即時）", "E5", "AO、AO-L"],
              ["去錨定與歷史實驗", "E6", "AO_ORIG、DEANCHOR、DEANCHOR_HIST_SUM、NO_IMAGE、NO_SPATIAL、R-N"],
@@ -853,42 +909,41 @@ def appendices(P: Paper):
              ["資訊分級公平對照實驗", "E8（r1）", "L0–L4、FIRST_RED、NEAREST_RED、SELECTED"],
              ["視覺輪巡實驗", "E8 Vega（第二輪 r2 有效；第一輪 r1 部分有效）", "VEGA、VEGA_PERIOD、B1、B1_5Hz"]], [6.0, 2.4, 6.2], size=10)
 
-    page = L.page_break
-    page(d)
-    d.add_paragraph("附錄二　困難劇本對照實驗逐段結果", style="Heading 2")
+    P.page_break()
+    P.plain_heading("附錄二　困難劇本對照實驗逐段結果", 2)
     P.p("每段每組的指標；Agent 組為 3 次的平均，決策點為多數決。來源：report/data/hard_scenario_per_segment.csv。")
     rows = [[r["segment"].split("-", 1)[-1], r["category"], r["group"], r["wrong_person_s"], r["follow_rate"], r["lost_s"],
              r["blind_false_lock_s"], f"{r['dp_correct']}/{r['dp_total']}", f"{r['wrong_switches']}/{r['total_switches']}"]
             for r in P.t["hard_scenario_per_segment.csv"]]
     lines = sorted({r["source_line"] for r in P.t["hard_scenario_per_segment.csv"]}, key=int)
     P.table_sources.append(("附錄二", "困難劇本逐段結果", f"{P.t['hard_scenario_per_segment.csv'][0]['source_path']}:{lines[0]}–{lines[-1]}"))
-    L.table(d, ["段", "類", "組", "錯人秒", "跟對率", "失聯秒", "盲區誤鎖秒", "決策點", "錯誤切鏡／總切鏡"], rows,
+    P.raw_table(["段", "類", "組", "錯人秒", "跟對率", "失聯秒", "盲區誤鎖秒", "決策點", "錯誤切鏡／總切鏡"], rows,
             [1.6, 0.8, 1.0, 1.5, 1.5, 1.4, 1.8, 1.5, 2.6], size=9)
 
-    d.add_paragraph("附錄二之二　視覺輪巡實驗逐段結果", style="Heading 3")
+    P.plain_heading("附錄二之二　視覺輪巡實驗逐段結果", 3)
     P.p("第二輪各段 × 各組的指標（1 Hz 組每樣本 1 秒；週期組與 5 Hz 組以 0.2 秒為單位）。來源：report/data/e8_vega_per_case.csv。")
     vlab = {"E3-C1": "困難 C1", "E3-C2": "困難 C2", "E6-S03": "新劇本 S03"}
     rows = [[vlab.get(r["segment"], r["segment"]), r["group"], r["follow_rate"], r["wrong_camera_s"], r["wrong_person_only_s"],
              r["lost_s"], r["false_lock_s"], r["visible_s"]] for r in P.t["e8_vega_per_case.csv"]]
     P.table_sources.append(("附錄二之二", "視覺輪巡實驗逐段結果", "report/data/e8_vega_results.json:/r2/per_case、/r2/groups"))
-    L.table(d, ["段", "組", "跟對率", "錯鏡秒", "鏡對人錯秒", "失聯秒", "盲區誤鎖秒", "可見秒"], rows,
+    P.raw_table(["段", "組", "跟對率", "錯鏡秒", "鏡對人錯秒", "失聯秒", "盲區誤鎖秒", "可見秒"], rows,
             [2.4, 2.4, 1.5, 1.5, 1.8, 1.4, 1.8, 1.5], size=9)
 
-    page(d)
-    d.add_paragraph("附錄三　數字來源表", style="Heading 2")
+    P.page_break()
+    P.plain_heading("附錄三　數字來源表", 2)
     P.p("下表列出正文引用的每個數字及其來源（檔案路徑相對於專案根目錄，冒號後為行號；JSON 檔冒號後為 JSON 指標）。"
         "數字項目欄使用資料包的鍵名，其中的實驗代號對照見附錄一。表格的來源列於表末；資料包的 number_sources.csv 另列出全部數字與原文片段，由 build_data.py 建置時自動核對。")
     used_rows = [[k, str(P.dp[k]["value"]) if k in P.dp else "（表格欄位）", src] for k, src in sorted(P.used.items())]
-    L.table(d, ["數字項目", "值", "來源（檔案:行）"], used_rows, [5.0, 3.6, 6.0], size=8.5)
+    P.raw_table(["數字項目", "值", "來源（檔案:行）"], used_rows, [5.0, 3.6, 6.0], size=8.5)
     P.p("各表格的來源：")
-    L.table(d, ["表", "標題", "來源"], [[a, b, c] for a, b, c in P.table_sources], [1.8, 6.0, 6.8], size=9)
+    P.raw_table(["表", "標題", "來源"], [[a, b, c] for a, b, c in P.table_sources], [1.8, 6.0, 6.8], size=9)
 
-    page(d)
-    d.add_paragraph("附錄四　實驗數據資料包與重現", style="Heading 2")
+    P.page_break()
+    P.plain_heading("附錄四　實驗數據資料包與重現", 2)
     P.p("資料包位於 report/data/，以 python report/data/build_data.py 自專案文件重建；報告以 python report/paper/build_paper.py 重產。"
         f"評分器檔案為 src/amidst/evaluation/e3_scoring.py，SHA-256 為 {P.v('scorer.sha256')}。"
         "原始影像、逐 tick 紀錄、模型輸出與正解只保存在本機證據目錄（不進版本控制），下表列出相對路徑與雜湊。")
-    L.table(d, ["檔案", "內容"],
+    P.raw_table(["檔案", "內容"],
             [["group_results.csv", "各實驗逐組彙總指標與來源行號"], ["hard_scenario_per_segment.csv", "困難劇本 16 段 × 各組逐段結果"],
              ["e8_single_point.csv", "資訊分級實驗第一部分：模型 × 資訊級別答對點數"], ["hypotheses.csv", "各預登假設的估計、區間、p 值與判定"],
              ["e6_components.csv", "去錨定實驗主要假設的四個元件"], ["latency.csv、costs.csv", "延遲與費用（並列口徑）"],
@@ -897,21 +952,19 @@ def appendices(P: Paper):
              ["e8_vega_results.json", "視覺輪巡實驗結果（兩輪，第二輪為最終；由實驗流程產生，資料包只讀不改）"],
              ["e8_vega_per_case.csv", "視覺輪巡實驗第二輪逐段 × 各組結果與合計"]], [5.2, 9.4], size=9.5)
     ev = P.t["evidence_index.csv"]
-    L.table(d, ["實驗", "本機相對路徑", "SHA-256", "可否重建"],
-            [[r["experiment"], r["local_path"], r["sha256"], r["rebuildable"]] for r in ev], [1.2, 5.6, 5.4, 2.4], size=7.5)
+    P.raw_table(["實驗", "本機相對路徑", "SHA-256", "可否重建"],
+                [[r["experiment"], r["local_path"], r["sha256"], r["rebuildable"]] for r in ev], [1.2, 5.6, 5.4, 2.4], size=7.5)
+
+
+# Everything after the cover, in order. build_latex.py runs the same functions with a LaTeX writer.
+BODY = (front_matter, chapter1, chapter2, chapter3, chapter4, chapter5, references, appendices)
 
 
 def main():
     P = Paper()
     cover(P)
-    front_matter(P)
-    chapter1(P)
-    chapter2(P)
-    chapter3(P)
-    chapter4(P)
-    chapter5(P)
-    references(P)
-    appendices(P)
+    for part in BODY:
+        part(P)
     P.doc.core_properties.title = TITLE
     P.doc.core_properties.author = ""
     P.doc.core_properties.last_modified_by = ""

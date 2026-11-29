@@ -1,0 +1,1509 @@
+%% 由 report/paper/build_latex.py 自動產生，請勿手改正文；內容與 amidst_q1q5_report.docx 同源。
+%% 重編：cd report/paper/latex && latexmk -xelatex amidst_q1q5_report.tex
+%%       （或在專案根目錄執行 python report/paper/build_latex.py --pdf）
+\documentclass[12pt,a4paper,openany,fontset=none,zihao=-4]{ctexrep}
+
+%% ===== 使用者自填欄位：把大括號裡的 \FieldBlank 換成實際內容（例如 \newcommand{\SchoolName}{國立○○大學}） =====
+\newcommand{\FieldBlank}[1][8em]{\underline{\hspace{#1}}}
+\newcommand{\SchoolName}{\FieldBlank 大學}  % 學校
+\newcommand{\DepartmentName}{\FieldBlank 學系}  % 系所
+\newcommand{\AdvisorName}{\FieldBlank}  % 指導教授
+\newcommand{\StudentName}{\FieldBlank}  % 學生姓名
+\newcommand{\StudentID}{\FieldBlank}  % 學號
+\newcommand{\ReportDate}{中華民國\FieldBlank[3em]年\FieldBlank[2em]月}  % 日期
+\newcommand{\AckNameOne}{\FieldBlank[5em]}  % 致謝人名一
+\newcommand{\AckNameTwo}{\FieldBlank[5em]}  % 致謝人名二
+\newcommand{\AckNameThree}{\FieldBlank[5em]}  % 致謝人名三
+%% ================================================================================================
+
+\usepackage{fontspec}
+\setmainfont{Times New Roman}[Ligatures=TeXOff]  % quotes and dashes print exactly as in the .docx
+\setCJKmainfont{Songti TC}[BoldFont=* Bold]
+\setCJKsansfont{Heiti TC}
+\setCJKmonofont{Heiti TC}
+\usepackage[a4paper,top=2.54cm,bottom=2.54cm,left=3.17cm,right=3.17cm,headheight=15pt,headsep=0.8cm,footskip=1.2cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{seqsplit}
+\usepackage{enumitem}
+\usepackage[section]{placeins}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage[titles]{tocloft}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={多鏡頭監視影像的目標搜尋、追蹤與換鏡決策：規則方法與 Agent 決策器的實證比較},pdfauthor={}}
+
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+\counterwithout{equation}{chapter}
+\renewcommand{\theequation}{\arabic{equation}}
+\setlength{\parskip}{0pt}
+\setlength{\tabcolsep}{3pt}
+\setlength{\LTcapwidth}{\textwidth}
+\renewcommand{\arraystretch}{1.15}
+
+\ctexset{
+  contentsname={目錄}, listfigurename={圖目錄}, listtablename={表目錄},
+  figurename={圖}, tablename={表}, bibname={參考文獻}, appendixname={附錄},
+  chapter={name={第,章}, number={\chinese{chapter}}, aftername={　}, format={\centering\bfseries\fontsize{16}{24}\selectfont},
+           beforeskip={0pt}, afterskip={18pt}, pagestyle={fancy}, tocline={\CTEXifname{\CTEXthechapter　}{}#2}},
+  section={aftername={　}, format={\raggedright\bfseries\fontsize{14}{20}\selectfont}, beforeskip={12pt}, afterskip={6pt}},
+  subsection={aftername={　}, format={\raggedright\bfseries\fontsize{12}{18}\selectfont}, beforeskip={12pt}, afterskip={6pt}},
+}
+\renewcommand{\cftchapnumwidth}{0pt}
+\renewcommand{\cftsecnumwidth}{3em}
+\renewcommand{\cftsubsecnumwidth}{3.6em}
+\renewcommand{\cftfigpresnum}{圖 }
+\renewcommand{\cfttabpresnum}{表 }
+\renewcommand{\cftfignumwidth}{4.5em}
+\renewcommand{\cfttabnumwidth}{4.8em}
+
+\DeclareCaptionLabelSeparator{fullspace}{　}
+\captionsetup{labelsep=fullspace, font=normalsize, skip=6pt}
+\captionsetup[figure]{justification=centering}
+\captionsetup[table]{justification=raggedright, singlelinecheck=false, position=top}
+
+\renewcommand{\chaptermark}[1]{}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\newcommand{\frontstyle}{\fancyhf{}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0pt}}
+\newcommand{\bodystyle}{\fancyhf{}\fancyhead[C]{\fontsize{10}{12}\selectfont\leftmark}\fancyfoot[C]{\thepage}\renewcommand{\headrulewidth}{0.4pt}}
+\newlist{dotlist}{itemize}{1}
+\setlist[dotlist]{label=\textbullet, leftmargin=24pt, labelwidth=12pt, labelsep=0pt, align=left, itemsep=0pt, topsep=0pt, parsep=0pt, partopsep=0pt}
+
+\begin{document}
+\begin{titlepage}
+\centering\linespread{1}\selectfont
+\vspace*{48pt}
+{\fontsize{20}{30}\selectfont \SchoolName\par}
+\vspace{3pt}
+{\fontsize{32}{44}\selectfont \DepartmentName\par}
+\vspace{3pt}
+{\fontsize{32}{44}\selectfont 專題研究報告\par}
+\vspace{48pt}
+{\fontsize{24}{36}\selectfont\bfseries 多鏡頭監視影像的目標搜尋、追蹤與換鏡決策：規則方法與 Agent 決策器的實證比較\par}
+\vspace{72pt}
+{\fontsize{22}{32}\selectfont 指導教授：\AdvisorName\par}
+\vspace{12pt}
+{\fontsize{22}{32}\selectfont 學生：\StudentName\par}
+\vspace{6pt}
+{\fontsize{22}{32}\selectfont 學號：\StudentID\par}
+\vfill
+{\fontsize{16}{24}\selectfont \ReportDate\par}
+\end{titlepage}
+\clearpage
+\pagenumbering{roman}
+\frontstyle
+
+\chapter*{誌謝}
+\phantomsection
+\addcontentsline{toc}{chapter}{誌謝}
+
+本專題得以完成，首先感謝指導教授\AdvisorName{}老師在研究方向、實驗設計與論文寫作上的耐心指導，尤其提醒我們「每個答案都要能追溯到原始證據」與「先寫下要驗證的假設，再動手實作」，成為整個專題的工作原則。\par
+
+感謝\AckNameOne{}、\AckNameTwo{}與\AckNameThree{}在情境設計、標註檢查與展示演練中提供的協助，也感謝家人與同學在專題期間的支持。專題過程使用了多種 AI 工具輔助程式開發與文件整理（見第五章），所有實驗數字均由程式自原始紀錄重算並逐一核對來源，文責由作者自負。\par
+\clearpage
+
+\chapter*{摘要}
+\phantomsection
+\addcontentsline{toc}{chapter}{摘要}
+
+監視系統常需要在多台攝影機之間找到符合條件的人，並在目標離開畫面時判斷下一台該看哪裡。本專題建立一套多鏡頭目標搜尋與追蹤系統，涵蓋五項功能：依條件找攝影機（Q1）、在畫面中找人（Q2）、解析使用者問句（Q3）、判斷影格是否含目標（Q4），以及目標離開時決定換哪台攝影機（Q5），並要求每個答案都能追溯到原始偵測與影格。系統以 RT-DETR 建立離線偵測索引，以紅色衣著條件、地面投影與 4 公尺距離閘門逐格追蹤，並依鏡頭拓撲圖決定換鏡，稱為規則方法 B1。\par
+
+為檢驗大型語言模型或視覺語言模型的 Agent 能否改善換鏡決策，本研究在合成三維場景的困難劇本上進行六組預先登記的對照實驗，所有組別共用同一份凍結偵測與同一個評分器。在 16 段、68 個決策點的困難劇本上，規則方法的錯人秒為 114.0 秒，依附在追蹤器上的看圖 Agent 為 243.8 秒，錯人秒差為 +129.8 s（95\% 區間 [36.2, 218.5]），假設不成立；完全開放的 Agent 與加入延遲的模擬即時版本同樣不成立。針對 Agent 跟錯後常延續同一錯人的現象設計的去錨定實驗，在新的 12 段劇本上，去錨定相對原版無法判斷，改良組相對規則不成立。本機決策器在原題目設計下輸給規則，原因是請求中的資訊少於規則；改為資訊分級的公平對照後，單點判斷與同級資訊的規則相近，閉迴路立即採用模型建議則造成更多錯鏡。最後的視覺輪巡實驗讓可看圖的本機小型模型自主選人：題目修正後，2 個以上候選的 119 輪全部棄答，觸發預先宣告的停止規則，開環選擇命中 50／119，接近隨機期望的 43.1；端到端暖機延遲 p50／p95 為 0.489／0.510 秒，延遲可行。換用雲端看圖模型的補充實驗中，同樣的單次選人命中 102／119，判定可用；本機 Qwen 7B 為 46／119，判定不可用；這是單點選人，不是追蹤閉迴路。\par
+
+綜合而言，在本研究的場景與配置下，規則方法 B1 的整體表現最好，展示系統以 B1 為預設；Agent 的主要失敗來自目標不在畫面時仍選人與錯選鏡頭，而不是單張影格的辨識能力。本研究也提供可重現的實驗數據資料包與預先登記流程，作為後續驗證「何時採用模型建議」等改良策略的基礎。\par
+
+\noindent \textbf{關鍵詞：多鏡頭追蹤、換鏡決策、RT-DETR、規則方法、Agent 決策器、視覺語言模型、預先登記、可追溯性}\par
+\clearpage
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+\bodystyle
+
+\chapter{緒論}\label{chap:1}
+\markboth{第一章　緒論}{第一章　緒論}
+
+\section{研究背景}\label{sec:1.1}
+
+大型場域常同時佈設數十台攝影機，值班人員要在多個畫面之間找到特定人物、確認他是否仍在畫面中，並在他走出視野時判斷下一台該看哪裡。這類工作包含三個層次：在單一畫面中偵測與辨識人物、在同一台攝影機內跨影格串接軌跡，以及在多台攝影機之間交接目標 [1]。近年以 Transformer 為基礎的偵測器如 DETR 已能端到端輸出人物框，RT-DETR 更達到即時速度 [2、3]，多目標追蹤方法如 SORT、DeepSORT、ByteTrack 也能在單一鏡頭內穩定串接 [4、5、6]；然而「目標離開時要換到哪台攝影機」仍高度依賴場域的鏡頭配置與人員經驗。\par
+
+另一方面，大型語言模型與視覺語言模型展現了看圖回答與工具使用的能力 [7、8、9]，以模型為核心、會讀取環境並做決策的 Agent 也被大量研究 [10、11]。一個自然的問題是：讓 Agent 看畫面、讀鏡頭配置，能否比手寫規則更快、更準地完成換鏡決策？\par
+
+\section{研究動機}\label{sec:1.2}
+
+在實作展示系統的過程中，我們發現兩種直覺相互拉扯。一方面，規則方法簡單、可解釋、不需要付費呼叫，但面對相似衣著的人交錯、長時間遮擋與多個出口分岔時，似乎缺乏彈性；另一方面，Agent 看起來能處理這些複雜情況，卻有延遲、費用與「答案從哪裡來」難以追溯的問題。若沒有嚴謹的對照，很容易只憑幾個成功案例就宣稱 Agent 較好。因此本專題除了完成系統，也把「規則與 Agent 誰較好」當成需要預先登記、以共同評分器檢驗的研究問題。\par
+
+\section{研究目的}\label{sec:1.3}
+
+\begin{dotlist}
+\item 完成多鏡頭目標搜尋與追蹤系統，涵蓋 Q1 依條件找攝影機、Q2 找人、Q3 解析問句、Q4 判斷影格是否含目標、Q5 決定換鏡，且每個答案都能追溯到原始偵測與影格。
+\item 提出並實作以 RT-DETR 偵測、顏色條件、地面投影與鏡頭拓撲圖為核心的規則追蹤與換鏡方法（B1）。
+\item 以預先登記的對照實驗，比較 B1 與多種 Agent 決策器（雲端 API 模型、本機模型）在困難劇本上的追蹤與換鏡表現，並分析 Agent 失敗或成功的原因。
+\item 整理可重現的實驗數據資料包，使每個數字都能回溯到來源檔案。
+\end{dotlist}
+
+\section{研究範圍與限制}\label{sec:1.4}
+
+本研究的影像來自合成三維場景的渲染畫面：每段劇本有 8 台鏡頭、解析度 320×180、取樣頻率 5 Hz。目標以「紅色上衣」等外觀條件指定，系統只回報條件相符的候選，不確認身分（身分一律標為未確認）；鏡頭拓撲圖只表示依配置可能連通，不代表人體可通行或碰撞安全。Agent 模式預設關閉，只在對照實驗中啟用；送往外部模型的只有渲染合成畫面，真實人物影像不外送。實驗的正解（GT）只在評分端讀取，不進入任何推論、排序或提示。\par
+
+\section{研究方法}\label{sec:1.5}
+
+本研究採「系統實作＋預先登記實驗」的方法。系統部分先定義資料契約與介面，再實作偵測索引、鏡頭拓撲圖、問句解析與規則追蹤。實驗部分在看任何結果之前，先以文件登記假設、組別、指標、判定門檻與統計方法，再以凍結的輸入執行，最後以同一個評分器計分。統計上以劇本為群集做 bootstrap 區間 [12]、以 McNemar 檢定比較決策點對錯 [13]，多個主要假設以 Holm 方法校正 [14]。\par
+
+\section{研究流程}\label{sec:1.6}
+
+研究流程如圖~\ref{fig:1.1}所示：先定義問題與可追溯原則，接著實作系統與評估工具，再依序執行六組對照實驗，每組實驗的結論都回饋到下一組的設計。\par
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=14.5cm]{../figures/fig1_1_research_flow.jpg}
+\caption{研究流程}\label{fig:1.1}
+\end{figure}
+
+\section{章節結構}\label{sec:1.7}
+
+第二章回顧物件偵測、多目標與跨鏡頭追蹤、視覺語言模型 Agent 與本機決策模型的相關文獻。第三章說明本研究的主要方法：系統架構、偵測索引、鏡頭拓撲圖與規則追蹤換鏡方法 B1，以及共用的評分方法。第四章依序報告六組對照實驗的設計、指標、結果與討論。第五章總結研究結論、限制、成果、貢獻與後續方向，並說明專題過程導入的 AI 工具。附錄提供實驗名稱對照、逐段結果、數字來源與資料包說明。\par
+
+\chapter{相關文獻回顧}\label{chap:2}
+\markboth{第二章　相關文獻回顧}{第二章　相關文獻回顧}
+
+\section{物件偵測：從 DETR 到 RT-DETR}\label{sec:2.1}
+
+DETR 把物件偵測視為集合預測問題，以 Transformer 編碼器－解碼器直接輸出一組物件框，並用二分圖匹配計算損失，省去錨框與非極大值抑制等人工設計 [2]。Transformer 在影像上的成功也見於 ViT 等以影像區塊為序列的架構 [15]。DETR 的缺點是收斂慢、推論成本高；RT-DETR 以高效率的混合編碼器與查詢選擇改良，在維持端到端特性的同時達到即時速度 [3]。本研究採用 RT-DETR 的 R18 骨幹建立離線偵測索引，且不另做非極大值抑制，正是利用其端到端輸出的特性。\par
+
+\section{單鏡頭多目標追蹤}\label{sec:2.2}
+
+SORT 以卡爾曼濾波預測位置、以框的重疊度做匈牙利匹配，證明「好的偵測加簡單的關聯」即可達到即時追蹤 [4]。DeepSORT 加入外觀特徵，減少遮擋後的身分切換 [5]；ByteTrack 則把低分偵測框也納入第二階段關聯，改善被遮擋目標的連續性 [6]。這些方法處理的是同一台鏡頭內的串接；本研究的規則方法同樣採用「偵測＋簡單關聯」的精神，但關聯依據是投影到地面的位置與顏色條件，以便跨鏡頭共用同一個座標系。\par
+
+\section{跨鏡頭追蹤與人物重識別}\label{sec:2.3}
+
+多目標多鏡頭追蹤（MTMCT）需要把不同鏡頭的軌跡串成同一人，Ristani 等人提出相應的評估指標與資料集 [1]。跨鏡頭串接常仰賴人物重識別（Re-ID）：從外觀特徵判斷兩張影像是否為同一人 [16、17]。Re-ID 在相似衣著、光線變化與遮擋下仍有困難，且「判斷為同一人」涉及身分確認。本研究的第一版刻意不做 Re-ID 與身分確認，只以使用者指定的外觀條件（紅色上衣）找候選，再以地面位置連續性與鏡頭拓撲限制換鏡，所有跨鏡頭結果都標為條件相符的候選。\par
+
+\section{大型語言模型與視覺語言模型 Agent}\label{sec:2.4}
+
+GPT-4 等大型模型可接受影像與文字輸入，展現多種專業測驗上的能力 [7]；LLaVA 以視覺指令微調連接影像編碼器與語言模型 [8]，Qwen-VL 與 Qwen2.5-VL 則在定位、文字辨識與結構化輸出上進一步強化 [9、18]。ReAct 讓模型交錯產生推理與行動，成為 Agent 設計的常見範式 [10]，相關綜述整理了以大型語言模型為核心的自主 Agent 在規劃、記憶與工具使用上的設計 [11]。這些研究多以問答或任務完成率評估，較少在「連續追蹤、錯誤會延續」的閉迴路情境下，與簡單規則做預先登記的公平比較；本研究即補上這個比較。\par
+
+\section{本機決策模型：Laya 與 Vega}\label{sec:2.5}
+
+Laya 是以 ModernBERT 編碼器 [19] 為基礎的非自迴歸決策模型：輸入一段狀態與帶型別的問題，一次前向傳遞輸出選項與機率，不生成文字，因此延遲很低 [20]。Vega 是同一系列中可接受影像輸入的後端，以凍結的讀取模型加上小型決策引擎回答帶型別的問題 [21]。這類模型適合部署在本機做低延遲決策，但輸入長度有上限，選項格式與資訊量會直接影響決策品質，這是本研究第四章本機決策器實驗的重點之一。\par
+
+\section{統計方法}\label{sec:2.6}
+
+本研究的比較以劇本為獨立單位。區間估計採段群集 bootstrap [12]，決策點的成對對錯以 McNemar 檢定 [13]；新劇本的實驗以劇本家族為單位做符號翻轉檢定，多個主要假設以 Holm 逐步校正控制整體型一錯誤 [14]。當一個假設需要多個條件同時成立（例如錯人較少且跟對率不降），採交集－聯集檢定，取各元件 p 值的最大值。\par
+
+\section{小結}\label{sec:2.7}
+
+既有研究提供了偵測、單鏡頭追蹤、跨鏡頭重識別與 Agent 的各自進展，但較少回答「在多鏡頭換鏡這個閉迴路決策上，Agent 是否優於簡單規則」。本研究的定位是：以可追溯的規則系統為主要方法，並以預先登記、共用評分器的實驗，把雲端與本機 Agent 當成對照組檢驗。\par
+
+\chapter{論文主體：可追溯的規則追蹤與換鏡方法}\label{chap:3}
+\markboth{第三章　論文主體：可追溯的規則追蹤與換鏡方法}{第三章　論文主體：可追溯的規則追蹤與換鏡方法}
+
+\section{問題定義}\label{sec:3.1}
+
+給定多台攝影機的同步影像與一句使用者問句（例如「找穿紅衣的人，並跟著他」），系統需完成：Q3 把問句解析成結構化查詢；Q1 找出符合條件的攝影機與時段；Q2 選定追蹤起點；Q4 在每一影格判斷目標是否出現、出現在哪個框；Q5 在目標離開目前鏡頭時決定是否換鏡、換到哪台。系統輸出每個時刻「目前顯示的鏡頭與框」，以及每個決策引用的來源觀測與雜湊值。\par
+
+\section{系統架構}\label{sec:3.2}
+
+系統架構如圖~\ref{fig:3.1}。資料層是多鏡頭影像；偵測索引一律離線建立，查詢時不補做推論；鏡頭拓撲圖由場景配置產生、經獨立檢查與核准後凍結。問句先經 Q3 規則解析，再交給 Q1 找鏡頭或 Q2 選起點；B1 追蹤器讀取偵測索引與拓撲圖，完成 Q4 的逐格判斷與 Q5 的換鏡。Agent 決策器只作為對照組，預設關閉；啟用時所有付費呼叫都經過預算守門，先試算費用，逾時、格式錯誤或被拒絕時退回規則答案並記錄原因。評分端是唯一能讀取正解的元件，推論端的程式不得匯入評分模組，以測試檢查。\par
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=14.5cm]{../figures/fig3_1_architecture.jpg}
+\caption{系統架構（藍色為主要方法，橘色為對照組）}\label{fig:3.1}
+\end{figure}
+
+\section{偵測索引}\label{sec:3.3}
+
+每段劇本的每台鏡頭以 5 Hz 取樣（每個 tick 為 200 毫秒），影格先經雜湊驗證，再以 RT-DETR R18（letterbox 縮放）偵測人物，記錄框、分數與上半身 HSV 顏色判定。人物框的分數門檻為 0.15（入口鏡頭較低）。所有組別讀取同一份凍結的偵測索引與影像位元組，不各自重新偵測，以確保比較的差異只來自決策方式。\par
+
+\section{鏡頭拓撲圖}\label{sec:3.4}
+
+拓撲圖分兩層：區域連通圖描述場景中哪些區域相鄰，鏡頭轉移圖描述目標從一台鏡頭離開後可能出現在哪些鏡頭，並附各鏡頭的位置、朝向、視野與地面覆蓋多邊形（由校正參數投影得到）。失聯時的候選鏡頭由拓撲圖加上固定的排序鍵決定，屬於決定性排序：同樣的輸入一定得到同樣的順序，便於重播與稽核。\par
+
+\section{規則追蹤與換鏡方法 B1}\label{sec:3.5}
+
+B1 的逐格流程如圖~\ref{fig:3.2}。每個 tick 先保留顏色符合條件（紅色）且能投影到地面的候選框，以框底中點經校正參數投影成地面座標 x。設上一刻的估計位置為 p，閘門半徑 r，候選集合為 C，B1 選擇距離最近且落在閘門內的候選：\par
+
+\begin{equation}
+\parbox{0.85\textwidth}{\centering c* = arg min \ensuremath{\|}x\_\allowbreak{}c \ensuremath{-} p\ensuremath{\|}，其中 c \ensuremath{\in} C 且 \ensuremath{\|}x\_\allowbreak{}c \ensuremath{-} p\ensuremath{\|} \ensuremath{\le} r}\label{eq:1}
+\end{equation}
+
+本研究使用 r = 4.0 公尺（Eq.~(\ref{eq:1})）。若找到 c*，就以其地面位置更新估計、失聯計數歸零；若閘門內沒有候選，失聯計數加一，達門檻後進入 LOST 狀態。追蹤中若目前鏡頭連續數格看不到目標，而其他鏡頭看得到，就切到看得到目標的鏡頭中框最大的一台（SWITCH）；進入 LOST 後則依拓撲圖的候選順序搜尋，重新取得時記錄 REACQUIRE。B1 內建三個先驗：目標是紅色、人不會瞬移、沒有合格候選就不選。\par
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=14.5cm]{../figures/fig3_2_tracking_flow.jpg}
+\caption{B1 逐格追蹤與換鏡流程，以及對照組的交接點}\label{fig:3.2}
+\end{figure}
+
+\section{Agent 決策器的介入介面（對照組）}\label{sec:3.6}
+
+為了公平比較，Agent 不取代偵測器，而是在交接點讀取與 B1 相同的偵測與影格，回答下列其中一種：SELECT（選某個候選框）、NOT\_\allowbreak{}VISIBLE（目標不在任何鏡頭）、KEEP 或 UNCERTAIN（維持現狀），部分設計另允許 OWN\_\allowbreak{}BOX（自行畫框）或下一台鏡頭的提示。交接點依實驗而定，包括失聯（LOST）、4 公尺內有兩個以上相似候選（AMBIGUOUS）、B1 換鏡（SWITCH）與定期複查。被採用的 SELECT 會重設追蹤器的位置與鏡頭，之後由追蹤器繼續；這個「答案如何接回追蹤器」的設計，在第四章被證明對結果影響很大。\par
+
+\section{評分方法}\label{sec:3.7}
+
+所有實驗共用同一個評分器（檔案雜湊已固定，見附錄四）。每個 tick 依顯示的鏡頭與框分類：\par
+
+\begin{dotlist}
+\item CORRECT：顯示的鏡頭看得到目標，且框命中（框中心在正解身體框內，或 IoU \ensuremath{\ge} 0.3）。
+\item WRONG\_\allowbreak{}PERSON：鏡頭看得到目標，但框在別人身上。
+\item WRONG\_\allowbreak{}CAMERA：顯示的鏡頭看不到目標，但別台看得到（錯鏡頭）。
+\item LOST：目標看得見，系統卻沒有顯示。
+\item FALSE\_\allowbreak{}LOCK：目標在所有鏡頭都看不見，系統仍顯示某人（盲區誤鎖，不計入可見分母）。
+\end{dotlist}
+
+主要指標定義如下，其中 N\_\allowbreak{}x 表示類別 x 的 tick 數，Δt 為 tick 長度：\par
+
+\begin{equation}
+\parbox{0.85\textwidth}{\centering 跟對率 = N\_\allowbreak{}CORRECT ／（N\_\allowbreak{}CORRECT＋N\_\allowbreak{}WRONG\_\allowbreak{}PERSON＋N\_\allowbreak{}WRONG\_\allowbreak{}CAMERA＋N\_\allowbreak{}LOST）}\label{eq:2}
+\end{equation}
+
+\begin{equation}
+\parbox{0.85\textwidth}{\centering 錯人秒 =（N\_\allowbreak{}WRONG\_\allowbreak{}PERSON＋N\_\allowbreak{}WRONG\_\allowbreak{}CAMERA）× Δt}\label{eq:3}
+\end{equation}
+
+跟對率（Eq.~(\ref{eq:2})）衡量在目標可見時正確顯示的比例；錯人秒（Eq.~(\ref{eq:3})）是主要的錯誤指標，其中錯鏡頭的部分另外拆出。失聯秒與盲區誤鎖秒分開報告，以免系統靠「少顯示」降低錯人秒。決策點正確的定義是：在決策點的評估窗內至少有一個 CORRECT tick，且沒有錯人或錯鏡頭 tick；Agent 組重複 K=3 次時取多數決。\par
+
+需要多個條件同時成立的主要假設採交集－聯集檢定，假設 h 的 p 值為各元件單尾 p 值的最大值，再對兩個主要假設做 Holm 校正：\par
+
+\begin{equation}
+\parbox{0.85\textwidth}{\centering p\_\allowbreak{}h = max(p\_\allowbreak{}h,1, p\_\allowbreak{}h,2, …, p\_\allowbreak{}h,k)}\label{eq:4}
+\end{equation}
+
+\begin{equation}
+\parbox{0.85\textwidth}{\centering p\_\allowbreak{}(1) \ensuremath{\le} α／2 且 p\_\allowbreak{}(2) \ensuremath{\le} α，整體單尾 α = 0.025}\label{eq:5}
+\end{equation}
+
+Eq.~(\ref{eq:4}) 中各元件以劇本家族為單位做符號翻轉檢定；Eq.~(\ref{eq:5}) 是兩個主要假設時的 Holm 門檻（較小的 p 值須 \ensuremath{\le} 0.0125）。判定只用四種字眼：成立、不成立、無法判斷、探索性；「無法判斷」不等於「沒有差異」。\par
+
+\section{功能驗收：問句解析與檢索}\label{sec:3.8}
+
+Q1–Q3 在規則模式下以 20 句事先寫好預期答案的問句驗收（含查無、模糊、否定與不支援語意）。解析結果逐句符合預期 14/\allowbreak{}20；六個落差中，多數是預期表把另一組鏡頭誤列為本段鏡頭，系統正確要求澄清。真正進入檢索的 7 題全部符合預期答案（7/\allowbreak{}7）。這是這 20 題的功能驗收，不推論整體準確率。\par
+
+\chapter{實證分析}\label{chap:4}
+\markboth{第四章　實證分析}{第四章　實證分析}
+
+\section{實驗總覽與共同設定}\label{sec:4.1}
+
+表~\ref{tab:4.1} 整理六組對照實驗。困難劇本共 16 段、68 個決策點，目標可見的總時間 825.6 秒（全段 1044.6 秒），分成四類：A 相似衣著交錯、B 長時間盲區、C 出口分岔、D 遮擋與真正離開。去錨定實驗另錄製 12 段新劇本、48 個決策點，與困難劇本不重疊；資訊分級實驗合併兩者共 28 段、116 個決策點、16 個劇本家族。\par
+
+{\fontsize{9.5}{11.4}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 3.2cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 4.2cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.2cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.4cm-2\tabcolsep-0.4pt\relax}|}
+\caption{六組對照實驗總覽}\label{tab:4.1} \\
+\hline
+\textbf{實驗} & \textbf{要回答的問題} & \textbf{資料} & \textbf{主要比較} & \textbf{判定} \\ \hline
+\endfirsthead
+\hline
+\textbf{實驗} & \textbf{要回答的問題} & \textbf{資料} & \textbf{主要比較} & \textbf{判定} \\ \hline
+\endhead
+困難劇本對照實驗（依附整合） & 看圖 Agent 接在追蹤器上，是否優於規則 & 困難劇本 16 段 & A2 vs B1 & 不成立 \\ \hline
+困難劇本對照實驗（完全開放） & Agent 完全接管追蹤決策是否優於規則；延遲的影響 & 困難劇本 16 段 & AO、AO-L vs B1 & 不成立 \\ \hline
+去錨定與歷史實驗 & 減少跟錯後的錨定能否改善 Agent，並勝過規則 & 新劇本 12 段 & 去錨定 vs 原版；改良組 vs B1 & 無法判斷；不成立 \\ \hline
+本機決策器延遲實驗 & 低延遲本機模型能否取代雲端 Agent & 困難劇本 16 段 & laya vs B1 & 探索性（不公平對照） \\ \hline
+資訊分級公平對照實驗 & 給本機模型不少於規則的資訊後是否優於規則 & 28 段、116 點 & 各模型 vs 同級規則；閉迴路 vs B1 & 無法判斷；主組閉迴路未檢定 \\ \hline
+視覺輪巡實驗 & 看圖的本機小型模型自主輪巡能否減少錯鏡 & 3 段 & Vega vs B1（同時點）；補充換看圖模型 & 停止規則觸發；延遲可行；補充：雲端模型單次選人可用、本機 Qwen 7B 不可用 \\ \hline
+\end{longtable}}
+
+所有實驗都遵守相同原則：輸入與偵測先凍結並記錄雜湊；評分器檔案雜湊固定；Agent 組的費用、延遲與失敗呼叫逐筆記錄；失敗的呼叫照預登算錯，不排除、不重跑。\par
+
+\section{困難劇本對照實驗（依附整合）}\label{sec:4.2}
+
+\subsection{設計}\label{sec:4.2.1}
+
+這組實驗把看圖 Agent 接在規則追蹤器上：追蹤器在失聯、4 公尺內有兩人以上（AMBIGUOUS）及每 4 秒複查時詢問 Agent，Agent 看當下各鏡頭畫面後回答。組別包括 B1（規則）、B2（規則＋依地面覆蓋距離的搜尋排序）、A1（Agent，無場景資訊）、A2（Agent＋鏡頭圖、連通、視野等場景資訊），以及 A3（A2 的模擬即時版本，答案要等實測延遲後才生效）。Agent 組每段重複 3 次，模型為 OpenAI gpt-6.1-terra。主要假設 H1：A2 的錯人秒低於 B1。\par
+
+\subsection{指標}\label{sec:4.2.2}
+
+主要指標為錯人秒（16 段合計）與跟對率，另報失聯秒、盲區誤鎖秒、決策點正確數與重新出現點的鏡頭排序 top-1／top-3。\par
+
+\subsection{結果}\label{sec:4.2.3}
+
+{\fontsize{10.5}{12.6}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 3.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.0cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.4cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.4cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.4cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.4cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.4cm-2\tabcolsep-0.4pt\relax}|}
+\caption{困難劇本對照實驗（依附整合）各組合計}\label{tab:4.2} \\
+\hline
+\textbf{組別} & \textbf{段數} & \textbf{錯人秒} & \textbf{跟對率} & \textbf{失聯秒} & \textbf{盲區誤鎖秒} & \textbf{決策點對} & \textbf{top-1} \\ \hline
+\endfirsthead
+\hline
+\textbf{組別} & \textbf{段數} & \textbf{錯人秒} & \textbf{跟對率} & \textbf{失聯秒} & \textbf{盲區誤鎖秒} & \textbf{決策點對} & \textbf{top-1} \\ \hline
+\endhead
+B1 規則 & 16 & 114.0 & 0.759 & 85.0 & 109.4 & 28 & 11/\allowbreak{}37 \\ \hline
+B2 規則＋空間排序 & 16 & 114.0 & 0.759 & 85.0 & 109.4 & 28 & 13/\allowbreak{}37 \\ \hline
+A1 Agent（無場景） & 16 & 259.1 & 0.645 & 33.9 & 166.1 & 20 & 2/\allowbreak{}111 \\ \hline
+A2 Agent＋場景 & 16 & 243.8 & 0.665 & 32.8 & 167.6 & 25 & 3/\allowbreak{}111 \\ \hline
+A3 模擬即時（9 段，探索性） & 9 & 49.3 & 0.826 & 17.2 & 13.6 & 23 & 0/\allowbreak{}21 \\ \hline
+\end{longtable}}
+
+{\fontsize{10.5}{12.6}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 1.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 3.4cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.2cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.6cm-2\tabcolsep-0.4pt\relax}|}
+\caption{困難劇本對照實驗（依附整合）假設判定}\label{tab:4.3} \\
+\hline
+\textbf{假設} & \textbf{比較} & \textbf{指標} & \textbf{估計} & \textbf{95\% 區間} & \textbf{判定} \\ \hline
+\endfirsthead
+\hline
+\textbf{假設} & \textbf{比較} & \textbf{指標} & \textbf{估計} & \textbf{95\% 區間} & \textbf{判定} \\ \hline
+\endhead
+H1 & A2 \ensuremath{-} B1（離線） & 錯人秒差 & +129.8 s & [36.2, 218.5] & 不成立 \\ \hline
+H1 & A2 \ensuremath{-} B1（離線） & 跟對率差 & \ensuremath{-}0.094 & [\ensuremath{-}0.232, 0.032] & 不成立 \\ \hline
+H1-secondary & A3 \ensuremath{-} B1（模擬即時，9 段） & 錯人秒差 & +4.3 s & [\ensuremath{-}12.4, 23.6] & 探索性 \\ \hline
+H2 & A1 \ensuremath{-} B1 & 錯人秒差 & +145.1 s & [58.7, 233.7] & 不成立 \\ \hline
+H4 & A2 vs A1（重新出現點 top-1） & A2 top-1 & 3/\allowbreak{}111 &  & 不成立 \\ \hline
+\end{longtable}}
+
+如表~\ref{tab:4.2}與表~\ref{tab:4.3}，A2 的錯人秒為 243.8 秒，B1 為 114.0 秒；錯人秒差 +129.8 s 的 95\% 區間整個大於 0，H1 判定不成立（Agent 較差）。A1 對 B1 同樣較差（+145.1 s）。模擬即時的 A3 只跑原本 9 段，錯人秒差 +4.3 s 的區間含 0，屬探索性。\par
+
+\subsection{討論}\label{sec:4.2.4}
+
+Agent 在辨識單張影格上並不差：先前的逐格評估中，Agent 在目標出現的影格上 F1 為 0.887，規則為 0.518。差距出在兩件事。第一，目標不在畫面時 Agent 仍然選人：A2 共 1684 次回答中只有 62 次回答「不在」，1423 次被採用的 SELECT 中約 478 次選的鏡頭在提問時看不到目標。第二，每次被採用的 SELECT 都會重設追蹤器，C 類出口分岔劇本的錯人秒從 67.6 秒增加到 151.3 秒，錯誤切鏡從 B1 的 19.0 次增加到 79.7 次（K 次平均）。事後診斷把可能歸因於程式的部分全部算給程式（上限 73.4 秒），A2 仍比 B1 差，因此結論是「這種整合方式下的 Agent 較差」，而不是程式錯誤，也不能推論為看圖 Agent 普遍比規則差。逐段結果見附錄二。\par
+
+\section{困難劇本對照實驗（完全開放 Agent 與模擬即時）}\label{sec:4.3}
+
+\subsection{設計}\label{sec:4.3.1}
+
+依附整合的結果引出一個問題：若讓 Agent 完全接管決策、只以中性追蹤器延續它選的框，表現是否會改善？AO 組由 Agent 每 2.0 秒或失聯時決策，可從所有偵測（含低分、顏色不符）中選擇；AO-L 是同一設計的模擬即時版本，答案在提問時間加上實測延遲後才生效，若屆時框已無法串回提問時刻則記為過期、不套用。AO 重複 3 次，AO-L 重複 1 次，與 B1 比較。另以零費用重算一個「延遲歸零」的近似版本，把 AO-L 的既有答案提前套用。\par
+
+\subsection{指標}\label{sec:4.3.2}
+
+主要假設 H8a 以錯人秒、跟對率與 McNemar 三項同時判定；H8b 為盲區誤鎖秒；H8c 為重新出現點 top-1；H8d 為 AO-L 對 B1。\par
+
+\subsection{結果}\label{sec:4.3.3}
+
+{\fontsize{10.5}{12.6}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 4.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.0cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.4cm-2\tabcolsep-0.4pt\relax}|}
+\caption{完全開放 Agent 各組合計（困難劇本 16 段）}\label{tab:4.4} \\
+\hline
+\textbf{組別} & \textbf{跟對率} & \textbf{錯人秒} & \textbf{失聯秒} & \textbf{盲區誤鎖秒} & \textbf{決策點對（/\allowbreak{}68）} \\ \hline
+\endfirsthead
+\hline
+\textbf{組別} & \textbf{跟對率} & \textbf{錯人秒} & \textbf{失聯秒} & \textbf{盲區誤鎖秒} & \textbf{決策點對（/\allowbreak{}68）} \\ \hline
+\endhead
+B1 規則 & 0.759 & 114.0 & 85.0 & 109.4 & 28 \\ \hline
+AO 開放 Agent（K=3） & 0.651 & 243.1 & 44.7 & 174.9 & 15 \\ \hline
+AO-L 模擬即時（K=1） & 0.248 & 110.2 & 510.6 & 31.8 & 6 \\ \hline
+AO-L 延遲歸零（近似重算） & 0.574 & 135.6 & 216.0 & 80.8 & 27 \\ \hline
+\end{longtable}}
+
+{\fontsize{10.5}{12.6}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 1.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 3.0cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.4cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 3.0cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.8cm-2\tabcolsep-0.4pt\relax}|}
+\caption{完全開放 Agent 假設判定}\label{tab:4.5} \\
+\hline
+\textbf{假設} & \textbf{比較} & \textbf{指標} & \textbf{估計} & \textbf{95\% 區間} & \textbf{判定} \\ \hline
+\endfirsthead
+\hline
+\textbf{假設} & \textbf{比較} & \textbf{指標} & \textbf{估計} & \textbf{95\% 區間} & \textbf{判定} \\ \hline
+\endhead
+H8a & AO \ensuremath{-} B1 & 錯人秒差 & +129.1 s & [55.2, 193.1] & 不成立 \\ \hline
+H8a & AO \ensuremath{-} B1 & 跟對率差 & \ensuremath{-}0.107 & [\ensuremath{-}0.200, \ensuremath{-}0.003] & 不成立 \\ \hline
+H8b & AO \ensuremath{-} B1 & 盲區誤鎖秒差 & +65.5 s & [39.7, 91.3] & 不成立 \\ \hline
+H8c & AO vs B1 & top-1 命中率差 & +0.009 & [\ensuremath{-}0.157, +0.172] & 無法判斷 \\ \hline
+H8d & AO-L \ensuremath{-} B1（K=1） & 跟對率差 & \ensuremath{-}0.511 & [\ensuremath{-}0.617, \ensuremath{-}0.420] & 不成立 \\ \hline
+\end{longtable}}
+
+如表~\ref{tab:4.4}、表~\ref{tab:4.5}與圖~\ref{fig:4.1}，AO 的錯人秒（243.1 秒）與盲區誤鎖秒都明顯高於 B1，H8a、H8b 不成立；H8c 的 top-1 差 +0.009，區間含 0，無法判斷。AO-L 的錯人秒（110.2 秒）看似接近 B1，但跟對率只有 0.2481，失聯秒高達 510.6 秒，H8d 不成立。\par
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=14.5cm]{../figures/fig4_1_hard_scenario_groups.jpg}
+\caption{困難劇本上規則與各 Agent 組的跟對率、錯人秒與失聯秒}\label{fig:4.1}
+\end{figure}
+
+\subsection{討論}\label{sec:4.3.4}
+
+AO-L 錯人少，是因為它大部分時間沒有顯示目標：模型延遲中位數與 p95 為 4784 /\allowbreak{} 10524 ms，98/\allowbreak{}186 次呼叫的答案到達時已過期。延遲歸零的近似重算把跟對率提高 0.326，但仍只有 0.5741，低於 B1。延遲是模擬即時版本變差的主因之一，但不是唯一原因。AO 共 1848 次呼叫，其中 SELECT 1633 次、NOT\_\allowbreak{}VISIBLE 只有 74 次，與依附整合相同，Agent 很少判斷「目標不在」。此外 AO 的起點取自規則第一次取得目標，因此這組實驗無法測到 Agent 自己找到第一個目標的能力。\par
+
+\section{去錨定與歷史實驗}\label{sec:4.4}
+
+\subsection{設計}\label{sec:4.4.1}
+
+逐事件拆解開放 Agent 的回答時發現：可見時先前顯示錯人的情況中，下一次回答延續同一錯誤的有 254/\allowbreak{}304，也就是 Agent 一旦跟錯，常被自己上一次的選擇「錨定」。因此設計三種改良：去錨定（每次與原始參考截圖比對，不把自己上一次的答案當成觀測）、去錨定＋結構化歷史（區分系統觀測與未驗證的自我回答），以及再加上附來源引用的短摘要。為避免在同一批資料上挑選與驗證，先在困難劇本中選 3 段做 K=1 診斷，依事先寫死的規則（錯人秒最低者，平手取較簡單者）選出改良組，結果為去錨定＋歷史＋摘要（診斷錯人秒 11.6 秒）。凍結設定後，在新錄製的 12 段劇本（開頭各不相同、一半有相似人物）上正式執行。\par
+
+\subsection{指標與統計}\label{sec:4.4.2}
+
+兩個主要假設：P1 去錨定優於原版 Agent；P2 改良組優於 B1。每個假設要求四個元件同時成立：錯人秒差 < 0、跟對率差 > \ensuremath{-}0.05、完整追蹤的決策點正確率較高、盲區誤鎖秒差不超過事先寫死的容許值；以劇本為單位做單尾符號翻轉，取四者最大 p 值（Eq.~(\ref{eq:4})），再做 Holm 校正（Eq.~(\ref{eq:5})）。\par
+
+\subsection{結果}\label{sec:4.4.3}
+
+{\fontsize{10.5}{12.6}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 5.0cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.7cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.7cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.7cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.0cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.3cm-2\tabcolsep-0.4pt\relax}|}
+\caption{去錨定實驗各組指標（新劇本 12 段）}\label{tab:4.6} \\
+\hline
+\textbf{組別} & \textbf{跟對率} & \textbf{錯人秒} & \textbf{失聯秒} & \textbf{盲區誤鎖秒} & \textbf{決策點對（/\allowbreak{}48）} \\ \hline
+\endfirsthead
+\hline
+\textbf{組別} & \textbf{跟對率} & \textbf{錯人秒} & \textbf{失聯秒} & \textbf{盲區誤鎖秒} & \textbf{決策點對（/\allowbreak{}48）} \\ \hline
+\endhead
+B1 規則 & 0.737 & 16.2 & 53.4 & 7.8 & 34 \\ \hline
+原版開放 Agent & 0.629 & 25.1 & 73.1 & 33.2 & 18 \\ \hline
+去錨定 & 0.621 & 21.5 & 78.7 & 32.8 & 17 \\ \hline
+去錨定＋歷史＋摘要（改良組） & 0.619 & 20.3 & 80.5 & 30.7 & 18 \\ \hline
+改良組去掉影像（探索性） & 0.591 & 24.4 & 83.7 & 22.6 & 21 \\ \hline
+改良組去掉空間資訊（探索性） & 0.607 & 22.1 & 81.9 & 29.9 & 17 \\ \hline
+\end{longtable}}
+
+{\fontsize{10.5}{12.6}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 1.4cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 4.4cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.0cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.4cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 3.6cm-2\tabcolsep-0.4pt\relax}|}
+\caption{去錨定實驗主要假設的四個元件}\label{tab:4.7} \\
+\hline
+\textbf{假設} & \textbf{元件} & \textbf{估計} & \textbf{符號翻轉 p} & \textbf{97.5\% 區間} \\ \hline
+\endfirsthead
+\hline
+\textbf{假設} & \textbf{元件} & \textbf{估計} & \textbf{符號翻轉 p} & \textbf{97.5\% 區間} \\ \hline
+\endhead
+P1 & C1 錯人秒差（s） & -3.6 & 0.46094 & [\ensuremath{-}17.868, 3.400] \\ \hline
+P1 & C2 跟對率差 & -0.013 & 0.06201 & [\ensuremath{-}0.061, 0.034] \\ \hline
+P1 & C3 決策點正確率差 & -0.021 & 0.75 & [\ensuremath{-}0.146, 0.083] \\ \hline
+P1 & C4 盲區誤鎖秒差（s） & -0.4 & 0.00024 & [\ensuremath{-}1.333, 0.400] \\ \hline
+P2 & C1 錯人秒差（s） & 4.067 & 0.67578 & [\ensuremath{-}17.868, 19.867] \\ \hline
+P2 & C2 跟對率差 & -0.131 & 0.94897 & [\ensuremath{-}0.239, \ensuremath{-}0.037] \\ \hline
+P2 & C3 決策點正確率差 & -0.333 & 0.99902 & [\ensuremath{-}0.479, \ensuremath{-}0.146] \\ \hline
+P2 & C4 盲區誤鎖秒差（s） & 22.867 & 0.9978 & [11.800, 35.134] \\ \hline
+\end{longtable}}
+
+如表~\ref{tab:4.6}、表~\ref{tab:4.7}與圖~\ref{fig:4.2}，P1 的交集－聯集 p 值為 0.75，判定為無法判斷；P2 為 0.9990234375，且反方向檢定通過（p = 0.009765625），判定不成立：B1 在跟對率（差 -0.131）、決策點正確率（差 -0.333）與盲區誤鎖秒（差 22.867 秒）都明顯較好。兩項影像與空間資訊的消融只做探索性報告，不進入校正。\par
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=14.5cm]{../figures/fig4_2_deanchor_groups.jpg}
+\caption{去錨定實驗各組的跟對率、錯人秒與盲區誤鎖秒}\label{fig:4.2}
+\end{figure}
+
+\subsection{討論}\label{sec:4.4.4}
+
+去錨定讓錯人秒略為下降，但跟對率、失聯秒與決策點正確率沒有改善，P1 的「無法判斷」不能寫成「沒有差異」。P2 的結論是：改良後仍未證實優於現有規則。限制包括：12 段的檢定力有限；有 2 段因規則沒有取得起點，所有組都沒有啟動（S04/\allowbreak{}S07），配對差為 0 仍留在分母，會把效果量往 0 拉；預登的單次配對決策點比較與中性追蹤器對照尚未計算，待補跑後另行報告。\par
+
+\section{本機決策器延遲實驗}\label{sec:4.5}
+
+\subsection{設計}\label{sec:4.5.1}
+
+雲端 Agent 延遲中位數約 4.8 秒，是模擬即時版本的主要問題，因此我們改用可在本機 GPU 執行的 Laya [20]，其單題延遲約數十毫秒。實驗在 Colab 的 NVIDIA L4 上逐 tick 推論，再回到 Mac 以同一套重播與評分程式計分。請求沿用「無狀態快照」設計：每次只給各鏡頭偵測框的平面清單，問「哪個選項最可能是追蹤目標」，原本的目的是量測本機模型的速度與單點判斷。另以同一重播程式產生三種合成答案作為底線：永遠選清單第一個、永遠選第一個紅色候選，以及隨機選擇。\par
+
+\subsection{指標}\label{sec:4.5.2}
+
+沿用錯人秒與跟對率，並把錯人秒拆成「錯鏡頭」與「鏡頭對、人錯」兩部分；另統計選第一個候選的比例。\par
+
+\subsection{結果}\label{sec:4.5.3}
+
+{\fontsize{10.5}{12.6}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 3.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.5cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.5cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.5cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.6cm-2\tabcolsep-0.4pt\relax}|}
+\caption{本機決策器實驗各組合計（困難劇本 16 段）}\label{tab:4.8} \\
+\hline
+\textbf{組別} & \textbf{錯鏡頭秒} & \textbf{錯人秒} & \textbf{失聯秒} & \textbf{盲區誤鎖秒} & \textbf{跟對率} & \textbf{決策點對} \\ \hline
+\endfirsthead
+\hline
+\textbf{組別} & \textbf{錯鏡頭秒} & \textbf{錯人秒} & \textbf{失聯秒} & \textbf{盲區誤鎖秒} & \textbf{跟對率} & \textbf{決策點對} \\ \hline
+\endhead
+B1 規則 & 73.8 & 114.0 & 85.0 & 109.4 & 0.759 & 28 \\ \hline
+雲端 Agent 模擬即時 & 91.0 & 110.2 & 510.6 & 31.8 & 0.248 & 6 \\ \hline
+laya（文字版） & 280.8 & 375.2 & 43.6 & 169.0 & 0.493 & 8 \\ \hline
+laya（typed 版） & 254.0 & 323.8 & 55.4 & 180.8 & 0.541 & 12 \\ \hline
+合成：永遠選第一個 & — & 370.2 & — & 171.2 & 0.494 & 13 \\ \hline
+合成：第一個紅色 & — & 278.6 & — & 175.6 & 0.611 & 13 \\ \hline
+合成：隨機 & — & 428.8 & — & 187.3 & 0.440 & 5.7 \\ \hline
+\end{longtable}}
+
+如表~\ref{tab:4.8}與圖~\ref{fig:4.3}，兩版 laya 的錯人秒分別為 375.2 與 323.8 秒，遠高於 B1；多出的錯誤中錯鏡頭佔 79\% 與 86\%。laya 文字版的跟對率（0.493）幾乎等於「永遠選第一個」（0.494），且兩者都輸給「永遠選第一個紅色」（0.611）。\par
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=14.5cm]{../figures/fig4_3_local_decider_errors.jpg}
+\caption{本機決策器實驗的錯人秒拆分：錯鏡頭與鏡頭對、人錯}\label{fig:4.3}
+\end{figure}
+
+\subsection{討論}\label{sec:4.5.4}
+
+延遲不是問題，題目設計才是。快照判定中，laya 有 72\%（文字版）與 65\%（typed 版）的 SELECT 選到清單第一個候選；在 5,120 個可判定快照中，文字版答對 2058 個，與「永遠選第一個」的 2037 個相近，低於「第一個紅色」的 2516 個。原因是請求缺少 B1 與雲端 Agent 都有的資訊：沒有告訴模型目標是紅色、沒有上一個位置與地面座標、沒有鏡頭連通，5223 筆逐 tick 請求也都沒有附圖；目標在所有鏡頭都看不到的快照中，laya 在 982/\allowbreak{}993 個裡仍選了人。另外，laya 的輸入長度有上限 [19]，候選多時每個選項會被平均截短，框與分數常被截掉，模型看到的選項幾乎只差在鏡頭名稱。因此這組結果只說明「沒有目標資訊時模型只能照位置猜」，不能用來回答 Agent 是否優於規則，公平比較由下一節的資訊分級實驗處理。\par
+
+\section{資訊分級公平對照實驗}\label{sec:4.6}
+
+\subsection{設計}\label{sec:4.6.1}
+
+本實驗的前提是：Agent 拿到的資訊不少於 B1 做決定時擁有的資訊。資料為困難劇本 16 段加新劇本 12 段，共 116 個決策點。第一部分是開迴路的單點判斷：在每個決策點凍結 B1 前一刻的狀態，請模型回答 KEEP、SELECT 某選項或 NOT\_\allowbreak{}VISIBLE，資訊逐級增加：L0 為先前的快照格式；L0c 改成精簡格式並合併跨鏡頭的同一人；L1 加入顏色條件；L2 加入 B1 的追蹤狀態與各選項到估計位置的距離；L3 加入鏡頭連通摘要；L4 再加參考裁圖與標框畫面（只給視覺語言模型）。每點以三種選項順序各問一次，取多數決。模型包括 laya 文字版與 typed 版 [20]，以及 Qwen2.5-VL-3B 與 7B [18]；規則底線為第一個紅色（FIRST\_\allowbreak{}RED）與最近的紅色（NEAREST\_\allowbreak{}RED，與 L2 同級資訊）。第二部分是閉迴路的完整追蹤：B1 照常追人，只在 LOST、SWITCH、AMBIGUOUS 三種交接點詢問模型並套用答案。\par
+
+\subsection{指標與統計}\label{sec:4.6.2}
+
+單點部分以多數決答對點數為主，主要假設 H1a–d 比較模型與 FIRST\_\allowbreak{}RED；閉迴路的 H2 為非劣性：跟對率差 \ensuremath{\ge} \ensuremath{-}0.05、錯人秒差總和 \ensuremath{\le} +14.0 秒、盲區誤鎖秒差總和 \ensuremath{\le} +5.0 秒，以劇本家族為單位、平移容許值後做單尾符號翻轉，五個主要假設以 Holm 校正。依預登設計，B1 沒有取得起點的決策點（NO\_\allowbreak{}SEED）所有組都算錯。\par
+
+\subsection{結果}\label{sec:4.6.3}
+
+{\fontsize{10.5}{12.6}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 3.0cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.7cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.7cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.7cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.7cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.7cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.7cm-2\tabcolsep-0.4pt\relax}|}
+\caption{資訊分級實驗第一部分：各模型各級多數決答對點數（/\allowbreak{}116）}\label{tab:4.9} \\
+\hline
+\textbf{模型} & \textbf{L0} & \textbf{L0c} & \textbf{L1} & \textbf{L2} & \textbf{L3} & \textbf{L4} \\ \hline
+\endfirsthead
+\hline
+\textbf{模型} & \textbf{L0} & \textbf{L0c} & \textbf{L1} & \textbf{L2} & \textbf{L3} & \textbf{L4} \\ \hline
+\endhead
+laya\_\allowbreak{}text & 54 & 43 & 55 & 56 & 55 & — \\ \hline
+laya\_\allowbreak{}typed & 49 & 49 & 56 & 57 & 54 & — \\ \hline
+Qwen 3B & 45 & 7 & 14 & 24 & 21 & 15 \\ \hline
+Qwen 7B & 51（p0） & 37 & 47 & 52 & 54 & 50 \\ \hline
+\end{longtable}}
+
+表~\ref{tab:4.9}的數字依原評分程式計算，未套用 NO\_\allowbreak{}SEED 規則。規則底線方面，B1 維持現狀為 54／116，FIRST\_\allowbreak{}RED 為 46／116，NEAREST\_\allowbreak{}RED 為 56／116。依預登設計把 8 個 NO\_\allowbreak{}SEED 點計為錯後，正式主組為 laya typed 版 L1（55／116）；原評分程式選出的 laya typed 版 L2 只比同級的 NEAREST\_\allowbreak{}RED 多 0.86 個百分點（Holm 調整後 p = 1.000），H1a–d 的調整後 p 值為 0.8767／0.2325／0.8767／0.8767，全部無法判斷。三種選項順序的一致性也顯示位置敏感：laya typed 版在 L2 只有 66/\allowbreak{}116 點三種順序答案一致，NEAREST\_\allowbreak{}RED 為 114/\allowbreak{}116。\par
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=14.5cm]{../figures/fig4_4_info_levels_single_point.jpg}
+\caption{資訊分級實驗第一部分：各模型隨資訊級別的答對點數與規則底線}\label{fig:4.4}
+\end{figure}
+
+{\fontsize{9.5}{11.4}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 4.4cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.4cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.4cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.7cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.5cm-2\tabcolsep-0.4pt\relax}|}
+\caption{資訊分級實驗第二部分：閉迴路完整追蹤（28 段）}\label{tab:4.10} \\
+\hline
+\textbf{組別} & \textbf{跟對率} & \textbf{錯人秒} & \textbf{其中錯鏡秒} & \textbf{失聯秒} & \textbf{盲區誤鎖秒} & \textbf{決策點對} \\ \hline
+\endfirsthead
+\hline
+\textbf{組別} & \textbf{跟對率} & \textbf{錯人秒} & \textbf{其中錯鏡秒} & \textbf{失聯秒} & \textbf{盲區誤鎖秒} & \textbf{決策點對} \\ \hline
+\endhead
+B1 規則 & 0.7534 & 130.2 & 84.4 & 138.4 & 117.2 & 62 \\ \hline
+＋第一個紅色 & 0.6365 & 320.6 & 241.6 & 75.4 & 193.4 & 56 \\ \hline
+＋最近紅色 & 0.7461 & 199.6 & 115.0 & 76.8 & 192.2 & 58 \\ \hline
+＋laya 文字版 L2 & 0.5699 & 382.6 & 305.8 & 83.6 & 194.0 & 43 \\ \hline
+＋laya typed 版 L2（立即採用） & 0.5389 & 431.0 & 312.4 & 71.4 & 199.0 & 42 \\ \hline
+＋laya typed 版 L2（實測延遲） & 0.5413 & 420.2 & 294.0 & 79.6 & 191.8 & 46 \\ \hline
+＋Qwen 3B L2 & 0.5617 & 111.6 & 77.6 & 365.8 & 86.4 & 68 \\ \hline
+＋Qwen 7B L3 & 0.5980 & 366.4 & 259.2 & 71.6 & 196.6 & 42 \\ \hline
+\end{longtable}}
+
+如表~\ref{tab:4.10}與圖~\ref{fig:4.5}，立即採用 laya typed 版 L2 建議的閉迴路，跟對率從 B1 的 0.7534 降為 0.5389，錯人秒多 300.8 秒、錯鏡秒多 228.0 秒，新增錯人秒中錯鏡頭佔 75.8\%。以劇本家族平均的跟對率差為 \ensuremath{-}11.81 個百分點，超出容許值；由於正式主組 L1 沒有閉迴路紀錄，設計主組的 H2 記為「未檢定」，表中 L2 的閉迴路結果僅作探索性報告。Qwen 3B 的錯人秒較少，但在 634 次介入中有 520/\allowbreak{}634 次回答 NOT\_\allowbreak{}VISIBLE，失聯秒大增。\par
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=14.5cm]{../figures/fig4_5_info_levels_closed_loop.jpg}
+\caption{資訊分級實驗第二部分：閉迴路各組的錯鏡頭、人錯與失聯秒}\label{fig:4.5}
+\end{figure}
+
+\subsection{討論}\label{sec:4.6.4}
+
+加入顏色與距離後，laya typed 版從 L0c 的 49 點提升到 L2 的 57 點，但只與同級資訊的規則相當，代表先前本機模型落後的主因確實是資訊不足；然而把單點判斷接回閉迴路後，錯誤不再是單點的對錯，而是「一次錯誤的換鏡會被追蹤器延續」。以困難劇本中一段出口分岔劇本為例，模型在候選有歧義時選擇切到分岔處的另一台鏡頭，之後連續 11.6 秒都停留在錯的鏡頭。延遲方面，laya typed 版實測 p50／p95 為 41 /\allowbreak{} 44 ms，Qwen 7B 為 1.057 /\allowbreak{} 1.201 s；實測延遲版與立即採用版的差異很小，再次說明問題在於「何時採用模型建議」，而非速度。因此，下一步要檢驗的改良是「穩定追蹤時，跨鏡建議須以新的觀測確認後才採用」。\par
+
+\section{視覺輪巡實驗}\label{sec:4.7}
+
+\subsection{設計}\label{sec:4.7.1}
+
+前述實驗中的本機模型都只讀文字，且由規則推進、只在交接點介入。本實驗改用可接受影像的 Laya Vega 後端 [21]，採官方預設 0.8B 讀取模型（套件版本 vegaml[vision]==0.20.1），讓模型自己輪巡、自己選人。資料為困難劇本中兩段出口分岔劇本（C1、C2）與一段新劇本（S03），每段從第 0 個 tick 的凍結起始框裁出固定參考圖，B1 與 Vega 共用相同目標與時間；起始框只用於初始化。每一輪由 RT-DETR 提供當輪全部鏡頭的原始人物框，每個框有當輪唯一編號，顏色標籤、規則推薦、跨鏡合併與 B1 的輸出都不進入模型輸入。Vega 每輪收到一張寬 1280 像素的拼圖（參考圖、各鏡頭縮圖、放大到 64×128 的編號人物裁圖），以及候選資料和它自己上一次有效決定的鏡頭與時間，回答一個候選編號或 NOT\_\allowbreak{}VISIBLE；棄答、無效編號、錯誤與逾期都不更新顯示，沿用上一個有效決定。品質重播以 1 Hz 取樣，三段依序 60／40／29 輪，共 129 輪；另以實測延遲換算的候選週期連續重播一次，檢查換鏡與接回是否趕得上。\par
+
+第一輪執行後發現輸入介面的問題：每輪題目長 1,055–2,138 字元，題目放在最後，而套件會把題目文字靜默截在前 256 個 token；保守估計題目都在第 369 個 token 之後，所以每一輪模型都看不到問題本身。2 個以上候選的輪中，模型全部選第一個選項並棄答，輸出綁在選項位置而與畫面無關。因此第一輪的選人品質數字無效，只保留延遲與流程。第二輪只改一個變因，即題目文字的長度與結構：題目移到最前面、每個選項附鏡頭與偵測分數、不再列像素座標，保守估計 157–159 個 token，超過 200 個 token 的請求直接拒送；拼圖、候選、門檻、評分器與擴跑門檻都不變。\par
+
+\subsection{指標與停止規則}\label{sec:4.7.2}
+
+沿用跟對率、錯人秒（含錯鏡秒）、失聯秒與盲區誤鎖秒，參照同時間點取樣的 B1，另列原 5 Hz 的 B1 作展示參照。選人能力另以開環診斷衡量：在 2 個以上候選的輪中，若套用 Vega 的選擇是否會命中合格框（答案實際上沒有套用），並與「永遠選第一個框」及均勻隨機的期望值比較；同時把選項倒序再問一次，檢查是否只是依位置作答。延遲在同一張 GPU 上同時執行 RT-DETR 與 Vega，量測從影格就緒到結果套用的端到端時間。\par
+
+第二輪執行前預先宣告停止規則：2 個以上候選的輪中選第一個選項的比例 \ensuremath{\ge} 0.90、倒序後改選新的第一個選項的比例 \ensuremath{\ge} 0.80，或棄答比例 \ensuremath{\ge} 0.90，任一成立即停止這條實驗線。擴跑門檻為：三段相較同時點 B1 錯鏡較少、跟對率不降、失聯不增加，且端到端暖機 p95 \ensuremath{\le} 1 秒，四項都成立才擴大到 28 段。\par
+
+\subsection{結果}\label{sec:4.7.3}
+
+{\fontsize{10.5}{12.6}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 3.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.5cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.4cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.7cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.4cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.8cm-2\tabcolsep-0.4pt\relax}|}
+\caption{視覺輪巡實驗第二輪各組合計（3 段）}\label{tab:4.11} \\
+\hline
+\textbf{組別} & \textbf{跟對率} & \textbf{跟對樣本／可見樣本} & \textbf{錯人秒} & \textbf{其中錯鏡秒} & \textbf{失聯秒} & \textbf{盲區誤鎖秒} \\ \hline
+\endfirsthead
+\hline
+\textbf{組別} & \textbf{跟對率} & \textbf{跟對樣本／可見樣本} & \textbf{錯人秒} & \textbf{其中錯鏡秒} & \textbf{失聯秒} & \textbf{盲區誤鎖秒} \\ \hline
+\endhead
+B1（同時點，1 Hz） & 0.658 & 79／120 & 30.0 & 27.0 & 11.0 & 1.0 \\ \hline
+B1（原 5 Hz） & 0.663 & 400／603 & 31.0 & 27.6 & 9.6 & 1.6 \\ \hline
+Vega（1 Hz） & 0.200 & 24／120 & 96.0 & 84.0 & 0.0 & 5.0 \\ \hline
+Vega（0.6 s 週期） & 0.342 & 206／603 & 79.4 & 59.0 & 0.0 & 5.6 \\ \hline
+\end{longtable}}
+
+{\fontsize{10.5}{12.6}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 2.0cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 5.0cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.0cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 3.0cm-2\tabcolsep-0.4pt\relax}|}
+\caption{視覺輪巡實驗的停止規則與擴跑門檻}\label{tab:4.12} \\
+\hline
+\textbf{項目} & \textbf{檢查} & \textbf{實測} & \textbf{門檻} & \textbf{結果} \\ \hline
+\endfirsthead
+\hline
+\textbf{項目} & \textbf{檢查} & \textbf{實測} & \textbf{門檻} & \textbf{結果} \\ \hline
+\endhead
+停止規則 & 2 個以上候選時棄答 & 119/\allowbreak{}119 & 門檻 \ensuremath{\ge} 0.90 & 觸發 \\ \hline
+停止規則 & 2 個以上候選時選第一個選項 & 0/\allowbreak{}119 & 門檻 \ensuremath{\ge} 0.90 & 未觸發 \\ \hline
+停止規則 & 倒序探針改選新的第一個選項 & 25/\allowbreak{}119 & 門檻 \ensuremath{\ge} 0.80 & 未觸發 \\ \hline
+停止規則 & 判定 & STOP &  & 停止此線（STOP） \\ \hline
+擴跑門檻 & 錯鏡秒少於同時點 B1 & 未通過 &  & 未通過 \\ \hline
+擴跑門檻 & 跟對率不低於 B1 & 未通過 &  & 未通過 \\ \hline
+擴跑門檻 & 失聯秒不多於 B1 & 通過 &  & 通過 \\ \hline
+擴跑門檻 & 端到端暖機 p95 \ensuremath{\le} 1 s & 通過 &  & 通過 \\ \hline
+\end{longtable}}
+
+閉迴路品質如表~\ref{tab:4.11}與圖~\ref{fig:4.6}：1 Hz 取樣下 Vega 跟對 24／120，同時點 B1 為 79／120；錯鏡 84 秒對 27 秒，失聯 0 秒對 11 秒。由於棄答時沿用上一個有效決定，Vega 的跟對樣本全部來自一直停留在起始框，而不是模型選出的框；0.6 秒週期組的 206／603 也主要來自少數幾次有效回答後的沿用，原 5 Hz 的 B1 為 400／603。\par
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=14.5cm]{../figures/fig4_6_vega_cases.jpg}
+\caption{視覺輪巡實驗第二輪逐段與合計的跟對率及錯鏡秒（1 Hz，B1 為同時點取樣）}\label{fig:4.6}
+\end{figure}
+
+如表~\ref{tab:4.12}，第二輪 2 個以上候選的 119 輪中，棄答 119 輪，觸發棄答一項，停止規則判定為停止；選第一個選項 0 輪、倒序後改選新的第一個選項 25 輪，倒序後仍選同一人 63 輪，表示修正題目後模型不再綁定選項位置，但每一輪都不肯作答。開環診斷（圖~\ref{fig:4.7}左）中，Vega 的選擇命中 50／119，倒序探針命中 53，接近均勻隨機的期望值 43.1，還低於永遠選第一個框的 58；回覆信心中位數 0.229，最高 0.575。\par
+
+延遲方面（圖~\ref{fig:4.7}右），端到端暖機 p50／p95 為 0.489／0.510 秒，其中 Vega 呼叫 p95 為 0.360 秒、RT-DETR 偵測端 p95 為 0.138 秒，冷啟動 0.80 秒；據此換算的候選週期為 0.6 秒，逾期率 0。第一輪的端到端 p50／p95 為 0.618／0.656 秒、週期 0.8 秒，第二輪較快，主要因為題目變短與計時範圍修正。擴跑門檻中延遲與失聯兩項通過，跟對率與錯鏡兩項未通過，因此不擴大到 28 段。\par
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=14.5cm]{../figures/fig4_7_vega_choice_latency.jpg}
+\caption{視覺輪巡實驗第二輪的開環選人命中與管線延遲分解}\label{fig:4.7}
+\end{figure}
+
+\subsection{補充實驗：換用其他看圖模型}\label{sec:4.7.4}
+
+Vega 停止後，另做一組預先登記的補充實驗，檢查「看圖選人」做不到是 Vega 這個模型的問題，還是這種輸入設計本身的問題。沿用第二輪的 3 段劇本、拼圖、題目文字、候選與評分器，只換看圖模型：雲端的 gpt-6.1-terra（經 API 預算守門員呼叫）與本機的 Qwen2.5-VL-7B。主要指標是 2 個以上候選的輪中選中合格框的次數，以單尾二項檢定對照均勻隨機的期望值，兩組以 Holm 法校正。\par
+
+{\fontsize{10.5}{12.6}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 2.5cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.0cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.0cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.5cm-2\tabcolsep-0.4pt\relax}|}
+\caption{補充實驗：兩種看圖模型的單次選人命中（2 個以上候選的輪）}\label{tab:4.13} \\
+\hline
+\textbf{模型} & \textbf{命中} & \textbf{隨機期望} & \textbf{永遠選第一框} & \textbf{單尾 p} & \textbf{判定} \\ \hline
+\endfirsthead
+\hline
+\textbf{模型} & \textbf{命中} & \textbf{隨機期望} & \textbf{永遠選第一框} & \textbf{單尾 p} & \textbf{判定} \\ \hline
+\endhead
+雲端模型 & 102／119 & 43.15 & 58 & 4.89e-36 & 可用於選人 \\ \hline
+本機 Qwen 7B & 46／119 & 43.15 & 58 & 0.298 & 不可用於選人 \\ \hline
+\end{longtable}}
+
+結果如表~\ref{tab:4.13}：雲端模型命中 102／119，遠高於隨機期望 43.15 與永遠選第一框的 58，Holm 校正後通過，判定可用於選人；本機 Qwen 7B 命中 46／119，與隨機期望無法區分（p = 0.298），判定不可用於選人。雲端模型 249 次呼叫共花費 0.4495 美元，API 回應 p95 約 5.1 秒，換算端到端 p95 為 5.2 秒，超過 1 秒的即時門檻。這個結果只回答「單次看圖能不能選對人」：它說明輸入設計本身可行，Vega 失敗在模型能力；但它不是追蹤閉迴路，把看圖選人接回追蹤器後何時採用、如何避免一次錯選被延續，仍是未解決的問題。\par
+
+\subsection{討論}\label{sec:4.7.5}
+
+在本研究的輸入設計下，0.8B 的本機小型視覺模型不能用於選人：題目被截斷時它只依選項位置作答，題目修正後則全部棄答，而它若被迫作答的選擇也接近隨機。另一方面，偵測與模型在同一張 GPU 上的端到端延遲約半秒，遠低於 1 秒的門檻，表示「本機看圖決策」在速度上可行，限制在模型的選人能力與輸入介面。依預先宣告的停止規則，這條實驗線到此停止；若要再試，例如換用更大的讀取模型或針對影像輸入做棄答校準，屬於新的實驗。本實驗只有三段劇本，屬工程驗證；讀取模型的分詞器在執行環境中沒有載入成功，實際 token 數未取得，題目長度只以保守估計把關。此外，第一輪的經驗也說明本機模型的輸入上限會靜默截斷內容，任何本機模型的比較都應先確認模型實際收到的輸入。\par
+
+\section{綜合分析}\label{sec:4.8}
+
+圖~\ref{fig:4.8}以各組合計跟對率直接相減，彙整每組實驗中代表性 Agent 組相對 B1 的差距。此圖僅供視覺比較，數值與預登判定所用的群集或家族平均差值不同，判定以各節的假設檢定為準。\par
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=14.5cm]{../figures/fig4_8_summary_follow_rate_gap.jpg}
+\caption{各實驗代表性 Agent 組相對規則 B1 的跟對率差（以合計值直接相減）}\label{fig:4.8}
+\end{figure}
+
+六組實驗呈現一致的模式：\par
+
+\begin{dotlist}
+\item Agent 的主要失敗不是看不懂畫面，而是目標不在時仍選人、選錯鏡頭，以及錯誤選擇被追蹤器延續。
+\item 加入延遲會讓答案過期、系統長時間不顯示；即使延遲歸零，也沒有超越規則。
+\item 去錨定、結構化歷史與摘要沒有讓 Agent 勝過規則；本機模型在資訊公平後與同級規則相當，但閉迴路立即採用會增加錯鏡。
+\item 可看圖的本機小型模型在自主輪巡時全部棄答、選擇接近隨機，不能用於選人；但本機偵測加模型的延遲在 1 秒內，速度可行。
+\item 因此展示系統以規則 B1 為預設，Agent 模式保留為可切換的研究選項。
+\end{dotlist}
+
+{\fontsize{9.5}{11.4}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 2.2cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 3.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 3.6cm-2\tabcolsep-0.4pt\relax}|}
+\caption{各決策器的延遲}\label{tab:4.14} \\
+\hline
+\textbf{實驗} & \textbf{組別} & \textbf{項目} & \textbf{數值} & \textbf{平台} \\ \hline
+\endfirsthead
+\hline
+\textbf{實驗} & \textbf{組別} & \textbf{項目} & \textbf{數值} & \textbf{平台} \\ \hline
+\endhead
+依附整合 & A2 & model latency p50/\allowbreak{}p95 & 4.9 /\allowbreak{} 10.7 s & OpenAI API（gpt-6.1-terra），Mac 執行 \\ \hline
+完全開放 & AO & model latency p50/\allowbreak{}p95 & 4557 /\allowbreak{} 11052 ms & OpenAI API（gpt-6.1-terra），Mac 執行 \\ \hline
+完全開放 & AO-L & model latency p50/\allowbreak{}p95 & 4784 /\allowbreak{} 10524 ms & OpenAI API（gpt-6.1-terra），Mac 執行 \\ \hline
+完全開放 & AO-L & expired answers & 98/\allowbreak{}186 & OpenAI API（gpt-6.1-terra），Mac 執行 \\ \hline
+資訊分級 & laya\_\allowbreak{}typed@L2 & measured latency p50/\allowbreak{}p95 & 41 /\allowbreak{} 44 ms & Colab NVIDIA L4, bf16 \\ \hline
+資訊分級 & laya\_\allowbreak{}typed@L2 & first-call latency & 11.433 s & Colab NVIDIA L4, bf16 \\ \hline
+資訊分級 & Qwen7B@L3 & recorded inference p50/\allowbreak{}p95 & 1.057 /\allowbreak{} 1.201 s & Colab NVIDIA L4, bf16 \\ \hline
+資訊分級 & laya\_\allowbreak{}typed@L2 & 530 calls total model time & 36.97 s & Colab NVIDIA L4, bf16 \\ \hline
+視覺輪巡 & Vega（第二輪） & end-to-end warm p50 (s) & 0.489 & NVIDIA L4（Colab，同程序 RT-DETR＋Vega） \\ \hline
+視覺輪巡 & Vega（第二輪） & end-to-end warm p95 (s) & 0.51 & NVIDIA L4（Colab，同程序 RT-DETR＋Vega） \\ \hline
+視覺輪巡 & Vega（第二輪） & Vega call warm p95 (s) & 0.36 & NVIDIA L4（Colab，同程序 RT-DETR＋Vega） \\ \hline
+視覺輪巡 & Vega（第二輪） & detector side warm p95 (s) & 0.138 & NVIDIA L4（Colab，同程序 RT-DETR＋Vega） \\ \hline
+視覺輪巡 & Vega（第二輪） & mosaic warm p95 (s) & 0.013 & NVIDIA L4（Colab，同程序 RT-DETR＋Vega） \\ \hline
+視覺輪巡 & Vega（第二輪） & cold start (s) & 0.801 & NVIDIA L4（Colab，同程序 RT-DETR＋Vega） \\ \hline
+視覺輪巡 & Vega（第二輪） & candidate period (s) & 0.6 & NVIDIA L4（Colab，同程序 RT-DETR＋Vega） \\ \hline
+視覺輪巡 & Vega（第二輪） & expired rate & 0.0 & NVIDIA L4（Colab，同程序 RT-DETR＋Vega） \\ \hline
+視覺輪巡 & Vega（第二輪） & warm rounds & 126 & NVIDIA L4（Colab，同程序 RT-DETR＋Vega） \\ \hline
+\end{longtable}}
+
+{\fontsize{9.5}{11.4}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 2.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 4.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 5.6cm-2\tabcolsep-0.4pt\relax}|}
+\caption{付費 API 費用（帳本估計與平台對帳並列）}\label{tab:4.15} \\
+\hline
+\textbf{實驗} & \textbf{項目} & \textbf{USD} & \textbf{計算口徑} \\ \hline
+\endfirsthead
+\hline
+\textbf{實驗} & \textbf{項目} & \textbf{USD} & \textbf{計算口徑} \\ \hline
+\endhead
+依附整合 & 正式執行合計（含重跑） & 27.28 & ApiGuard 帳本 \\ \hline
+完全開放 & AO 正式合計 & 19.132 & ApiGuard 帳本上界（未計快取折扣） \\ \hline
+完全開放 & AO 實際估算 & 7.5 & 由平台帳單反推的估算（範圍 2.6–19.1） \\ \hline
+完全開放 & AO-L & 1.931 & ApiGuard 帳本上界 \\ \hline
+去錨定 & 新增合計（診斷＋正式＋消融） & 32.571 & ApiGuard 估計 \\ \hline
+全部付費實驗 & 累計（ApiGuard 估計） & 70.741 & ApiGuard 估計 \\ \hline
+全部付費實驗 & 累計（平台對帳） & 48.22 & OpenAI 平台讀數（取代上列估計） \\ \hline
+本機模型 & 本機模型推論 & 0 & Colab 運算由使用者負擔，無付費 API \\ \hline
+\end{longtable}}
+
+費用以兩種口徑並列：預算守門帳本依回應的 token 數按未快取單價估計，屬上界；平台對帳值為 OpenAI 平台讀數，所有付費實驗累計為 48.22 美元，取代帳本估計的 70.741 美元。平台讀數無法拆出各實驗單獨的費用。\par
+
+\chapter{結論與建議}\label{chap:5}
+\markboth{第五章　結論與建議}{第五章　結論與建議}
+
+\section{結論}\label{sec:5.1}
+
+本專題完成一套可追溯的多鏡頭目標搜尋、追蹤與換鏡系統，並以六組預先登記的對照實驗比較規則方法與 Agent 決策器。主要結論如下：\par
+
+\begin{dotlist}
+\item 在困難劇本上，規則方法 B1 整體表現最好；依附在追蹤器上的看圖 Agent 錯人秒差 +129.8 s，假設不成立。
+\item 完全開放的 Agent 與模擬即時版本同樣不成立；延遲使答案過期，但延遲歸零仍不及規則。
+\item 去錨定相對原版 Agent 無法判斷（不等於無差異），改良組相對規則不成立：改良後仍未證實優於現有規則。
+\item 本機決策器在原題目設計下輸給規則，原因是輸入資訊少於規則；資訊公平後單點判斷與同級規則相當，閉迴路立即採用模型建議則造成更多錯鏡，設計主組的閉迴路假設尚未檢定。
+\item 可看圖的本機小型模型（Vega 0.8B）自主輪巡時，題目修正後 2 個以上候選的輪全部棄答，觸發預先宣告的停止規則，選擇命中接近隨機，跟對 24／120 遠低於規則的 79／120：本機小型視覺模型不能用於選人；但同一張 GPU 上偵測加模型的端到端延遲約半秒，延遲可行。
+\item 換用雲端看圖模型的補充實驗中，單次看圖選人命中 102／119，判定可用；本機 Qwen 7B 命中 46／119，與隨機無法區分。這只是單點選人，不是追蹤閉迴路；把看圖選人接回追蹤的問題仍在。
+\end{dotlist}
+
+\section{研究限制}\label{sec:5.2}
+
+\begin{dotlist}
+\item 影像來自合成三維場景，人物動作與外觀變化少於真實監視畫面；結論限於本研究的場景、劇本與配置。
+\item 系統不做身分確認，跨鏡頭結果只是條件相符的候選；拓撲圖不代表可通行性。
+\item Agent 組主要使用單一雲端模型與少數本機模型，結論不能推及所有模型或所有整合方式。
+\item 新劇本只有 12 段，檢定力有限；部分預登的次要分析（單次配對、中性追蹤器對照）尚未計算。
+\item 開放 Agent 的起點取自規則，未測 Agent 自行找到第一個目標的能力；真正的即時線上驗證沒有執行。
+\item 資訊分級實驗的正式主組（laya typed 版 L1）沒有閉迴路紀錄；本機模型的權重雜湊部分未取得。
+\item 視覺輪巡實驗只有三段劇本、只測一個 0.8B 讀取模型，且實際送入模型的 token 數未取得；結論限於這個輸入設計。
+\item 費用的帳本值是上界，平台對帳無法拆出各實驗的費用。
+\end{dotlist}
+
+\section{研究成果}\label{sec:5.3}
+
+\begin{dotlist}
+\item 可運作的多鏡頭展示系統：Q1–Q5 全流程，以 B1 為預設，Agent 模式可切換且預設關閉。
+\item 可重現的評估工具：凍結輸入、固定雜湊的共用評分器、預先登記文件與一鍵執行流程。
+\item 完整實驗數據資料包：逐組與逐段結果、假設判定、評分口徑、硬體與版本、證據索引，以及每個數字的來源。
+\end{dotlist}
+
+\section{研究貢獻}\label{sec:5.4}
+
+\begin{dotlist}
+\item 提出以顏色條件、地面投影、距離閘門與鏡頭拓撲圖組成的可解釋換鏡方法，並證明它在困難劇本上是強基準。
+\item 以預先登記與共用評分器，在閉迴路追蹤情境下比較規則與 Agent，指出 Agent 的失敗來自「判斷不在」與「答案如何接回追蹤器」，而非單張影格的辨識。
+\item 說明本機模型的比較必須先確保資訊公平，並以資訊分級設計區分格式、顏色、追蹤狀態、鏡頭關係與影像的貢獻。
+\end{dotlist}
+
+\section{後續研究方向}\label{sec:5.5}
+
+\begin{dotlist}
+\item 採用時機：穩定追蹤時，跨鏡建議須以下一次觀測確認（框可串接且仍在 4 公尺內）才採用，比較立即採用與確認後採用。
+\item 補跑資訊分級正式主組（laya typed 版 L1）的閉迴路，完成未檢定的非劣性假設。
+\item 視覺輪巡已依停止規則結束；若要再試本機看圖決策，應另立新實驗，換用更大的讀取模型或針對影像輸入做棄答校準。本機延遲已證實可在 1 秒內完成，可作為下一個本機模型的時間預算。
+\item 以真實或更多樣的影像、同色干擾與重疊鏡頭交接，驗證結論的外部效度。
+\end{dotlist}
+
+\section{專題過程導入的 AI 工具}\label{sec:5.6}
+
+{\fontsize{10.5}{12.6}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 4.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 10.0cm-2\tabcolsep-0.4pt\relax}|}
+\caption{專題過程使用的 AI 工具與用途}\label{tab:5.1} \\
+\hline
+\textbf{工具（提供者）} & \textbf{用途} \\ \hline
+\endfirsthead
+\hline
+\textbf{工具（提供者）} & \textbf{用途} \\ \hline
+\endhead
+Claude Code（Anthropic） & 主要開發代理：規劃與撰寫程式、實驗設計與預登文件、程式審查、數據重算與核對、報告與資料包產生。 \\ \hline
+Codex（OpenAI） & 輔助開發代理：實作部分後端、評估腳本與錄製工具，並對實驗結果做獨立複核。 \\ \hline
+Gemini（Google） & 輔助代理：文件整理、海報與簡報素材的協助與交叉檢查。 \\ \hline
+OpenAI API（gpt-6.1-terra） & 實驗對照組：作為雲端看圖 Agent 的決策模型；所有呼叫經預算守門並記錄費用。 \\ \hline
+Qwen-VL（Qwen2.5-VL-3B／7B） & 本機視覺語言模型對照組：資訊分級實驗的單點與閉迴路決策。 \\ \hline
+Laya（laya、Vega） & 本機低延遲決策模型對照組：本機決策器延遲實驗、資訊分級實驗與視覺輪巡實驗。 \\ \hline
+\end{longtable}}
+
+AI 工具產生的程式與文字都經過測試、審查與數字來源核對；實驗結論只依據預先登記的判定規則與重算的數據。\par
+
+\chapter*{參考文獻}
+\phantomsection
+\addcontentsline{toc}{chapter}{參考文獻}
+\markboth{參考文獻}{參考文獻}
+
+\noindent\hangindent=0.9cm\hangafter=1 [1] E. Ristani, F. Solera, R. S. Zou, R. Cucchiara, and C. Tomasi, "Performance Measures and a Data Set for Multi-Target, Multi-Camera Tracking," in ECCV 2016 Workshop on Benchmarking Multi-Target Tracking, 2016. arXiv:1609.01775.\par\vspace{4pt}
+
+\noindent\hangindent=0.9cm\hangafter=1 [2] N. Carion, F. Massa, G. Synnaeve, N. Usunier, A. Kirillov, and S. Zagoruyko, "End-to-End Object Detection with Transformers," in Proc. European Conference on Computer Vision (ECCV), 2020. arXiv:2005.12872.\par\vspace{4pt}
+
+\noindent\hangindent=0.9cm\hangafter=1 [3] Y. Zhao, W. Lv, S. Xu, J. Wei, G. Wang, Q. Dang, et al., "DETRs Beat YOLOs on Real-time Object Detection," in Proc. IEEE/\allowbreak{}CVF Conference on Computer Vision and Pattern Recognition (CVPR), 2024. arXiv:2304.08069.\par\vspace{4pt}
+
+\noindent\hangindent=0.9cm\hangafter=1 [4] A. Bewley, Z. Ge, L. Ott, F. Ramos, and B. Upcroft, "Simple Online and Realtime Tracking," in Proc. IEEE International Conference on Image Processing (ICIP), 2016, doi:10.1109/\allowbreak{}ICIP.2016.7533003. arXiv:1602.00763.\par\vspace{4pt}
+
+\noindent\hangindent=0.9cm\hangafter=1 [5] N. Wojke, A. Bewley, and D. Paulus, "Simple Online and Realtime Tracking with a Deep Association Metric," in Proc. IEEE International Conference on Image Processing (ICIP), 2017. arXiv:1703.07402.\par\vspace{4pt}
+
+\noindent\hangindent=0.9cm\hangafter=1 [6] Y. Zhang, P. Sun, Y. Jiang, D. Yu, F. Weng, Z. Yuan, et al., "ByteTrack: Multi-Object Tracking by Associating Every Detection Box," in Proc. European Conference on Computer Vision (ECCV), 2022. arXiv:2110.06864.\par\vspace{4pt}
+
+\noindent\hangindent=0.9cm\hangafter=1 [7] OpenAI, J. Achiam, S. Adler, S. Agarwal, L. Ahmad, I. Akkaya, et al., "GPT-4 Technical Report," arXiv:2303.08774, 2023.\par\vspace{4pt}
+
+\noindent\hangindent=0.9cm\hangafter=1 [8] H. Liu, C. Li, Q. Wu, and Y. J. Lee, "Visual Instruction Tuning," in Advances in Neural Information Processing Systems (NeurIPS), 2023. arXiv:2304.08485.\par\vspace{4pt}
+
+\noindent\hangindent=0.9cm\hangafter=1 [9] J. Bai, S. Bai, S. Yang, S. Wang, S. Tan, P. Wang, et al., "Qwen-VL: A Versatile Vision-Language Model for Understanding, Localization, Text Reading, and Beyond," arXiv:2308.12966, 2023.\par\vspace{4pt}
+
+\noindent\hangindent=0.9cm\hangafter=1 [10] S. Yao, J. Zhao, D. Yu, N. Du, I. Shafran, K. Narasimhan, et al., "ReAct: Synergizing Reasoning and Acting in Language Models," in Proc. International Conference on Learning Representations (ICLR), 2023. arXiv:2210.03629.\par\vspace{4pt}
+
+\noindent\hangindent=0.9cm\hangafter=1 [11] L. Wang, C. Ma, X. Feng, Z. Zhang, H. Yang, J. Zhang, et al., "A Survey on Large Language Model based Autonomous Agents," Frontiers of Computer Science, 2024, doi:10.1007/\allowbreak{}s11704-024-40231-1. arXiv:2308.11432.\par\vspace{4pt}
+
+\noindent\hangindent=0.9cm\hangafter=1 [12] B. Efron, "Bootstrap Methods: Another Look at the Jackknife," The Annals of Statistics, vol. 7, no. 1, pp. 1–26, 1979, doi:10.1214/\allowbreak{}aos/\allowbreak{}1176344552.\par\vspace{4pt}
+
+\noindent\hangindent=0.9cm\hangafter=1 [13] Q. McNemar, "Note on the Sampling Error of the Difference between Correlated Proportions or Percentages," Psychometrika, vol. 12, no. 2, pp. 153–157, 1947, doi:10.1007/\allowbreak{}BF02295996.\par\vspace{4pt}
+
+\noindent\hangindent=0.9cm\hangafter=1 [14] S. Holm, "A Simple Sequentially Rejective Multiple Test Procedure," Scandinavian Journal of Statistics, vol. 6, no. 2, pp. 65–70, 1979, doi:10.2307/\allowbreak{}4615733.\par\vspace{4pt}
+
+\noindent\hangindent=0.9cm\hangafter=1 [15] A. Dosovitskiy, L. Beyer, A. Kolesnikov, D. Weissenborn, X. Zhai, T. Unterthiner, et al., "An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale," in Proc. International Conference on Learning Representations (ICLR), 2021. arXiv:2010.11929.\par\vspace{4pt}
+
+\noindent\hangindent=0.9cm\hangafter=1 [16] L. Zheng, Y. Yang, and A. G. Hauptmann, "Person Re-identification: Past, Present and Future," arXiv:1610.02984, 2016.\par\vspace{4pt}
+
+\noindent\hangindent=0.9cm\hangafter=1 [17] M. Ye, J. Shen, G. Lin, T. Xiang, L. Shao, and S. C. H. Hoi, "Deep Learning for Person Re-identification: A Survey and Outlook," IEEE Transactions on Pattern Analysis and Machine Intelligence (accepted), arXiv:2001.04193, 2020.\par\vspace{4pt}
+
+\noindent\hangindent=0.9cm\hangafter=1 [18] S. Bai, K. Chen, X. Liu, J. Wang, W. Ge, S. Song, et al., "Qwen2.5-VL Technical Report," arXiv:2502.13923, 2025.\par\vspace{4pt}
+
+\noindent\hangindent=0.9cm\hangafter=1 [19] B. Warner, A. Chaffin, B. Clavié, O. Weller, O. Hallström, S. Taghadouini, et al., "Smarter, Better, Faster, Longer: A Modern Bidirectional Encoder for Fast, Memory Efficient, and Long Context Finetuning and Inference," arXiv:2412.13663, 2024.\par\vspace{4pt}
+
+\noindent\hangindent=0.9cm\hangafter=1 [20] Convai Innovations, "Laya" (Hugging Face model card, convaiinnovations/\allowbreak{}laya, Apache-2.0), 2026. https:/\allowbreak{}/\allowbreak{}huggingface.co/\allowbreak{}convaiinnovations/\allowbreak{}laya\par\vspace{4pt}
+
+\noindent\hangindent=0.9cm\hangafter=1 [21] Convai Innovations, "vegaml inside laya: Agent(vegaml=True)" (Laya documentation), 2026. https:/\allowbreak{}/\allowbreak{}nandhakishorm.github.io/\allowbreak{}laya/\allowbreak{}vegaml/\allowbreak{} ；原始碼：https:/\allowbreak{}/\allowbreak{}github.com/\allowbreak{}NandhaKishorM/\allowbreak{}vegaml\par\vspace{4pt}
+
+\chapter*{附錄}
+\phantomsection
+\addcontentsline{toc}{chapter}{附錄}
+\markboth{附錄}{附錄}
+
+\section*{附錄一　實驗名稱與內部代號對照}
+\phantomsection
+\addcontentsline{toc}{section}{附錄一　實驗名稱與內部代號對照}
+
+正文以描述性名稱稱呼各實驗；原始紀錄與資料包使用下列代號。\par
+
+{\fontsize{10}{12.0}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 6.0cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.4cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 6.2cm-2\tabcolsep-0.4pt\relax}|}
+\hline
+\textbf{正文名稱} & \textbf{資料包代號} & \textbf{組別代號} \\ \hline
+\endfirsthead
+\hline
+\textbf{正文名稱} & \textbf{資料包代號} & \textbf{組別代號} \\ \hline
+\endhead
+困難劇本對照實驗（依附整合） & E3 & B1、B2、A1、A2、A3 \\ \hline
+困難劇本對照實驗（完全開放 Agent、模擬即時） & E5 & AO、AO-L \\ \hline
+去錨定與歷史實驗 & E6 & AO\_\allowbreak{}ORIG、DEANCHOR、DEANCHOR\_\allowbreak{}HIST\_\allowbreak{}SUM、NO\_\allowbreak{}IMAGE、NO\_\allowbreak{}SPATIAL、R-N \\ \hline
+本機決策器延遲實驗 & E7 & laya\_\allowbreak{}text、laya\_\allowbreak{}typed、ALWAYS\_\allowbreak{}FIRST、FIRST\_\allowbreak{}RED、RANDOM \\ \hline
+資訊分級公平對照實驗 & E8（r1） & L0–L4、FIRST\_\allowbreak{}RED、NEAREST\_\allowbreak{}RED、SELECTED \\ \hline
+視覺輪巡實驗 & E8 Vega（第二輪 r2 有效；第一輪 r1 部分有效） & VEGA、VEGA\_\allowbreak{}PERIOD、B1、B1\_\allowbreak{}5Hz \\ \hline
+\end{longtable}}
+\clearpage
+
+\section*{附錄二　困難劇本對照實驗逐段結果}
+\phantomsection
+\addcontentsline{toc}{section}{附錄二　困難劇本對照實驗逐段結果}
+
+每段每組的指標；Agent 組為 3 次的平均，決策點為多數決。來源：report/\allowbreak{}data/\allowbreak{}hard\_\allowbreak{}scenario\_\allowbreak{}per\_\allowbreak{}segment.csv。\par
+
+{\fontsize{9}{10.8}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 1.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.0cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.5cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.5cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.4cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.5cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.6cm-2\tabcolsep-0.4pt\relax}|}
+\hline
+\textbf{段} & \textbf{類} & \textbf{組} & \textbf{錯人秒} & \textbf{跟對率} & \textbf{失聯秒} & \textbf{盲區誤鎖秒} & \textbf{決策點} & \textbf{錯誤切鏡／總切鏡} \\ \hline
+\endfirsthead
+\hline
+\textbf{段} & \textbf{類} & \textbf{組} & \textbf{錯人秒} & \textbf{跟對率} & \textbf{失聯秒} & \textbf{盲區誤鎖秒} & \textbf{決策點} & \textbf{錯誤切鏡／總切鏡} \\ \hline
+\endhead
+A1 & A & A1 & 9.4 & 0.756 & 3.8 & 0.0 & 1/\allowbreak{}5 & 3.0/\allowbreak{}17.0 \\ \hline
+A1 & A & A2 & 8.07 & 0.804 & 2.53 & 0.0 & 1/\allowbreak{}5 & 3.3/\allowbreak{}17.0 \\ \hline
+A1 & A & A3 & 8.6 & 0.756 & 4.6 & 0.0 & 2/\allowbreak{}5 & 2.0/\allowbreak{}14.3 \\ \hline
+A1 & A & B1 & 11.8 & 0.631 & 8.2 & 0.0 & 1/\allowbreak{}5 & 2.0/\allowbreak{}21.0 \\ \hline
+A1 & A & B2 & 11.8 & 0.631 & 8.2 & 0.0 & 1/\allowbreak{}5 & 2.0/\allowbreak{}21.0 \\ \hline
+A2 & A & A1 & 22.8 & 0.353 & 3.2 & 0.0 & 1/\allowbreak{}5 & 6.0/\allowbreak{}17.0 \\ \hline
+A2 & A & A2 & 22.33 & 0.365 & 3.2 & 0.0 & 1/\allowbreak{}5 & 6.0/\allowbreak{}17.0 \\ \hline
+A2 & A & A3 & 0.2 & 0.935 & 2.4 & 0.0 & 4/\allowbreak{}5 & 0.0/\allowbreak{}10.0 \\ \hline
+A2 & A & B1 & 0.2 & 0.935 & 2.4 & 0.0 & 4/\allowbreak{}5 & 0.0/\allowbreak{}10.0 \\ \hline
+A2 & A & B2 & 0.2 & 0.935 & 2.4 & 0.0 & 4/\allowbreak{}5 & 0.0/\allowbreak{}10.0 \\ \hline
+A3 & A & A1 & 5.2 & 0.8 & 0.0 & 0.0 & 4/\allowbreak{}5 & 1.0/\allowbreak{}4.3 \\ \hline
+A3 & A & A2 & 5.6 & 0.785 & 0.0 & 0.0 & 4/\allowbreak{}5 & 2.0/\allowbreak{}5.3 \\ \hline
+A3 & A & A3 & 0.0 & 1.0 & 0.0 & 0.0 & 5/\allowbreak{}5 & 0.0/\allowbreak{}2.0 \\ \hline
+A3 & A & B1 & 0.0 & 1.0 & 0.0 & 0.0 & 5/\allowbreak{}5 & 0.0/\allowbreak{}2.0 \\ \hline
+A3 & A & B2 & 0.0 & 1.0 & 0.0 & 0.0 & 5/\allowbreak{}5 & 0.0/\allowbreak{}2.0 \\ \hline
+B1 & B & A1 & 3.2 & 0.912 & 0.4 & 9.0 & 0/\allowbreak{}2 & 0.0/\allowbreak{}11.0 \\ \hline
+B1 & B & A2 & 2.4 & 0.935 & 0.4 & 9.0 & 0/\allowbreak{}2 & 0.0/\allowbreak{}11.0 \\ \hline
+B1 & B & A3 & 3.2 & 0.921 & 0.0 & 4.8 & 1/\allowbreak{}2 & 1.0/\allowbreak{}7.3 \\ \hline
+B1 & B & B1 & 3.2 & 0.921 & 0.0 & 4.8 & 1/\allowbreak{}2 & 1.0/\allowbreak{}7.0 \\ \hline
+B1 & B & B2 & 3.2 & 0.921 & 0.0 & 4.8 & 1/\allowbreak{}2 & 1.0/\allowbreak{}7.0 \\ \hline
+B2 & B & A1 & 4.47 & 0.884 & 0.0 & 6.87 & 0/\allowbreak{}1 & 2.0/\allowbreak{}10.0 \\ \hline
+B2 & B & A2 & 3.6 & 0.907 & 0.0 & 7.4 & 0/\allowbreak{}1 & 1.3/\allowbreak{}8.7 \\ \hline
+B2 & B & A3 & 2.53 & 0.934 & 0.0 & 1.2 & 1/\allowbreak{}1 & 0.3/\allowbreak{}5.7 \\ \hline
+B2 & B & B1 & 0.0 & 1.0 & 0.0 & 0.2 & 1/\allowbreak{}1 & 0.0/\allowbreak{}5.0 \\ \hline
+B2 & B & B2 & 0.0 & 1.0 & 0.0 & 0.2 & 1/\allowbreak{}1 & 0.0/\allowbreak{}5.0 \\ \hline
+C1 & C & A1 & 12.53 & 0.733 & 3.2 & 0.6 & 2/\allowbreak{}5 & 4.3/\allowbreak{}26.7 \\ \hline
+C1 & C & A2 & 7.0 & 0.827 & 3.2 & 0.6 & 2/\allowbreak{}5 & 1.7/\allowbreak{}24.3 \\ \hline
+C1 & C & A3 & 22.2 & 0.49 & 7.87 & 0.0 & 0/\allowbreak{}5 & 4.3/\allowbreak{}10.0 \\ \hline
+C1 & C & B1 & 25.2 & 0.42 & 9.0 & 0.0 & 0/\allowbreak{}5 & 5.0/\allowbreak{}9.0 \\ \hline
+C1 & C & B2 & 25.2 & 0.42 & 9.0 & 0.0 & 0/\allowbreak{}5 & 5.0/\allowbreak{}9.0 \\ \hline
+C2 & C & A1 & 29.27 & 0.194 & 2.8 & 0.4 & 0/\allowbreak{}5 & 10.7/\allowbreak{}15.3 \\ \hline
+C2 & C & A2 & 22.93 & 0.387 & 1.47 & 0.4 & 5/\allowbreak{}5 & 7.7/\allowbreak{}14.3 \\ \hline
+C2 & C & A3 & 8.0 & 0.75 & 1.93 & 0.4 & 5/\allowbreak{}5 & 2.0/\allowbreak{}6.3 \\ \hline
+C2 & C & B1 & 0.0 & 1.0 & 0.0 & 0.4 & 5/\allowbreak{}5 & 0.0/\allowbreak{}5.0 \\ \hline
+C2 & C & B2 & 0.0 & 1.0 & 0.0 & 0.4 & 5/\allowbreak{}5 & 0.0/\allowbreak{}5.0 \\ \hline
+D1 & D & A1 & 1.2 & 0.955 & 1.0 & 1.93 & 4/\allowbreak{}5 & 0.3/\allowbreak{}12.3 \\ \hline
+D1 & D & A2 & 3.87 & 0.901 & 0.93 & 2.27 & 4/\allowbreak{}5 & 1.0/\allowbreak{}11.0 \\ \hline
+D1 & D & A3 & 1.0 & 0.971 & 0.4 & 0.2 & 5/\allowbreak{}5 & 0.0/\allowbreak{}9.0 \\ \hline
+D1 & D & B1 & 1.0 & 0.971 & 0.4 & 0.2 & 5/\allowbreak{}5 & 0.0/\allowbreak{}9.0 \\ \hline
+D1 & D & B2 & 1.0 & 0.971 & 0.4 & 0.2 & 5/\allowbreak{}5 & 0.0/\allowbreak{}9.0 \\ \hline
+D2 & D & A1 & 18.47 & 0.364 & 2.53 & 8.0 & 3/\allowbreak{}5 & 6.0/\allowbreak{}17.3 \\ \hline
+D2 & D & A2 & 16.13 & 0.438 & 2.4 & 8.27 & 3/\allowbreak{}5 & 5.7/\allowbreak{}18.0 \\ \hline
+D2 & D & A3 & 3.6 & 0.891 & 0.0 & 7.0 & 0/\allowbreak{}5 & 0.0/\allowbreak{}7.0 \\ \hline
+D2 & D & B1 & 3.6 & 0.891 & 0.0 & 7.0 & 0/\allowbreak{}5 & 0.0/\allowbreak{}7.0 \\ \hline
+D2 & D & B2 & 3.6 & 0.891 & 0.0 & 7.0 & 0/\allowbreak{}5 & 0.0/\allowbreak{}7.0 \\ \hline
+B3 & B & A1 & 7.4 & 0.867 & 0.27 & 19.6 & 0/\allowbreak{}5 & 2.3/\allowbreak{}17.3 \\ \hline
+B3 & B & A2 & 6.07 & 0.892 & 0.2 & 19.93 & 0/\allowbreak{}5 & 1.3/\allowbreak{}16.7 \\ \hline
+B3 & B & B1 & 6.4 & 0.799 & 5.2 & 13.6 & 0/\allowbreak{}5 & 1.0/\allowbreak{}9.0 \\ \hline
+B3 & B & B2 & 6.4 & 0.799 & 5.2 & 13.6 & 0/\allowbreak{}5 & 1.0/\allowbreak{}9.0 \\ \hline
+B4 & B & A1 & 17.0 & 0.746 & 0.6 & 21.4 & 0/\allowbreak{}5 & 5.0/\allowbreak{}22.3 \\ \hline
+B4 & B & A2 & 15.13 & 0.773 & 0.6 & 21.4 & 0/\allowbreak{}5 & 4.3/\allowbreak{}21.0 \\ \hline
+B4 & B & B1 & 12.0 & 0.636 & 13.2 & 14.8 & 0/\allowbreak{}5 & 1.0/\allowbreak{}8.0 \\ \hline
+B4 & B & B2 & 12.0 & 0.636 & 13.2 & 14.8 & 0/\allowbreak{}5 & 1.0/\allowbreak{}8.0 \\ \hline
+B5 & B & A1 & 9.6 & 0.841 & 0.53 & 19.6 & 0/\allowbreak{}5 & 1.7/\allowbreak{}14.0 \\ \hline
+B5 & B & A2 & 9.33 & 0.854 & 0.0 & 20.8 & 0/\allowbreak{}5 & 2.3/\allowbreak{}17.7 \\ \hline
+B5 & B & B1 & 8.2 & 0.74 & 8.4 & 19.0 & 0/\allowbreak{}5 & 2.0/\allowbreak{}8.0 \\ \hline
+B5 & B & B2 & 8.2 & 0.74 & 8.4 & 19.0 & 0/\allowbreak{}5 & 2.0/\allowbreak{}8.0 \\ \hline
+C3 & C & A1 & 26.47 & 0.501 & 3.0 & 20.47 & 2/\allowbreak{}5 & 7.7/\allowbreak{}26.7 \\ \hline
+C3 & C & A2 & 28.53 & 0.45 & 3.93 & 19.8 & 2/\allowbreak{}5 & 7.0/\allowbreak{}25.7 \\ \hline
+C3 & C & B1 & 11.4 & 0.688 & 7.0 & 13.2 & 1/\allowbreak{}5 & 1.0/\allowbreak{}13.0 \\ \hline
+C3 & C & B2 & 11.4 & 0.688 & 7.0 & 13.2 & 1/\allowbreak{}5 & 1.0/\allowbreak{}13.0 \\ \hline
+C4 & C & A1 & 31.6 & 0.494 & 2.4 & 19.6 & 1/\allowbreak{}5 & 11.0/\allowbreak{}30.0 \\ \hline
+C4 & C & A2 & 32.93 & 0.462 & 3.2 & 19.73 & 1/\allowbreak{}5 & 11.7/\allowbreak{}30.0 \\ \hline
+C4 & C & B1 & 10.0 & 0.673 & 12.0 & 12.0 & 2/\allowbreak{}5 & 2.0/\allowbreak{}12.0 \\ \hline
+C4 & C & B2 & 10.0 & 0.673 & 12.0 & 12.0 & 2/\allowbreak{}5 & 2.0/\allowbreak{}12.0 \\ \hline
+C5 & C & A1 & 32.6 & 0.465 & 2.8 & 18.4 & 0/\allowbreak{}1 & 11.7/\allowbreak{}29.0 \\ \hline
+C5 & C & A2 & 30.47 & 0.489 & 3.33 & 18.4 & 0/\allowbreak{}1 & 12.3/\allowbreak{}30.3 \\ \hline
+C5 & C & B1 & 11.0 & 0.649 & 12.2 & 11.8 & 1/\allowbreak{}1 & 2.0/\allowbreak{}12.0 \\ \hline
+C5 & C & B2 & 11.0 & 0.649 & 12.2 & 11.8 & 1/\allowbreak{}1 & 2.0/\allowbreak{}12.0 \\ \hline
+C6 & C & A1 & 27.93 & 0.411 & 7.4 & 20.2 & 2/\allowbreak{}4 & 11.3/\allowbreak{}28.7 \\ \hline
+C6 & C & A2 & 29.4 & 0.387 & 7.4 & 19.6 & 2/\allowbreak{}4 & 12.0/\allowbreak{}28.3 \\ \hline
+C6 & C & B1 & 10.0 & 0.717 & 7.0 & 12.4 & 2/\allowbreak{}4 & 2.0/\allowbreak{}13.0 \\ \hline
+C6 & C & B2 & 10.0 & 0.717 & 7.0 & 12.4 & 2/\allowbreak{}4 & 2.0/\allowbreak{}13.0 \\ \hline
+\end{longtable}}
+
+\subsection*{附錄二之二　視覺輪巡實驗逐段結果}
+\phantomsection
+\addcontentsline{toc}{subsection}{附錄二之二　視覺輪巡實驗逐段結果}
+
+第二輪各段 × 各組的指標（1 Hz 組每樣本 1 秒；週期組與 5 Hz 組以 0.2 秒為單位）。來源：report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}per\_\allowbreak{}case.csv。\par
+
+{\fontsize{9}{10.8}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 2.4cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.4cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.5cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.5cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.4cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 1.5cm-2\tabcolsep-0.4pt\relax}|}
+\hline
+\textbf{段} & \textbf{組} & \textbf{跟對率} & \textbf{錯鏡秒} & \textbf{鏡對人錯秒} & \textbf{失聯秒} & \textbf{盲區誤鎖秒} & \textbf{可見秒} \\ \hline
+\endfirsthead
+\hline
+\textbf{段} & \textbf{組} & \textbf{跟對率} & \textbf{錯鏡秒} & \textbf{鏡對人錯秒} & \textbf{失聯秒} & \textbf{盲區誤鎖秒} & \textbf{可見秒} \\ \hline
+\endhead
+困難 C2 & B1\_\allowbreak{}1HZ & 1.0 & 0.0 & 0.0 & 0.0 & 0.0 & 40.0 \\ \hline
+困難 C2 & B1\_\allowbreak{}5HZ & 1.0 & 0.0 & 0.0 & 0.0 & 0.4 & 39.8 \\ \hline
+困難 C2 & VEGA\_\allowbreak{}1HZ & 0.425 & 20.0 & 3.0 & 0.0 & 0.0 & 40.0 \\ \hline
+困難 C2 & VEGA\_\allowbreak{}PERIOD & 0.4422 & 19.6 & 2.6 & 0.0 & 0.4 & 39.8 \\ \hline
+困難 C1 & B1\_\allowbreak{}1HZ & 0.4068 & 22.0 & 3.0 & 10.0 & 0.0 & 59.0 \\ \hline
+困難 C1 & B1\_\allowbreak{}5HZ & 0.4203 & 21.8 & 3.4 & 9.0 & 0.0 & 59.0 \\ \hline
+困難 C1 & VEGA\_\allowbreak{}1HZ & 0.0678 & 47.0 & 8.0 & 0.0 & 1.0 & 59.0 \\ \hline
+困難 C1 & VEGA\_\allowbreak{}PERIOD & 0.3288 & 31.4 & 8.2 & 0.0 & 1.2 & 59.0 \\ \hline
+新劇本 S03 & B1\_\allowbreak{}1HZ & 0.7143 & 5.0 & 0.0 & 1.0 & 1.0 & 21.0 \\ \hline
+新劇本 S03 & B1\_\allowbreak{}5HZ & 0.7064 & 5.8 & 0.0 & 0.6 & 1.2 & 21.8 \\ \hline
+新劇本 S03 & VEGA\_\allowbreak{}1HZ & 0.1429 & 17.0 & 1.0 & 0.0 & 4.0 & 21.0 \\ \hline
+新劇本 S03 & VEGA\_\allowbreak{}PERIOD & 0.1927 & 8.0 & 9.6 & 0.0 & 4.0 & 21.8 \\ \hline
+合計（3 段） & B1\_\allowbreak{}1HZ & 0.6583 & 27.0 & 3.0 & 11.0 & 1.0 & 120.0 \\ \hline
+合計（3 段） & B1\_\allowbreak{}5HZ & 0.6633 & 27.6 & 3.4 & 9.6 & 1.6 & 120.6 \\ \hline
+合計（3 段） & VEGA\_\allowbreak{}1HZ & 0.2 & 84.0 & 12.0 & 0.0 & 5.0 & 120.0 \\ \hline
+合計（3 段） & VEGA\_\allowbreak{}PERIOD & 0.3416 & 59.0 & 20.4 & 0.0 & 5.6 & 120.6 \\ \hline
+\end{longtable}}
+\clearpage
+
+\section*{附錄三　數字來源表}
+\phantomsection
+\addcontentsline{toc}{section}{附錄三　數字來源表}
+
+下表列出正文引用的每個數字及其來源（檔案路徑相對於專案根目錄，冒號後為行號；JSON 檔冒號後為 JSON 指標）。數字項目欄使用資料包的鍵名，其中的實驗代號對照見附錄一。表格的來源列於表末；資料包的 number\_\allowbreak{}sources.csv 另列出全部數字與原文片段，由 build\_\allowbreak{}data.py 建置時自動核對。\par
+
+{\fontsize{8.5}{10.2}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 5.0cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 3.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 6.0cm-2\tabcolsep-0.4pt\relax}|}
+\hline
+\textbf{數字項目} & \textbf{值} & \textbf{來源（檔案:行）} \\ \hline
+\endfirsthead
+\hline
+\textbf{數字項目} & \textbf{值} & \textbf{來源（檔案:行）} \\ \hline
+\endhead
+E3.A1.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 166.1 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:30 \\ \hline
+E3.A1.dp\_\allowbreak{}correct & 20 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:30 \\ \hline
+E3.A1.follow\_\allowbreak{}rate & 0.645 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:30 \\ \hline
+E3.A1.lost\_\allowbreak{}s & 33.9 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:30 \\ \hline
+E3.A1.n\_\allowbreak{}segments & 16 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:30 \\ \hline
+E3.A1.top1 & 2/\allowbreak{}111 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:30 \\ \hline
+E3.A1.wrong\_\allowbreak{}person\_\allowbreak{}s & 259.1 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:30 \\ \hline
+E3.A2.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 167.6 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:31 \\ \hline
+E3.A2.dp\_\allowbreak{}correct & 25 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:31 \\ \hline
+E3.A2.follow\_\allowbreak{}rate & 0.665 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:31 \\ \hline
+E3.A2.lost\_\allowbreak{}s & 32.8 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:31 \\ \hline
+E3.A2.model latency p50/\allowbreak{}p95 & 4.9 /\allowbreak{} 10.7 s & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:155 \\ \hline
+E3.A2.n\_\allowbreak{}segments & 16 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:31 \\ \hline
+E3.A2.top1 & 3/\allowbreak{}111 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:31 \\ \hline
+E3.A2.wrong\_\allowbreak{}person\_\allowbreak{}s & 243.8 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:31 \\ \hline
+E3.A3.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 13.6 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:32 \\ \hline
+E3.A3.dp\_\allowbreak{}correct & 23 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:32 \\ \hline
+E3.A3.follow\_\allowbreak{}rate & 0.826 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:32 \\ \hline
+E3.A3.lost\_\allowbreak{}s & 17.2 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:32 \\ \hline
+E3.A3.n\_\allowbreak{}segments & 9 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:32 \\ \hline
+E3.A3.top1 & 0/\allowbreak{}21 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:32 \\ \hline
+E3.A3.wrong\_\allowbreak{}person\_\allowbreak{}s & 49.3 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:32 \\ \hline
+E3.B1.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 109.4 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:28 \\ \hline
+E3.B1.dp\_\allowbreak{}correct & 28 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:28 \\ \hline
+E3.B1.follow\_\allowbreak{}rate & 0.759 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:28 \\ \hline
+E3.B1.lost\_\allowbreak{}s & 85.0 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:28 \\ \hline
+E3.B1.n\_\allowbreak{}segments & 16 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:28 \\ \hline
+E3.B1.top1 & 11/\allowbreak{}37 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:28 \\ \hline
+E3.B1.wrong\_\allowbreak{}person\_\allowbreak{}s & 114.0 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:28 \\ \hline
+E3.B2.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 109.4 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:29 \\ \hline
+E3.B2.dp\_\allowbreak{}correct & 28 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:29 \\ \hline
+E3.B2.follow\_\allowbreak{}rate & 0.759 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:29 \\ \hline
+E3.B2.lost\_\allowbreak{}s & 85.0 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:29 \\ \hline
+E3.B2.n\_\allowbreak{}segments & 16 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:29 \\ \hline
+E3.B2.top1 & 13/\allowbreak{}37 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:29 \\ \hline
+E3.B2.wrong\_\allowbreak{}person\_\allowbreak{}s & 114.0 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:29 \\ \hline
+E3.H1-secondary.錯人秒差 & +4.3 s & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:10 \\ \hline
+E3.H1.跟對率差 & \ensuremath{-}0.094 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:9 \\ \hline
+E3.H1.錯人秒差 & +129.8 s & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:9 \\ \hline
+E3.H2.錯人秒差 & +145.1 s & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:11 \\ \hline
+E3.H4.A2 top-1 & 3/\allowbreak{}111 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:12 \\ \hline
+E5.AO-L.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 31.8 & docs/\allowbreak{}operations/\allowbreak{}EXP\_\allowbreak{}RUN\_\allowbreak{}732\_\allowbreak{}20261127.md:27 \\ \hline
+E5.AO-L.dp\_\allowbreak{}correct & 6 & docs/\allowbreak{}operations/\allowbreak{}EXP\_\allowbreak{}RUN\_\allowbreak{}732\_\allowbreak{}20261127.md:27 \\ \hline
+E5.AO-L.expired answers & 98/\allowbreak{}186 & docs/\allowbreak{}operations/\allowbreak{}E5\_\allowbreak{}REPORT\_\allowbreak{}20261123.md:123 \\ \hline
+E5.AO-L.follow\_\allowbreak{}rate & 0.2481 & docs/\allowbreak{}operations/\allowbreak{}EXP\_\allowbreak{}RUN\_\allowbreak{}732\_\allowbreak{}20261127.md:27 \\ \hline
+E5.AO-L.lost\_\allowbreak{}s & 510.6 & docs/\allowbreak{}operations/\allowbreak{}EXP\_\allowbreak{}RUN\_\allowbreak{}732\_\allowbreak{}20261127.md:27 \\ \hline
+E5.AO-L.model latency p50/\allowbreak{}p95 & 4784 /\allowbreak{} 10524 ms & docs/\allowbreak{}operations/\allowbreak{}E5\_\allowbreak{}REPORT\_\allowbreak{}20261123.md:123 \\ \hline
+E5.AO-L.wrong\_\allowbreak{}person\_\allowbreak{}s & 110.2 & docs/\allowbreak{}operations/\allowbreak{}EXP\_\allowbreak{}RUN\_\allowbreak{}732\_\allowbreak{}20261127.md:27 \\ \hline
+E5.AO-L\_\allowbreak{}zero\_\allowbreak{}latency.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 80.8 & docs/\allowbreak{}operations/\allowbreak{}EXP\_\allowbreak{}RUN\_\allowbreak{}732\_\allowbreak{}20261127.md:29 \\ \hline
+E5.AO-L\_\allowbreak{}zero\_\allowbreak{}latency.dp\_\allowbreak{}correct & 27 & docs/\allowbreak{}operations/\allowbreak{}EXP\_\allowbreak{}RUN\_\allowbreak{}732\_\allowbreak{}20261127.md:29 \\ \hline
+E5.AO-L\_\allowbreak{}zero\_\allowbreak{}latency.follow\_\allowbreak{}rate & 0.5741 & docs/\allowbreak{}operations/\allowbreak{}EXP\_\allowbreak{}RUN\_\allowbreak{}732\_\allowbreak{}20261127.md:29 \\ \hline
+E5.AO-L\_\allowbreak{}zero\_\allowbreak{}latency.lost\_\allowbreak{}s & 216.0 & docs/\allowbreak{}operations/\allowbreak{}EXP\_\allowbreak{}RUN\_\allowbreak{}732\_\allowbreak{}20261127.md:29 \\ \hline
+E5.AO-L\_\allowbreak{}zero\_\allowbreak{}latency.wrong\_\allowbreak{}person\_\allowbreak{}s & 135.6 & docs/\allowbreak{}operations/\allowbreak{}EXP\_\allowbreak{}RUN\_\allowbreak{}732\_\allowbreak{}20261127.md:29 \\ \hline
+E5.AO.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 174.87 & docs/\allowbreak{}operations/\allowbreak{}E5\_\allowbreak{}REPORT\_\allowbreak{}20261123.md:24 \\ \hline
+E5.AO.dp\_\allowbreak{}correct & 15 & docs/\allowbreak{}operations/\allowbreak{}E5\_\allowbreak{}REPORT\_\allowbreak{}20261123.md:24 \\ \hline
+E5.AO.follow\_\allowbreak{}rate & 0.651 & docs/\allowbreak{}operations/\allowbreak{}E5\_\allowbreak{}REPORT\_\allowbreak{}20261123.md:24 \\ \hline
+E5.AO.lost\_\allowbreak{}s & 44.67 & docs/\allowbreak{}operations/\allowbreak{}E5\_\allowbreak{}REPORT\_\allowbreak{}20261123.md:24 \\ \hline
+E5.AO.model latency p50/\allowbreak{}p95 & 4557 /\allowbreak{} 11052 ms & docs/\allowbreak{}operations/\allowbreak{}E5\_\allowbreak{}REPORT\_\allowbreak{}20261123.md:43 \\ \hline
+E5.AO.wrong\_\allowbreak{}person\_\allowbreak{}s & 243.07 & docs/\allowbreak{}operations/\allowbreak{}E5\_\allowbreak{}REPORT\_\allowbreak{}20261123.md:24 \\ \hline
+E5.H8a.跟對率差 & \ensuremath{-}0.107 & docs/\allowbreak{}operations/\allowbreak{}E5\_\allowbreak{}REPORT\_\allowbreak{}20261123.md:13 \\ \hline
+E5.H8a.錯人秒差 & +129.1 s & docs/\allowbreak{}operations/\allowbreak{}E5\_\allowbreak{}REPORT\_\allowbreak{}20261123.md:13 \\ \hline
+E5.H8b.盲區誤鎖秒差 & +65.5 s & docs/\allowbreak{}operations/\allowbreak{}E5\_\allowbreak{}REPORT\_\allowbreak{}20261123.md:14 \\ \hline
+E5.H8c.top-1 命中率差 & +0.009 & docs/\allowbreak{}operations/\allowbreak{}E5\_\allowbreak{}REPORT\_\allowbreak{}20261123.md:15 \\ \hline
+E5.H8d.跟對率差 & \ensuremath{-}0.511 & docs/\allowbreak{}operations/\allowbreak{}E5\_\allowbreak{}REPORT\_\allowbreak{}20261123.md:16 \\ \hline
+E6.AO\_\allowbreak{}ORIG.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 33.2 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:144 \\ \hline
+E6.AO\_\allowbreak{}ORIG.dp\_\allowbreak{}correct & 18 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:144 \\ \hline
+E6.AO\_\allowbreak{}ORIG.follow\_\allowbreak{}rate & 0.629 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:144 \\ \hline
+E6.AO\_\allowbreak{}ORIG.lost\_\allowbreak{}s & 73.1 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:144 \\ \hline
+E6.AO\_\allowbreak{}ORIG.wrong\_\allowbreak{}person\_\allowbreak{}s & 25.1 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:144 \\ \hline
+E6.B1.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 7.8 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:142 \\ \hline
+E6.B1.dp\_\allowbreak{}correct & 34 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:142 \\ \hline
+E6.B1.follow\_\allowbreak{}rate & 0.737 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:142 \\ \hline
+E6.B1.lost\_\allowbreak{}s & 53.4 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:142 \\ \hline
+E6.B1.wrong\_\allowbreak{}person\_\allowbreak{}s & 16.2 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:142 \\ \hline
+E6.DEANCHOR.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 32.8 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:145 \\ \hline
+E6.DEANCHOR.dp\_\allowbreak{}correct & 17 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:145 \\ \hline
+E6.DEANCHOR.follow\_\allowbreak{}rate & 0.621 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:145 \\ \hline
+E6.DEANCHOR.lost\_\allowbreak{}s & 78.7 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:145 \\ \hline
+E6.DEANCHOR.wrong\_\allowbreak{}person\_\allowbreak{}s & 21.5 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:145 \\ \hline
+E6.DEANCHOR\_\allowbreak{}HIST\_\allowbreak{}SUM.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 30.7 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:146 \\ \hline
+E6.DEANCHOR\_\allowbreak{}HIST\_\allowbreak{}SUM.dp\_\allowbreak{}correct & 18 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:146 \\ \hline
+E6.DEANCHOR\_\allowbreak{}HIST\_\allowbreak{}SUM.follow\_\allowbreak{}rate & 0.619 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:146 \\ \hline
+E6.DEANCHOR\_\allowbreak{}HIST\_\allowbreak{}SUM.lost\_\allowbreak{}s & 80.5 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:146 \\ \hline
+E6.DEANCHOR\_\allowbreak{}HIST\_\allowbreak{}SUM.wrong\_\allowbreak{}person\_\allowbreak{}s & 20.3 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:146 \\ \hline
+E6.NO\_\allowbreak{}IMAGE.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 22.6 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:147 \\ \hline
+E6.NO\_\allowbreak{}IMAGE.dp\_\allowbreak{}correct & 21 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:147 \\ \hline
+E6.NO\_\allowbreak{}IMAGE.follow\_\allowbreak{}rate & 0.591 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:147 \\ \hline
+E6.NO\_\allowbreak{}IMAGE.lost\_\allowbreak{}s & 83.7 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:147 \\ \hline
+E6.NO\_\allowbreak{}IMAGE.wrong\_\allowbreak{}person\_\allowbreak{}s & 24.4 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:147 \\ \hline
+E6.NO\_\allowbreak{}SPATIAL.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 29.9 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:148 \\ \hline
+E6.NO\_\allowbreak{}SPATIAL.dp\_\allowbreak{}correct & 17 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:148 \\ \hline
+E6.NO\_\allowbreak{}SPATIAL.follow\_\allowbreak{}rate & 0.607 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:148 \\ \hline
+E6.NO\_\allowbreak{}SPATIAL.lost\_\allowbreak{}s & 81.9 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:148 \\ \hline
+E6.NO\_\allowbreak{}SPATIAL.wrong\_\allowbreak{}person\_\allowbreak{}s & 22.1 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:148 \\ \hline
+E6.P1.C1 & -3.6 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:83 \\ \hline
+E6.P1.C2 & -0.013 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:83 \\ \hline
+E6.P1.C3 & -0.021 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:83 \\ \hline
+E6.P1.C4 & -0.4 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:83 \\ \hline
+E6.P1.p\_\allowbreak{}h（IUT max） & 0.75 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:83 \\ \hline
+E6.P2.C1 & 4.067 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:84 \\ \hline
+E6.P2.C2 & -0.131 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:84 \\ \hline
+E6.P2.C3 & -0.333 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:84 \\ \hline
+E6.P2.C4 & 22.867 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:84 \\ \hline
+E6.P2.p\_\allowbreak{}h（IUT max） & 0.9990234375 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:84 \\ \hline
+E7.ALWAYS\_\allowbreak{}FIRST.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 171.2 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:94 \\ \hline
+E7.ALWAYS\_\allowbreak{}FIRST.dp\_\allowbreak{}correct & 13 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:94 \\ \hline
+E7.ALWAYS\_\allowbreak{}FIRST.follow\_\allowbreak{}rate & 0.494 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:94 \\ \hline
+E7.ALWAYS\_\allowbreak{}FIRST.wrong\_\allowbreak{}person\_\allowbreak{}s & 370.2 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:94 \\ \hline
+E7.AO-L.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 31.8 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:24 \\ \hline
+E7.AO-L.dp\_\allowbreak{}correct & 6 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:24 \\ \hline
+E7.AO-L.follow\_\allowbreak{}rate & 0.248 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:24 \\ \hline
+E7.AO-L.lost\_\allowbreak{}s & 510.6 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:24 \\ \hline
+E7.AO-L.wrong\_\allowbreak{}camera\_\allowbreak{}s & 91.0 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:24 \\ \hline
+E7.AO-L.wrong\_\allowbreak{}person\_\allowbreak{}s & 110.2 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:24 \\ \hline
+E7.B1.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 109.4 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:23 \\ \hline
+E7.B1.dp\_\allowbreak{}correct & 28 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:23 \\ \hline
+E7.B1.follow\_\allowbreak{}rate & 0.759 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:23 \\ \hline
+E7.B1.lost\_\allowbreak{}s & 85.0 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:23 \\ \hline
+E7.B1.wrong\_\allowbreak{}camera\_\allowbreak{}s & 73.8 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:23 \\ \hline
+E7.B1.wrong\_\allowbreak{}person\_\allowbreak{}s & 114.0 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:23 \\ \hline
+E7.FIRST\_\allowbreak{}RED.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 175.6 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:95 \\ \hline
+E7.FIRST\_\allowbreak{}RED.dp\_\allowbreak{}correct & 13 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:95 \\ \hline
+E7.FIRST\_\allowbreak{}RED.follow\_\allowbreak{}rate & 0.611 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:95 \\ \hline
+E7.FIRST\_\allowbreak{}RED.wrong\_\allowbreak{}person\_\allowbreak{}s & 278.6 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:95 \\ \hline
+E7.RANDOM.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 187.3 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:96 \\ \hline
+E7.RANDOM.dp\_\allowbreak{}correct & 5.7 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:96 \\ \hline
+E7.RANDOM.follow\_\allowbreak{}rate & 0.44 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:96 \\ \hline
+E7.RANDOM.wrong\_\allowbreak{}person\_\allowbreak{}s & 428.8 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:96 \\ \hline
+E7.laya\_\allowbreak{}text.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 169.0 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:25 \\ \hline
+E7.laya\_\allowbreak{}text.dp\_\allowbreak{}correct & 8 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:25 \\ \hline
+E7.laya\_\allowbreak{}text.follow\_\allowbreak{}rate & 0.493 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:25 \\ \hline
+E7.laya\_\allowbreak{}text.lost\_\allowbreak{}s & 43.6 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:25 \\ \hline
+E7.laya\_\allowbreak{}text.wrong\_\allowbreak{}camera\_\allowbreak{}s & 280.8 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:25 \\ \hline
+E7.laya\_\allowbreak{}text.wrong\_\allowbreak{}person\_\allowbreak{}s & 375.2 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:25 \\ \hline
+E7.laya\_\allowbreak{}typed.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 180.8 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:26 \\ \hline
+E7.laya\_\allowbreak{}typed.dp\_\allowbreak{}correct & 12 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:26 \\ \hline
+E7.laya\_\allowbreak{}typed.follow\_\allowbreak{}rate & 0.541 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:26 \\ \hline
+E7.laya\_\allowbreak{}typed.lost\_\allowbreak{}s & 55.4 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:26 \\ \hline
+E7.laya\_\allowbreak{}typed.wrong\_\allowbreak{}camera\_\allowbreak{}s & 254.0 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:26 \\ \hline
+E7.laya\_\allowbreak{}typed.wrong\_\allowbreak{}person\_\allowbreak{}s & 323.8 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:26 \\ \hline
+E8.B1+FIRST\_\allowbreak{}RED.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 193.4 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:46 \\ \hline
+E8.B1+FIRST\_\allowbreak{}RED.dp\_\allowbreak{}correct & 56 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:46 \\ \hline
+E8.B1+FIRST\_\allowbreak{}RED.follow\_\allowbreak{}rate & 0.6365 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:46 \\ \hline
+E8.B1+FIRST\_\allowbreak{}RED.lost\_\allowbreak{}s & 75.4 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:46 \\ \hline
+E8.B1+FIRST\_\allowbreak{}RED.wrong\_\allowbreak{}camera\_\allowbreak{}s & 241.6 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:46 \\ \hline
+E8.B1+FIRST\_\allowbreak{}RED.wrong\_\allowbreak{}person\_\allowbreak{}s & 320.6 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:46 \\ \hline
+E8.B1+NEAREST\_\allowbreak{}RED.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 192.2 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:47 \\ \hline
+E8.B1+NEAREST\_\allowbreak{}RED.dp\_\allowbreak{}correct & 58 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:47 \\ \hline
+E8.B1+NEAREST\_\allowbreak{}RED.follow\_\allowbreak{}rate & 0.7461 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:47 \\ \hline
+E8.B1+NEAREST\_\allowbreak{}RED.lost\_\allowbreak{}s & 76.8 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:47 \\ \hline
+E8.B1+NEAREST\_\allowbreak{}RED.wrong\_\allowbreak{}camera\_\allowbreak{}s & 115.0 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:47 \\ \hline
+E8.B1+NEAREST\_\allowbreak{}RED.wrong\_\allowbreak{}person\_\allowbreak{}s & 199.6 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:47 \\ \hline
+E8.B1+Qwen3B@L2.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 86.4 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:51 \\ \hline
+E8.B1+Qwen3B@L2.dp\_\allowbreak{}correct & 68 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:51 \\ \hline
+E8.B1+Qwen3B@L2.follow\_\allowbreak{}rate & 0.5617 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:51 \\ \hline
+E8.B1+Qwen3B@L2.lost\_\allowbreak{}s & 365.8 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:51 \\ \hline
+E8.B1+Qwen3B@L2.wrong\_\allowbreak{}camera\_\allowbreak{}s & 77.6 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:51 \\ \hline
+E8.B1+Qwen3B@L2.wrong\_\allowbreak{}person\_\allowbreak{}s & 111.6 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:51 \\ \hline
+E8.B1+Qwen7B@L3.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 196.6 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:52 \\ \hline
+E8.B1+Qwen7B@L3.dp\_\allowbreak{}correct & 42 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:52 \\ \hline
+E8.B1+Qwen7B@L3.follow\_\allowbreak{}rate & 0.598 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:52 \\ \hline
+E8.B1+Qwen7B@L3.lost\_\allowbreak{}s & 71.6 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:52 \\ \hline
+E8.B1+Qwen7B@L3.wrong\_\allowbreak{}camera\_\allowbreak{}s & 259.2 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:52 \\ \hline
+E8.B1+Qwen7B@L3.wrong\_\allowbreak{}person\_\allowbreak{}s & 366.4 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:52 \\ \hline
+E8.B1+laya\_\allowbreak{}text@L2.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 194.0 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:48 \\ \hline
+E8.B1+laya\_\allowbreak{}text@L2.dp\_\allowbreak{}correct & 43 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:48 \\ \hline
+E8.B1+laya\_\allowbreak{}text@L2.follow\_\allowbreak{}rate & 0.5699 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:48 \\ \hline
+E8.B1+laya\_\allowbreak{}text@L2.lost\_\allowbreak{}s & 83.6 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:48 \\ \hline
+E8.B1+laya\_\allowbreak{}text@L2.wrong\_\allowbreak{}camera\_\allowbreak{}s & 305.8 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:48 \\ \hline
+E8.B1+laya\_\allowbreak{}text@L2.wrong\_\allowbreak{}person\_\allowbreak{}s & 382.6 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:48 \\ \hline
+E8.B1+laya\_\allowbreak{}typed@L2.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 199.0 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:49 \\ \hline
+E8.B1+laya\_\allowbreak{}typed@L2.dp\_\allowbreak{}correct & 42 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:49 \\ \hline
+E8.B1+laya\_\allowbreak{}typed@L2.follow\_\allowbreak{}rate & 0.5389 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:49 \\ \hline
+E8.B1+laya\_\allowbreak{}typed@L2.lost\_\allowbreak{}s & 71.4 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:49 \\ \hline
+E8.B1+laya\_\allowbreak{}typed@L2.wrong\_\allowbreak{}camera\_\allowbreak{}s & 312.4 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:49 \\ \hline
+E8.B1+laya\_\allowbreak{}typed@L2.wrong\_\allowbreak{}person\_\allowbreak{}s & 431.0 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:49 \\ \hline
+E8.B1+laya\_\allowbreak{}typed@L2\_\allowbreak{}measured.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 191.8 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:50 \\ \hline
+E8.B1+laya\_\allowbreak{}typed@L2\_\allowbreak{}measured.dp\_\allowbreak{}correct & 46 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:50 \\ \hline
+E8.B1+laya\_\allowbreak{}typed@L2\_\allowbreak{}measured.follow\_\allowbreak{}rate & 0.5413 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:50 \\ \hline
+E8.B1+laya\_\allowbreak{}typed@L2\_\allowbreak{}measured.lost\_\allowbreak{}s & 79.6 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:50 \\ \hline
+E8.B1+laya\_\allowbreak{}typed@L2\_\allowbreak{}measured.wrong\_\allowbreak{}camera\_\allowbreak{}s & 294.0 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:50 \\ \hline
+E8.B1+laya\_\allowbreak{}typed@L2\_\allowbreak{}measured.wrong\_\allowbreak{}person\_\allowbreak{}s & 420.2 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:50 \\ \hline
+E8.B1.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 117.2 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:45 \\ \hline
+E8.B1.dp\_\allowbreak{}correct & 62 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:45 \\ \hline
+E8.B1.follow\_\allowbreak{}rate & 0.7534 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:45 \\ \hline
+E8.B1.lost\_\allowbreak{}s & 138.4 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:45 \\ \hline
+E8.B1.wrong\_\allowbreak{}camera\_\allowbreak{}s & 84.4 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:45 \\ \hline
+E8.B1.wrong\_\allowbreak{}person\_\allowbreak{}s & 130.2 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:45 \\ \hline
+E8.H1a–d.Holm 調整後 p & 0.8767／0.2325／0.8767／0.8767 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:34 \\ \hline
+E8.H2.跟對率差（家族平均） & \ensuremath{-}11.81 個百分點 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:54 \\ \hline
+E8.Qwen7B@L3.recorded inference p50/\allowbreak{}p95 & 1.057 /\allowbreak{} 1.201 s & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:98 \\ \hline
+E8.S2.多數決正確差 & +0.86 個百分點 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:34 \\ \hline
+E8.laya\_\allowbreak{}typed@L2.530 calls total model time & 36.97 s & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:9 \\ \hline
+E8.laya\_\allowbreak{}typed@L2.first-call latency & 11.433 s & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:97 \\ \hline
+E8.laya\_\allowbreak{}typed@L2.measured latency p50/\allowbreak{}p95 & 41 /\allowbreak{} 44 ms & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:97 \\ \hline
+E8.single.B1 & 54 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:34 \\ \hline
+E8.single.FIRST\_\allowbreak{}RED & 46 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:34 \\ \hline
+E8.single.NEAREST\_\allowbreak{}RED & 56 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:34 \\ \hline
+E8.single.Qwen 3B.L0 & 45 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:31 \\ \hline
+E8.single.Qwen 3B.L0c & 7 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:31 \\ \hline
+E8.single.Qwen 3B.L1 & 14 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:31 \\ \hline
+E8.single.Qwen 3B.L2 & 24 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:31 \\ \hline
+E8.single.Qwen 3B.L3 & 21 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:31 \\ \hline
+E8.single.Qwen 3B.L4 & 15 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:31 \\ \hline
+E8.single.Qwen 7B.L0 & 51 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:32 \\ \hline
+E8.single.Qwen 7B.L0c & 37 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:32 \\ \hline
+E8.single.Qwen 7B.L1 & 47 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:32 \\ \hline
+E8.single.Qwen 7B.L2 & 52 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:32 \\ \hline
+E8.single.Qwen 7B.L3 & 54 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:32 \\ \hline
+E8.single.Qwen 7B.L4 & 50 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:32 \\ \hline
+E8.single.laya\_\allowbreak{}text.L0 & 54 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:29 \\ \hline
+E8.single.laya\_\allowbreak{}text.L0c & 43 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:29 \\ \hline
+E8.single.laya\_\allowbreak{}text.L1 & 55 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:29 \\ \hline
+E8.single.laya\_\allowbreak{}text.L2 & 56 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:29 \\ \hline
+E8.single.laya\_\allowbreak{}text.L3 & 55 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:29 \\ \hline
+E8.single.laya\_\allowbreak{}typed.L0 & 49 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:30 \\ \hline
+E8.single.laya\_\allowbreak{}typed.L0c & 49 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:30 \\ \hline
+E8.single.laya\_\allowbreak{}typed.L1 & 56 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:30 \\ \hline
+E8.single.laya\_\allowbreak{}typed.L1.noseed & 55 & docs/\allowbreak{}specs/\allowbreak{}REPORT\_\allowbreak{}DELIVERABLE\_\allowbreak{}SPEC.md:82 \\ \hline
+E8.single.laya\_\allowbreak{}typed.L2 & 57 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:30 \\ \hline
+E8.single.laya\_\allowbreak{}typed.L3 & 54 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:30 \\ \hline
+E8B.OAI.always\_\allowbreak{}first\_\allowbreak{}option\_\allowbreak{}hits & 58 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}p1/\allowbreak{}always\_\allowbreak{}first\_\allowbreak{}option\_\allowbreak{}hits \\ \hline
+E8B.OAI.api\_\allowbreak{}s\_\allowbreak{}p95 & 5.088 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}secondary/\allowbreak{}api\_\allowbreak{}s\_\allowbreak{}p95 \\ \hline
+E8B.OAI.calls & 249 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}cost/\allowbreak{}calls \\ \hline
+E8B.OAI.cost\_\allowbreak{}usd & 0.449501 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}cost/\allowbreak{}usd \\ \hline
+E8B.OAI.end\_\allowbreak{}to\_\allowbreak{}end\_\allowbreak{}p95\_\allowbreak{}s & 5.226159999999999 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}expansion/\allowbreak{}end\_\allowbreak{}to\_\allowbreak{}end\_\allowbreak{}p95\_\allowbreak{}s \\ \hline
+E8B.OAI.hits & 102 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}p1/\allowbreak{}hits \\ \hline
+E8B.OAI.model & gpt-6.1-terra & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}model \\ \hline
+E8B.OAI.p\_\allowbreak{}one\_\allowbreak{}tailed & 4.890803740214051e-36 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}p1/\allowbreak{}p\_\allowbreak{}one\_\allowbreak{}tailed \\ \hline
+E8B.OAI.rounds\_\allowbreak{}2plus & 119 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}p1/\allowbreak{}rounds\_\allowbreak{}2plus \\ \hline
+E8B.OAI.uniform\_\allowbreak{}expected & 43.15 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}p1/\allowbreak{}uniform\_\allowbreak{}expected \\ \hline
+E8B.OAI.verdict & USABLE & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}OAI/\allowbreak{}verdict \\ \hline
+E8B.QWEN7B.always\_\allowbreak{}first\_\allowbreak{}option\_\allowbreak{}hits & 58 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}QWEN7B/\allowbreak{}p1/\allowbreak{}always\_\allowbreak{}first\_\allowbreak{}option\_\allowbreak{}hits \\ \hline
+E8B.QWEN7B.hits & 46 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}QWEN7B/\allowbreak{}p1/\allowbreak{}hits \\ \hline
+E8B.QWEN7B.p\_\allowbreak{}one\_\allowbreak{}tailed & 0.2977078862426313 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}QWEN7B/\allowbreak{}p1/\allowbreak{}p\_\allowbreak{}one\_\allowbreak{}tailed \\ \hline
+E8B.QWEN7B.rounds\_\allowbreak{}2plus & 119 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}QWEN7B/\allowbreak{}p1/\allowbreak{}rounds\_\allowbreak{}2plus \\ \hline
+E8B.QWEN7B.uniform\_\allowbreak{}expected & 43.15 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}QWEN7B/\allowbreak{}p1/\allowbreak{}uniform\_\allowbreak{}expected \\ \hline
+E8B.QWEN7B.verdict & NOT\_\allowbreak{}USABLE & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups/\allowbreak{}QWEN7B/\allowbreak{}verdict \\ \hline
+E8\_\allowbreak{}VEGA.B1.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 1.0 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}B1\_\allowbreak{}same\_\allowbreak{}time \\ \hline
+E8\_\allowbreak{}VEGA.B1.lost\_\allowbreak{}s & 11.0 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}B1\_\allowbreak{}same\_\allowbreak{}time \\ \hline
+E8\_\allowbreak{}VEGA.B1.wrong\_\allowbreak{}camera\_\allowbreak{}s & 27.0 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}B1\_\allowbreak{}same\_\allowbreak{}time \\ \hline
+E8\_\allowbreak{}VEGA.B1.wrong\_\allowbreak{}person\_\allowbreak{}s & 30.0 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}B1\_\allowbreak{}same\_\allowbreak{}time \\ \hline
+E8\_\allowbreak{}VEGA.B1\_\allowbreak{}5Hz.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 1.6 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}B1\_\allowbreak{}5Hz \\ \hline
+E8\_\allowbreak{}VEGA.B1\_\allowbreak{}5Hz.correct\_\allowbreak{}samples & 400 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}B1\_\allowbreak{}5Hz/\allowbreak{}correct\_\allowbreak{}samples \\ \hline
+E8\_\allowbreak{}VEGA.B1\_\allowbreak{}5Hz.lost\_\allowbreak{}s & 9.6 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}B1\_\allowbreak{}5Hz \\ \hline
+E8\_\allowbreak{}VEGA.B1\_\allowbreak{}5Hz.visible\_\allowbreak{}samples & 603 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}B1\_\allowbreak{}5Hz/\allowbreak{}visible\_\allowbreak{}samples \\ \hline
+E8\_\allowbreak{}VEGA.B1\_\allowbreak{}5Hz.wrong\_\allowbreak{}camera\_\allowbreak{}s & 27.6 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}B1\_\allowbreak{}5Hz \\ \hline
+E8\_\allowbreak{}VEGA.B1\_\allowbreak{}5Hz.wrong\_\allowbreak{}person\_\allowbreak{}s & 31.0 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}B1\_\allowbreak{}5Hz \\ \hline
+E8\_\allowbreak{}VEGA.B1\_\allowbreak{}same\_\allowbreak{}time.correct\_\allowbreak{}samples & 79 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}B1\_\allowbreak{}same\_\allowbreak{}time/\allowbreak{}correct\_\allowbreak{}samples \\ \hline
+E8\_\allowbreak{}VEGA.B1\_\allowbreak{}same\_\allowbreak{}time.visible\_\allowbreak{}samples & 120 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}B1\_\allowbreak{}same\_\allowbreak{}time/\allowbreak{}visible\_\allowbreak{}samples \\ \hline
+E8\_\allowbreak{}VEGA.VEGA (r2).Vega call warm p95 (s) & （表格欄位） & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}latency/\allowbreak{}vega\_\allowbreak{}call\_\allowbreak{}warm\_\allowbreak{}p95\_\allowbreak{}s \\ \hline
+E8\_\allowbreak{}VEGA.VEGA (r2).candidate period (s) & （表格欄位） & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}latency/\allowbreak{}candidate\_\allowbreak{}period\_\allowbreak{}s \\ \hline
+E8\_\allowbreak{}VEGA.VEGA (r2).cold start (s) & （表格欄位） & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}latency/\allowbreak{}cold\_\allowbreak{}start\_\allowbreak{}s \\ \hline
+E8\_\allowbreak{}VEGA.VEGA (r2).detector side warm p95 (s) & （表格欄位） & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}latency/\allowbreak{}detector\_\allowbreak{}side\_\allowbreak{}warm\_\allowbreak{}p95\_\allowbreak{}s \\ \hline
+E8\_\allowbreak{}VEGA.VEGA (r2).end-to-end warm p50 (s) & （表格欄位） & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}latency/\allowbreak{}end\_\allowbreak{}to\_\allowbreak{}end\_\allowbreak{}warm\_\allowbreak{}p50\_\allowbreak{}s \\ \hline
+E8\_\allowbreak{}VEGA.VEGA (r2).end-to-end warm p95 (s) & （表格欄位） & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}latency/\allowbreak{}end\_\allowbreak{}to\_\allowbreak{}end\_\allowbreak{}warm\_\allowbreak{}p95\_\allowbreak{}s \\ \hline
+E8\_\allowbreak{}VEGA.VEGA (r2).expired rate & （表格欄位） & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}latency/\allowbreak{}expired\_\allowbreak{}rate \\ \hline
+E8\_\allowbreak{}VEGA.VEGA (r2).mosaic warm p95 (s) & （表格欄位） & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}latency/\allowbreak{}mosaic\_\allowbreak{}warm\_\allowbreak{}p95\_\allowbreak{}s \\ \hline
+E8\_\allowbreak{}VEGA.VEGA (r2).warm rounds & （表格欄位） & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}latency/\allowbreak{}n\_\allowbreak{}warm \\ \hline
+E8\_\allowbreak{}VEGA.VEGA.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 5.0 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}VEGA \\ \hline
+E8\_\allowbreak{}VEGA.VEGA.correct\_\allowbreak{}samples & 24 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}VEGA/\allowbreak{}correct\_\allowbreak{}samples \\ \hline
+E8\_\allowbreak{}VEGA.VEGA.lost\_\allowbreak{}s & 0.0 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}VEGA \\ \hline
+E8\_\allowbreak{}VEGA.VEGA.visible\_\allowbreak{}samples & 120 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}VEGA/\allowbreak{}visible\_\allowbreak{}samples \\ \hline
+E8\_\allowbreak{}VEGA.VEGA.wrong\_\allowbreak{}camera\_\allowbreak{}s & 84.0 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}VEGA \\ \hline
+E8\_\allowbreak{}VEGA.VEGA.wrong\_\allowbreak{}person\_\allowbreak{}s & 96.0 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}VEGA \\ \hline
+E8\_\allowbreak{}VEGA.VEGA\_\allowbreak{}PERIOD.blind\_\allowbreak{}false\_\allowbreak{}lock\_\allowbreak{}s & 5.6 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}VEGA\_\allowbreak{}PERIOD \\ \hline
+E8\_\allowbreak{}VEGA.VEGA\_\allowbreak{}PERIOD.correct\_\allowbreak{}samples & 206 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}VEGA\_\allowbreak{}PERIOD/\allowbreak{}correct\_\allowbreak{}samples \\ \hline
+E8\_\allowbreak{}VEGA.VEGA\_\allowbreak{}PERIOD.lost\_\allowbreak{}s & 0.0 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}VEGA\_\allowbreak{}PERIOD \\ \hline
+E8\_\allowbreak{}VEGA.VEGA\_\allowbreak{}PERIOD.visible\_\allowbreak{}samples & 603 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}VEGA\_\allowbreak{}PERIOD/\allowbreak{}visible\_\allowbreak{}samples \\ \hline
+E8\_\allowbreak{}VEGA.VEGA\_\allowbreak{}PERIOD.wrong\_\allowbreak{}camera\_\allowbreak{}s & 59.0 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}VEGA\_\allowbreak{}PERIOD \\ \hline
+E8\_\allowbreak{}VEGA.VEGA\_\allowbreak{}PERIOD.wrong\_\allowbreak{}person\_\allowbreak{}s & 79.4 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}groups/\allowbreak{}VEGA\_\allowbreak{}PERIOD \\ \hline
+E8\_\allowbreak{}VEGA.choice.always\_\allowbreak{}first\_\allowbreak{}option\_\allowbreak{}hits & 58 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}choice\_\allowbreak{}quality\_\allowbreak{}open\_\allowbreak{}loop/\allowbreak{}always\_\allowbreak{}first\_\allowbreak{}option\_\allowbreak{}hits \\ \hline
+E8\_\allowbreak{}VEGA.choice.probe\_\allowbreak{}choice\_\allowbreak{}hits & 53 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}choice\_\allowbreak{}quality\_\allowbreak{}open\_\allowbreak{}loop/\allowbreak{}probe\_\allowbreak{}choice\_\allowbreak{}hits \\ \hline
+E8\_\allowbreak{}VEGA.choice.rounds\_\allowbreak{}2plus & 119 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}choice\_\allowbreak{}quality\_\allowbreak{}open\_\allowbreak{}loop/\allowbreak{}rounds\_\allowbreak{}2plus \\ \hline
+E8\_\allowbreak{}VEGA.choice.uniform\_\allowbreak{}random\_\allowbreak{}expected\_\allowbreak{}hits & 43.1 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}choice\_\allowbreak{}quality\_\allowbreak{}open\_\allowbreak{}loop/\allowbreak{}uniform\_\allowbreak{}random\_\allowbreak{}expected\_\allowbreak{}hits \\ \hline
+E8\_\allowbreak{}VEGA.choice.vega\_\allowbreak{}choice\_\allowbreak{}hits & 50 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}choice\_\allowbreak{}quality\_\allowbreak{}open\_\allowbreak{}loop/\allowbreak{}vega\_\allowbreak{}choice\_\allowbreak{}hits \\ \hline
+E8\_\allowbreak{}VEGA.design.crop & 64×128 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}VEGA\_\allowbreak{}VISUAL\_\allowbreak{}PATROL\_\allowbreak{}DECISION\_\allowbreak{}20261129.md:51 \\ \hline
+E8\_\allowbreak{}VEGA.design.mosaic\_\allowbreak{}width\_\allowbreak{}px & 1280 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}VEGA\_\allowbreak{}VISUAL\_\allowbreak{}PATROL\_\allowbreak{}DECISION\_\allowbreak{}20261129.md:51 \\ \hline
+E8\_\allowbreak{}VEGA.design.package & vegaml[vision]==0.20.1 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}VEGA\_\allowbreak{}VISUAL\_\allowbreak{}PATROL\_\allowbreak{}DECISION\_\allowbreak{}20261129.md:49 \\ \hline
+E8\_\allowbreak{}VEGA.design.reader & 0.8B & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}VEGA\_\allowbreak{}VISUAL\_\allowbreak{}PATROL\_\allowbreak{}DECISION\_\allowbreak{}20261129.md:49 \\ \hline
+E8\_\allowbreak{}VEGA.design.rounds & 129 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}VEGA\_\allowbreak{}VISUAL\_\allowbreak{}PATROL\_\allowbreak{}DECISION\_\allowbreak{}20261129.md:39 \\ \hline
+E8\_\allowbreak{}VEGA.design.rounds\_\allowbreak{}per\_\allowbreak{}case & 60／40／29 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}VEGA\_\allowbreak{}VISUAL\_\allowbreak{}PATROL\_\allowbreak{}DECISION\_\allowbreak{}20261129.md:50 \\ \hline
+E8\_\allowbreak{}VEGA.gate.p95\_\allowbreak{}s & 1 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}VEGA\_\allowbreak{}VISUAL\_\allowbreak{}PATROL\_\allowbreak{}DECISION\_\allowbreak{}20261129.md:42 \\ \hline
+E8\_\allowbreak{}VEGA.latency.candidate\_\allowbreak{}period\_\allowbreak{}s & 0.6 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}latency/\allowbreak{}candidate\_\allowbreak{}period\_\allowbreak{}s \\ \hline
+E8\_\allowbreak{}VEGA.latency.cold\_\allowbreak{}start\_\allowbreak{}s & 0.8010255959999881 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}latency/\allowbreak{}cold\_\allowbreak{}start\_\allowbreak{}s \\ \hline
+E8\_\allowbreak{}VEGA.latency.detector\_\allowbreak{}side\_\allowbreak{}warm\_\allowbreak{}p95\_\allowbreak{}s & 0.13831923375003896 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}latency/\allowbreak{}detector\_\allowbreak{}side\_\allowbreak{}warm\_\allowbreak{}p95\_\allowbreak{}s \\ \hline
+E8\_\allowbreak{}VEGA.latency.end\_\allowbreak{}to\_\allowbreak{}end\_\allowbreak{}warm\_\allowbreak{}p50\_\allowbreak{}s & 0.4893165654999905 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}latency/\allowbreak{}end\_\allowbreak{}to\_\allowbreak{}end\_\allowbreak{}warm\_\allowbreak{}p50\_\allowbreak{}s \\ \hline
+E8\_\allowbreak{}VEGA.latency.end\_\allowbreak{}to\_\allowbreak{}end\_\allowbreak{}warm\_\allowbreak{}p95\_\allowbreak{}s & 0.5104709637500235 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}latency/\allowbreak{}end\_\allowbreak{}to\_\allowbreak{}end\_\allowbreak{}warm\_\allowbreak{}p95\_\allowbreak{}s \\ \hline
+E8\_\allowbreak{}VEGA.latency.expired\_\allowbreak{}rate & 0.0 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}latency/\allowbreak{}expired\_\allowbreak{}rate \\ \hline
+E8\_\allowbreak{}VEGA.latency.vega\_\allowbreak{}call\_\allowbreak{}warm\_\allowbreak{}p95\_\allowbreak{}s & 0.35996754050000845 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}latency/\allowbreak{}vega\_\allowbreak{}call\_\allowbreak{}warm\_\allowbreak{}p95\_\allowbreak{}s \\ \hline
+E8\_\allowbreak{}VEGA.r1.latency.candidate\_\allowbreak{}period\_\allowbreak{}s & 0.8 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r1/\allowbreak{}latency/\allowbreak{}candidate\_\allowbreak{}period\_\allowbreak{}s \\ \hline
+E8\_\allowbreak{}VEGA.r1.latency.end\_\allowbreak{}to\_\allowbreak{}end\_\allowbreak{}warm\_\allowbreak{}p50\_\allowbreak{}s & 0.617770412499965 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r1/\allowbreak{}latency/\allowbreak{}end\_\allowbreak{}to\_\allowbreak{}end\_\allowbreak{}warm\_\allowbreak{}p50\_\allowbreak{}s \\ \hline
+E8\_\allowbreak{}VEGA.r1.latency.end\_\allowbreak{}to\_\allowbreak{}end\_\allowbreak{}warm\_\allowbreak{}p95\_\allowbreak{}s & 0.656218709749993 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r1/\allowbreak{}latency/\allowbreak{}end\_\allowbreak{}to\_\allowbreak{}end\_\allowbreak{}warm\_\allowbreak{}p95\_\allowbreak{}s \\ \hline
+E8\_\allowbreak{}VEGA.r1.prompt\_\allowbreak{}chars & 1,055–2,138 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}VEGA\_\allowbreak{}VISUAL\_\allowbreak{}PATROL\_\allowbreak{}DECISION\_\allowbreak{}20261129.md:62 \\ \hline
+E8\_\allowbreak{}VEGA.r1.question\_\allowbreak{}token\_\allowbreak{}min & 369 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}VEGA\_\allowbreak{}VISUAL\_\allowbreak{}PATROL\_\allowbreak{}DECISION\_\allowbreak{}20261129.md:62 \\ \hline
+E8\_\allowbreak{}VEGA.r1.token\_\allowbreak{}limit & 256 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}VEGA\_\allowbreak{}VISUAL\_\allowbreak{}PATROL\_\allowbreak{}DECISION\_\allowbreak{}20261129.md:62 \\ \hline
+E8\_\allowbreak{}VEGA.r2.prompt\_\allowbreak{}tokens & 157–159 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}VEGA\_\allowbreak{}VISUAL\_\allowbreak{}PATROL\_\allowbreak{}DECISION\_\allowbreak{}20261129.md:100 \\ \hline
+E8\_\allowbreak{}VEGA.r2.reject\_\allowbreak{}tokens & 200 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}VEGA\_\allowbreak{}VISUAL\_\allowbreak{}PATROL\_\allowbreak{}DECISION\_\allowbreak{}20261129.md:69 \\ \hline
+E8\_\allowbreak{}VEGA.reply.confidence\_\allowbreak{}2plus\_\allowbreak{}max & 0.575 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}reply\_\allowbreak{}stats/\allowbreak{}confidence\_\allowbreak{}2plus\_\allowbreak{}max \\ \hline
+E8\_\allowbreak{}VEGA.reply.confidence\_\allowbreak{}2plus\_\allowbreak{}median & 0.229 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}reply\_\allowbreak{}stats/\allowbreak{}confidence\_\allowbreak{}2plus\_\allowbreak{}median \\ \hline
+E8\_\allowbreak{}VEGA.stop.abstain & 119 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}stop\_\allowbreak{}rule/\allowbreak{}counts/\allowbreak{}abstain \\ \hline
+E8\_\allowbreak{}VEGA.stop.chose\_\allowbreak{}first\_\allowbreak{}option & 0 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}stop\_\allowbreak{}rule/\allowbreak{}counts/\allowbreak{}chose\_\allowbreak{}first\_\allowbreak{}option \\ \hline
+E8\_\allowbreak{}VEGA.stop.probe\_\allowbreak{}chose\_\allowbreak{}new\_\allowbreak{}first\_\allowbreak{}option & 25 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}stop\_\allowbreak{}rule/\allowbreak{}counts/\allowbreak{}probe\_\allowbreak{}chose\_\allowbreak{}new\_\allowbreak{}first\_\allowbreak{}option \\ \hline
+E8\_\allowbreak{}VEGA.stop.probe\_\allowbreak{}same\_\allowbreak{}choice & 63 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}stop\_\allowbreak{}rule/\allowbreak{}counts/\allowbreak{}probe\_\allowbreak{}same\_\allowbreak{}choice \\ \hline
+E8\_\allowbreak{}VEGA.stop.rounds\_\allowbreak{}2plus & 119 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}stop\_\allowbreak{}rule/\allowbreak{}counts/\allowbreak{}rounds\_\allowbreak{}2plus \\ \hline
+E8\_\allowbreak{}VEGA.stop.threshold.abstain\_\allowbreak{}rate & 0.9 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}stop\_\allowbreak{}rule/\allowbreak{}thresholds/\allowbreak{}abstain\_\allowbreak{}rate \\ \hline
+E8\_\allowbreak{}VEGA.stop.threshold.first\_\allowbreak{}option\_\allowbreak{}rate & 0.9 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}stop\_\allowbreak{}rule/\allowbreak{}thresholds/\allowbreak{}first\_\allowbreak{}option\_\allowbreak{}rate \\ \hline
+E8\_\allowbreak{}VEGA.stop.threshold.probe\_\allowbreak{}new\_\allowbreak{}first\_\allowbreak{}rate & 0.8 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}stop\_\allowbreak{}rule/\allowbreak{}thresholds/\allowbreak{}probe\_\allowbreak{}new\_\allowbreak{}first\_\allowbreak{}rate \\ \hline
+E8\_\allowbreak{}VEGA.停止規則.2 個以上候選時棄答 & （表格欄位） & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}stop\_\allowbreak{}rule/\allowbreak{}counts/\allowbreak{}abstain \\ \hline
+E8\_\allowbreak{}VEGA.停止規則.2 個以上候選時選第一個選項 & （表格欄位） & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}stop\_\allowbreak{}rule/\allowbreak{}counts/\allowbreak{}chose\_\allowbreak{}first\_\allowbreak{}option \\ \hline
+E8\_\allowbreak{}VEGA.停止規則.倒序探針改選新的第一個選項 & （表格欄位） & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}stop\_\allowbreak{}rule/\allowbreak{}counts/\allowbreak{}probe\_\allowbreak{}chose\_\allowbreak{}new\_\allowbreak{}first\_\allowbreak{}option \\ \hline
+E8\_\allowbreak{}VEGA.停止規則.判定 & （表格欄位） & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}stop\_\allowbreak{}rule/\allowbreak{}verdict \\ \hline
+E8\_\allowbreak{}VEGA.擴跑門檻.失聯秒不多於 B1 & （表格欄位） & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}expansion/\allowbreak{}checks/\allowbreak{}lost\_\allowbreak{}not\_\allowbreak{}more \\ \hline
+E8\_\allowbreak{}VEGA.擴跑門檻.端到端暖機 p95 \ensuremath{\le} 1 s & （表格欄位） & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}expansion/\allowbreak{}checks/\allowbreak{}latency\_\allowbreak{}p95\_\allowbreak{}le\_\allowbreak{}1s \\ \hline
+E8\_\allowbreak{}VEGA.擴跑門檻.跟對率不低於 B1 & （表格欄位） & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}expansion/\allowbreak{}checks/\allowbreak{}follow\_\allowbreak{}rate\_\allowbreak{}not\_\allowbreak{}lower \\ \hline
+E8\_\allowbreak{}VEGA.擴跑門檻.錯鏡秒少於同時點 B1 & （表格欄位） & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}expansion/\allowbreak{}checks/\allowbreak{}wrong\_\allowbreak{}camera\_\allowbreak{}fewer \\ \hline
+corpus.cameras & 8 & docs/\allowbreak{}operations/\allowbreak{}E3\_\allowbreak{}CASES\_\allowbreak{}20261122.md:60 \\ \hline
+corpus.e6.dp & 48 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:79 \\ \hline
+corpus.e6.segments & 12 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:79 \\ \hline
+corpus.e8.dp & 116 & docs/\allowbreak{}evaluation/\allowbreak{}E8\_\allowbreak{}DESIGN\_\allowbreak{}V1.md:98 \\ \hline
+corpus.e8.families & 16 & docs/\allowbreak{}evaluation/\allowbreak{}E8\_\allowbreak{}DESIGN\_\allowbreak{}V1.md:98 \\ \hline
+corpus.fps & 5 & docs/\allowbreak{}operations/\allowbreak{}E3\_\allowbreak{}CASES\_\allowbreak{}20261122.md:46 \\ \hline
+corpus.hard.dp & 68 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:9 \\ \hline
+corpus.hard.segments & 16 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:9 \\ \hline
+corpus.hard.total\_\allowbreak{}s & 1044.6 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}ANSWER\_\allowbreak{}TABLE\_\allowbreak{}20261124.md:37 \\ \hline
+corpus.hard.visible\_\allowbreak{}s & 825.6 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}ANSWER\_\allowbreak{}TABLE\_\allowbreak{}20261124.md:36 \\ \hline
+cost.ALL.累計（ApiGuard 估計） & 70.741 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:193 \\ \hline
+cost.ALL.累計（平台對帳） & 48.22 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:196 \\ \hline
+cost.E3.正式執行合計（含重跑） & 27.28 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:230 \\ \hline
+cost.E5.AO 實際估算 & 7.5 & docs/\allowbreak{}operations/\allowbreak{}E5\_\allowbreak{}REPORT\_\allowbreak{}20261123.md:62 \\ \hline
+cost.E5.AO 正式合計 & 19.132 & docs/\allowbreak{}operations/\allowbreak{}E5\_\allowbreak{}REPORT\_\allowbreak{}20261123.md:60 \\ \hline
+cost.E5.AO-L & 1.931 & docs/\allowbreak{}operations/\allowbreak{}E5\_\allowbreak{}REPORT\_\allowbreak{}20261123.md:132 \\ \hline
+cost.E6.新增合計（診斷＋正式＋消融） & 32.571 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:192 \\ \hline
+cost.E7/\allowbreak{}E8.本機模型推論 & 0 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}COLAB\_\allowbreak{}UPLOAD\_\allowbreak{}PACK\_\allowbreak{}SPEC\_\allowbreak{}V1.md:11 \\ \hline
+e3.a2.adopted & 1423 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:36 \\ \hline
+e3.a2.calls & 1684 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:16 \\ \hline
+e3.a2.not\_\allowbreak{}visible & 62 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:18 \\ \hline
+e3.a2.wrongcam\_\allowbreak{}select & 478 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:193 \\ \hline
+e3.a2\_\allowbreak{}cap\_\allowbreak{}code & 73.4 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:195 \\ \hline
+e3.c\_\allowbreak{}wrong.A2 & 151.3 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:36 \\ \hline
+e3.c\_\allowbreak{}wrong.B1 & 67.6 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:36 \\ \hline
+e3.recheck\_\allowbreak{}s & 4 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:16 \\ \hline
+e3.wrong\_\allowbreak{}switch.A2 & 79.7 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:128 \\ \hline
+e3.wrong\_\allowbreak{}switch.B1 & 19.0 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:128 \\ \hline
+e5.ao.calls & 1848 & docs/\allowbreak{}operations/\allowbreak{}E5\_\allowbreak{}REPORT\_\allowbreak{}20261123.md:37 \\ \hline
+e5.ao.not\_\allowbreak{}visible & 74 & docs/\allowbreak{}operations/\allowbreak{}E5\_\allowbreak{}REPORT\_\allowbreak{}20261123.md:42 \\ \hline
+e5.ao.select & 1633 & docs/\allowbreak{}operations/\allowbreak{}E5\_\allowbreak{}REPORT\_\allowbreak{}20261123.md:42 \\ \hline
+e5.aol.latency\_\allowbreak{}p50\_\allowbreak{}ms & 4784 & docs/\allowbreak{}operations/\allowbreak{}E5\_\allowbreak{}REPORT\_\allowbreak{}20261123.md:123 \\ \hline
+e5.aol.zero.follow\_\allowbreak{}gain & 0.326 & docs/\allowbreak{}operations/\allowbreak{}EXP\_\allowbreak{}RUN\_\allowbreak{}732\_\allowbreak{}20261127.md:31 \\ \hline
+e5.poll\_\allowbreak{}s & 2.0 & docs/\allowbreak{}operations/\allowbreak{}E5\_\allowbreak{}REPORT\_\allowbreak{}20261123.md:18 \\ \hline
+e6.P2.p\_\allowbreak{}neg & 0.009765625 & docs/\allowbreak{}operations/\allowbreak{}EXP\_\allowbreak{}RUN\_\allowbreak{}732\_\allowbreak{}20261127.md:171 \\ \hline
+e6.ans.self\_\allowbreak{}continue & 254/\allowbreak{}304 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}ANSWER\_\allowbreak{}TABLE\_\allowbreak{}20261124.md:93 \\ \hline
+e6.diag.wp.DEANCHOR\_\allowbreak{}HIST\_\allowbreak{}SUM & 11.6 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:128 \\ \hline
+e6.no\_\allowbreak{}seed\_\allowbreak{}segments & S04/\allowbreak{}S07 & docs/\allowbreak{}evaluation/\allowbreak{}E6\_\allowbreak{}EXECUTION\_\allowbreak{}RECORD\_\allowbreak{}V1.md:234 \\ \hline
+e6.tol.wp & 14.0 & docs/\allowbreak{}evaluation/\allowbreak{}E8\_\allowbreak{}DESIGN\_\allowbreak{}V1.md:273 \\ \hline
+e7.blind\_\allowbreak{}selected & 982/\allowbreak{}993 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:66 \\ \hline
+e7.extra\_\allowbreak{}wrongcam\_\allowbreak{}share.text & 79\% & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:28 \\ \hline
+e7.extra\_\allowbreak{}wrongcam\_\allowbreak{}share.typed & 86\% & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:28 \\ \hline
+e7.first\_\allowbreak{}option.text & 72\% & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:48 \\ \hline
+e7.first\_\allowbreak{}option.typed & 65\% & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:48 \\ \hline
+e7.requests & 5223 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:43 \\ \hline
+e7.snap.correct.first & 2037 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:49 \\ \hline
+e7.snap.correct.first\_\allowbreak{}red & 2516 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:49 \\ \hline
+e7.snap.correct.text & 2058 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:49 \\ \hline
+e7.snap.total & 5120 & docs/\allowbreak{}evaluation/\allowbreak{}E7\_\allowbreak{}LAYA\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:49 \\ \hline
+e8.c2.wrongcam\_\allowbreak{}s & 11.6 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:65 \\ \hline
+e8.extra\_\allowbreak{}wrong & 300.8 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:3 \\ \hline
+e8.extra\_\allowbreak{}wrongcam & 228.0 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:3 \\ \hline
+e8.noseed\_\allowbreak{}points & 8 & docs/\allowbreak{}specs/\allowbreak{}REPORT\_\allowbreak{}DELIVERABLE\_\allowbreak{}SPEC.md:82 \\ \hline
+e8.order\_\allowbreak{}agree.laya\_\allowbreak{}typed & 66/\allowbreak{}116 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:35 \\ \hline
+e8.order\_\allowbreak{}agree.nearest\_\allowbreak{}red & 114/\allowbreak{}116 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:35 \\ \hline
+e8.qwen3b.interventions & 634 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:56 \\ \hline
+e8.qwen3b.not\_\allowbreak{}visible & 520/\allowbreak{}634 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:56 \\ \hline
+e8.s2.holm\_\allowbreak{}p & 1.000 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:34 \\ \hline
+e8.s2.pp\_\allowbreak{}over\_\allowbreak{}nearest & 0.86 & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:34 \\ \hline
+e8.tol.fl & 5.0 & docs/\allowbreak{}evaluation/\allowbreak{}E8\_\allowbreak{}DESIGN\_\allowbreak{}V1.md:273 \\ \hline
+e8.wrongcam\_\allowbreak{}share & 75.8\% & docs/\allowbreak{}operations/\allowbreak{}E8\_\allowbreak{}COLAB\_\allowbreak{}R1\_\allowbreak{}ANALYSIS\_\allowbreak{}20261128.md:55 \\ \hline
+gate\_\allowbreak{}m & 4.0 & scripts/\allowbreak{}evaluation/\allowbreak{}e3\_\allowbreak{}f4\_\allowbreak{}run.py:40 \\ \hline
+min\_\allowbreak{}score & 0.15 & scripts/\allowbreak{}evaluation/\allowbreak{}e3\_\allowbreak{}f4\_\allowbreak{}run.py:40 \\ \hline
+q13.parse & 14/\allowbreak{}20 & docs/\allowbreak{}evaluation/\allowbreak{}Q1Q3\_\allowbreak{}FUNCTIONAL\_\allowbreak{}20\_\allowbreak{}20261124.md:21 \\ \hline
+q13.retrieval & 7/\allowbreak{}7 & docs/\allowbreak{}evaluation/\allowbreak{}Q1Q3\_\allowbreak{}FUNCTIONAL\_\allowbreak{}20\_\allowbreak{}20261124.md:40 \\ \hline
+tick\_\allowbreak{}us & 200000 & scripts/\allowbreak{}evaluation/\allowbreak{}e3\_\allowbreak{}f4\_\allowbreak{}run.py:38 \\ \hline
+w1.f1.agent & 0.887 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:20 \\ \hline
+w1.f1.rule & 0.518 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:20 \\ \hline
+\end{longtable}}
+
+各表格的來源：\par
+
+{\fontsize{9}{10.8}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 1.8cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 6.0cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 6.8cm-2\tabcolsep-0.4pt\relax}|}
+\hline
+\textbf{表} & \textbf{標題} & \textbf{來源} \\ \hline
+\endfirsthead
+\hline
+\textbf{表} & \textbf{標題} & \textbf{來源} \\ \hline
+\endhead
+表~\ref{tab:4.2} & 困難劇本對照實驗（依附整合）各組合計 & report/\allowbreak{}data/\allowbreak{}group\_\allowbreak{}results.csv（experiment=E3） \\ \hline
+表~\ref{tab:4.3} & 困難劇本對照實驗（依附整合）假設判定 & report/\allowbreak{}data/\allowbreak{}hypotheses.csv（experiment=E3） \\ \hline
+表~\ref{tab:4.4} & 完全開放 Agent 各組合計（困難劇本 16 段） & report/\allowbreak{}data/\allowbreak{}group\_\allowbreak{}results.csv（experiment=E5） \\ \hline
+表~\ref{tab:4.5} & 完全開放 Agent 假設判定 & report/\allowbreak{}data/\allowbreak{}hypotheses.csv（experiment=E5） \\ \hline
+表~\ref{tab:4.6} & 去錨定實驗各組指標（新劇本 12 段） & report/\allowbreak{}data/\allowbreak{}group\_\allowbreak{}results.csv（experiment=E6） \\ \hline
+表~\ref{tab:4.7} & 去錨定實驗主要假設的四個元件 & report/\allowbreak{}data/\allowbreak{}e6\_\allowbreak{}components.csv \\ \hline
+表~\ref{tab:4.8} & 本機決策器實驗各組合計（困難劇本 16 段） & report/\allowbreak{}data/\allowbreak{}group\_\allowbreak{}results.csv（experiment=E7） \\ \hline
+表~\ref{tab:4.9} & 資訊分級實驗第一部分：各模型各級多數決答對點數（/\allowbreak{}116） & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}single\_\allowbreak{}point.csv \\ \hline
+表~\ref{tab:4.10} & 資訊分級實驗第二部分：閉迴路完整追蹤（28 段） & report/\allowbreak{}data/\allowbreak{}group\_\allowbreak{}results.csv（experiment=E8） \\ \hline
+表~\ref{tab:4.11} & 視覺輪巡實驗第二輪各組合計（3 段） & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}per\_\allowbreak{}case.csv（合計列） \\ \hline
+表~\ref{tab:4.12} & 視覺輪巡實驗的停止規則與擴跑門檻 & report/\allowbreak{}data/\allowbreak{}hypotheses.csv（experiment=E8\_\allowbreak{}VEGA） \\ \hline
+表~\ref{tab:4.13} & 補充實驗：兩種看圖模型的單次選人命中（2 個以上候選的輪） & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}e8b/\allowbreak{}groups \\ \hline
+表~\ref{tab:4.14} & 各決策器的延遲 & report/\allowbreak{}data/\allowbreak{}latency.csv \\ \hline
+表~\ref{tab:4.15} & 付費 API 費用（帳本估計與平台對帳並列） & report/\allowbreak{}data/\allowbreak{}costs.csv \\ \hline
+附錄二 & 困難劇本逐段結果 & docs/\allowbreak{}operations/\allowbreak{}F4\_\allowbreak{}E3\_\allowbreak{}REPORT\_\allowbreak{}658.md:42–114 \\ \hline
+附錄二之二 & 視覺輪巡實驗逐段結果 & report/\allowbreak{}data/\allowbreak{}e8\_\allowbreak{}vega\_\allowbreak{}results.json:/\allowbreak{}r2/\allowbreak{}per\_\allowbreak{}case、/\allowbreak{}r2/\allowbreak{}groups \\ \hline
+\end{longtable}}
+\clearpage
+
+\section*{附錄四　實驗數據資料包與重現}
+\phantomsection
+\addcontentsline{toc}{section}{附錄四　實驗數據資料包與重現}
+
+資料包位於 report/\allowbreak{}data/\allowbreak{}，以 python report/\allowbreak{}data/\allowbreak{}build\_\allowbreak{}data.py 自專案文件重建；報告以 python report/\allowbreak{}paper/\allowbreak{}build\_\allowbreak{}paper.py 重產。評分器檔案為 src/\allowbreak{}amidst/\allowbreak{}evaluation/\allowbreak{}e3\_\allowbreak{}scoring.py，SHA-256 為 \seqsplit{acacce396f27e0d7c8bf03d527b22272f2622376ed4a43ae6db0842353f87d08}。原始影像、逐 tick 紀錄、模型輸出與正解只保存在本機證據目錄（不進版本控制），下表列出相對路徑與雜湊。\par
+
+{\fontsize{9.5}{11.4}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 5.2cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 9.4cm-2\tabcolsep-0.4pt\relax}|}
+\hline
+\textbf{檔案} & \textbf{內容} \\ \hline
+\endfirsthead
+\hline
+\textbf{檔案} & \textbf{內容} \\ \hline
+\endhead
+group\_\allowbreak{}results.csv & 各實驗逐組彙總指標與來源行號 \\ \hline
+hard\_\allowbreak{}scenario\_\allowbreak{}per\_\allowbreak{}segment.csv & 困難劇本 16 段 × 各組逐段結果 \\ \hline
+e8\_\allowbreak{}single\_\allowbreak{}point.csv & 資訊分級實驗第一部分：模型 × 資訊級別答對點數 \\ \hline
+hypotheses.csv & 各預登假設的估計、區間、p 值與判定 \\ \hline
+e6\_\allowbreak{}components.csv & 去錨定實驗主要假設的四個元件 \\ \hline
+latency.csv、costs.csv & 延遲與費用（並列口徑） \\ \hline
+scoring\_\allowbreak{}definitions.json & 評分口徑與判定用語 \\ \hline
+hardware\_\allowbreak{}versions.json & 硬體、模型與版本 \\ \hline
+evidence\_\allowbreak{}index.csv & 本機證據的相對路徑與 SHA-256 \\ \hline
+number\_\allowbreak{}sources.csv、datapack.json & 每個數字的來源檔案與行號 \\ \hline
+e8\_\allowbreak{}vega\_\allowbreak{}results.json & 視覺輪巡實驗結果（兩輪，第二輪為最終；由實驗流程產生，資料包只讀不改） \\ \hline
+e8\_\allowbreak{}vega\_\allowbreak{}per\_\allowbreak{}case.csv & 視覺輪巡實驗第二輪逐段 × 各組結果與合計 \\ \hline
+\end{longtable}}
+
+{\fontsize{7.5}{9.0}\linespread{1}\selectfont
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 1.2cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 5.6cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 5.4cm-2\tabcolsep-0.4pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 2.4cm-2\tabcolsep-0.4pt\relax}|}
+\hline
+\textbf{實驗} & \textbf{本機相對路徑} & \textbf{SHA-256} & \textbf{可否重建} \\ \hline
+\endfirsthead
+\hline
+\textbf{實驗} & \textbf{本機相對路徑} & \textbf{SHA-256} & \textbf{可否重建} \\ \hline
+\endhead
+E3 & local/\allowbreak{}evidence/\allowbreak{}f4-658-20261122/\allowbreak{}MANIFEST.sha256 & \seqsplit{86899282f5e1d14a17a998c933d8f1407cc165042e0997b0d5ca414b66bc13a5} & 否（模型答案每次不同） \\ \hline
+E3 & local/\allowbreak{}evidence/\allowbreak{}f4-658-20261122/\allowbreak{}report-v2.json & \seqsplit{3adb4fc738bdc3c984f5d3608cc85fb3bf720a5c719b3d1951e9d999d55e9be4} & 可由執行檔離線重算 \\ \hline
+E3 & local/\allowbreak{}evidence/\allowbreak{}e3-652-20261122/\allowbreak{}inputs/\allowbreak{}e3\_\allowbreak{}live\_\allowbreak{}cases\_\allowbreak{}v1.json & \seqsplit{930e85fec4362315d11cea86886f9d84ce6a5b0cee10dc3e7802c6db4b99c50d} & 凍結輸入 \\ \hline
+E3 & local/\allowbreak{}evidence/\allowbreak{}e3-reappearances-20261122/\allowbreak{}MANIFEST.json & \seqsplit{5eac93379533485e754f29ebf54f409e7992bd551db822ab6aeea2022aa78517} & 凍結輸入 \\ \hline
+E5 & local/\allowbreak{}evidence/\allowbreak{}e5-20261123/\allowbreak{}MANIFEST.sha256 & \seqsplit{f2afea147029affad9bcf5718b94eab29ee16163e9fc6938b6e0ffeecd2a5f3e} & 否（重跑要付費） \\ \hline
+E5 & local/\allowbreak{}evidence/\allowbreak{}e5-aol-20261124/\allowbreak{}MANIFEST.sha256 & \seqsplit{5b389e3bb5733e5ad2277fee5586ca3505758d1c85093b64981792a2cb6e5fe8} & 否（重跑要付費） \\ \hline
+E5 & local/\allowbreak{}evidence/\allowbreak{}e6-run-20261127/\allowbreak{}aol\_\allowbreak{}zero\_\allowbreak{}latency\_\allowbreak{}rescore.json & \seqsplit{4401daaaaf9bf93377365a4e2bfb020206456b1a20a33d73cf644741c4a94e04} & 可用記錄的指令重建 \\ \hline
+E6 & local/\allowbreak{}evidence/\allowbreak{}cx-e6-717-20261124/\allowbreak{}MANIFEST & \seqsplit{c584905a14b9f1c9684d0068e0f8d068ce984a92113648377409a0b7eba4926f} & 可由凍結輸入重製（人工判讀除外） \\ \hline
+E6 & local/\allowbreak{}evidence/\allowbreak{}e6-formal-20261127/\allowbreak{}MANIFEST.sha256 & \seqsplit{e929713224851394bca1adaea0008eb0076169f9b8265528a79131c3eda44efc} & 否（重錄屬偏離） \\ \hline
+E6 & local/\allowbreak{}evidence/\allowbreak{}e6-formal-run-20261127/\allowbreak{}verdict/\allowbreak{}MANIFEST.sha256 & \seqsplit{f99d5de0c4e68c93c3056185bbd197d588fdeec1169fe2c8e99e98cf6acc8028} & 否 \\ \hline
+E6 & local/\allowbreak{}evidence/\allowbreak{}e6-formal-run-20261127/\allowbreak{}arms/\allowbreak{}MANIFEST.sha256 & \seqsplit{a68f3b41ddc903724463ab4ce188aeac6020c48846c663feab78afc7177e2772} & 否 \\ \hline
+E6 & local/\allowbreak{}evidence/\allowbreak{}e6-batch3-freeze-20261127/\allowbreak{}BATCH3\_\allowbreak{}FREEZE.json & \seqsplit{2ecdeb61f45793ac6eaea18111a3bcd707077d71837b62c9dd0908c2fd9795db} & 否 \\ \hline
+E7 & local/\allowbreak{}evidence/\allowbreak{}e7-run-pertick-20261127/\allowbreak{}e7-outputs-pertick/\allowbreak{}e7-run-20261127/\allowbreak{}e7\_\allowbreak{}raw\_\allowbreak{}comparisons.json & \seqsplit{2e23f37a3d879c7c4962c56051c70a6e3300bdf9993de469bc1cdd6ea798b3cb} & 否（GPU 答案非逐位元相同） \\ \hline
+E7 & local/\allowbreak{}evidence/\allowbreak{}e8-offline-b-20261128/\allowbreak{}e8\_\allowbreak{}w2\_\allowbreak{}offline\_\allowbreak{}baselines.json & \seqsplit{7cd069bcf065da71c2e72fcfe580a9caa7c6243c68932fd7a82979aa76a79878} & 可用腳本重建 \\ \hline
+E8 & \$AMIDST\_\allowbreak{}ARTIFACTS/\allowbreak{}e8-run-20261128-r1/\allowbreak{}MANIFEST & \seqsplit{fc0045b54d7cde96884588328119edd73cab1c0b9815d39191696c0a9bc239cb} & 否（GPU 推論不保證逐位元重建） \\ \hline
+E8 & local/\allowbreak{}evidence/\allowbreak{}e8-pack-20261128/\allowbreak{}pack/\allowbreak{}MANIFEST & \seqsplit{e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be} & 可重建 \\ \hline
+E8 & local/\allowbreak{}evidence/\allowbreak{}e8-run-20261128-r1-codex/\allowbreak{}score/\allowbreak{}E8\_\allowbreak{}RESULTS\_\allowbreak{}20261128.json & \seqsplit{5111298bd48c33cc67f88810fc86fb4b84176c549f602eab523a359e9716f55e} & 可用評分指令重評 \\ \hline
+E8\_\allowbreak{}VEGA & local/\allowbreak{}evidence/\allowbreak{}e8-vega-20261129/\allowbreak{}e8-vega-outputs/\allowbreak{}e8-vega-run-20261129-r1.zip & \seqsplit{dced07013c4697e44b6e28edec1c618ee8ee4753330dcac0631cadee04959725} & 否（Colab GPU 執行輸出） \\ \hline
+E8\_\allowbreak{}VEGA & local/\allowbreak{}evidence/\allowbreak{}e8-vega-20261129/\allowbreak{}e8-vega-outputs/\allowbreak{}e8-vega-run-20261129-r2.zip & \seqsplit{d953b5d2e43649165051157a705a56dfa708f7a3c13aa27b087aca95f75eca43} & 否（Colab GPU 執行輸出） \\ \hline
+E8\_\allowbreak{}VEGA & local/\allowbreak{}evidence/\allowbreak{}e8-vega-20261129/\allowbreak{}score-r2/\allowbreak{}E8\_\allowbreak{}VEGA\_\allowbreak{}RESULTS.json & \seqsplit{524f7f42092cefc73091924f26948ade0058e83385e09dcb4c679a36f154405f} & 可由評分器在 Mac 重算 \\ \hline
+\end{longtable}}
+\end{document}
