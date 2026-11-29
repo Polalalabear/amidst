@@ -1,7 +1,7 @@
 # 協調者交接 2026-11-30
 
 > 寫入者：協調子 session（Claude Opus 5.5 / low），接手 `COORDINATOR_HANDOFF_20261129b.md`（#830）之後的協調對話（context 用滿）。**新的協調對話全程用繁體中文回覆**（D255）。
-> 下一個決策號：**D446**。決策記在 #93 留言，更新紀錄追加到 #674。
+> 下一個決策號：**D447**（D446 已由 #840／#841 用於 Codex CLI 規則）。決策記在 #93 留言，更新紀錄追加到 #674。
 > 現況：`main` @ `c0377ace`；8785 pin `85bdf6ce`（D438，由前一個協調對話的終端機分頁前景執行，**不要動 8785 與 `~/amidst`**）。
 
 ## 0. 先讀
@@ -48,6 +48,7 @@
 ## 3. 代理分工
 - **Claude**：主做；協調對話規劃、決策、Opus 裁定複雜程式碼。
 - **Neon**（agy）：審查、合併（APPROVE＋CI 綠，複雜程式碼除外）、盤點。只用 gh 的審查最穩。
+- **Codex CLI**（D446，#841）：Neon 沒額度時由 Claude 直接呼叫 `codex exec`。本機 CLI 需 ≥ 0.172.0（0.154.0 時 `gpt-6.2-sol` 回 model_not_found，已用 Homebrew 升級）；用 `-m gpt-6.2-sol`、工作區設在 scratchpad、`-s workspace-write -c sandbox_workspace_write.network_access=true`。#839 由它審查（NEEDS_CHANGES 三點已修正後複審）。
 - **Codex**：使用者轉貼派工；目前沒有進行中的 PR。
 
 ## 4. 子 session
