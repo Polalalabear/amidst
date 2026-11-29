@@ -780,7 +780,7 @@ def chapter4(P: Paper):
         "沿用第二輪的 3 段劇本、拼圖、題目文字、候選與評分器，只換看圖模型：雲端的 "
         f"{P.v('E8B.OAI.model')}（經 API 預算守門員呼叫）與本機的 Qwen2.5-VL-7B。"
         "主要指標是 2 個以上候選的輪中選中合格框的次數，以單尾 Poisson-binomial（卜瓦松二項）精確檢定對照均勻隨機"
-        "（每輪成功機率＝合格框數／候選數，各輪不同），兩組以 Holm 法校正。")
+        "（每輪成功機率＝合格框數／候選數，可隨輪次而異），兩組以 Holm 法校正。")
     trows = []
     for g, label in (("OAI", "雲端模型"), ("QWEN7B", "Qwen 7B")):
         trows.append([label, f"{P.v(f'E8B.{g}.hits')}／{P.v(f'E8B.{g}.rounds_2plus')}", P.v(f"E8B.{g}.uniform_expected"),
@@ -794,7 +794,7 @@ def chapter4(P: Paper):
     P.p(f"結果如{tb}：雲端模型命中 {P.v('E8B.OAI.hits')}／{P.v('E8B.OAI.rounds_2plus')}，遠高於隨機期望 {P.v('E8B.OAI.uniform_expected')} "
         f"與永遠選第一框的 {P.v('E8B.OAI.always_first_option_hits')}，Holm 校正後通過，判定可用於選人；"
         f"本機 Qwen 7B 命中 {P.v('E8B.QWEN7B.hits')}／{P.v('E8B.QWEN7B.rounds_2plus')}，與隨機期望無法區分（p = {P.v('E8B.QWEN7B.p_one_tailed', '.3f')}），"
-        f"判定不可用於選人。雲端模型 {P.v('E8B.OAI.calls')} 次呼叫共花費 {P.v('E8B.OAI.cost_usd', '.4f')} 美元，"
+        f"判定不可用於選人。雲端模型 {P.v('E8B.OAI.calls')} 次呼叫的 API 預算帳本估計費用約 {P.v('E8B.OAI.cost_usd', '.4f')} 美元，"
         f"API 回應 p95 約 {P.v('E8B.OAI.api_s_p95', '.1f')} 秒，換算端到端 p95 為 {P.v('E8B.OAI.end_to_end_p95_s', '.1f')} 秒，超過 1 秒的即時門檻。"
         "這個結果只回答「單次看圖能不能選對人」：它說明輸入設計本身可行，Vega 失敗在模型能力。")
     P.p("若把每秒的選擇直接當成顯示結果（RT-DETR 框人後由模型每秒自己選框，不經規則追蹤器），"
@@ -846,9 +846,9 @@ def chapter4(P: Paper):
           [[expname.get(r["experiment"], r["experiment"]), r["item"], r["usd"], r["basis"]] for r in cost],
           [2.8, 4.6, 1.6, 5.6], size=9.5, source="report/data/costs.csv")
     P.p("費用以兩種口徑並列：預算守門帳本依回應的 token 數按未快取單價估計，屬上界；平台對帳值為 OpenAI 平台讀數。"
-        f"截至 2026-11-27 的平台讀數，累計為 {P.v('cost.ALL.累計（平台對帳）')} 美元，取代同期帳本估計的 "
-        f"{P.v('cost.ALL.累計（ApiGuard 估計）')} 美元；之後的換看圖模型實驗另有帳本費用 "
-        f"{P.v('E8B.OAI.cost_usd', '.4f')} 美元，不含在該讀數內。平台讀數無法拆出各實驗單獨的費用。")
+        f"截至 2026-11-27 的讀數累計 {P.v('cost.ALL.累計（平台對帳）')} 美元，取代同期帳本估計的 "
+        f"{P.v('cost.ALL.累計（ApiGuard 估計）')} 美元；之後的換看圖模型實驗另有帳本估計約 "
+        f"{P.v('E8B.OAI.cost_usd', '.4f')} 美元，不含在內。平台讀數無法拆出各實驗單獨費用。")
 
 
 # ------------------------------------------------------------------ chapter 5
@@ -972,7 +972,7 @@ def appendices(P: Paper):
              ["scoring_definitions.json", "評分口徑與判定用語"], ["hardware_versions.json", "硬體、模型與版本"],
              ["evidence_index.csv", "本機證據的相對路徑與 SHA-256"], ["number_sources.csv、datapack.json", "每個數字的來源檔案與行號"],
              ["e8_vega_results.json", "視覺輪巡實驗結果（兩輪，第二輪為最終；由實驗流程產生，資料包只讀不改）"],
-             ["e8_vega_per_case.csv", "視覺輪巡實驗第二輪逐段 × 各組結果與合計"]], [5.2, 9.4], size=9.5)
+             ["e8_vega_per_case.csv", "視覺輪巡實驗第二輪逐段 × 各組結果與合計，另含換看圖模型兩組（逐段跟對率與合計）"]], [5.2, 9.4], size=9.5)
     ev = P.t["evidence_index.csv"]
     P.raw_table(["實驗", "本機相對路徑", "SHA-256", "可否重建"],
                 [[r["experiment"], r["local_path"], r["sha256"], r["rebuildable"]] for r in ev], [1.2, 5.6, 5.4, 2.4], size=7.5)

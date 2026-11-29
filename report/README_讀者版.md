@@ -90,7 +90,7 @@ Amidst Q1–Q5 是一個**可追溯的多鏡頭人物追蹤與跨鏡交接評估
 - `ApiGuard 估計：E6 新增 USD 32.57（累計 70.74）`（基準 38.17 + 32.571 = 70.741）
 - `平台對帳：累計 USD 48.22（D413，取代估計；剩餘 41.78）`（`local/evidence/api-usage/RECONCILIATION_20261127.json` SHA-256 `3035e4bea6fbe01b241ad57c527d845cf7300c0b3bdce0d4adb8a3a2c30a8759`）
 - E6 單獨平台費用：**`UNKNOWN`**
-- 之後的換看圖模型實驗（E8b）另有 ApiGuard 帳本 `USD 0.4495`，不含在上述 D413 讀數內。
+- 之後的換看圖模型實驗（E8b）另有 ApiGuard 帳本估計約 `USD 0.4495`，不含在上述 D413 讀數內。
 
 ### 4.2 E7 本機模型結果（16 段、825.6 s、68 DP）
 來源：`docs/evaluation/E7_LAYA_ANALYSIS_20261128.md`、`local/evidence/e7-run-pertick-20261127/analysis/claude_coord_recheck_20261128.json`（SHA-256 `00dd4f31cf3519e6103277a52233984771e010f32787d10ea7a18d766da67000`）與 `local/evidence/e7-run-pertick-20261127/replay/e7_replay_laya_pertick_20261127.json`（SHA-256 `52ebc98a5c5e4c2a2367da6668c626fea5f3bb1b9876211a98950f77031a050c`）。
@@ -131,7 +131,7 @@ Amidst Q1–Q5 是一個**可追溯的多鏡頭人物追蹤與跨鏡交接評估
 | OpenAI `gpt-6.1-terra`（雲端） | 102/119 | 4.89e-36（Holm 通過） | 可用於選人 | 85.8%（假設即時） | 約 5.2 s（跨硬體估計） |
 
 - 對照值：亂猜期望 43.15、固定選第一框 58。
-- OpenAI 組：249 次呼叫，帳本費用 USD 0.4495；API 回應 p95 約 5 秒。
+- OpenAI 組：249 次呼叫，ApiGuard 帳本估計約 USD 0.4495；API 回應 p95 約 5 秒。
 - Qwen 7B 端到端 p95 約 2.2 秒是實測值；把實測延遲序列代入「同時只送一個請求」的 1 Hz 排程**模擬**（非實跑觀察），送出 57 次、其中 56 次過期，另跳過 69 次。實際延遲下的跟對率未實測。
 - OpenAI 的 85.8% 是答案即時送達時的數字，**實際能否勝過規則未驗證**；只有 3 段劇本。
 

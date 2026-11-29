@@ -562,4 +562,4 @@ E8B.OAI.end-to-end p95 (cross-hardware estimate),5.226 s,report/data/e8_vega_res
 E8B.QWEN7B.end-to-end warm p50/p95,2.14 / 2.2 s,report/data/e8_vega_results.json,/e8b/groups/QWEN7B/latency,JSON pointer,
 E8B.QWEN7B.detector side p95,0.133 s,report/data/e8_vega_results.json,/e8b/groups/QWEN7B/latency/detector_side_p95_s,JSON pointer,
 E8B.QWEN7B.expired answers (1 Hz schedule simulation),56/57,report/data/e8_vega_results.json,/e8b/groups/QWEN7B/latency/at_1hz,JSON pointer,
-cost.E8B.雲端模型正式執行（249 次呼叫）,0.449501,report/data/e8_vega_results.json,/e8b/groups/OAI/cost/usd,JSON pointer,ApiGuard 帳本；上列平台讀數之後的支出，不含在該讀數內
+cost.E8B.雲端模型正式執行（249 次呼叫）,0.449501,report/data/e8_vega_results.json,/e8b/groups/OAI/cost/usd,JSON pointer,ApiGuard 帳本估計；上列平台讀數之後的支出，不含在該讀數內
