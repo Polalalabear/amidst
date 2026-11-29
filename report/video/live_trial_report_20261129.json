@@ -1,0 +1,230 @@
+{
+ "seg": "S3",
+ "DUR": 37,
+ "A": {
+  "frames": 1756,
+  "wall": 37.004,
+  "total": 37
+ },
+ "B": {
+  "frames": 505,
+  "wall": 37.006,
+  "total": 37
+ },
+ "finalLlm": "LLM 決策：關閉",
+ "samples": [
+  {
+   "t": 1,
+   "hud": "目前鏡頭・追蹤 尚未開始追蹤 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off） 後台沒有開 advisor",
+   "bar": "尚未開始追蹤"
+  },
+  {
+   "t": 2,
+   "hud": "目前鏡頭・追蹤 尚未開始追蹤 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off） 後台沒有開 advisor",
+   "bar": "尚未開始追蹤"
+  },
+  {
+   "t": 3,
+   "hud": "目前鏡頭・追蹤 尚未開始追蹤 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off） 後台沒有開 advisor",
+   "bar": "尚未開始追蹤"
+  },
+  {
+   "t": 4,
+   "hud": "目前鏡頭・追蹤 尚未鎖定目標 目標：紅衣 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off） 後台沒有開 advisor",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 3.02 s",
+   "a": "tick 0 · sent 1 · dropped 14 · round-trip 2631 ms"
+  },
+  {
+   "t": 5,
+   "hud": "目前鏡頭・追蹤 EXT_CAR・跟蹤中 目標：紅衣 · CAM_EXT_CAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off） 後台沒有開 ad",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 0.51 s",
+   "a": "tick 2 · sent 3 · dropped 18 · round-trip 306 ms"
+  },
+  {
+   "t": 6,
+   "hud": "目前鏡頭・追蹤 EXT_CAR・失聯 1.4 秒 目標：紅衣 · CAM_EXT_CAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off） 後台沒",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 0.42 s",
+   "a": "tick 3 · sent 4 · dropped 20 · round-trip 356 ms"
+  },
+  {
+   "t": 7,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・跟蹤中 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off） 後台沒有",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 1.07 s",
+   "a": "tick 4 · sent 5 · dropped 25 · round-trip 1029 ms"
+  },
+  {
+   "t": 8,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・跟蹤中 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off） 後台沒有",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 0.42 s",
+   "a": "tick 6 · sent 7 · dropped 28 · round-trip 227 ms"
+  },
+  {
+   "t": 9,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・跟蹤中 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off） 後台沒有",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 0.44 s",
+   "a": "tick 8 · sent 9 · dropped 31 · round-trip 432 ms"
+  },
+  {
+   "t": 10,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・跟蹤中 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off） 後台沒有",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 0.42 s",
+   "a": "tick 11 · sent 12 · dropped 35 · round-trip 369 ms"
+  },
+  {
+   "t": 11,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・失聯 1.8 秒 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off）",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 0.42 s",
+   "a": "tick 11 · sent 12 · dropped 35 · round-trip 369 ms"
+  },
+  {
+   "t": 12,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・跟蹤中 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off） 後台沒有",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 0.90 s",
+   "a": "tick 13 · sent 14 · dropped 43 · round-trip 765 ms"
+  },
+  {
+   "t": 13,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・失聯 2.8 秒 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off）",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 0.90 s",
+   "a": "tick 13 · sent 14 · dropped 43 · round-trip 765 ms"
+  },
+  {
+   "t": 14,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・跟蹤中 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off） 後台沒有",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 0.75 s",
+   "a": "tick 15 · sent 16 · dropped 50 · round-trip 383 ms"
+  },
+  {
+   "t": 15,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・失聯 1.6 秒 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off）",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 0.42 s",
+   "a": "tick 16 · sent 17 · dropped 51 · round-trip 226 ms"
+  },
+  {
+   "t": 16,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・跟蹤中 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off） 後台沒有",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 0.68 s",
+   "a": "tick 18 · sent 19 · dropped 56 · round-trip 365 ms"
+  },
+  {
+   "t": 17,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・失聯 1.2 秒 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off）",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 0.44 s",
+   "a": "tick 20 · sent 21 · dropped 59 · round-trip 310 ms"
+  },
+  {
+   "t": 18,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・失聯 2.2 秒 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off）",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 1.01 s",
+   "a": "tick 21 · sent 22 · dropped 64 · round-trip 932 ms"
+  },
+  {
+   "t": 19,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・失聯 3.2 秒 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off）",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 1.01 s",
+   "a": "tick 22 · sent 23 · dropped 69 · round-trip 1028 ms"
+  },
+  {
+   "t": 20,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・失聯 4.2 秒 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off）",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 1.09 s",
+   "a": "tick 22 · sent 23 · dropped 69 · round-trip 1028 ms"
+  },
+  {
+   "t": 21,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・失聯 5.2 秒 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off）",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 1.03 s",
+   "a": "tick 23 · sent 24 · dropped 74 · round-trip 963 ms"
+  },
+  {
+   "t": 22,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・失聯 6.2 秒 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off）",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 0.96 s",
+   "a": "tick 24 · sent 25 · dropped 78 · round-trip 912 ms"
+  },
+  {
+   "t": 23,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・失聯 7.2 秒 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off）",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 1.16 s",
+   "a": "tick 25 · sent 26 · dropped 83 · round-trip 1102 ms"
+  },
+  {
+   "t": 24,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・失聯 8.2 秒 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off）",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 1.26 s",
+   "a": "tick 26 · sent 27 · dropped 89 · round-trip 1196 ms"
+  },
+  {
+   "t": 25,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・失聯 9.2 秒 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off）",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 1.26 s",
+   "a": "tick 26 · sent 27 · dropped 89 · round-trip 1196 ms"
+  },
+  {
+   "t": 26,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・失聯 10.2 秒 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 1.04 s",
+   "a": "tick 27 · sent 28 · dropped 94 · round-trip 981 ms"
+  },
+  {
+   "t": 27,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・失聯 11.2 秒 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 0.97 s",
+   "a": "tick 28 · sent 29 · dropped 98 · round-trip 920 ms"
+  },
+  {
+   "t": 28,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・失聯 12.3 秒 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 1.28 s",
+   "a": "tick 29 · sent 30 · dropped 104 · round-trip 1224 ms"
+  },
+  {
+   "t": 29,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・失聯 13.2 秒 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 1.04 s",
+   "a": "tick 30 · sent 31 · dropped 109 · round-trip 990 ms"
+  },
+  {
+   "t": 30,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・跟蹤中 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off） 後台沒有",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 1.05 s",
+   "a": "tick 31 · sent 32 · dropped 114 · round-trip 979 ms"
+  },
+  {
+   "t": 31,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・跟蹤中 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off） 後台沒有",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 0.93 s",
+   "a": "tick 32 · sent 33 · dropped 118 · round-trip 764 ms"
+  },
+  {
+   "t": 32,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・失聯 2.0 秒 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off）",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 0.68 s",
+   "a": "tick 33 · sent 34 · dropped 120 · round-trip 506 ms"
+  },
+  {
+   "t": 33,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・失聯 3.0 秒 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off）",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 0.98 s",
+   "a": "tick 34 · sent 35 · dropped 124 · round-trip 928 ms"
+  },
+  {
+   "t": 34,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・失聯 4.0 秒 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off）",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 1.27 s",
+   "a": "tick 35 · sent 36 · dropped 130 · round-trip 1211 ms"
+  },
+  {
+   "t": 35,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・失聯 5.0 秒 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off）",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 1.27 s",
+   "a": "tick 35 · sent 36 · dropped 130 · round-trip 1211 ms"
+  },
+  {
+   "t": 36,
+   "hud": "目前鏡頭・追蹤 EXT_CLEAR・失聯 6.0 秒 目標：紅衣 · CAM_EXT_CLEAR 決策來源 規則 最近一次裁決 尚無裁決 模式・模型 規則（advisor off）",
+   "bar": "規則追蹤中（LLM 沒開）\n· 目前延遲 1.06 s",
+   "a": "tick 36 · sent 37 · dropped 135 · round-trip 1009 ms"
+  }
+ ]
+}

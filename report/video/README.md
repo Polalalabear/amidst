@@ -6,16 +6,23 @@
 
 | 時間 | 內容 | 來源 | 產生方式 |
 | --- | --- | --- | --- |
-| 0:00–0:25 | Scene 1 多鏡追蹤三大難題＋Scene 2 系統流程 | **示意動畫** | `scenes/scene12.html`（f(frame) 驅動，Neon／Gemini 產出，Claude 驗收）→ `scenes/render_scene12.mjs` |
-| 0:25–1:40 | 工作台：一句話查詢 → 八鏡同步 → 查找結果 → 追蹤 → 多畫面換鏡與缺口時間軸 → 樓層圖推測路線 → 回看證據 | **8785 真實畫面**（pin `85bdf6ce`，B4-1-8CAM，規則模式，固定句型，0 次模型呼叫） | `record_workbench.mjs`（headless Chrome＋CDP 螢幕串流，滑鼠移動為 minimum-jerk 曲線） |
-| 1:40–2:20 | LIVE 左右分割（A 操作者／B 系統追蹤，右上角「模擬畫面」，系統延遲約 1 秒） | **示意動畫**（不是 8791 錄影） | `scenes/live_sim.html` → `render_frames.mjs` |
-| 2:20–3:00 | Scene 3 規則 vs AI＋Scene 4 倫理聲明與收尾（QR 預留區） | **示意動畫** | `scenes/scene34.html`（Neon）→ `scenes/render_scene34.mjs` |
+| 0:00–0:03 | 組別介紹卡「組別 A3」＋系統名稱 | **示意動畫** | `scenes/introcard.html` → `scenes/render_introcard.mjs` |
+| 0:03–0:28 | Scene 1 多鏡追蹤三大難題＋Scene 2 系統流程 | **示意動畫** | `scenes/scene12.html`（f(frame) 驅動，Neon／Gemini 產出，Claude 驗收）→ `scenes/render_scene12.mjs` |
+| 0:28–1:43 | 工作台：一句話查詢 → 八鏡同步 → 查找結果 → 追蹤 → 多畫面換鏡與缺口時間軸 → 樓層圖推測路線 → 回看證據 | **8785 真實畫面**（pin `85bdf6ce`，B4-1-8CAM，規則模式，固定句型，0 次模型呼叫） | `record_workbench.mjs`（headless Chrome＋CDP 螢幕串流，滑鼠移動為 minimum-jerk 曲線） |
+| 1:43–2:20 | LIVE 左右分割（A 操作者／B 系統追蹤，右上角「模擬畫面」，延遲約 1 秒） | **示意動畫**（實錄試過但不穩，見下） | `scenes/live_sim.html` → `render_frames.mjs`（取前 1110 幀＝37 秒） |
+| 2:20–3:00 | Scene 3 規則 vs AI（75.9% vs 66.5%，−9.4）＋Scene 4 倫理聲明與結尾「本系統」（無 QR） | **示意動畫** | `scenes/scene34.html`（Neon）→ `scenes/render_scene34.mjs` |
+
+示意動畫色系取自工作台 `tokens.css`／`style.css`（背景 #141413、面板 #1f1e1d、文字 #faf9f5、觀測綠 #7fb59a、強調／目標 #d97757、警告 #E39B2F）。
 
 旁白稿與時間：[`narration.json`](narration.json)（`start`／`end` 為影片絕對秒數）。字幕由同一份稿切句、按字數比例分配時間（`build_audio.py` 產出 `subs.srt`）。
 
-## 為什麼 LIVE 段不錄 8791
+## LIVE 段為什麼仍用示意動畫（實錄試過）
 
-實測（2026-11-29，headless）：操作端 round-trip 0.6–1.4 s（多半約 1 s）、B 畫面「目前延遲」0.4–1.3 s、約 1 tick/s；規則模式可鎖定並切鏡，但目標會失聯（#676），紅衣多人時要點選候選；8791 是 11/23 的舊 runtime。依使用者決定改用示意動畫；延遲數字（約 1 秒）取自上述實測。
+`record_live.mjs` 可在 8791 上同時錄 A（操作者，合成鍵盤事件＋頁內 eased 滑鼠拖曳轉向）與 B（系統追蹤，規則模式；腳本會在 LLM 開關不是「關閉」時拒絕執行，也不碰該開關）。2026-11-29 試錄一次（37 s，`live_trial_report_20261129.json`）：
+
+- 延遲：B「目前延遲」中位數 0.98 s（0.42–3.02 s）；操作端 round-trip 中位數 0.93 s（最大 2.6 s）。
+- 追蹤：每秒取樣 33 次中 **22 次顯示「失聯」**（目標長時間不在可見鏡頭，#676 類問題）；角色走向不固定（同一腳本兩次試錄走到不同位置），未能穩定走進有鏡頭覆蓋的走廊。
+- 結論：不穩，不放進成片，保留示意動畫；實錄片段（`live_trial_A/B.mp4`）留在 LOCAL。付費呼叫 0 次。
 
 ## 重現步驟
 
@@ -23,11 +30,12 @@
 
 ```bash
 export VIDEO_WORK=<scratch dir>            # 暫存幀，編碼後自動刪除
+node report/video/record_live.mjs <out>/la.mp4 <out>/lb.mp4   # 選用：8791 實錄（本版未採用）
 node report/video/record_workbench.mjs <out>/wb.mp4                          # 75 s，真實 8785
 node report/video/render_frames.mjs report/video/scenes/live_sim.html <out>/live_sim.mp4   # 40 s
-(cd report/video/scenes && node render_scene12.mjs && node render_scene34.mjs)  # 25 s / 40 s（在 scenes/ 內輸出 mp4）
+(cd report/video/scenes && node render_introcard.mjs && node render_scene12.mjs && node render_scene34.mjs)  # 3 s / 25 s / 40 s（在 scenes/ 內輸出 mp4）
 python3 report/video/build_audio.py <out>/audio                              # 配音＋字幕
-python3 report/video/compose.py scenes/scene12.mp4 <out>/wb.mp4 <out>/live_sim.mp4 scenes/scene34.mp4 <out>/audio <out>/amidst_demo_3min.mp4
+python3 report/video/compose.py scenes/introcard.mp4 scenes/scene12.mp4 <out>/wb.mp4 <out>/live_sim.mp4 - scenes/scene34.mp4 <out>/audio <out>/amidst_demo_3min.mp4
 ```
 
 ## 配音（目前是暫代）
@@ -41,7 +49,7 @@ python3 report/video/compose.py scenes/scene12.mp4 <out>/wb.mp4 <out>/live_sim.m
 
 ## LOCAL 素材（不進 git）
 
-`local/evidence/demo-video-20261129/`：`amidst_demo_3min.mp4`、各段 mp4（`scene12`、`wb`、`live_sim`、`scene34`）、`narration.m4a`、`subs.srt`、`cue_report.json`、`SHA256SUMS`。成片 `amidst_demo_3min.mp4` SHA-256 `34ac25cc65c9b8fedaa0605bd66f5bb88a16af12587d34fec9920e0a2eca2f9d`（37 MB 全部素材；成片另放使用者的 Downloads/amidst/）。可重建（上述指令），不可逐位元重現（螢幕串流時間點會變）。
+`local/evidence/demo-video-20261129/`：`amidst_demo_3min.mp4`、各段 mp4（`introcard`、`scene12`、`wb`、`live_sim`、`scene34`、`live_trial_A/B`）、`narration.m4a`、`subs.srt`、`cue_report.json`、`SHA256SUMS`。成片 `amidst_demo_3min.mp4` SHA-256 `c136f3052b2a3e21458f8c47ae151bb43ca7a9300ccac88ccf5bfa7f5a91b974`（37 MB 全部素材；成片另放使用者的 Downloads/amidst/）。可重建（上述指令），不可逐位元重現（螢幕串流時間點會變）。
 
 ## 事故記錄
 

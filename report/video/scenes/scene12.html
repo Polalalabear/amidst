@@ -9,8 +9,8 @@
       width: 1920px;
       height: 1080px;
       overflow: hidden;
-      background: #0B0F19;
-      font-family: 'Noto Sans TC', 'PingFang TC', Inter, sans-serif;
+      background: #141413;
+      font-family: Inter, 'Noto Sans TC', 'PingFang TC', sans-serif;
     }
     canvas {
       display: block;
@@ -29,21 +29,29 @@
       const TOTAL_FRAMES = 750; // 25.0s exactly
 
       const C = {
-        bg: '#0B0F19',
-        bgPanel: '#101829',
-        cyan: '#00F0FF',
-        cyanSoft: 'rgba(0, 240, 255, 0.16)',
-        red: '#FF3B5C',
-        mutedRed: '#A83246',
-        amber: '#FFB800',
-        green: '#00E676',
-        white: '#F1F5F9',
-        slate: '#94A3B8',
-        dimSlate: '#475569',
+        bg: '#141413',
+        surface: '#1f1e1d',
+        surface2: '#262624',
+        line: '#30302e',
+        lineStrong: '#3d3d3a',
+        grid: '#232220',
+        observed: '#7fb59a',
+        observedBorder: '#3f7d62',
+        inferred: '#6a9bcc',
+        accent: '#d97757',
+        target: '#d4724f',
+        mutedRed: '#8f4a37',
+        amber: '#E39B2F',
+        err: '#F08C8C',
+        text: '#faf9f5',
+        muted: '#b0aea5',
+        faint: '#9c9a92',
+        dim: '#73726c',
       };
 
-      const FONT = "'Noto Sans TC', 'PingFang TC', Inter, sans-serif";
-      const MONO = "ui-monospace, 'SF Mono', Menlo, Monaco, Consolas, monospace";
+      const FONT = "Inter, 'Noto Sans TC', 'PingFang TC', sans-serif";
+      const SERIF = "'Source Serif 4', 'Noto Serif TC', Georgia, serif";
+      const MONO = "'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Monaco, Consolas, monospace";
 
       const canvas = document.getElementById('stage');
       const ctx = canvas.getContext('2d');
@@ -96,21 +104,21 @@
         { id: 'CAM-08', x: 1055, y: 718, angle: -82,  spread: 28, radius: 280, labelDx: 0,   labelDy: 24  },
       ];
 
-      // Background ambient tech canvas
+      // Background ambient workbench canvas
       function drawBackground(frame) {
         ctx.fillStyle = C.bg;
         ctx.fillRect(0, 0, W, H);
 
-        // Subtle radial vignette glow
+        // Subtle radial vignette
         const grad = ctx.createRadialGradient(W / 2, H * 0.44, 120, W / 2, H * 0.48, 1080);
-        grad.addColorStop(0, 'rgba(0, 240, 255, 0.045)');
-        grad.addColorStop(0.55, 'rgba(11, 15, 25, 0.0)');
-        grad.addColorStop(1, 'rgba(3, 6, 12, 0.65)');
+        grad.addColorStop(0, 'rgba(38, 38, 36, 0.28)');
+        grad.addColorStop(0.55, 'rgba(20, 20, 19, 0.0)');
+        grad.addColorStop(1, 'rgba(10, 10, 9, 0.42)');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, W, H);
 
         // Subtle macro dot matrix across canvas
-        ctx.fillStyle = 'rgba(0, 240, 255, 0.05)';
+        ctx.fillStyle = C.grid;
         for (let x = 40; x < W; x += 80) {
           for (let y = 40; y < H - 120; y += 80) {
             ctx.fillRect(x, y, 2, 2);
@@ -141,7 +149,7 @@
 
         // Interior dark blueprint fill
         roundRectPath(ctx, 0, 0, FP.w, FP.h, 12);
-        ctx.fillStyle = 'rgba(13, 21, 37, 0.78)';
+        ctx.fillStyle = 'rgba(31, 30, 29, 0.92)';
         ctx.fill();
 
         // Clip to building interior for blueprint grid
@@ -149,8 +157,8 @@
         roundRectPath(ctx, 0, 0, FP.w, FP.h, 12);
         ctx.clip();
 
-        // 1.5px semi-transparent grid lines (per spec)
-        ctx.strokeStyle = 'rgba(0, 240, 255, 0.085)';
+        // 1.5px subtle grid lines
+        ctx.strokeStyle = 'rgba(48, 48, 46, 0.65)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         for (let x = 40; x < FP.w; x += 40) {
@@ -164,7 +172,7 @@
         ctx.stroke();
 
         // Subtle corridor floor shading
-        ctx.fillStyle = 'rgba(0, 240, 255, 0.032)';
+        ctx.fillStyle = 'rgba(38, 38, 36, 0.55)';
         ctx.fillRect(0, 270, 1180, 220);      // Main horizontal corridor
         ctx.fillRect(1180, 0, 340, 760);      // Right vertical corridor / corner hall
 
@@ -179,7 +187,7 @@
 
           let isAlert = false;
           let alertStrength = 0;
-          let fovColor = C.cyan;
+          let fovColor = C.observed;
           if (idx === 0 && cam01Alert > 0) {
             isAlert = true;
             alertStrength = cam01Alert;
@@ -187,23 +195,23 @@
           } else if (idx === 3 && cam04Alert > 0) {
             isAlert = true;
             alertStrength = cam04Alert;
-            fovColor = C.red;
+            fovColor = C.accent;
           }
 
           const g = ctx.createRadialGradient(cam.x, cam.y, 10, cam.x, cam.y, Math.max(12, rad));
           if (idx === 0 && cam01Alert > 0) {
-            g.addColorStop(0, `rgba(255, 184, 0, ${0.34 + 0.16 * alertStrength})`);
-            g.addColorStop(0.75, `rgba(255, 184, 0, ${0.14 + 0.08 * alertStrength})`);
-            g.addColorStop(1, 'rgba(255, 184, 0, 0.02)');
+            g.addColorStop(0, `rgba(227, 155, 47, ${0.28 + 0.14 * alertStrength})`);
+            g.addColorStop(0.75, `rgba(227, 155, 47, ${0.11 + 0.06 * alertStrength})`);
+            g.addColorStop(1, 'rgba(227, 155, 47, 0.015)');
           } else if (idx === 3 && cam04Alert > 0) {
-            g.addColorStop(0, `rgba(255, 59, 92, ${0.28 + 0.14 * alertStrength})`);
-            g.addColorStop(0.75, `rgba(255, 59, 92, ${0.12 + 0.06 * alertStrength})`);
-            g.addColorStop(1, 'rgba(255, 59, 92, 0.02)');
+            g.addColorStop(0, `rgba(217, 119, 87, ${0.26 + 0.12 * alertStrength})`);
+            g.addColorStop(0.75, `rgba(217, 119, 87, ${0.10 + 0.05 * alertStrength})`);
+            g.addColorStop(1, 'rgba(217, 119, 87, 0.015)');
           } else {
-            const boost = (idx === 2 && cam03Active > 0) ? 0.1 * cam03Active : 0;
-            g.addColorStop(0, `rgba(0, 240, 255, ${0.26 + boost})`);
-            g.addColorStop(0.75, `rgba(0, 240, 255, ${0.10 + boost * 0.5})`);
-            g.addColorStop(1, 'rgba(0, 240, 255, 0.015)');
+            const boost = (idx === 2 && cam03Active > 0) ? 0.08 * cam03Active : 0;
+            g.addColorStop(0, `rgba(127, 181, 154, ${0.22 + boost})`);
+            g.addColorStop(0.75, `rgba(127, 181, 154, ${0.08 + boost * 0.45})`);
+            g.addColorStop(1, 'rgba(127, 181, 154, 0.01)');
           }
 
           ctx.save();
@@ -216,15 +224,15 @@
 
           // FOV edge border
           ctx.strokeStyle = isAlert
-            ? (idx === 0 ? `rgba(255, 184, 0, ${0.65 + 0.35 * alertStrength})` : `rgba(255, 59, 92, ${0.6 + 0.35 * alertStrength})`)
-            : 'rgba(0, 240, 255, 0.42)';
-          ctx.lineWidth = isAlert ? 2.2 : 1.3;
+            ? (idx === 0 ? `rgba(227, 155, 47, ${0.65 + 0.3 * alertStrength})` : `rgba(217, 119, 87, ${0.6 + 0.3 * alertStrength})`)
+            : 'rgba(63, 125, 98, 0.65)';
+          ctx.lineWidth = isAlert ? 2.0 : 1.2;
           ctx.stroke();
 
           // Subtle concentric range arc inside FOV
           ctx.beginPath();
           ctx.arc(cam.x, cam.y, rad * 0.58, a0, a1);
-          ctx.strokeStyle = isAlert ? 'rgba(255, 184, 0, 0.25)' : 'rgba(0, 240, 255, 0.16)';
+          ctx.strokeStyle = isAlert ? 'rgba(227, 155, 47, 0.24)' : 'rgba(127, 181, 154, 0.18)';
           ctx.setLineDash([5, 6]);
           ctx.lineWidth = 1;
           ctx.stroke();
@@ -235,11 +243,10 @@
 
         // Interior architectural walls
         ctx.save();
-        ctx.strokeStyle = 'rgba(0, 240, 255, 0.55)';
+        ctx.strokeStyle = C.lineStrong;
         ctx.lineWidth = 2.5;
         ctx.lineCap = 'square';
-        ctx.shadowColor = 'rgba(0, 240, 255, 0.35)';
-        ctx.shadowBlur = 8;
+        ctx.shadowBlur = 0;
 
         ctx.beginPath();
         // Classroom A (top-left: 0..440, 0..270) with doorway at x=275..365
@@ -263,7 +270,7 @@
 
         // Doorway dashed threshold markers
         ctx.shadowBlur = 0;
-        ctx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
+        ctx.strokeStyle = C.line;
         ctx.lineWidth = 1.5;
         ctx.setLineDash([6, 6]);
         ctx.beginPath();
@@ -273,19 +280,19 @@
         ctx.setLineDash([]);
         ctx.restore();
 
-        // Glowing Partition Wall (隔間牆) inside corridor
+        // Partition Wall (隔間牆) inside corridor
         const pw = FP.wall;
         ctx.save();
-        const wallColor = wallGlow > 0.05 ? C.amber : C.cyan;
-        ctx.shadowColor = wallGlow > 0.05 ? 'rgba(255, 184, 0, 0.85)' : 'rgba(0, 240, 255, 0.55)';
-        ctx.shadowBlur = 12 + 16 * wallGlow;
+        const wallColor = wallGlow > 0.05 ? C.amber : C.observedBorder;
+        ctx.shadowColor = wallGlow > 0.05 ? 'rgba(227, 155, 47, 0.45)' : 'transparent';
+        ctx.shadowBlur = wallGlow > 0.05 ? 4 * wallGlow : 0;
         roundRectPath(ctx, pw.x, pw.y, pw.w, pw.h, 5);
         ctx.fillStyle = wallGlow > 0.05
-          ? `rgba(255, 184, 0, ${0.22 + 0.25 * wallGlow})`
-          : 'rgba(0, 240, 255, 0.16)';
+          ? `rgba(227, 155, 47, ${0.18 + 0.18 * wallGlow})`
+          : 'rgba(38, 38, 36, 0.9)';
         ctx.fill();
         ctx.strokeStyle = wallColor;
-        ctx.lineWidth = 2.5 + wallGlow * 1.2;
+        ctx.lineWidth = 2.0 + wallGlow * 0.8;
         ctx.stroke();
 
         // Diagonal structural hatch inside partition wall
@@ -293,7 +300,7 @@
         roundRectPath(ctx, pw.x, pw.y, pw.w, pw.h, 5);
         ctx.clip();
         ctx.shadowBlur = 0;
-        ctx.strokeStyle = wallGlow > 0.05 ? 'rgba(255, 184, 0, 0.55)' : 'rgba(0, 240, 255, 0.35)';
+        ctx.strokeStyle = wallGlow > 0.05 ? 'rgba(227, 155, 47, 0.48)' : 'rgba(127, 181, 154, 0.28)';
         ctx.lineWidth = 1.5;
         ctx.beginPath();
         for (let hx = pw.x - 30; hx < pw.x + pw.w + 30; hx += 16) {
@@ -308,7 +315,7 @@
         if (showRoomLabels) {
           ctx.save();
           ctx.font = `600 18px ${FONT}`;
-          ctx.fillStyle = 'rgba(148, 163, 184, 0.65)';
+          ctx.fillStyle = C.faint;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText('教室 A', 220, 130);
@@ -316,24 +323,23 @@
           ctx.fillText('主走廊', 525, 380);
           ctx.fillText('轉角區', 1350, 380);
           ctx.font = `600 15px ${FONT}`;
-          ctx.fillStyle = wallGlow > 0.1 ? C.amber : 'rgba(0, 240, 255, 0.75)';
+          ctx.fillStyle = wallGlow > 0.1 ? C.amber : C.muted;
           ctx.fillText('隔間牆', pw.x + pw.w / 2, pw.y - 16);
           ctx.restore();
         }
 
-        // Outer glowing frame (per spec: glowing outer frame)
+        // Outer restrained frame
         ctx.save();
         roundRectPath(ctx, 0, 0, FP.w, FP.h, 12);
-        ctx.strokeStyle = C.cyan;
-        ctx.lineWidth = 2.2;
-        ctx.shadowColor = 'rgba(0, 240, 255, 0.7)';
-        ctx.shadowBlur = 16;
+        ctx.strokeStyle = C.lineStrong;
+        ctx.lineWidth = 2.0;
+        ctx.shadowBlur = 0;
         ctx.stroke();
 
         // Corner accent ticks on outer frame
         ctx.shadowBlur = 0;
-        ctx.strokeStyle = '#FFFFFF';
-        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = C.observed;
+        ctx.lineWidth = 2.0;
         const cLen = 22;
         const corners = [
           [0, 0, 1, 1],
@@ -358,27 +364,26 @@
 
           const isCam1Alert = idx === 0 && cam01Alert > 0;
           const isCam4Alert = idx === 3 && cam04Alert > 0;
-          const color = isCam1Alert ? C.amber : (isCam4Alert ? C.red : C.cyan);
+          const color = isCam1Alert ? C.amber : (isCam4Alert ? C.accent : C.observed);
 
           // Camera node
           ctx.save();
           ctx.translate(cam.x, cam.y);
           ctx.scale(pop, pop);
 
-          // Outer glow ring
+          // Outer subtle ring
           ctx.beginPath();
           ctx.arc(0, 0, 14, 0, Math.PI * 2);
-          ctx.fillStyle = isCam1Alert ? 'rgba(255, 184, 0, 0.22)' : (isCam4Alert ? 'rgba(255, 59, 92, 0.22)' : 'rgba(0, 240, 255, 0.18)');
+          ctx.fillStyle = isCam1Alert ? 'rgba(227, 155, 47, 0.18)' : (isCam4Alert ? 'rgba(217, 119, 87, 0.18)' : 'rgba(127, 181, 154, 0.14)');
           ctx.fill();
 
           // Directional camera body
           ctx.save();
           ctx.rotate((cam.angle * Math.PI) / 180);
-          ctx.fillStyle = '#0F172A';
+          ctx.fillStyle = C.surface;
           ctx.strokeStyle = color;
-          ctx.lineWidth = 2;
-          ctx.shadowColor = color;
-          ctx.shadowBlur = 10;
+          ctx.lineWidth = 1.8;
+          ctx.shadowBlur = 0;
           roundRectPath(ctx, -9, -6.5, 16, 13, 3);
           ctx.fill();
           ctx.stroke();
@@ -403,11 +408,11 @@
           const phPill = 24;
           roundRectPath(ctx, lx - pwPill / 2, ly - phPill / 2, pwPill, phPill, 6);
           ctx.fillStyle = isCam1Alert
-            ? 'rgba(48, 34, 6, 0.92)'
-            : (isCam4Alert ? 'rgba(54, 14, 24, 0.92)' : 'rgba(11, 19, 34, 0.9)');
+            ? 'rgba(44, 33, 18, 0.95)'
+            : (isCam4Alert ? 'rgba(46, 28, 22, 0.95)' : 'rgba(31, 30, 29, 0.94)');
           ctx.fill();
-          ctx.strokeStyle = color;
-          ctx.lineWidth = isCam1Alert || isCam4Alert ? 2 : 1.2;
+          ctx.strokeStyle = isCam1Alert || isCam4Alert ? color : C.observedBorder;
+          ctx.lineWidth = isCam1Alert || isCam4Alert ? 1.8 : 1.2;
           ctx.stroke();
 
           ctx.font = `700 13px ${MONO}`;
@@ -429,7 +434,7 @@
         };
       }
 
-      // Draw glowing person dot
+      // Draw person dot
       function drawPersonDot(x, y, color, opts = {}) {
         const {
           radius = 12,
@@ -442,11 +447,11 @@
         ctx.save();
         ctx.globalAlpha = alpha;
 
-        // Outer glowing halo
-        const haloR = radius * (2.5 + 0.6 * pulse) * ringScale;
+        // Subtle halo
+        const haloR = radius * (2.2 + 0.45 * pulse) * ringScale;
         const grad = ctx.createRadialGradient(x, y, radius * 0.4, x, y, haloR);
-        grad.addColorStop(0, isTarget ? 'rgba(255, 59, 92, 0.55)' : 'rgba(168, 50, 70, 0.42)');
-        grad.addColorStop(1, 'rgba(255, 59, 92, 0)');
+        grad.addColorStop(0, isTarget ? 'rgba(212, 114, 79, 0.34)' : 'rgba(143, 74, 55, 0.26)');
+        grad.addColorStop(1, 'rgba(212, 114, 79, 0)');
         ctx.fillStyle = grad;
         ctx.beginPath();
         ctx.arc(x, y, haloR, 0, Math.PI * 2);
@@ -456,7 +461,7 @@
         ctx.beginPath();
         ctx.arc(x, y, radius * (1.55 + 0.25 * pulse), 0, Math.PI * 2);
         ctx.strokeStyle = color;
-        ctx.lineWidth = isTarget ? 2.2 : 1.5;
+        ctx.lineWidth = isTarget ? 2.0 : 1.4;
         ctx.stroke();
 
         // Core dot
@@ -464,14 +469,14 @@
         ctx.arc(x, y, radius, 0, Math.PI * 2);
         ctx.fillStyle = color;
         ctx.shadowColor = color;
-        ctx.shadowBlur = isTarget ? 18 : 10;
+        ctx.shadowBlur = isTarget ? 4 : 0;
         ctx.fill();
 
         // Crisp inner highlight
         ctx.shadowBlur = 0;
         ctx.beginPath();
         ctx.arc(x - radius * 0.25, y - radius * 0.25, radius * 0.32, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.fillStyle = 'rgba(250, 249, 245, 0.48)';
         ctx.fill();
 
         ctx.restore();
@@ -485,9 +490,8 @@
         const b = Math.min(14, size * 0.28);
 
         ctx.strokeStyle = color;
-        ctx.lineWidth = 2.8;
-        ctx.shadowColor = color;
-        ctx.shadowBlur = 12;
+        ctx.lineWidth = 2.4;
+        ctx.shadowBlur = 0;
 
         // 4 corner brackets
         const segs = [
@@ -513,7 +517,7 @@
           roundRectPath(ctx, bx, by, tw, 20, 4);
           ctx.fillStyle = color;
           ctx.fill();
-          ctx.fillStyle = '#0B0F19';
+          ctx.fillStyle = C.bg;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(label, x, by + 10.5);
@@ -521,7 +525,7 @@
         ctx.restore();
       }
 
-      // Draw glowing alert pill
+      // Draw alert pill
       function drawAlertPill(x, y, title, subtitle, color, alpha = 1, pulse = 0) {
         if (alpha <= 0.01) return;
         ctx.save();
@@ -535,12 +539,12 @@
         const boxH = subtitle ? 64 : 44;
 
         ctx.shadowColor = color;
-        ctx.shadowBlur = 14 + 10 * pulse;
+        ctx.shadowBlur = 3 * pulse;
         roundRectPath(ctx, x - boxW / 2, y - boxH / 2, boxW, boxH, 10);
-        ctx.fillStyle = 'rgba(11, 15, 25, 0.94)';
+        ctx.fillStyle = 'rgba(31, 30, 29, 0.96)';
         ctx.fill();
         ctx.strokeStyle = color;
-        ctx.lineWidth = 2.4;
+        ctx.lineWidth = 2.0;
         ctx.stroke();
 
         ctx.shadowBlur = 0;
@@ -552,7 +556,7 @@
 
         if (subtitle) {
           ctx.font = `600 14px ${FONT}`;
-          ctx.fillStyle = C.white;
+          ctx.fillStyle = C.text;
           ctx.fillText(subtitle, x, y + 16);
         }
         ctx.restore();
@@ -683,7 +687,7 @@
             if (i === trailSteps) ctx.moveTo(wp.x, wp.y);
             else ctx.lineTo(wp.x, wp.y);
           }
-          ctx.strokeStyle = 'rgba(255, 59, 92, 0.32)';
+          ctx.strokeStyle = 'rgba(212, 114, 79, 0.36)';
           ctx.lineWidth = 3;
           ctx.lineCap = 'round';
           ctx.stroke();
@@ -693,19 +697,18 @@
           const cam1W = fpToWorld(CAMERAS[0].x, CAMERAS[0].y, fpScale);
           if (frame < 146) {
             ctx.save();
-            ctx.strokeStyle = C.cyan;
+            ctx.strokeStyle = C.observed;
             ctx.lineWidth = 2;
             ctx.setLineDash([8, 6]);
             ctx.lineDashOffset = -frame * 1.8;
-            ctx.shadowColor = C.cyan;
-            ctx.shadowBlur = 8;
+            ctx.shadowBlur = 0;
             ctx.beginPath();
             ctx.moveTo(cam1W.x, cam1W.y);
             ctx.lineTo(tw.x, tw.y);
             ctx.stroke();
             ctx.restore();
 
-            drawTrackingBox(tw.x, tw.y, 48, C.cyan, 'TARGET', targetAppear);
+            drawTrackingBox(tw.x, tw.y, 48, C.observed, 'TARGET', targetAppear);
           } else if (cam01LostActive) {
             const fadeOut = clamp(invLerp(218, 206, frame), 0, 1);
             // Expanding amber lost ring at FOV boundary
@@ -751,7 +754,7 @@
               const acq = invLerp(208, 220, frame);
               ctx.save();
               ctx.globalAlpha = acq;
-              ctx.strokeStyle = C.cyan;
+              ctx.strokeStyle = C.observed;
               ctx.lineWidth = 2;
               ctx.setLineDash([8, 6]);
               ctx.lineDashOffset = -frame * 1.8;
@@ -760,7 +763,7 @@
               ctx.lineTo(tw.x, tw.y);
               ctx.stroke();
               ctx.restore();
-              drawTrackingBox(tw.x, tw.y, 48, C.cyan, 'TARGET', acq);
+              drawTrackingBox(tw.x, tw.y, 48, C.observed, 'TARGET', acq);
             } else if (behindWall) {
               const bwAlpha = clamp(invLerp(235, 244, frame), 0, 1) * clamp(invLerp(306, 297, frame), 0, 1);
 
@@ -816,12 +819,12 @@
               ctx.scale(qPop, qPop);
               ctx.beginPath();
               ctx.arc(0, 0, 24, 0, Math.PI * 2);
-              ctx.fillStyle = 'rgba(11, 15, 25, 0.94)';
+              ctx.fillStyle = 'rgba(31, 30, 29, 0.96)';
               ctx.fill();
               ctx.strokeStyle = C.amber;
-              ctx.lineWidth = 2.5;
+              ctx.lineWidth = 2.2;
               ctx.shadowColor = C.amber;
-              ctx.shadowBlur = 14;
+              ctx.shadowBlur = 3;
               ctx.stroke();
               ctx.shadowBlur = 0;
               ctx.font = `900 28px ${MONO}`;
@@ -837,7 +840,7 @@
           }
 
           // Draw Target red dot (dimmed slightly when occluded behind wall)
-          drawPersonDot(tw.x, tw.y, C.red, {
+          drawPersonDot(tw.x, tw.y, C.target, {
             radius: 12,
             alpha: behindWall ? 0.42 : targetAppear,
             isTarget: true,
@@ -870,7 +873,7 @@
               const cam4W = fpToWorld(CAMERAS[3].x, CAMERAS[3].y, fpScale);
               ctx.save();
               ctx.globalAlpha = lAlpha * 0.7;
-              ctx.strokeStyle = C.cyan;
+              ctx.strokeStyle = C.observed;
               ctx.lineWidth = 1.8;
               ctx.setLineDash([8, 6]);
               ctx.lineDashOffset = -frame * 1.8;
@@ -879,7 +882,7 @@
               ctx.lineTo(tw.x, tw.y);
               ctx.stroke();
               ctx.restore();
-              drawTrackingBox(tw.x, tw.y, 48, C.cyan, 'ID #01', lAlpha);
+              drawTrackingBox(tw.x, tw.y, 48, C.observed, 'ID #01', lAlpha);
             } else {
               // Rapid erratic jumping among the 3 dots (ID SWITCH)
               const jumpOrder = [0, 1, 2, 1, 0, 2, 0, 1, 2, 0, 2, 1, 0, 1, 2, 1, 0];
@@ -890,12 +893,12 @@
               const prev = candidates[prevIdx];
 
               const flashOn = ((frame - 364) % 6) < 4;
-              const boxColor = flashOn ? C.red : C.amber;
+              const boxColor = flashOn ? C.accent : C.amber;
 
               // Glitch jump line between previous and current target
               if (curIdx !== prevIdx) {
                 ctx.save();
-                ctx.strokeStyle = 'rgba(255, 59, 92, 0.75)';
+                ctx.strokeStyle = 'rgba(217, 119, 87, 0.78)';
                 ctx.lineWidth = 2;
                 ctx.setLineDash([5, 4]);
                 ctx.beginPath();
@@ -905,8 +908,8 @@
                 ctx.restore();
               }
 
-              // Ghost red box on previous position + active flashing box on current
-              drawTrackingBox(prev.pos.x, prev.pos.y, 46, 'rgba(255, 59, 92, 0.35)', '', 0.65);
+              // Ghost box on previous position + active flashing box on current
+              drawTrackingBox(prev.pos.x, prev.pos.y, 46, 'rgba(217, 119, 87, 0.35)', '', 0.65);
               const jitterX = Math.sin(frame * 2.7) * 2.5;
               const jitterY = Math.cos(frame * 3.1) * 2.5;
               drawTrackingBox(cur.pos.x + jitterX, cur.pos.y + jitterY, 52, boxColor, cur.id, 1);
@@ -917,7 +920,7 @@
               ctx.save();
               ctx.translate(alertW.x, alertW.y);
               ctx.scale(pop, pop);
-              drawAlertPill(0, 0, 'ID SWITCH', '同色目標混淆跳動', C.red, 1, cam04Flash);
+              drawAlertPill(0, 0, 'ID SWITCH', '同色目標混淆跳動', C.accent, 1, cam04Flash);
               ctx.restore();
             }
           }
@@ -935,7 +938,7 @@
         { x: 1430, y: 205, w: 380, h: 550, num: '04', title: '來源畫面驗證' },
       ];
 
-      // Draw glowing connector beam between card i and card i+1
+      // Draw connector beam between card i and card i+1
       function drawConnectorBeam(frame, cardIdx, progress) {
         if (progress <= 0.001) return;
         const cA = CARDS[cardIdx];
@@ -946,20 +949,10 @@
         const curX = lerp(x1, x2, easeOutCubic(progress));
 
         ctx.save();
-        // Base glow beam
-        ctx.strokeStyle = C.cyan;
-        ctx.lineWidth = 3.5;
-        ctx.shadowColor = C.cyan;
-        ctx.shadowBlur = 14;
-        ctx.beginPath();
-        ctx.moveTo(x1, y);
-        ctx.lineTo(curX, y);
-        ctx.stroke();
-
-        // Bright white core
+        // Base beam
+        ctx.strokeStyle = C.observed;
+        ctx.lineWidth = 2.6;
         ctx.shadowBlur = 0;
-        ctx.strokeStyle = '#E0FCFF';
-        ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(x1, y);
         ctx.lineTo(curX, y);
@@ -969,7 +962,7 @@
         if (progress >= 0.85) {
           const aAlpha = invLerp(0.85, 1.0, progress);
           ctx.globalAlpha = aAlpha;
-          ctx.fillStyle = C.cyan;
+          ctx.fillStyle = C.observed;
           ctx.beginPath();
           ctx.moveTo(x2, y);
           ctx.lineTo(x2 - 11, y - 7);
@@ -978,17 +971,17 @@
           ctx.fill();
         }
 
-        // Travelling light pulse along beam
+        // Subtle travelling pulse dot along beam
         const pulseT = ((frame * 0.045) + cardIdx * 0.3) % 1;
         if (pulseT < progress) {
           const px = lerp(x1, x2, pulseT);
-          const g = ctx.createRadialGradient(px, y, 1, px, y, 14);
-          g.addColorStop(0, '#FFFFFF');
-          g.addColorStop(0.4, 'rgba(0, 240, 255, 0.9)');
-          g.addColorStop(1, 'rgba(0, 240, 255, 0)');
+          const g = ctx.createRadialGradient(px, y, 1, px, y, 9);
+          g.addColorStop(0, C.text);
+          g.addColorStop(0.45, 'rgba(127, 181, 154, 0.75)');
+          g.addColorStop(1, 'rgba(127, 181, 154, 0)');
           ctx.fillStyle = g;
           ctx.beginPath();
-          ctx.arc(px, y, 14, 0, Math.PI * 2);
+          ctx.arc(px, y, 9, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.restore();
@@ -1000,16 +993,16 @@
         ctx.globalAlpha = entryAlpha;
         ctx.translate(0, slideY);
 
-        // Card background glass
+        // Card background surface
         roundRectPath(ctx, card.x, card.y, card.w, card.h, 16);
-        ctx.fillStyle = 'rgba(13, 21, 38, 0.90)';
+        ctx.fillStyle = 'rgba(31, 30, 29, 0.96)';
         ctx.fill();
 
-        // Border glow
+        // Restrained thin border
         ctx.shadowColor = accentColor;
-        ctx.shadowBlur = 4 + 22 * activeAmt;
-        ctx.strokeStyle = activeAmt > 0.05 ? accentColor : 'rgba(0, 240, 255, 0.25)';
-        ctx.lineWidth = 1.5 + 1.2 * activeAmt;
+        ctx.shadowBlur = activeAmt > 0.05 ? 3 * activeAmt : 0;
+        ctx.strokeStyle = activeAmt > 0.05 ? accentColor : C.line;
+        ctx.lineWidth = 1.4 + 0.8 * activeAmt;
         ctx.stroke();
         ctx.shadowBlur = 0;
 
@@ -1018,11 +1011,11 @@
         roundRectPath(ctx, card.x, card.y, card.w, card.h, 16);
         ctx.clip();
         ctx.fillStyle = activeAmt > 0.1
-          ? (accentColor === C.green ? 'rgba(0, 230, 118, 0.10)' : 'rgba(0, 240, 255, 0.08)')
-          : 'rgba(148, 163, 184, 0.04)';
+          ? 'rgba(127, 181, 154, 0.07)'
+          : 'rgba(38, 38, 36, 0.55)';
         ctx.fillRect(card.x, card.y, card.w, 64);
 
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.strokeStyle = C.line;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(card.x, card.y + 64);
@@ -1032,17 +1025,17 @@
 
         // Step number pill
         roundRectPath(ctx, card.x + 22, card.y + 18, 42, 28, 6);
-        ctx.fillStyle = activeAmt > 0.1 ? accentColor : 'rgba(148, 163, 184, 0.18)';
+        ctx.fillStyle = activeAmt > 0.1 ? accentColor : C.surface2;
         ctx.fill();
         ctx.font = `800 15px ${MONO}`;
-        ctx.fillStyle = activeAmt > 0.1 ? '#0B0F19' : C.slate;
+        ctx.fillStyle = activeAmt > 0.1 ? C.bg : C.muted;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(card.num, card.x + 43, card.y + 32.5);
 
-        // Step title
-        ctx.font = `700 22px ${FONT}`;
-        ctx.fillStyle = activeAmt > 0.1 ? C.white : C.slate;
+        // Step title (serif)
+        ctx.font = `700 22px ${SERIF}`;
+        ctx.fillStyle = activeAmt > 0.1 ? C.text : C.muted;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillText(card.title, card.x + 78, card.y + 32);
@@ -1076,7 +1069,7 @@
 
         // Prompt label
         ctx.font = `600 15px ${FONT}`;
-        ctx.fillStyle = C.slate;
+        ctx.fillStyle = C.muted;
         ctx.textAlign = 'left';
         ctx.fillText('自然語言指令輸入', card.x + 28, card.y + 106);
 
@@ -1086,15 +1079,15 @@
         const boxW = card.w - 48;
         const boxH = 152;
         roundRectPath(ctx, boxX, boxY, boxW, boxH, 12);
-        ctx.fillStyle = '#070C16';
+        ctx.fillStyle = C.bg;
         ctx.fill();
-        ctx.strokeStyle = 'rgba(0, 240, 255, 0.55)';
-        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = C.lineStrong;
+        ctx.lineWidth = 1.5;
         ctx.stroke();
 
         // Top mini prompt icon row
         ctx.font = `700 13px ${MONO}`;
-        ctx.fillStyle = C.cyan;
+        ctx.fillStyle = C.accent;
         ctx.fillText('QUERY >', boxX + 16, boxY + 26);
 
         // Line 1: 找 [紅衣] 的人
@@ -1104,12 +1097,12 @@
         const l1Y = boxY + 68;
         let curX = boxX + 20;
 
-        // Draw char-by-char or segmented for exact Cyan highlight box on "紅衣"
+        // Draw char-by-char or segmented for exact highlight box on "紅衣"
         const seg1a = shown1.slice(0, 1);           // 找
         const seg1b = shown1.slice(1, 3);           // 紅衣
         const seg1c = shown1.slice(3);              // 的人
 
-        ctx.fillStyle = C.white;
+        ctx.fillStyle = C.text;
         ctx.fillText(seg1a, curX, l1Y);
         curX += ctx.measureText(seg1a).width;
 
@@ -1119,21 +1112,20 @@
             ctx.save();
             ctx.globalAlpha = entryAlpha * redHL;
             roundRectPath(ctx, curX - 5, l1Y - 21, wRed + 10, 42, 7);
-            ctx.fillStyle = 'rgba(0, 240, 255, 0.24)';
+            ctx.fillStyle = 'rgba(217, 119, 87, 0.22)';
             ctx.fill();
-            ctx.strokeStyle = C.cyan;
-            ctx.lineWidth = 2;
-            ctx.shadowColor = C.cyan;
-            ctx.shadowBlur = 10;
+            ctx.strokeStyle = C.accent;
+            ctx.lineWidth = 1.8;
+            ctx.shadowBlur = 0;
             ctx.stroke();
             ctx.restore();
           }
-          ctx.fillStyle = redHL > 0.2 && seg1b === '紅衣' ? '#FFFFFF' : C.white;
+          ctx.fillStyle = C.text;
           ctx.fillText(seg1b, curX, l1Y);
           curX += wRed;
         }
         if (seg1c.length > 0) {
-          ctx.fillStyle = C.white;
+          ctx.fillStyle = C.text;
           ctx.fillText(seg1c, curX, l1Y);
           curX += ctx.measureText(seg1c).width;
         }
@@ -1150,16 +1142,15 @@
             ctx.save();
             ctx.globalAlpha = entryAlpha * timeHL;
             roundRectPath(ctx, l2X - 6, l2Y - 19, wTime + 12, 38, 7);
-            ctx.fillStyle = 'rgba(0, 240, 255, 0.22)';
+            ctx.fillStyle = 'rgba(127, 181, 154, 0.18)';
             ctx.fill();
-            ctx.strokeStyle = C.cyan;
-            ctx.lineWidth = 2;
-            ctx.shadowColor = C.cyan;
-            ctx.shadowBlur = 10;
+            ctx.strokeStyle = C.observed;
+            ctx.lineWidth = 1.8;
+            ctx.shadowBlur = 0;
             ctx.stroke();
             ctx.restore();
           }
-          ctx.fillStyle = timeHL > 0.2 ? '#E0FCFF' : C.white;
+          ctx.fillStyle = C.text;
           ctx.fillText(shown2, l2X, l2Y);
         }
 
@@ -1169,7 +1160,7 @@
           const isOnLine2 = shownCount >= line1.length;
           const cxCur = isOnLine2 ? (l2X + wTime + 4) : (curX + 4);
           const cyCur = isOnLine2 ? l2Y : l1Y;
-          ctx.fillStyle = C.cyan;
+          ctx.fillStyle = C.accent;
           ctx.fillRect(cxCur, cyCur - 14, 3, 28);
         }
 
@@ -1180,13 +1171,13 @@
           const py = card.y + 318;
 
           // Divider arrow down
-          ctx.strokeStyle = 'rgba(0, 240, 255, 0.5)';
+          ctx.strokeStyle = C.lineStrong;
           ctx.lineWidth = 2;
           ctx.beginPath();
           ctx.moveTo(cx, boxY + boxH + 10);
           ctx.lineTo(cx, py - 14);
           ctx.stroke();
-          ctx.fillStyle = C.cyan;
+          ctx.fillStyle = C.observed;
           ctx.beginPath();
           ctx.moveTo(cx, py - 8);
           ctx.lineTo(cx - 6, py - 18);
@@ -1196,41 +1187,41 @@
 
           // Chip 1: 外觀特徵 -> 紅衣
           roundRectPath(ctx, boxX, py, boxW, 66, 10);
-          ctx.fillStyle = 'rgba(0, 240, 255, 0.08)';
+          ctx.fillStyle = C.surface2;
           ctx.fill();
-          ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
+          ctx.strokeStyle = C.lineStrong;
           ctx.lineWidth = 1.4;
           ctx.stroke();
 
           ctx.font = `600 14px ${FONT}`;
-          ctx.fillStyle = C.cyan;
+          ctx.fillStyle = C.muted;
           ctx.textAlign = 'left';
           ctx.fillText('外觀條件', boxX + 18, py + 23);
 
-          // Red swatch dot
+          // Target swatch dot
           ctx.beginPath();
           ctx.arc(boxX + 26, py + 47, 7, 0, Math.PI * 2);
-          ctx.fillStyle = C.red;
+          ctx.fillStyle = C.target;
           ctx.fill();
           ctx.font = `700 18px ${FONT}`;
-          ctx.fillStyle = C.white;
+          ctx.fillStyle = C.text;
           ctx.fillText('紅衣（目標穿著）', boxX + 42, py + 47);
 
           // Chip 2: 時間區間
           const py2 = py + 82;
           roundRectPath(ctx, boxX, py2, boxW, 66, 10);
-          ctx.fillStyle = 'rgba(0, 240, 255, 0.08)';
+          ctx.fillStyle = C.surface2;
           ctx.fill();
-          ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
+          ctx.strokeStyle = C.lineStrong;
           ctx.lineWidth = 1.4;
           ctx.stroke();
 
           ctx.font = `600 14px ${FONT}`;
-          ctx.fillStyle = C.cyan;
+          ctx.fillStyle = C.muted;
           ctx.fillText('時間區間', boxX + 18, py2 + 23);
 
           ctx.font = `700 18px ${MONO}`;
-          ctx.fillStyle = C.white;
+          ctx.fillStyle = C.text;
           ctx.fillText('14:10:00 — 14:10:10', boxX + 18, py2 + 47);
 
           ctx.restore();
@@ -1249,22 +1240,18 @@
         // Head
         ctx.beginPath();
         ctx.arc(0, -44, 12, 0, Math.PI * 2);
-        ctx.fillStyle = shirtColor === C.red ? '#E2E8F0' : '#94A3B8';
+        ctx.fillStyle = shirtColor === C.target ? C.text : C.faint;
         ctx.fill();
 
         // Torso (shirt)
         roundRectPath(ctx, -16, -28, 32, 40, 10);
         ctx.fillStyle = shirtColor;
-        if (shirtColor === C.red) {
-          ctx.shadowColor = C.red;
-          ctx.shadowBlur = 14;
-        }
-        ctx.fill();
         ctx.shadowBlur = 0;
+        ctx.fill();
 
         // Legs
         roundRectPath(ctx, -13, 14, 11, 34, 5);
-        ctx.fillStyle = shirtColor === C.red ? '#CBD5E1' : '#64748B';
+        ctx.fillStyle = shirtColor === C.target ? C.muted : C.dim;
         ctx.fill();
         roundRectPath(ctx, 2, 14, 11, 34, 5);
         ctx.fill();
@@ -1272,7 +1259,7 @@
         ctx.restore();
       }
 
-      // Card 2 Content: Filter icon + monochrome silhouettes -> box red human figure
+      // Card 2 Content: Filter icon + monochrome silhouettes -> box target human figure
       function drawCard2Content(frame, card, entryAlpha, slideY) {
         const localF = frame - 540; // activates at frame 540 (0:18)
         const activeP = easeOutCubic(invLerp(0, 18, localF));
@@ -1292,14 +1279,11 @@
         // Circle backdrop
         ctx.beginPath();
         ctx.arc(0, 0, 38, 0, Math.PI * 2);
-        ctx.fillStyle = activeP > 0.1 ? 'rgba(0, 240, 255, 0.12)' : 'rgba(148, 163, 184, 0.06)';
+        ctx.fillStyle = activeP > 0.1 ? 'rgba(127, 181, 154, 0.10)' : 'rgba(38, 38, 36, 0.7)';
         ctx.fill();
-        ctx.strokeStyle = activeP > 0.1 ? C.cyan : 'rgba(148, 163, 184, 0.35)';
-        ctx.lineWidth = 2;
-        if (activeP > 0.1) {
-          ctx.shadowColor = C.cyan;
-          ctx.shadowBlur = 14;
-        }
+        ctx.strokeStyle = activeP > 0.1 ? C.observedBorder : C.lineStrong;
+        ctx.lineWidth = 1.8;
+        ctx.shadowBlur = 0;
         ctx.stroke();
 
         // Funnel geometry
@@ -1311,8 +1295,8 @@
         ctx.lineTo(-6, 13);
         ctx.lineTo(-6, 2);
         ctx.closePath();
-        ctx.strokeStyle = activeP > 0.1 ? C.cyan : C.slate;
-        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = activeP > 0.1 ? C.observed : C.muted;
+        ctx.lineWidth = 2.2;
         ctx.stroke();
         ctx.restore();
 
@@ -1322,13 +1306,13 @@
         const stageW = card.w - 48;
         const stageH = 236;
         roundRectPath(ctx, stageX, stageY, stageW, stageH, 12);
-        ctx.fillStyle = '#070C16';
+        ctx.fillStyle = C.bg;
         ctx.fill();
-        ctx.strokeStyle = activeP > 0.1 ? 'rgba(0, 240, 255, 0.45)' : 'rgba(148, 163, 184, 0.2)';
+        ctx.strokeStyle = activeP > 0.1 ? C.lineStrong : C.line;
         ctx.lineWidth = 1.4;
         ctx.stroke();
 
-        // 5 silhouettes across stage; index 3 (center-right) is the Coral Red target
+        // 5 silhouettes across stage; index 3 (center-right) is the target
         const targetIdx = 3;
         const positions = [0, 1, 2, 3, 4].map((i) => ({
           x: stageX + 38 + i * 64,
@@ -1338,27 +1322,27 @@
         const dimOthers = lerp(0.75, 0.22, clamp(invLerp(24, 42, localF)));
         positions.forEach((p, idx) => {
           const isRed = idx === targetIdx;
-          const shirtColor = isRed ? C.red : '#475569';
+          const shirtColor = isRed ? C.target : '#4a4946';
           const alpha = isRed ? 1.0 : dimOthers;
           drawHumanSilhouette(p.x, p.y, isRed && lockP > 0 ? lerp(0.95, 1.08, clamp(lockP)) : 0.92, shirtColor, entryAlpha * alpha);
         });
 
-        // Sweeping cyan scanner bar
+        // Sweeping scanner bar
         if (localF >= 8 && localF <= 42) {
           const sx = lerp(stageX + 12, stageX + stageW - 12, scanP);
           ctx.save();
-          ctx.strokeStyle = C.cyan;
-          ctx.lineWidth = 2.5;
-          ctx.shadowColor = C.cyan;
-          ctx.shadowBlur = 14;
+          ctx.strokeStyle = C.observed;
+          ctx.lineWidth = 2.2;
+          ctx.shadowColor = C.observed;
+          ctx.shadowBlur = 3;
           ctx.beginPath();
           ctx.moveTo(sx, stageY + 14);
           ctx.lineTo(sx, stageY + stageH - 14);
           ctx.stroke();
 
           const sg = ctx.createLinearGradient(sx - 36, 0, sx, 0);
-          sg.addColorStop(0, 'rgba(0, 240, 255, 0)');
-          sg.addColorStop(1, 'rgba(0, 240, 255, 0.22)');
+          sg.addColorStop(0, 'rgba(127, 181, 154, 0)');
+          sg.addColorStop(1, 'rgba(127, 181, 154, 0.18)');
           ctx.fillStyle = sg;
           ctx.fillRect(Math.max(stageX, sx - 36), stageY + 14, Math.min(36, sx - stageX), stageH - 28);
           ctx.restore();
@@ -1371,10 +1355,9 @@
           const bh = 136 * lerp(1.25, 1.0, clamp(lockP));
           ctx.save();
           ctx.globalAlpha = entryAlpha * clamp(lockP, 0, 1);
-          ctx.strokeStyle = C.cyan;
-          ctx.lineWidth = 2.6;
-          ctx.shadowColor = C.cyan;
-          ctx.shadowBlur = 12;
+          ctx.strokeStyle = C.observed;
+          ctx.lineWidth = 2.4;
+          ctx.shadowBlur = 0;
 
           // Corner brackets around red figure
           const x0 = tp.x - bw / 2;
@@ -1398,10 +1381,10 @@
           // Tag above box
           ctx.shadowBlur = 0;
           roundRectPath(ctx, tp.x - 32, y0 - 24, 64, 20, 4);
-          ctx.fillStyle = C.red;
+          ctx.fillStyle = C.accent;
           ctx.fill();
           ctx.font = `700 12px ${FONT}`;
-          ctx.fillStyle = '#FFFFFF';
+          ctx.fillStyle = C.text;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText('紅衣目標', tp.x, y0 - 13.5);
@@ -1414,14 +1397,14 @@
           ctx.save();
           ctx.globalAlpha = entryAlpha * badgeP;
           roundRectPath(ctx, stageX, card.y + 456, stageW, 56, 10);
-          ctx.fillStyle = 'rgba(0, 240, 255, 0.10)';
+          ctx.fillStyle = 'rgba(127, 181, 154, 0.10)';
           ctx.fill();
-          ctx.strokeStyle = C.cyan;
+          ctx.strokeStyle = C.observedBorder;
           ctx.lineWidth = 1.5;
           ctx.stroke();
 
           ctx.font = `700 18px ${FONT}`;
-          ctx.fillStyle = C.cyan;
+          ctx.fillStyle = C.observed;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText('已從畫面篩選出紅衣人形', cx, card.y + 484);
@@ -1449,22 +1432,18 @@
 
         // Mini-map outer container
         roundRectPath(ctx, mapX, mapY, mapW, mapH, 12);
-        ctx.fillStyle = '#070C16';
+        ctx.fillStyle = C.bg;
         ctx.fill();
-        ctx.strokeStyle = activeP > 0.1 ? C.cyan : 'rgba(148, 163, 184, 0.25)';
-        ctx.lineWidth = 1.8;
-        if (activeP > 0.1) {
-          ctx.shadowColor = 'rgba(0, 240, 255, 0.45)';
-          ctx.shadowBlur = 12;
-        }
-        ctx.stroke();
+        ctx.strokeStyle = activeP > 0.1 ? C.observedBorder : C.line;
+        ctx.lineWidth = 1.6;
         ctx.shadowBlur = 0;
+        ctx.stroke();
 
         // Mini grid inside map
         ctx.save();
         roundRectPath(ctx, mapX, mapY, mapW, mapH, 12);
         ctx.clip();
-        ctx.strokeStyle = 'rgba(0, 240, 255, 0.09)';
+        ctx.strokeStyle = C.grid;
         ctx.lineWidth = 1;
         ctx.beginPath();
         for (let gx = mapX + 28; gx < mapX + mapW; gx += 28) {
@@ -1476,7 +1455,7 @@
         ctx.stroke();
 
         // Mini architectural walls (matching Scene 1 silhouette)
-        ctx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
+        ctx.strokeStyle = C.lineStrong;
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         // Top-left & bottom-left rooms
@@ -1489,7 +1468,7 @@
         ctx.stroke();
 
         // Mini partition wall
-        ctx.fillStyle = 'rgba(0, 240, 255, 0.18)';
+        ctx.fillStyle = 'rgba(127, 181, 154, 0.22)';
         ctx.fillRect(mapX + 145, mapY + 128, 52, 10);
 
         // CAM-01 FOV (left) & CAM-04 FOV (right-upper corner)
@@ -1500,15 +1479,15 @@
           const a0 = ((deg - spread) * Math.PI) / 180;
           const a1 = ((deg + spread) * Math.PI) / 180;
           const g = ctx.createRadialGradient(pt.x, pt.y, 4, pt.x, pt.y, rad);
-          g.addColorStop(0, `rgba(0, 240, 255, ${0.35 * glow})`);
-          g.addColorStop(1, 'rgba(0, 240, 255, 0.02)');
+          g.addColorStop(0, `rgba(127, 181, 154, ${0.30 * glow})`);
+          g.addColorStop(1, 'rgba(127, 181, 154, 0.015)');
           ctx.beginPath();
           ctx.moveTo(pt.x, pt.y);
           ctx.arc(pt.x, pt.y, rad, a0, a1);
           ctx.closePath();
           ctx.fillStyle = g;
           ctx.fill();
-          ctx.strokeStyle = `rgba(0, 240, 255, ${0.65 * glow})`;
+          ctx.strokeStyle = `rgba(63, 125, 98, ${0.75 * glow})`;
           ctx.lineWidth = 1.2;
           ctx.stroke();
         };
@@ -1533,19 +1512,19 @@
           totalLen += d;
         }
 
-        // Draw animated Cyan dashed relay path
+        // Draw animated inferred dashed relay path
         if (pathP > 0.01) {
           const drawDist = totalLen * pathP;
           let acc = 0;
           let tip = pts[0];
 
           ctx.save();
-          ctx.strokeStyle = C.cyan;
-          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = C.inferred;
+          ctx.lineWidth = 3.0;
           ctx.setLineDash([10, 7]);
           ctx.lineDashOffset = -frame * 1.6;
-          ctx.shadowColor = C.cyan;
-          ctx.shadowBlur = 14;
+          ctx.shadowColor = C.inferred;
+          ctx.shadowBlur = 2;
           ctx.beginPath();
           ctx.moveTo(pts[0].x, pts[0].y);
 
@@ -1568,8 +1547,8 @@
           ctx.stroke();
           ctx.restore();
 
-          // Red target dot riding along relay path
-          drawPersonDot(tip.x, tip.y, C.red, {
+          // Target dot riding along relay path
+          drawPersonDot(tip.x, tip.y, C.target, {
             radius: 7.5,
             alpha: entryAlpha,
             isTarget: true,
@@ -1582,18 +1561,18 @@
           ctx.save();
           ctx.beginPath();
           ctx.arc(pt.x, pt.y, 5, 0, Math.PI * 2);
-          ctx.fillStyle = lit ? C.cyan : C.slate;
+          ctx.fillStyle = lit ? C.observed : C.muted;
           ctx.fill();
 
           roundRectPath(ctx, pt.x + ox - 34, pt.y + oy - 12, 68, 24, 5);
-          ctx.fillStyle = 'rgba(11, 15, 25, 0.92)';
+          ctx.fillStyle = 'rgba(31, 30, 29, 0.94)';
           ctx.fill();
-          ctx.strokeStyle = lit ? C.cyan : C.dimSlate;
+          ctx.strokeStyle = lit ? C.observedBorder : C.lineStrong;
           ctx.lineWidth = 1.4;
           ctx.stroke();
 
           ctx.font = `700 12px ${MONO}`;
-          ctx.fillStyle = lit ? C.cyan : C.slate;
+          ctx.fillStyle = lit ? C.observed : C.muted;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText(label, pt.x + ox, pt.y + oy + 0.5);
@@ -1610,14 +1589,14 @@
           ctx.save();
           ctx.globalAlpha = entryAlpha * chipP;
           roundRectPath(ctx, mapX, card.y + 456, mapW, 56, 10);
-          ctx.fillStyle = 'rgba(0, 240, 255, 0.10)';
+          ctx.fillStyle = 'rgba(127, 181, 154, 0.10)';
           ctx.fill();
-          ctx.strokeStyle = C.cyan;
+          ctx.strokeStyle = C.observedBorder;
           ctx.lineWidth = 1.5;
           ctx.stroke();
 
           ctx.font = `700 18px ${MONO}, ${FONT}`;
-          ctx.fillStyle = C.cyan;
+          ctx.fillStyle = C.observed;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.fillText('CAM-01  →  CAM-04 接力', cx, card.y + 484);
@@ -1647,10 +1626,10 @@
         const thumbY = card.y + 98;
         const thumbH = 198;
         roundRectPath(ctx, padX, thumbY, innerW, thumbH, 12);
-        ctx.fillStyle = '#070C16';
+        ctx.fillStyle = C.bg;
         ctx.fill();
-        ctx.strokeStyle = verified ? C.green : (activeP > 0.1 ? C.cyan : 'rgba(148, 163, 184, 0.25)');
-        ctx.lineWidth = verified ? 2.2 : 1.6;
+        ctx.strokeStyle = verified ? C.observed : (activeP > 0.1 ? C.observedBorder : C.line);
+        ctx.lineWidth = verified ? 2.0 : 1.5;
         ctx.stroke();
 
         // CCTV Perspective Scene inside thumbnail
@@ -1661,7 +1640,7 @@
         // Hallway perspective lines
         const vpX = padX + innerW * 0.52;
         const vpY = thumbY + 62;
-        ctx.strokeStyle = 'rgba(0, 240, 255, 0.18)';
+        ctx.strokeStyle = C.lineStrong;
         ctx.lineWidth = 1.2;
         ctx.beginPath();
         ctx.moveTo(padX, thumbY); ctx.lineTo(vpX, vpY);
@@ -1672,40 +1651,40 @@
         ctx.stroke();
 
         // Subtle scanlines
-        ctx.fillStyle = 'rgba(0, 240, 255, 0.03)';
+        ctx.fillStyle = 'rgba(250, 249, 245, 0.025)';
         for (let sy = thumbY; sy < thumbY + 158; sy += 6) {
           ctx.fillRect(padX, sy, innerW, 2);
         }
 
-        // Red-shirt person in CCTV frame + cyan detection box
+        // Red-shirt person in CCTV frame + detection box
         const px = padX + innerW * 0.54;
         const py = thumbY + 94;
-        drawHumanSilhouette(px, py, 0.72, C.red, entryAlpha);
-        drawTrackingBox(px, py - 4, 62, verified ? C.green : C.cyan, '', entryAlpha * Math.max(0.3, activeP));
+        drawHumanSilhouette(px, py, 0.72, C.target, entryAlpha);
+        drawTrackingBox(px, py - 4, 62, verified ? C.observed : C.observedBorder, '', entryAlpha * Math.max(0.3, activeP));
 
         // REC indicator top-right of thumbnail
         ctx.beginPath();
         ctx.arc(padX + innerW - 56, thumbY + 18, 4.5, 0, Math.PI * 2);
-        ctx.fillStyle = C.red;
+        ctx.fillStyle = C.accent;
         ctx.fill();
         ctx.font = `700 11px ${MONO}`;
-        ctx.fillStyle = C.slate;
+        ctx.fillStyle = C.muted;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillText('REC', padX + innerW - 46, thumbY + 18.5);
         ctx.restore();
 
         // Timestamp bar at bottom of thumbnail: "CAM-04 | 14:12:08"
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.96)';
+        ctx.fillStyle = C.surface2;
         ctx.fillRect(padX + 1, thumbY + thumbH - 40, innerW - 2, 39);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.strokeStyle = C.line;
         ctx.beginPath();
         ctx.moveTo(padX, thumbY + thumbH - 40);
         ctx.lineTo(padX + innerW, thumbY + thumbH - 40);
         ctx.stroke();
 
         ctx.font = `800 18px ${MONO}`;
-        ctx.fillStyle = C.white;
+        ctx.fillStyle = C.text;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('CAM-04  |  14:12:08', cx, thumbY + thumbH - 20);
@@ -1715,7 +1694,7 @@
         const stripH = 74;
 
         ctx.font = `600 13px ${FONT}`;
-        ctx.fillStyle = C.slate;
+        ctx.fillStyle = C.muted;
         ctx.textAlign = 'left';
         ctx.fillText('原始影格來源', padX + 4, stripY - 14);
 
@@ -1726,18 +1705,18 @@
           const fx = padX + i * (fw + fGap);
           const isSrc = i === 1;
           roundRectPath(ctx, fx, stripY, fw, stripH, 7);
-          ctx.fillStyle = isSrc ? 'rgba(0, 230, 118, 0.14)' : 'rgba(15, 23, 42, 0.85)';
+          ctx.fillStyle = isSrc ? 'rgba(127, 181, 154, 0.14)' : C.surface2;
           ctx.fill();
           ctx.strokeStyle = isSrc && arrowP > 0.6
-            ? (verified ? C.green : C.cyan)
-            : 'rgba(148, 163, 184, 0.25)';
-          ctx.lineWidth = isSrc ? 2 : 1.2;
+            ? C.observed
+            : C.line;
+          ctx.lineWidth = isSrc ? 1.8 : 1.2;
           ctx.stroke();
 
           // Tiny silhouette inside frame
-          drawHumanSilhouette(fx + fw / 2, stripY + 38, 0.36, isSrc ? C.red : '#475569', entryAlpha * (isSrc ? 1 : 0.45));
+          drawHumanSilhouette(fx + fw / 2, stripY + 38, 0.36, isSrc ? C.target : '#4a4946', entryAlpha * (isSrc ? 1 : 0.45));
           ctx.font = `600 10px ${MONO}`;
-          ctx.fillStyle = isSrc ? C.white : C.dimSlate;
+          ctx.fillStyle = isSrc ? C.text : C.dim;
           ctx.textAlign = 'center';
           ctx.fillText(`14:12:${String(7 + i).padStart(2, '0')}`, fx + fw / 2, stripY + stripH - 9);
         }
@@ -1753,10 +1732,9 @@
           const cpY = (startY + endY) / 2 + 12;
 
           ctx.save();
-          ctx.strokeStyle = verified ? C.green : C.cyan;
-          ctx.lineWidth = 2.6;
-          ctx.shadowColor = verified ? C.green : C.cyan;
-          ctx.shadowBlur = 10;
+          ctx.strokeStyle = C.observed;
+          ctx.lineWidth = 2.4;
+          ctx.shadowBlur = 0;
 
           // Sample quadratic curve up to arrowP
           const steps = 24;
@@ -1776,7 +1754,7 @@
 
           // Arrowhead pointing to source frame
           const ang = Math.atan2(tipY - prevY, tipX - prevX);
-          ctx.fillStyle = verified ? C.green : C.cyan;
+          ctx.fillStyle = C.observed;
           ctx.beginPath();
           ctx.moveTo(tipX, tipY);
           ctx.lineTo(tipX - 11 * Math.cos(ang - 0.5), tipY - 11 * Math.sin(ang - 0.5));
@@ -1786,7 +1764,7 @@
           ctx.restore();
         }
 
-        // 3. Green Checkmark + VERIFIED Badge
+        // 3. Checkmark + VERIFIED Badge
         if (verified) {
           const vp = clamp(verifyP, 0, 1);
           ctx.save();
@@ -1795,23 +1773,23 @@
           ctx.scale(lerp(0.85, 1.0, vp), lerp(0.85, 1.0, vp));
 
           roundRectPath(ctx, -innerW / 2, -30, innerW, 60, 12);
-          ctx.fillStyle = 'rgba(0, 230, 118, 0.16)';
+          ctx.fillStyle = 'rgba(127, 181, 154, 0.14)';
           ctx.fill();
-          ctx.strokeStyle = C.green;
-          ctx.lineWidth = 2.4;
-          ctx.shadowColor = C.green;
-          ctx.shadowBlur = 16;
+          ctx.strokeStyle = C.observed;
+          ctx.lineWidth = 2.0;
+          ctx.shadowColor = C.observed;
+          ctx.shadowBlur = 3;
           ctx.stroke();
           ctx.shadowBlur = 0;
 
-          // Green circle with checkmark
+          // Circle with checkmark
           const chkX = -92;
           ctx.beginPath();
           ctx.arc(chkX, 0, 16, 0, Math.PI * 2);
-          ctx.fillStyle = C.green;
+          ctx.fillStyle = C.observed;
           ctx.fill();
 
-          ctx.strokeStyle = '#0B0F19';
+          ctx.strokeStyle = C.bg;
           ctx.lineWidth = 3.2;
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
@@ -1823,13 +1801,13 @@
 
           // VERIFIED text
           ctx.font = `900 22px ${MONO}`;
-          ctx.fillStyle = C.green;
+          ctx.fillStyle = C.observed;
           ctx.textAlign = 'left';
           ctx.textBaseline = 'middle';
           ctx.fillText('VERIFIED', chkX + 26, -5);
 
           ctx.font = `600 13px ${FONT}`;
-          ctx.fillStyle = '#D1FAE5';
+          ctx.fillStyle = C.text;
           ctx.fillText('可回溯原始來源畫面', chkX + 26, 15);
           ctx.restore();
         }
@@ -1861,19 +1839,19 @@
         const headerAlpha = easeOutCubic(invLerp(8, 24, localF));
         ctx.save();
         ctx.globalAlpha = headerAlpha;
-        ctx.font = `700 32px ${FONT}`;
-        ctx.fillStyle = C.white;
+        ctx.font = `700 34px ${SERIF}`;
+        ctx.fillStyle = C.text;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('系統運作流程', W / 2, 112);
 
-        // Thin glowing underline under header
+        // Thin restrained underline under header
         const ulGrad = ctx.createLinearGradient(W / 2 - 140, 0, W / 2 + 140, 0);
-        ulGrad.addColorStop(0, 'rgba(0, 240, 255, 0)');
-        ulGrad.addColorStop(0.5, C.cyan);
-        ulGrad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+        ulGrad.addColorStop(0, 'rgba(217, 119, 87, 0)');
+        ulGrad.addColorStop(0.5, C.accent);
+        ulGrad.addColorStop(1, 'rgba(217, 119, 87, 0)');
         ctx.fillStyle = ulGrad;
-        ctx.fillRect(W / 2 - 140, 140, 280, 2.5);
+        ctx.fillRect(W / 2 - 140, 140, 280, 2);
         ctx.restore();
 
         // Card activation levels
@@ -1897,7 +1875,7 @@
         CARDS.forEach((card, idx) => {
           const ent = easeOutCubic(invLerp(4 + idx * 4, 22 + idx * 4, localF));
           const slideY = lerp(28, 0, ent);
-          const accent = (idx === 3 && c4Verified) ? C.green : C.cyan;
+          const accent = (idx === 3 && c4Verified) ? C.observed : C.observedBorder;
 
           drawCardShell(card, actives[idx], accent, ent, slideY);
 
