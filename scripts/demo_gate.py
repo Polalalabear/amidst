@@ -57,6 +57,7 @@ DROP_NAMES = frozenset({
     'http_proxy', 'https_proxy', 'all_proxy', 'HTTP_PROXY', 'HTTPS_PROXY', 'ALL_PROXY',
 })
 ALLOWED_SERVER_EXCEPTIONS = ('BrokenPipeError', 'ConnectionResetError')
+SERVER_EXCEPTION = re.compile(r'\b((?:\w+\.)*\w*(?:Error|Exception|Interrupt|Exit|timeout))(?:: |$)', re.M)
 
 
 class GateError(Exception):
@@ -202,20 +203,20 @@ def parse_pytest_summary(text):
             'errors': number('errors?')}
 
 
-def traceback_exceptions(text):
-    """Final exception class of every traceback in a server log."""
-    found, inside = [], False
-    for line in text.splitlines():
-        if line.lstrip().startswith('Traceback (most recent call last):'):
-            if inside:
-                found.append('UNTERMINATED')
-            inside = True
-        elif inside and line and not line[0].isspace():
-            found.append(line.split(':', 1)[0].strip())
-            inside = False
-    if inside:
-        found.append('UNTERMINATED')
-    return found
+def judge_server_log(text):
+    """(passed, detail): only closed-connection errors, and one recognised exception per traceback.
+
+    The threaded server writes tracebacks from several threads into one stream, so lines are spliced
+    together; nothing here depends on line structure. A traceback whose exception is not recognised,
+    or an exception without a traceback, breaks the count and fails.
+    """
+    headers = text.count('Traceback (most recent call last):')
+    found = SERVER_EXCEPTION.findall(text)
+    other = sorted({name for name in found if name not in ALLOWED_SERVER_EXCEPTIONS})
+    counts = '-'.join(f'{name}-{found.count(name)}' for name in sorted(set(found)))
+    passed = not other and headers == len(found)
+    return passed, (f'{headers}-tracebacks-{len(found)}-exceptions-{counts or "none"}-'
+                    f'unexpected-{",".join(other) or "none"}')
 
 
 def judge_receipt(kind, document):
@@ -643,11 +644,8 @@ class Gate:
         if self.server_doc is None or not log.is_file():
             return False, 'not-run-no-candidate-server'
         alive = self.servers[0][0].poll() is None
-        found = traceback_exceptions(log.read_text(encoding='utf-8', errors='replace'))
-        other = sorted({name for name in found if name not in ALLOWED_SERVER_EXCEPTIONS})
-        counts = '-'.join(f'{name}-{found.count(name)}' for name in sorted(set(found)))
-        return alive and not other, (f'server-{"alive" if alive else "exited"}-{len(found)}-tracebacks-'
-                                     f'{counts or "none"}-unexpected-{",".join(other) or "none"}')
+        passed, detail = judge_server_log(log.read_text(encoding='utf-8', errors='replace'))
+        return alive and passed, f'server-{"alive" if alive else "exited"}-{detail}'
 
     def check_paid(self):
         after = sha256_file(self.demo / self.config['usage_ledger'])

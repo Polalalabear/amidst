@@ -323,15 +323,38 @@ def test_pytest_summary():
         parse('INTERNALERROR\n')
 
 
-def test_server_tracebacks_allow_only_closed_connections():
-    closed = ('Traceback (most recent call last):\n  File "s.py", line 1\n    x\n    ^\n'
-              'BrokenPipeError: [Errno 32] Broken pipe\n\nDuring handling of the above exception:\n\n'
-              'Traceback (most recent call last):\n  File "s.py", line 2\nConnectionResetError: reset\n')
-    assert gate_module.traceback_exceptions(closed) == ['BrokenPipeError', 'ConnectionResetError']
-    refused = 'Traceback (most recent call last):\n  File "s.py", line 1\nValueError: EXTERNAL_LOCAL_INPUT_DENIED\n'
-    assert gate_module.traceback_exceptions(refused) == ['ValueError']
-    assert gate_module.traceback_exceptions('Traceback (most recent call last):\n  File "s.py"\n') == ['UNTERMINATED']
-    assert gate_module.traceback_exceptions('{"url": "x"}\n') == []
+HEADER = 'Traceback (most recent call last):\n'
+PIPE = 'BrokenPipeError: [Errno 32] Broken pipe\n'
+RESET = 'ConnectionResetError: [Errno 54] Connection reset by peer\n'
+FRAME = ('  File "p1_workbench.py", line 257, in do_POST\n'
+         '    except (ValueError,KeyError,TypeError,OSError):return self.reply(403,b)\n    ^^^^\n')
+
+
+def test_server_log_accepts_interleaved_closed_connection_tracebacks():
+    # Shape seen in a real candidate log: two threads splice separators and print() fragments into lines.
+    log = ('{"url": "http://127.0.0.1:60948/workbench-v2/"}\n' + '-' * 40 + '\n'
+           "Exception occurred during processing of request from ('127.0.0.1', 61362)\n"
+           + HEADER + FRAME + PIPE + '\nDuring handling of the above exception, another exception occurred:\n\n'
+           + 'Exception occurred during processing of request from ' + HEADER + FRAME
+           + '-' * 40 + FRAME + "('127.0.0.1', 62506)\n" + RESET + '-' * 40 + HEADER + FRAME
+           + 'Exception occurred during processing of request from ' + PIPE)
+    passed, detail = gate_module.judge_server_log(log)
+    assert passed, detail
+    assert detail.startswith('3-tracebacks-3-exceptions-BrokenPipeError-2-ConnectionResetError-1-')
+    assert gate_module.judge_server_log('{"url": "x"}\n')[0]
+
+
+@pytest.mark.parametrize('log', [
+    HEADER + FRAME + 'ValueError: EXTERNAL_LOCAL_INPUT_DENIED\n',
+    HEADER + FRAME + PIPE + HEADER + FRAME + 'amidst.q1q5.api.APIError: FORBIDDEN\n',
+    HEADER + FRAME + 'KeyboardInterrupt\n',
+    HEADER + FRAME + 'StopIteration\n',          # unrecognised class: traceback without a counted exception
+    HEADER + FRAME,                               # unterminated
+    'ValueError: logged without a traceback\n',
+    PIPE,                                         # allowed class but the counts disagree
+])
+def test_server_log_fails_on_anything_else(log):
+    assert not gate_module.judge_server_log(log)[0]
 
 
 @pytest.mark.parametrize('kind, document, passed', [
