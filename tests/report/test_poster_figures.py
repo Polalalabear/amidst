@@ -340,6 +340,7 @@ def test_committed_vega_results_fill_the_chart(tmp_path: Path) -> None:
     for arm in block["arms"][2:]:
         m = VEGA["e8b"]["groups"][arm["id"]]["p2"]["model_1hz"]
         assert arm["follow_rate"] == m["follow_rate"] and arm["lost_s"] == m["lost_s"]
+        assert arm["wrong_camera_s"] == m["wrong_camera_s"]
         assert arm["wrong_person_s"] == m["wrong_person_only_s"] + m["wrong_camera_s"]
     assert "假設即時" in block["arms"][3]["label"]
     assert block["state_text"] == "（測試後停止）"
@@ -413,8 +414,10 @@ def test_e8b_on_time_assumption_and_open_question_stay_together(where: str) -> N
     oai_rate = f"{groups['OAI']['p2']['model_1hz']['follow_rate'] * 100:.1f}%"
     qwen_rate = f"{groups['QWEN7B']['p2']['model_1hz']['follow_rate'] * 100:.1f}%"
     at = text.index(oai_rate)
-    sentence = text[text.rfind("；", 0, at):text.index("未驗證", at) + 3]
-    assert "即時" in sentence and "p95 約 5 秒" in sentence
+    start = max(text.rfind(mark, 0, at) for mark in ("。", "；"))
+    end = min(i for i in (text.find(mark, at) for mark in ("。", "；")) if i >= 0)
+    sentence = text[start + 1:end]
+    assert "即時" in sentence and "p95 約 5 秒" in sentence and "未驗證" in sentence
     assert f"假設即時仍只 {qwen_rate}" in text
     block = poster_figures.load_vega(VEGA_RESULTS)
     assert all("假設即時" in a["label"] for a in block["arms"] if a["id"] in ("QWEN7B", "OAI"))

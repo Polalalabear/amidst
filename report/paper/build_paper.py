@@ -800,7 +800,7 @@ def chapter4(P: Paper):
         f"本機模型都不如同時點規則的 {float(P.v('E8B.OAI.b1_follow_rate')) * 100:.1f}%："
         f"Vega 跟對率 {float(P.v('E8_VEGA.VEGA.follow_rate')) * 100:.1f}%，Qwen 7B {float(P.v('E8B.QWEN7B.model_follow_rate')) * 100:.1f}%"
         f"；Qwen 7B 的數字是假設答案即時送達的離線評分，它實測端到端 p95 {P.v('E8B.QWEN7B.end_to_end_p95_s', '.1f')} 秒，"
-        "每秒一次時多數答案到達時已過期，實際表現只會受延遲拖累，未另行實測。"
+        "每秒一次時多數答案到達時已過期；實際延遲下的跟對率未實測。"
         f"雲端模型為 {float(P.v('E8B.OAI.model_follow_rate')) * 100:.1f}%，但這是假設每秒都即時拿到答案的上限；"
         f"它的端到端 p95 約 {P.v('E8B.OAI.end_to_end_p95_s', '.1f')} 秒（跨硬體估計），跟不上每秒一次的決策，"
         "實際能否勝過規則尚未驗證，且只有 3 段劇本。因此在目前的模擬中，由 RT-DETR 加看圖模型直接選框，"
