@@ -781,19 +781,30 @@ def chapter4(P: Paper):
         f"{P.v('E8B.OAI.model')}（經 API 預算守門員呼叫）與本機的 Qwen2.5-VL-7B。"
         "主要指標是 2 個以上候選的輪中選中合格框的次數，以單尾二項檢定對照均勻隨機的期望值，兩組以 Holm 法校正。")
     trows = []
-    for g, label in (("OAI", "雲端模型"), ("QWEN7B", "本機 Qwen 7B")):
+    for g, label in (("OAI", "雲端模型"), ("QWEN7B", "Qwen 7B")):
         trows.append([label, f"{P.v(f'E8B.{g}.hits')}／{P.v(f'E8B.{g}.rounds_2plus')}", P.v(f"E8B.{g}.uniform_expected"),
                       P.v(f"E8B.{g}.always_first_option_hits"), P.v(f"E8B.{g}.p_one_tailed", ".3g"),
+                      f"{float(P.v(f'E8B.{g}.model_follow_rate')) * 100:.1f}%",
                       "可用於選人" if P.v(f"E8B.{g}.verdict") == "USABLE" else "不可用於選人"])
-    tb = P.tab("補充實驗：兩種看圖模型的單次選人命中（2 個以上候選的輪）", ["模型", "命中", "隨機期望", "永遠選第一框", "單尾 p", "判定"],
-               trows, [2.5, 2.0, 2.0, 2.8, 1.8, 2.5], source="report/data/e8_vega_results.json:/e8b/groups")
+    tb = P.tab("補充實驗：兩種看圖模型的單次選人命中與每秒選框跟對率", ["模型", "命中", "隨機期望", "固定第一框", "單尾 p", "跟對率＊", "判定＊＊"],
+               trows, [2.0, 2.2, 1.8, 2.1, 1.8, 1.5, 2.6], source="report/data/e8_vega_results.json:/e8b/groups")
+    P.p("＊跟對率為每秒選框（1 Hz、3 段、可見 120 秒）的離線評分，假設每次答案即時送達，不是實際延遲下的表現。"
+        "＊＊判定只針對單次選人（P1），不代表接回追蹤後可用。")
     P.p(f"結果如{tb}：雲端模型命中 {P.v('E8B.OAI.hits')}／{P.v('E8B.OAI.rounds_2plus')}，遠高於隨機期望 {P.v('E8B.OAI.uniform_expected')} "
         f"與永遠選第一框的 {P.v('E8B.OAI.always_first_option_hits')}，Holm 校正後通過，判定可用於選人；"
         f"本機 Qwen 7B 命中 {P.v('E8B.QWEN7B.hits')}／{P.v('E8B.QWEN7B.rounds_2plus')}，與隨機期望無法區分（p = {P.v('E8B.QWEN7B.p_one_tailed', '.3f')}），"
         f"判定不可用於選人。雲端模型 {P.v('E8B.OAI.calls')} 次呼叫共花費 {P.v('E8B.OAI.cost_usd', '.4f')} 美元，"
         f"API 回應 p95 約 {P.v('E8B.OAI.api_s_p95', '.1f')} 秒，換算端到端 p95 為 {P.v('E8B.OAI.end_to_end_p95_s', '.1f')} 秒，超過 1 秒的即時門檻。"
-        "這個結果只回答「單次看圖能不能選對人」：它說明輸入設計本身可行，Vega 失敗在模型能力；"
-        "但它不是追蹤閉迴路，把看圖選人接回追蹤器後何時採用、如何避免一次錯選被延續，仍是未解決的問題。")
+        "這個結果只回答「單次看圖能不能選對人」：它說明輸入設計本身可行，Vega 失敗在模型能力。")
+    P.p("若把每秒的選擇直接當成顯示結果（RT-DETR 框人後由模型每秒自己選框，不經規則追蹤器），"
+        f"本機模型都不如同時點規則的 {float(P.v('E8B.OAI.b1_follow_rate')) * 100:.1f}%："
+        f"Vega 跟對率 {float(P.v('E8_VEGA.VEGA.follow_rate')) * 100:.1f}%，Qwen 7B {float(P.v('E8B.QWEN7B.model_follow_rate')) * 100:.1f}%"
+        f"；Qwen 7B 的數字是假設答案即時送達的離線評分，它實測端到端 p95 {P.v('E8B.QWEN7B.end_to_end_p95_s', '.1f')} 秒，"
+        "每秒一次時多數答案到達時已過期；實際延遲下的跟對率未實測。"
+        f"雲端模型為 {float(P.v('E8B.OAI.model_follow_rate')) * 100:.1f}%，但這是假設每秒都即時拿到答案的上限；"
+        f"它的端到端 p95 約 {P.v('E8B.OAI.end_to_end_p95_s', '.1f')} 秒（跨硬體估計），跟不上每秒一次的決策，"
+        "實際能否勝過規則尚未驗證，且只有 3 段劇本。因此在目前的模擬中，由 RT-DETR 加看圖模型直接選框，"
+        "本機模型不如規則，雲端模型則受限於延遲；把看圖選人接回追蹤器後何時採用、如何避免一次錯選被延續，仍是未解決的問題。")
     P.h3("討論")
     P.p(f"在本研究的輸入設計下，{P.v('E8_VEGA.design.reader')} 的本機小型視覺模型不能用於選人：題目被截斷時它只依選項位置作答，"
         "題目修正後則全部棄答，而它若被迫作答的選擇也接近隨機。另一方面，偵測與模型在同一張 GPU 上的端到端延遲約半秒，"
@@ -849,9 +860,11 @@ def chapter5(P: Paper):
                f"觸發預先宣告的停止規則，選擇命中接近隨機，跟對 {P.v('E8_VEGA.VEGA.correct_samples')}／{P.v('E8_VEGA.VEGA.visible_samples')}"
                f" 遠低於規則的 {P.v('E8_VEGA.B1_same_time.correct_samples')}／{P.v('E8_VEGA.B1_same_time.visible_samples')}："
                "本機小型視覺模型不能用於選人；但同一張 GPU 上偵測加模型的端到端延遲約半秒，延遲可行。",
-               f"換用雲端看圖模型的補充實驗中，單次看圖選人命中 {P.v('E8B.OAI.hits')}／{P.v('E8B.OAI.rounds_2plus')}，判定可用；"
-               f"本機 Qwen 7B 命中 {P.v('E8B.QWEN7B.hits')}／{P.v('E8B.QWEN7B.rounds_2plus')}，與隨機無法區分。"
-               "這只是單點選人，不是追蹤閉迴路；把看圖選人接回追蹤的問題仍在。"])
+               f"RT-DETR 框人後由看圖模型每秒自己選框時，本機模型都不如規則（Vega {float(P.v('E8_VEGA.VEGA.follow_rate')) * 100:.1f}%、"
+               f"Qwen 7B 假設即時仍只 {float(P.v('E8B.QWEN7B.model_follow_rate')) * 100:.1f}%，規則 {float(P.v('E8B.OAI.b1_follow_rate')) * 100:.1f}%）；"
+               f"雲端看圖模型選得準（單次命中 {P.v('E8B.OAI.hits')}／{P.v('E8B.OAI.rounds_2plus')}），即時送達時跟對率上限 "
+               f"{float(P.v('E8B.OAI.model_follow_rate')) * 100:.1f}%，但端到端 p95 約 {P.v('E8B.OAI.end_to_end_p95_s', '.1f')} 秒，"
+               "實際能否勝過規則尚未驗證；把看圖選人接回追蹤的問題仍在。"])
     P.h2("研究限制")
     P.bullets(["影像來自合成三維場景，人物動作與外觀變化少於真實監視畫面；結論限於本研究的場景、劇本與配置。",
                "系統不做身分確認，跨鏡頭結果只是條件相符的候選；拓撲圖不代表可通行性。",

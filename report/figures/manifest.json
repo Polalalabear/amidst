@@ -8,7 +8,7 @@
   "summary_input_file": "report/figures/hard_case_summary_input.json",
   "summary_input_sha256": "2989bc2d6f0611066c6e101a23fcad7c39d05579c6e2c9657a76b727ef82c5b8",
   "vega_status": "AVAILABLE",
-  "vega_results_sha256": "4bfb622373b8edc1b14e4015e662eaaea286ee23d9ef13fbd915c38013507111",
+  "vega_results_sha256": "a90f0ff5cb9678ac764086f1e5572eccce23c954eda064fa9975e3f0a4b5f272",
   "figures": [
     {
       "filename": "fig1_e3_e5_summary.svg",
@@ -175,38 +175,38 @@
     {
       "filename": "fig12_hard_case_summary.svg",
       "format": "svg",
-      "bytes": 134648,
-      "sha256": "ea8a50ae149a82019bafda99468b6e7548c8844944fc5d200d42c05e4ab4b34f"
+      "bytes": 151545,
+      "sha256": "db003b4ca4923b021bf85c7fb68b2d92aae15a8a4f2fba28a8d82d848c646e5e"
     },
     {
       "filename": "fig12_hard_case_summary.png",
       "format": "png",
-      "bytes": 391777,
-      "sha256": "17b94d1f6d178d08a7437e6225c50a13ddf92c1beaeb1507f47199ff68ff528f"
+      "bytes": 457648,
+      "sha256": "d446a131f19aa7838d830e4458048240364fa2b2d33462ac30b41c30bfaaa27a"
     },
     {
       "filename": "fig12_hard_case_summary.jpg",
       "format": "jpg",
-      "bytes": 523992,
-      "sha256": "40e242bc819b1a1061559697670ef453122a84e2fddad4464eef4f43f544ac05"
+      "bytes": 611420,
+      "sha256": "c19fc8718be7f70c5e0f11d26edb820816a3ed0b8c06ebef2166e6ae83fbabb3"
     },
     {
       "filename": "fig12_hard_case_summary_wide.svg",
       "format": "svg",
-      "bytes": 244341,
-      "sha256": "e6e8edc759033a787311b98f5526e488cfe6434cb17ffcb8c11f6afb040a3dac"
+      "bytes": 275920,
+      "sha256": "fb6ded6dc1f44302a4bb042743aba5c6d268d83331af015bdb12e688a43ddf76"
     },
     {
       "filename": "fig12_hard_case_summary_wide.png",
       "format": "png",
-      "bytes": 457774,
-      "sha256": "3200340639e3b3d7207f7c49cfaf50cabe079e38389d2f3f265e8d0d0c73bb64"
+      "bytes": 527686,
+      "sha256": "a3cce061f3dd1208d9d80d1c90a3843ec013435388b6f2af37454033fde43ccb"
     },
     {
       "filename": "fig12_hard_case_summary_wide.jpg",
       "format": "jpg",
-      "bytes": 685795,
-      "sha256": "f1cac938a8649b52d58355aa24977dde89dd0381a4a8f029de11448d96595cbf"
+      "bytes": 757686,
+      "sha256": "383dcfca22c95a0db7bc54bcb8ba619ec55605c5012d83f3becfab472b4b1021"
     }
   ]
 }
