@@ -806,7 +806,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/docs-handoff-20261130@b2f37282f06e6b6d4ab5e4e8b88e430dd9fa8cd0",
       "sha256": "66c3ee0553cc2557e3193ed3bc0c859d0cb0bdfa9a400dd3a8172f1074909d7e",
-      "status": "現行；2026-11-30 汰舊批次：#789、#803、#834 關閉，#831、#833、#835、#837 合併（D445）",
+      "status": "已被 D445-PROGRESS-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -823,6 +823,14 @@
       "ref": "claude/docs-handoff-20261130@b2f37282f06e6b6d4ab5e4e8b88e430dd9fa8cd0",
       "sha256": "6c7c5a57f075775148636d3170c9825cd9e8f77842b33bbaebf3db7ee00d71d0",
       "status": "現行；交接指向 20261130（D445）",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "D445-PROGRESS-2",
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "ref": "claude/docs-handoff-20261130@b4d8b6104fe043519b84acdc8085686208c83798",
+      "sha256": "a2634aad2a3ece1cfac7e06c121915330eefae0c3a38d4667b30c1d695418dfd",
+      "status": "現行；依 #839 Codex 審查修正關閉日期與 #734／#735 備註（D445）",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     }
   ],
@@ -1400,6 +1408,13 @@
       "requires_commit": "b2f37282f06e6b6d4ab5e4e8b88e430dd9fa8cd0",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D445：協調者交接 2026-11-30、PROGRESS 汰舊批次、AGENTS.md／CLAUDE.md 交接指向 20261130"
+    },
+    {
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "sha256": "a2634aad2a3ece1cfac7e06c121915330eefae0c3a38d4667b30c1d695418dfd",
+      "requires_commit": "b4d8b6104fe043519b84acdc8085686208c83798",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "D445：#839 Codex 審查修正（關閉日期採 UTC、#734／#735 備註同步）"
     }
   ]
 }
