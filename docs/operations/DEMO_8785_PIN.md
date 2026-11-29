@@ -103,7 +103,7 @@ env -u AMIDST_ROOT python3 -B "$SCRATCH/gate/scripts/demo_pin.py" verify --gate 
 git -C ~/amidst merge-base --is-ancestor HEAD "$TARGET_SHA" && git -C ~/amidst status --short && echo FAST_FORWARD_OK
 ```
 
-第二項用候選 checkout 的腳本驗「`approve` 會不會接受這份收據」：設定檔每一項全 PASS、`target` 等於 `TARGET_SHA`、必要收據齊全且雜湊相符。第三項要印出 `FAST_FORWARD_OK` 且之前沒有任何狀態行。
+第二項用候選 checkout 的腳本驗「`approve` 會不會接受這份收據」：設定檔每一項全 PASS、`target` 等於 `TARGET_SHA`、必要收據齊全且雜湊相符；同時要求 gate 資料夾所在磁碟（也是 8785 `state` 的磁碟）可用空間 ≥ 8 GiB。**低於 8 GiB 就保留現行服務**：gate 的停工線是 5 GiB，可能 PASS 但停掉後的 8785 啟動不了（`DISK_BELOW_8_GIB`）。第三項要印出 `FAST_FORWARD_OK` 且之前沒有任何狀態行。
 
 1. 8785 若在執行，在它的終端機分頁按 Ctrl-C 停掉（8785 直接從這個工作樹送前端檔案）。
 2. 備份舊 pin：
