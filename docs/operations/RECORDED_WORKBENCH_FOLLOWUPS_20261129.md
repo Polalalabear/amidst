@@ -47,3 +47,15 @@ UI_QA_BASE_URL="$BASE" UI_QA_OUTPUT="$OUT" RECORDED_NL_VERIFY_API=1 \
 | `local/evidence/recorded-workbench-20261129/B4-1-8CAM.json` | 228471 | `eaa5e7871d6bfdeba0c7638e783a106466ad70a5ab5ecc8a7a8f82e2ea05f940` |
 
 #817 是另一份候選，涉及相同的工作台及預錄路由。合併安排須核對共同檔案及驗收基底。本次未調整 8785 或 LIVE 服務。
+
+## Claude 審查整合（2026-11-29）
+
+#817 先合併（`4e544b8c`），main 以 merge commit 併入本分支，四個共用檔保留兩邊行為。審查後追加三項：
+
+- **同鏡短缺口的位移檢查**：既有 4 m 投影門檻（只檢查室內外切換）延伸到 0.6 秒寬限內的同鏡改追。A4-1-8CAM 22.2 秒原本在 0.2 秒內改追 7.06 m 外另一位紅衣者，B4-1-8CAM 6.4 秒同樣改追 4.49 m 外的人（原目標框 0.38 低於 0.4 連結門檻）。兩處現在保留缺口，等原目標回來。投影未知時沿用原規則。理由碼 `SAME_CAMERA_DISPLACEMENT_EXCEEDED`。
+- **顏色條件**：一般 A4-1／B4-1 的 `core_tracking.color_filter` 改為 true，與本分支伺服器可帶顏色和中段窗重新選種一致；#817 的 G3 測試同步改為驗證紅色條件送出成功。
+- **尚未鎖定的說明**：同時有多人時，標題寫明人數，以及規則等到只剩一人才自動選、可在多畫面點框指定（`AMBIGUOUS_FIRST_SEED`）。
+
+歸因（只記錄，不修 RT-DETR）：A4-1-8CAM 20.8、22.0 秒與 B4-1-8CAM 30.6–32.0 秒，畫面中央清楚可見的人物沒有 RT-DETR 框，或框分數低於 0.4。HSV 上半身判色在這兩段正確：四位演員中三位穿紅上衣，所以顏色無法區分背書包者與紅衣藍褲者。逐格表見 #819。
+
+驗證入口 `node tests/browser/ui-redesign/recorded-full-flow.mjs "$BASE" "$OUT"`：五個場景各跑兩次「查詢 → 查找 → 追蹤 → 換鏡 → 回看」，兩次輸出相同。LOCAL 收據 `local/evidence/workbench-fix-20261129/`，221 檔、76 MB，`SHA256SUMS` SHA-256 `9fb0e0643cf0c4f2d4e082a3a5aa47051464157c18225499947fcd850c9ee8ef`，單次執行不可重建。

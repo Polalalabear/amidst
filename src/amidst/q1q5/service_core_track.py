@@ -54,7 +54,11 @@ def projected_handoff_gate(catalog, camera_graph, observations):
             points[oid] = xy if xy is not None and all(isfinite(value) for value in xy) else None
         return points[oid]
 
-    def gate(previous, candidate, edge):
+    def gate(previous, candidate, edge, same_camera=False):
+        if same_camera:
+            # Short same-camera gaps: an unknown projection keeps the previous rule.
+            a, b = point(previous), point(candidate)
+            return 'SAME_CAMERA_DISPLACEMENT_EXCEEDED' if a and b and dist(a, b) > MAX_CROSS_CAMERA_DISPLACEMENT_M else None
         if (previous.camera_id in outdoor) == (candidate.camera_id in outdoor):
             return None
         if edge is None:
