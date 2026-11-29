@@ -1,0 +1,18 @@
+experiment,local_path,kind,sha256,count_size,rebuildable,source_path,source_line
+E3,local/evidence/f4-658-20261122/MANIFEST.sha256,MANIFEST,86899282f5e1d14a17a998c933d8f1407cc165042e0997b0d5ca414b66bc13a5,"407 files, 51 MB",否（模型答案每次不同）,docs/operations/F4_E3_REPORT_658.md,235
+E3,local/evidence/f4-658-20261122/report-v2.json,file,3adb4fc738bdc3c984f5d3608cc85fb3bf720a5c719b3d1951e9d999d55e9be4,,可由執行檔離線重算,docs/operations/F4_E3_REPORT_658.md,237
+E3,local/evidence/e3-652-20261122/inputs/e3_live_cases_v1.json,file,930e85fec4362315d11cea86886f9d84ce6a5b0cee10dc3e7802c6db4b99c50d,,凍結輸入,docs/operations/F4_E3_REPORT_658.md,242
+E3,local/evidence/e3-reappearances-20261122/MANIFEST.json,MANIFEST,5eac93379533485e754f29ebf54f409e7992bd551db822ab6aeea2022aa78517,,凍結輸入,docs/operations/F4_E3_REPORT_658.md,242
+E5,local/evidence/e5-20261123/MANIFEST.sha256,MANIFEST,f2afea147029affad9bcf5718b94eab29ee16163e9fc6938b6e0ffeecd2a5f3e,53 lines,否（重跑要付費）,docs/operations/E5_REPORT_20261123.md,90
+E5,local/evidence/e5-aol-20261124/MANIFEST.sha256,MANIFEST,5b389e3bb5733e5ad2277fee5586ca3505758d1c85093b64981792a2cb6e5fe8,21 lines,否（重跑要付費）,docs/operations/E5_REPORT_20261123.md,147
+E5,local/evidence/e6-run-20261127/aol_zero_latency_rescore.json,file,4401daaaaf9bf93377365a4e2bfb020206456b1a20a33d73cf644741c4a94e04,,可用記錄的指令重建,docs/operations/EXP_RUN_732_20261127.md,39
+E6,local/evidence/cx-e6-717-20261124/MANIFEST,MANIFEST,c584905a14b9f1c9684d0068e0f8d068ce984a92113648377409a0b7eba4926f,"39 files, 28,089,295 bytes",可由凍結輸入重製（人工判讀除外）,docs/evaluation/E6_ANSWER_TABLE_20261124.md,126
+E6,local/evidence/e6-formal-20261127/MANIFEST.sha256,MANIFEST,e929713224851394bca1adaea0008eb0076169f9b8265528a79131c3eda44efc,"118 MB, 14 901 files",否（重錄屬偏離）,docs/evaluation/E6_EXECUTION_RECORD_V1.md,43
+E6,local/evidence/e6-formal-run-20261127/verdict/MANIFEST.sha256,MANIFEST,f99d5de0c4e68c93c3056185bbd197d588fdeec1169fe2c8e99e98cf6acc8028,,否,docs/evaluation/E6_EXECUTION_RECORD_V1.md,65
+E6,local/evidence/e6-formal-run-20261127/arms/MANIFEST.sha256,MANIFEST,a68f3b41ddc903724463ab4ce188aeac6020c48846c663feab78afc7177e2772,,否,docs/evaluation/E6_EXECUTION_RECORD_V1.md,64
+E6,local/evidence/e6-batch3-freeze-20261127/BATCH3_FREEZE.json,file,2ecdeb61f45793ac6eaea18111a3bcd707077d71837b62c9dd0908c2fd9795db,,否,docs/evaluation/E6_EXECUTION_RECORD_V1.md,128
+E7,local/evidence/e7-run-pertick-20261127/e7-outputs-pertick/e7-run-20261127/e7_raw_comparisons.json,file,2e23f37a3d879c7c4962c56051c70a6e3300bdf9993de469bc1cdd6ea798b3cb,,否（GPU 答案非逐位元相同）,docs/evaluation/E7_LAYA_ANALYSIS_20261128.md,112
+E7,local/evidence/e8-offline-b-20261128/e8_w2_offline_baselines.json,file,7cd069bcf065da71c2e72fcfe580a9caa7c6243c68932fd7a82979aa76a79878,,可用腳本重建,docs/evaluation/E7_LAYA_ANALYSIS_20261128.md,114
+E8,$AMIDST_ARTIFACTS/e8-run-20261128-r1/MANIFEST,MANIFEST,fc0045b54d7cde96884588328119edd73cab1c0b9815d39191696c0a9bc239cb,"76 files, 21,496,299 B",否（GPU 推論不保證逐位元重建）,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,117
+E8,local/evidence/e8-pack-20261128/pack/MANIFEST,MANIFEST,e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be,"2,873 files, 85,483,067 B",可重建,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,118
+E8,local/evidence/e8-run-20261128-r1-codex/score/E8_RESULTS_20261128.json,file,5111298bd48c33cc67f88810fc86fb4b84176c549f602eab523a359e9716f55e,"191,187 B",可用評分指令重評,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,121

@@ -1,0 +1,9 @@
+hypothesis,comparison,component,estimate,p_flip,ci_97_5,source_path,source_line,ci_source_line
+P1,DEANCHOR − AO_ORIG,C1 錯人秒差（s）,-3.6,0.46094,"[−17.868, 3.400]",docs/evaluation/E6_EXECUTION_RECORD_V1.md,83,90
+P1,DEANCHOR − AO_ORIG,C2 跟對率差,-0.013,0.06201,"[−0.061, 0.034]",docs/evaluation/E6_EXECUTION_RECORD_V1.md,83,91
+P1,DEANCHOR − AO_ORIG,C3 決策點正確率差,-0.021,0.75,"[−0.146, 0.083]",docs/evaluation/E6_EXECUTION_RECORD_V1.md,83,92
+P1,DEANCHOR − AO_ORIG,C4 盲區誤鎖秒差（s）,-0.4,0.00024,"[−1.333, 0.400]",docs/evaluation/E6_EXECUTION_RECORD_V1.md,83,93
+P2,DEANCHOR_HIST_SUM − B1,C1 錯人秒差（s）,4.067,0.67578,"[−17.868, 19.867]",docs/evaluation/E6_EXECUTION_RECORD_V1.md,84,90
+P2,DEANCHOR_HIST_SUM − B1,C2 跟對率差,-0.131,0.94897,"[−0.239, −0.037]",docs/evaluation/E6_EXECUTION_RECORD_V1.md,84,91
+P2,DEANCHOR_HIST_SUM − B1,C3 決策點正確率差,-0.333,0.99902,"[−0.479, −0.146]",docs/evaluation/E6_EXECUTION_RECORD_V1.md,84,92
+P2,DEANCHOR_HIST_SUM − B1,C4 盲區誤鎖秒差（s）,22.867,0.9978,"[11.800, 35.134]",docs/evaluation/E6_EXECUTION_RECORD_V1.md,84,93
