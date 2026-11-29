@@ -31,5 +31,7 @@ E8,資訊分級公平對照實驗,困難劇本 16 段＋新劇本 12 段（28 �
 E8,資訊分級公平對照實驗,困難劇本 16 段＋新劇本 12 段（28 段，116 個決策點）,B1+laya_typed@L2_measured,同上，以實測延遲套用,EXPLORATORY,28,,0.5413,420.2,294.0,79.6,191.8,46,116,,,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,50
 E8,資訊分級公平對照實驗,困難劇本 16 段＋新劇本 12 段（28 段，116 個決策點）,B1+Qwen3B@L2,交接點詢問 Qwen2.5-VL-3B，資訊 L2,EXPLORATORY,28,,0.5617,111.6,77.6,365.8,86.4,68,116,,,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,51
 E8,資訊分級公平對照實驗,困難劇本 16 段＋新劇本 12 段（28 段，116 個決策點）,B1+Qwen7B@L3,交接點詢問 Qwen2.5-VL-7B，資訊 L3,EXPLORATORY,28,,0.598,366.4,259.2,71.6,196.6,42,116,,,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,52
-E8_VEGA,視覺輪巡實驗,E3-C2、E3-C1、E6-S03（3 段）,B1,規則追蹤與換鏡（同時點參照）,PENDING,3,,,,,,,,,,,report/data/e8_vega_results.json,
-E8_VEGA,視覺輪巡實驗,E3-C2、E3-C1、E6-S03（3 段）,VEGA,Laya Vega 視覺輪巡（1 Hz）,PENDING,3,,,,,,,,,,,report/data/e8_vega_results.json,
+E8_VEGA,視覺輪巡實驗,E3-C2、E3-C1、E6-S03（3 段）,B1,規則追蹤與換鏡，與 Vega 同時點（1 Hz）取樣,STOP,3,,0.6583,30.0,27.0,11.0,1.0,,,,,report/data/e8_vega_results.json,/r2/groups/B1_same_time
+E8_VEGA,視覺輪巡實驗,E3-C2、E3-C1、E6-S03（3 段）,B1_5Hz,規則追蹤與換鏡，原 5 Hz（展示參照）,STOP,3,,0.6633,31.0,27.6,9.6,1.6,,,,,report/data/e8_vega_results.json,/r2/groups/B1_5Hz
+E8_VEGA,視覺輪巡實驗,E3-C2、E3-C1、E6-S03（3 段）,VEGA,Laya Vega 視覺輪巡，1 Hz 品質重播,STOP,3,,0.2,96.0,84.0,0.0,5.0,,,,,report/data/e8_vega_results.json,/r2/groups/VEGA
+E8_VEGA,視覺輪巡實驗,E3-C2、E3-C1、E6-S03（3 段）,VEGA_PERIOD,Laya Vega 視覺輪巡，以實測 0.6 s 週期重播,STOP,3,,0.3416,79.4,59.0,0.0,5.6,,,,,report/data/e8_vega_results.json,/r2/groups/VEGA_PERIOD

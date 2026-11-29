@@ -7,3 +7,12 @@ E8,laya_typed@L2,measured latency p50/p95,41 / 44 ms,"Colab NVIDIA L4, bf16",doc
 E8,laya_typed@L2,first-call latency,11.433 s,"Colab NVIDIA L4, bf16",docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,97
 E8,Qwen7B@L3,recorded inference p50/p95,1.057 / 1.201 s,"Colab NVIDIA L4, bf16",docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,98
 E8,laya_typed@L2,530 calls total model time,36.97 s,"Colab NVIDIA L4, bf16",docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,9
+E8_VEGA,VEGA (r2),end-to-end warm p50 (s),0.489,NVIDIA L4（Colab，同程序 RT-DETR＋Vega）,report/data/e8_vega_results.json,/r2/latency/end_to_end_warm_p50_s
+E8_VEGA,VEGA (r2),end-to-end warm p95 (s),0.51,NVIDIA L4（Colab，同程序 RT-DETR＋Vega）,report/data/e8_vega_results.json,/r2/latency/end_to_end_warm_p95_s
+E8_VEGA,VEGA (r2),Vega call warm p95 (s),0.36,NVIDIA L4（Colab，同程序 RT-DETR＋Vega）,report/data/e8_vega_results.json,/r2/latency/vega_call_warm_p95_s
+E8_VEGA,VEGA (r2),detector side warm p95 (s),0.138,NVIDIA L4（Colab，同程序 RT-DETR＋Vega）,report/data/e8_vega_results.json,/r2/latency/detector_side_warm_p95_s
+E8_VEGA,VEGA (r2),mosaic warm p95 (s),0.013,NVIDIA L4（Colab，同程序 RT-DETR＋Vega）,report/data/e8_vega_results.json,/r2/latency/mosaic_warm_p95_s
+E8_VEGA,VEGA (r2),cold start (s),0.801,NVIDIA L4（Colab，同程序 RT-DETR＋Vega）,report/data/e8_vega_results.json,/r2/latency/cold_start_s
+E8_VEGA,VEGA (r2),candidate period (s),0.6,NVIDIA L4（Colab，同程序 RT-DETR＋Vega）,report/data/e8_vega_results.json,/r2/latency/candidate_period_s
+E8_VEGA,VEGA (r2),expired rate,0.0,NVIDIA L4（Colab，同程序 RT-DETR＋Vega）,report/data/e8_vega_results.json,/r2/latency/expired_rate
+E8_VEGA,VEGA (r2),warm rounds,126,NVIDIA L4（Colab，同程序 RT-DETR＋Vega）,report/data/e8_vega_results.json,/r2/latency/n_warm

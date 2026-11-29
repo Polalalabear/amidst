@@ -43,7 +43,7 @@ def load():
             return list(csv.DictReader(f))
     tables = {n: rows(n) for n in ("group_results.csv", "hard_scenario_per_segment.csv", "e8_single_point.csv",
                                    "hypotheses.csv", "latency.csv", "costs.csv", "evidence_index.csv",
-                                   "e6_components.csv")}
+                                   "e6_components.csv", "e8_vega_per_case.csv")}
     vega = json.loads((DATA / "e8_vega_results.json").read_text(encoding="utf-8"))
     return dp, tables, figs, vega
 
@@ -222,7 +222,7 @@ def front_matter(P: Paper):
         "解析使用者問句（Q3）、判斷影格是否含目標（Q4），以及目標離開時決定換哪台攝影機（Q5），"
         "並要求每個答案都能追溯到原始偵測與影格。系統以 RT-DETR 建立離線偵測索引，"
         "以紅色衣著條件、地面投影與 4 公尺距離閘門逐格追蹤，並依鏡頭拓撲圖決定換鏡，稱為規則方法 B1。")
-    P.p(f"為檢驗大型語言模型或視覺語言模型的 Agent 能否改善換鏡決策，本研究在合成三維場景的困難劇本上進行五組預先登記的對照實驗，"
+    P.p(f"為檢驗大型語言模型或視覺語言模型的 Agent 能否改善換鏡決策，本研究在合成三維場景的困難劇本上進行六組預先登記的對照實驗，"
         f"所有組別共用同一份凍結偵測與同一個評分器。在 {P.v('corpus.hard.segments')} 段、{P.v('corpus.hard.dp')} 個決策點的困難劇本上，"
         f"規則方法的錯人秒為 {e3wp} 秒，依附在追蹤器上的看圖 Agent 為 {e3a2} 秒，"
         f"錯人秒差為 {P.v('E3.H1.錯人秒差')}（95% 區間 {P.t['hypotheses.csv'][0]['interval']}），假設不成立；"
@@ -230,7 +230,10 @@ def front_matter(P: Paper):
         f"在新的 {P.v('corpus.e6.segments')} 段劇本上，去錨定相對原版無法判斷，改良組相對規則不成立。"
         "本機決策器在原題目設計下輸給規則，原因是請求中的資訊少於規則；"
         "改為資訊分級的公平對照後，單點判斷與同級資訊的規則相近，閉迴路立即採用模型建議則造成更多錯鏡。"
-        "視覺輪巡實驗的結果【待填：Vega 結果】。")
+        f"最後的視覺輪巡實驗讓可看圖的本機小型模型自主選人：題目修正後，2 個以上候選的 {P.v('E8_VEGA.stop.rounds_2plus')} 輪全部棄答，"
+        f"觸發預先宣告的停止規則，開環選擇命中 {P.v('E8_VEGA.choice.vega_choice_hits')}／{P.v('E8_VEGA.choice.rounds_2plus')}，"
+        f"接近隨機期望的 {P.v('E8_VEGA.choice.uniform_random_expected_hits')}；"
+        f"端到端暖機延遲 p50／p95 為 {P.v('E8_VEGA.latency.end_to_end_warm_p50_s', '.3f')}／{P.v('E8_VEGA.latency.end_to_end_warm_p95_s', '.3f')} 秒，延遲可行。")
     P.p("綜合而言，在本研究的場景與配置下，規則方法 B1 的整體表現最好，展示系統以 B1 為預設；"
         "Agent 的主要失敗來自目標不在畫面時仍選人與錯選鏡頭，而不是單張影格的辨識能力。"
         "本研究也提供可重現的實驗數據資料包與預先登記流程，作為後續驗證「何時採用模型建議」等改良策略的基礎。")
@@ -285,13 +288,13 @@ def chapter1(P: Paper):
         f"以 McNemar 檢定比較決策點對錯 {P.cite('mcnemar')}，多個主要假設以 Holm 方法校正 {P.cite('holm')}。")
     P.h2("研究流程")
     lab = P.next_fig()
-    P.p(f"研究流程如{lab}所示：先定義問題與可追溯原則，接著實作系統與評估工具，再依序執行五組對照實驗，"
+    P.p(f"研究流程如{lab}所示：先定義問題與可追溯原則，接著實作系統與評估工具，再依序執行六組對照實驗，"
         "每組實驗的結論都回饋到下一組的設計。")
     P.fig("research_flow", "研究流程")
     P.h2("章節結構")
     P.p("第二章回顧物件偵測、多目標與跨鏡頭追蹤、視覺語言模型 Agent 與本機決策模型的相關文獻。"
         "第三章說明本研究的主要方法：系統架構、偵測索引、鏡頭拓撲圖與規則追蹤換鏡方法 B1，以及共用的評分方法。"
-        "第四章依序報告五組對照實驗的設計、指標、結果與討論。第五章總結研究結論、限制、成果、貢獻與後續方向，"
+        "第四章依序報告六組對照實驗的設計、指標、結果與討論。第五章總結研究結論、限制、成果、貢獻與後續方向，"
         "並說明專題過程導入的 AI 工具。附錄提供實驗名稱對照、逐段結果、數字來源與資料包說明。")
 
 
@@ -435,19 +438,19 @@ def sp_pick(P: Paper, model: str, level: str) -> str:
 def chapter4(P: Paper):
     P.h1("實證分析")
     P.h2("實驗總覽與共同設定")
-    P.p(f"表 4.1 整理五組對照實驗。困難劇本共 {P.v('corpus.hard.segments')} 段、{P.v('corpus.hard.dp')} 個決策點，"
+    P.p(f"表 4.1 整理六組對照實驗。困難劇本共 {P.v('corpus.hard.segments')} 段、{P.v('corpus.hard.dp')} 個決策點，"
         f"目標可見的總時間 {P.v('corpus.hard.visible_s')} 秒（全段 {P.v('corpus.hard.total_s')} 秒），"
         "分成四類：A 相似衣著交錯、B 長時間盲區、C 出口分岔、D 遮擋與真正離開。"
         f"去錨定實驗另錄製 {P.v('corpus.e6.segments')} 段新劇本、{P.v('corpus.e6.dp')} 個決策點，與困難劇本不重疊；"
         f"資訊分級實驗合併兩者共 28 段、{P.v('corpus.e8.dp')} 個決策點、{P.v('corpus.e8.families')} 個劇本家族。")
-    P.tab("五組對照實驗總覽",
+    P.tab("六組對照實驗總覽",
           ["實驗", "要回答的問題", "資料", "主要比較", "判定"],
           [["困難劇本對照實驗（依附整合）", "看圖 Agent 接在追蹤器上，是否優於規則", "困難劇本 16 段", "A2 vs B1", "不成立"],
            ["困難劇本對照實驗（完全開放）", "Agent 完全接管追蹤決策是否優於規則；延遲的影響", "困難劇本 16 段", "AO、AO-L vs B1", "不成立"],
            ["去錨定與歷史實驗", "減少跟錯後的錨定能否改善 Agent，並勝過規則", "新劇本 12 段", "去錨定 vs 原版；改良組 vs B1", "無法判斷；不成立"],
            ["本機決策器延遲實驗", "低延遲本機模型能否取代雲端 Agent", "困難劇本 16 段", "laya vs B1", "探索性（不公平對照）"],
            ["資訊分級公平對照實驗", "給本機模型不少於規則的資訊後是否優於規則", "28 段、116 點", "各模型 vs 同級規則；閉迴路 vs B1", "無法判斷；主組閉迴路未檢定"],
-           ["視覺輪巡實驗", "看圖的本機模型自主輪巡能否減少錯鏡", "3 段", "Vega vs B1", "【待填：Vega 結果】"]],
+           ["視覺輪巡實驗", "看圖的本機小型模型自主輪巡能否減少錯鏡", "3 段", "Vega vs B1（同時點）", "停止規則觸發；延遲可行"]],
           [3.2, 4.2, 2.2, 2.6, 2.4], size=9.5)
     P.p("所有實驗都遵守相同原則：輸入與偵測先凍結並記錄雜湊；評分器檔案雜湊固定；"
         "Agent 組的費用、延遲與失敗呼叫逐筆記錄；失敗的呼叫照預登算錯，不排除、不重跑。")
@@ -671,31 +674,79 @@ def chapter4(P: Paper):
     # ---- 4.7
     P.h2("視覺輪巡實驗")
     P.h3("設計")
-    P.p(f"前述實驗中的本機模型都只讀文字。本實驗改用可接受影像的 Laya Vega 後端 {P.cite('vega')}，"
-        "讓模型自主輪巡：選三段劇本（兩段困難劇本中的出口分岔、一段新劇本），每段從 tick 0 的凍結起始框裁出固定參考圖，"
-        "B1 與 Vega 共用相同目標與時間。每一輪由 RT-DETR 提供各鏡頭的原始人物框（每框有當輪唯一編號），"
-        "移除顏色標籤、規則推薦與跨鏡合併等提示；Vega 收到一張拼圖（參考圖、各鏡頭縮圖、編號人物裁圖）、候選資料，"
-        "以及它自己上一次有效決定的鏡頭、框與時間，回答一個候選編號或 NOT_VISIBLE。"
-        "品質重播以 1 Hz 進行 129 次連續判斷，另在出口分岔劇本的關鍵時刻做一次獨立診斷。"
-        "【待填：本節設計參數依視覺輪巡定案文件撰寫，該文件定稿後與結果一併核對】")
-    P.h3("指標")
-    P.p("沿用跟對率、錯人秒（含錯鏡秒）、失聯秒與盲區誤鎖秒，參照同時間點的 B1，另列 5 Hz 的原 B1 作展示參照；"
-        "另在同一張 GPU 上同時執行 RT-DETR 與 Vega，量測從影格就緒到結果套用的端到端延遲（暖機後 p50／p95、冷啟動、逾期率）。"
-        "事先寫定的擴跑門檻為：三段相較同時點 B1 錯鏡較少、跟對率不降、失聯不增加，且端到端 p95 ≤ 1 秒，才擴大到 28 段。")
+    P.p(f"前述實驗中的本機模型都只讀文字，且由規則推進、只在交接點介入。本實驗改用可接受影像的 Laya Vega 後端 {P.cite('vega')}，"
+        f"採官方預設 {P.v('E8_VEGA.design.reader')} 讀取模型（套件版本 {P.v('E8_VEGA.design.package')}），讓模型自己輪巡、自己選人。"
+        "資料為困難劇本中兩段出口分岔劇本（C1、C2）與一段新劇本（S03），每段從第 0 個 tick 的凍結起始框裁出固定參考圖，"
+        "B1 與 Vega 共用相同目標與時間；起始框只用於初始化。每一輪由 RT-DETR 提供當輪全部鏡頭的原始人物框，每個框有當輪唯一編號，"
+        "顏色標籤、規則推薦、跨鏡合併與 B1 的輸出都不進入模型輸入。"
+        f"Vega 每輪收到一張寬 {P.v('E8_VEGA.design.mosaic_width_px')} 像素的拼圖（參考圖、各鏡頭縮圖、放大到 {P.v('E8_VEGA.design.crop')} 的編號人物裁圖），"
+        "以及候選資料和它自己上一次有效決定的鏡頭與時間，回答一個候選編號或 NOT_VISIBLE；棄答、無效編號、錯誤與逾期都不更新顯示，"
+        f"沿用上一個有效決定。品質重播以 1 Hz 取樣，三段依序 {P.v('E8_VEGA.design.rounds_per_case')} 輪，共 {P.v('E8_VEGA.design.rounds')} 輪；"
+        "另以實測延遲換算的候選週期連續重播一次，檢查換鏡與接回是否趕得上。")
+    P.p(f"第一輪執行後發現輸入介面的問題：每輪題目長 {P.v('E8_VEGA.r1.prompt_chars')} 字元，題目放在最後，"
+        f"而套件會把題目文字靜默截在前 {P.v('E8_VEGA.r1.token_limit')} 個 token；保守估計題目都在第 {P.v('E8_VEGA.r1.question_token_min')} 個 token 之後，"
+        "所以每一輪模型都看不到問題本身。2 個以上候選的輪中，模型全部選第一個選項並棄答，輸出綁在選項位置而與畫面無關。"
+        "因此第一輪的選人品質數字無效，只保留延遲與流程。第二輪只改一個變因，即題目文字的長度與結構："
+        f"題目移到最前面、每個選項附鏡頭與偵測分數、不再列像素座標，保守估計 {P.v('E8_VEGA.r2.prompt_tokens')} 個 token，"
+        f"超過 {P.v('E8_VEGA.r2.reject_tokens')} 個 token 的請求直接拒送；拼圖、候選、門檻、評分器與擴跑門檻都不變。")
+    P.h3("指標與停止規則")
+    P.p("沿用跟對率、錯人秒（含錯鏡秒）、失聯秒與盲區誤鎖秒，參照同時間點取樣的 B1，另列原 5 Hz 的 B1 作展示參照。"
+        "選人能力另以開環診斷衡量：在 2 個以上候選的輪中，若套用 Vega 的選擇是否會命中合格框（答案實際上沒有套用），"
+        "並與「永遠選第一個框」及均勻隨機的期望值比較；同時把選項倒序再問一次，檢查是否只是依位置作答。"
+        "延遲在同一張 GPU 上同時執行 RT-DETR 與 Vega，量測從影格就緒到結果套用的端到端時間。")
+    P.p(f"第二輪執行前預先宣告停止規則：2 個以上候選的輪中選第一個選項的比例 ≥ {P.v('E8_VEGA.stop.threshold.first_option_rate', '.2f')}、"
+        f"倒序後改選新的第一個選項的比例 ≥ {P.v('E8_VEGA.stop.threshold.probe_new_first_rate', '.2f')}，"
+        f"或棄答比例 ≥ {P.v('E8_VEGA.stop.threshold.abstain_rate', '.2f')}，任一成立即停止這條實驗線。"
+        f"擴跑門檻為：三段相較同時點 B1 錯鏡較少、跟對率不降、失聯不增加，且端到端暖機 p95 ≤ {P.v('E8_VEGA.gate.p95_s')} 秒，四項都成立才擴大到 28 段。")
     P.h3("結果")
-    if P.vega.get("status") == "COMPLETE":
-        rows = []
-        for gname, label in (("B1_same_time", "B1（同時點）"), ("B1_5Hz", "B1（5 Hz）"), ("VEGA", "Vega 輪巡")):
-            gr = P.vega["groups"][gname]
-            rows.append([label] + [gr.get(k, "") for k in ("follow_rate", "wrong_person_s", "wrong_camera_s", "lost_s",
-                                                            "blind_false_lock_s")])
-        P.tab("視覺輪巡實驗結果（3 段）", ["組別", "跟對率", "錯人秒", "錯鏡秒", "失聯秒", "盲區誤鎖秒"], rows,
-              source="report/data/e8_vega_results.json")
-    else:
-        P.p("【待填：Vega 結果】實驗進行中。結果表（各組跟對率、錯人秒、錯鏡秒、失聯秒、盲區誤鎖秒）、"
-            "端到端延遲分解與是否擴跑的判斷，將由 report/data/e8_vega_results.json 產生。")
+    vrows = []
+    for grp, label in (("B1_1HZ", "B1（同時點，1 Hz）"), ("B1_5HZ", "B1（原 5 Hz）"), ("VEGA_1HZ", "Vega（1 Hz）"),
+                       ("VEGA_PERIOD", "Vega（0.6 s 週期）")):
+        r = next(x for x in P.t["e8_vega_per_case.csv"] if x["segment"] == "合計（3 段）" and x["group"] == grp)
+        gkey = {"B1_1HZ": "B1", "B1_5HZ": "B1_5Hz", "VEGA_1HZ": "VEGA", "VEGA_PERIOD": "VEGA_PERIOD"}[grp]
+        vrows.append([label, f"{float(r['follow_rate']):.3f}", f"{r['correct_samples']}／{r['visible_samples']}",
+                      P.gv("E8_VEGA", gkey, "wrong_person_s", ".1f"), P.gv("E8_VEGA", gkey, "wrong_camera_s", ".1f"),
+                      P.gv("E8_VEGA", gkey, "lost_s", ".1f"), P.gv("E8_VEGA", gkey, "blind_false_lock_s", ".1f")])
+    t1 = P.tab("視覺輪巡實驗第二輪各組合計（3 段）", ["組別", "跟對率", "跟對樣本／可見樣本", "錯人秒", "其中錯鏡秒", "失聯秒", "盲區誤鎖秒"],
+               vrows, [3.6, 1.5, 2.6, 1.4, 1.7, 1.4, 1.8], source="report/data/e8_vega_per_case.csv（合計列）")
+    hrows = [h for h in P.t["hypotheses.csv"] if h["experiment"] == "E8_VEGA"]
+    for h in hrows:
+        P.used[f"E8_VEGA.{h['hypothesis']}.{h['metric']}"] = f"{h['source_path']}:{h['source_line']}"
+    t2 = P.tab("視覺輪巡實驗的停止規則與擴跑門檻", ["項目", "檢查", "實測", "門檻", "結果"],
+               [[h["hypothesis"], h["metric"], h["estimate"], h["interval"], h["verdict"]] for h in hrows],
+               [2.0, 5.0, 2.0, 2.6, 3.0], source="report/data/hypotheses.csv（experiment=E8_VEGA）")
+    f1, f2 = P.next_fig(), f"圖 {P.chapter}.{P.fig_n + 2}"
+    P.p(f"閉迴路品質如{t1}與{f1}：1 Hz 取樣下 Vega 跟對 {P.v('E8_VEGA.VEGA.correct_samples')}／{P.v('E8_VEGA.VEGA.visible_samples')}，"
+        f"同時點 B1 為 {P.v('E8_VEGA.B1_same_time.correct_samples')}／{P.v('E8_VEGA.B1_same_time.visible_samples')}；"
+        f"錯鏡 {P.gv('E8_VEGA', 'VEGA', 'wrong_camera_s', '.0f')} 秒對 {P.gv('E8_VEGA', 'B1', 'wrong_camera_s', '.0f')} 秒，"
+        f"失聯 {P.gv('E8_VEGA', 'VEGA', 'lost_s', '.0f')} 秒對 {P.gv('E8_VEGA', 'B1', 'lost_s', '.0f')} 秒。"
+        "由於棄答時沿用上一個有效決定，Vega 的跟對樣本全部來自一直停留在起始框，而不是模型選出的框；"
+        f"0.6 秒週期組的 {P.v('E8_VEGA.VEGA_PERIOD.correct_samples')}／{P.v('E8_VEGA.VEGA_PERIOD.visible_samples')} 也主要來自少數幾次有效回答後的沿用，"
+        f"原 5 Hz 的 B1 為 {P.v('E8_VEGA.B1_5Hz.correct_samples')}／{P.v('E8_VEGA.B1_5Hz.visible_samples')}。")
+    P.fig("vega_cases", "視覺輪巡實驗第二輪逐段與合計的跟對率及錯鏡秒（1 Hz，B1 為同時點取樣）")
+    P.p(f"如{t2}，第二輪 2 個以上候選的 {P.v('E8_VEGA.stop.rounds_2plus')} 輪中，棄答 {P.v('E8_VEGA.stop.abstain')} 輪，"
+        f"觸發棄答一項，停止規則判定為停止；選第一個選項 {P.v('E8_VEGA.stop.chose_first_option')} 輪、"
+        f"倒序後改選新的第一個選項 {P.v('E8_VEGA.stop.probe_chose_new_first_option')} 輪，倒序後仍選同一人 {P.v('E8_VEGA.stop.probe_same_choice')} 輪，"
+        "表示修正題目後模型不再綁定選項位置，但每一輪都不肯作答。"
+        f"開環診斷（{f2}左）中，Vega 的選擇命中 {P.v('E8_VEGA.choice.vega_choice_hits')}／{P.v('E8_VEGA.choice.rounds_2plus')}，"
+        f"倒序探針命中 {P.v('E8_VEGA.choice.probe_choice_hits')}，接近均勻隨機的期望值 {P.v('E8_VEGA.choice.uniform_random_expected_hits')}，"
+        f"還低於永遠選第一個框的 {P.v('E8_VEGA.choice.always_first_option_hits')}；回覆信心中位數 {P.v('E8_VEGA.reply.confidence_2plus_median')}，"
+        f"最高 {P.v('E8_VEGA.reply.confidence_2plus_max')}。")
+    P.p(f"延遲方面（{f2}右），端到端暖機 p50／p95 為 {P.v('E8_VEGA.latency.end_to_end_warm_p50_s', '.3f')}／"
+        f"{P.v('E8_VEGA.latency.end_to_end_warm_p95_s', '.3f')} 秒，其中 Vega 呼叫 p95 為 {P.v('E8_VEGA.latency.vega_call_warm_p95_s', '.3f')} 秒、"
+        f"RT-DETR 偵測端 p95 為 {P.v('E8_VEGA.latency.detector_side_warm_p95_s', '.3f')} 秒，冷啟動 {P.v('E8_VEGA.latency.cold_start_s', '.2f')} 秒；"
+        f"據此換算的候選週期為 {P.v('E8_VEGA.latency.candidate_period_s')} 秒，逾期率 {P.v('E8_VEGA.latency.expired_rate', 'g')}。"
+        f"第一輪的端到端 p50／p95 為 {P.v('E8_VEGA.r1.latency.end_to_end_warm_p50_s', '.3f')}／{P.v('E8_VEGA.r1.latency.end_to_end_warm_p95_s', '.3f')} 秒、"
+        f"週期 {P.v('E8_VEGA.r1.latency.candidate_period_s')} 秒，第二輪較快，主要因為題目變短與計時範圍修正。"
+        "擴跑門檻中延遲與失聯兩項通過，跟對率與錯鏡兩項未通過，因此不擴大到 28 段。")
+    P.fig("vega_choice_latency", "視覺輪巡實驗第二輪的開環選人命中與管線延遲分解")
     P.h3("討論")
-    P.p("【待填：Vega 結果】")
+    P.p(f"在本研究的輸入設計下，{P.v('E8_VEGA.design.reader')} 的本機小型視覺模型不能用於選人：題目被截斷時它只依選項位置作答，"
+        "題目修正後則全部棄答，而它若被迫作答的選擇也接近隨機。另一方面，偵測與模型在同一張 GPU 上的端到端延遲約半秒，"
+        "遠低於 1 秒的門檻，表示「本機看圖決策」在速度上可行，限制在模型的選人能力與輸入介面。"
+        "依預先宣告的停止規則，這條實驗線到此停止；若要再試，例如換用更大的讀取模型或針對影像輸入做棄答校準，屬於新的實驗。"
+        "本實驗只有三段劇本，屬工程驗證；讀取模型的分詞器在執行環境中沒有載入成功，實際 token 數未取得，題目長度只以保守估計把關。"
+        "此外，第一輪的經驗也說明本機模型的輸入上限會靜默截斷內容，任何本機模型的比較都應先確認模型實際收到的輸入。")
 
     # ---- 4.8
     P.h2("綜合分析")
@@ -703,16 +754,18 @@ def chapter4(P: Paper):
     P.p(f"{lab}以各組合計跟對率直接相減，彙整每組實驗中代表性 Agent 組相對 B1 的差距。"
         "此圖僅供視覺比較，數值與預登判定所用的群集或家族平均差值不同，判定以各節的假設檢定為準。")
     P.fig("summary", "各實驗代表性 Agent 組相對規則 B1 的跟對率差（以合計值直接相減）")
-    P.p("五組實驗呈現一致的模式：")
+    P.p("六組實驗呈現一致的模式：")
     P.bullets(["Agent 的主要失敗不是看不懂畫面，而是目標不在時仍選人、選錯鏡頭，以及錯誤選擇被追蹤器延續。",
                "加入延遲會讓答案過期、系統長時間不顯示；即使延遲歸零，也沒有超越規則。",
                "去錨定、結構化歷史與摘要沒有讓 Agent 勝過規則；本機模型在資訊公平後與同級規則相當，但閉迴路立即採用會增加錯鏡。",
+               "可看圖的本機小型模型在自主輪巡時全部棄答、選擇接近隨機，不能用於選人；但本機偵測加模型的延遲在 1 秒內，速度可行。",
                "因此展示系統以規則 B1 為預設，Agent 模式保留為可切換的研究選項。"])
     lat = P.t["latency.csv"]
     for r in lat:
         P.used[f"{r['experiment']}.{r['group']}.{r['metric']}"] = f"{r['source_path']}:{r['source_line']}"
     P.tab("各決策器的延遲", ["實驗", "組別", "項目", "數值", "平台"],
-          [[r["experiment"].replace("E3", "依附整合").replace("E5", "完全開放").replace("E8", "資訊分級"), r["group"], r["metric"],
+          [[r["experiment"].replace("E8_VEGA", "視覺輪巡").replace("E3", "依附整合").replace("E5", "完全開放").replace("E8", "資訊分級"),
+            r["group"].replace("VEGA (r2)", "Vega（第二輪）"), r["metric"],
             r["value"], r["platform"]] for r in lat], [2.2, 2.6, 3.6, 2.6, 3.6], size=9.5,
           source="report/data/latency.csv")
     cost = P.t["costs.csv"]
@@ -731,14 +784,17 @@ def chapter4(P: Paper):
 def chapter5(P: Paper):
     P.h1("結論與建議")
     P.h2("結論")
-    P.p("本專題完成一套可追溯的多鏡頭目標搜尋、追蹤與換鏡系統，並以五組預先登記的對照實驗比較規則方法與 Agent 決策器。"
+    P.p("本專題完成一套可追溯的多鏡頭目標搜尋、追蹤與換鏡系統，並以六組預先登記的對照實驗比較規則方法與 Agent 決策器。"
         "主要結論如下：")
     P.bullets([f"在困難劇本上，規則方法 B1 整體表現最好；依附在追蹤器上的看圖 Agent 錯人秒差 {P.v('E3.H1.錯人秒差')}，假設不成立。",
                "完全開放的 Agent 與模擬即時版本同樣不成立；延遲使答案過期，但延遲歸零仍不及規則。",
                "去錨定相對原版 Agent 無法判斷（不等於無差異），改良組相對規則不成立：改良後仍未證實優於現有規則。",
                "本機決策器在原題目設計下輸給規則，原因是輸入資訊少於規則；資訊公平後單點判斷與同級規則相當，"
                "閉迴路立即採用模型建議則造成更多錯鏡，設計主組的閉迴路假設尚未檢定。",
-               "視覺輪巡實驗：【待填：Vega 結果】"])
+               f"可看圖的本機小型模型（Vega {P.v('E8_VEGA.design.reader')}）自主輪巡時，題目修正後 2 個以上候選的輪全部棄答，"
+               f"觸發預先宣告的停止規則，選擇命中接近隨機，跟對 {P.v('E8_VEGA.VEGA.correct_samples')}／{P.v('E8_VEGA.VEGA.visible_samples')}"
+               f" 遠低於規則的 {P.v('E8_VEGA.B1_same_time.correct_samples')}／{P.v('E8_VEGA.B1_same_time.visible_samples')}："
+               "本機小型視覺模型不能用於選人；但同一張 GPU 上偵測加模型的端到端延遲約半秒，延遲可行。"])
     P.h2("研究限制")
     P.bullets(["影像來自合成三維場景，人物動作與外觀變化少於真實監視畫面；結論限於本研究的場景、劇本與配置。",
                "系統不做身分確認，跨鏡頭結果只是條件相符的候選；拓撲圖不代表可通行性。",
@@ -746,6 +802,7 @@ def chapter5(P: Paper):
                "新劇本只有 12 段，檢定力有限；部分預登的次要分析（單次配對、中性追蹤器對照）尚未計算。",
                "開放 Agent 的起點取自規則，未測 Agent 自行找到第一個目標的能力；真正的即時線上驗證沒有執行。",
                "資訊分級實驗的正式主組（laya typed 版 L1）沒有閉迴路紀錄；本機模型的權重雜湊部分未取得。",
+               "視覺輪巡實驗只有三段劇本、只測一個 0.8B 讀取模型，且實際送入模型的 token 數未取得；結論限於這個輸入設計。",
                "費用的帳本值是上界，平台對帳無法拆出各實驗的費用。"])
     P.h2("研究成果")
     P.bullets(["可運作的多鏡頭展示系統：Q1–Q5 全流程，以 B1 為預設，Agent 模式可切換且預設關閉。",
@@ -759,7 +816,8 @@ def chapter5(P: Paper):
     P.h2("後續研究方向")
     P.bullets(["採用時機：穩定追蹤時，跨鏡建議須以下一次觀測確認（框可串接且仍在 4 公尺內）才採用，比較立即採用與確認後採用。",
                "補跑資訊分級正式主組（laya typed 版 L1）的閉迴路，完成未檢定的非劣性假設。",
-               "依視覺輪巡實驗的延遲與擴跑門檻，決定是否擴大到全部 28 段。",
+               "視覺輪巡已依停止規則結束；若要再試本機看圖決策，應另立新實驗，換用更大的讀取模型或針對影像輸入做棄答校準。"
+               "本機延遲已證實可在 1 秒內完成，可作為下一個本機模型的時間預算。",
                "以真實或更多樣的影像、同色干擾與重疊鏡頭交接，驗證結論的外部效度。"])
     P.h2("專題過程導入的 AI 工具")
     P.tab("專題過程使用的 AI 工具與用途", ["工具（提供者）", "用途"],
@@ -793,7 +851,7 @@ def appendices(P: Paper):
              ["去錨定與歷史實驗", "E6", "AO_ORIG、DEANCHOR、DEANCHOR_HIST_SUM、NO_IMAGE、NO_SPATIAL、R-N"],
              ["本機決策器延遲實驗", "E7", "laya_text、laya_typed、ALWAYS_FIRST、FIRST_RED、RANDOM"],
              ["資訊分級公平對照實驗", "E8（r1）", "L0–L4、FIRST_RED、NEAREST_RED、SELECTED"],
-             ["視覺輪巡實驗", "E8 Vega", "VEGA、B1"]], [6.0, 2.4, 6.2], size=10)
+             ["視覺輪巡實驗", "E8 Vega（第二輪 r2 有效；第一輪 r1 部分有效）", "VEGA、VEGA_PERIOD、B1、B1_5Hz"]], [6.0, 2.4, 6.2], size=10)
 
     page = L.page_break
     page(d)
@@ -807,9 +865,18 @@ def appendices(P: Paper):
     L.table(d, ["段", "類", "組", "錯人秒", "跟對率", "失聯秒", "盲區誤鎖秒", "決策點", "錯誤切鏡／總切鏡"], rows,
             [1.6, 0.8, 1.0, 1.5, 1.5, 1.4, 1.8, 1.5, 2.6], size=9)
 
+    d.add_paragraph("附錄二之二　視覺輪巡實驗逐段結果", style="Heading 3")
+    P.p("第二輪各段 × 各組的指標（1 Hz 組每樣本 1 秒；週期組與 5 Hz 組以 0.2 秒為單位）。來源：report/data/e8_vega_per_case.csv。")
+    vlab = {"E3-C1": "困難 C1", "E3-C2": "困難 C2", "E6-S03": "新劇本 S03"}
+    rows = [[vlab.get(r["segment"], r["segment"]), r["group"], r["follow_rate"], r["wrong_camera_s"], r["wrong_person_only_s"],
+             r["lost_s"], r["false_lock_s"], r["visible_s"]] for r in P.t["e8_vega_per_case.csv"]]
+    P.table_sources.append(("附錄二之二", "視覺輪巡實驗逐段結果", "report/data/e8_vega_results.json:/r2/per_case、/r2/groups"))
+    L.table(d, ["段", "組", "跟對率", "錯鏡秒", "鏡對人錯秒", "失聯秒", "盲區誤鎖秒", "可見秒"], rows,
+            [2.4, 2.4, 1.5, 1.5, 1.8, 1.4, 1.8, 1.5], size=9)
+
     page(d)
     d.add_paragraph("附錄三　數字來源表", style="Heading 2")
-    P.p("下表列出正文引用的每個數字及其來源（檔案路徑相對於專案根目錄，冒號後為行號）。"
+    P.p("下表列出正文引用的每個數字及其來源（檔案路徑相對於專案根目錄，冒號後為行號；JSON 檔冒號後為 JSON 指標）。"
         "數字項目欄使用資料包的鍵名，其中的實驗代號對照見附錄一。表格的來源列於表末；資料包的 number_sources.csv 另列出全部數字與原文片段，由 build_data.py 建置時自動核對。")
     used_rows = [[k, str(P.dp[k]["value"]) if k in P.dp else "（表格欄位）", src] for k, src in sorted(P.used.items())]
     L.table(d, ["數字項目", "值", "來源（檔案:行）"], used_rows, [5.0, 3.6, 6.0], size=8.5)
@@ -827,7 +894,8 @@ def appendices(P: Paper):
              ["e6_components.csv", "去錨定實驗主要假設的四個元件"], ["latency.csv、costs.csv", "延遲與費用（並列口徑）"],
              ["scoring_definitions.json", "評分口徑與判定用語"], ["hardware_versions.json", "硬體、模型與版本"],
              ["evidence_index.csv", "本機證據的相對路徑與 SHA-256"], ["number_sources.csv、datapack.json", "每個數字的來源檔案與行號"],
-             ["e8_vega_results.json", "視覺輪巡實驗結果（待填）"]], [5.2, 9.4], size=9.5)
+             ["e8_vega_results.json", "視覺輪巡實驗結果（兩輪，第二輪為最終；由實驗流程產生，資料包只讀不改）"],
+             ["e8_vega_per_case.csv", "視覺輪巡實驗第二輪逐段 × 各組結果與合計"]], [5.2, 9.4], size=9.5)
     ev = P.t["evidence_index.csv"]
     L.table(d, ["實驗", "本機相對路徑", "SHA-256", "可否重建"],
             [[r["experiment"], r["local_path"], r["sha256"], r["rebuildable"]] for r in ev], [1.2, 5.6, 5.4, 2.4], size=7.5)

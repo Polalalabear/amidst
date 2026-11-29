@@ -391,3 +391,27 @@ def test_report_wording_cost_direction_and_exclusions() -> None:
         # P2 direction & D406 deviation X10
         assert "差值＝Agent 組 − B1" in text, f"{name} missing P2 direction wording"
         assert "偏離 X10" in text, f"{name} missing D406 偏離 X10 wording"
+
+
+def test_paper_datapack_is_current_and_includes_vega() -> None:
+    """report/data/ matches a fresh build_data.py run, and Vega numbers come from e8_vega_results.json."""
+    proc = subprocess.run([sys.executable, str(DATA_DIR / "build_data.py"), "--check"], capture_output=True, text=True,
+                          cwd=REPO_ROOT)
+    assert proc.returncode == 0, f"report/data is stale: {proc.stderr}\n{proc.stdout}"
+
+    vega = json.loads((DATA_DIR / "e8_vega_results.json").read_text(encoding="utf-8"))
+    assert vega["schema"] == "report.e8_vega_results.v1"
+    if vega["status"] != "COMPLETE":
+        return
+    run = vega["final_run"]
+    import csv as _csv
+
+    with open(DATA_DIR / "group_results.csv", encoding="utf-8") as fh:
+        rows = {r["group"]: r for r in _csv.DictReader(fh) if r["experiment"] == "E8_VEGA"}
+    assert float(rows["VEGA"]["follow_rate"]) == vega[run]["groups"]["VEGA"]["follow_rate"]
+    assert float(rows["B1"]["wrong_camera_s"]) == vega[run]["groups"]["B1_same_time"]["wrong_camera_s"]
+    assert rows["VEGA"]["source_line"] == f"/{run}/groups/VEGA"
+
+    values = json.loads((DATA_DIR / "datapack.json").read_text(encoding="utf-8"))["values"]
+    assert values["E8_VEGA.stop.verdict"]["value"] == vega[run]["stop_rule"]["verdict"]
+    assert values["E8_VEGA.choice.vega_choice_hits"]["source"].startswith("report/data/e8_vega_results.json:/")
