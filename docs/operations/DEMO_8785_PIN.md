@@ -103,7 +103,7 @@ env -u AMIDST_ROOT python3 -B "$SCRATCH/gate/scripts/demo_pin.py" verify --gate 
 git -C ~/amidst merge-base --is-ancestor HEAD "$TARGET_SHA" && git -C ~/amidst status --short && echo FAST_FORWARD_OK
 ```
 
-第二項用候選 checkout 的腳本驗「`approve` 會不會接受這份收據」：設定檔每一項全 PASS、`target` 等於 `TARGET_SHA`、必要收據齊全且雜湊相符；同時要求 `DEMO_HOME` 的 `state` 目錄所在磁碟（8785 啟動時檢查的那顆）可用空間 ≥ 8 GiB。**低於 8 GiB 就保留現行服務**：gate 的停工線是 5 GiB，可能 PASS 但停掉後的 8785 啟動不了（`DISK_BELOW_8_GIB`）。第三項要印出 `FAST_FORWARD_OK` 且之前沒有任何狀態行。
+第二項用候選 checkout 的腳本驗「`approve` 會不會接受這份收據」：設定檔每一項全 PASS、`target` 等於 `TARGET_SHA`、必要收據齊全且雜湊相符；同時要求：收據至少還有 1 小時才滿 24 小時；`DEMO_HOME` 是不含 symlink 的絕對路徑、它的 `state` 目錄可寫、所在磁碟（8785 啟動時檢查的那顆）可用空間 ≥ 8 GiB；目前的 shell 找得到 `uv`（用之後要啟動 8785 的同一種終端機跑）。**低於 8 GiB 就保留現行服務**：gate 的停工線是 5 GiB，可能 PASS 但停掉後的 8785 啟動不了（`DISK_BELOW_8_GIB`）。第三項要印出 `FAST_FORWARD_OK` 且之前沒有任何狀態行。
 
 1. 8785 若在執行，在它的終端機分頁按 Ctrl-C 停掉（8785 直接從這個工作樹送前端檔案）。
 2. 備份舊 pin：
@@ -129,6 +129,8 @@ git -C ~/amidst rev-parse HEAD && git -C ~/amidst status --short
 ```bash
 cd ~/amidst && env -u AMIDST_ROOT python3 scripts/demo_pin.py approve --approved-by Polalalabear --gate "local/evidence/$(basename "$GATE_DIR")/RESULT.txt" && env -u AMIDST_ROOT -u AMIDST_DEMO_ALLOW_UNPINNED python3 scripts/demo_pin.py check
 ```
+
+**快轉之後 `approve` 才失敗**（例如收據過期或內容有誤）：8785 此時無法用舊 pin 啟動（HEAD 不等於 pin）。不要移動 HEAD；在 §2.1 的候選 checkout 用同一個 `TARGET_SHA`、`--base` 仍是舊 pin、新的 `GATE_DIR` 重跑 gate（約 6 分鐘），PASS 後從第 5 步繼續。仍不通過就回報使用者決定；不要自行用 `AMIDST_DEMO_ALLOW_UNPINNED=1` 起 8785（只供 QA 埠）。
 
 回退到舊版需要移動 `~/amidst` 的 HEAD，屬於上面禁止的動作，要使用者決定後才做。
 

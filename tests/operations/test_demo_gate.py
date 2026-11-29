@@ -270,6 +270,8 @@ def test_verify_is_a_read_only_preview_of_approve(tmp_path, config, monkeypatch)
     free = {home / 'state': 9 * 1024 ** 3}     # only the state folder's disk matters; every other disk is full
     monkeypatch.setattr(demo_pin.shutil, 'disk_usage',
                         lambda path: shutil._ntuple_diskusage(0, 0, free.get(Path(path), 0)))
+    tools = {'uv': '/opt/bin/uv'}
+    monkeypatch.setattr(demo_pin.shutil, 'which', tools.get)
     result = str(gate.out / 'RESULT.txt')
 
     def verify(head=HEAD, demo_home=home):
@@ -282,6 +284,25 @@ def test_verify_is_a_read_only_preview_of_approve(tmp_path, config, monkeypatch)
     free[home / 'state'] = 9 * 1024 ** 3
     with pytest.raises(SystemExit, match='DEMO_STATE_FOLDER_MISSING'):
         verify(demo_home=tmp_path / 'elsewhere')
+    (tmp_path / 'linked-home').symlink_to(home)           # the server refuses a symlinked owned root
+    with pytest.raises(SystemExit, match='DEMO_HOME_NOT_CANONICAL'):
+        free[tmp_path / 'linked-home/state'] = 9 * 1024 ** 3
+        verify(demo_home=tmp_path / 'linked-home')
+    with monkeypatch.context() as patched:
+        patched.setattr(demo_pin.os, 'access', lambda path, mode: False)
+        with pytest.raises(SystemExit, match='DEMO_STATE_FOLDER_NOT_WRITABLE'):
+            verify()
+    del tools['uv']
+    with pytest.raises(SystemExit, match='UV_NOT_ON_PATH'):
+        verify()
+    tools['uv'] = '/opt/bin/uv'
+    written = (gate.out / 'RESULT.txt').stat().st_mtime
+    old = written - 23 * 3600 - 60                          # still approvable, but not for another hour
+    os.utime(gate.out / 'RESULT.txt', (old, old))
+    with pytest.raises(SystemExit, match='GATE_EXPIRES_WITHIN_1H'):
+        verify()
+    os.utime(gate.out / 'RESULT.txt', (written, written))
+    assert verify() == 0
     with pytest.raises(SystemExit, match='GATE_TARGET_IS_NOT_HEAD'):
         verify('d' * 40)
     with pytest.raises(SystemExit, match='FULL_HEAD_SHA_REQUIRED'):
@@ -375,6 +396,31 @@ def test_missing_required_environment_fails_the_gate(tmp_path, config, monkeypat
     assert all(line.endswith(' FAIL') for line in lines if not line.startswith('target '))
     assert (gate.out / 'NOTES.md').is_file() and (gate.out / 'SHA256SUMS').is_file()
     assert not (gate.candidate / 'local').exists()
+
+
+def test_symlinked_or_relative_demo_home_fails(tmp_path, config, monkeypatch):
+    forbid_processes(monkeypatch)
+    (tmp_path / 'bundle').mkdir()
+    (tmp_path / 'link').symlink_to(tmp_path / 'bundle')
+    gate = make_gate(tmp_path, config, environ=shell(AMIDST_DEMO_HOME=str(tmp_path / 'link'),
+                                                     AMIDST_ROOT_8CAM=str(tmp_path / 'bundle')))
+    assert gate.run() == 1
+    assert 'ENV_NOT_CANONICAL_ABSOLUTE_PATH:AMIDST_DEMO_HOME' in preflight_line(gate)
+
+
+@pytest.mark.parametrize('full', ['candidate', 'out', 'temp', 'home'])
+def test_every_written_disk_counts_toward_the_disk_check(tmp_path, config, monkeypatch, full):
+    (tmp_path / 'home').mkdir()
+    gate = make_gate(tmp_path, config, environ=shell(AMIDST_DEMO_HOME=str(tmp_path / 'home')))
+    gate.out.mkdir()
+    gate.temp_base = tmp_path / 'temp'
+    gate.temp_base.mkdir()
+    low = {'candidate': gate.candidate, 'out': gate.out, 'temp': gate.temp_base, 'home': tmp_path / 'home'}[full]
+    monkeypatch.setattr(gate_module.shutil, 'disk_usage', lambda path: shutil._ntuple_diskusage(
+        0, 0, (4 if Path(path) == low else 9) * 1024 ** 3))
+    gate.facts['disk_start'] = 9.0
+    passed, detail = gate.check_disk()
+    assert not passed and 'min-4.00' in detail
 
 
 def test_environment_pointing_nowhere_fails(tmp_path, config, monkeypatch):
