@@ -59,7 +59,8 @@ test('mountUi at the default URL uses the new floor panel: estimate/UNKNOWN, tog
     assert.equal(plan.dataset.mode,'3d');assert.equal(mounts,1);
     store.dispatch({type:'SET_T_US',tUs:0.5e6});
     assert.equal(updates.at(-1).estimate.xy,null);assert.equal(updates.at(-1).estimate.uncertaintyM,null);
-    assert.match(plan.querySelector('.ui-estimate-summary').textContent,/ESTIMATE_IN_FUTURE/);
+    assert.match(plan.querySelector('.ui-estimate-summary').textContent,/播放時間早於最後觀測時間/);
+    assert.doesNotMatch(plan.querySelector('.ui-estimate-summary').textContent,/ESTIMATE_IN_FUTURE/);
     assert.match(plan.querySelector('.ui-scene3d-hud').textContent,/估計位置：UNKNOWN/);
     plan.querySelector('[data-mode="2d"]').click();
     assert.equal(plan.querySelectorAll('.ui-estimate-point').length,0);assert.equal(plan.querySelectorAll('.ui-estimate-range').length,0);
@@ -71,7 +72,8 @@ test('mountUi at the default URL uses the new floor panel: estimate/UNKNOWN, tog
     store.dispatch({type:'SET_CORE_TRACK_RESPONSE',response:unknown,displayPositions:{CAM_A:[0,0]}});
     const next=host.querySelector('#ui-floorplan');assert.equal(next.querySelectorAll('.ui-estimate-point').length,0);
     assert.equal(next.querySelectorAll('.ui-estimate-range').length,0);
-    assert.match(next.textContent,/目前沒有觀測紀錄/);assert.match(next.textContent,/NO_PROJECTABLE_SELECTED_OBSERVATION/);
+    assert.match(next.textContent,/目前沒有觀測紀錄/);assert.match(next.textContent,/目前時間點之前沒有被選中的觀測/);
+    assert.doesNotMatch(next.textContent,/NO_PROJECTABLE_SELECTED_OBSERVATION/);
     next.querySelector('[data-mode="3d"]').click();await Promise.resolve();await Promise.resolve();
   } finally {ui.destroy();}
   assert.equal(disposals,2);assert.equal(host.children.length,0);
