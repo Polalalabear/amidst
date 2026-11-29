@@ -415,3 +415,44 @@ def test_paper_datapack_is_current_and_includes_vega() -> None:
     values = json.loads((DATA_DIR / "datapack.json").read_text(encoding="utf-8"))["values"]
     assert values["E8_VEGA.stop.verdict"]["value"] == vega[run]["stop_rule"]["verdict"]
     assert values["E8_VEGA.choice.vega_choice_hits"]["source"].startswith("report/data/e8_vega_results.json:/")
+
+
+PAPER_DIR = REPORT_DIR / "paper"
+PAPER_DOCX = PAPER_DIR / "amidst_q1q5_report.docx"
+PAPER_TEX = PAPER_DIR / "latex" / "amidst_q1q5_report.tex"
+PAPER_PDF = PAPER_DIR / "latex" / "amidst_q1q5_report.pdf"
+HEADING_NUMBER = re.compile(r"^(第[一二三四五六七八九十]+章|\d+(?:\.\d+)+)　")
+
+
+def _docx_headings(path: Path) -> list[str]:
+    import html
+    import zipfile
+
+    xml = zipfile.ZipFile(path).read("word/document.xml").decode("utf-8")
+    heads = []
+    for para in re.findall(r"<w:p[ >].*?</w:p>", xml, re.S):
+        if re.search(r'<w:pStyle w:val="Heading[123]"/>', para):
+            text = html.unescape("".join(re.findall(r"<w:t(?: [^>]*)?>([^<]*)</w:t>", para)))
+            heads.append(HEADING_NUMBER.sub("", text))
+    return heads
+
+
+def _tex_headings(text: str) -> list[str]:
+    heads = re.findall(r"^\\(?:chapter|section|subsection)\*?\{(.*?)\}(?:\\label\{[^}]*\})?$", text, re.M)
+    return [re.sub(r"\\allowbreak\{\}", "", h).replace("\\_", "_").replace("\\&", "&") for h in heads]
+
+
+def test_paper_latex_matches_docx_headings_without_placeholders() -> None:
+    """The LaTeX report (build_latex.py) has the same chapters and sections as the .docx; no xelatex here."""
+    assert PAPER_TEX.is_file() and PAPER_PDF.is_file()
+    text = PAPER_TEX.read_text(encoding="utf-8")
+    docx_heads = _docx_headings(PAPER_DOCX)
+    assert len(docx_heads) > 40
+    assert _tex_headings(text) == docx_heads
+    assert "【待填" not in text
+    assert "{P." not in text and "{P." not in PAPER_DOCX.read_bytes().decode("latin-1")
+    for macro in ("SchoolName", "DepartmentName", "AdvisorName", "StudentName", "StudentID", "ReportDate",
+                  "AckNameOne", "AckNameTwo", "AckNameThree"):
+        assert f"\\newcommand{{\\{macro}}}" in text
+    figures = re.findall(r"\\includegraphics\[[^]]*\]\{([^}]*)\}", text)
+    assert figures and all(f.startswith("../figures/") and (PAPER_TEX.parent / f).is_file() for f in figures)
