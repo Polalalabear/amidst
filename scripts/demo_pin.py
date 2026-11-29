@@ -5,9 +5,11 @@
     demo_pin.py approve --approved-by NAME --gate RESULT.txt
 
 The pin lives in ``<root>/local/demo-pin.json`` (git-ignored). ``approve`` records the
-current HEAD only for a clean tree and a gate result (``verify_gate.sh``) that is at most
-24 hours old, has no FAIL line and has at least one PASS line. With no pin file ``check``
-passes with a note: the pin applies once the owner has approved a version.
+current HEAD only for a clean tree and a gate result (``RESULT.txt`` from
+``scripts/demo_gate.py``) that is at most 24 hours old, has no FAIL line and has at least
+one PASS line. It does not compare the gate's ``target`` line with HEAD: do that before
+approving (``docs/operations/DEMO_8785_PIN.md``). With no pin file ``check`` passes with a
+note: the pin applies once the owner has approved a version.
 ``AMIDST_DEMO_ALLOW_UNPINNED=1`` skips the check (QA ports only). Standard library only.
 """
 import argparse
