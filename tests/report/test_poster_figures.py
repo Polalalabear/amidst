@@ -409,7 +409,11 @@ def test_e8b_rule_baseline_must_match_b1_same_time(tmp_path: Path, field: str) -
 def test_e8b_on_time_assumption_and_open_question_stay_together(where: str) -> None:
     """The cloud reader's follow rate is quoted with its on-time assumption and the still-open comparison in one sentence;
     the Qwen follow rate is marked as already assuming on-time answers."""
-    fields = [poster_text()] if where == "poster" else list(deck_strings())
+    if where == "poster":  # one HTML block element at a time, so a sentence never spans two paragraphs
+        raw = re.sub(r"<(style|script)\b.*?</\1>", " ", POSTER_HTML.read_text(encoding="utf-8"), flags=re.S)
+        fields = [html.unescape(re.sub(r"<[^>]+>", "", block)) for block in re.split(r"</(?:p|li|h\d|div|figcaption)>", raw)]
+    else:
+        fields = list(deck_strings())
     groups = VEGA["e8b"]["groups"]
     oai_rate = f"{groups['OAI']['p2']['model_1hz']['follow_rate'] * 100:.1f}%"
     qwen_rate = f"{groups['QWEN7B']['p2']['model_1hz']['follow_rate'] * 100:.1f}%"
@@ -424,7 +428,7 @@ def test_e8b_on_time_assumption_and_open_question_stay_together(where: str) -> N
     assert sentences, f"{where} never quotes {oai_rate}"
     for sentence in sentences:
         assert "即時" in sentence and "p95 約 5 秒" in sentence, sentence
-        assert "勝過規則" in sentence and "未驗證" in sentence, sentence
+        assert re.search(r"能否勝過規則(仍)?未驗證", sentence), sentence
     assert any(f"假設即時仍只 {qwen_rate}" in text for text in fields)
     block = poster_figures.load_vega(VEGA_RESULTS)
     assert all("假設即時" in a["label"] for a in block["arms"] if a["id"] in ("QWEN7B", "OAI"))
