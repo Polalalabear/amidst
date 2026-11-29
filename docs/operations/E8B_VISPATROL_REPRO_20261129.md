@@ -63,3 +63,20 @@ QWEN 組把 `--model QWEN7B`、`--run` 換成下載回來的 zip，並用 `--oth
 - 錯誤：5 次 ERROR（3.9%）全是 `finish_reason=length`（推理加輸出用滿 300 token），依 §7 記為 ERROR、沿用上一個決定；INVALID_ID 0。
 - 延遲：API p50 2.33 s、p95 5.09 s；跨硬體估計端到端 p95 5.23 s > 1 s，擴跑門檻 4 項只有 3 項成立，不提議 28 段。
 - 花費：249 次，0.4495 USD（dry-run 最壞 0.777；`MAX_USD` 2.00）。累計約 48.22＋0.45＝48.67，低於 90。
+
+## 5. 結果（QWEN7B r1，2026-11-29）
+
+使用者在 Colab（NVIDIA L4、bf16）跑 `notebooks/e8b_qwen_patrol.ipynb`（釘選 `d0ae8a18`），前 10 次檢查 10/10 OK、沒有偏差、費用 0。評分指令同 §3：`--model QWEN7B --run local/evidence/e8b-qwen-20261129/e8b-qwen-outputs/r1/e8b-qwen7b-run-20261129-r1.zip --out local/evidence/e8b-qwen-20261129/score-r1 --other-p OAI=4.890803740214051e-36`。結果寫在 `e8b.groups.QWEN7B`，`e8b.groups.OAI.holm` 同步成兩組都已定案的 Holm。LOCAL 證據：`local/evidence/e8b-qwen-20261129/`（約 46 MB，重跑需要 Colab GPU）：
+
+| 檔 | SHA-256 |
+| --- | --- |
+| `e8b-qwen-outputs-20261129T150647Z-1-001.zip`（Drive 下載的外層） | `500bb04f0ed4cd112dc974f6feda06a095d39cd82e1d41f3ccb859d6ea605daa` |
+| `e8b-qwen-outputs/r1/e8b-qwen7b-run-20261129-r1.zip` | `6643a0ed9304a4404cd0aabc1b12e70530ed1fd7129b1af25914066b3825cb05` |
+| `score-r1/E8B_RESULTS.json` | `34d096c6c9494c93319e54d7dbed06a43d96e5a15ca4c4478f8386c79e3bb372` |
+| `score-r1/E8_VEGA_RESULTS.json` | `27cec35aad3bf936c6a14575ea6ed52d2f881d73640da1874e4cc90184638d94` |
+
+- 判定：**不可用於選人**（§5）。P1 46/119（亂猜期望 43.15、固定第一框 58），單尾 p = 0.298 > Holm 第二步 0.05，命中也不高於 58。位置綁定不成立；停止規則沒有觸發。
+- 倒序檢查（119 次）：選第一個選項 47/119（0.395）；倒序後維持同一人 84/119（0.706）、改選新第一 21/119（0.176）。OAI 對照：48/119（0.403）、104/119（0.874）、22/119（0.185）。
+- P2：1 Hz 跟對 46/120（0.383）對同時點 B1 79/120（0.658）；錯鏡 69 s 對 27 s、錯人 5 s 對 3 s、失聯 0 s 對 11 s、盲區誤鎖 5 s 對 1 s。分段：E3-C1 0.475 對 0.407、E3-C2 0.125 對 1.000、E6-S03 0.619 對 0.714。
+- 錯誤：ERROR、INVALID_ID 都是 0；2 人以上的回合信心中位數 0.90。
+- 延遲（同 GPU 同程序實測，暖機 126 輪）：端到端 p50 2.14 s、p95 2.20 s（偵測端 p95 0.133 s）；1 Hz 下每輪都超時，候選週期 2.4 s 時不超時。擴跑門檻 4 項只有「失聯不多於 B1」成立，不提議 28 段。
