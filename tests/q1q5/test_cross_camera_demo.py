@@ -171,3 +171,21 @@ def test_local_track_min_score_is_applied():
     with pytest.raises(ValueError, match='LOCAL_TRACK_INVALID'):
         model.associate([obs], {}, as_of_us=200_000, parameters=Parameters(local_track_min_score=.4))
     assert Parameters().local_track_min_score == .3 and Parameters().min_score == .4
+
+
+def test_recorded_replay_preserves_linked_return_and_exposes_missing_frame():
+    local = track('A', [0, 400_000])
+    alternate = track('B', [200_000, 400_000])
+    result, _, audit = response([local, alternate], {('A', 'B'): 'A_TO_B'},
+                                as_of_us=600_000, parameters=Parameters(), clock_mapping_sha256='a'*64,
+                                local_grace_us=600_000)
+    assert any(row['reason'] == 'WAITING_FOR_LOCAL_TRACK' for row in audit)
+    assert [(s['kind'], s['camera_id'], s['range_us']) for s in result['single_view']] == [
+        ('ON_CAMERA', 'A', [0, 200_000]),
+        ('GAP', None, [200_000, 400_000]),
+        ('ON_CAMERA', 'A', [400_000, 600_000]),
+    ]
+    short, _, _ = response([local, alternate], {('A', 'B'): 'A_TO_B'},
+                           as_of_us=400_000, parameters=Parameters(), clock_mapping_sha256='a'*64,
+                           local_grace_us=600_000)
+    assert short['single_view'][-1]['camera_id'] == 'B'

@@ -112,7 +112,7 @@ def test_api_success_records_parser_and_cost():
     assert r['parser'] == 'API' and r['cost_usd'] == 0.0004 and r['location'] == ['R2'] and [t['parser'] for t in r['fallback_trail']] == ['API']
 
 
-def test_absolute_clock_requires_mapping_only_when_rules_produce_the_answer():
+def test_absolute_clock_requires_mapping_before_any_parser():
     from amidst.q1q5.clock_mapping import ClockMappingError
 
     text = '找人 14:00:00 到 14:00:20'
@@ -125,8 +125,9 @@ def test_absolute_clock_requires_mapping_only_when_rules_produce_the_answer():
     answer = dict(GOOD, time={'start': 3, 'end': 8})
     for mode, client_key in [('API', 'api'), ('LOCAL', 'local')]:
         client = Fake(mode, answer)
-        result = nlp.parse_nl_query(text, VOCAB, mode=mode, wall_window=wall_window, **{client_key: client})
-        assert result['parser'] == mode and result['time'] == answer['time'] and client.calls == 1
+        with pytest.raises(ClockMappingError, match='declared clock'):
+            nlp.parse_nl_query(text, VOCAB, mode=mode, wall_window=wall_window, **{client_key: client})
+        assert client.calls == 0
 
 
 def test_api_timeout_falls_to_local_then_rules():
@@ -247,3 +248,17 @@ def test_huge_time_is_unrecognized_not_a_window_and_never_raises():
         assert out['time'] is None and out['parser'] == 'RULES'
     with pytest.raises(nlp.NlSchemaError):
         nlp.validate_parse({'action': None, 'location': [], 'target': [], 'time': {'start': 0, 'end': 1e150}, 'unrecognized': []}, VOCAB)
+
+
+def test_spotlight_explicit_terms_survive_api_interpretation():
+    from amidst.q1q5.clock_mapping import ClockMapping
+    from pathlib import Path
+
+    clock = ClockMapping(json.loads((Path(__file__).resolve().parents[2] /
+                                    'configs/q1q5/clocks/r004_a4_v1.json').read_text()))
+    model = Fake('API', dict(GOOD, target=['person'], time=None))
+    result = nlp.parse_nl_query('找紅色的人 14:00:10～14:00:15', VOCAB, mode='API', api=model,
+                                wall_window=partial(nlp.resolve_wall_window, mapping=clock))
+    assert result['parser'] == 'API'
+    assert result['target'] == ['person', 'red']
+    assert result['time'] == {'start': 10, 'end': 15}
