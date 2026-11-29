@@ -178,3 +178,24 @@
 受限 oracle 與敏感度只描述，不改門檻判定。
 
 輸出：`docs/evaluation/tracker_stage0_20261130/` 的 JSON（不含時間戳、鍵排序，同輸入兩次逐位相同），並記錄輸入與程式雜湊。
+
+### 7.7 附註（2026-11-30，算數字之前）：E3 GT 以重建檔替代
+
+- **事實**：D448 清理刪掉的 E3 16 份 GT 找不回來。原檔含錄製當下的牆鐘 `t_capture` 與 source a-log 雜湊，無法逐位元重建，所以 §7.1 的 E8 釘選清單（`bea9a8fe…`）不可能對上。
+- **決定**：協調者（Opus）2026-11-30 裁定用重建 GT 跑 28 段。日後找回原檔就用釘選檔重跑比對，不阻擋本次。
+- **時間順序**：本附註 commit 之前沒有算任何分類或 oracle 結果。為了判斷能不能重建，先用 scratchpad 裡的重建檔算過 B1 的閘門值（G0c 加總與 F4 逐段，都是已公布的數字）。
+- **方法**：[`scripts/evaluation/e3_gt_rebuild.mjs`](../../scripts/evaluation/e3_gt_rebuild.mjs) 用 repo 的 E3 路線與 `e3_cases/generate.mjs` 在 Node 重放同一套人群模擬，再用 `groundTruthVisible`（三個身體點、靜態牆、不含人遮人）與 `projectBox` 產生可見鏡頭與框。不渲染、不推論、不付費。任一核對不過就不寫檔。重建檔放 `local/evidence/e3-gt-rebuilt-20261130/`（附 `MANIFEST.json`、`VERIFY.json`、`SHA256SUMS`；雜湊記在 §8），檔內 `provenance.kind = REBUILT_NOT_PINNED_ORIGINAL`。
+
+| 核對 | 結果 |
+| --- | --- |
+| E6 對照（原檔仍在，且雜湊等於 repo 凍結 pin） | 11/12 段在場、可見鏡頭、座標與框逐值相同，整段重播雜湊也逐位元相同；E6-S06 有 154 個數值只差浮點尾數（最大 5.7e-14），在場與可見鏡頭 0 差異 |
+| E3 凍結目錄（`configs/evaluation/e3_live_cases_v1.json`、`e3_reappearances_v1.json`） | 16 段 1,091 項（時長、決策點與診斷點的目標可見鏡頭、盲區起訖）全部相符 |
+| E3 整段重播雜湊（只有重現案例目錄有，含所有角色） | E3-B3、E3-B5 逐位元相同；B4、C3–C6 不同（沒有原檔可定位差異） |
+| G0c | B1 = 0.7534／130.2 s／84.4 s／138.4 s／117.2 s／62（116 點），與 E8 r1 表相同 |
+| 凍結 F4 報告 | E3 16/16 段的 B1 錯人秒、跟對 tick、可見 tick、失聯秒、盲區誤鎖秒相同 |
+| 來源差異 | E3 前 9 段目錄釘的場景幾何檔雜湊和現行不同；差別只有 commit `a8470a66` 新增的 `must_not_enter_exceptions` 欄位，模擬與可見性用到的 `floors`、`clearance_segments`、`cameras` 沒變。其餘來源檔相符 |
+
+- **新增閘門 G0d**：用重建檔時，E3 16 段 B1 逐段必須與 `local/evidence/f4-658-20261122/report.json`（SHA-256 `90edd70194db3fc9127286a5a8aadb8774588ad42feba11b1bc731049b31825c`）上列五個值相同，否則停。原檔（E6 12 份）仍須等於 repo 凍結 pin；重建檔須列在其資料夾的 `SHA256SUMS`。
+- **標示**：結果 JSON 記 `gt_source: rebuilt`、`gt_pinned_to_e8_r1: false`，並逐段列來源。
+- **新增限制**：分類裡「框下的人」用到非目標角色 A／B／C 的位置與框。E3 只有 B3、B5 兩段有涵蓋所有角色的逐位元核對；其他 14 段靠同一個決定性產生器、E6 對照與目標相關的凍結值間接支持。
+- §7.2–§7.6 的定義與門檻不變。
