@@ -14,6 +14,7 @@ import hashlib
 import json
 import math
 import sys
+import tempfile
 from collections import Counter, defaultdict, deque
 from fractions import Fraction
 from pathlib import Path
@@ -74,11 +75,37 @@ def share(part: float, whole: float) -> float | None:
     return round(part / whole, 4) if whole else None
 
 
+def read_pinned(path: Path, want_sha: str, code: str) -> bytes:
+    """Read a file once and return the very bytes that were hashed, so what gets parsed is what was checked."""
+    raw = Path(path).read_bytes()
+    if hashlib.sha256(raw).hexdigest() != want_sha:
+        raise SystemExit(f'{code} {Path(path).name}')
+    return raw
+
+
 def load_graph(path: Path, want_sha: str) -> dict:
     """A preregistered graph, refused unless its bytes are the ones named in §7.1."""
-    if sha_file(path) != want_sha:
-        raise SystemExit(f'G0A_GRAPH_PIN_MISMATCH {Path(path).name}')
-    return json.loads(Path(path).read_text())
+    return json.loads(read_pinned(path, want_sha, 'G0A_GRAPH_PIN_MISMATCH'))
+
+
+class PinnedPack:
+    """The E8 pack behind its pinned MANIFEST: every read checks the bytes it returns."""
+
+    def __init__(self, root: Path, manifest_sha: str):
+        self.root = Path(root)
+        listing = read_pinned(self.root / 'MANIFEST.sha256', manifest_sha, 'G0A_PIN_MISMATCH').decode()
+        self.files = {rel.strip().lstrip('*'): want for want, rel in
+                      (line.split(maxsplit=1) for line in listing.splitlines() if line.strip())}
+
+    def read(self, rel: str) -> bytes:
+        if rel not in self.files:
+            raise SystemExit(f'PACK_FILE_NOT_IN_MANIFEST {rel}')
+        return read_pinned(self.root / rel, self.files[rel], f'PACK_FILE_SHA_MISMATCH {rel}')
+
+    def verify_all(self) -> int:
+        for rel in self.files:
+            self.read(rel)
+        return len(self.files)
 
 
 # ------------------------------------------------------------------------------------------------ shared definitions (§7.2)
@@ -331,18 +358,6 @@ class OracleDecider(H.E8HandoffDecider):
 
 
 # ------------------------------------------------------------------------------------------------ inputs
-def verify_pack(pack: Path) -> int:
-    n = 0
-    for line in (pack / 'MANIFEST.sha256').read_text().splitlines():
-        if not line.strip():
-            continue
-        want, rel = line.split(maxsplit=1)
-        if sha_file(pack / rel.strip().lstrip('*')) != want:
-            raise SystemExit('PACK_FILE_SHA_MISMATCH ' + rel)
-        n += 1
-    return n
-
-
 def original_pins() -> dict:
     """case_id -> SHA-256 of the pinned original GT sidecar, from the repo's frozen catalogs."""
     out = {}
@@ -404,9 +419,9 @@ def f4_case_differences(per_case: dict, report: dict) -> tuple[int, list]:
     return compared, bad
 
 
-def load_inputs(pack: Path, mac_index: Path, gt_dirs: list[Path]) -> dict:
-    idx = json.loads(mac_index.read_text())
-    cases = json.loads((pack / 'part2' / 'cases.json').read_text())
+def load_inputs(pack: PinnedPack, idx: dict, gt_dirs: list[Path], workdir: Path) -> dict:
+    """``workdir``: a private folder for the one file the replay re-opens by path (the camera catalog, written from verified bytes)."""
+    cases = json.loads(pack.read('part2/cases.json'))
     gt, gt_sha, source, pins = {}, {}, {}, original_pins()
     for cid in sorted(cases):
         roots = [Path(d) for d in gt_dirs] or [Path(idx['gt_roots'][cid])]
@@ -419,13 +434,16 @@ def load_inputs(pack: Path, mac_index: Path, gt_dirs: list[Path]) -> dict:
             raise SystemExit(f'GT_TARGET_UNEXPECTED {cid}')
         source[cid] = gt_source_of(cid, path, raw, gt[cid], pins)
     listing = ''.join(f'{cid} {gt_sha[cid]}\n' for cid in sorted(gt_sha))
-    jl = lambda rel: [json.loads(x) for x in (pack / rel).read_text().splitlines() if x.strip()]
+    def lines(rel):
+        return [json.loads(x) for x in pack.read(rel).decode().splitlines() if x.strip()]
+    catalog = Path(workdir) / 'cameras.catalog.json'
+    catalog.write_bytes(pack.read('part2/cameras.catalog.json'))
     return {'cases': cases, 'dps': idx['decision_points'], 'gt': gt, 'gt_sha256': gt_sha, 'gt_source_by_case': source,
             'gt_list_sha256': hashlib.sha256(listing.encode()).hexdigest(),
-            'ticks': {c: jl(m['ticks']) for c, m in cases.items()},
-            'b1': {c: json.loads((pack / m['b1_frozen']).read_text())['rows'] for c, m in cases.items()},
-            'scene': {c: json.loads((pack / m['scene']).read_text()) for c, m in cases.items()},
-            'catalog': pack / 'part2' / 'cameras.catalog.json'}
+            'ticks': {c: lines(m['ticks']) for c, m in cases.items()},
+            'b1': {c: json.loads(pack.read(m['b1_frozen']))['rows'] for c, m in cases.items()},
+            'scene': {c: json.loads(pack.read(m['scene'])) for c, m in cases.items()},
+            'catalog': catalog}
 
 
 def regimes(inp: dict) -> dict:
@@ -625,12 +643,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument('--f4-report', type=Path, help='local/evidence/f4-658-20261122/report.json (required with rebuilt GT)')
     ap.add_argument('--out', type=Path, required=True)
     a = ap.parse_args(argv)
-    if sha_file(a.pack / 'MANIFEST.sha256') != PACK_MANIFEST_SHA or sha_file(a.mac_index) != MAC_INDEX_SHA:
-        raise SystemExit('G0A_PIN_MISMATCH')
+    with tempfile.TemporaryDirectory() as work:
+        return run(a, Path(work))
+
+
+def run(a: argparse.Namespace, work: Path) -> int:
     b1_graph, class_graph = load_graph(B1_GRAPH, B1_GRAPH_SHA), load_graph(CLASS_GRAPH, CLASS_GRAPH_SHA)
-    n_files = verify_pack(a.pack)
+    idx = json.loads(read_pinned(a.mac_index, MAC_INDEX_SHA, 'G0A_PIN_MISMATCH'))
+    pack = PinnedPack(a.pack, PACK_MANIFEST_SHA)
+    n_files = pack.verify_all()
     S = F4.load_scorer(SCORER)
-    inp = load_inputs(a.pack, a.mac_index, a.gt_dir)
+    inp = load_inputs(pack, idx, a.gt_dir, work)
     gt_set = check_gt_set(inp)
     check_tick_coverage(inp)
     pinned = gt_set == 'original'
@@ -648,9 +671,8 @@ def main(argv: list[str] | None = None) -> int:
         raise SystemExit(f'G0C_B1_TOTALS_DIFFER {got} != {E8_B1}')
     g0d = None
     if rebuilt:
-        if sha_file(a.f4_report) != F4_REPORT_SHA:
-            raise SystemExit('G0D_F4_REPORT_PIN_MISMATCH')
-        compared, bad = f4_case_differences(scored['per_case'], json.loads(a.f4_report.read_text()))
+        report = json.loads(read_pinned(a.f4_report, F4_REPORT_SHA, 'G0D_F4_REPORT_PIN_MISMATCH'))
+        compared, bad = f4_case_differences(scored['per_case'], report)
         if bad or compared != len(rebuilt):
             raise SystemExit(f'G0D_E3_CASES_DIFFER compared {compared} of {len(rebuilt)}: {bad}')
         g0d = {'f4_report_sha256': F4_REPORT_SHA, 'rebuilt_cases_identical': compared}
@@ -661,8 +683,7 @@ def main(argv: list[str] | None = None) -> int:
             'inputs': {'pack_manifest_sha256': PACK_MANIFEST_SHA, 'mac_index_sha256': MAC_INDEX_SHA,
                        'gt_source': gt_set, 'gt_source_by_case': inp['gt_source_by_case'],
                        'gt_pinned_to_e8_r1': pinned, 'gt_list_sha256': inp['gt_list_sha256'], 'gt_sha256': inp['gt_sha256'],
-                       'scorer_sha256': F4.SCORER_SHA, 'b1_graph_sha256': sha_file(B1_GRAPH),
-                       'class_graph_sha256': sha_file(CLASS_GRAPH)},
+                       'scorer_sha256': F4.SCORER_SHA, 'b1_graph_sha256': B1_GRAPH_SHA, 'class_graph_sha256': CLASS_GRAPH_SHA},
             'code_sha256': {p: sha_file(ROOT / p) for p in ('scripts/evaluation/tracker_stage0.py',
                             'src/amidst/evaluation/e8_handoff.py', 'src/amidst/evaluation/e8_requests.py',
                             'scripts/evaluation/e3_f4_run.py', 'scripts/evaluation/e3_f4_score.py',

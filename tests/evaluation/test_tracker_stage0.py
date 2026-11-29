@@ -246,6 +246,22 @@ def test_graph_must_be_the_preregistered_bytes(tmp_path):
         T.load_graph(changed, T.CLASS_GRAPH_SHA)
 
 
+def test_pinned_reads_return_only_the_checked_bytes(tmp_path):
+    (tmp_path / 'a.json').write_text('{"v": 1}')
+    digest = T.hashlib.sha256(b'{"v": 1}').hexdigest()
+    listing = f'{digest}  a.json\n'.encode()
+    (tmp_path / 'MANIFEST.sha256').write_bytes(listing)
+    with pytest.raises(SystemExit, match='G0A_PIN_MISMATCH'):
+        T.PinnedPack(tmp_path, '0' * 64)
+    pack = T.PinnedPack(tmp_path, T.hashlib.sha256(listing).hexdigest())
+    assert pack.verify_all() == 1 and pack.read('a.json') == b'{"v": 1}'
+    with pytest.raises(SystemExit, match='PACK_FILE_NOT_IN_MANIFEST'):
+        pack.read('b.json')
+    (tmp_path / 'a.json').write_text('{"v": 2}')                    # changed after the gate: the next read refuses it
+    with pytest.raises(SystemExit, match='PACK_FILE_SHA_MISMATCH'):
+        pack.read('a.json')
+
+
 def test_only_the_e8_list_or_the_approved_rebuilt_set_is_scored():
     cases = {'E3-A1': {'dataset_group': 'e3'}, 'E6-S01': {'dataset_group': 'e6'}}
     inp = {'cases': cases, 'gt_list_sha256': T.GT_LIST_SHA, 'gt_source_by_case': {'E3-A1': 'original', 'E6-S01': 'original'}}
