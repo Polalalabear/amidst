@@ -43,7 +43,7 @@ class Parameters:
             raise ValueError('DEMO_PARAMETERS_INVALID')
 
 
-def single_view_sequence(sightings, *, as_of_us):
+def single_view_sequence(sightings, *, as_of_us, bridge_gap_us=600_000):
     """D147 display sequence: bridge only same-camera gaps up to 0.6 s."""
     by_camera = {}
     for item in sightings:
@@ -55,7 +55,7 @@ def single_view_sequence(sightings, *, as_of_us):
     for camera, intervals in by_camera.items():
         merged = []
         for start, end in sorted(intervals):
-            if merged and start <= merged[-1][1] + 600_000:
+            if merged and start <= merged[-1][1] + bridge_gap_us:
                 merged[-1][1] = max(merged[-1][1], end)
             else:
                 merged.append([start, end])
@@ -105,12 +105,16 @@ def _continuation_runs(observations):
     return runs
 
 
-def associate(tracks, transitions, *, as_of_us, parameters, decider=None, manual=None):
-    """Causal DEMO_DEFAULT associations, rescanning every indexed time after loss.
+def associate(tracks, transitions, *, as_of_us, parameters, decider=None, manual=None, start_with_manual=False,
+              cross_camera_gate=None, local_grace_us=0):
+    """DEMO_DEFAULT associations, rescanning every indexed time after loss.
 
     Keep ambiguities in the audit and continue. A graph edge plus a <=6 s gap
     labels a handoff; later or edge-free matches are unconfirmed reacquisitions.
-    Colour is taken only from past evaluated person observations of a local track.
+    Colour comes from evaluated person observations up to the decision time.
+    The recorded-only local grace may bridge a short break in an already-linked
+    camera track when its next observation is in the requested replay window.
+    The same gate then also checks a same-camera reacquisition inside that grace.
 
     ``decider`` is an optional injected object (WP2, see agent_wiring.py) with
     ``handoff(ctx)`` and ``continuation(ctx)``; each returns ``(choice, audit_row)``.
@@ -119,7 +123,8 @@ def associate(tracks, transitions, *, as_of_us, parameters, decider=None, manual
 
     ``manual=(track_ref, at_us)`` (F3, #657): the operator re-selected the target. At the first sample of that local
     track at or after ``at_us`` it becomes the current track (link_kind MANUAL_TARGET_SELECTION, reason
-    OPERATOR_SELECTION); the automatic rule / Agent continue from there. Identity stays UNCONFIRMED.
+    OPERATOR_SELECTION); the automatic rule / Agent continue from there. An initial observation
+    selection skips earlier automatic associations. Identity stays UNCONFIRMED.
     """
     if type(as_of_us) is not int or as_of_us < 0:
         raise ValueError('AS_OF_INVALID')
@@ -151,6 +156,8 @@ def associate(tracks, transitions, *, as_of_us, parameters, decider=None, manual
     manual_done = manual_track is None
     anchor_at = 0
     for timestamp in times:
+        if start_with_manual and not manual_done and timestamp < manual[1]:
+            continue
         if not manual_done and timestamp >= manual[1] and timestamp in samples[manual_track.track_ref]:
             manual_done = True
             if current is None or current.track_ref != manual_track.track_ref:
@@ -173,6 +180,10 @@ def associate(tracks, transitions, *, as_of_us, parameters, decider=None, manual
                                   'from_track_ref': current.track_ref, 'to_track_ref': candidate.track_ref,
                                   'identity_verdict': 'UNCONFIRMED'})
             continue
+        last = next((obs for obs in reversed(current.observations) if obs.timestamp_us < timestamp), None) if current else None
+        local_return = bool(last and local_grace_us and any(
+            timestamp < obs.timestamp_us <= last.timestamp_us + local_grace_us for obs in current.observations
+        ))
         eligible = []
         considered = []
         for candidate in available:
@@ -185,8 +196,6 @@ def associate(tracks, transitions, *, as_of_us, parameters, decider=None, manual
                 continue
             if candidate.track_ref == current.track_ref:
                 continue
-            past = [o for o in current.observations if o.timestamp_us <= timestamp]
-            last = past[-1]
             gap = timestamp - (last.timestamp_us + parameters.sample_interval_us)
             same_camera = current.camera_id == candidate.camera_id
             edge = transitions.get((current.camera_id, candidate.camera_id))
@@ -202,10 +211,20 @@ def associate(tracks, transitions, *, as_of_us, parameters, decider=None, manual
                    'from_track_ref': current.track_ref, 'to_track_ref': candidate.track_ref,
                    'reason': reason, 'evidence_state': 'INFERRED', 'confidence': 'LOW',
                    'identity_verdict': 'UNCONFIRMED'}
+            if reason is None and not same_camera:
+                if local_return:
+                    reason = 'WAITING_FOR_LOCAL_TRACK'
+                elif cross_camera_gate is not None:
+                    reason = cross_camera_gate(last, samples[candidate.track_ref][timestamp], edge)
+                row['reason'] = reason
+            elif reason is None and cross_camera_gate is not None and gap <= local_grace_us:
+                # A short same-camera break is not a reason to adopt someone standing far from the last box.
+                reason = cross_camera_gate(last, samples[candidate.track_ref][timestamp], None, same_camera=True)
+                row['reason'] = reason
             audit.append(row)
             if reason is None:
                 eligible.append((candidate, row))
-            if decider is not None and (reason in (None, 'COLOR_NOT_COMPATIBLE') or (agent_mode and reason == 'CURRENT_CAMERA_STILL_OBSERVED')):
+            if decider is not None and (reason in (None, 'COLOR_NOT_COMPATIBLE') or agent_mode):
                 considered.append({'track': candidate, 'row': row, 'eligible': reason is None,
                                    'graph_edge': edge is not None})
         agent_pick = None
@@ -305,9 +324,13 @@ def associate(tracks, transitions, *, as_of_us, parameters, decider=None, manual
         in_chain = {t.track_ref for t, _ in chain}   # F3: a track the Agent adopted over the colour gate stays (rule-only: same set)
         for track in available:
             seed = track.observations[0]
-            if seed.timestamp_us < first_time or (not seed.colors.intersection(anchor_colors) and track.track_ref not in in_chain):
+            initial_selection = start_with_manual and track is manual_track
+            if (seed.timestamp_us < first_time and not initial_selection
+                    or not seed.colors.intersection(anchor_colors) and track.track_ref not in in_chain):
                 continue
             for obs in track.observations:
+                if initial_selection and obs.timestamp_us < first_time:
+                    continue
                 chosen = (track.track_ref, obs.observation_id) in selected
                 if obs.evidence_kind == 'BOX_CONTINUATION' and not chosen:
                     audit.append({'camera_id': track.camera_id, 'timestamp_us': obs.timestamp_us,
@@ -331,10 +354,13 @@ def associate(tracks, transitions, *, as_of_us, parameters, decider=None, manual
     return sightings, events, audit
 
 
-def response(tracks, transitions, *, as_of_us, parameters, clock_mapping_sha256, decider=None, manual=None):
+def response(tracks, transitions, *, as_of_us, parameters, clock_mapping_sha256, decider=None, manual=None,
+             start_with_manual=False, cross_camera_gate=None, local_grace_us=0):
     sightings, events, audit = associate(tracks, transitions, as_of_us=as_of_us, parameters=parameters,
-                                         decider=decider, manual=manual)
-    single = single_view_sequence([s for s in sightings if s.get('selected_for_single_view', True)], as_of_us=as_of_us)
+                                         decider=decider, manual=manual, start_with_manual=start_with_manual,
+                                         cross_camera_gate=cross_camera_gate, local_grace_us=local_grace_us)
+    single = single_view_sequence([s for s in sightings if s.get('selected_for_single_view', True)],
+                                  as_of_us=as_of_us, bridge_gap_us=0 if local_grace_us else 600_000)
     status = 'NO_SIGHTING' if not single else 'LOST' if single[-1]['kind'] == 'LOST' else 'TRACKING'
     cameras = {}
     for item in sightings:

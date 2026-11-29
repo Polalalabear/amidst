@@ -1,0 +1,9 @@
+experiment,item,usd,basis,source_path,source_line
+E3,正式執行合計（含重跑）,27.28,ApiGuard 帳本,docs/operations/F4_E3_REPORT_658.md,230
+E5,AO 正式合計,19.132,ApiGuard 帳本上界（未計快取折扣）,docs/operations/E5_REPORT_20261123.md,60
+E5,AO 實際估算,7.5,由平台帳單反推的估算（範圍 2.6–19.1）,docs/operations/E5_REPORT_20261123.md,62
+E5,AO-L,1.931,ApiGuard 帳本上界,docs/operations/E5_REPORT_20261123.md,132
+E6,新增合計（診斷＋正式＋消融）,32.571,ApiGuard 估計,docs/evaluation/E6_EXECUTION_RECORD_V1.md,192
+ALL,累計（ApiGuard 估計）,70.741,ApiGuard 估計,docs/evaluation/E6_EXECUTION_RECORD_V1.md,193
+ALL,累計（平台對帳）,48.22,OpenAI 平台讀數（取代上列估計）,docs/evaluation/E6_EXECUTION_RECORD_V1.md,196
+E7/E8,本機模型推論,0,Colab 運算由使用者負擔，無付費 API,docs/evaluation/E7_COLAB_UPLOAD_PACK_SPEC_V1.md,11

@@ -5,13 +5,13 @@ import {PARSER_MODES, chipsFromParse, createSpotlight} from './nl-spotlight-mode
 
 const MODE_NAME = Object.fromEntries(PARSER_MODES);
 const ERRORS = Object.freeze({
-  TIME_EXPRESSION_INVALID: '請輸入同一天內有效的兩個當地時間，結束須晚於開始',
+  TIME_EXPRESSION_INVALID: '請輸入有效的當地時間，區間結束須晚於開始',
   OUT_OF_RANGE: '查詢時間超出此資料記錄的時間範圍',
-  TIME_SCOPE_PARTIAL: '開始時間早於錄影起點，請在查詢表單指定完整時段',
+  TIME_SCOPE_PARTIAL: '部分查詢時間超出錄影範圍',
   CLOCK_MAPPING_MISSING: '請選擇一個有展示時鐘對應的來源',
   DataIntegrityError: '此來源的時鐘對應資料無法使用，請改選其他來源',
   NO_RUN: '尚無來源，無法解析', NL_PARSE_REQUEST: '句子或來源不正確', NL_PARSE_SCHEMA: '伺服器回應格式不符', TIMEOUT: '伺服器沒有回應，請再試一次', FORBIDDEN_INFERENCE_INPUT: '句子不合規則（1–200 字）'});
-export const PLACEHOLDER = '例如：追蹤紅衣的人 從西入口 0:10 到 0:30';
+export const PLACEHOLDER = '例如：14:10:20～14:10:35 追蹤紅衣的人';
 
 export function mountSpotlight({host, store, api, getMode = () => 'RULES', apply, win = globalThis, debounceMs = 220, clientTimeoutMs = 10000}) {
   const doc = host.ownerDocument;
@@ -26,18 +26,31 @@ export function mountSpotlight({host, store, api, getMode = () => 'RULES', apply
   const list = el('div', undefined, 'nl-spot-results', {role: 'listbox', 'aria-label': '查詢方式'}); list.id = 'nl-spot-results';
   const status = el('p', undefined, 'nl-spot-status', {role: 'status'}); status.id = 'nl-spot-status';
   const foot = el('div', undefined, 'nl-spot-foot'); const hint = el('span'), meta = el('span', undefined, 'nl-spot-meta'); meta.id = 'nl-spot-meta'; foot.append(hint, meta);
-  panel.append(row, chipsBox, list, status, foot); overlay.append(backdrop, panel); host.append(overlay);
+  const mode = el('select', undefined, 'ui-input ui-small', {'aria-label': '自然語言解析方式'});
+  for (const [value, label] of PARSER_MODES) mode.append(el('option', label, undefined, {value}));
+  let selectedMode = null;
+  mode.addEventListener('change', () => { selectedMode = mode.value; });
+  const chosenMode = () => selectedMode ?? getMode();
+  const overlap = el('button', '搜尋可用時段', 'ui-btn ui-small', {type: 'button'});
+  overlap.hidden = true;
+  overlap.addEventListener('click', () => controller.submit({acceptPartial: true}));
+  foot.append(mode);
+  panel.append(row, chipsBox, list, status, overlap, foot); overlay.append(backdrop, panel); host.append(overlay);
 
   let timer = null;
   const run = () => store.getState().activeRun;
-  const call = mode => async text => {
+  const call = parserMode => async (text, options) => {
     const r = run(); if (!r) throw new Error('NO_RUN');
-    let guard; const res = await Promise.race([api.nlParse(r, text, mode), new Promise((_, rej) => { guard = win.setTimeout(() => rej(new Error('TIMEOUT')), clientTimeoutMs); })]).finally(() => win.clearTimeout(guard)); if (!res.ok) throw new Error(res.error?.code ?? 'PARSE_FAILED');
-    return {parse: res.data, chips: chipsFromParse(res.data, r), parser: res.data.parser, latency_ms: res.data.latency_ms, cost_usd: res.data.cost_usd};
+    let guard; const res = await Promise.race([api.nlParse(r, text, parserMode, options), new Promise((_, rej) => { guard = win.setTimeout(() => rej(new Error('TIMEOUT')), clientTimeoutMs); })]).finally(() => win.clearTimeout(guard)); if (!res.ok) {
+      const error = new Error(res.error?.code ?? 'PARSE_FAILED');
+      error.timeScope = res.error?.timeScope;
+      throw error;
+    }
+    return {parse: res.data, chips: chipsFromParse(res.data, r), parser: res.data.parser, latency_ms: res.data.latency_ms, cost_usd: res.data.cost_usd, fallbackTrail: res.data.fallback_trail};
   };
   const controller = createSpotlight({
     parsePreview: call('RULES'),                         // live chips never spend an API call
-    parseFinal: text => call(getMode())(text),
+    parseFinal: (text, options) => call(chosenMode())(text, options),
     apply,
     schedule: fn => { win.clearTimeout(timer); timer = win.setTimeout(fn, debounceMs); },
     onChange: render,
@@ -58,9 +71,16 @@ export function mountSpotlight({host, store, api, getMode = () => 'RULES', apply
     }));
     if (s.options.length) input.setAttribute('aria-activedescendant', `nl-spot-opt-${s.selected}`); else input.removeAttribute('aria-activedescendant');
     const empty = s.text.trim() && !s.chips.length && (s.status === 'previewed' || s.status === 'done');
-    status.textContent = s.status === 'previewing' ? '解析中…' : s.status === 'parsing' ? `解析中（${MODE_NAME[getMode()]}）…` : s.status === 'error' ? `解析失敗：${ERRORS[s.error] ?? s.error}` : empty ? '沒有辨識出任何條件' : '';
+    status.textContent = s.status === 'previewing' ? '解析中…' : s.status === 'parsing' ? `解析中（${MODE_NAME[chosenMode()]}）…` : s.status === 'error' ? `解析失敗：${ERRORS[s.error] ?? s.error}` : empty ? '沒有辨識出任何條件' : '';
+    const wall = values => values.map(value => value.slice(11, 19)).join('～');
+    if (s.status === 'error' && Array.isArray(s.timeScope?.requested) && Array.isArray(s.timeScope?.available)) {
+      status.textContent += '。查詢 ' + wall(s.timeScope.requested) + '，錄影可用 ' + wall(s.timeScope.available);
+    }
+    overlap.hidden = s.status !== 'error' || s.error !== 'TIME_SCOPE_PARTIAL' || !s.timeScope;
+    mode.value = chosenMode();
+    mode.disabled = s.status === 'parsing';
     status.dataset.state = s.status;
-    hint.textContent = `↑↓ 選擇　Enter 進入並開始查詢　Esc 關閉　解析方式：${MODE_NAME[getMode()]}`;
+    hint.textContent = `↑↓ 選擇　Enter 進入並開始查詢　Esc 關閉　解析方式：${MODE_NAME[chosenMode()]}`;
     meta.textContent = s.parser ? `${MODE_NAME[s.parser]} · ${s.latency_ms == null ? '—' : s.latency_ms.toFixed(1) + ' ms'} · ${s.cost_usd == null ? '費用 UNKNOWN' : '$' + s.cost_usd}` : '';
   }
   input.addEventListener('input', () => controller.setText(input.value));

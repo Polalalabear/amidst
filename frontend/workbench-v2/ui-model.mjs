@@ -97,7 +97,12 @@ export const SCENE_FEATURED_CLASSES = Object.freeze({
   'ctrl-lcorr-s1-a4-5fps-v1-r004-d124-v1': Object.freeze(['person', 'car']), // A4-1
   'ctrl-lcorr-s1-b4-5fps-v1-r004-d124-v1': Object.freeze(['person']),       // B4-1
 });
-export function featuredClasses(runId) { return SCENE_FEATURED_CLASSES[runId] ?? null; }
+const COMPLEX_TRACK_CLASSES = Object.freeze(['person']);
+const COMPLEX_RUNS = new Set(['r004-4actor-natural-walk-eightcam-20261114-a4-1', 'r004-4actor-natural-walk-eightcam-20261114-b4-1']);
+export function featuredClasses(runId, kind) {
+  if (kind === 'track' && COMPLEX_RUNS.has(runId)) return COMPLEX_TRACK_CLASSES;
+  return SCENE_FEATURED_CLASSES[runId] ?? null;
+}
 // D149: `annotations` is the bootstrap run's scene_annotations ([{annotation_id, class_label, camera_ids}]); a featured class's
 // camera count becomes the union of detected and annotated cameras, flagged `annotated` so the chip can say it is not a detection.
 export function annotatedCameras(annotations, label) {
@@ -246,13 +251,11 @@ export function cameraTimeline(singleView, { startUs = 0, asOfUs = 0, currentUs 
   const covered = segments.reduce((n, x) => n + (x.endUs - x.startUs), 0);
   return { segments, marker: Math.min(1, Math.max(0, (currentUs - startUs) / span)), uncovered: Math.max(0, span - covered) / span };
 }
-// Where the playhead starts after a track result loads: the start of the first ON_CAMERA (OBSERVED) segment inside the window.
-// Returns { us, jumped }; no observed segment → the window start, jumped=false.
-export function initialPlayheadUs(singleView, { startUs = 0, asOfUs = 0 } = {}) {
+// Target for the optional jump to the first observed segment in the query window.
+export function firstObservedSegmentUs(singleView, { startUs = 0, asOfUs = 0 } = {}) {
   const firsts = (Array.isArray(singleView) ? singleView : []).filter(s => s?.kind === 'ON_CAMERA' && Array.isArray(s.range_us) && s.range_us[1] > s.range_us[0] && s.range_us[1] > startUs && s.range_us[0] < asOfUs)
     .map(s => Math.max(startUs, s.range_us[0]));
-  if (!firsts.length) return { us: startUs, jumped: false };
-  return { us: Math.min(...firsts), jumped: true };
+  return firsts.length ? Math.min(...firsts) : null;
 }
 // Share of the tracked window with no camera seeing the target (GAP + LOST); null when there is no timeline.
 export function blindShare(singleView) {
@@ -383,7 +386,7 @@ export function stagePlan(singleView, t) {
 // ---- F3 (#657): multi view = every camera of the run; manual re-selection candidates -----------------------------
 // role: 'current' = the tracked target is observed on this camera at the playhead (stagePlan, the same source as the single
 // view and the plan); 'candidate' = an unassociated local track (same colour as the target) is seen there now; else 'none'.
-export const TILE_BADGE = Object.freeze({ current: '目前追蹤', candidate: '候選', none: '未見目標' });
+export const TILE_BADGE = Object.freeze({ current: '目前追蹤', candidate: '候選', none: '無可用目標偵測' });
 export function multiTiles(cameraIds, singleView, sightings, t) {
   const plan = stagePlan(singleView, t), list = Array.isArray(sightings) ? sightings : [];
   const ids = [...new Set([...(Array.isArray(cameraIds) ? cameraIds : []), ...list.map(x => x.camera_id)])].filter(Boolean);

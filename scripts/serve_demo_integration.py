@@ -6,15 +6,17 @@ from copy import deepcopy
 from dataclasses import replace
 import hashlib
 import json
+import os
 from pathlib import Path
 import secrets
 import tempfile
 import time
 
-from amidst.q1q5.api import QAPI, QRun, _safe_request
+from amidst.q1q5.api import APIError, QAPI, QRun, _safe_request
 from amidst.q1q5.clock_mapping import ClockMapping, resolve_wall_range
-from amidst.q1q5.core_query import validate_track_request, _blind_for_track
+from amidst.q1q5.core_query import CoreRequestError, validate_track_request, _blind_for_track
 from amidst.q1q5.cross_camera_demo import Parameters, response as cross_response
+from amidst.q1q5.service_core_track import resolve_manual_seed
 from amidst.q1q5.graphs import GraphBundle, load_graphs
 from amidst.q1q5.p1_workbench import P1, binary, public_png, require, server
 from amidst.q1q5.q3_parse import ParseSettings
@@ -244,11 +246,18 @@ class Demo(P1):
                     agent_scenes[key] = calibration
                 self.eightcam_status.update(status='READY', reason=None)
         runs = [bind_annotations(run, REPO / "configs/q1q5/scene_annotations_v1.json") for run in runs]
+        nl_clients = {}
         if agent_queue is not None:   # #601: default off; AMIDST_RECORDED_AGENT=openai binds the OpenAI-gateway Agent (no socket in this process)
-            from amidst.q1q5.openai_gateway import configure_environment
+            from amidst.q1q5.nl_query_parse import GatewayNlClient
+            from amidst.q1q5.openai_gateway import GatewayProvider, NL_API_MODEL, configure_environment
+
+            nl_model = os.environ.get('AMIDST_RECORDED_NL_OPENAI')
+            if nl_model == NL_API_MODEL:
+                nl_clients['API'] = GatewayNlClient(GatewayProvider(agent_queue, api_model=nl_model))
             runs = list(configure_environment(runs, agent_queue, service=self.agent_service(graphs, agent_scenes)))
         self.api = QAPI(runs, max_responses=512, max_media_refs=4096, rgb_api=self.rgb,
-                        camera_display_positions=self.positions, track_estimator=self.estimate)
+                        camera_display_positions=self.positions, track_estimator=self.estimate,
+                        nl_clients=nl_clients, nl_timeout_ms=8000)
         self.scenes = {r.catalog['scene_id'] for r in runs}
         self.shown_obs = {}
 
@@ -382,7 +391,13 @@ class Demo(P1):
         for row in value['runs']:
             run = self.api.runs[(row['scene_id'], row['run_id'])]
             row['region_graph'] = run.bindings.graphs.region
-            row['camera_map'] = self.api._camera_map(row['scene_id'], row['run_id'])
+            key = row['scene_id'], row['run_id']
+            row['camera_map'] = self.api._camera_map(*key)
+            row['core_tracking'] = {
+                # #823: a colour, region or mid-recording window reseeds through core_track on every recorded run.
+                'color_filter': key in self.core_track_keys or key in self.cross,
+                'select_observation': key in self.core_track_keys or key in self.cross,
+            }
         return value
 
     def authorize(self, token, scene, *, audit=False):
@@ -396,16 +411,31 @@ class Demo(P1):
         key = payload.get('scene_id'), payload.get('run_id')
         if action == 'q_track_boxes':
             return self.track_boxes(payload)
-        if action == 'q_core_track' and key in self.core_track_keys:
-            from amidst.q1q5.service_core_track import core_track
-            _safe_request(payload); self.authorize(payload['session_ref'], key[0])
+        if action == 'q_core_track' and (key in self.core_track_keys or key in self.cross):
             run = self.api.runs[key]
-            decider, why = self.track_decider(key, run) if payload.get('switch_mode') == 'AGENT_SEQUENTIAL' else (None, None)
-            doc = core_track(payload, run, decider=decider, unavailable_reason=why,
-                             demo_default=key[1] in {s['run_id'] for s in RUN_SPECS.values()},
-                             display_positions=self.positions.get(key))
-            self.remember_obs(payload['session_ref'], key, doc)
-            return self.with_estimate(key, doc)
+            _safe_request(payload); self.authorize(payload.get('session_ref'), key[0])
+            try:
+                normalized = validate_track_request(payload, region_ids=run.catalog['region_ids'],
+                    class_labels=run.catalog['class_labels'], class_aliases=run.catalog['class_aliases'],
+                    color_labels=run.catalog['color_labels'], clock_mapping=run.bindings.clock)
+                window = normalized['time']
+                if window:
+                    resolved = resolve_wall_range([run.bindings.clock], *window['wall_range'])
+                    if not resolved.coverage_complete:
+                        raise CoreRequestError('TIME_SCOPE_PARTIAL' if resolved.ranges else 'OUT_OF_RANGE')
+                dynamic_seed = (normalized['feature'] != {'class_label': 'person', 'color_label': None}
+                                or normalized['region_ids'] or bool(window and resolved.ranges[0].range_us[0]))
+                if key in self.core_track_keys or dynamic_seed:
+                    from amidst.q1q5.service_core_track import core_track
+                    eightcam = key[1] in {spec['run_id'] for spec in RUN_SPECS.values()}
+                    decider, why = self.track_decider(key, run) if payload.get('switch_mode') == 'AGENT_SEQUENTIAL' else (None, None)
+                    doc = core_track(payload, run, decider=decider, unavailable_reason=why,
+                                     demo_default=eightcam, display_positions=self.positions.get(key),
+                                     handoff_calibration=self.calibrations[key] if eightcam else None)
+                    self.remember_obs(payload['session_ref'], key, doc)
+                    return self.with_estimate(key, doc)
+            except CoreRequestError as exc:
+                raise APIError(str(exc)) from None
         if action != 'q_core_track' or key not in self.cross:
             if action == 'q_core_track':
                 require('manual_seed' not in payload, 'MANUAL_SEED_UNSUPPORTED')
@@ -426,12 +456,11 @@ class Demo(P1):
         require(0 <= stamp <= b.clock.duration_us, 'TIME_SCOPE')
         agent_mode = normalized.get('switch_mode') == 'AGENT_SEQUENTIAL'
         decider, why = self.track_decider(key, run) if agent_mode else (None, None)
-        ms = normalized.get('manual_seed')
-        if ms is not None:
-            require(any(t.track_ref == ms['track_ref'] for t in self.cross[key]) and ms['at_us'] <= stamp, 'MANUAL_SEED_UNKNOWN')
+        ms = resolve_manual_seed(normalized.get('manual_seed'), self.cross[key], stamp)
         doc, _, _ = cross_response(self.cross[key], self.transitions, as_of_us=stamp,
             parameters=self.cross_params, clock_mapping_sha256=b.clock_sha256, decider=decider,
-            manual=(ms['track_ref'], ms['at_us']) if ms else None)
+            manual=(ms['track_ref'], ms['at_us']) if ms else None,
+            start_with_manual=bool(ms and 'observation_id' in ms))
         if ms is not None:
             doc['manual_seed'] = dict(ms, applied=any(r.get('reason') == 'OPERATOR_SELECTION' for r in doc['association_audit']))
         if agent_mode:   # F3 (#657): which decisions the Agent made and whether they were adopted (association_audit has every row)

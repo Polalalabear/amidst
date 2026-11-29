@@ -1,0 +1,649 @@
+#!/usr/bin/env python3
+"""Build the experiment data pack in report/data/ from merged documents on main.
+
+Every number is read from a committed document and checked against its source text:
+- table rows are parsed from Markdown tables (path + line number recorded);
+- prose numbers are located with an exact text fragment that must appear in the file.
+If a fragment or row is missing the build fails, so no number can enter the pack
+without a source. GT, raw images and model outputs are never read (only documents).
+
+Usage:  python report/data/build_data.py        (writes report/data/*.csv, *.json)
+        python report/data/build_data.py --check (rebuild in memory, fail if files differ)
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import io
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+OUT = ROOT / "report" / "data"
+
+F4 = "docs/operations/F4_E3_REPORT_658.md"
+E5 = "docs/operations/E5_REPORT_20261123.md"
+RUN732 = "docs/operations/EXP_RUN_732_20261127.md"
+E6REC = "docs/evaluation/E6_EXECUTION_RECORD_V1.md"
+E6ANS = "docs/evaluation/E6_ANSWER_TABLE_20261124.md"
+E6PLAN = "docs/evaluation/E6_PLAN_20261124.md"
+E7 = "docs/evaluation/E7_LAYA_ANALYSIS_20261128.md"
+E8D = "docs/evaluation/E8_DESIGN_V1.md"
+E8R = "docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md"
+E8REPRO = "docs/operations/E8_REPRO_20261128.md"
+E7SPEC = "docs/evaluation/E7_COLAB_UPLOAD_PACK_SPEC_V1.md"
+SPEC = "docs/specs/REPORT_DELIVERABLE_SPEC.md"
+PSPEC = "docs/specs/Q1Q5_PRODUCT_SPEC.md"
+E3CASES = "docs/operations/E3_CASES_20261122.md"
+E3PRE = "docs/evaluation/E3_PREREGISTRATION_20261122.md"
+Q13 = "docs/evaluation/Q1Q3_FUNCTIONAL_20_20261124.md"
+VEGA_RESULT = "report/data/e8_vega_results.json"
+
+_cache: dict[str, list[str]] = {}
+SOURCES: list[dict] = []  # number -> file -> line
+
+
+def lines(path: str) -> list[str]:
+    if path not in _cache:
+        _cache[path] = (ROOT / path).read_text(encoding="utf-8").splitlines()
+    return _cache[path]
+
+
+def find(path: str, fragment: str) -> int:
+    for i, line in enumerate(lines(path), 1):
+        if fragment in line:
+            return i
+    raise SystemExit(f"SOURCE MISSING: {path!r} has no line containing {fragment!r}")
+
+
+def cite(key: str, value, path: str, fragment: str, note: str = ""):
+    """Record a prose number. `fragment` must appear verbatim in the source line."""
+    ln = find(path, fragment)
+    SOURCES.append({"key": key, "value": value, "path": path, "line": ln, "evidence": fragment, "note": note})
+    return value
+
+
+def cells(line: str) -> list[str]:
+    return [c.strip() for c in line.strip().strip("|").split("|")]
+
+
+def row(path: str, first: str, *, after: str | None = None) -> tuple[list[str], int]:
+    """Return the cells of the first table row whose first cell equals `first` (after a heading fragment)."""
+    start = find(path, after) if after else 0
+    for i, line in enumerate(lines(path)[start:], start + 1):
+        if line.startswith("|"):
+            c = cells(line)
+            if c and c[0].replace("**", "") == first:
+                return c, i
+    raise SystemExit(f"ROW MISSING: {path!r} row {first!r} after {after!r}")
+
+
+def num(s: str):
+    s = s.replace("**", "").replace("%", "").strip()
+    m = re.match(r"^[−+-]?\d+(?:\.\d+)?", s.replace("−", "-"))
+    if not m:
+        return None
+    v = float(m.group(0).replace("−", "-"))
+    return int(v) if re.fullmatch(r"[−+-]?\d+", m.group(0)) else v
+
+
+def frac(s: str) -> tuple:
+    m = re.match(r"^\**(\d+(?:\.\d+)?)/(\d+)", s.replace(" ", ""))
+    return (num(m.group(1)), int(m.group(2))) if m else (None, None)
+
+
+def table_cite(prefix: str, path: str, ln: int, fields: dict):
+    for k, v in fields.items():
+        if v is not None:
+            SOURCES.append({"key": f"{prefix}.{k}", "value": v, "path": path, "line": ln,
+                            "evidence": "table row", "note": ""})
+
+
+# ---------------------------------------------------------------- group results
+GROUP_COLS = ["experiment", "experiment_name", "dataset", "group", "group_desc", "status", "n_segments", "k",
+              "follow_rate", "wrong_person_s", "wrong_camera_s", "lost_s", "blind_false_lock_s",
+              "dp_correct", "dp_total", "top1", "top3", "source_path", "source_line"]
+GROUPS: list[dict] = []
+
+
+def add_group(exp, name, dataset, group, desc, status, path, ln, **v):
+    rec = {c: "" for c in GROUP_COLS}
+    rec.update(experiment=exp, experiment_name=name, dataset=dataset, group=group, group_desc=desc, status=status,
+               source_path=path, source_line=ln)
+    rec.update({k: ("" if x is None else x) for k, x in v.items()})
+    GROUPS.append(rec)
+    table_cite(f"{exp}.{group}", path, ln, {k: x for k, x in v.items() if k not in ("k",)})
+
+
+HARD16 = "困難劇本 16 段（68 個決策點）"
+NAME_E3 = "困難劇本對照實驗（依附整合）"
+NAME_E5 = "困難劇本對照實驗（完全開放 Agent）"
+NAME_E6 = "去錨定實驗"
+NAME_E7 = "本機決策器延遲實驗"
+NAME_E8 = "資訊分級公平對照實驗"
+NAME_VEGA = "視覺輪巡實驗"
+
+
+def build_groups():
+    desc = {"B1": "規則追蹤與換鏡（基準）", "B2": "規則＋空間排序（只改搜尋排序）",
+            "A1": "看圖 Agent，無場景資訊（離線，K=3）", "A2": "看圖 Agent＋場景資訊（離線，K=3）",
+            "A3": "看圖 Agent＋場景資訊（模擬即時，K=3；9 段）"}
+    for g in ("B1", "B2", "A1", "A2", "A3"):
+        c, ln = row(F4, g, after="## 2. 各組合計")
+        dp, dpt = frac(c[6]); t1, t1n = frac(c[7]); t3, _ = frac(c[8])
+        add_group("E3", NAME_E3, HARD16, g, desc[g], "FORMAL" if g != "A3" else "EXPLORATORY", F4, ln,
+                  n_segments=num(c[1]), k=1 if g.startswith("B") else 3, wrong_person_s=num(c[2]),
+                  follow_rate=num(c[3]), lost_s=num(c[4]), blind_false_lock_s=num(c[5]), dp_correct=dp,
+                  dp_total=dpt, top1=c[7], top3=c[8])
+    c, ln = row(E5, "AO（K=3 平均）")
+    add_group("E5", NAME_E5, HARD16, "AO", "完全開放 Agent，離線同步（K=3）", "FORMAL", E5, ln,
+              n_segments=16, k=3, wrong_person_s=num(c[2]), follow_rate=num(c[3]), lost_s=num(c[4]),
+              blind_false_lock_s=num(c[5]), dp_correct=frac(c[6])[0], dp_total=68, top1=c[7], top3=c[8])
+    for first, g, d, st in [("AO-L（模擬即時，K=1）", "AO-L", "完全開放 Agent，模擬即時（K=1，含實測延遲）", "FORMAL"),
+                            ("AO-L 延遲歸零（近似）", "AO-L_zero_latency", "AO-L 答案改為即時套用（近似重算）", "DIAGNOSTIC")]:
+        c, ln = row(RUN732, first, after="### 彙總數字")
+        add_group("E5", NAME_E5, HARD16, g, d, st, RUN732, ln, n_segments=16, k=1, follow_rate=num(c[1]),
+                  wrong_person_s=num(c[2]), lost_s=num(c[3]), blind_false_lock_s=num(c[4]),
+                  dp_correct=frac(c[5])[0], dp_total=68)
+    for first, g, d in [("R-N 主要 UNCERTAIN", "R-N", "規則決策＋中性追蹤器（事後描述）"),
+                        ("R-N 敏感度 NOT_VISIBLE", "R-N_NOT_VISIBLE", "R-N 敏感度版本（無候選時清除）")]:
+        c, ln = row(E6ANS, first)
+        add_group("E6", NAME_E6, HARD16 + "，事後描述", g, d, "DESCRIPTIVE", E6ANS, ln, n_segments=16, k=1,
+                  wrong_person_s=num(c[1]), blind_false_lock_s=num(c[2]), lost_s=num(c[3]), follow_rate=num(c[4]))
+    e6desc = {"B1": "規則追蹤與換鏡（基準）", "AO_ORIG": "原版開放 Agent", "DEANCHOR": "去錨定 Agent",
+              "DEANCHOR_HIST_SUM": "去錨定＋結構化歷史＋來源摘要（選定組）",
+              "＋NO_IMAGE（探索性）": "選定組去掉影像（消融，探索性）",
+              "＋NO_SPATIAL（探索性）": "選定組去掉空間資訊（消融，探索性）",
+              "AO_ORIG（敏感度，D406）": "原版開放 Agent（網路故障重跑的敏感度分析）"}
+    gname = {"＋NO_IMAGE（探索性）": "NO_IMAGE", "＋NO_SPATIAL（探索性）": "NO_SPATIAL",
+             "AO_ORIG（敏感度，D406）": "AO_ORIG_sensitivity"}
+    for first, d in e6desc.items():
+        c, ln = row(E6REC, first, after="## R3. 指標")
+        g = gname.get(first, first)
+        st = "EXPLORATORY" if "探索" in first else ("SENSITIVITY" if "敏感" in first else "FORMAL")
+        add_group("E6", NAME_E6, "新劇本 12 段（48 個決策點）", g, d, st, E6REC, ln, n_segments=12,
+                  k=1 if g == "B1" else 3, follow_rate=num(c[1]), wrong_person_s=num(c[2]), lost_s=num(c[3]),
+                  blind_false_lock_s=num(c[4]), dp_correct=round(num(c[5]) * 48), dp_total=48)
+    for first, g, d in [("B1 規則", "B1", "規則追蹤與換鏡（基準）"),
+                        ("AOL（GPT，約 4.8 s 延遲）", "AO-L", "完全開放 Agent 模擬即時（雲端 API）"),
+                        ("laya_text", "laya_text", "本機決策器 laya（文字版），每 2 s 詢問"),
+                        ("laya_typed", "laya_typed", "本機決策器 laya（typed 版），每 2 s 詢問")]:
+        c, ln = row(E7, first, after="## 1. 錯誤秒數拆分")
+        add_group("E7", NAME_E7, HARD16, g, d, "EXPLORATORY" if g.startswith("laya") else "REFERENCE", E7, ln,
+                  n_segments=16, wrong_camera_s=num(c[1]), wrong_person_s=num(c[3]), lost_s=num(c[4]),
+                  blind_false_lock_s=num(c[5]), follow_rate=num(c[6]), dp_correct=frac(c[7])[0], dp_total=68)
+    for first, g, d in [("永遠選清單第一個（`a_first`）", "ALWAYS_FIRST", "合成答案：永遠選清單第一個"),
+                        ("永遠選第一個紅色（`b_first_red`）", "FIRST_RED", "合成答案：永遠選第一個紅色候選"),
+                        ("隨機（3 個種子平均）", "RANDOM", "合成答案：隨機（3 個種子平均）")]:
+        c, ln = row(E7, first, after="## 4. E8 W2")
+        add_group("E7", NAME_E7, HARD16 + "，合成答案基準", g, d, "EXPLORATORY", E7, ln, n_segments=16,
+                  follow_rate=num(c[1]), wrong_person_s=num(c[2]), blind_false_lock_s=num(c[3]),
+                  dp_correct=num(c[4].split("/")[0]), dp_total=68)
+    e8 = [("B1", "B1", "規則追蹤與換鏡（基準）", "FORMAL"),
+          ("B1 + FIRST_RED", "B1+FIRST_RED", "交接點改用規則底線：第一個紅色", "EXPLORATORY"),
+          ("B1 + NEAREST_RED", "B1+NEAREST_RED", "交接點改用規則底線：最近的紅色", "EXPLORATORY"),
+          ("B1 + laya_text@L2", "B1+laya_text@L2", "交接點詢問 laya（文字版），資訊 L2", "EXPLORATORY"),
+          ("B1 + laya_typed@L2（SELECTED）", "B1+laya_typed@L2", "交接點詢問 laya（typed 版），資訊 L2，立即採用", "EXPLORATORY"),
+          ("B1 + laya_typed@L2（實測延遲）", "B1+laya_typed@L2_measured", "同上，以實測延遲套用", "EXPLORATORY"),
+          ("B1 + Qwen 3B@L2", "B1+Qwen3B@L2", "交接點詢問 Qwen2.5-VL-3B，資訊 L2", "EXPLORATORY"),
+          ("B1 + Qwen 7B@L3", "B1+Qwen7B@L3", "交接點詢問 Qwen2.5-VL-7B，資訊 L3", "EXPLORATORY")]
+    for first, g, d, st in e8:
+        c, ln = row(E8R, first, after="## 完整追蹤與切鏡")
+        add_group("E8", NAME_E8, "困難劇本 16 段＋新劇本 12 段（28 段，116 個決策點）", g, d, st, E8R, ln,
+                  n_segments=28, follow_rate=round(num(c[1]) / 100, 4), wrong_person_s=num(c[2]),
+                  wrong_camera_s=num(c[3]), lost_s=num(c[4]), blind_false_lock_s=num(c[5]),
+                  dp_correct=num(c[6]), dp_total=116)
+    for g, d in [("B1", "規則追蹤與換鏡（同時點參照）"), ("VEGA", "Laya Vega 視覺輪巡（1 Hz）")]:
+        rec = {c: "" for c in GROUP_COLS}
+        rec.update(experiment="E8_VEGA", experiment_name=NAME_VEGA, dataset="E3-C2、E3-C1、E6-S03（3 段）",
+                   group=g, group_desc=d, status="PENDING", n_segments=3, source_path=VEGA_RESULT, source_line="")
+        GROUPS.append(rec)
+
+
+# ---------------------------------------------------------------- hard-scenario per segment
+SEG_COLS = ["segment", "category", "group", "k", "wrong_person_s", "follow_rate", "lost_s", "blind_false_lock_s",
+            "dp_correct", "dp_total", "wrong_switches", "total_switches", "source_path", "source_line"]
+
+
+def build_segments():
+    out = []
+    start = find(F4, "## 3. 逐段結果")
+    for i, line in enumerate(lines(F4)[start:], start + 1):
+        if line.startswith("## 4"):
+            break
+        if line.startswith("| E3-"):
+            c = cells(line)
+            dp, dpt = frac(c[8]); sw = c[9].split("/")
+            out.append({"segment": c[0], "category": c[1], "group": c[2], "k": num(c[3]), "wrong_person_s": num(c[4]),
+                        "follow_rate": num(c[5]), "lost_s": num(c[6]), "blind_false_lock_s": num(c[7]),
+                        "dp_correct": dp, "dp_total": dpt, "wrong_switches": num(sw[0]), "total_switches": num(sw[1]),
+                        "source_path": F4, "source_line": i})
+    assert len(out) == 73, len(out)  # 9 segments x 5 groups + 7 segments x 4 groups (A3 only on 9)
+    return out
+
+
+# ---------------------------------------------------------------- local-model single-point table
+def build_single_point():
+    out = []
+    levels = ["L0", "L0c", "L1", "L2", "L3", "L4"]
+    for first in ("laya_text", "laya_typed", "Qwen 3B", "Qwen 7B"):
+        c, ln = row(E8R, first, after="## 單點判斷")
+        for lv, v in zip(levels, c[1:7]):
+            val = num(v)
+            out.append({"model": first, "level": lv, "correct_majority": "" if val is None else val, "total": 116,
+                        "note": "p0 only" if "p0" in v else ("not run" if val is None else ""),
+                        "scoring": "E8 Mac scorer (NO_SEED not applied)", "source_path": E8R, "source_line": ln})
+            if val is not None:
+                SOURCES.append({"key": f"E8.single.{first}.{lv}", "value": val, "path": E8R, "line": ln,
+                                "evidence": "table row", "note": ""})
+    ln = find(E8R, "B1 為 54/116")
+    for name, v in (("B1 (KEEP)", 54), ("FIRST_RED", 46), ("NEAREST_RED", 56)):
+        out.append({"model": name, "level": "rule", "correct_majority": v, "total": 116, "note": "",
+                    "scoring": "E8 Mac scorer (NO_SEED not applied)", "source_path": E8R, "source_line": ln})
+    cite("E8.single.B1", 54, E8R, "B1 為 54/116")
+    cite("E8.single.FIRST_RED", 46, E8R, "`FIRST_RED` 為 46/116")
+    cite("E8.single.NEAREST_RED", 56, E8R, "`NEAREST_RED` 為 56/116")
+    ln = find(SPEC, "主組改為 `laya_typed@L1`（55/116）")
+    out.append({"model": "laya_typed", "level": "L1", "correct_majority": 55, "total": 116,
+                "note": "design-rule rescoring: 8 NO_SEED points counted wrong; primary group per ruling",
+                "scoring": "E8 design §2.2 (NO_SEED counted wrong)", "source_path": SPEC, "source_line": ln})
+    cite("E8.single.laya_typed.L1.noseed", 55, SPEC, "主組改為 `laya_typed@L1`（55/116）")
+    return out
+
+
+def build_e6_components():
+    out = []
+    for hyp in ("P1", "P2"):
+        c, ln = row(E6REC, hyp, after="### R1.1")
+        for comp, v in zip(("C1 錯人秒差（s）", "C2 跟對率差", "C3 決策點正確率差", "C4 盲區誤鎖秒差（s）"), c[2:6]):
+            out.append({"hypothesis": hyp, "comparison": c[1], "component": comp, "estimate": num(v),
+                        "source_path": E6REC, "source_line": ln})
+            SOURCES.append({"key": f"E6.{hyp}.{comp.split()[0]}", "value": num(v), "path": E6REC, "line": ln,
+                            "evidence": "table row", "note": ""})
+    start = find(E6REC, "各元件的符號翻轉")
+    for comp in ("C1", "C2", "C3", "C4"):
+        c, ln = row(E6REC, comp, after="各元件的符號翻轉")
+        for hyp, p, ci in (("P1", c[1], c[2]), ("P2", c[3], c[4])):
+            for r in out:
+                if r["hypothesis"] == hyp and r["component"].startswith(comp):
+                    r["p_flip"] = num(p); r["ci_97_5"] = ci; r["ci_source_line"] = ln
+    return out
+
+
+# ---------------------------------------------------------------- hypotheses
+HYP_COLS = ["experiment", "experiment_name", "hypothesis", "comparison", "metric", "estimate", "interval",
+            "p_value", "method", "verdict", "source_path", "source_line"]
+
+
+def build_hypotheses():
+    H = []
+
+    def h(exp, name, hyp, comp, metric, est, ci, p, method, verdict, path, frag):
+        ln = find(path, frag)
+        H.append(dict(zip(HYP_COLS, [exp, name, hyp, comp, metric, est, ci, p, method, verdict, path, ln])))
+        SOURCES.append({"key": f"{exp}.{hyp}.{metric}", "value": est, "path": path, "line": ln, "evidence": frag,
+                        "note": verdict})
+
+    boot = "段群集 bootstrap 95% 區間；McNemar（決策點）"
+    h("E3", NAME_E3, "H1", "A2 − B1（離線）", "錯人秒差", "+129.8 s", "[36.2, 218.5]", "McNemar p = 0.648",
+      boot, "不成立", F4, "錯人秒差（A2 − B1）= +129.8 s，95% 區間 [36.2, 218.5]")
+    h("E3", NAME_E3, "H1", "A2 − B1（離線）", "跟對率差", "−0.094", "[−0.232, 0.032]", "", boot, "不成立", F4,
+      "跟對率差 −0.094 [−0.232, 0.032]")
+    h("E3", NAME_E3, "H1-secondary", "A3 − B1（模擬即時，9 段）", "錯人秒差", "+4.3 s", "[−12.4, 23.6]",
+      "McNemar p = 1.0", boot, "探索性", F4, "錯人秒差 +4.3 s [−12.4, 23.6]")
+    h("E3", NAME_E3, "H2", "A1 − B1", "錯人秒差", "+145.1 s", "[58.7, 233.7]", "", boot, "不成立", F4,
+      "A1 − B1：+145.1 s [58.7, 233.7]")
+    h("E3", NAME_E3, "H4", "A2 vs A1（重新出現點 top-1）", "A2 top-1", "3/111", "", "", "隨機期望 0.125",
+      "不成立", F4, "A2 top-1 = 3/111")
+    h("E5", NAME_E5, "H8a", "AO − B1", "錯人秒差", "+129.1 s", "[55.2, 193.1]", "McNemar p = 0.019（偏向規則）",
+      boot, "不成立", E5, "錯人秒差 +129.1 s，95% 區間 [55.2, 193.1]")
+    h("E5", NAME_E5, "H8a", "AO − B1", "跟對率差", "−0.107", "[−0.200, −0.003]", "", boot, "不成立", E5,
+      "跟對率差 −0.107 [−0.200, −0.003]")
+    h("E5", NAME_E5, "H8b", "AO − B1", "盲區誤鎖秒差", "+65.5 s", "[39.7, 91.3]", "", boot, "不成立", E5,
+      "盲區誤鎖秒差 +65.5 s [39.7, 91.3]")
+    h("E5", NAME_E5, "H8c", "AO vs B1", "top-1 命中率差", "+0.009", "[−0.157, +0.172]", "", boot, "無法判斷", E5,
+      "差 +0.009，區間 [−0.157, +0.172]")
+    h("E5", NAME_E5, "H8d", "AO-L − B1（K=1）", "跟對率差", "−0.511", "[−0.617, −0.420]",
+      "McNemar p = 4.8e-7（偏向規則）", boot, "不成立", E5, "跟對率差 −0.511，95% 區間 [−0.617, −0.420]")
+    iut = "四元件單尾符號翻轉、交集－聯集檢定取 max p；Holm（0.0125／0.025）"
+    h("E6", NAME_E6, "P1", "DEANCHOR − AO_ORIG", "p_h（IUT max）", "0.75", "", "p_neg = 1.0", iut, "無法判斷", E6REC,
+      "| P1 | DEANCHOR − AO_ORIG | −3.600 | −0.013 | −0.021 | −0.400 | 0.75 | 1.0 |")
+    h("E6", NAME_E6, "P2", "DEANCHOR_HIST_SUM − B1", "p_h（IUT max）", "0.9990234375", "",
+      "p_neg = 0.009765625", iut, "不成立", E6REC,
+      "| P2 | DEANCHOR_HIST_SUM − B1 | 4.067 | −0.131 | −0.333 | 22.867 | 0.9990234375 | 0.009765625 |")
+    h("E8", NAME_E8, "H2", "B1+laya_typed@L2 − B1（非劣性，探索性）", "跟對率差（家族平均）", "−11.81 個百分點",
+      "容許 −5 個百分點", "Holm 調整後 p = 0.9750", "三元件平移容許值後單尾符號翻轉；Holm m=5",
+      "L2 探索性；設計主組 L1 未檢定", E8R, "SELECTED 跟對率差為 −11.81 個百分點")
+    h("E8", NAME_E8, "H1a–d", "模型@L2/L3 − FIRST_RED（單點）", "Holm 調整後 p", "0.8767／0.2325／0.8767／0.8767", "",
+      "", "家族層級符號翻轉；Holm m=5", "無法判斷", E8R, "調整後 p 依序為 0.8767、0.2325、0.8767、0.8767")
+    h("E8", NAME_E8, "S2", "laya_typed@L2 − NEAREST_RED（單點）", "多數決正確差", "+0.86 個百分點", "",
+      "Holm 調整後 p = 1.000", "家族層級符號翻轉；Holm m=13", "無法判斷", E8R, "多 0.86 個百分點，S2 的 Holm 調整後 p=1.000")
+    return H
+
+
+# ---------------------------------------------------------------- latency, cost, misc prose numbers
+def build_latency():
+    L = []
+
+    def l(exp, group, metric, value, path, frag, platform):
+        ln = find(path, frag)
+        L.append({"experiment": exp, "group": group, "metric": metric, "value": value, "platform": platform,
+                  "source_path": path, "source_line": ln})
+        SOURCES.append({"key": f"{exp}.{group}.{metric}", "value": value, "path": path, "line": ln, "evidence": frag,
+                        "note": ""})
+
+    api = "OpenAI API（gpt-6.1-terra），Mac 執行"
+    l("E3", "A2", "model latency p50/p95", "4.9 / 10.7 s", F4, "| A2 | 1684 | 1423 | 103 | 155 | — | 3 | 4.9／10.7 s |", api)
+    l("E5", "AO", "model latency p50/p95", "4557 / 11052 ms", E5, "| 模型延遲 p50／p95 | 4557／11052 ms |", api)
+    l("E5", "AO-L", "model latency p50/p95", "4784 / 10524 ms", E5, "模型延遲 p50／p95 = 4784／10524 ms", api)
+    l("E5", "AO-L", "expired answers", "98/186", E5, "98 次（52.7%）答案過期（EXPIRED）", api)
+    l("E8", "laya_typed@L2", "measured latency p50/p95", "41 / 44 ms", E8R, "p50 **41 ms**、p95 **44 ms**",
+      "Colab NVIDIA L4, bf16")
+    l("E8", "laya_typed@L2", "first-call latency", "11.433 s", E8R, "第一次詢問耗時 11.433 秒", "Colab NVIDIA L4, bf16")
+    l("E8", "Qwen7B@L3", "recorded inference p50/p95", "1.057 / 1.201 s", E8R, "p50 1.057 秒、p95 1.201 秒",
+      "Colab NVIDIA L4, bf16")
+    l("E8", "laya_typed@L2", "530 calls total model time", "36.97 s", E8R, "530 次呼叫合計 36.97 秒",
+      "Colab NVIDIA L4, bf16")
+    return L
+
+
+def build_costs():
+    C = []
+
+    def c(exp, item, usd, basis, path, frag):
+        ln = find(path, frag)
+        C.append({"experiment": exp, "item": item, "usd": usd, "basis": basis, "source_path": path, "source_line": ln})
+        SOURCES.append({"key": f"cost.{exp}.{item}", "value": usd, "path": path, "line": ln, "evidence": frag,
+                        "note": basis})
+
+    c("E3", "正式執行合計（含重跑）", 27.28, "ApiGuard 帳本", F4, "| **F4 合計** | **27.28** |")
+    c("E5", "AO 正式合計", 19.132, "ApiGuard 帳本上界（未計快取折扣）", E5, "**19.132**（帳本上界")
+    c("E5", "AO 實際估算", 7.5, "由平台帳單反推的估算（範圍 2.6–19.1）", E5, "AO 的實際花費估算約 USD 7.5")
+    c("E5", "AO-L", 1.931, "ApiGuard 帳本上界", E5, "**USD 1.931**")
+    c("E6", "新增合計（診斷＋正式＋消融）", 32.571, "ApiGuard 估計", E6REC, "| **新增合計（ApiGuard 估計）** | **32.571** |")
+    c("ALL", "累計（ApiGuard 估計）", 70.741, "ApiGuard 估計", E6REC, "| **累計（ApiGuard 估計）** | **70.741** |")
+    c("ALL", "累計（平台對帳）", 48.22, "OpenAI 平台讀數（取代上列估計）", E6REC, "累計 48.22，取代上面的估計值")
+    c("E7/E8", "本機模型推論", 0, "Colab 運算由使用者負擔，無付費 API", E7SPEC, "**No paid API calls** in Colab")
+    return C
+
+
+def build_misc():
+    cite("corpus.hard.segments", 16, F4, "16 段、68 個決策點")
+    cite("corpus.hard.dp", 68, F4, "16 段、68 個決策點")
+    cite("corpus.hard.visible_s", 825.6, E6ANS, "可見分母 825.6 s")
+    cite("corpus.hard.total_s", 1044.6, E6ANS, "全段 1044.6 s")
+    cite("corpus.hard.reappear", 37, F4, "37 個重新出現點")
+    cite("corpus.e6.segments", 12, E6REC, "$M=12$、$N_{\\text{dp}}=48$")
+    cite("corpus.e6.dp", 48, E6REC, "$M=12$、$N_{\\text{dp}}=48$")
+    cite("corpus.e8.dp", 116, E8D, "| 合計 | 28 | 16 | **116** |")
+    cite("corpus.e8.families", 16, E8D, "| 合計 | 28 | 16 | **116** |")
+    cite("corpus.cameras", 8, E3CASES, "complete eight-camera grids")
+    cite("corpus.fps", 5, E3CASES, "320x180 RGB, 5 Hz")
+    cite("corpus.first9.seconds", 419.6, E3CASES, "Total: 419.6 s")
+    cite("e3.a2.calls", 1684, F4, "A2 1684 次／16 段")
+    cite("e3.a2.adopted", 1423, F4, "A2 1423/1684")
+    cite("e3.a2.wrongcam_select", 478, F4, "約 **478 次（34%）**")
+    cite("e3.a2.not_visible", 62, F4, "只有 62 次是 `NOT_VISIBLE`")
+    cite("e3.wrong_switch.B1", 19.0, F4, "B1 19.0／150.0")
+    cite("e3.wrong_switch.A2", 79.7, F4, "A2 79.7／296.3")
+    cite("w1.f1.agent", 0.887, F4, "IoU 準則 F1 0.887，規則 0.518")
+    cite("w1.f1.rule", 0.518, F4, "IoU 準則 F1 0.887，規則 0.518")
+    cite("e3.c_wrong.B1", 67.6, F4, "C 類錯人秒大增（67.6 → 151.3）")
+    cite("e3.c_wrong.A2", 151.3, F4, "C 類錯人秒大增（67.6 → 151.3）")
+    cite("e3.a2_cap_code", 73.4, F4, "總量 **73.4 s**")
+    cite("e5.ao.calls", 1848, E5, "| 呼叫 | 1848（全部有效；套用 1834） |")
+    cite("e5.ao.select", 1633, E5, "SELECT 1633、OWN_BOX 132、NOT_VISIBLE 74")
+    cite("e5.ao.not_visible", 74, E5, "SELECT 1633、OWN_BOX 132、NOT_VISIBLE 74")
+    cite("e5.aol.zero.follow_gain", 0.3260, RUN732, "跟對率 +0.3260")
+    cite("e6.ans.box_on_target", "1036/1765", E6ANS, "**1036/1765**")
+    cite("e6.ans.self_continue", "254/304", E6ANS, "**254/304**")
+    cite("e6.full_dp.B1", 0.7083, RUN732, "B1 0.7083、AO_ORIG 0.375、DEANCHOR 0.3542、DEANCHOR_HIST_SUM 0.375")
+    cite("e6.selected", "DEANCHOR_HIST_SUM", E6REC, "| SELECTED_AGENT | `DEANCHOR_HIST_SUM`")
+    cite("e6.diag.wp.DEANCHOR_HIST_SUM", 11.6, E6REC, "選組在第 1 層（錯人秒，容許差 1.0 s）就結束：最低值 11.6")
+    cite("e6.no_seed_segments", "S04/S07", E6REC, "S04／S07 所有組無種子")
+    cite("e7.first_option.text", "72%", E7, "72%（3,632/5,043）")
+    cite("e7.first_option.typed", "65%", E7, "65%（3,330/5,116）")
+    cite("e7.snap.correct.text", 2058, E7, "| 正確數（共 5,120） | 2,058 | 2,161 | 2,037 | 2,516 |")
+    cite("e7.snap.correct.typed", 2161, E7, "| 正確數（共 5,120） | 2,058 | 2,161 | 2,037 | 2,516 |")
+    cite("e7.snap.correct.first", 2037, E7, "| 正確數（共 5,120） | 2,058 | 2,161 | 2,037 | 2,516 |")
+    cite("e7.snap.correct.first_red", 2516, E7, "| 正確數（共 5,120） | 2,058 | 2,161 | 2,037 | 2,516 |")
+    cite("e7.extra_wrong.text", 261.2, E7, "laya_text 比 B1 多錯 261.2 s，其中 207.0 s（79%）是錯鏡頭")
+    cite("e7.extra_wrongcam_share.text", "79%", E7, "laya_text 比 B1 多錯 261.2 s，其中 207.0 s（79%）是錯鏡頭")
+    cite("e7.extra_wrongcam_share.typed", "86%", E7, "laya_typed 多錯 209.8 s，其中 180.2 s（86%）是錯鏡頭")
+    cite("e7.blind_selected", "982/993", E7, "laya 在 982／993 個裡選了人")
+    cite("e7.requests", 5223, E7, "5,223 筆逐 tick 請求的 `image_paths` 全是空的")
+    cite("e7.multi_red", 4817, E7, "5,223 個快照中有 4,817 個有 ≥2 個紅色候選")
+    cite("e8.r1.answers", 7424, E8R, "64 個單點 checkpoint 共 7,424 筆作答")
+    cite("e8.r1.hardware", "NVIDIA L4, bf16", E8R, "執行紀錄是 NVIDIA L4、bf16")
+    cite("e8.extra_wrongcam", 228.0, E8R, "比 B1 多 **300.8 秒錯人、228.0 秒錯鏡**")
+    cite("e8.extra_wrong", 300.8, E8R, "比 B1 多 **300.8 秒錯人、228.0 秒錯鏡**")
+    cite("e8.wrongcam_share", "75.8%", E8R, "選錯鏡頭佔 SELECTED 新增錯人秒的 75.8%")
+    cite("e8.qwen3b.not_visible", "520/634", E8R, "634 次介入中有 520 次回答 `NOT_VISIBLE`")
+    cite("e8.qwen3b.visible_nv_L0c", "321/327", E8R, "**321/327 筆可見情境**")
+    cite("e8.order_agree.laya_typed", "66/116", E8R, "L2 有 66/116 點作答一致")
+    cite("e8.order_agree.nearest_red", "114/116", E8R, "`NEAREST_RED` 有 114/116 點一致")
+    cite("e8.early.counts", "17/62/30", E8R, "17 點較早、62 點同時、30 點較晚")
+    cite("e8.c2.wrongcam_s", 11.6, E8R, "共 58 tick、11.6 秒")
+    cite("q13.parse", "14/20", Q13, "**逐句符合原預期 14/20**")
+    cite("q13.retrieval", "7/7", Q13, "真正執行的7題全部符合已提交答案")
+    cite("scorer.sha256", "acacce396f27e0d7c8bf03d527b22272f2622376ed4a43ae6db0842353f87d08", F4,
+         "`acacce396f27e0d7c8bf03d527b22272f2622376ed4a43ae6db0842353f87d08`")
+    cite("gate_m", 4.0, "scripts/evaluation/e3_f4_run.py", "'gate_m': 4.0")
+    cite("min_score", 0.15, "scripts/evaluation/e3_f4_run.py", "'min_score': .15")
+    cite("tick_us", 200000, "scripts/evaluation/e3_f4_run.py", "TICK_US = 200_000")
+    cite("e6.tol.wp", 14.0, E8D, "錯人秒差總和 ≤ +14.0 s")
+    cite("e8.tol.fl", 5.0, E8D, "盲區誤鎖秒差總和 ≤ +5.0 s（同 E6 C4）")
+    cite("e7.snap.total", 5120, E7, "| 正確數（共 5,120） |")
+    cite("e8.s2.pp_over_nearest", 0.86, E8R, "多 0.86 個百分點，S2 的 Holm 調整後 p=1.000")
+    cite("e8.s2.holm_p", "1.000", E8R, "多 0.86 個百分點，S2 的 Holm 調整後 p=1.000")
+    cite("e8.noseed_points", 8, SPEC, "把 8 個 `NO_SEED` 點計為錯")
+    cite("e8.qwen3b.interventions", 634, E8R, "634 次介入中有 520 次回答 `NOT_VISIBLE`")
+    cite("e6.P2.p_neg", 0.009765625, RUN732, "$p^{neg}$ 0.009765625")
+    cite("e3.recheck_s", 4, F4, "RECHECK（每 4 s）")
+    cite("e5.poll_s", 2.0, E5, "poll 2.0 s、`E5_EXTRA` 提示")
+    cite("e5.aol.latency_p50_ms", 4784, E5, "模型延遲 p50／p95 = 4784／10524 ms")
+
+
+# ---------------------------------------------------------------- evidence index, hardware, scoring
+def build_evidence():
+    E = []
+
+    def e(exp, path_rel, kind, sha, count_size, rebuild, src, frag):
+        ln = find(src, frag)
+        E.append({"experiment": exp, "local_path": path_rel, "kind": kind, "sha256": sha, "count_size": count_size,
+                  "rebuildable": rebuild, "source_path": src, "source_line": ln})
+
+    e("E3", "local/evidence/f4-658-20261122/MANIFEST.sha256", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
+      "86899282f5e1d14a17a998c933d8f1407cc165042e0997b0d5ca414b66bc13a5", "407 files, 51 MB",
+      "否（模型答案每次不同）", F4, "86899282f5e1d14a17a998c933d8f1407cc165042e0997b0d5ca414b66bc13a5")
+    e("E3", "local/evidence/f4-658-20261122/report-v2.json", "file",  # local-ref-ignore (SHA-256 on the next line)
+      "3adb4fc738bdc3c984f5d3608cc85fb3bf720a5c719b3d1951e9d999d55e9be4", "", "可由執行檔離線重算", F4,
+      "3adb4fc738bdc3c984f5d3608cc85fb3bf720a5c719b3d1951e9d999d55e9be4")
+    e("E3", "local/evidence/e3-652-20261122/inputs/e3_live_cases_v1.json", "file",  # local-ref-ignore (SHA-256 on the next line)
+      "930e85fec4362315d11cea86886f9d84ce6a5b0cee10dc3e7802c6db4b99c50d", "", "凍結輸入", F4,
+      "930e85fec4362315d11cea86886f9d84ce6a5b0cee10dc3e7802c6db4b99c50d")
+    e("E3", "local/evidence/e3-reappearances-20261122/MANIFEST.json", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
+      "5eac93379533485e754f29ebf54f409e7992bd551db822ab6aeea2022aa78517", "", "凍結輸入", F4,
+      "5eac93379533485e754f29ebf54f409e7992bd551db822ab6aeea2022aa78517")
+    e("E5", "local/evidence/e5-20261123/MANIFEST.sha256", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
+      "f2afea147029affad9bcf5718b94eab29ee16163e9fc6938b6e0ffeecd2a5f3e", "53 lines", "否（重跑要付費）", E5,
+      "f2afea147029affad9bcf5718b94eab29ee16163e9fc6938b6e0ffeecd2a5f3e")
+    e("E5", "local/evidence/e5-aol-20261124/MANIFEST.sha256", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
+      "5b389e3bb5733e5ad2277fee5586ca3505758d1c85093b64981792a2cb6e5fe8", "21 lines", "否（重跑要付費）", E5,
+      "5b389e3bb5733e5ad2277fee5586ca3505758d1c85093b64981792a2cb6e5fe8")
+    e("E5", "local/evidence/e6-run-20261127/aol_zero_latency_rescore.json", "file",  # local-ref-ignore (SHA-256 on the next line)
+      "4401daaaaf9bf93377365a4e2bfb020206456b1a20a33d73cf644741c4a94e04", "", "可用記錄的指令重建", RUN732,
+      "4401daaaaf9bf93377365a4e2bfb020206456b1a20a33d73cf644741c4a94e04")
+    e("E6", "local/evidence/cx-e6-717-20261124/MANIFEST", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
+      "c584905a14b9f1c9684d0068e0f8d068ce984a92113648377409a0b7eba4926f", "39 files, 28,089,295 bytes",
+      "可由凍結輸入重製（人工判讀除外）", E6ANS, "c584905a14b9f1c9684d0068e0f8d068ce984a92113648377409a0b7eba4926f")
+    e("E6", "local/evidence/e6-formal-20261127/MANIFEST.sha256", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
+      "e929713224851394bca1adaea0008eb0076169f9b8265528a79131c3eda44efc", "118 MB, 14 901 files", "否（重錄屬偏離）",
+      E6REC, "e929713224851394bca1adaea0008eb0076169f9b8265528a79131c3eda44efc")
+    e("E6", "local/evidence/e6-formal-run-20261127/verdict/MANIFEST.sha256", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
+      "f99d5de0c4e68c93c3056185bbd197d588fdeec1169fe2c8e99e98cf6acc8028", "", "否", E6REC,
+      "f99d5de0c4e68c93c3056185bbd197d588fdeec1169fe2c8e99e98cf6acc8028")
+    e("E6", "local/evidence/e6-formal-run-20261127/arms/MANIFEST.sha256", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
+      "a68f3b41ddc903724463ab4ce188aeac6020c48846c663feab78afc7177e2772", "", "否", E6REC,
+      "a68f3b41ddc903724463ab4ce188aeac6020c48846c663feab78afc7177e2772")
+    e("E6", "local/evidence/e6-batch3-freeze-20261127/BATCH3_FREEZE.json", "file",  # local-ref-ignore (SHA-256 on the next line)
+      "2ecdeb61f45793ac6eaea18111a3bcd707077d71837b62c9dd0908c2fd9795db", "", "否", E6REC,
+      "2ecdeb61f45793ac6eaea18111a3bcd707077d71837b62c9dd0908c2fd9795db")
+    e("E7", "local/evidence/e7-run-pertick-20261127/e7-outputs-pertick/e7-run-20261127/e7_raw_comparisons.json",  # local-ref-ignore (SHA-256 on the next line)
+      "file", "2e23f37a3d879c7c4962c56051c70a6e3300bdf9993de469bc1cdd6ea798b3cb", "", "否（GPU 答案非逐位元相同）",
+      E7, "2e23f37a3d879c7c4962c56051c70a6e3300bdf9993de469bc1cdd6ea798b3cb")
+    e("E7", "local/evidence/e8-offline-b-20261128/e8_w2_offline_baselines.json", "file",  # local-ref-ignore (SHA-256 on the next line)
+      "7cd069bcf065da71c2e72fcfe580a9caa7c6243c68932fd7a82979aa76a79878", "", "可用腳本重建", E7,
+      "7cd069bcf065da71c2e72fcfe580a9caa7c6243c68932fd7a82979aa76a79878")
+    e("E8", "$AMIDST_ARTIFACTS/e8-run-20261128-r1/MANIFEST", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
+      "fc0045b54d7cde96884588328119edd73cab1c0b9815d39191696c0a9bc239cb", "76 files, 21,496,299 B",
+      "否（GPU 推論不保證逐位元重建）", E8R, "fc0045b54d7cde96884588328119edd73cab1c0b9815d39191696c0a9bc239cb")
+    e("E8", "local/evidence/e8-pack-20261128/pack/MANIFEST", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
+      "e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be", "2,873 files, 85,483,067 B", "可重建",
+      E8R, "e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be")
+    e("E8", "local/evidence/e8-run-20261128-r1-codex/score/E8_RESULTS_20261128.json", "file",  # local-ref-ignore (SHA-256 on the next line)
+      "5111298bd48c33cc67f88810fc86fb4b84176c549f602eab523a359e9716f55e", "191,187 B", "可用評分指令重評", E8R,
+      "5111298bd48c33cc67f88810fc86fb4b84176c549f602eab523a359e9716f55e")
+    return E
+
+
+HARDWARE = {
+    "detector": {"model": "RT-DETR（R18，letterbox），不另做 NMS", "weights_sha256_prefix": "3ba8b5c9…66f0",
+                 "source": f"{PSPEC}:{{line_weights}}", "runtime": "torch 2.6.0、torchvision 0.21.0（新劇本偵測，Mac MPS）",
+                 "runtime_source": f"{RUN732}:{{line_torch}}"},
+    "frames": {"resolution": "320×180", "rate": "5 Hz（tick 200 ms）", "cameras": 8, "source": f"{E3CASES}:{{line_fps}}"},
+    "scorer": {"file": "src/amidst/evaluation/e3_scoring.py",
+               "sha256": "acacce396f27e0d7c8bf03d527b22272f2622376ed4a43ae6db0842353f87d08"},
+    "experiments": {
+        "E3": {"platform": "Mac（推論與評分）", "model": "gpt-6.1-terra（OpenAI Responses API，經 ApiGuard）"},
+        "E5": {"platform": "Mac", "model": "gpt-6.1-terra", "poll": "2.0 s"},
+        "E6": {"platform": "Mac（偵測用 MPS）", "model": "gpt-6.1-terra"},
+        "E7": {"platform": "Colab（Python 3.13，NVIDIA L4）＋Mac 重播評分",
+               "models": ["convaiinnovations/laya @246177e5（laya_text、laya_typed）", "Qwen/Qwen2.5-VL-3B-Instruct"]},
+        "E8": {"platform": "Colab NVIDIA L4、bf16，notebook 2026-11-28-e8-r4，推論程式 pin 62981f08；評分在 Mac",
+               "models": ["laya_text、laya_typed（convaiinnovations/laya）", "Qwen2.5-VL-3B", "Qwen2.5-VL-7B"]},
+        "E8_VEGA": {"platform": "PENDING（Colab GPU，RT-DETR 與 Vega 同卡）", "models": ["Laya Vega 預設 0.8B reader"]},
+    },
+}
+
+
+def build_hardware():
+    hw = json.loads(json.dumps(HARDWARE))
+    hw["detector"]["source"] = f"{PSPEC}:{find(PSPEC, '3ba8b5c9…66f0')}"
+    hw["detector"]["runtime_source"] = f"{RUN732}:{find(RUN732, 'torch 2.6.0、torchvision 0.21.0')}"
+    hw["frames"]["source"] = f"{E3CASES}:{find(E3CASES, '320x180 RGB, 5 Hz')}"
+    hw["experiments"]["E7"]["source"] = f"{E7SPEC}:{find(E7SPEC, 'Python 3.13, L4')}"
+    hw["experiments"]["E8"]["source"] = f"{E8R}:{find(E8R, '執行紀錄是 NVIDIA L4、bf16')}"
+    hw["experiments"]["E3"]["source"] = f"{F4}:{find(F4, '## 9. 花費（ApiGuard，`gpt-6.1-terra`）')}"
+    hw["experiments"]["E6"]["source"] = f"{E6REC}:{find(E6REC, '| 模型 | `gpt-6.1-terra`')}"
+    return hw
+
+
+SCORING = {
+    "unit_of_time": "tick = 200 ms；秒數 = tick 數 × 0.2",
+    "box_criterion": {"primary": "框中心在 GT 身體框內，或 IoU ≥ 0.3", "iou": "IoU ≥ 0.3（穩健性）"},
+    "tick_classes": {
+        "CORRECT": "顯示的鏡頭看得到目標，框命中（跟對）",
+        "WRONG_PERSON": "顯示的鏡頭看得到目標，框不在目標上",
+        "WRONG_CAMERA": "顯示的鏡頭看不到目標，別台看得到",
+        "LOST": "目標可見，卻沒有顯示",
+        "FALSE_LOCK": "目標在所有鏡頭都不可見，系統仍顯示（盲區誤鎖，分母外）",
+    },
+    "metrics": {
+        "follow_rate": "CORRECT tick ÷ GT 可見 tick",
+        "wrong_person_s": "錯人秒＝WRONG_PERSON＋WRONG_CAMERA（主指標）；wrong_camera_s 為其中錯鏡頭部分",
+        "lost_s": "目標可見但沒有顯示的秒數",
+        "blind_false_lock_s": "目標哪裡都不可見時仍顯示的秒數",
+        "dp_correct": "決策點評估窗內至少一個 CORRECT tick，且沒有錯人或錯鏡頭 tick；Agent 組 K=3 取多數決",
+        "top1_top3": "失聯決策點的下一台鏡頭排序前 k 名是否含目標下一次出現的鏡頭",
+        "single_point_correct": "資訊分級實驗第一部分：凍結快照下單次回答的正確數，3 種選項順序多數決",
+    },
+    "verdicts": {"SUPPORTED": "成立", "NOT_SUPPORTED": "不成立", "INCONCLUSIVE": "無法判斷（不等於無差異）",
+                 "EXPLORATORY": "探索性"},
+    "source": f"{E3PRE}#4. 評分器",
+}
+
+
+VEGA_PLACEHOLDER = {
+    "schema": "report.e8_vega_results.v1",
+    "status": "PENDING",
+    "note": "視覺輪巡實驗結果待交付；欄位為預定結構，數值留空。結果產生後由實驗負責人覆寫本檔（status 改為 COMPLETE）。",
+    "design_source": "docs/operations/E8_VEGA_VISUAL_PATROL_DECISION_20261129.md（定案文件；合併後生效）",
+    "segments": ["E3-C2", "E3-C1", "E6-S03"],
+    "sampling": "1 Hz，129 次連續判斷＋E3-C2 第 78 tick 診斷 1 次",
+    "groups": {g: {"follow_rate": None, "wrong_person_s": None, "wrong_camera_s": None, "lost_s": None,
+                   "blind_false_lock_s": None} for g in ("B1_same_time", "B1_5Hz", "VEGA")},
+    "latency": {"end_to_end_warm_p50_s": None, "end_to_end_warm_p95_s": None, "cold_start_s": None,
+                "expired_rate": None, "hardware": None},
+    "expand_to_28": None,
+}
+
+
+# ---------------------------------------------------------------- write
+def to_csv(rows: list[dict], cols: list[str] | None = None) -> str:
+    cols = cols or list(rows[0].keys())
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=cols, lineterminator="\n")
+    w.writeheader()
+    for r in rows:
+        w.writerow({k: r.get(k, "") for k in cols})
+    return buf.getvalue()
+
+
+def build() -> dict[str, str]:
+    SOURCES.clear()
+    build_groups()
+    segs = build_segments()
+    single = build_single_point()
+    hyps = build_hypotheses()
+    e6c = build_e6_components()
+    lat = build_latency()
+    costs = build_costs()
+    build_misc()
+    ev = build_evidence()
+    files = {
+        "group_results.csv": to_csv(GROUPS, GROUP_COLS),
+        "hard_scenario_per_segment.csv": to_csv(segs, SEG_COLS),
+        "e8_single_point.csv": to_csv(single),
+        "hypotheses.csv": to_csv(hyps, HYP_COLS),
+        "e6_components.csv": to_csv(e6c, ["hypothesis", "comparison", "component", "estimate", "p_flip", "ci_97_5", "source_path", "source_line", "ci_source_line"]),
+        "latency.csv": to_csv(lat),
+        "costs.csv": to_csv(costs),
+        "evidence_index.csv": to_csv(ev),
+        "number_sources.csv": to_csv(SOURCES, ["key", "value", "path", "line", "evidence", "note"]),
+        "hardware_versions.json": json.dumps(build_hardware(), ensure_ascii=False, indent=2) + "\n",
+        "scoring_definitions.json": json.dumps(SCORING, ensure_ascii=False, indent=2) + "\n",
+    }
+    values = {s["key"]: {"value": s["value"], "source": f"{s['path']}:{s['line']}"} for s in SOURCES}
+    files["datapack.json"] = json.dumps({"schema": "report.datapack.v1", "values": values}, ensure_ascii=False,
+                                        indent=1) + "\n"
+    return files
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--check", action="store_true", help="fail if committed files differ from a fresh build")
+    a = ap.parse_args(argv)
+    files = build()
+    bad = []
+    for name, text in files.items():
+        p = OUT / name
+        if a.check:
+            if not p.exists() or p.read_text(encoding="utf-8") != text:
+                bad.append(name)
+        else:
+            p.write_text(text, encoding="utf-8")
+    vega = OUT / "e8_vega_results.json"
+    if not a.check and not vega.exists():
+        vega.write_text(json.dumps(VEGA_PLACEHOLDER, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if bad:
+        print("STALE:", ", ".join(bad), file=sys.stderr)
+        return 1
+    print(f"{'checked' if a.check else 'wrote'} {len(files)} files; {len(SOURCES)} sourced numbers")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

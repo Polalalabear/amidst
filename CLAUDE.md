@@ -4,7 +4,7 @@
 
 Read in this order:
 
-1. The task's brief, or, for a coordinating session, the handoff: `docs/agents/COORDINATOR_HANDOFF_20261128.md`, a snapshot of 2026-11-28 (current decisions and state live on the pinned task board [#93](https://github.com/Polalalabear/amidst/issues/93)).
+1. The task's brief, or, for a coordinating session, the handoff: `docs/agents/COORDINATOR_HANDOFF_20261129b.md`, a snapshot of 2026-11-29 (second handoff) (current decisions and state live on the pinned task board [#93](https://github.com/Polalalabear/amidst/issues/93)).
 2. `docs/agents/Q1Q5_BASELINE_ACCEPTANCE_PLAN.md` (acceptance criteria AC1–AC8 and the Codex/Claude split) and the two-line plan (`docs/agents/Q1Q5_TWO_LINE_PLAN_20261027.md`).
 3. `docs/evaluation/Q5_DECISION_WINDOW_D79.md` (the D79 decision-window document).
 4. `docs/specs/Q1Q5_PRODUCT_SPEC.md` (the Q1–Q5 product specification).
@@ -34,6 +34,22 @@ When the user asks for a handoff, the coordinator first lists all work, grouped 
 - 五小時額度達到 95% 時，用排程在 `resetsAt` 後約 5 分鐘叫醒協調對話，目標是繼續工作。
 - 待使用者看的項目先擱著（狀態記在 issue 上），去認領其他能認領的 `ready` 工作，開子 session 去做，不要空等。
 - 每個子 session 的 brief 都要寫入 AGENTS.md 的「開工前先分析」規則（D420）：結構性問題先分析並對照專案目的，簡單工作檢查架構、設計、資料流、關卡判斷與最新進度；以實際程式碼為準，改了要同步文件。
+
+## Neon through the `agy` CLI（使用者 2026-11-29，D429）
+
+Neon (Gemini, the Antigravity CLI `agy`, already signed in on this Mac) can do any work a Claude sub-session can: formal reviews and re-reviews, merges after an APPROVE with CI green (D305), status and #93 updates, report backfills and file-writing tasks. Claude calls it directly from Bash; the user does not have to relay anything.
+
+- Headless command (flags before `-p`, because `-p` takes the next word as its prompt):
+
+  ```sh
+  cd ~/amidst && agy --effort medium --settings '{"permissions":{"allow":["command(gh *)","command(gh)"]}}' -p "<brief>" > <scratchpad>/neon-<task>.log 2>&1
+  ```
+
+  Run it with `run_in_background` and read the log when it finishes; several read-only reviews can run in parallel. For writing tasks add only the commands the task needs to `allow` (for example `git` and the focused test command), never everything.
+- Never use `--dangerously-skip-permissions`; `--mode auto` is not available on this account.
+- The brief follows the same rules as a Claude sub-session brief: issue and PR numbers, exact files, the checks to make, whether it may merge (merge commit only, never delete branches), where to post the result, and the AGENTS.md「開工前先分析」rule. Geometry, projection, inference-input or GT-isolation changes (complex code) are reviewed by Neon but decided by Opus; Neon does not merge those.
+- File-writing tasks follow the clone rules above (scratchpad clone, own `neon/feat-<line>` branch, non-overlapping files, counts toward the three writers).
+- Neon's GitHub comments are signed `（Neon／agy）`; the result record's `Model / effort` line says Neon / Gemini and the effort used.
 
 ## Choosing model and effort for sub-sessions
 
