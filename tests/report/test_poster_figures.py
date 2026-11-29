@@ -17,6 +17,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 FIGURES_DIR = REPO_ROOT / "report" / "figures"
 DECK_DIR = REPO_ROOT / "report" / "slides" / "slides" / "amidst-q1q5"
 POSTER_HTML = REPO_ROOT / "report" / "poster" / "poster_a0.html"
+SCREENSHOT_DIR = POSTER_HTML.parent / "screenshots"
 SUMMARY_INPUT = FIGURES_DIR / "hard_case_summary_input.json"
 VEGA_RESULTS = REPO_ROOT / "report" / "data" / "e8_vega_results.json"
 
@@ -47,7 +48,7 @@ def deck_strings() -> list[str]:
 
     def walk(node: object) -> None:
         if isinstance(node, str):
-            found.append(node)
+            found.append(node.replace("**", ""))
         elif isinstance(node, list):
             for item in node:
                 walk(item)
@@ -155,20 +156,55 @@ def test_poster_and_slides_quote_the_summary_numbers(where: str) -> None:
     values = DATA["insight_numbers"]
     expected = [
         f"{ARMS[('hard16', 'rule')]['follow_rate']:.1%}",
-        f"{ARMS[('hard16', 'api_simlive')]['lost_s']} 秒",
-        f"{ARMS[('fair28', 'qwen3b')]['lost_s']} 秒",
-        f"{values['api_simlive_zero_latency_follow_rate_approx']:.1%}",
-        f"{values['laya_b_immediate_extra_wrong_camera_s']:.0f} 秒",
         "這個題目設計下，本機模型輸給規則",
         "改良後仍未證實優於現有規則",
-        "近似值",
         "探索性",
         "UNCONFIRMED",
+        "尚未全部實作",
+        "尚未實作",
     ]
+    if where == "poster":
+        expected.append(f"{ARMS[('fair28', 'rule')]['follow_rate']:.1%}")
+    else:
+        expected += [
+            f"{ARMS[('hard16', 'api_simlive')]['lost_s']} 秒",
+            f"{ARMS[('fair28', 'qwen3b')]['lost_s']} 秒",
+            f"{values['api_simlive_zero_latency_follow_rate_approx']:.1%}",
+            f"{values['laya_b_immediate_extra_wrong_camera_s']:.0f} 秒",
+            "近似值",
+        ]
     for token in expected:
         assert token in text, f"{where} is missing {token!r}"
     for forbidden in ("不可能優於規則", "laya 不行"):
         assert forbidden not in text
+
+
+def test_conclusions_are_narrative_paragraphs_with_bold_key_points() -> None:
+    poster = POSTER_HTML.read_text(encoding="utf-8")
+    block = re.search(r'<section class="card grow conclusion">(.*?)</section>', poster, flags=re.S).group(1)
+    paragraphs = [p for p in re.findall(r"<p(?: [^>]*)?>(.*?)</p>", block, flags=re.S) if "<strong>" in p]
+    assert len(paragraphs) >= 3 and "<li" not in block and "＿" not in block
+    page = json.loads((DECK_DIR / "content.json").read_text(encoding="utf-8"))["pages"][-1]
+    assert page["kicker"] == "結論與限制" and page["layout"] == "narrative"
+    assert len(page["paragraphs"]) >= 3
+    for paragraph in page["paragraphs"]:
+        assert paragraph.count("**") >= 2 and paragraph.count("**") % 2 == 0
+
+
+def test_poster_screenshots_are_small_and_bound_to_their_sources() -> None:
+    manifest = json.loads((SCREENSHOT_DIR / "manifest.json").read_text(encoding="utf-8"))
+    poster = POSTER_HTML.read_text(encoding="utf-8")
+    assert re.fullmatch(r"[0-9a-f]{40}", manifest["demo_commit"]) and manifest["identity_status"] == "UNCONFIRMED"
+    assert len(manifest["panels"]) == 4
+    for panel in manifest["panels"]:
+        image = SCREENSHOT_DIR / panel["file"]
+        assert f'src="screenshots/{panel["file"]}"' in poster
+        assert image.stat().st_size < 300_000
+        assert hashlib.sha256(image.read_bytes()).hexdigest() == panel["sha256"]
+        for source in panel["sources"]:
+            assert source["path"].startswith("local/evidence/") and re.fullmatch(r"[0-9a-f]{64}", source["sha256"])
+    # captured read-only with the rule parser and the rule tracker: no model mode was requested
+    assert not any(mode in request for request in manifest["api_requests"] for mode in (" API", " LOCAL", "AGENT"))
 
 
 @pytest.mark.parametrize("where", ["poster", "slides", "figures"])
@@ -208,18 +244,24 @@ def test_poster_and_slides_quote_the_vision_patrol_results(where: str) -> None:
     vega, rule = run["groups"]["VEGA"], run["groups"]["B1_same_time"]
     latency = VEGA["latency"]
     expected = [
-        f"{rounds['abstain']} 輪" if where == "poster" else f"{rounds['abstain']}/{rounds['rounds_2plus']}",
         f"{choice['vega_choice_hits']}/{choice['rounds_2plus']}",
         f"{choice['uniform_random_expected_hits']}",
-        f"{vega['correct_samples']}/{vega['visible_samples']}",
-        f"{rule['correct_samples']}/{rule['visible_samples']}",
         f"{latency['end_to_end_warm_p95_s']:.3f} 秒",
-        f"週期 {latency['candidate_period_s']} 秒",
         "停止規則",
         "輸入設計下不能",
         "起始框",
         "UNKNOWN",
     ]
+    if where == "poster":
+        expected += [f"{rounds['abstain']} 輪全部棄答",
+                     f"{latency['end_to_end_warm_p50_s']:.3f}/{latency['end_to_end_warm_p95_s']:.3f} 秒"]
+    else:
+        expected += [
+            f"{rounds['abstain']}/{rounds['rounds_2plus']}",
+            f"{vega['correct_samples']}/{vega['visible_samples']}",
+            f"{rule['correct_samples']}/{rule['visible_samples']}",
+            f"週期 {latency['candidate_period_s']} 秒",
+        ]
     for token in expected:
         assert token in text, f"{where} is missing {token!r}"
     for stale in ("進行中", "實驗中", "結果待補"):

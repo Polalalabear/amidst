@@ -56,6 +56,8 @@ VEGA_ARMS = (
 VEGA_METRICS = ("follow_rate", "wrong_person_s", "wrong_camera_s", "lost_s")
 ARM_KEYS = ("id", "family", "label", "follow_rate", "wrong_person_s", "wrong_camera_s", "lost_s")
 
+POSTER_STRETCH = 1.095  # vertical spread of the two poster diagrams so the left column is filled
+
 FIGURE_STEMS = (
     "fig9_system_architecture",
     "fig9_system_architecture_wide",
@@ -89,11 +91,14 @@ def line_height(size: float) -> float:
 
 
 class Canvas:
-    """Millimetre drawing surface with y pointing down."""
+    """Millimetre drawing surface with y pointing down.
 
-    def __init__(self, width: float, height: float) -> None:
+    ``stretch`` spreads the layout vertically (positions and shapes, not font sizes) to fill a taller slot.
+    """
+
+    def __init__(self, width: float, height: float, stretch: float = 1.0) -> None:
         self.width, self.height = width, height
-        full = ((width + 2 * EDGE_PAD) / MM_PER_INCH, (height + 2 * EDGE_PAD) / MM_PER_INCH)
+        full = ((width + 2 * EDGE_PAD) / MM_PER_INCH, (height + 2 * EDGE_PAD) * stretch / MM_PER_INCH)
         self.fig = plt.figure(figsize=full, dpi=100)
         self.ax = self.fig.add_axes((0, 0, 1, 1))
         self.ax.set_xlim(-EDGE_PAD, width + EDGE_PAD)
@@ -225,7 +230,7 @@ POSTER_CARDS = (
 
 def architecture(layout: str = "poster", vega_state: str = "（實驗中）") -> Canvas:
     if layout == "poster":
-        c = Canvas(375, 372)
+        c = Canvas(375, 372, POSTER_STRETCH)
         c.node(0, 1, 375, 40, [L("合成場景：8 台固定鏡頭", 24, INK, 600),
                                L("Blender 場景資產・Three.js／WebGL 重播・每秒 5 格・320×180", 18, INK2)])
         c.arrow([(92, 41), (92, 54)])
@@ -290,7 +295,7 @@ def architecture(layout: str = "poster", vega_state: str = "（實驗中）") ->
 def decision_flow(layout: str = "poster", vega_state: str = "（實驗中）") -> Canvas:
     # Rule parameters: 4 m gate, 2 ticks (0.4 s) before switching, 15 ticks (3 s) before LOST.
     if layout == "poster":
-        c = Canvas(375, 392)
+        c = Canvas(375, 392, POSTER_STRETCH)
 
         def main(y, h, lines):
             c.node(118, y, 146, h, lines, family="rule")
@@ -535,45 +540,81 @@ def _bar(c: Canvas, x: float, y: float, length: float, thickness: float, color: 
                              edgecolor="none", zorder=3))
 
 
-def summary_chart(data: dict[str, Any], vega: dict[str, Any] | None, layout: str = "poster") -> Canvas:
-    poster = layout == "poster"
-    width, height = (375.0, 396.0) if poster else (400.0, 188.0)
+def rule_gap_chart(data: dict[str, Any], vega: dict[str, Any] | None) -> Canvas:
+    """Poster chart: follow rate of every approach against the rule baseline on the same scripts."""
+    blocks = list(data["datasets"]) + ([vega] if vega else [])
+    rows = sum(len(b["arms"]) - 1 for b in blocks)
+    legend_h, axis_h, head_h, row_h = 11.0, 9.0, 12.5, 11.4
+    height = legend_h + axis_h + head_h * len(blocks) + row_h * rows + (0 if vega else head_h + row_h) + 1.5
+    c = Canvas(375.0, height)
+    x0, x1 = 136.0, 318.0
+
+    def at(value: float) -> float:
+        return x0 + value * (x1 - x0)
+
+    c.ax.add_patch(Circle((3.5, 5.0), 2.6, facecolor=FAMILY["neutral"], edgecolor="none", zorder=4))
+    c.text(8.5, 5.0, "各做法的跟對率（越高越好）", 15, color=INK2)
+    c.ax.add_patch(Rectangle((90.0, 1.4), 2.2, 7.2, facecolor=FAMILY["rule"], edgecolor="none", zorder=4))
+    c.text(95.0, 5.0, "同一批劇本的規則基準", 15, color=INK2)
+    c.text(375.0, 5.0, "差距（百分點）", 15, color=INK2, ha="right")
+    top = legend_h + axis_h
+    for tick in (0.0, 0.25, 0.5, 0.75, 1.0):
+        c.arrow([(at(tick), top), (at(tick), height - 1)], color="#e4e3dd", lw=1.0, head=0)
+        c.text(at(tick), legend_h + axis_h / 2, f"{tick:.0%}", 13, color=MUTED, ha="center")
+    y = top
+    for block in blocks:
+        rule = next(a for a in block["arms"] if a["family"] == "rule")
+        c.ax.add_patch(Rectangle((0, y + 1.4), 375.0, head_h - 2.2, facecolor=TINT["neutral"], edgecolor="none", zorder=3))
+        c.text(2.5, y + head_h / 2 + 0.3, f"{block['title']}｜規則 {rule['follow_rate']:.1%}", 15.5, weight=600,
+               bounds=(0, y, 375, y + head_h + 1))
+        y += head_h
+        for arm in block["arms"]:
+            if arm is rule:
+                continue
+            cy = y + row_h / 2
+            xa, xr = at(arm["follow_rate"]), at(rule["follow_rate"])
+            c.text(2.5, cy, arm["label"], 15.5, bounds=(0, y - 1, x0 - 16, y + row_h + 1))
+            c.arrow([(xa, cy), (xr, cy)], color="#a9a8a1", lw=2.4, head=0)
+            c.ax.add_patch(Rectangle((xr - 1.1, cy - 4.1), 2.2, 8.2, facecolor=FAMILY["rule"], edgecolor="none", zorder=5))
+            c.ax.add_patch(Circle((xa, cy), 3.1, facecolor=FAMILY[arm["family"]], edgecolor=SURFACE, linewidth=1.2, zorder=6))
+            c.text(xa - 5.0, cy, f"{arm['follow_rate'] * 100:.1f}%", 14.5, ha="right",
+                   bounds=(x0 - 16, y - 1, x1, y + row_h + 1))
+            gap = (arm["follow_rate"] - rule["follow_rate"]) * 100
+            c.text(375.0, cy, f"{gap:+.1f}".replace("-", "−"), 16.5, weight=600, ha="right",
+                   bounds=(x1 + 6, y - 1, 375.5, y + row_h + 1))
+            y += row_h
+    if not vega:
+        pending = data["vega"]
+        c.text(2.5, y + head_h / 2, pending["label"], 15.5, weight=600)
+        c.text(x0, y + head_h + row_h / 2, pending["pending_text"], 15.5, color=MUTED)
+    return c
+
+
+def summary_chart(data: dict[str, Any], vega: dict[str, Any] | None) -> Canvas:
+    """Slide chart: four metrics for every group."""
+    width, height = 400.0, 188.0
     c = Canvas(width, height)
-    label_w = 118.0 if poster else 112.0
-    panel_gap = 3.0
+    label_w, panel_gap = 112.0, 3.0
     panel_w = (width - label_w - panel_gap * 4) / 4
-    size = {"head": 20, "sub": 14.5, "block": 20, "note": 15, "label": 16.5, "value": 17} if poster else \
-        {"head": 13.5, "sub": 10.5, "block": 13, "note": 10.5, "label": 12, "value": 11.5}
-    head_h = 23.0 if poster else 13.0
-    block_h = 26.0 if poster else 10.0
-    gap_h = 6.0 if poster else 2.0
-    pending_h = 24.0 if poster else 12.0
+    size = {"head": 13.5, "sub": 10.5, "block": 13, "note": 10.5, "label": 12, "value": 11.5}
+    head_h, block_h, gap_h, pending_h, value_room = 13.0, 10.0, 2.0, 12.0, 17.0
     panel_x = [label_w + panel_gap + i * (panel_w + panel_gap) for i in range(4)]
-    value_room = 21.0 if poster else 17.0
     for x, (_, title, direction) in zip(panel_x, METRICS):
-        if poster:
-            c.stack(x + panel_w / 2, head_h / 2, [L(title, size["head"], INK, 600), L(direction, size["sub"], MUTED)],
-                    bounds=(x, 0, x + panel_w, head_h))
-        else:
-            c.stack(x + panel_w / 2, head_h / 2, [L(title, size["head"], INK, 600), L(direction, size["sub"], MUTED)],
-                    bounds=(x, -0.5, x + panel_w, head_h + 0.5))
+        c.stack(x + panel_w / 2, head_h / 2, [L(title, size["head"], INK, 600), L(direction, size["sub"], MUTED)],
+                bounds=(x, -0.5, x + panel_w, head_h + 0.5))
 
     blocks = list(data["datasets"]) + ([vega] if vega else [])
     rows = sum(len(b["arms"]) for b in blocks)
     fixed = head_h + len(blocks) * block_h + len(data["datasets"]) * gap_h + (0 if vega else block_h + pending_h)
-    row_h = min((height - fixed - 1.0) / rows, 31.0 if poster else 13.0)
+    row_h = min((height - fixed - 1.0) / rows, 13.0)
     bar_h = row_h * 0.56
     y = head_h
     for block in blocks:
         c.arrow([(0, y + 1.2), (width, y + 1.2)], color=LINE, lw=1.2, head=0)
-        if poster:
-            c.text(0, y + 9.0, block["title"], size["block"], weight=600)
-            c.text(0, y + 20.0, block["note"], size["note"], color=MUTED)
-        else:
-            title = c.text(0, y + 6.0, block["title"], size["block"], weight=600)
-            c.fig.canvas.draw()
-            right = c.ax.transData.inverted().transform((title.get_window_extent().x1, 0))[0]
-            c.text(right + 5, y + 6.0, block["note"], size["note"], color=MUTED)
+        title = c.text(0, y + 6.0, block["title"], size["block"], weight=600)
+        c.fig.canvas.draw()
+        right = c.ax.transData.inverted().transform((title.get_window_extent().x1, 0))[0]
+        c.text(right + 5, y + 6.0, block["note"], size["note"], color=MUTED)
         y += block_h
         for arm in block["arms"]:
             cy = y + row_h / 2
@@ -626,8 +667,8 @@ def build_canvases(data: dict[str, Any], vega: dict[str, Any] | None) -> dict[st
         "fig10_decision_flow": decision_flow("poster", state),
         "fig10_decision_flow_wide": decision_flow("wide", state),
         "fig11_scenario_types": scenario_types(data["scenarios"]),
-        "fig12_hard_case_summary": summary_chart(data, vega, "poster"),
-        "fig12_hard_case_summary_wide": summary_chart(data, vega, "wide"),
+        "fig12_hard_case_summary": rule_gap_chart(data, vega),
+        "fig12_hard_case_summary_wide": summary_chart(data, vega),
     }
 
 

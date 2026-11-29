@@ -85,20 +85,20 @@
     {
       "filename": "fig9_system_architecture.svg",
       "format": "svg",
-      "bytes": 250740,
-      "sha256": "cf6e45998e462f56b2197495c179b3827501ebe70403610c9bafa8c4c1ab9266"
+      "bytes": 250790,
+      "sha256": "534dfd012667632101ab6623ca11f9d25c8cd79cf6d81c1391f699ce44392788"
     },
     {
       "filename": "fig9_system_architecture.png",
       "format": "png",
-      "bytes": 636167,
-      "sha256": "1f67bc6318de3502aa10ea1d0ab5fe94b08a33e6790557bfd8e48d58deac4d9f"
+      "bytes": 645312,
+      "sha256": "0b2bfa1fafce9a64745320ec9efefc8156a1f70264fb15a1960e0a311e4f2ca4"
     },
     {
       "filename": "fig9_system_architecture.jpg",
       "format": "jpg",
-      "bytes": 1097842,
-      "sha256": "9803542bcf8b96fc9ba35391dc06eb4e4b5d199f5c49d45c9776723d156528d9"
+      "bytes": 1119821,
+      "sha256": "52647853d5c1141d80a232c73d2aa52a4df72b4ddfca0b5a1c0d7d1a4b19fbcb"
     },
     {
       "filename": "fig9_system_architecture_wide.svg",
@@ -121,20 +121,20 @@
     {
       "filename": "fig10_decision_flow.svg",
       "format": "svg",
-      "bytes": 213413,
-      "sha256": "46338926300e414791f45347ac440fb66107e2143eecd050cdb5f0969b322fea"
+      "bytes": 213445,
+      "sha256": "f07569d10160c84cd9a738dd16337a18b4154400d04be7179a7999afeda1d778"
     },
     {
       "filename": "fig10_decision_flow.png",
       "format": "png",
-      "bytes": 711083,
-      "sha256": "52c1a65badcffe49af38ffa8fc8577bea93ae1193108784421aa6ea1168d2019"
+      "bytes": 732039,
+      "sha256": "42961741614880ae7ccd365777dab9fcdb4caafda5aaf030c120b18b48ad8cde"
     },
     {
       "filename": "fig10_decision_flow.jpg",
       "format": "jpg",
-      "bytes": 1094071,
-      "sha256": "1ebe66f190989d0ae8f98d1ca2d65968f53ff1f2aaf67e9d200e122d44be97a0"
+      "bytes": 1143370,
+      "sha256": "745ce754fcf5bf22d1c4a0729b7dc3191de5b946aa82c34a9f8c28b0369e92d2"
     },
     {
       "filename": "fig10_decision_flow_wide.svg",
@@ -175,20 +175,20 @@
     {
       "filename": "fig12_hard_case_summary.svg",
       "format": "svg",
-      "bytes": 244201,
-      "sha256": "49f82107ddc70e4942af2a2243772a278ddd57a308917363386713b42116d9a2"
+      "bytes": 157730,
+      "sha256": "c0c956ee592aa21353d14e10fa668320ca4376d3117ff2a5ae86f8bbda9449c4"
     },
     {
       "filename": "fig12_hard_case_summary.png",
       "format": "png",
-      "bytes": 666387,
-      "sha256": "317c0bc53c4a8393cb118ac6ebb36ddb0c54af524cc6119e89e619c576933a13"
+      "bytes": 390512,
+      "sha256": "aa607136b3017d5c247523b55290c117ace416115f4617cd9ad2e3a3a1c48bab"
     },
     {
       "filename": "fig12_hard_case_summary.jpg",
       "format": "jpg",
-      "bytes": 1043531,
-      "sha256": "2faf054d59df00c6505428f7c0356a127c06b7e25cee1e9ff46e362b0d50250c"
+      "bytes": 532680,
+      "sha256": "c8db534df669e4a9e3b37d9dc4b2250738d0bccae9a2f6088b1ea16acdccaf39"
     },
     {
       "filename": "fig12_hard_case_summary_wide.svg",
