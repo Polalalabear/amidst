@@ -26,7 +26,8 @@
     "cloud_location": "Private cloud drive folder/item label (empty string in Git; filled privately by Codex/user per D380/D384).",
     "rebuildable": "Boolean indicating whether the artifact can be cheaply rebuilt from code without paid API calls or original Blender renders.",
     "rebuild_how": "How to rebuild, or why it cannot be cheaply rebuilt.",
-    "status": "'FINAL' or 'DRAFT_PENDING_732'."
+    "status": "'FINAL', 'DRAFT_PENDING_732', or 'LOCAL_DELETED_20261130_REGENERATE_REQUIRED' (the local copy was deleted on 2026-11-30, D448; regenerate it before running fetch_and_verify.py).",
+    "deletion_record": "Optional. Repository path (with section) of the deletion record that explains why a local artifact is gone, e.g. docs/index/LOCAL_DELETION_RECORD_20261130.md §3.5. Present only on entries whose status is LOCAL_DELETED_*."
   },
   "artifacts": [
     {
