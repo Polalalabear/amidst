@@ -127,7 +127,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/feat-ops-progress@43d55046（#548）",
       "sha256": "35917da59579eedec9a74c13b2b99f9424b1b64cd33800cf69d0eca0ca7446df",
-      "status": "已被 D452-PROGRESS 取代",
+      "status": "已被 D452-PROGRESS-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306"
     },
     {
@@ -318,7 +318,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/feat-ops-docs@6134567ce3a5eb5b4056dfdb78bcb3d1e589f1c0（#557）",
       "sha256": "d0bbdc34cf1816a6bdd737efee41b3df6a7a0035866e6e044fce307b277ff9bc",
-      "status": "已被 D452-PROGRESS 取代",
+      "status": "已被 D452-PROGRESS-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306"
     },
     {
@@ -334,7 +334,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/feat-ops-docs@c5d447fd1b02a353e8ec64cc71c1db1227f2d04a（#557）",
       "sha256": "970590665cc96939ae9fc6f6acb2c3550cd7371f18a286abb45df1c49306426f",
-      "status": "已被 D452-PROGRESS 取代",
+      "status": "已被 D452-PROGRESS-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306"
     },
     {
@@ -366,7 +366,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/feat-ops-docs@9235c18b06ab16f8bb51a0879359482ce262a76b",
       "sha256": "a6b1921f91f7d4894cb4a5db2617ddbc31bad1a31f8ae446fcc7bdfee26a946e",
-      "status": "已被 D452-PROGRESS 取代",
+      "status": "已被 D452-PROGRESS-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306"
     },
     {
@@ -390,7 +390,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/feat-ops-docs@a3e526ad01d297c48eda1310da690a5c5c2efa2a",
       "sha256": "15aecdbf669cc9541a659292db2b588258b5fe878c5cd418289e49e6745e3d05",
-      "status": "已被 D452-PROGRESS 取代",
+      "status": "已被 D452-PROGRESS-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306"
     },
     {
@@ -414,7 +414,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/feat-ops-docs@bab9bd85a6b0df0e9efeb5f56c4e55f0109bfbac（#614）",
       "sha256": "c41a6f0bedf9d5af2264b5a68cea4350dc2a09ded57af08386181e6d05199852",
-      "status": "已被 D452-PROGRESS 取代",
+      "status": "已被 D452-PROGRESS-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306"
     },
     {
@@ -422,7 +422,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/feat-ops-docs@1e0f248f9ba32721b4e98f5329f8c1ad5a81677f（晚間交接 PR）",
       "sha256": "895da1603ed887b2f7e0ad1f9fae9bba47d332089e0f49eca9f9cb263cc33b95",
-      "status": "已被 D452-PROGRESS 取代",
+      "status": "已被 D452-PROGRESS-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306"
     },
     {
@@ -454,7 +454,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/feat-ops-docs@7550ac8155d6e48fa11c07d5aa8c48eea6921ecf（D338，#631）",
       "sha256": "2f63c396877be1d36d2a8990cb31fc85ba66f34ebe1a29ea1265818354d3f964",
-      "status": "已被 D452-PROGRESS 取代",
+      "status": "已被 D452-PROGRESS-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/631"
     },
     {
@@ -510,7 +510,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/feat-ops-docs@beb72040a575e2e55cc1ef933c8fc10ea2fd06c2（D342）",
       "sha256": "9d2849cea3e95d5439fd4d5a744c6bc48ce7b261185eb4d9676d69b85bd85f76",
-      "status": "已被 D452-PROGRESS 取代",
+      "status": "已被 D452-PROGRESS-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -534,7 +534,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/feat-ops-docs@6b1206d3819ff059dd471af2354b5436b4e1cea3（D342 修正輪）",
       "sha256": "731e52d861207bce89f2b7465c352d17613817df0f64bf254a5166ba2f1ee7ed",
-      "status": "已被 D452-PROGRESS 取代",
+      "status": "已被 D452-PROGRESS-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -622,7 +622,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/docs-handoff-20261124b@99fac604a442f97f92efbb0f13b0ee4bcb649d6d",
       "sha256": "c33dc6dc1ea96d46405ebedf52ae646c1f44ebab8e1c0dfd10421ca7ba537f3d",
-      "status": "已被 D452-PROGRESS 取代",
+      "status": "已被 D452-PROGRESS-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -662,7 +662,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/docs-update-20261127@2edd32c5c8713d5b59ff38e6552a2aa067a82179",
       "sha256": "2f6216c3157591edb0d0b53f9b2fbf05fa851cf023675d70331d8fac0ab7115d",
-      "status": "已被 D452-PROGRESS 取代",
+      "status": "已被 D452-PROGRESS-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -678,7 +678,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/docs-folder-cleanup-20261127@54265f0387fa11fe07cec05fb69964384e4a97e8",
       "sha256": "d01f9e62a94a69d9ea933f58c25f43cf8e0d4c16e9641fbc2454d3eeb7936cb4",
-      "status": "已被 D452-PROGRESS 取代",
+      "status": "已被 D452-PROGRESS-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -702,7 +702,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/docs-ledger-progress-d411@cbd3bc0c03a306e22cfc2ffe87f666453d63af68",
       "sha256": "3f90bf4514f76f4d9bfe3cb554d8ab58bd56702eefba350326ef9e86e704c6a5",
-      "status": "已被 D452-PROGRESS 取代",
+      "status": "已被 D452-PROGRESS-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/774"
     },
     {
@@ -710,7 +710,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/docs-handoff-20261128@b42d3ee8e0185ed79383102c3d0db438cc4bb83f",
       "sha256": "6b3ab22d748a5b1426a98879b49d131afc3e6da44850d20220e4d5066c37b4b1",
-      "status": "已被 D452-PROGRESS 取代",
+      "status": "已被 D452-PROGRESS-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -790,7 +790,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/docs-progress-20261129@5652911961f9fb78d70231b34fb0a10d203228c8",
       "sha256": "e9a556986f7fefd31c35240fc2007d774e3a90ea3600063548e5a9d3e6f974e3",
-      "status": "已被 D452-PROGRESS 取代",
+      "status": "已被 D452-PROGRESS-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -798,7 +798,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/docs-progress-20261129@f8134e16585e7bc8d1e77e1dd409e4de1c75ec06",
       "sha256": "92f0eb40487bf252224a775f2f3286a44dc9853ac2023106bf34585ff202ee78",
-      "status": "已被 D452-PROGRESS 取代",
+      "status": "已被 D452-PROGRESS-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -838,7 +838,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/docs-handoff-20261130@b4d8b6104fe043519b84acdc8085686208c83798",
       "sha256": "a2634aad2a3ece1cfac7e06c121915330eefae0c3a38d4667b30c1d695418dfd",
-      "status": "已被 D452-PROGRESS 取代",
+      "status": "已被 D452-PROGRESS-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -846,7 +846,7 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/docs-handoff-20261130@c4952e54e22fd5f192d67928dae8e360264090ba",
       "sha256": "895c3b5af0dd927dbd55f67eec972773d47d77b75cc1ee4d5f0c9a2a66b58f1e",
-      "status": "已被 D452-PROGRESS 取代",
+      "status": "已被 D452-PROGRESS-2 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -862,7 +862,15 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/feat-report-sync@2ffd84beb14a876f242deb610c1861cb4f83fb89",
       "sha256": "0c8f0c26429664e9e2713961bca74ca2a6d316045810cc8d004ce748dfccff1f",
-      "status": "現行；2026-11-30 補列 #839–#851，#727、#732、#734、#765、#780 移到已完成；登記不等於核准",
+      "status": "已被 D452-PROGRESS-2 取代",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "D452-PROGRESS-2",
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "ref": "claude/feat-report-sync@d843a69d6cf978aeba402ed24b925f11c034461e",
+      "sha256": "20d6b8ddec691ad113adfc61ca8b6318337a36b40c6e0f13433841db48ea90a8",
+      "status": "現行；2026-11-30 補列 #839–#851，#727、#732、#765、#780 移到已完成，#734 重開中列進行中；登記不等於核准",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     }
   ],
@@ -1475,6 +1483,13 @@
       "requires_commit": "2ffd84beb14a876f242deb610c1861cb4f83fb89",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "協調者派工（#93 D452 後續）：PROGRESS 補列 #839–#851 並更新已關閉項目（D91-4）"
+    },
+    {
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "sha256": "20d6b8ddec691ad113adfc61ca8b6318337a36b40c6e0f13433841db48ea90a8",
+      "requires_commit": "d843a69d6cf978aeba402ed24b925f11c034461e",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "PR #853 審查修正：#734 重開中列進行中，總覽計數同步"
     }
   ]
 }
