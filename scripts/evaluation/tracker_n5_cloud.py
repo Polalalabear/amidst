@@ -45,10 +45,10 @@ import tracker_n6_frames as FR  # noqa: E402
 SCHEMA = 'amidst.tracker-n5-cloud.v1'
 CALLER = 'tracker_n5_cloud'
 MODEL = 'gpt-6.1-terra'                     # D237 default
-MAX_OUT = 500
+MAX_OUT = 1500                              # D468 (was 500 in the #873 draft; technical check: FINISH_length)
 JPEG_QUALITY = 92
 DETAIL = 'high'
-GROUP_CAP_USD = 13.00                       # #873 §6
+GROUP_CAP_USD = 30.00                       # D468 (#873 §6 draft: 13)
 LEDGER_BASELINE_USD = 48.22                 # D413 (RECONCILIATION_20261127.json)
 LEDGER_BASELINE_AT = datetime(2026, 11, 27, 13, 30, tzinfo=timezone.utc)   # its effective_at, 21:30 +08:00
 CUMULATIVE_CAP_USD = 90.0                   # D359
