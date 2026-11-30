@@ -164,9 +164,7 @@ def test_poster_and_slides_quote_the_summary_numbers(where: str) -> None:
         expected += [
             f"{ARMS[('fair28', 'rule')]['follow_rate']:.1%}",
             f"{ARMS[('hard16', 'api_attached')]['follow_rate']:.1%}",
-            f"{ARMS[('hard16', 'api_attached')]['wrong_person_s']} 秒",
             f"{ARMS[('hard16', 'api_simlive')]['follow_rate']:.1%}",
-            "55～57",
             "未驗證",
             "未來展望",
             "實驗發現",
@@ -250,7 +248,7 @@ def test_work_code_pattern_catches_codes_and_allows_product_names() -> None:
         assert not WORK_CODES.search(name), name
 
 
-@pytest.mark.parametrize("where", ["poster", "slides"])
+@pytest.mark.parametrize("where", ["slides"])  # the poster dropped its detail footnote (user, 2026-11-30)
 def test_poster_and_slides_quote_the_vision_patrol_results(where: str) -> None:
     """Every vision-patrol number shown to readers is read here from the committed result file."""
     text = poster_text() if where == "poster" else " ".join(deck_strings())
@@ -286,7 +284,7 @@ def test_poster_and_slides_quote_the_vision_patrol_results(where: str) -> None:
     assert VEGA["stop_rule"] == "STOP" and run["categories_1hz_total"]["CORRECT"] == 0
 
 
-@pytest.mark.parametrize("where", ["poster", "slides"])
+@pytest.mark.parametrize("where", ["slides"])  # the poster dropped its detail footnote (user, 2026-11-30)
 def test_poster_and_slides_quote_the_e8b_results(where: str) -> None:
     """The E8b sentences (picture readers choosing every second vs the rule) are read from the committed result file, in plain
     text: local readers below the rule, the cloud reader's hit count, its follow rate as an on-time upper bound, its latency."""
@@ -410,7 +408,7 @@ def test_e8b_rule_baseline_must_match_b1_same_time(tmp_path: Path, field: str) -
         poster_figures.load_vega(_vega_file(tmp_path, bump))
 
 
-@pytest.mark.parametrize("where", ["poster", "slides"])
+@pytest.mark.parametrize("where", ["slides"])  # the poster dropped its detail footnote (user, 2026-11-30)
 def test_e8b_on_time_assumption_and_open_question_stay_together(where: str) -> None:
     """The cloud reader's follow rate is quoted with its on-time assumption and the still-open comparison in one sentence;
     the Qwen follow rate is marked as already assuming on-time answers."""
