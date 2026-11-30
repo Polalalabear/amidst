@@ -189,3 +189,11 @@ python scripts/evaluation/build_e8_vega_pack.py --e3 $E/e3-652-20261122/CORPUS.j
 - 圖：`python scripts/evaluation/e8_vega_figures.py --score <評分輸出資料夾> --out report/figures/e8_vega_r2 --label r2 --validity 有效（STOP）`，評分輸出資料夾就是上面那個。
 - 偏離（`RUN_NOTES.json`）：reader 的 tokenizer 在 Colab 沒載入成功（`reader_token_counter: false`），首 10 次檢查的 reader token 數是 `UNKNOWN`。題目長度只靠保守估計把關，估計 157–159 token。回覆裡的 `n_tokens` 是 1,000–1,304，這個數字含影像 token，不是題目長度。
 - 開環命中的基準：用 `points.csv` 的合格框重算，三段合計 2 個以上候選的 119 輪。Vega 的選擇命中 50 次；均勻隨機的期望值是每輪「合格框數 ÷ 候選數」加總，等於 43.1；永遠選第一個框命中 58 次。
+
+## 附：2026-11-30 本機狀態（D448 清理後，#854 補註）
+
+上文是 2026-11-29 的重現紀錄，指令與雜湊不改；以下是本機現況（[刪除紀錄](../index/LOCAL_DELETION_RECORD_20261130.md) §3.5）。
+
+- §3 重建指令要讀的 `e3-652-20261122/`、`e6-formal-det-20261127/` 已刪除，目前無法照原指令重建 Colab 包。
+- §4：`e8-vega-pack-20261129/pack/` 仍在；本機沒有 `e8-vega-pack.zip`（只剩 `.sha256`；本機紀錄 `local/evidence/DRIVE_UPLOAD_20261129.txt`（SHA-256 `7aae7f235bf052a72f56609c28defeeca6cc4c4d4dee8dc42dc65686e6eafae4`）寫兩個 zip 已在 2026-11-29 上傳到使用者的 Google Drive 後刪除本機副本，本次沒有核對雲端）；`e8-vega-smoke-20261129/` 已刪除。r1、r2 的 run zip 與評分輸出仍在。
+- §2 的重新評分要讀 `mac_index.json` 的 `gt_roots`：E3-C1、E3-C2 指向的原 GT 已刪除，目前無法照原指令重評。改用重建檔 `local/evidence/e3-gt-rebuilt-20261130/`（`MANIFEST.json` SHA-256 `95ae62491f105a29e3f0858e6a06c1d32df1b673a4b23121f92fb3309b7db70e`）（不是原檔）沒有驗證。

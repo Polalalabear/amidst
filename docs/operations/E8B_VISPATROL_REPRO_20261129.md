@@ -1,5 +1,7 @@
 # E8b 視覺輪巡：OpenAI 與 Qwen-VL 對照的執行與重現（#834，2026-11-29）
 
+> **2026-11-30 本機狀態（D448）**：本文 §1、§4、§5 列的 `local/evidence/e8b-pack-20261129/`、`e8b-oai-20261129/`、`e8b-qwen-20261129/` 已永久刪除（[刪除紀錄](../index/LOCAL_DELETION_RECORD_20261130.md) §3.5），這些路徑與雜湊只剩來源標示，本機無法再核對原檔；§3 對 r1 輸出的重評指令因此跑不了，要先重跑模型；而且評分還要 `mac_index.json` 指向的 E3-C1、E3-C2 原 GT，那兩個原檔也已刪除（改用重建檔 `local/evidence/e3-gt-rebuilt-20261130/`（`MANIFEST.json` SHA-256 `95ae62491f105a29e3f0858e6a06c1d32df1b673a4b23121f92fb3309b7db70e`） 沒有驗證）。仍在的是：輸入包資料夾 `local/evidence/e8-vega-pack-20261129/pack/`（§1 的 Colab zip 可用 `make_pack_zip` 重建，本次沒有重建驗證）、OAI 帳本副本 `local/evidence/api-usage/archived-ledgers/e8b-oai-20261129/r1/ledger/usage.jsonl`（SHA-256 `693b2810366cb84d1ef4c7008940cbc9c62a059fcd678c7726a205fb5aaf4004`），以及 repo 裡的 `report/data/e8_vega_results.json`。§1 提到的 `~/Downloads/` 副本現況 `UNKNOWN`。
+
 預先登記在 [#834](https://github.com/Polalalabear/amidst/issues/834) 本文（§1–§7），跑資料前寫好、之後不改。設定沿用 E8 Vega r2（[重現文件](E8_VEGA_REPRO_20261129.md)、[定案文件](E8_VEGA_VISUAL_PATROL_DECISION_20261129.md)），只換看圖模型。身分一律 `UNCONFIRMED`。
 
 ## 程式
