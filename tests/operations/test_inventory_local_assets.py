@@ -242,6 +242,8 @@ def test_inventory_resolves_relative_paths_after_local_marker_on_same_line(tmp_p
         "`local/` and repo input `configs/data/nested`.\n",
         encoding="utf-8",
     )
+    # A relative path must not swallow an explicit LOCAL path after a colon (review of #874).
+    (docs / "COLON.md").write_text("PYTHONPATH=data/input:local/evidence/kept-run\n", encoding="utf-8")
     expected_refs = {mock_path: 1, "data/中文目錄": 2, "archive/split-archive": 3}
     repo_only = ("data/foo", "data/before-marker", "data/system-path", "data/nested")
     for path in (*expected_refs, *repo_only):
@@ -256,6 +258,12 @@ def test_inventory_resolves_relative_paths_after_local_marker_on_same_line(tmp_p
         assert item["active_reference_count"] == 1
         ref, = item["reference_sources"]
         assert (ref["file"], ref["line"], ref["original_ref"]) == ("docs/REPORT.md", line, canonical_path)
+
+    (local / "evidence" / "kept-run").mkdir(parents=True)
+    by_path = {item["local_path"]: item for item in inventory_local_assets(repo, local)["items"]}
+    kept_run = by_path["local/evidence/kept-run"]
+    assert kept_run["classification"] == "KEEP"
+    assert [r["file"] for r in kept_run["reference_sources"]] == ["docs/COLON.md"]
 
     for path in repo_only:
         item = by_path[f"local/{path}"]

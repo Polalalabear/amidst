@@ -27,12 +27,14 @@ from typing import Any
 # Area-relative paths are accepted only after a LOCAL root on the same line.
 AREAS = ("data", "evidence", "archive")
 _PATH_CHAR = r"[^\s`\"'|)\]>,;]"
+# Relative paths stop at ':' so an explicit LOCAL path after it (``data/x:local/...``) is still matched.
+_REL_PATH_CHAR = r"[^\s`\"'|)\]>,;:]"
 _LOCAL_REF_RE = re.compile(
     r"(?:(?<![\w/.-])|(?<=~/amidst/)|(?<=\./))"
     rf"(?P<rooted>local/(?:[A-Za-z0-9._-]+(?:/{_PATH_CHAR}*)?)?"
     r"|(?:\$AMIDST_ARTIFACTS(?!\w)|\$\{AMIDST_ARTIFACTS\})"
     rf"(?:/{_PATH_CHAR}+)?)"
-    rf"|(?<![\w/.-])(?P<relative>(?:{'|'.join(AREAS)})/{_PATH_CHAR}+)"
+    rf"|(?<![\w/.-])(?P<relative>(?:{'|'.join(AREAS)})/{_REL_PATH_CHAR}+)"
 )
 
 SKIP_REPO_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", "local", ".local"}
