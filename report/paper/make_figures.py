@@ -100,7 +100,7 @@ def fig_tracking_flow():
     box(ax, 0.2, 2.6, 3.2, 0.9, "選最近的候選，更新位置\n失聯計數歸零", RULE)
     box(ax, 6.6, 2.6, 3.2, 0.9, "失聯計數＋1\n達門檻 → LOST 狀態", RULE)
     box(ax, 0.2, 1.1, 3.2, 1.0, "目前鏡頭連續看不到目標？\n是 → 切到看得到目標中\n框最大的鏡頭（SWITCH）", RULE, fs=9)
-    box(ax, 6.6, 1.1, 3.2, 1.0, "LOST 後依拓撲圖與\n決定性排序搜尋下一台鏡頭\n重新取得 → REACQUIRE", RULE, fs=9)
+    box(ax, 6.6, 1.1, 3.2, 1.0, "LOST 後任一鏡頭重新出現\n閘門內紅色候選即接回\n（REACQUIRE）；拓撲排序另行記錄", RULE, fs=9)
     box(ax, 3.5, 0.05, 3.0, 0.8, "交接點（LOST／SWITCH／AMBIGUOUS）\n對照組在此詢問 Agent", AGENT, fs=9)
     arrow(ax, (5, 6.0), (5, 5.7)); arrow(ax, (5, 5.0), (5, 4.7))
     arrow(ax, (3.6, 4.1), (1.8, 3.5)); ax.text(2.3, 3.95, "是", fontsize=10)
