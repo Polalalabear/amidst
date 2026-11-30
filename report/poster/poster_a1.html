@@ -55,20 +55,21 @@
   td { color: var(--ink-2); }
   tr:last-child th, tr:last-child td { border-bottom: 0.71pt solid var(--line); }
 
-  .shots { display: grid; grid-template-columns: repeat(2, 70mm); justify-content: center; gap: 1.41mm 4mm; }
+  .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.41mm 3mm; }
   .shots figure { width: auto; margin: 0; }
   .shots img { width: 100%; height: auto; border-radius: 1.41mm; }
   .shots figcaption { font-size: 13.5pt; line-height: 1.35; color: var(--ink-2); margin-top: 1.06mm; }
   .footnote { font-size: 13pt; line-height: 1.4; color: var(--muted); margin: 1.06mm 0 1.77mm; }
   .cap { font-size: 13.5pt; line-height: 1.4; color: var(--ink-2); margin-top: 1.41mm; text-align: justify; }
-  .conclusion p, .conclusion li { font-size: 18pt; line-height: 1.45; }
-  .conclusion p { margin-top: 1.41mm; text-align: justify; }
-  .conclusion h3 { font-size: 19.5pt; color: var(--navy); margin-top: 1.77mm; }
-  .conclusion li { margin-top: 0.71mm; }
-  .conclusion p.lead { margin-top: 2.12mm; }
-  .conclusion p.footnote { font-size: 14pt; line-height: 1.4; margin: 1.06mm 0 0; }
-
-
+  .conclusion { padding: 8mm 11mm 9mm; }
+  .conclusion p, .conclusion li { font-size: 20.5pt; line-height: 1.5; color: var(--ink-2); }
+  .conclusion p { margin-top: 2.5mm; text-align: justify; }
+  .conclusion h3 { font-size: 23pt; font-weight: 700; color: var(--navy); margin: 6mm 0 1.5mm; }
+  .conclusion ul { margin-top: 1mm; }
+  .conclusion li { margin-top: 2.2mm; padding-left: 5.6mm; text-align: justify; }
+  .conclusion li::before { left: 0.8mm; top: 0.68em; }
+  .conclusion p.lead { margin-top: 1mm; }
+  .results p.footnote { font-size: 14pt; line-height: 1.4; margin: 4mm 0 0; }
 </style>
 </head>
 <body>
@@ -125,7 +126,7 @@
         </table>
       </section>
 
-      <section class="card grow">
+      <section class="card">
         <h2>實際工作台</h2>
         <div class="shots">
           <figure><img src="screenshots/1_query.jpg" alt="一句話查詢解析成條件，列出符合時段的畫面"><figcaption>① 一句話查詢解析成條件</figcaption></figure>
@@ -135,21 +136,25 @@
         </div>
       </section>
 
-      <section class="card conclusion">
+      <section class="card results">
         <h2>實驗結果</h2>
         <figure><img src="../figures/fig12_hard_case_summary.svg" alt="各做法的跟對時間比例與同一批劇本的規則基準比較；實驗二屬探索性，實驗三空心點為假設即時送達"></figure>
         <p class="footnote cost">雲端 AI 離線接手每次呼叫約 0.01 美元（1,848 次平均 0.01035 美元，未計快取折扣的上界，非平台帳單）。</p>
-        <p class="lead">以合成場景作為監控場域的數位孿生，屬模擬驗證、未接真實場域；讓 Agent AI 與規則用同一批畫面的偵測框做選擇、統一評分。Agent AI 驅動問句理解與證據回查；簡單事件在可等待時能主導選框且略優於規則，即時與複雜事件仍由規則負責。</p>
+      </section>
+
+      <section class="card grow conclusion">
+        <h2>結論</h2>
+        <p class="lead">以合成場景作為監控場域的數位孿生，屬模擬驗證、未接真實場域，比較 Agent AI 與規則。</p>
         <h3>實驗發現</h3>
         <ul>
-          <li>規則最穩：75.9%／75.3%。實驗一模型離線附掛降到 66.5%，接手計入模擬延遲只剩 24.8%。</li>
-          <li>實驗二中模型單點答對數與規則接近，錯在接回追蹤：不在畫面仍硬選、選錯鏡頭、被前次答案綁住、延遲約 4.8 秒。</li>
+          <li>規則最穩：75.9%／75.3%。</li>
+          <li>實驗二中模型單點答對數與規則接近，錯在接回追蹤。</li>
           <li>看圖選框：雲端模型在 119 次選框中答對 102 次，但未證實勝過規則；本機模型不如規則。</li>
         </ul>
         <h3>研究貢獻</h3>
         <p>可追溯的模擬驗證平台，並量化 Agent AI 在跨鏡追蹤的適用邊界。</p>
         <h3>未來展望</h3>
-        <p>規則負責即時與退路，Agent AI 負責理解查詢，第二意見尚未驗證。下一步改讓模型提供證據，做兩兩比較與信心校準，由追蹤器整合，並以外觀屬性分辨同色人物，這部分進行中；走向真實場域。</p>
+        <p>規則負責即時與退路，Agent AI 負責理解查詢，第二意見尚未驗證；下一步改讓模型提供證據、由追蹤器整合。</p>
       </section>
     </div>
   </div>
