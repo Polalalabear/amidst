@@ -1,6 +1,6 @@
 # demo 索引（8785 錄製 demo、8791 即時模式、Agent gateway）
 
-> **以程式碼核對 2026-11-30，`origin/main` `55c8b825`**（#843，D448）。本表由 code explorer 從入口一路追到 import、讀檔、埠號與 API 路由；沒有執行任何服務，`local/` 不在核對用 clone 裡，所以 `local/` 內容只用 `~/amidst` 的唯讀事實，其餘標 `UNKNOWN`。文件與程式不一致處見 §6（§5 與 §6 第 1、2 列由 #849 更新，同日）。整體對應表在 [CODE_DOC_MAP.md](CODE_DOC_MAP.md)，整理紀錄在 [CLEANUP_LEDGER.md](CLEANUP_LEDGER.md)。
+> **以程式碼核對 2026-11-30，`origin/main` `55c8b825`**（#843，D448）。本表由 code explorer 從入口一路追到 import、讀檔、埠號與 API 路由；沒有執行任何服務，`local/` 不在核對用 clone 裡，所以 `local/` 內容只用 `~/amidst` 的唯讀事實，其餘標 `UNKNOWN`。文件與程式不一致處見 §6（§5 與 §6 第 1、2 列由 #849 更新，同日；§5 gate 輔助腳本與 §6 第 11 列由 #854 補註）。整體對應表在 [CODE_DOC_MAP.md](CODE_DOC_MAP.md)，整理紀錄在 [CLEANUP_LEDGER.md](CLEANUP_LEDGER.md)。
 
 ## 1. 入口總表
 
@@ -41,7 +41,7 @@
 ## 5. pin 與 gate
 
 - **目前 pin、換 pin 流程與歷史**：只記在 [DEMO_8785_PIN.md](../operations/DEMO_8785_PIN.md)（本表不寫 SHA）。機器上的實際值是 `~/amidst/local/demo-pin.json`。
-- `scripts/demo_pin.py approve --approved-by NAME --gate RESULT.txt`：要求工作樹乾淨、gate 檔不超過 24 小時、沒有以 FAIL 結尾的行、至少一行以 PASS 結尾；#849 起還要求列出 `configs/demo_gate_v1.json` 的每一項且全 PASS、`target` 行等於 HEAD、同資料夾 `SHA256SUMS` 列出必要收據且逐檔相符；停機前另有唯讀預檢 `demo_pin.py verify`，完整指令只寫在 [DEMO_8785_PIN.md §2.3](../operations/DEMO_8785_PIN.md#23-核准並更新-amidst)。`RESULT.txt` 由 `scripts/demo_gate.py run` 依 `configs/demo_gate_v1.json` 在候選 scratch checkout 上產生（#849）：每個檢查一行，缺必需環境變數或沒跑到的檢查記 FAIL；測試 `tests/operations/test_demo_gate.py`。
+- `scripts/demo_pin.py approve --approved-by NAME --gate RESULT.txt`：要求工作樹乾淨、gate 檔不超過 24 小時、沒有以 FAIL 結尾的行、至少一行以 PASS 結尾；#849 起還要求列出 `configs/demo_gate_v1.json` 的每一項且全 PASS、`target` 行等於 HEAD、同資料夾 `SHA256SUMS` 列出必要收據且逐檔相符；停機前另有唯讀預檢 `demo_pin.py verify`，完整指令只寫在 [DEMO_8785_PIN.md §2.3](../operations/DEMO_8785_PIN.md#23-核准並更新-amidst)。`RESULT.txt` 由 `scripts/demo_gate.py run` 依 `configs/demo_gate_v1.json` 在候選 scratch checkout 上產生（#849）：每個檢查一行，缺必需環境變數或沒跑到的檢查記 FAIL；候選伺服器經 `scripts/demo_gate_serve.py` 啟動（請求錯誤逐筆寫一行），瀏覽器檢查載入 `scripts/demo_gate_playwright.mjs` 代替 `playwright-core`（只准連本次的服務）；測試 `tests/operations/test_demo_gate.py`。
 - `scripts/check_demo_dependencies.py`（`--smoke --root-8cam …`）：驗證 owned manifest、鎖定環境與真實 RGB 來源。D448 起，若 `models.execution == NOT_IN_THIS_RECORDED_DEMO` 且 `models/ollama` 不存在，ollama 的 6 筆 manifest 項目與模型 SHA 檢查記為 `SKIPPED_NOT_EXECUTED`，不算失敗；資料夾存在時仍照舊逐檔驗證（`tests/q1q5/test_demo_dependencies_ollama_skip.py`）。8785 的正常啟動路徑（`start_445_demo.command`）不會呼叫它；呼叫者是 `scripts/setup_owned_demo.py`（第 31 行，安裝完成後跑 `--smoke`，同檔第 13 行另有 8 GiB 檢查）與 `scripts/qa_demo_update.py dependency`；換 pin gate 的 `dependency-smoke` 走後者。
 - 相關文件：[DEMO_8785_PIN.md](../operations/DEMO_8785_PIN.md)、[LIVE_ENTRY_D422_20261129.md](../operations/LIVE_ENTRY_D422_20261129.md)、[DEMO_OWNED_DEPENDENCIES_20261108.md](../operations/DEMO_OWNED_DEPENDENCIES_20261108.md)、歷史入口說明（已封存）[DEMO_RUNBOOK_20261104.md](../archive/operations/DEMO_RUNBOOK_20261104.md)（D338：8765／8766／8767／8780 為歷史配置）；逐次換 pin 收據已封存（[ARCHIVE §9](../archive/ARCHIVE_20261027.md#9-2026-11-30-搬移8785-pin-收據849)）。
 
@@ -59,7 +59,7 @@
 | 8 | `CODE_DOC_MAP_DELTA_20261124.md` 說 `coverage_map`、`coverage_overlay`、`ui_state`、`live.css` 沒有對應文件 | 全部在 8791 路徑上 | 已併入 CODE_DOC_MAP |
 | 9 | `start_live_mode.ps1` 標頭說額外參數交給 `--help` | 當成真的參數傳給 `start_live_mode.py` | 記錄 |
 | 10 | `LIVE_MODE_AB_HANDOFF_20261129.md`：`CAMERAS` 指 `cameras.catalog.json` | 啟動器預設 `safe_static/cameras.json`；catalog 是否被接受 `UNKNOWN` | 記錄 |
-| 11 | D422 文件寫 AC1「official bootstrap `recordings=[]`」 | `P1.bootstrap` 仍輸出 P1 recording store 的 `recordings`；真實 bundle 是否為空 `UNKNOWN` | 記錄 |
+| 11 | D422 文件（[已封存](../archive/operations/DEMO_PIN_GATE_D422_20261129.md)，#850）寫 AC1「official bootstrap `recordings=[]`」 | `P1.bootstrap` 仍輸出 P1 recording store 的 `recordings`；真實 bundle 是否為空 `UNKNOWN` | 記錄 |
 
 ## 7. 可疑未引用項（只標記，未刪）
 

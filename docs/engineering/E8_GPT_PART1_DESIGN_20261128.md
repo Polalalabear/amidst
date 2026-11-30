@@ -73,6 +73,8 @@ env -u OPENAI_API_KEY PYTHONPATH=src .venv/bin/python -B scripts/evaluation/e8_g
 
 下列路徑均相對 `local/evidence/`，依 #785 的 `docs/operations/E8_REPRO_20261128.md` §3 可重建。
 
+2026-11-30 補註（#854）：§3 的完整打包要讀已在 D448 刪除的 E3 資料夾，目前無法照原指令重建（見該文件的附註）；`e8-pack-20261128/pack/` 與 `mac_index.json` 仍在本機。
+
 | 路徑 | 大小／檔數 | SHA-256 |
 | --- | ---: | --- |
 | `e8-pack-20261128/pack/MANIFEST.sha256` | 記錄 2,873 個檔 | `e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be` |

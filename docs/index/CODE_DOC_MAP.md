@@ -5,6 +5,7 @@
 - 規則照本資料夾 [README](README.md)：只記區段（模組、檔案、文件章節），不記行號。「文件」欄有多份時，第一份是主要依據。查不到的寫 `無文件`；沒查證的寫 `UNKNOWN（原因）`。
 - 非現行模組（§3 其他套件、§4 D319 第一輪處理結果）已於 2026-11-27 搬到 [`CODE_DOC_MAP_INACTIVE.md`](CODE_DOC_MAP_INACTIVE.md)（D408）。
 - **2026-11-30 以程式碼重查（`origin/main` `55c8b825`，#843、D448）**：執行入口（8785、8791、Agent gateway、評估、報告）從入口追到 import、讀檔、埠號，結果在 [DEMO_INDEX.md](DEMO_INDEX.md)（demo）與 §5（入口）、§6（評估與報告）；§1、§2 逐列以程式碼核對過的修正見各列。逐檔差異清單 [CODE_DOC_MAP_DELTA_20261124.md](CODE_DOC_MAP_DELTA_20261124.md) 的 UNKNOWN 列已併入本表（見 §2 末），原檔保留為歷史。
+- 2026-11-30 同日補列（#854，`origin/main` `4e8be7fe`）：§1 加追蹤架構一列、§6 加第 0 階段兩支腳本一列、§6 的 D448 清單補 E8／E8b。其他列沒有重查。
 - 這是索引，不是規範；與規格或契約不一致時以規格、契約為準。
 
 ## 1. 主規格章節 ↔ 程式
@@ -47,6 +48,7 @@
 | §4.4 錄製重播 | `docs/operations/LIVE_AB_RECORDING_20261118.md`、`LIVE_AB_HANDOFF_20261118.md` | `frontend/live-mode/src/recording.mjs`（PR #617 合併 `1742ed06`；固定步長 0.05 s，輸入側確定性） |
 | §4.4 難題集 | `docs/evaluation/LIVE_HARDSET_V1.md`、`LIVE_HARDSET_COMPARE_V1.md`；`configs/evaluation/live_hardset_v1.json` | `frontend/live-mode/src/script_operator.mjs`、`hardset_routes.mjs`；`scripts/live_hardset_compare.py`、`live_hardset_dryrun.py`；`scripts/live_ab_score.py` |
 | §5 Line 1／Line 2、評分 | `Q5_DECISION_WINDOW_D79.md`、`Q5_SWITCH_EVAL_V1.md`、`R004_A4B4_SCENARIO_CARDS_V1.md` | `src/amidst/evaluation/q5_switch_eval.py`、`q5_script_adapter.py`、`q1q5_conformance.py` |
+| 追蹤架構（Line 2 研究延伸；以世界座標信念回答 Q4／Q5，#845） | [`TRACKING_ARCHITECTURE.md`](../specs/TRACKING_ARCHITECTURE.md)（核心設計）；[對照與最小可行路徑](../evaluation/TRACKING_ARCHITECTURE_REUSE_MAP_20261130.md)；[第 0 階段預登與結果](../evaluation/TRACKER_FIRST_REDESIGN_20261130.md) §7–§8 | 設計尚未實作；現行基準是 `src/amidst/live_mode/tracker.py`；第 0 階段分析在 §6 |
 
 ## 2. LIVE 模組（2026-11-19 補）
 
@@ -90,6 +92,7 @@
 | `scripts/evaluation/e6_*.py`（`arms_run`、`detect_formal`、`rule_neutral`、`select_arm`、`verdict_run`、`independent_diagnostics`、`compare_outputs`）、`check_e6_data_separation.py` | E6 各組、偵測、R-N、選組與凍結、評分與裁決、獨立重算 | CLI 參數 → `--out` | `tests/live_mode/test_e6_arms.py`、`test_e6_*`；`e6_compare_outputs.py` 無測試 | `E6_PLAN_20261124.md`、`E6_EXECUTION_RECORD_V1.md` |
 | `scripts/evaluation/build_e7_colab_pack.py`、`e7_replay_run.py`；`notebooks/e7_colab_decider_eval.ipynb` | E7 Colab 包與真實延遲重播 | `--roots`、`--e5-report` → pack | `test_build_e7_colab_pack.py`；`e7_replay_run.py` 無測試（`src/…/e7_replay.py` 有） | `E7_COLAB_UPLOAD_PACK_SPEC_V1.md` |
 | `scripts/evaluation/build_e8_colab_pack.py`、`build_e8_vega_pack.py`、`e8_score_run.py`、`e8_vega_score_run.py`、`e8_vega_figures.py`、`e8_independent_r1.py`、`e8_gpt_part1.py`、`e8_w2_offline_baselines.py`；notebooks `e8_colab_eval`、`e8_vega_patrol` | E8 包、Mac 評分、Vega、獨立重算 | CLI 參數 → `--out` | 見下方測試缺口 | `E8_REPRO_20261128.md`、`E8_VEGA_REPRO_20261129.md` |
+| `scripts/evaluation/tracker_stage0.py`、`e3_gt_rebuild.mjs`（#845、D451；都是評分端，讀 GT） | 第 0 階段：B1 錯誤拆解與 N4 oracle 增益上限（0 推論、0 付費）；E3 16 段 GT 的決定性重建（不是 E8 釘選原檔） | `--pack`、`--mac-index`、`--gt-dir`（用重建 GT 另加 `--allow-rebuilt-gt`、`--f4-report`）→ `--out`（已提交 `docs/evaluation/tracker_stage0_20261130/`）；`node scripts/evaluation/e3_gt_rebuild.mjs OUT ASSETS E6_ROOT` | `tests/evaluation/test_tracker_stage0.py`（合成資料）；`e3_gt_rebuild.mjs` 沒有測試 | [`TRACKER_FIRST_REDESIGN_20261130.md`](../evaluation/TRACKER_FIRST_REDESIGN_20261130.md) §7–§8 |
 | `scripts/evaluation/e8b_vispatrol_run.py`、`e8b_vispatrol_score.py`；`notebooks/e8b_qwen_patrol.ipynb` | E8b 看圖巡邏（OpenAI 經 ApiGuard、Qwen 在 Colab） | `--pack`、`--run` → `--out` | `test_e8b_vispatrol.py`；Qwen notebook 無測試 | `E8B_VISPATROL_REPRO_20261129.md` |
 | `scripts/evaluation/rescore_aol_zero_latency.py`、`generate_unified_analysis.py` | AO-L 延遲歸零、統一分析 | `--datapack-root`（內有寫死的 e3 路徑）→ json／md | `tests/evaluation/test_aol_zero_latency_and_unified_analysis.py` | `EXP_RUN_732_20261127.md` §1 |
 | `scripts/evaluation/e3_cases/*`（`.mjs` 錄製與 GT、`.py` 像素索引／基準／凍結） | E3、E6 案例產生 | 本機 datapack | 部分有測試；`f1_probe.py` 無 | `E3_CASES_20261122.md`、`E6_ROUTES_DESIGN_20261127.md` |
@@ -99,6 +102,6 @@
 | `report/paper/build_paper.py`、`build_latex.py [--pdf]` | docx／LaTeX 論文 | 同上 | 同上 | `report/README.md` |
 | `report/slides/build_print.py [--pdf]`、`report/poster/`、`report/video/` | 投影片、海報、demo 影片 | 本機另需 Chrome／ffmpeg | 海報數字有 `test_poster_figures.py` | 各資料夾 README |
 
-**D448 刪除後無法直接重跑的入口**：`run_all.sh` 的 `E3_ROOT`（e3-652）與 `E6_FORMAL_ROOT`（e6-formal-det）預設、`scripts/publication/e3_figures.py`、`scripts/verification/f4_independent_recompute.py`、`rescore_aol_zero_latency.py`、`e8_w2_offline_baselines.py`、`e6_rule_neutral.py`（`--evidence` 舊版面）、`e6_independent_diagnostics.py`、`e3_cases/release_reappearances.py`（把已刪路徑寫進 release manifest）、`report/poster/build_screenshots.py`（讀已刪的 `poster-screens-20261129/raw`，要先重拍）。`report/data/build_data.py` 只把已刪路徑當來源文字，不會開檔，不受影響。本 PR 不改這些程式，列在 PR 的不一致表。重新產生的方式見 [LOCAL_DELETION_RECORD_20261130.md](LOCAL_DELETION_RECORD_20261130.md) §3.5。
+**D448 刪除後無法直接重跑的入口**：`run_all.sh` 的 `E3_ROOT`（e3-652）與 `E6_FORMAL_ROOT`（e6-formal-det）預設、`scripts/publication/e3_figures.py`、`scripts/verification/f4_independent_recompute.py`、`rescore_aol_zero_latency.py`、`e8_w2_offline_baselines.py`、`e6_rule_neutral.py`（`--evidence` 舊版面）、`e6_independent_diagnostics.py`、`e3_cases/release_reappearances.py`（把已刪路徑寫進 release manifest）、`report/poster/build_screenshots.py`（讀已刪的 `poster-screens-20261129/raw`，要先重拍）、`build_e8_colab_pack.py` 與 `build_e8_vega_pack.py`（照原指令重建要讀已刪的 E3 資料夾與 e6-formal-det）、`e8_score_run.py`、`e8_vega_score_run.py` 與 `e8_independent_r1.py`（E8／Vega 重評要讀已刪的 E3 GT；`e8_independent_r1.py` 依原清單雜湊檢查，不能直接用重建檔，另外兩支改指向重建檔後結果是否相同沒有驗證）、`e8b_vispatrol_score.py` 對 E8b r1 的重評（本機執行輸出已刪，要先取回並核對原始輸出，沒有可取回的副本才另做新執行；評分另需 E3 GT 原檔）。`report/data/build_data.py` 只把已刪路徑當來源文字，不會開檔，不受影響。本 PR 不改這些程式，列在 PR 的不一致表。重新產生的方式見 [LOCAL_DELETION_RECORD_20261130.md](LOCAL_DELETION_RECORD_20261130.md) §3.5。
 
 **無人引用的 `src/amidst` 模組**：`phase2_research/verification`、`research_accuracy/presentation`、`research_accuracy/taxonomy`、`research_accuracy/validation` 只出現在 `configs/*sources.json` 與 `schema_registry` 的路徑清單，沒有 import、腳本或測試；另有 38 個模組只有測試會用到。兩者都只標記，不刪（有 config 路徑登記）。

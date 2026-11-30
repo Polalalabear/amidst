@@ -71,6 +71,7 @@
   - `e3-652-20261122/` 與 `e3-reappearances-20261122/` 含 E3 16 段的 Ground Truth（`gt-boxes/*.a-log.json`）。不只重跑 E3 需要：E8 重評也讀這 16 檔（`scripts/evaluation/e8_score_run.py`、`scripts/evaluation/e8_independent_r1.py`）。§2 第 3 點與本節原先漏列。本機沒有原檔副本。
   - 替代：重建檔 `local/evidence/e3-gt-rebuilt-20261130/`（19 檔；`SHA256SUMS` 的 SHA-256 `e608060e8e3f944337ab86b9990c839a5d09ec62e25eb113a978043f15e83385`，`MANIFEST.json` `95ae62491f105a29e3f0858e6a06c1d32df1b673a4b23121f92fb3309b7db70e`）。由 `scripts/evaluation/e3_gt_rebuild.mjs`（[PR #846](https://github.com/Polalalabear/amidst/pull/846)，已合併 `b98434e6`）在 Node 重放產生，不渲染、不推論；核對方法與結果見 [`TRACKER_FIRST_REDESIGN_20261130.md`](../evaluation/TRACKER_FIRST_REDESIGN_20261130.md) §7.7。
   - **重建檔不是原檔**：原檔含錄製當下的 `t_capture` 與 source a-log 雜湊，無法逐位元重建，E8 r1 釘選的 GT 清單 SHA-256（`bea9a8fe…`）對不上。`e8_independent_r1.py` 依原資料夾的 `CORPUS.json` 與該清單雜湊檢查，不能直接用重建檔重跑；`e8_score_run.py` 依 `mac_index.json` 的 `gt_roots` 取檔，改指向重建檔後能否得到相同結果，本更正沒有執行驗證（PR #846 §7.7 的閘門是用它自己的腳本核對）。
+- **更正二（2026-11-30，#854）**：這兩個資料夾還含 E3 14 段（A1–A3、B1–B5、C3–C6、D1、D2）的完整影格，N6／N5 外觀研究需要，本節原先漏列（E3-C1、C2 的影格另存於 E8 Vega 包）。替代方式：另一條工作線正用凍結錄影器重產到 `local/evidence/e3-frames-rebuilt-20261130/`（逐段以 `rgb_index_sha256` 或逐偵測 HSV 值驗收；SHA-256 不適用：尚未完成），**本更正寫成時重產中**，驗收結果見 [#845](https://github.com/Polalalabear/amidst/issues/845)。
 
 ### 3.6 舊的報告與交付包（7 項，1.70 GB）
 
