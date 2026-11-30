@@ -1,9 +1,8 @@
 // N1 Spotlight bar (macOS-Spotlight style): ⌘K / Ctrl+K or the magnifier opens it; ↑↓ pick a result row, Enter enters it and
 // runs the query in that window (2026-11-17), Esc closes.
 // DOM only; behaviour lives in nl-spotlight-model.mjs. The key never reaches the browser: parsing is a server call (api.nlParse).
-import {PARSER_MODES, chipsFromParse, createSpotlight} from './nl-spotlight-model.mjs';
+import {chipsFromParse, createSpotlight} from './nl-spotlight-model.mjs';
 
-const MODE_NAME = Object.fromEntries(PARSER_MODES);
 const NO_DATA = new Set(['NO_MATCH', 'OUT_OF_RANGE', 'TIME_SCOPE_OUT_OF_RANGE', 'TIME_SCOPE_PARTIAL', 'TIME_SCOPE']);
 const ERRORS = Object.freeze({
   TIME_EXPRESSION_INVALID: '請輸入有效的當地時間，區間結束須晚於開始',
@@ -32,15 +31,11 @@ export function mountSpotlight({host, store, api, getMode = () => 'RULES', apply
   const list = el('div', undefined, 'nl-spot-results', {role: 'listbox', 'aria-label': '查詢方式'}); list.id = 'nl-spot-results';
   const status = el('p', undefined, 'nl-spot-status', {role: 'status'}); status.id = 'nl-spot-status';
   const foot = el('div', undefined, 'nl-spot-foot'); const hint = el('span'), meta = el('span', undefined, 'nl-spot-meta'); meta.id = 'nl-spot-meta'; foot.append(hint, meta);
-  const mode = el('select', undefined, 'ui-input ui-small', {'aria-label': '自然語言解析方式'});
-  for (const [value, label] of PARSER_MODES) mode.append(el('option', label, undefined, {value}));
-  let selectedMode = null;
-  mode.addEventListener('change', () => { selectedMode = mode.value; });
-  const chosenMode = () => selectedMode ?? getMode();
+  // #863: the parser is chosen only in the admin page (settings.nlParser via getMode); the box neither shows nor switches it.
+  const chosenMode = () => getMode();
   const overlap = el('button', '搜尋可用時段', 'ui-btn ui-small', {type: 'button'});
   overlap.hidden = true;
   overlap.addEventListener('click', () => controller.submit({acceptPartial: true}));
-  foot.append(mode);
   panel.append(row, chipsBox, list, status, overlap, foot); overlay.append(backdrop, panel); host.append(overlay);
 
   let timer = null;
@@ -80,22 +75,19 @@ export function mountSpotlight({host, store, api, getMode = () => 'RULES', apply
     }));
     if (s.options.length) input.setAttribute('aria-activedescendant', `nl-spot-opt-${s.selected}`); else input.removeAttribute('aria-activedescendant');
     const empty = s.text.trim() && !s.chips.length && s.status === 'previewed';
-    const busy = s.status === 'parsing' || s.status === 'querying';
     const notice = NO_DATA.has(s.error) ? '系統通知 · 目前查無此資料' : '查詢失敗';
     const detail = s.error === 'NO_MATCH' ? '' : `。${ERRORS[s.error] ?? s.error}`;
-    status.textContent = s.status === 'previewing' ? '解析中…' : s.status === 'parsing' ? `解析中（${MODE_NAME[chosenMode()]}）…` :
+    status.textContent = s.status === 'previewing' ? '解析中…' : s.status === 'parsing' ? '解析中…' :
       s.status === 'querying' ? '查詢中…' : s.status === 'error' ? notice + detail : empty ? '沒有辨識出任何條件' : '';
     const wall = values => values.map(value => value.slice(11, 19)).join('～');
     if (s.status === 'error' && Array.isArray(s.timeScope?.requested) && Array.isArray(s.timeScope?.available)) {
       status.textContent += '。查詢 ' + wall(s.timeScope.requested) + '，錄影可用 ' + wall(s.timeScope.available);
     }
     overlap.hidden = s.status !== 'error' || s.error !== 'TIME_SCOPE_PARTIAL' || !s.timeScope;
-    mode.value = chosenMode();
-    mode.disabled = busy;
     if (returnToInput) input.focus();
     status.dataset.state = s.status;
-    hint.textContent = `↑↓ 選擇　Enter 進入並開始查詢　Esc 關閉　解析方式：${MODE_NAME[chosenMode()]}`;
-    meta.textContent = s.parser ? `${MODE_NAME[s.parser]} · ${s.latency_ms == null ? '—' : s.latency_ms.toFixed(1) + ' ms'} · ${s.cost_usd == null ? '費用 UNKNOWN' : '$' + s.cost_usd}` : '';
+    hint.textContent = '↑↓ 選擇　Enter 進入並開始查詢　Esc 關閉';
+    meta.textContent = s.parser ? `${s.latency_ms == null ? '—' : s.latency_ms.toFixed(1) + ' ms'} · ${s.cost_usd == null ? '費用 UNKNOWN' : '$' + s.cost_usd}` : '';
   }
   input.addEventListener('input', () => controller.setText(input.value));
   input.addEventListener('keydown', e => {

@@ -1,7 +1,7 @@
 # Q1–Q5 進度導覽
 
-快照時間：2026-11-30（#854 文件同步補列 #852–#855；#734 已關閉，移到「已完成」；`main` `4e8be7fe`）。資料來源：GitHub 上全部 PR 與 issue。
-本文涵蓋 **497 個 PR 與 358 個 issue，共 855 項**（編號 #1–#855 連續，無缺號），每項只列在一個主分類下。
+快照時間：2026-11-30（#865 雜務收尾補列 #856–#866；`main` `350b0dd6`）。資料來源：GitHub 上全部 PR 與 issue。
+本文涵蓋 **503 個 PR 與 363 個 issue，共 866 項**（編號 #1–#866 連續，無缺號），每項只列在一個主分類下。
 維護方式（D91-4）：本文的列由協調者批次補列，一般 PR／issue 不必各自更新，2026-11-10 起主線改為 `main`（D200），PR 的 base 一律是 `main`；`mainline/q1q5` 凍結，staging 已不再使用。即時狀態仍以[任務板 #93](https://github.com/Polalalabear/amidst/issues/93)為準。
 
 ## 分類方式
@@ -27,19 +27,20 @@
 | [共用：r004 場景、資料、索引與儲存](#共用r004-場景資料索引與儲存) | 51 | 0 | 0 | 0 | 51 |
 | [共用：工作台、HTTP 與 Demo](#共用工作台http-與-demo) | 62 | 0 | 0 | 0 | 62 |
 | [Line 2 複雜場景](#line-2-複雜場景) | 50 | 0 | 0 | 0 | 50 |
-| [流程：任務板、交接與文件](#流程任務板交接與文件) | 127 | 5 | 0 | 0 | 132 |
-| [Agent：WP／DP4 與評估](#agentwpdp4-與評估) | 131 | 1 | 1 | 0 | 133 |
+| [流程：任務板、交接與文件](#流程任務板交接與文件) | 131 | 7 | 0 | 0 | 138 |
+| [Agent：WP／DP4 與評估](#agentwpdp4-與評估) | 132 | 3 | 1 | 0 | 136 |
 | [即時模式（Live mode）](#即時模式live-mode) | 61 | 2 | 4 | 0 | 67 |
 | [4 人場景、8 鏡頭與 N6 素材（#516）](#4-人場景8-鏡頭與-n6-素材516) | 16 | 0 | 0 | 0 | 16 |
-| [Demo 整合、前台 UI 與 8785 更新（#445）](#demo-整合前台-ui-與-8785-更新445) | 62 | 0 | 2 | 0 | 64 |
+| [Demo 整合、前台 UI 與 8785 更新（#445）](#demo-整合前台-ui-與-8785-更新445) | 64 | 0 | 2 | 0 | 66 |
 | [W 系列：D126 查找與追蹤核心](#w-系列d126-查找與追蹤核心) | 61 | 0 | 0 | 0 | 61 |
 | [大掃除、CI 與可攜性（#486）](#大掃除ci-與可攜性486) | 36 | 1 | 2 | 0 | 39 |
 | [暫停：跨鏡頭盲區 3D 重建線](#暫停跨鏡頭盲區-3d-重建線) | 38 | 0 | 0 | 0 | 38 |
 | [歷史：Office Demo 與 Phase 1／2](#歷史office-demo-與-phase-12) | 36 | 0 | 0 | 0 | 36 |
-| **合計** | **837** | **9** | **9** | **0** | **855** |
+| **合計** | **844** | **13** | **9** | **0** | **866** |
 
 ## 最近改動（2026-10-23 起）
 
+- 2026-11-30（[#865](https://github.com/Polalalabear/amidst/issues/865) 雜務收尾，PR #866）：快照擴大到 #1–#866。新增 #856–#866：交接 #856／#857、海報 #859／#860 與本批 #865／#866 列在「流程」，N6／N5 #858（`a9eaef30`）與 N1 #861／#862 列在「Agent：WP／DP4 與評估」，主頁 shader #863／#864（`a4888754`）列在「Demo 整合」。只依 `gh` 重查這些項目的狀態。
 - 2026-11-30（[#854](https://github.com/Polalalabear/amidst/issues/854) 文件同步，PR #855）：快照擴大到 #1–#855。新增 #852、#853（已合併）與 #854、#855（本批，進行中）；#734 依 GitHub 狀態（已完成關閉，D455）移到「已完成」；#93、#735、#845 備註更新。只依 `gh` 重查這些項目的狀態，其餘列未逐一重查。
 - 2026-11-30（協調者派工補列，D91-4，隨 `claude/feat-report-sync` 後續 PR）：快照擴大到 #1–#851。新增 #839–#851；#727、#732、#765、#780（D450 關閉）移到「已完成」；#734 重開中仍列「進行中」；#781 備註更新；併入 `main` 後再更新 #845、#846（已合併）、#847（已關閉）。只依 `gh` 重查這些項目的狀態，其餘列未逐一重查。
 - 2026-11-29 晚（協調者批次補列，D91-4）：快照擴大到 #1–#838。新增 #835–#838（PR #835 本批 PROGRESS 與權威收據；#836 三分鐘 demo 影片 issue 已關閉（`ec55e1da`，PR #838）；#837 E8b Draft；#826 合併 `85bdf6ce`、#825 關閉）。#834 OAI 組完成，Qwen 組等使用者跑 Colab；#734 狀態更新。
@@ -444,10 +445,14 @@
 
 ## 流程：任務板、交接與文件
 
-### 已完成（127）
+### 已完成（131）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
+| [#856](https://github.com/Polalalabear/amidst/issues/856) | Issue | 協調交接文件 2026-11-30b | — | 已完成關閉（2026-11-30；#857） |
+| [#857](https://github.com/Polalalabear/amidst/pull/857) | PR | docs(handoff): 協調者交接 2026-11-30b（#856） | — | 已合併 `main`（2026-11-30，`10f09858`） |
+| [#859](https://github.com/Polalalabear/amidst/issues/859) | Issue | 海報修改計畫：正式題目、結論回扣、結果圖與 Laya 輸入說明（2026-11-30） | — | 已完成關閉（2026-11-30；#860） |
+| [#860](https://github.com/Polalalabear/amidst/pull/860) | PR | docs(report): 海報修改計畫與執行（A1 直式）與書面報告同步（#859） | — | 已合併 `main`（2026-11-30，`350b0dd6`） |
 | [#3](https://github.com/Polalalabear/amidst/pull/3) | PR | docs: update main README with current demo and research progress | — | 已合併 `main` |
 | [#52](https://github.com/Polalalabear/amidst/pull/52) | PR | docs(agents): 2026-10-17 status update and coordinator handoff | — | 關閉未合併，由 #70 取代 |
 | [#70](https://github.com/Polalalabear/amidst/pull/70) | PR | docs(agents): coordinator handoff 2026-10-18 (D25 pivot) | — | 關閉未合併 |
@@ -576,7 +581,7 @@
 | [#840](https://github.com/Polalalabear/amidst/issues/840) | Issue | 流程：Claude 直接調用 Codex CLI 輔助工作（D446） | — | 已完成關閉（2026-11-29；#841） |
 | [#841](https://github.com/Polalalabear/amidst/pull/841) | PR | docs: Claude 直接調用 Codex CLI 的規則（D446） | — | 已合併 `main`（2026-11-29，`e2a69d98`） |
 
-### 進行中（5）
+### 進行中（7）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
@@ -585,13 +590,16 @@
 | [#674](https://github.com/Polalalabear/amidst/issues/674) | Issue | 更新紀錄（append-only，所有更新的唯一紀錄） | — | append-only 更新紀錄 |
 | [#854](https://github.com/Polalalabear/amidst/issues/854) | Issue | 2026-11-30 合併後文件內容同步 | — | 進行中：PR #855 審查中；owner:claude |
 | [#855](https://github.com/Polalalabear/amidst/pull/855) | PR | docs: 2026-11-30 合併後文件內容同步（#854） | — | 進行中：base `main` |
+| [#865](https://github.com/Polalalabear/amidst/issues/865) | Issue | 上個帳號遺留雜務收尾（2026-11-30） | — | 進行中：PR #866；owner:claude |
+| [#866](https://github.com/Polalalabear/amidst/pull/866) | PR | docs: 上個帳號遺留雜務收尾——PROGRESS 補列、交接連結、附錄核對、分支刪除清單（#865） | — | 進行中：base `main` |
 
 ## Agent：WP／DP4 與評估
 
-### 已完成（131）
+### 已完成（132）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
+| [#858](https://github.com/Polalalabear/amidst/pull/858) | PR | N6 外觀與 N5 兩兩比較：預登、影格重產驗收與結果（#845，D456） | — | 已合併 `main`（2026-11-30，`a9eaef30`） |
 | [#480](https://github.com/Polalalabear/amidst/issues/480) | Issue | W-X1 自然語言：文字轉選單輸入框（#469 提前） | — | 已完成關閉（2026-11-08） |
 | [#481](https://github.com/Polalalabear/amidst/issues/481) | Issue | W-X2 數位孿生：俯視圖點選教室即查找（r005） | — | 已完成關閉（2026-11-08） |
 | [#482](https://github.com/Polalalabear/amidst/issues/482) | Issue | W-X3 AI agent：放寬逾時探索組，讓 Qwen 真的參與決策 | — | 已完成關閉（2026-11-08） |
@@ -724,10 +732,12 @@
 | [#853](https://github.com/Polalalabear/amidst/pull/853) | PR | fix(report): E8b 補進資料表、論文措辭更正；刪除紀錄更正與 PROGRESS 補列（#734，D452） | — | 已合併 `main`（2026-11-29，`4e8be7fe`）；D455 |
 | [#734](https://github.com/Polalalabear/amidst/issues/734) | Issue | FEAT-REPORT：完整報告資料夾（海報、open-slide 簡報、圖、PDF） | — | 已完成關閉（2026-11-29；#832／#833／#831／#842／#848／#853，D455） |
 
-### 進行中（1）
+### 進行中（3）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
+| [#861](https://github.com/Polalalabear/amidst/issues/861) | Issue | N1 最小追蹤器骨架（追蹤架構步驟 2） | — | 進行中：PR #862 審查中；owner:claude |
+| [#862](https://github.com/Polalalabear/amidst/pull/862) | PR | feat(tracker): N1 最小追蹤器骨架：預登、程式與入口 A（#861） | — | 進行中：base `main`，`claude/feat-tracker-n1` |
 | [#845](https://github.com/Polalalabear/amidst/issues/845) | Issue | 從零設計：追蹤器為主、Agent 為證據的架構與核心假設 N1–N6（設計文件） | — | 進行中：第 0 階段已合併（`b98434e6`，PR #846）；issue 保持開啟；D456 決定 N6 外觀與 N5 先做（進行中），N3／N1 在後；核心文件 `docs/specs/TRACKING_ARCHITECTURE.md`（PR #851 `02433ea1`），第 0 階段結果已併入（#854） |
 
 ### 未完成（1）
@@ -845,10 +855,12 @@
 
 ## Demo 整合、前台 UI 與 8785 更新（#445）
 
-### 已完成（62）
+### 已完成（64）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
+| [#863](https://github.com/Polalalabear/amidst/issues/863) | Issue | 工作台主頁 shader 特效 | — | 已完成關閉（2026-11-30；#864） |
+| [#864](https://github.com/Polalalabear/amidst/pull/864) | PR | feat(workbench): 主頁封面 WebGL shader 背景（#863） | — | 已合併 `main`（2026-11-30，`a4888754`） |
 | [#408](https://github.com/Polalalabear/amidst/pull/408) | PR | feat(demo): 全部 demo 事件整合進 workbench-v2 事件選單＋一鍵啟動 | — | 關閉未合併（2026-11-08） |
 | [#445](https://github.com/Polalalabear/amidst/issues/445) | Issue | A｜Demo 驗收：新 UI＋真實資料（case1／case2 × 三事件） | — | 已完成關閉（2026-11-15）；owner:codex |
 | [#484](https://github.com/Polalalabear/amidst/pull/484) | PR | docs(specs): 工作台 UI 改版規格 v1（PROPOSED） | — | 關閉未合併（2026-11-08） |
