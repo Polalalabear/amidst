@@ -68,7 +68,7 @@ failures never break a parse. Tests use fake clients or recordings; no real API 
 
 The Spotlight bar (⌘K / magnifier, centered, blurred backdrop, Esc closes) shows the parsed fields as chips while typing (debounced, RULES
 locally via the same endpoint) and 「未辨識」 chips for `unrecognized`. Enter fills the existing query window (action → 查找/追蹤 window, location, class,
-colour, start/end) and submits the selected query. Spotlight displays uncovered intervals through a status notification and offers the available intersection for partial coverage. The parser control selects the final mode, while previews use RULES. Settings key `nlParser`: `RULES` (default) | `API` | `LOCAL`.
+colour, start/end) and submits the selected query. Spotlight displays uncovered intervals through a status notification and offers the available intersection for partial coverage. The final mode comes only from the admin setting (`nlParser`); the Spotlight box neither shows nor switches it (#863), while previews use RULES. Settings key `nlParser`: `RULES` (default) | `API` | `LOCAL`.
 
 ## Paid-API guard (shared spend guard)
 
