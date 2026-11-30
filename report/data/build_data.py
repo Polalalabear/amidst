@@ -762,7 +762,7 @@ def build_evidence():
 
     # Local state after the 2026-11-30 cleanup (D448): a row may only say "deleted" when the folder is on that record.
     for folder in ("e3-652-20261122", "e3-reappearances-20261122", "e6-run-20261127", "e8-offline-b-20261128",
-                   "e8-run-20261128-r1-codex"):
+                   "e8-run-20261128-r1-codex", "neon-datapack-20261126"):
         find(DELREC, f"`{folder}`")
     catalog_sha = "930e85fec4362315d11cea86886f9d84ce6a5b0cee10dc3e7802c6db4b99c50d"
     catalog_copy = "configs/evaluation/e3_live_cases_v1.json"
@@ -774,7 +774,7 @@ def build_evidence():
       "否（模型答案每次不同）", F4, "86899282f5e1d14a17a998c933d8f1407cc165042e0997b0d5ca414b66bc13a5")
     e("E3", "local/evidence/f4-658-20261122/report-v2.json", "file",  # local-ref-ignore (SHA-256 on the next line)
       "3adb4fc738bdc3c984f5d3608cc85fb3bf720a5c719b3d1951e9d999d55e9be4", "",
-      "檔案仍在；離線重算要讀的 E3 GT 原檔已刪除（D448），改用重建檔重算本檔未驗證", F4,
+      "檔案仍在；原評分指令要讀已刪除（D448）的 E3 案例資料夾並核對原 GT 雜湊，目前無法照原指令重算", F4,
       "3adb4fc738bdc3c984f5d3608cc85fb3bf720a5c719b3d1951e9d999d55e9be4")
     e("E3", "local/evidence/e3-652-20261122/inputs/e3_live_cases_v1.json", "file",  # local-ref-ignore (SHA-256 on the next line)
       catalog_sha, "", f"已刪除（D448）；同內容檔在 {catalog_copy}", F4,
@@ -785,7 +785,7 @@ def build_evidence():
       "5eac93379533485e754f29ebf54f409e7992bd551db822ab6aeea2022aa78517")
     e("E3", "local/evidence/e3-gt-rebuilt-20261130/MANIFEST.json", "MANIFEST（E3 GT 重建檔，非原檔）",  # local-ref-ignore (SHA-256 on the next line)
       "95ae62491f105a29e3f0858e6a06c1d32df1b673a4b23121f92fb3309b7db70e", "19 files, 4,561,284 B",
-      "可用 scripts/evaluation/e3_gt_rebuild.mjs 重新產生（MANIFEST 記 commit，雜湊會不同）", STAGE0,
+      "可用 scripts/evaluation/e3_gt_rebuild.mjs 重新產生（MANIFEST 記 commit 等環境資訊，改變時其雜湊不同）", STAGE0,
       "95ae62491f105a29e3f0858e6a06c1d32df1b673a4b23121f92fb3309b7db70e")
     e("E5", "local/evidence/e5-20261123/MANIFEST.sha256", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
       "f2afea147029affad9bcf5718b94eab29ee16163e9fc6938b6e0ffeecd2a5f3e", "53 lines", "否（重跑要付費）", E5,
@@ -795,7 +795,7 @@ def build_evidence():
       "5b389e3bb5733e5ad2277fee5586ca3505758d1c85093b64981792a2cb6e5fe8")
     e("E5", "local/evidence/e6-run-20261127/aol_zero_latency_rescore.json", "file",  # local-ref-ignore (SHA-256 on the next line)
       "4401daaaaf9bf93377365a4e2bfb020206456b1a20a33d73cf644741c4a94e04", "",
-      "已刪除（D448）；原指令要讀的 E3 資料夾也已刪除，目前無法重建", RUN732,
+      "已刪除（D448）；原指令要讀的資料包 neon-datapack-20261126 也已刪除，目前無法重建", RUN732,
       "4401daaaaf9bf93377365a4e2bfb020206456b1a20a33d73cf644741c4a94e04")
     e("E6", "local/evidence/cx-e6-717-20261124/MANIFEST", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
       "c584905a14b9f1c9684d0068e0f8d068ce984a92113648377409a0b7eba4926f", "39 files, 28,089,295 bytes",
@@ -824,7 +824,7 @@ def build_evidence():
       "否（GPU 推論不保證逐位元重建；2026-11-30 本機找不到原匯出）", E8R, "fc0045b54d7cde96884588328119edd73cab1c0b9815d39191696c0a9bc239cb")
     e("E8", "local/evidence/e8-pack-20261128/pack/MANIFEST.sha256", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
       "e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be", "2,873 files, 85,483,067 B",
-      "檔案仍在；照原指令重建要讀已刪除的 E3 資料夾（D448），目前無法重建", E8R, "e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be")
+      "檔案仍在；照原指令從來源重建要讀已刪除的 E3 資料夾（D448），目前無法重建", E8R, "e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be")
     e("E8", "local/evidence/e8-run-20261128-r1-codex/score/E8_RESULTS_20261128.json", "file",  # local-ref-ignore (SHA-256 on the next line)
       "5111298bd48c33cc67f88810fc86fb4b84176c549f602eab523a359e9716f55e", "191,187 B",
       "已刪除（D448）；重評要讀的 E8 r1 原匯出本機找不到、E3 GT 原檔已刪除，目前無法重評", E8R,
