@@ -101,7 +101,7 @@ def _build_synthetic_repo_and_local(tmp_path: Path) -> tuple[Path, Path]:
     failed_dir.mkdir(parents=True)
     (failed_dir / "error.log").write_text("boom\n", encoding="utf-8")
 
-    # 9. DELETABLE_CANDIDATE + OBVIOUSLY_STALE_OR_BROKEN: OBSOLETE in path map
+    # 9. UNCERTAIN: OBSOLETE in path map without other references
     obs_dir = local / "archive" / "old-obsolete"
     obs_dir.mkdir(parents=True)
     (obs_dir / "x.txt").write_text("old\n", encoding="utf-8")
@@ -163,7 +163,6 @@ def test_inventory_classifications_and_strict_read_only(tmp_path: Path) -> None:
         "local/evidence/empty-run",
         "local/evidence/uv-cache",
         "local/evidence/e5-failed-run",
-        "local/archive/old-obsolete",
     ):
         assert by_path[obvious_path]["classification"] == "DELETABLE_CANDIDATE"
         assert by_path[obvious_path]["is_obviously_stale_or_broken"] is True
@@ -175,6 +174,7 @@ def test_inventory_classifications_and_strict_read_only(tmp_path: Path) -> None:
 
     # UNCERTAIN checks
     assert by_path["local/evidence/archive-only-ref"]["classification"] == "UNCERTAIN"
+    assert by_path["local/archive/old-obsolete"]["classification"] == "UNCERTAIN"
     assert by_path["local/evidence/cited-no-ref"]["classification"] == "UNCERTAIN"
     assert by_path["local/archive/historical-snapshot"]["classification"] == "UNCERTAIN"
 
@@ -220,10 +220,94 @@ def test_inventory_cli_writes_json_and_md(tmp_path: Path) -> None:
     assert out_md.is_file()
     parsed = json.loads(out_json.read_text(encoding="utf-8"))
     assert parsed["read_only"] is True
-    assert parsed["summary"]["OBVIOUSLY_STALE_OR_BROKEN"]["item_count"] == 4
+    assert parsed["summary"]["OBVIOUSLY_STALE_OR_BROKEN"]["item_count"] == 3
     assert parsed["external_ref_scan"]["github_issues_prs_scanned"] is False
     assert parsed["external_ref_scan"]["open_pr_branches_scanned"] is False
     assert parsed["external_ref_scan"]["warning"]
+
+
+def test_inventory_resolves_relative_paths_after_local_marker_on_same_line(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    local = tmp_path / "local"
+    docs = repo / "docs"
+    docs.mkdir(parents=True)
+    mock_path = "evidence/" + "mock-605-3d-20261118"
+    (docs / "REPORT.md").write_text(
+        f"相對 `local/`：`{mock_path}/`。\n"
+        "`local/{data,evidence,archive}` 下的 `data/中文目錄`。\n"
+        "見 `$AMIDST_ARTIFACTS` 或 `archive/split-archive`。\n"
+        "Repo input at `data/foo`.\n"
+        "Repo input at `data/before-marker`, then see `local/`.\n"
+        "`/usr/local/bin` and repo input `data/system-path`.\n"
+        "`local/` and repo input `configs/data/nested`.\n",
+        encoding="utf-8",
+    )
+    # A relative path must not swallow an explicit LOCAL path after a colon (review of #874).
+    (docs / "COLON.md").write_text("PYTHONPATH=data/input:local/evidence/kept-run\n", encoding="utf-8")
+    expected_refs = {mock_path: 1, "data/中文目錄": 2, "archive/split-archive": 3}
+    repo_only = ("data/foo", "data/before-marker", "data/system-path", "data/nested")
+    for path in (*expected_refs, *repo_only):
+        (local / path).mkdir(parents=True)
+
+    by_path = {item["local_path"]: item for item in inventory_local_assets(repo, local)["items"]}
+
+    for path, line in expected_refs.items():
+        canonical_path = f"local/{path}"
+        item = by_path[canonical_path]
+        assert item["classification"] == "KEEP"
+        assert item["active_reference_count"] == 1
+        ref, = item["reference_sources"]
+        assert (ref["file"], ref["line"], ref["original_ref"]) == ("docs/REPORT.md", line, canonical_path)
+
+    (local / "evidence" / "kept-run").mkdir(parents=True)
+    by_path = {item["local_path"]: item for item in inventory_local_assets(repo, local)["items"]}
+    kept_run = by_path["local/evidence/kept-run"]
+    assert kept_run["classification"] == "KEEP"
+    assert [r["file"] for r in kept_run["reference_sources"]] == ["docs/COLON.md"]
+
+    for path in repo_only:
+        item = by_path[f"local/{path}"]
+        assert item["classification"] == "DELETABLE_CANDIDATE"
+        assert item["reference_sources"] == []
+
+
+def test_inventory_path_map_only_stays_uncertain(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    local = tmp_path / "local"
+    (repo / "configs").mkdir(parents=True)
+    obsolete = "d133-playback-proxies"
+    mapped_paths = {
+        f"local/evidence/{obsolete}": "OBSOLETE",
+        "local/evidence/empty-mapped": "CURRENT",
+        "local/evidence/protected-mapped": "CITED",
+    }
+    (repo / "configs" / "local_path_map_v1.json").write_text(
+        json.dumps({"entries": [{"new": path, "generation": gen} for path, gen in mapped_paths.items()]}),
+        encoding="utf-8",
+    )
+    (repo / "REPORT.md").write_text("See `local/evidence/kept-proxies`.\n", encoding="utf-8")
+    for name in (obsolete, "kept-proxies", "empty-mapped", "protected-mapped"):
+        (local / "evidence" / name).mkdir(parents=True)
+    for name in (obsolete, "kept-proxies"):
+        (local / "evidence" / name / "MANIFEST.sha256").write_text("shared manifest\n", encoding="utf-8")
+    (local / "evidence" / "protected-mapped" / "original.blend").write_bytes(b"fixture")
+
+    report = inventory_local_assets(repo, local)
+    by_path = {item["local_path"]: item for item in report["items"]}
+    kept = by_path["local/evidence/kept-proxies"]
+    assert kept["classification"] == "KEEP"
+    assert by_path[f"local/evidence/{obsolete}"]["sha256"] == kept["sha256"]
+    assert by_path["local/evidence/protected-mapped"]["protected_reasons"] == ["protected_ext:.blend"]
+    for path, generation in mapped_paths.items():
+        item = by_path[path]
+        # Protected original assets stay KEEP (list only, never delete); the rest is UNCERTAIN.
+        expected = "KEEP" if item["protected_reasons"] else "UNCERTAIN"
+        assert item["classification"] == expected
+        assert item["path_map_only_reference"] is True
+        assert item["reference_sources"] == []
+        assert item["is_obviously_stale_or_broken"] is False
+        assert "path_map_only" in item["rationale"]
+        assert f"generation={generation}" in item["rationale"]
 
 
 def test_ancestor_prefix_propagation_and_non_area_local_paths(tmp_path: Path) -> None:
