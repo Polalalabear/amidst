@@ -107,7 +107,7 @@ PREAMBLE = r"""%% 由 report/paper/build_latex.py 自動產生，請勿手改正
 \usepackage{caption}
 \usepackage[titles]{tocloft}
 \usepackage[hidelinks,bookmarksnumbered]{hyperref}
-\hypersetup{pdftitle={@@TITLE@@},pdfauthor={}}
+\hypersetup{pdftitle={@@TITLE@@：@@SUBTITLE@@},pdfauthor={}}
 
 \setcounter{secnumdepth}{2}
 \setcounter{tocdepth}{2}
@@ -160,6 +160,8 @@ PREAMBLE = r"""%% 由 report/paper/build_latex.py 自動產生，請勿手改正
 {\fontsize{32}{44}\selectfont 專題研究報告\par}
 \vspace{48pt}
 {\fontsize{24}{36}\selectfont\bfseries @@TITLE@@\par}
+\vspace{6pt}
+{\fontsize{18}{27}\selectfont @@SUBTITLE@@\par}
 \vspace{72pt}
 {\fontsize{22}{32}\selectfont 指導教授：\AdvisorName\par}
 \vspace{12pt}
@@ -296,7 +298,7 @@ def build() -> LatexPaper:
     for part in B.BODY:
         part(P)
     macros = "\n".join(rf"\newcommand{{\{name}}}{{{default}}}  % {B.FIELDS[key]}" for key, (name, default) in MACROS.items())
-    head = PREAMBLE.replace("@@MACROS@@", macros).replace("@@TITLE@@", tex(B.TITLE))
+    head = PREAMBLE.replace("@@MACROS@@", macros).replace("@@TITLE@@", tex(B.TITLE)).replace("@@SUBTITLE@@", tex(B.SUBTITLE))
     LATEX_DIR.mkdir(exist_ok=True)
     TEX.write_text(head + "\n".join(P.out) + "\n\\end{document}\n", encoding="utf-8")
     print(f"wrote {TEX.relative_to(B.ROOT)}; {len(P.used)} numbers cited; {len(P.refs)} references; "

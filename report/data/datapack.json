@@ -1701,6 +1701,394 @@
    "value": 4784,
    "source": "docs/operations/E5_REPORT_20261123.md:123"
   },
+  "trk.s0.wp_total_s": {
+   "value": 45.8,
+   "source": "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md:235"
+  },
+  "trk.s0.same_color_share": {
+   "value": 97.8,
+   "source": "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md:235"
+  },
+  "trk.s0.fl_total_s": {
+   "value": 117.2,
+   "source": "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md:237"
+  },
+  "trk.s0.fl_same_color_share": {
+   "value": 92.3,
+   "source": "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md:247"
+  },
+  "trk.s0.fl_carried_share": {
+   "value": 58.0,
+   "source": "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md:247"
+  },
+  "trk.s0.wc_total_s": {
+   "value": 84.4,
+   "source": "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md:214"
+  },
+  "trk.s0.wc_toofast_share": {
+   "value": 2.6,
+   "source": "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md:220"
+  },
+  "trk.s0.oracle.follow_rate_pct": {
+   "value": 88.44,
+   "source": "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md:254"
+  },
+  "trk.s0.oracle.wrong_person_s": {
+   "value": 38.2,
+   "source": "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md:254"
+  },
+  "trk.s0.oracle.lost_s": {
+   "value": 87.8,
+   "source": "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md:254"
+  },
+  "trk.s0.oracle.blind_false_lock_s": {
+   "value": 63.0,
+   "source": "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md:254"
+  },
+  "trk.s0.oracle.reduction_pct": {
+   "value": 70.7,
+   "source": "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md:254"
+  },
+  "trk.s0.oracle.ci_lo_pct": {
+   "value": 62.6,
+   "source": "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md:254"
+  },
+  "trk.s0.oracle.ci_hi_pct": {
+   "value": 88.0,
+   "source": "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md:254"
+  },
+  "trk.thr.auc": {
+   "value": 0.8,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:173"
+  },
+  "trk.thr.wp_ratio": {
+   "value": 0.8,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:174"
+  },
+  "trk.thr.follow_pp": {
+   "value": 2.0,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:174"
+  },
+  "trk.thr.ece": {
+   "value": 0.1,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:176"
+  },
+  "trk.thr.high_acc": {
+   "value": 0.85,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:176"
+  },
+  "trk.asks": {
+   "value": 632,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:213"
+  },
+  "trk.single.attr.auc_vs_a": {
+   "value": 0.542,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:217"
+  },
+  "trk.single.attr.auc_vs_b": {
+   "value": 0.537,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:217"
+  },
+  "trk.single.attr.top1": {
+   "value": 0.678,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:217"
+  },
+  "trk.single.reid.auc_vs_a": {
+   "value": 0.625,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:218"
+  },
+  "trk.single.reid.auc_vs_b": {
+   "value": 0.743,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:218"
+  },
+  "trk.single.reid.top1": {
+   "value": 0.887,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:218"
+  },
+  "trk.single.both.auc_vs_a": {
+   "value": 0.633,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:219"
+  },
+  "trk.single.both.auc_vs_b": {
+   "value": 0.709,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:219"
+  },
+  "trk.single.both.top1": {
+   "value": 0.913,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:219"
+  },
+  "trk.single.b1_shown_correct": {
+   "value": 0.681,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:225"
+  },
+  "trk.single.random_red": {
+   "value": 0.553,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:225"
+  },
+  "trk.closed.b1.follow_rate_pct": {
+   "value": 75.34,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:235"
+  },
+  "trk.closed.b1.wrong_person_s": {
+   "value": 130.2,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:235"
+  },
+  "trk.closed.b1.wrong_camera_s": {
+   "value": 84.4,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:235"
+  },
+  "trk.closed.b1.lost_s": {
+   "value": 138.4,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:235"
+  },
+  "trk.closed.b1.blind_false_lock_s": {
+   "value": 117.2,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:235"
+  },
+  "trk.closed.b1.same_color_s": {
+   "value": 44.8,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:235"
+  },
+  "trk.closed.b1.dp_correct": {
+   "value": 62,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:235"
+  },
+  "trk.closed.attr.follow_rate_pct": {
+   "value": 72.04,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:236"
+  },
+  "trk.closed.attr.wrong_person_s": {
+   "value": 232.6,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:236"
+  },
+  "trk.closed.attr.wrong_camera_s": {
+   "value": 172.8,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:236"
+  },
+  "trk.closed.attr.lost_s": {
+   "value": 72.2,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:236"
+  },
+  "trk.closed.attr.blind_false_lock_s": {
+   "value": 189.8,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:236"
+  },
+  "trk.closed.attr.same_color_s": {
+   "value": 59.2,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:236"
+  },
+  "trk.closed.attr.dp_correct": {
+   "value": 51,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:236"
+  },
+  "trk.closed.attr.reduction_pct": {
+   "value": -78.7,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:236"
+  },
+  "trk.closed.attr.ci_lo_pct": {
+   "value": -145.3,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:236"
+  },
+  "trk.closed.attr.ci_hi_pct": {
+   "value": -38.0,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:236"
+  },
+  "trk.closed.reid.follow_rate_pct": {
+   "value": 82.59,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:237"
+  },
+  "trk.closed.reid.wrong_person_s": {
+   "value": 105.8,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:237"
+  },
+  "trk.closed.reid.wrong_camera_s": {
+   "value": 71.0,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:237"
+  },
+  "trk.closed.reid.lost_s": {
+   "value": 84.0,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:237"
+  },
+  "trk.closed.reid.blind_false_lock_s": {
+   "value": 169.0,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:237"
+  },
+  "trk.closed.reid.same_color_s": {
+   "value": 34.2,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:237"
+  },
+  "trk.closed.reid.dp_correct": {
+   "value": 62,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:237"
+  },
+  "trk.closed.reid.reduction_pct": {
+   "value": 18.7,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:237"
+  },
+  "trk.closed.reid.ci_lo_pct": {
+   "value": -3.8,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:237"
+  },
+  "trk.closed.reid.ci_hi_pct": {
+   "value": 52.9,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:237"
+  },
+  "trk.closed.both.follow_rate_pct": {
+   "value": 83.67,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:238"
+  },
+  "trk.closed.both.wrong_person_s": {
+   "value": 96.4,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:238"
+  },
+  "trk.closed.both.wrong_camera_s": {
+   "value": 69.6,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:238"
+  },
+  "trk.closed.both.lost_s": {
+   "value": 81.6,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:238"
+  },
+  "trk.closed.both.blind_false_lock_s": {
+   "value": 190.0,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:238"
+  },
+  "trk.closed.both.same_color_s": {
+   "value": 26.0,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:238"
+  },
+  "trk.closed.both.dp_correct": {
+   "value": 62,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:238"
+  },
+  "trk.closed.both.reduction_pct": {
+   "value": 26.0,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:238"
+  },
+  "trk.closed.both.ci_lo_pct": {
+   "value": -11.3,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:238"
+  },
+  "trk.closed.both.ci_hi_pct": {
+   "value": 39.4,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:238"
+  },
+  "trk.closed.pair.follow_rate_pct": {
+   "value": 83.8,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:239"
+  },
+  "trk.closed.pair.wrong_person_s": {
+   "value": 95.2,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:239"
+  },
+  "trk.closed.pair.wrong_camera_s": {
+   "value": 67.8,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:239"
+  },
+  "trk.closed.pair.lost_s": {
+   "value": 81.4,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:239"
+  },
+  "trk.closed.pair.blind_false_lock_s": {
+   "value": 182.0,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:239"
+  },
+  "trk.closed.pair.same_color_s": {
+   "value": 26.6,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:239"
+  },
+  "trk.closed.pair.dp_correct": {
+   "value": 61,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:239"
+  },
+  "trk.closed.pair.reduction_pct": {
+   "value": 26.9,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:239"
+  },
+  "trk.closed.pair.ci_lo_pct": {
+   "value": -13.4,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:239"
+  },
+  "trk.closed.pair.ci_hi_pct": {
+   "value": 37.3,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:239"
+  },
+  "trk.closed.oracle.follow_rate_pct": {
+   "value": 88.44,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:240"
+  },
+  "trk.closed.oracle.wrong_person_s": {
+   "value": 38.2,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:240"
+  },
+  "trk.closed.oracle.wrong_camera_s": {
+   "value": 27.2,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:240"
+  },
+  "trk.closed.oracle.lost_s": {
+   "value": 87.8,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:240"
+  },
+  "trk.closed.oracle.blind_false_lock_s": {
+   "value": 63.0,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:240"
+  },
+  "trk.closed.oracle.same_color_s": {
+   "value": 10.8,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:240"
+  },
+  "trk.closed.oracle.dp_correct": {
+   "value": 87,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:240"
+  },
+  "trk.closed.b1.wp_plus_fl_s": {
+   "value": 247.4,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:242"
+  },
+  "trk.closed.both.wp_plus_fl_s": {
+   "value": 286.4,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:242"
+  },
+  "trk.pair.ece": {
+   "value": 0.107,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:271"
+  },
+  "trk.pair.high_acc": {
+   "value": 0.886,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:270"
+  },
+  "trk.pair.high_n": {
+   "value": 1361,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:270"
+  },
+  "trk.pair.neither_high_pct": {
+   "value": 60.1,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:273"
+  },
+  "trk.defect.badge_a_pct": {
+   "value": 57.7,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:289"
+  },
+  "trk.defect.badge_t_pct": {
+   "value": 9.9,
+   "source": "docs/evaluation/TRACKER_N6_N5_20261130.md:289"
+  },
+  "trk.relock.speed_p50": {
+   "value": 0.6615,
+   "source": "docs/engineering/LIVE_MODE_RELOCK_R1_20261118.md:44"
+  },
+  "trk.relock.speed_p95": {
+   "value": 2.4494,
+   "source": "docs/engineering/LIVE_MODE_RELOCK_R1_20261118.md:44"
+  },
+  "trk.relock.speed_n": {
+   "value": 150,
+   "source": "docs/engineering/LIVE_MODE_RELOCK_R1_20261118.md:44"
+  },
+  "trk.gate.class_default_m": {
+   "value": 3.0,
+   "source": "src/amidst/live_mode/tracker.py:64"
+  },
   "E8_VEGA.E3-C2.B1_1HZ.follow_rate": {
    "value": 1.0,
    "source": "report/data/e8_vega_results.json:/r2/per_case/E3-C2/scores/B1_1HZ"
