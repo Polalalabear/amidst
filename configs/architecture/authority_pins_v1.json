@@ -928,6 +928,22 @@
       "sha256": "94df8f4153c9a8b2ad2a0ac847f3db52215823fa3b9c9a21343c63f2446c96d6",
       "status": "現行；交接指向 COORDINATOR_HANDOFF_20261130b（#856）；登記不等於核准",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "HANDOFF-20261130C-AGENTS",
+      "path": "AGENTS.md",
+      "ref": "claude/docs-handoff-20261130c@66e8ef5f6c0ae15cbc33104a17078df1b5059f8d",
+      "sha256": "18b0fe334b2d75b56f5e2d170ae79740a67f853239ab6dbcd4a655ce483fcb46",
+      "status": "現行；交接指向 COORDINATOR_HANDOFF_20261130c（#868）；登記不等於核准",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "HANDOFF-20261130C-CLAUDE",
+      "path": "CLAUDE.md",
+      "ref": "claude/docs-handoff-20261130c@66e8ef5f6c0ae15cbc33104a17078df1b5059f8d",
+      "sha256": "477f54f2ff8ca38026245e53967c5329ab27fa471493610bb0fa00c31faefc35",
+      "status": "現行；交接指向 COORDINATOR_HANDOFF_20261130c（#868）；登記不等於核准",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     }
   ],
   "authorized_changes": [
@@ -1595,6 +1611,20 @@
       "requires_commit": "7a048230a3f28c0a1059790f106d24696368935b",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "協調交接 2026-11-30b（#856，PR #857；使用者在對話同意）：CLAUDE.md「Read in this order」第 1 點改指向 2026-11-30b"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "18b0fe334b2d75b56f5e2d170ae79740a67f853239ab6dbcd4a655ce483fcb46",
+      "requires_commit": "66e8ef5f6c0ae15cbc33104a17078df1b5059f8d",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "協調交接 2026-11-30c（#868；合併待使用者在對話同意）：AGENTS.md 最新交接指向改到 2026-11-30c"
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "477f54f2ff8ca38026245e53967c5329ab27fa471493610bb0fa00c31faefc35",
+      "requires_commit": "66e8ef5f6c0ae15cbc33104a17078df1b5059f8d",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "協調交接 2026-11-30c（#868；合併待使用者在對話同意）：CLAUDE.md「Read in this order」第 1 點改指向 2026-11-30c"
     }
   ]
 }
