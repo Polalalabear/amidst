@@ -175,20 +175,20 @@
     {
       "filename": "fig12_hard_case_summary.svg",
       "format": "svg",
-      "bytes": 167796,
-      "sha256": "0121ed3241d9aeb5b9d6c2205b18e7b9bba246170933aa69d66e3aa62096e041"
+      "bytes": 146151,
+      "sha256": "bab13b9edb11966ece6ea4a519ca8cd3c7b737ee0c27372ad5c83451aa9d881e"
     },
     {
       "filename": "fig12_hard_case_summary.png",
       "format": "png",
-      "bytes": 628439,
-      "sha256": "c3bbdd320b8302aa86d78043bb2bd6c664fcd832f6f0ffbcbdb829535c03dfba"
+      "bytes": 504444,
+      "sha256": "f010df7588597b3b4051b19809e53a8a80e81a832f892d88760fb9abf5387f7f"
     },
     {
       "filename": "fig12_hard_case_summary.jpg",
       "format": "jpg",
-      "bytes": 868129,
-      "sha256": "0d4e14e85e5ad7b52b48f5fdacad48106af8915a2be3db47e0ba0fe731de60ed"
+      "bytes": 685660,
+      "sha256": "186f7315bbe55224ba81230628b986a91193808856f50b2763b92207d58a1bb0"
     },
     {
       "filename": "fig12_hard_case_summary_wide.svg",
