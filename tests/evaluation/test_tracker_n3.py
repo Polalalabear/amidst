@@ -298,3 +298,67 @@ def test_nothing_under_src_or_the_demo_imports_n3():
     hits = [p for p in (ROOT / 'src').rglob('*.py') if 'tracker_n3' in p.read_text()]
     serve = ROOT / 'scripts' / 'serve_demo_integration.py'
     assert hits == [] and (not serve.is_file() or 'tracker_n3' not in serve.read_text())
+
+
+# ------------------------------------------------------------------------------------------------ scoring side (#876 §4), synthetic counts
+import tracker_n3_eval as EV  # noqa: E402
+from amidst.evaluation import e3_scoring as E3S  # noqa: E402
+
+
+class FakeS:
+    cluster_bootstrap = staticmethod(E3S.cluster_bootstrap)
+
+    @staticmethod
+    def judge_box(box, body, size):
+        hit = box == body
+        return {'primary': hit, 'iou': 1.0 if hit else 0.0, 'center_in': hit}
+
+
+def cases(n=16):
+    return {'cases': {f'C{i}': {'family': f'F{i}'} for i in range(n)}}
+
+
+def counts(correct, visible=100, wrong=5, false_lock=5):
+    return {'correct': correct, 'visible': visible, 'wrong': wrong, 'false_lock': false_lock}
+
+
+def test_versus_n1_improvement_needs_ci_above_zero_and_trade_ratio():
+    inp = cases()
+    n1 = {c: counts(40) for c in inp['cases']}
+    good = {c: counts(60, wrong=8) for c in inp['cases']}                       # +20 correct, +3 errors per case
+    r = EV.versus_n1(FakeS, inp, good, n1)
+    assert r['D1_follow_rate_gain_ci_excludes_0'] and r['D2_trade_ratio_ge_2'] and r['versus_n1'] == 'IMPROVEMENT_EVIDENCE'
+    costly = {c: counts(60, wrong=20, false_lock=10) for c in inp['cases']}     # +20 correct, +20 errors: ratio 1 < 2
+    r = EV.versus_n1(FakeS, inp, costly, n1)
+    assert r['D1_follow_rate_gain_ci_excludes_0'] and not r['D2_trade_ratio_ge_2'] and r['versus_n1'] == 'SAME_DIRECTION_NOT_EVIDENCE'
+    mixed = {c: counts(70 if i < 2 else 38) for i, c in enumerate(inp['cases'])}  # mean gain > 0, interval contains 0
+    r = EV.versus_n1(FakeS, inp, mixed, n1)
+    assert r['follow_rate_diff'] > 0 and not r['D1_follow_rate_gain_ci_excludes_0'] and r['versus_n1'] == 'SAME_DIRECTION_NOT_EVIDENCE'
+    worse = {c: counts(35) for c in inp['cases']}
+    assert EV.versus_n1(FakeS, inp, worse, n1)['versus_n1'] == 'NO_IMPROVEMENT'
+
+
+def test_coverage_gate_and_summary_wording():
+    q = {'questions_excluding_too_small': 100, 'status': {'ANSWERED': 40, 'NOT_CACHED': 45, 'NO_ANSWER': 5, 'ARRIVES_AFTER_END': 10}}
+    g = EV.coverage_gate(q)
+    assert g['valid_answers'] == 50 and g['passed'] and g['arrives_after_end'] == 10
+    q['status']['NOT_CACHED'] = 46
+    low = EV.coverage_gate(q)
+    assert not low['passed']
+    v = {'verdict': 'PARTIAL'}
+    n = {'versus_n1': 'SAME_DIRECTION_NOT_EVIDENCE'}
+    assert EV.summary(v, n, g)['text'] == '依預登門檻部分；對 N1方向一致，未構成改善證據'
+    assert EV.summary(v, n, low)['status'] == 'UNDETERMINED_LOW_COVERAGE'
+
+
+def test_oracle_answers_from_gt_labels_masked_by_the_cache():
+    f = frame(('CAM_A', (0.0, 0.0)), ('CAM_A', (3.0, 0.0)), tick=5)
+    t_box = f['dets']['CAM_A'][0]['bbox']
+    actors = {'C1': {5: {'T': {'present': True, 'gt_visible': ['CAM_A'], 'gt_boxes': {'CAM_A': t_box}}}}}
+    ticks = {'C1': {5: f}}
+    full = EV.OracleSource(FakeS, actors, ticks)
+    assert full.lookup('C1', 5, ('CAM_A:D1',))['lr'] == 20.0 and full.lookup('C1', 5, ('CAM_A:D2',))['lr'] == 1 / 20
+    assert full.lookup('C1', 5, ('CAM_A:D1',))['latencies_s'] == [0.0]
+    masked = EV.OracleSource(FakeS, actors, ticks, Fixed(only={(5, ('CAM_A:D1',))}, latency=3.0))
+    assert masked.lookup('C1', 5, ('CAM_A:D2',)) is None
+    assert masked.lookup('C1', 5, ('CAM_A:D1',))['latencies_s'] == [3.0, 1.5]
