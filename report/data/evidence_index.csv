@@ -1,12 +1,12 @@
 experiment,local_path,kind,sha256,count_size,rebuildable,source_path,source_line
 E3,local/evidence/f4-658-20261122/MANIFEST.sha256,MANIFEST,86899282f5e1d14a17a998c933d8f1407cc165042e0997b0d5ca414b66bc13a5,"407 files, 51 MB",否（模型答案每次不同）,docs/operations/F4_E3_REPORT_658.md,235
-E3,local/evidence/f4-658-20261122/report-v2.json,file,3adb4fc738bdc3c984f5d3608cc85fb3bf720a5c719b3d1951e9d999d55e9be4,,檔案仍在；原評分指令要讀已刪除（D448）的 E3 案例資料夾並核對原 GT 雜湊，目前無法照原指令重算,docs/operations/F4_E3_REPORT_658.md,237
+E3,local/evidence/f4-658-20261122/report-v2.json,file,3adb4fc738bdc3c984f5d3608cc85fb3bf720a5c719b3d1951e9d999d55e9be4,,檔案仍在；原評分指令要讀已刪除（D448）的 E3 案例資料夾（凍結偵測索引與紀錄、須符合原雜湊的 GT），目前無法照原指令重算,docs/operations/F4_E3_REPORT_658.md,237
 E3,local/evidence/e3-652-20261122/inputs/e3_live_cases_v1.json,file,930e85fec4362315d11cea86886f9d84ce6a5b0cee10dc3e7802c6db4b99c50d,,已刪除（D448）；同內容檔在 configs/evaluation/e3_live_cases_v1.json,docs/operations/F4_E3_REPORT_658.md,242
 E3,local/evidence/e3-reappearances-20261122/MANIFEST.json,MANIFEST,5eac93379533485e754f29ebf54f409e7992bd551db822ab6aeea2022aa78517,,已刪除（D448），原檔無法重建；E3 GT 另有重建檔（非原檔，見下一列）,docs/operations/F4_E3_REPORT_658.md,242
 E3,local/evidence/e3-gt-rebuilt-20261130/MANIFEST.json,MANIFEST（E3 GT 重建檔，非原檔）,95ae62491f105a29e3f0858e6a06c1d32df1b673a4b23121f92fb3309b7db70e,"19 files, 4,561,284 B",可用 scripts/evaluation/e3_gt_rebuild.mjs 重新產生（MANIFEST 記 commit 等環境資訊，改變時其雜湊不同）,docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md,303
 E5,local/evidence/e5-20261123/MANIFEST.sha256,MANIFEST,f2afea147029affad9bcf5718b94eab29ee16163e9fc6938b6e0ffeecd2a5f3e,53 lines,否（重跑要付費）,docs/operations/E5_REPORT_20261123.md,90
 E5,local/evidence/e5-aol-20261124/MANIFEST.sha256,MANIFEST,5b389e3bb5733e5ad2277fee5586ca3505758d1c85093b64981792a2cb6e5fe8,21 lines,否（重跑要付費）,docs/operations/E5_REPORT_20261123.md,147
-E5,local/evidence/e6-run-20261127/aol_zero_latency_rescore.json,file,4401daaaaf9bf93377365a4e2bfb020206456b1a20a33d73cf644741c4a94e04,,已刪除（D448）；原指令要讀的資料包 neon-datapack-20261126 也已刪除，目前無法重建,docs/operations/EXP_RUN_732_20261127.md,39
+E5,local/evidence/e6-run-20261127/aol_zero_latency_rescore.json,file,4401daaaaf9bf93377365a4e2bfb020206456b1a20a33d73cf644741c4a94e04,,已刪除（D448）；原指令要讀的資料包 neon-datapack-20261126（含 AOL.k1.json、凍結偵測與釘選 GT）也已刪除，目前無法重建,docs/operations/EXP_RUN_732_20261127.md,39
 E6,local/evidence/cx-e6-717-20261124/MANIFEST,MANIFEST,c584905a14b9f1c9684d0068e0f8d068ce984a92113648377409a0b7eba4926f,"39 files, 28,089,295 bytes",本機找不到（不在 D448 刪除清單，移除時間 UNKNOWN）；重製要讀的 E3 資料夾已刪除，目前無法重建,docs/evaluation/E6_ANSWER_TABLE_20261124.md,126
 E6,local/evidence/e6-formal-20261127/MANIFEST.sha256,MANIFEST,e929713224851394bca1adaea0008eb0076169f9b8265528a79131c3eda44efc,"118 MB, 14 901 files",否（重錄屬偏離）,docs/evaluation/E6_EXECUTION_RECORD_V1.md,43
 E6,local/evidence/e6-formal-run-20261127/verdict/MANIFEST.sha256,MANIFEST,f99d5de0c4e68c93c3056185bbd197d588fdeec1169fe2c8e99e98cf6acc8028,,否,docs/evaluation/E6_EXECUTION_RECORD_V1.md,65
