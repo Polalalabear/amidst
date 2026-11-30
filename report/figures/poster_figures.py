@@ -256,8 +256,9 @@ def architecture(layout: str = "poster", vega_state: str = "（實驗中）") ->
         half = (inner - 8) / 2
         h1, h2, h3, h4, h5 = 44.0, 54.0, 78.0, 58.0, 56.0
         y = 0.0
-        c.layer(y, h1, "資料層")
-        c.node(x0, y + 5, inner, h1 - 10, [L("合成場景：8 台固定鏡頭", 34, INK, 600), L("Blender・Three.js・每秒 5 格", 25, INK2)])
+        c.layer(y, h1, "輸入層")
+        c.node(x0, y + 5, half, h1 - 10, [L("合成場景：8 台鏡頭", 34, INK, 600), L("Blender・Three.js・每秒 5 格", 25, INK2)])
+        c.node(x0 + half + 8, y + 5, half, h1 - 10, [L("使用者查詢", 34, INK, 600), L("自然語言一句話，解析成條件", 25, INK2)])
         y1 = y + h1
         y += h1 + gap
         c.arrow([(200, y1), (200, y)], head=3)
