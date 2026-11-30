@@ -4136,221 +4136,6 @@ z
     </g>
    </g>
    <g id="text_19">
-    <!-- 最接近基準 -->
-    <g style="fill: #62615c" transform="translate(603.433071 177.288563) scale(0.16 -0.16)">
-     <defs>
-      <path id="PingFangTC-Regular-78e7" d="M 384 2746
-L 384 2349
-L 973 2349
-L 973 115
-C 787 102 595 96 390 83
-L 448 -314
-C 1395 -250 2150 -166 2701 -70
-L 2701 -653
-L 3149 -653
-L 3149 2349
-L 6029 2349
-L 6029 2746
-L 384 2746
-z
-M 1408 147
-L 1408 717
-L 2701 717
-L 2701 301
-C 2330 237 1894 186 1408 147
-z
-M 1408 1056
-L 1408 1536
-L 2701 1536
-L 2701 1056
-L 1408 1056
-z
-M 1408 1882
-L 1408 2349
-L 2701 2349
-L 2701 1882
-L 1408 1882
-z
-M 3686 1555
-C 3808 1101 4038 691 4384 326
-C 4090 83 3731 -122 3309 -288
-L 3546 -653
-C 3994 -474 4378 -243 4698 32
-C 4998 -224 5370 -454 5811 -659
-L 6048 -275
-C 5638 -102 5286 96 4992 320
-C 5306 672 5530 1088 5658 1574
-L 5658 1939
-L 3488 1939
-L 3488 1555
-L 3686 1555
-z
-M 4672 595
-C 4390 877 4198 1197 4083 1555
-L 5235 1555
-C 5120 1203 4934 883 4672 595
-z
-M 5229 4998
-L 1203 4998
-L 1203 3066
-L 1651 3066
-L 1651 4640
-L 4781 4640
-L 4781 3085
-L 5229 3085
-L 5229 4998
-z
-M 1914 4218
-L 1914 3891
-L 4525 3891
-L 4525 4218
-L 1914 4218
-z
-M 1901 3520
-L 1901 3200
-L 4538 3200
-L 4538 3520
-L 1901 3520
-z
-" transform="scale(0.015625)"/>
-      <path id="PingFangTC-Regular-77d1" d="M 4205 5293
-L 3731 5216
-C 3821 5050 3898 4864 3974 4659
-L 2566 4659
-L 2566 4237
-L 3002 4237
-C 3155 3917 3290 3571 3392 3200
-L 2419 3200
-L 2419 2758
-L 5990 2758
-L 5990 3200
-L 5011 3200
-C 5152 3507 5286 3853 5408 4237
-L 5875 4237
-L 5875 4659
-L 4435 4659
-C 4358 4890 4282 5101 4205 5293
-z
-M 4570 3200
-L 3827 3200
-C 3718 3584 3603 3930 3475 4237
-L 4954 4237
-C 4838 3872 4710 3526 4570 3200
-z
-M 1056 -582
-C 1414 -582 1594 -397 1594 -38
-L 1594 1850
-C 1773 1939 1958 2029 2144 2125
-L 2144 2592
-C 1965 2496 1786 2400 1594 2310
-L 1594 3558
-L 2138 3558
-L 2138 4000
-L 1594 4000
-L 1594 5222
-L 1146 5222
-L 1146 4000
-L 352 4000
-L 352 3558
-L 1146 3558
-L 1146 2118
-C 851 2003 544 1907 237 1830
-L 352 1370
-C 621 1459 883 1555 1146 1658
-L 1146 77
-C 1146 -77 1062 -160 896 -160
-C 730 -160 563 -147 384 -134
-L 480 -582
-L 1056 -582
-z
-M 3642 2592
-C 3578 2413 3494 2227 3405 2029
-L 2336 2029
-L 2336 1581
-L 3181 1581
-C 3053 1344 2912 1094 2746 838
-C 3194 659 3610 486 4000 307
-C 3590 83 3021 -96 2285 -224
-L 2464 -640
-C 3379 -461 4051 -224 4480 83
-C 5005 -166 5466 -410 5862 -646
-L 6112 -282
-C 5702 -45 5267 179 4819 384
-C 5120 710 5318 1107 5421 1581
-L 6093 1581
-L 6093 2029
-L 3878 2029
-C 3955 2189 4026 2362 4090 2541
-L 3642 2592
-z
-M 4992 1581
-C 4883 1178 4685 845 4397 576
-C 4045 736 3680 883 3309 1024
-C 3430 1203 3546 1389 3654 1581
-L 4992 1581
-z
-" transform="scale(0.015625)"/>
-      <path id="PingFangTC-Regular-8731" d="M 358 3629
-L 358 3206
-L 1408 3206
-C 1178 2848 909 2483 589 2125
-L 589 1773
-L 1562 1773
-C 1466 1357 1338 986 1184 659
-C 909 589 614 262 307 -326
-L 646 -627
-C 941 -58 1165 224 1318 224
-C 1370 224 1414 205 1466 160
-C 1670 -64 1894 -230 2138 -339
-C 2349 -435 2656 -493 3066 -506
-C 3411 -518 3808 -525 4256 -525
-L 6022 -525
-L 6131 -70
-C 5338 -96 4691 -109 4198 -109
-C 3782 -109 3411 -102 3085 -102
-C 2746 -90 2483 -45 2291 32
-C 2099 128 1907 269 1722 461
-C 1677 506 1638 538 1600 563
-C 1760 909 1894 1338 1997 1856
-L 1997 2163
-L 1139 2163
-C 1434 2522 1690 2886 1914 3264
-L 1914 3629
-L 358 3629
-z
-M 890 5165
-L 576 4864
-C 986 4538 1299 4230 1530 3942
-L 1837 4243
-C 1581 4550 1261 4858 890 5165
-z
-M 4442 2995
-L 4442 288
-L 4883 288
-L 4883 2995
-L 5965 2995
-L 5965 3437
-L 3206 3437
-L 3206 4435
-C 4102 4474 4915 4589 5645 4787
-L 5421 5184
-C 4640 4966 3757 4845 2784 4826
-L 2784 3206
-C 2752 2195 2541 1402 2157 826
-L 2470 493
-C 2899 1126 3142 1958 3194 2995
-L 4442 2995
-z
-" transform="scale(0.015625)"/>
-     </defs>
-     <use xlink:href="#PingFangTC-Regular-78e7"/>
-     <use xlink:href="#PingFangTC-Regular-77d1" transform="translate(100 0)"/>
-     <use xlink:href="#PingFangTC-Regular-8731" transform="translate(200 0)"/>
-     <use xlink:href="#PingFangTC-Regular-91a" transform="translate(300 0)"/>
-     <use xlink:href="#PingFangTC-Regular-4f1b" transform="translate(400 0)"/>
-    </g>
-   </g>
-   <g id="text_20">
     <!-- −9.4 -->
     <g style="fill: #0b0b0b" transform="translate(1018.69599 178.813602) scale(0.205 -0.205)">
      <defs>
@@ -4388,7 +4173,7 @@ z
      <use xlink:href="#PingFangTC-Semibold-17" transform="translate(169.90625 0)"/>
     </g>
    </g>
-   <g id="text_21">
+   <g id="text_20">
     <!-- API，無時間限制 -->
     <g style="fill: #0b0b0b" transform="translate(9.92126 217.973602) scale(0.19 -0.19)">
      <use xlink:href="#PingFangTC-Regular-24"/>
@@ -4415,7 +4200,7 @@ C 744.17755 203.319597 746.412861 202.393701 748.743307 202.393701
 z
 " clip-path="url(#p2d83588873)" style="fill: #eb6834; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
-   <g id="text_22">
+   <g id="text_21">
     <!-- 65.1% -->
     <g style="fill: #0b0b0b" transform="translate(683.540079 217.606259) scale(0.18 -0.18)">
      <defs>
@@ -4457,7 +4242,7 @@ z
      <use xlink:href="#PingFangTC-Regular-8" transform="translate(186.5 0)"/>
     </g>
    </g>
-   <g id="text_23">
+   <g id="text_22">
     <!-- −10.8 -->
     <g style="fill: #0b0b0b" transform="translate(1010.70099 218.498641) scale(0.205 -0.205)">
      <defs>
@@ -4517,7 +4302,7 @@ z
      <use xlink:href="#PingFangTC-Regular-1b" transform="translate(208.90625 0)"/>
     </g>
    </g>
-   <g id="text_24">
+   <g id="text_23">
     <!-- API，照實際延遲生效 -->
     <g style="fill: #0b0b0b" transform="translate(9.92126 257.667548) scale(0.19 -0.19)">
      <defs>
@@ -4791,7 +4576,7 @@ C 584.246841 243.004636 586.482152 242.07874 588.812598 242.07874
 z
 " clip-path="url(#p2d83588873)" style="fill: #eb6834; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
-   <g id="text_25">
+   <g id="text_24">
     <!-- 24.8% -->
     <g style="fill: #0b0b0b" transform="translate(520.026245 257.291298) scale(0.18 -0.18)">
      <defs>
@@ -4823,7 +4608,7 @@ z
      <use xlink:href="#PingFangTC-Regular-8" transform="translate(206.40625 0)"/>
     </g>
    </g>
-   <g id="text_26">
+   <g id="text_25">
     <!-- −51.1 -->
     <g style="fill: #0b0b0b" transform="translate(1014.781772 258.041142) scale(0.205 -0.205)">
      <use xlink:href="#PingFangTC-Regular-17a"/>
@@ -4833,7 +4618,7 @@ z
      <use xlink:href="#PingFangTC-Regular-14" transform="translate(208.90625 0)"/>
     </g>
    </g>
-   <g id="text_27">
+   <g id="text_26">
     <!-- Laya A -->
     <g style="fill: #0b0b0b" transform="translate(9.92126 295.454072) scale(0.19 -0.19)">
      <use xlink:href="#PingFangTC-Regular-2f"/>
@@ -4857,7 +4642,7 @@ C 681.475188 282.689676 683.710499 281.76378 686.040945 281.76378
 z
 " clip-path="url(#p2d83588873)" style="fill: #1baf7a; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
-   <g id="text_28">
+   <g id="text_27">
     <!-- 49.3% -->
     <g style="fill: #0b0b0b" transform="translate(617.254592 296.976337) scale(0.18 -0.18)">
      <defs>
@@ -4930,7 +4715,7 @@ z
      <use xlink:href="#PingFangTC-Regular-8" transform="translate(206.40625 0)"/>
     </g>
    </g>
-   <g id="text_29">
+   <g id="text_28">
     <!-- −26.6 -->
     <g style="fill: #0b0b0b" transform="translate(1006.620209 297.86872) scale(0.205 -0.205)">
      <use xlink:href="#PingFangTC-Regular-17a"/>
@@ -4940,7 +4725,7 @@ z
      <use xlink:href="#PingFangTC-Regular-19" transform="translate(228.8125 0)"/>
     </g>
    </g>
-   <g id="text_30">
+   <g id="text_29">
     <!-- Laya B -->
     <g style="fill: #0b0b0b" transform="translate(9.92126 335.139111) scale(0.19 -0.19)">
      <defs>
@@ -4998,7 +4783,7 @@ C 700.524007 322.374715 702.759318 321.448819 705.089764 321.448819
 z
 " clip-path="url(#p2d83588873)" style="fill: #1baf7a; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
-   <g id="text_31">
+   <g id="text_30">
     <!-- 54.1% -->
     <g style="fill: #0b0b0b" transform="translate(639.886535 336.661377) scale(0.18 -0.18)">
      <use xlink:href="#PingFangTC-Regular-18"/>
@@ -5008,7 +4793,7 @@ z
      <use xlink:href="#PingFangTC-Regular-8" transform="translate(186.5 0)"/>
     </g>
    </g>
-   <g id="text_32">
+   <g id="text_31">
     <!-- −21.8 -->
     <g style="fill: #0b0b0b" transform="translate(1010.70099 337.55376) scale(0.205 -0.205)">
      <use xlink:href="#PingFangTC-Regular-17a"/>
@@ -5018,7 +4803,7 @@ z
      <use xlink:href="#PingFangTC-Regular-1b" transform="translate(208.90625 0)"/>
     </g>
    </g>
-   <g id="text_33">
+   <g id="text_32">
     <!-- 實驗二：規則追蹤，失聯後模型回答｜規則 -->
     <g style="fill: #0b0b0b" transform="translate(9.92126 379.028976) scale(0.19 -0.19)">
      <defs>
@@ -5497,7 +5282,7 @@ z
      <use xlink:href="#PingFangTC-Regular-3cf7" transform="translate(1800 0)"/>
     </g>
    </g>
-   <g id="text_34">
+   <g id="text_33">
     <!-- 75.3% -->
     <g style="fill: #2a78d6" transform="translate(374.105197 378.971086) scale(0.19 -0.19)">
      <defs>
@@ -5540,7 +5325,7 @@ z
      <use xlink:href="#PingFangTC-Semibold-8" transform="translate(202.796875 0)"/>
     </g>
    </g>
-   <g id="text_35">
+   <g id="text_34">
     <!-- 規則＋Laya A -->
     <g style="fill: #0b0b0b" transform="translate(9.92126 418.330945) scale(0.19 -0.19)">
      <use xlink:href="#PingFangTC-Regular-6192"/>
@@ -5567,7 +5352,7 @@ C 711.992983 404.579439 714.228294 403.653543 716.55874 403.653543
 z
 " clip-path="url(#p2d83588873)" style="fill: #1baf7a; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
-   <g id="text_36">
+   <g id="text_35">
     <!-- 57.0% -->
     <g style="fill: #0b0b0b" transform="translate(648.725824 418.866101) scale(0.18 -0.18)">
      <use xlink:href="#PingFangTC-Regular-18"/>
@@ -5577,7 +5362,7 @@ z
      <use xlink:href="#PingFangTC-Regular-8" transform="translate(201.109375 0)"/>
     </g>
    </g>
-   <g id="text_37">
+   <g id="text_36">
     <!-- −18.4 -->
     <g style="fill: #0b0b0b" transform="translate(1010.70099 419.758484) scale(0.205 -0.205)">
      <use xlink:href="#PingFangTC-Regular-17a"/>
@@ -5587,7 +5372,7 @@ z
      <use xlink:href="#PingFangTC-Regular-17" transform="translate(208.90625 0)"/>
     </g>
    </g>
-   <g id="text_38">
+   <g id="text_37">
     <!-- 規則＋Laya B -->
     <g style="fill: #0b0b0b" transform="translate(9.92126 458.015984) scale(0.19 -0.19)">
      <use xlink:href="#PingFangTC-Regular-6192"/>
@@ -5614,7 +5399,7 @@ C 699.690621 444.264479 701.925932 443.338583 704.256378 443.338583
 z
 " clip-path="url(#p2d83588873)" style="fill: #1baf7a; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
-   <g id="text_39">
+   <g id="text_38">
     <!-- 53.9% -->
     <g style="fill: #0b0b0b" transform="translate(635.470025 458.551141) scale(0.18 -0.18)">
      <use xlink:href="#PingFangTC-Regular-18"/>
@@ -5624,7 +5409,7 @@ z
      <use xlink:href="#PingFangTC-Regular-8" transform="translate(206.40625 0)"/>
     </g>
    </g>
-   <g id="text_40">
+   <g id="text_39">
     <!-- −21.4 -->
     <g style="fill: #0b0b0b" transform="translate(1010.70099 459.546023) scale(0.205 -0.205)">
      <use xlink:href="#PingFangTC-Regular-17a"/>
@@ -5634,7 +5419,7 @@ z
      <use xlink:href="#PingFangTC-Regular-17" transform="translate(208.90625 0)"/>
     </g>
    </g>
-   <g id="text_41">
+   <g id="text_40">
     <!-- 規則＋Qwen2.5-VL 3B -->
     <g style="fill: #0b0b0b" transform="translate(9.92126 498.651024) scale(0.19 -0.19)">
      <use xlink:href="#PingFangTC-Regular-6192"/>
@@ -5668,7 +5453,7 @@ C 708.73881 483.949518 710.974121 483.023622 713.304567 483.023622
 z
 " clip-path="url(#p2d83588873)" style="fill: #eda100; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
-   <g id="text_42">
+   <g id="text_41">
     <!-- 56.2% -->
     <g style="fill: #0b0b0b" transform="translate(644.518214 498.23618) scale(0.18 -0.18)">
      <use xlink:href="#PingFangTC-Regular-18"/>
@@ -5678,7 +5463,7 @@ z
      <use xlink:href="#PingFangTC-Regular-8" transform="translate(206.40625 0)"/>
     </g>
    </g>
-   <g id="text_43">
+   <g id="text_42">
     <!-- −19.2 -->
     <g style="fill: #0b0b0b" transform="translate(1010.70099 499.128563) scale(0.205 -0.205)">
      <use xlink:href="#PingFangTC-Regular-17a"/>
@@ -5688,7 +5473,7 @@ z
      <use xlink:href="#PingFangTC-Regular-15" transform="translate(208.90625 0)"/>
     </g>
    </g>
-   <g id="text_44">
+   <g id="text_43">
     <!-- 規則＋Qwen2.5-VL 7B -->
     <g style="fill: #0b0b0b" transform="translate(9.92126 538.336063) scale(0.19 -0.19)">
      <use xlink:href="#PingFangTC-Regular-6192"/>
@@ -5722,7 +5507,7 @@ C 723.144479 523.634557 725.37979 522.708661 727.710236 522.708661
 z
 " clip-path="url(#p2d83588873)" style="fill: #eda100; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
-   <g id="text_45">
+   <g id="text_44">
     <!-- 59.8% -->
     <g style="fill: #0b0b0b" transform="translate(658.923883 537.921219) scale(0.18 -0.18)">
      <use xlink:href="#PingFangTC-Regular-18"/>
@@ -5732,7 +5517,7 @@ z
      <use xlink:href="#PingFangTC-Regular-8" transform="translate(206.40625 0)"/>
     </g>
    </g>
-   <g id="text_46">
+   <g id="text_45">
     <!-- −15.5 -->
     <g style="fill: #0b0b0b" transform="translate(1010.70099 538.671063) scale(0.205 -0.205)">
      <use xlink:href="#PingFangTC-Regular-17a"/>
@@ -5742,7 +5527,7 @@ z
      <use xlink:href="#PingFangTC-Regular-18" transform="translate(208.90625 0)"/>
     </g>
    </g>
-   <g id="text_47">
+   <g id="text_46">
     <!-- 實驗三：看圖模型自己選框｜規則 -->
     <g style="fill: #0b0b0b" transform="translate(9.92126 580.288819) scale(0.19 -0.19)">
      <defs>
@@ -5933,7 +5718,7 @@ z
      <use xlink:href="#PingFangTC-Regular-3cf7" transform="translate(1400 0)"/>
     </g>
    </g>
-   <g id="text_48">
+   <g id="text_47">
     <!-- 65.8% -->
     <g style="fill: #2a78d6" transform="translate(299.225197 580.230928) scale(0.19 -0.19)">
      <defs>
@@ -5986,7 +5771,7 @@ z
      <use xlink:href="#PingFangTC-Semibold-8" transform="translate(207.5 0)"/>
     </g>
    </g>
-   <g id="text_49">
+   <g id="text_48">
     <!-- Laya Vega -->
     <g style="fill: #0b0b0b" transform="translate(9.92126 618.470084) scale(0.19 -0.19)">
      <use xlink:href="#PingFangTC-Regular-2f"/>
@@ -6013,7 +5798,7 @@ C 565.198023 605.839282 567.433333 604.913386 569.76378 604.913386
 z
 " clip-path="url(#p2d83588873)" style="fill: #c94f7c; stroke: #ffffff; stroke-width: 1.2; stroke-linejoin: miter"/>
    </g>
-   <g id="text_50">
+   <g id="text_49">
     <!-- 20.0% -->
     <g style="fill: #0b0b0b" transform="translate(500.977426 620.125944) scale(0.18 -0.18)">
      <use xlink:href="#PingFangTC-Regular-15"/>
@@ -6023,7 +5808,7 @@ z
      <use xlink:href="#PingFangTC-Regular-8" transform="translate(206.40625 0)"/>
     </g>
    </g>
-   <g id="text_51">
+   <g id="text_50">
     <!-- −45.8 -->
     <g style="fill: #0b0b0b" transform="translate(1006.620209 621.018326) scale(0.205 -0.205)">
      <use xlink:href="#PingFangTC-Regular-17a"/>
@@ -6033,7 +5818,7 @@ z
      <use xlink:href="#PingFangTC-Regular-1b" transform="translate(228.8125 0)"/>
     </g>
    </g>
-   <g id="text_52">
+   <g id="text_51">
     <!-- Qwen2.5-VL 7B -->
     <g style="fill: #0b0b0b" transform="translate(9.92126 659.608327) scale(0.19 -0.19)">
      <use xlink:href="#PingFangTC-Regular-34"/>
@@ -6064,7 +5849,7 @@ C 638.235265 646.031515 640.326362 645.165354 642.506457 645.165354
 z
 " clip-path="url(#p2d83588873)" style="fill: #ffffff; stroke: #eda100; stroke-width: 2.2; stroke-linejoin: miter"/>
    </g>
-   <g id="text_53">
+   <g id="text_52">
     <!-- 38.3% -->
     <g style="fill: #0b0b0b" transform="translate(573.720103 659.810983) scale(0.18 -0.18)">
      <use xlink:href="#PingFangTC-Regular-16"/>
@@ -6074,7 +5859,7 @@ z
      <use xlink:href="#PingFangTC-Regular-8" transform="translate(206.40625 0)"/>
     </g>
    </g>
-   <g id="text_54">
+   <g id="text_53">
     <!-- −27.5 -->
     <g style="fill: #0b0b0b" transform="translate(1007.706069 660.703366) scale(0.205 -0.205)">
      <use xlink:href="#PingFangTC-Regular-17a"/>
@@ -6084,7 +5869,7 @@ z
      <use xlink:href="#PingFangTC-Regular-18" transform="translate(223.515625 0)"/>
     </g>
    </g>
-   <g id="text_55">
+   <g id="text_54">
     <!-- API -->
     <g style="fill: #0b0b0b" transform="translate(9.92126 699.85446) scale(0.19 -0.19)">
      <use xlink:href="#PingFangTC-Regular-24"/>
@@ -6105,7 +5890,7 @@ C 826.739202 685.716555 828.830299 684.850394 831.010394 684.850394
 z
 " clip-path="url(#p2d83588873)" style="fill: #ffffff; stroke: #eb6834; stroke-width: 2.2; stroke-linejoin: miter"/>
    </g>
-   <g id="text_56">
+   <g id="text_55">
     <!-- 85.8% -->
     <g style="fill: #0b0b0b" transform="translate(845.183622 699.496022) scale(0.18 -0.18)">
      <use xlink:href="#PingFangTC-Regular-1b"/>
@@ -6115,7 +5900,7 @@ z
      <use xlink:href="#PingFangTC-Regular-8" transform="translate(206.40625 0)"/>
     </g>
    </g>
-   <g id="text_57">
+   <g id="text_56">
     <!-- +20.0 -->
     <g style="fill: #0b0b0b" transform="translate(1011.11099 700.388405) scale(0.205 -0.205)">
      <defs>

@@ -668,8 +668,6 @@ def rule_gap_chart(data: dict[str, Any], vega: dict[str, Any] | None) -> Canvas:
             else:
                 c.text(xa - 5.0, cy, f"{arm['follow_rate'] * 100:.1f}%", 18, ha="right", weight=weight,
                        bounds=(x0 - 16, y - 1, x1, y + row_h + 1))
-                if marked:
-                    c.text(xa - 25.0, cy, "最接近基準", 16, color=MUTED, ha="right", bounds=(x0 - 16, y - 1, x1, y + row_h + 1))
             gap = (arm["follow_rate"] - rule["follow_rate"]) * 100
             c.text(375.0, cy, f"{gap:+.1f}".replace("-", "−"), 20.5, ha="right", weight=weight,
                    bounds=(x1 + 6, y - 1, 375.5, y + row_h + 1))
