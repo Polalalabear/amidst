@@ -1729,6 +1729,22 @@
    "value": 2.6,
    "source": "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md:220"
   },
+  "trk.s0.wc_toofast_s": {
+   "value": 2.2,
+   "source": "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md:220"
+  },
+  "trk.s0.wc_stepwise_share": {
+   "value": 50.0,
+   "source": "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md:228"
+  },
+  "trk.s0.wc_stepwise_s": {
+   "value": 42.2,
+   "source": "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md:228"
+  },
+  "trk.thr.wc_priority": {
+   "value": 40,
+   "source": "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md:178"
+  },
   "trk.s0.oracle.follow_rate_pct": {
    "value": 88.44,
    "source": "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md:254"
