@@ -120,10 +120,12 @@ def color_factor(track_color: str, obs_color: str, p: dict) -> float:
 
 
 # ------------------------------------------------------------------------------------------------ joint association
-def association(preds: list[dict], obs: list[dict], p: dict = PARAMS, *, exclusive: bool = True) -> dict:
-    """Marginals of the joint assignment. ``preds[i]`` = {mu, P, q, color}. Hypothesis weight (relative to the unexplained-observation
-    density) = prod over persons of m_i (miss) or r_ij (observation j); an observation is taken by at most one person when
-    ``exclusive``. Beam search over persons in order (exact while the hypothesis count stays <= beam_width)."""
+EXACT_MAX_OBS = 16       # a connected component with at most this many observations is enumerated exactly (addendum 4)
+PRUNE_RATIO = 1e-9       # an edge whose weight / the person's miss weight is below this is dropped (addendum 4; independent of any result)
+
+
+def pair_weights(preds: list[dict], obs: list[dict], p: dict) -> tuple[list[float], list[list[float]], list[list[float]]]:
+    """miss weights m_i, pair weights r_ij (relative to the unexplained density) and the Gaussian-source share of each pair."""
     K, M = len(preds), len(obs)
     rho_in = p['reentry_per_tick'] / p['floor_area_m2']
     miss, ratio, gauss_part = [], [[0.0] * M for _ in range(K)], [[0.0] * M for _ in range(K)]
@@ -135,10 +137,105 @@ def association(preds: list[dict], obs: list[dict], p: dict = PARAMS, *, exclusi
             a, b = t['q'] * p['p_d'] * n * c, (1 - t['q']) * rho_in * c
             gauss_part[i][j] = a / (a + b) if a + b > 0 else 0.0
             ratio[i][j] = (a + b) / p['lambda_u_per_m2']
-    p_assign = [[0.0] * M for _ in range(K)]
-    p_miss = [1.0] * K
-    p_unexplained = [1.0] * M
-    n_hyp, truncated = 1, False
+    return miss, ratio, gauss_part
+
+
+def solve_exact(miss: list[float], ratio: list[list[float]], M: int) -> tuple[list[list[float]], list[float], list[float]]:
+    """Exact marginals of the exclusive assignment by dynamic programming over the set of used observations (forward-backward on
+    2^M subsets): the sum over all joint hypotheses, no truncation."""
+    K = len(miss)
+    idx = np.arange(1 << M)
+    src = [idx[((idx >> j) & 1) == 0] for j in range(M)]
+    dst = [s | (1 << j) for j, s in enumerate(src)]
+    fwd = [np.zeros(1 << M)]
+    fwd[0][0] = 1.0
+    for i in range(K):
+        nxt = miss[i] * fwd[i]
+        for j in range(M):
+            if ratio[i][j] > 0:
+                nxt[dst[j]] += ratio[i][j] * fwd[i][src[j]]
+        fwd.append(nxt)
+    bwd = [None] * (K + 1)
+    bwd[K] = np.ones(1 << M)
+    for i in range(K - 1, -1, -1):
+        cur = miss[i] * bwd[i + 1]
+        for j in range(M):
+            if ratio[i][j] > 0:
+                cur[src[j]] += ratio[i][j] * bwd[i + 1][dst[j]]
+        bwd[i] = cur
+    Z = float(bwd[0][0])
+    p_miss = [float(miss[i] * np.dot(fwd[i], bwd[i + 1]) / Z) for i in range(K)]
+    p_assign = [[float(ratio[i][j] * np.dot(fwd[i][src[j]], bwd[i + 1][dst[j]]) / Z) if ratio[i][j] > 0 else 0.0
+                 for j in range(M)] for i in range(K)]
+    p_unexplained = [float(fwd[K][src[j]].sum() / Z) for j in range(M)]
+    return p_assign, p_miss, p_unexplained
+
+
+def solve_beam(miss: list[float], ratio: list[list[float]], M: int, beam_width: int):
+    """Beam search over persons in order (approximate once the hypothesis count exceeds ``beam_width``)."""
+    K = len(miss)
+    beam = [(0.0, ())]                                   # (log weight, assignment: -1 = miss, else observation index)
+    truncated = False
+    for i in range(K):
+        nxt = []
+        for lw, asg in beam:
+            used = {a for a in asg if a >= 0}
+            nxt.append((lw + math.log(miss[i]), asg + (-1,)))
+            for j in range(M):
+                if j not in used and ratio[i][j] > 0:
+                    nxt.append((lw + math.log(ratio[i][j]), asg + (j,)))
+        nxt.sort(key=lambda h: (-h[0], h[1]))
+        if len(nxt) > beam_width:
+            truncated = True
+            nxt = nxt[:beam_width]
+        beam = nxt
+    top = beam[0][0]
+    weights = [math.exp(lw - top) for lw, _ in beam]
+    z = sum(weights)
+    p_assign, p_miss, p_unexplained = [[0.0] * M for _ in range(K)], [0.0] * K, [0.0] * M
+    for w, (_, asg) in zip(weights, beam):
+        for i, a in enumerate(asg):
+            if a < 0:
+                p_miss[i] += w / z
+            else:
+                p_assign[i][a] += w / z
+        for j in set(range(M)) - {a for a in asg if a >= 0}:
+            p_unexplained[j] += w / z
+    return p_assign, p_miss, p_unexplained, len(beam), truncated
+
+
+def components(miss: list[float], ratio: list[list[float]], M: int) -> list[tuple[list[int], list[int]]]:
+    """Connected components of the person-observation graph whose edges are the pairs that survive the pruning rule. Returns
+    (persons, observations) per component; isolated persons / observations are their own components."""
+    K = len(miss)
+    parent = list(range(K + M))
+
+    def find(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    for i in range(K):
+        for j in range(M):
+            if ratio[i][j] > 0 and ratio[i][j] / miss[i] >= PRUNE_RATIO:
+                parent[find(i)] = find(K + j)
+    groups: dict[int, tuple[list[int], list[int]]] = {}
+    for x in range(K + M):
+        g = groups.setdefault(find(x), ([], []))
+        (g[0] if x < K else g[1]).append(x if x < K else x - K)
+    return [g for _, g in sorted(groups.items())]
+
+
+def association(preds: list[dict], obs: list[dict], p: dict = PARAMS, *, exclusive: bool = True, solver: str = 'exact') -> dict:
+    """Marginals of the joint assignment. ``preds[i]`` = {mu, P, q, color}. Hypothesis weight (relative to the unexplained-observation
+    density) = prod over persons of m_i (miss) or r_ij (observation j); an observation is taken by at most one person when
+    ``exclusive``. ``solver='exact'``: pruned edges (weight / miss < PRUNE_RATIO) dropped, connected components solved exactly
+    (2^M dynamic programming; beam search only for a component with more than EXACT_MAX_OBS observations). ``solver='beam'``: the
+    original beam search over all persons (kept for the computation-quality check)."""
+    K, M = len(preds), len(obs)
+    miss, ratio, gauss_part = pair_weights(preds, obs, p)
+    p_assign, p_miss, p_unexplained = [[0.0] * M for _ in range(K)], [1.0] * K, [1.0] * M
+    info = {'n_hypotheses': 0, 'truncated': False, 'n_components': 0, 'max_component_obs': 0, 'beam_components': 0}
     if K and not exclusive:
         for i in range(K):
             z = miss[i] + sum(ratio[i])
@@ -149,38 +246,30 @@ def association(preds: list[dict], obs: list[dict], p: dict = PARAMS, *, exclusi
             for i in range(K):
                 u *= 1 - p_assign[i][j]
             p_unexplained[j] = u
-        n_hyp = 0
+    elif K and solver == 'beam':
+        p_assign, p_miss, p_unexplained, info['n_hypotheses'], info['truncated'] = solve_beam(miss, ratio, M, p['beam_width'])
     elif K:
-        beam = [(0.0, ())]                                   # (log weight, assignment: -1 = miss, else observation index)
-        for i in range(K):
-            nxt = []
-            for lw, asg in beam:
-                used = {a for a in asg if a >= 0}
-                nxt.append((lw + math.log(miss[i]), asg + (-1,)))
-                for j in range(M):
-                    if j not in used and ratio[i][j] > 0:
-                        nxt.append((lw + math.log(ratio[i][j]), asg + (j,)))
-            nxt.sort(key=lambda h: (-h[0], h[1]))
-            if len(nxt) > p['beam_width']:
-                truncated = True
-                nxt = nxt[:p['beam_width']]
-            beam = nxt
-        top = beam[0][0]
-        weights = [math.exp(lw - top) for lw, _ in beam]
-        z = sum(weights)
-        n_hyp = len(beam)
-        p_miss = [0.0] * K
-        p_unexplained = [0.0] * M
-        for w, (_, asg) in zip(weights, beam):
-            for i, a in enumerate(asg):
-                if a < 0:
-                    p_miss[i] += w / z
-                else:
-                    p_assign[i][a] += w / z
-            for j in set(range(M)) - {a for a in asg if a >= 0}:
-                p_unexplained[j] += w / z
-    return {'p_assign': p_assign, 'p_miss': p_miss, 'p_unexplained': p_unexplained, 'gauss_part': gauss_part,
-            'n_hypotheses': n_hyp, 'truncated': truncated}
+        for ts, os_ in components(miss, ratio, M):
+            if not ts or not os_:
+                continue
+            info['n_components'] += 1
+            info['max_component_obs'] = max(info['max_component_obs'], len(os_))
+            sub_miss = [miss[i] for i in ts]
+            sub_ratio = [[ratio[i][j] if ratio[i][j] / miss[i] >= PRUNE_RATIO else 0.0 for j in os_] for i in ts]
+            if len(os_) <= EXACT_MAX_OBS:
+                pa, pm, pu = solve_exact(sub_miss, sub_ratio, len(os_))
+            else:
+                pa, pm, pu, n, trunc = solve_beam(sub_miss, sub_ratio, len(os_), p['beam_width'])
+                info['n_hypotheses'] += n
+                info['truncated'] |= trunc
+                info['beam_components'] += 1
+            for a, i in enumerate(ts):
+                p_miss[i] = pm[a]
+                for b, j in enumerate(os_):
+                    p_assign[i][j] = pa[a][b]
+            for b, j in enumerate(os_):
+                p_unexplained[j] = pu[b]
+    return {'p_assign': p_assign, 'p_miss': p_miss, 'p_unexplained': p_unexplained, 'gauss_part': gauss_part, **info}
 
 
 def update_track(t: Track, pred: dict, obs: list[dict], probs: list[float], p_miss: float, gauss_part: list[float], p: dict) -> None:
@@ -237,6 +326,10 @@ def rank_b1(graph: dict, active, cameras: list[str]) -> list[str]:
     return sorted([c for c in cameras if c in d], key=lambda c: (d[c], c))
 
 
+def exclusive_shadow(tracker) -> bool:
+    return tracker.exclusive
+
+
 def r6(x):
     return None if x is None else round(float(x), 6)
 
@@ -244,7 +337,8 @@ def r6(x):
 class N1Tracker:
     """One case. ``acquire`` = (tick, est_xy) of the first B1 ACQUIRE, or None (then the tracker never shows anything)."""
 
-    def __init__(self, cameras: list[str], graph: dict, acquire, p: dict = PARAMS, *, exclusive: bool = True):
+    def __init__(self, cameras: list[str], graph: dict, acquire, p: dict = PARAMS, *, exclusive: bool = True, shadow: tuple = ()):
+        self.shadow, self.shadow_log = tuple(shadow), []
         self.cams, self.graph, self.acquire, self.p, self.exclusive = list(cameras), graph, acquire, p, exclusive
         self.tracks: list[Track] = []
         self.next_id = 0
@@ -269,6 +363,8 @@ class N1Tracker:
             preds.append({'mu': mu, 'P': P, 'q': q, 'color': t.color})
         asc = association(preds, obs, p, exclusive=self.exclusive)
         had = list(self.tracks)
+        if self.shadow and exclusive_shadow(self) and self.target is not None:
+            self._shadow_check(tick, preds, obs, asc)
         for i, t in enumerate(had):
             update_track(t, preds[i], obs, asc['p_assign'][i], asc['p_miss'][i], asc['gauss_part'][i], p)
         for j, o in enumerate(obs):
@@ -296,6 +392,18 @@ class N1Tracker:
         self._prune()
         row = self._row(tick, obs, shown, events, dets)
         return row, self._belief(tick, obs, asc, had)
+
+    def _shadow_check(self, tick, preds, obs, asc) -> None:
+        """Computation-quality check only (never feeds back): the target's marginals under the beam search of the given widths
+        against the exact solution on the same inputs."""
+        ti = next((i for i, t in enumerate(self.tracks) if t.tid == self.target), None)
+        if ti is None or not obs:
+            return
+        exact = asc['p_assign'][ti]
+        for bw in self.shadow:
+            beam = association(preds, obs, dict(self.p, beam_width=bw), solver='beam')['p_assign'][ti]
+            self.shadow_log.append({'tick': tick, 'beam_width': bw, 'max_abs_diff': max(abs(x - y) for x, y in zip(exact, beam)),
+                                    'flip': (max(exact) >= self.p['tau_show']) != (max(beam) >= self.p['tau_show'])})
 
     def _prune(self) -> None:
         keep = [t for t in self.tracks if t.tid == self.target or t.q >= self.p['drop_q']]
@@ -340,7 +448,7 @@ class N1Tracker:
     def _belief(self, tick, obs, asc, had) -> dict:
         tgt = next((t for t in self.tracks if t.tid == self.target), None)
         out = {'tick': tick, 'n_observations': len(obs), 'n_tracks': len(self.tracks), 'n_hypotheses': asc['n_hypotheses'],
-               'beam_truncated': asc['truncated'], 'target': None, 'others': []}
+               'beam_truncated': asc['truncated'], 'n_components': asc['n_components'], 'max_component_obs': asc['max_component_obs'], 'target': None, 'others': []}
         ids = [t.tid for t in had]
         if tgt is not None:
             ti = ids.index(tgt.tid) if tgt.tid in ids else None
@@ -420,6 +528,24 @@ def dump_bytes(doc) -> bytes:
     return json.dumps(doc, sort_keys=True, allow_nan=False, separators=(',', ':')).encode()
 
 
+def quality_check(inp: dict, widths: tuple = (500, 5000)) -> dict:
+    """Computation quality (no GT, no accuracy): at every tick of the exact run, the target's marginals under beam search of each
+    width against the exact ones; the largest absolute difference and the ticks on which the show / not-show decision at tau_show
+    would flip."""
+    out = {w: {'ticks': 0, 'max_abs_diff': 0.0, 'flips': 0, 'ticks_with_diff_gt_0.01': 0} for w in widths}
+    for cid, meta in sorted(inp['cases'].items()):
+        tr = N1Tracker(meta['cameras'], inp['graph'], first_acquire(inp['b1'][cid]), shadow=widths)
+        for r in inp['ticks'][cid]:
+            tr.step(r['tick'], r['cands'], r['dets'])
+        for e in tr.shadow_log:
+            o = out[e['beam_width']]
+            o['ticks'] += 1
+            o['max_abs_diff'] = max(o['max_abs_diff'], e['max_abs_diff'])
+            o['flips'] += e['flip']
+            o['ticks_with_diff_gt_0.01'] += e['max_abs_diff'] > 0.01
+    return {str(w): {k: (round(v, 6) if isinstance(v, float) else v) for k, v in d.items()} for w, d in out.items()}
+
+
 # ------------------------------------------------------------------------------------------------ entry A (format gate)
 def finite_xy(v) -> bool:
     return isinstance(v, list) and len(v) == 2 and all(isinstance(x, (int, float)) and math.isfinite(x) for x in v)
@@ -488,9 +614,9 @@ def check_format(rows: list[dict], b1_rows: list[dict], tick_rows: list[dict], c
     return bad
 
 
-def entry_a(inp: dict, out_dir: Path | None, report_path: Path | None) -> dict:
+def entry_a(inp: dict, out_dir: Path | None, report_path: Path | None, *, quality: bool = False) -> dict:
     first, second = run_all(inp), run_all(inp)
-    failures, n_rows, per_case, truncated = {}, 0, {}, 0
+    failures, n_rows, per_case, truncated, comps = {}, 0, {}, 0, {'max_component_obs': 0, 'beam_fallback_ticks': 0, 'ticks': 0}
     for cid, meta in sorted(inp['cases'].items()):
         bad = check_format(first[cid]['rows'], inp['b1'][cid], inp['ticks'][cid], meta['cameras'], first[cid]['beliefs'])
         if len(first[cid]['rows']) != len(inp['b1'][cid]):
@@ -499,6 +625,7 @@ def entry_a(inp: dict, out_dir: Path | None, report_path: Path | None) -> dict:
             failures[cid] = bad[:5]
         n_rows += len(first[cid]['rows'])
         truncated += sum(b['beam_truncated'] for b in first[cid]['beliefs'])
+        comps['max_component_obs'] = max([comps['max_component_obs']] + [b['max_component_obs'] for b in first[cid]['beliefs']])
         per_case[cid] = {'rows': len(first[cid]['rows']), 'rows_sha256': sha_bytes(dump_bytes(first[cid]['rows'])),
                          'belief_sha256': sha_bytes(dump_bytes(first[cid]['beliefs']))}
     deterministic = dump_bytes(first) == dump_bytes(second)
@@ -506,7 +633,9 @@ def entry_a(inp: dict, out_dir: Path | None, report_path: Path | None) -> dict:
              'A9_gt_read': False}
     passed = not failures and deterministic
     report = {'schema': SCHEMA, 'entry': 'A', 'identity': 'UNCONFIRMED', 'gt_read': False, 'passed': passed, 'cases': len(per_case),
-              'rows': n_rows, 'beam_truncated_ticks': truncated, 'gates': gates, 'parameters': PARAMS, 'per_case': per_case,
+              'rows': n_rows, 'beam_truncated_ticks': truncated, 'solver': {'exact_max_obs': EXACT_MAX_OBS, 'prune_ratio': PRUNE_RATIO,
+              'max_component_obs': comps['max_component_obs']},
+              'computation_quality': quality_check(inp) if quality else None, 'gates': gates, 'parameters': PARAMS, 'per_case': per_case,
               'code_sha256': {f: sha_bytes((ROOT / f).read_bytes()) for f in CODE_FILES}, 'pack_manifest_sha256': PACK_MANIFEST_SHA,
               'note': 'format gate only: no display rate, no state distribution, no comparison with B1 (TRACKER_N1_20261130.md §6)'}
     if out_dir is not None:
@@ -519,15 +648,47 @@ def entry_a(inp: dict, out_dir: Path | None, report_path: Path | None) -> dict:
     return report
 
 
+ARMS = {'N1': {}, 'N1-nox': {'exclusive': False}, 'N1-tau0.4': {'tau_show': 0.4}, 'N1-tau0.6': {'tau_show': 0.6}}
+
+
+def write_arms(inp: dict, out_dir: Path) -> dict:
+    """Entry B, inference step: the rows of the main arm and of the description-only arms (no scoring, no GT). The scorer
+    (``tracker_n1_eval.py``) reads these files; their SHA-256 are in the returned report."""
+    report = {'schema': SCHEMA, 'entry': 'B-infer', 'identity': 'UNCONFIRMED', 'gt_read': False,
+              'code_sha256': {f: sha_bytes((ROOT / f).read_bytes()) for f in CODE_FILES}, 'parameters': PARAMS, 'arms': {}}
+    for arm, spec in ARMS.items():
+        p = dict(PARAMS, **{k: v for k, v in spec.items() if k != 'exclusive'})
+        res = run_all(inp, p, exclusive=spec.get('exclusive', True))
+        report['arms'][arm] = {}
+        for cid, doc in res.items():
+            raw = dump_bytes({'schema': SCHEMA, 'case_id': cid, 'arm': arm, 'identity': 'UNCONFIRMED', 'rows': doc['rows'],
+                              'beams_truncated_ticks': sum(b['beam_truncated'] for b in doc['beliefs'])})
+            (out_dir / arm).mkdir(parents=True, exist_ok=True)
+            (out_dir / arm / f'{cid}.rows.json').write_bytes(raw)
+            report['arms'][arm][cid] = {'sha256': sha_bytes(raw), 'beam_truncated_ticks': sum(b['beam_truncated'] for b in doc['beliefs']),
+                                         'ticks': len(doc['rows'])}
+        if arm == 'N1':
+            for cid, doc in res.items():
+                (out_dir / arm / f'{cid}.beliefs.json').write_bytes(dump_bytes(doc['beliefs']))
+    (out_dir / 'arms_report.json').write_text(json.dumps(report, sort_keys=True, indent=1, allow_nan=False) + '\n')
+    return report
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--entry', choices=['A'], required=True, help='A = output-format gate (no accuracy numbers); B is a separate scorer')
+    ap.add_argument('--entry', choices=['A', 'arms'], required=True,
+                    help='A = output-format gate (no accuracy numbers); arms = entry B inference step (rows only; scoring is tracker_n1_eval.py)')
     ap.add_argument('--pack', type=Path, required=True, help='e8-pack-20261128/pack')
     ap.add_argument('--out', type=Path, help='directory for the per-case N1 rows and beliefs (LOCAL)')
+    ap.add_argument('--quality', action='store_true', help='also run the beam 500 / 5000 vs exact computation-quality check (slow)')
     ap.add_argument('--report', type=Path, default=ROOT / 'docs/evaluation/tracker_n1_20261130/entry_a.json')
     a = ap.parse_args(argv)
     code = {f: sha_bytes((ROOT / f).read_bytes()) for f in CODE_FILES}
-    report = entry_a(load(Pack(a.pack)), a.out, a.report)
+    if a.entry == 'arms':
+        report = write_arms(load(Pack(a.pack)), a.out)
+        print(json.dumps({arm: sum(c['beam_truncated_ticks'] for c in cs.values()) for arm, cs in report['arms'].items()}))
+        return 0
+    report = entry_a(load(Pack(a.pack)), a.out, a.report, quality=a.quality)
     if code != {f: sha_bytes((ROOT / f).read_bytes()) for f in CODE_FILES}:
         raise SystemExit('CODE_CHANGED_DURING_RUN')
     print(json.dumps({k: report[k] for k in ('passed', 'cases', 'rows', 'gates')}, indent=1, sort_keys=True))
