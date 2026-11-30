@@ -728,7 +728,7 @@
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
-| [#845](https://github.com/Polalalabear/amidst/issues/845) | Issue | 從零設計：追蹤器為主、Agent 為證據的架構與核心假設 N1–N6（設計文件） | — | 進行中：第 0 階段已合併（`b98434e6`，PR #846）；issue 保持開啟，後續 N5／N3＋N1／N6 待使用者決定；核心文件 `docs/specs/TRACKING_ARCHITECTURE.md`（PR #851 `02433ea1`），第 0 階段結果已併入（#854） |
+| [#845](https://github.com/Polalalabear/amidst/issues/845) | Issue | 從零設計：追蹤器為主、Agent 為證據的架構與核心假設 N1–N6（設計文件） | — | 進行中：第 0 階段已合併（`b98434e6`，PR #846）；issue 保持開啟；D456 決定 N6 外觀與 N5 先做（進行中），N3／N1 在後；核心文件 `docs/specs/TRACKING_ARCHITECTURE.md`（PR #851 `02433ea1`），第 0 階段結果已併入（#854） |
 
 ### 未完成（1）
 
