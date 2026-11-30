@@ -12,6 +12,7 @@ and flags ``is_obviously_stale_or_broken`` for a dedicated Markdown section (D38
 from __future__ import annotations
 
 import argparse
+from collections.abc import Iterator
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -22,15 +23,18 @@ import subprocess
 import sys
 from typing import Any
 
-# Match ANY local/<relpath> (including local/runtime/..., local/manifests/..., local/logs/...,
-# local/.migration-d169, local/data/..., local/evidence/..., local/archive/..., ./local/...,
-# ~/amidst/local/..., and $AMIDST_ARTIFACTS/...) while avoiding system paths like /usr/local/bin.
+# Match explicit LOCAL roots and paths while avoiding system paths like /usr/local/bin.
+# Area-relative paths are accepted only after a LOCAL root on the same line.
+AREAS = ("data", "evidence", "archive")
+_PATH_CHAR = r"[^\s`\"'|)\]>,;]"
 _LOCAL_REF_RE = re.compile(
     r"(?:(?<![\w/.-])|(?<=~/amidst/)|(?<=\./))"
-    r"(?:local/[A-Za-z0-9._-]+(?:/[^\s`\"'|)\]>,;]*)?|\$\{?AMIDST_ARTIFACTS\}?/[^\s`\"'|)\]>,;]+)"
+    rf"(?P<rooted>local/(?:[A-Za-z0-9._-]+(?:/{_PATH_CHAR}*)?)?"
+    r"|(?:\$AMIDST_ARTIFACTS(?!\w)|\$\{AMIDST_ARTIFACTS\})"
+    rf"(?:/{_PATH_CHAR}+)?)"
+    rf"|(?<![\w/.-])(?P<relative>(?:{'|'.join(AREAS)})/{_PATH_CHAR}+)"
 )
 
-AREAS = ("data", "evidence", "archive")
 SKIP_REPO_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", "local", ".local"}
 SCAN_TEXT_SUFFIXES = {
     ".md", ".json", ".yaml", ".yml", ".toml", ".py", ".mjs", ".js", ".ts", ".tsx", ".jsx",
@@ -131,6 +135,17 @@ def _ancestor_prefixes(norm: str) -> list[str]:
     return ["/".join(parts[:i]) for i in range(len(parts), min_len - 1, -1)]
 
 
+def _iter_local_refs(line: str) -> Iterator[str]:
+    has_local_root = False
+    for match in _LOCAL_REF_RE.finditer(line):
+        rooted = match.group("rooted")
+        if rooted is not None:
+            has_local_root = True
+            yield rooted
+        elif has_local_root:
+            yield "local/" + match.group("relative")
+
+
 def _scan_text_for_refs(
     text: str,
     source_file: str,
@@ -140,8 +155,8 @@ def _scan_text_for_refs(
     is_archive_doc: bool | None = None,
 ) -> None:
     for idx, line in enumerate(text.splitlines(), 1):
-        for match in _LOCAL_REF_RE.finditer(line):
-            add_ref_fn(match.group(0), source_file, idx, kind=kind, is_archive_doc=is_archive_doc)
+        for path in _iter_local_refs(line):
+            add_ref_fn(path, source_file, idx, kind=kind, is_archive_doc=is_archive_doc)
 
 
 def _scan_github_refs_json(
@@ -245,9 +260,9 @@ def _scan_git_branches(repo: Path, add_ref_fn: Any) -> tuple[bool, list[str]]:
             except ValueError:
                 lno = None
             is_arch = rel_file.startswith("docs/archive/") or rel_file.startswith("docs/history/")
-            for match in _LOCAL_REF_RE.finditer(content):
+            for path in _iter_local_refs(content):
                 add_ref_fn(
-                    match.group(0),
+                    path,
                     f"git-branch:{branch}:{rel_file}",
                     lno,
                     kind="open_pr_branch",
@@ -895,6 +910,9 @@ def inventory_local_assets(
         stale_reason: str | None = None
         reasons: list[str] = []
 
+        if path_map_only_reference:
+            reasons.append(f"path_map_only: generation={path_map_gen or 'UNKNOWN'}; needs human review")
+
         if item["entry_type"] in ("symlink", "unreadable"):
             classification = "UNCERTAIN"
             reasons.append("symlink_or_unreadable: requires human verification")
@@ -914,6 +932,8 @@ def inventory_local_assets(
         elif active_refs:
             classification = "KEEP"
             reasons.append(f"referenced_in_active_repo_sources ({len(active_refs)} ref(s))")
+        elif path_map_only_reference:
+            classification = "UNCERTAIN"
         else:
             # No active references and not a protected original asset
             if item["entry_type"] == "dir" and item["file_count"] == 0:
@@ -937,11 +957,6 @@ def inventory_local_assets(
                 is_obviously_stale_or_broken = True
                 stale_reason = f"failed_aborted_or_stale_marker:{tok}"
                 reasons.append(f"name matches stale/broken marker '{tok}' with zero active references")
-            elif path_map_gen == "OBSOLETE":
-                classification = "DELETABLE_CANDIDATE"
-                is_obviously_stale_or_broken = True
-                stale_reason = "local_path_map_obsolete"
-                reasons.append("marked OBSOLETE in configs/local_path_map_v1.json with zero active references")
             elif lp in superseded_map:
                 newer = superseded_map[lp]
                 classification = "DELETABLE_CANDIDATE"
@@ -951,9 +966,6 @@ def inventory_local_assets(
             elif archive_refs:
                 classification = "UNCERTAIN"
                 reasons.append(f"referenced_only_in_archive_docs ({len(archive_refs)} archive ref(s)); needs human review")
-            elif path_map_gen in ("CITED", "CURRENT"):
-                classification = "UNCERTAIN"
-                reasons.append(f"path_map_generation={path_map_gen} without direct active local/ ref; needs human review")
             elif is_archive_area:
                 classification = "UNCERTAIN"
                 reasons.append("unreferenced item under local/archive/; confirm historical value before deleting")
@@ -983,6 +995,8 @@ def inventory_local_assets(
             keep_hashes.setdefault(r["sha256"], r["local_path"])
 
     for r in results:
+        if r["path_map_only_reference"]:
+            continue
         if r["classification"] != "KEEP" and r["sha256"] and r["sha256"] in keep_hashes:
             kept_origin = keep_hashes[r["sha256"]]
             if not r["protected_reasons"] and r["entry_type"] not in ("symlink", "unreadable"):
