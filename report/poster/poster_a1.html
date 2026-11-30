@@ -68,8 +68,8 @@
   .conclusion ul { margin-top: 1mm; }
   .conclusion li { margin-top: 2.2mm; padding-left: 5.6mm; text-align: justify; }
   .conclusion li::before { left: 0.8mm; top: 0.68em; }
-  .conclusion p.lead { margin-top: 1mm; }
-  .results p.footnote { font-size: 14pt; line-height: 1.4; margin: 4mm 0 0; }
+  .conclusion p.lead { margin-top: 1mm; color: #9aa0a6; }
+  .results p.footnote { font-size: 12.5pt; line-height: 1.4; margin: 4mm 0 0; color: #9aa0a6; }
 </style>
 </head>
 <body>
@@ -139,7 +139,7 @@
       <section class="card results">
         <h2>實驗結果</h2>
         <figure><img src="../figures/fig12_hard_case_summary.svg" alt="各做法的跟對時間比例與同一批劇本的規則基準比較；實驗二屬探索性，實驗三空心點為假設即時送達"></figure>
-        <p class="footnote cost">雲端 AI 離線接手每次呼叫約 0.01 美元（1,848 次平均 0.01035 美元，未計快取折扣的上界，非平台帳單）。</p>
+        <p class="footnote cost">雲端 AI 每次呼叫約 0.01 美元（估計上界，非平台帳單）。</p>
       </section>
 
       <section class="card grow conclusion">
@@ -147,7 +147,7 @@
         <p class="lead">以合成場景作為監控場域的數位孿生，屬模擬驗證、未接真實場域，比較 Agent AI 與規則。</p>
         <h3>實驗發現</h3>
         <ul>
-          <li>規則最穩：75.9%／75.3%。</li>
+          <li>計入延遲時規則最穩：75.9%／75.3%。</li>
           <li>實驗二中模型單點答對數與規則接近，錯在接回追蹤。</li>
           <li>看圖選框：雲端模型在 119 次選框中答對 102 次，但未證實勝過規則；本機模型不如規則。</li>
         </ul>
