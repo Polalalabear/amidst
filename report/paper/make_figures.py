@@ -72,7 +72,7 @@ def fig_research_flow():
 def fig_architecture():
     fig, ax = plt.subplots(figsize=(10, 6.2))
     ax.set_xlim(0, 10); ax.set_ylim(0, 6.4); ax.axis("off")
-    box(ax, 0.1, 5.3, 2.5, 0.9, "多鏡頭影像\n8 台鏡頭、320×180、5 Hz", NEUTRAL)
+    box(ax, 0.1, 5.3, 2.5, 0.9, "多鏡頭影像（合成場景）\n8 台鏡頭、320×180、5 Hz", NEUTRAL)
     box(ax, 3.0, 5.3, 3.6, 0.9, "RT-DETR 偵測索引（離線）\n人物框、分數、上半身 HSV 顏色", RULE)
     box(ax, 7.1, 5.3, 2.8, 0.9, "鏡頭拓撲圖\n區域連通＋鏡頭轉移（核准後凍結）", RULE, fs=9.5)
     arrow(ax, (2.6, 5.75), (3.0, 5.75))
@@ -100,7 +100,7 @@ def fig_tracking_flow():
     box(ax, 0.2, 2.6, 3.2, 0.9, "選最近的候選，更新位置\n失聯計數歸零", RULE)
     box(ax, 6.6, 2.6, 3.2, 0.9, "失聯計數＋1\n達門檻 → LOST 狀態", RULE)
     box(ax, 0.2, 1.1, 3.2, 1.0, "目前鏡頭連續看不到目標？\n是 → 切到看得到目標中\n框最大的鏡頭（SWITCH）", RULE, fs=9)
-    box(ax, 6.6, 1.1, 3.2, 1.0, "LOST 後依拓撲圖與\n決定性排序搜尋下一台鏡頭\n重新取得 → REACQUIRE", RULE, fs=9)
+    box(ax, 6.6, 1.1, 3.2, 1.0, "LOST 後任一鏡頭重新出現\n閘門內紅色候選即接回\n（REACQUIRE）；拓撲排序另行記錄", RULE, fs=9)
     box(ax, 3.5, 0.05, 3.0, 0.8, "交接點（LOST／SWITCH／AMBIGUOUS）\n對照組在此詢問 Agent", AGENT, fs=9)
     arrow(ax, (5, 6.0), (5, 5.7)); arrow(ax, (5, 5.0), (5, 4.7))
     arrow(ax, (3.6, 4.1), (1.8, 3.5)); ax.text(2.3, 3.95, "是", fontsize=10)
@@ -118,7 +118,7 @@ def fig_hard_groups(rows):
              ("E5", "AO-L_zero_latency", "AO-L 延遲歸零（近似）", "#e8a87c")]
     fig, axes = plt.subplots(1, 3, figsize=(11, 3.8))
     labels = [i[2] for i in items]; colors = [i[3] for i in items]
-    for ax, key, title in zip(axes, ("follow_rate", "wrong_person_s", "lost_s"), ("跟對率", "錯人秒（s）", "失聯秒（s）")):
+    for ax, key, title in zip(axes, ("follow_rate", "wrong_person_s", "lost_s"), ("跟對時間比例", "錯人秒（s）", "失聯秒（s）")):
         vals = [f(g(rows, e, k)[key]) for e, k, *_ in items]
         ax.barh(range(len(items)), vals, color=colors)
         ax.set_yticks(range(len(items)), labels if ax is axes[0] else [""] * len(items))
@@ -135,7 +135,7 @@ def fig_e6(rows):
              ("NO_SPATIAL", "消融：無空間", "#e8a87c")]
     fig, axes = plt.subplots(1, 3, figsize=(11, 3.4))
     for ax, key, title in zip(axes, ("follow_rate", "wrong_person_s", "blind_false_lock_s"),
-                              ("跟對率", "錯人秒（s）", "盲區誤鎖秒（s）")):
+                              ("跟對時間比例", "錯人秒（s）", "盲區誤鎖秒（s）")):
         vals = [f(g(rows, "E6", k)[key]) for k, *_ in items]
         ax.barh(range(len(items)), vals, color=[c for *_, c in items])
         ax.set_yticks(range(len(items)), [l for _, l, _ in items] if ax is axes[0] else [""] * len(items))
@@ -203,7 +203,7 @@ def fig_e8_closed(rows):
     ax.barh(y, [a - b for a, b in zip(wp, cam)], left=cam, color="#f0c09c", label="鏡頭對、人錯秒")
     ax.barh(y, lost, left=wp, color="#bbbbbb", label="失聯秒")
     for i in y:
-        ax.text(wp[i] + lost[i], i, f"  跟對率 {fr[i]*100:.1f}%", va="center", fontsize=8)
+        ax.text(wp[i] + lost[i], i, f"  跟對時間比例 {fr[i]*100:.1f}%", va="center", fontsize=8)
     ax.set_yticks(y, [l for _, l in items]); ax.invert_yaxis(); ax.set_xlabel("秒（28 段合計）")
     ax.legend(frameon=False, loc="upper right"); ax.grid(axis="x", color=GRID); ax.set_axisbelow(True)
     ax.set_xlim(0, max(a + b for a, b in zip(wp, lost)) * 1.3)
@@ -229,7 +229,7 @@ def fig_summary(rows):
     for i, v in enumerate(d):
         ax.text(i, v, f"{v:+.1f}", ha="center", va="top" if v < 0 else "bottom", fontsize=9)
     ax.set_xticks(range(len(d)), [p[0] for p in pairs], fontsize=8.5)
-    ax.set_ylabel("跟對率差（百分點）"); ax.grid(axis="y", color=GRID); ax.set_axisbelow(True)
+    ax.set_ylabel("跟對時間比例差（百分點）"); ax.grid(axis="y", color=GRID); ax.set_axisbelow(True)
     fig.tight_layout()
     return save(fig, "fig4_8_summary_follow_rate_gap.jpg")
 
@@ -253,7 +253,7 @@ def fig_vega_cases():
     pick = lambda seg, grp, k: f(next(r for r in rows if r["segment"] == seg and r["group"] == grp)[k])  # noqa: E731
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
     y = list(range(len(segs)))
-    for ax, key, title, fmt in ((axes[0], "follow_rate", "跟對率（1 Hz，目標可見樣本）", "{:.2f}"),
+    for ax, key, title, fmt in ((axes[0], "follow_rate", "跟對時間比例（1 Hz，目標可見樣本）", "{:.2f}"),
                                 (axes[1], "wrong_camera_s", "錯鏡秒（1 Hz，每樣本 1 s）", "{:.0f}")):
         b1 = [pick(s, "B1_1HZ", key) for s in segs]
         vg = [pick(s, "VEGA_1HZ", key) for s in segs]
@@ -308,13 +308,32 @@ def fig_vega_choice_latency():
     return save(fig, "fig4_7_vega_choice_latency.jpg")
 
 
+def fig_tracking_followup():
+    d = datapack()
+    arms = [("b1", "規則 B1"), ("attr", "外觀屬性"), ("reid", "預訓練重識別"), ("both", "屬性＋重識別"),
+            ("pair", "兩兩比對（信心分級）"), ("oracle", "完美答案（上限）")]
+    wp = [float(d[f"trk.closed.{k}.wrong_person_s"]["value"]) for k, _ in arms]
+    fl = [float(d[f"trk.closed.{k}.blind_false_lock_s"]["value"]) for k, _ in arms]
+    fig, ax = plt.subplots(figsize=(9.5, 3.6))
+    y = range(len(arms))
+    ax.barh(y, wp, color=AGENT, label="錯人秒（含錯鏡）")
+    ax.barh(y, fl, left=wp, color=NEUTRAL, label="盲區誤鎖秒")
+    for i in y:
+        ax.text(wp[i] + fl[i], i, f"  {wp[i]:.1f} + {fl[i]:.1f}", va="center", fontsize=8.5)
+    ax.set_yticks(list(y), [l for _, l in arms]); ax.invert_yaxis(); ax.set_xlabel("秒（28 段合計）")
+    ax.legend(frameon=False, loc="lower right"); ax.grid(axis="x", color=GRID); ax.set_axisbelow(True)
+    ax.set_xlim(0, max(a + b for a, b in zip(wp, fl)) * 1.25)
+    fig.tight_layout()
+    return save(fig, "fig4_9_tracking_followup.jpg")
+
+
 def build_all() -> dict[str, Path]:
     rows = groups()
     return {"research_flow": fig_research_flow(), "architecture": fig_architecture(),
             "tracking_flow": fig_tracking_flow(), "hard_groups": fig_hard_groups(rows), "e6": fig_e6(rows),
             "e7": fig_e7(rows), "e8_single": fig_e8_single(), "e8_closed": fig_e8_closed(rows),
             "vega_cases": fig_vega_cases(), "vega_choice_latency": fig_vega_choice_latency(),
-            "summary": fig_summary(rows)}
+            "summary": fig_summary(rows), "tracking_followup": fig_tracking_followup()}
 
 
 if __name__ == "__main__":

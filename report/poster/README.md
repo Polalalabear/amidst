@@ -1,8 +1,8 @@
-# A0 直式海報（`report/poster/`）
+# A1 直式海報（`report/poster/`）
 
-- 原始檔：`poster_a0.html`（`@page { size: 841mm 1189mm }`）。
-- 版面：置中標題（右上兩個 QR 空框：展示影片、GitHub）→ 跨欄摘要 → 雙欄。左欄：系統架構、追蹤決策流程；右欄：實驗設計與評估指標、實際工作台（四張畫面 2×2）、結果與結論（一張比較圖＋三段敘述）。
-- 圖：`../figures/fig9_system_architecture.svg`、`fig10_decision_flow.svg`、`fig11_scenario_types.svg`、`fig12_hard_case_summary.svg`。圖以印刷尺寸繪製（寬 377 mm），圖內字級就是印出來的字級；fig9、fig10 在垂直方向略拉開以填滿左欄。
+- 原始檔：`poster_a1.html`（`@page { size: 594mm 841mm; margin: 0 }`，直式 A1，84.1 × 59.4 cm；使用者 2026-11-30 由 A0 改為 A1）。
+- 版面：置中標題（右上兩個 QR 空框：展示影片、GitHub）→ 跨欄摘要 → 雙欄。左欄：系統架構、追蹤決策流程；右欄：實驗設計與評估指標、實際工作台（四張畫面 2×2）、實驗結果（一張比較圖＋實驗發現／研究貢獻／未來展望）。
+- 圖：`../figures/fig9_system_architecture.svg`、`fig10_decision_flow.svg`、`fig11_scenario_types.svg`、`fig12_hard_case_summary.svg`。圖是向量（SVG，文字已轉路徑），寬度隨欄寬（約 268 mm）縮放；A1 版為 A0 版的約 0.707 倍，圖內字級依比例縮小。fig9、fig10 在垂直方向略拉開以填滿左欄，方塊內只留關鍵詞，說明句放在圖說。
 - 工作台畫面：[`screenshots/`](screenshots/README.md)（來源、裁切框與 SHA-256 在 `screenshots/manifest.json`）。
 - 結論區的「建議配置」是提案，海報上寫明尚未全部實作。
 - 留空欄位：學校、系所、指導教授、學生姓名由使用者填寫；QR code 產生後替換兩個 `.qr .frame`。
@@ -13,10 +13,16 @@
 先重產圖（見 [`../figures/FIGURES.md`](../figures/FIGURES.md)），再用無頭 Chrome 匯出（macOS 路徑）：
 
 ```bash
-"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --allow-file-access-from-files --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf="$PWD/report/poster/poster_a0.pdf" "file://$PWD/report/poster/poster_a0.html"
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --allow-file-access-from-files --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf="$PWD/report/poster/poster_a1.pdf" "file://$PWD/report/poster/poster_a1.html"
 ```
 
-匯出後確認 PDF 只有一頁、版面沒有超出卡片。
+匯出後確認 PDF 只有一頁、頁面正好 594 × 841 mm、版面沒有超出卡片（例如 `pymupdf`：`page_count == 1`，`rect` 約 1683.8 × 2383.9 pt）。
+
+## 印刷規格（使用者 2026-11-30）
+
+- 紙張：直式 A1，84.1 cm × 59.4 cm；輸出 PDF（Chrome print media、`@page` 尺寸、背景色保留、單頁）。字型由 Chrome 嵌入（Type 3）；向量圖維持向量。
+- 解析度 300 dpi：點陣圖只有四張工作台畫面（各 1200 × 818 px），每張印出寬 80 mm，換算 381 dpi（≥ 300）。要印得更大需重新擷取（8785 demo 與原始截圖目前不在本機，見 `screenshots/README.md`）。
+- 色彩：RGB，未轉 CMYK、非 PDF/X；送印若要求 CMYK，需另行轉換（此環境未安裝工具）。
 
 ## 視覺輪巡（Vega）
 
