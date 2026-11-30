@@ -149,7 +149,8 @@ def confidence(e_pairs: list[dict], lab: dict, answers: dict, *, exclude_none: b
     verdict = 'UNDETERMINED' if any(v is None for v in c.values()) else 'USABLE' if all(c.values()) else 'UNUSABLE'
     answers_by = Counter((('T' if t else 'nonT'), r['answer']) for t, r in recs)
     return {**c, 'verdict': verdict, 'ece': None if ece is None else round(ece, 4), 'ece_bins': bins, 'n_valid_answers': len(recs),
-            'n_decided': len(decided), 'n_with_confidence': len(scored), 'answer_rate': frac(len(decided), len(recs)),
+            'n_decided': len(decided), 'n_with_confidence': len(scored),
+            'n_confidence_below_0.5_counted_as_0.5': sum(r['confidence'] < 0.5 for _, r in decided if r['confidence'] is not None), 'answer_rate': frac(len(decided), len(recs)),
             'high': {'n': len(high), 'correct': high_ok, 'accuracy': frac(high_ok, len(high))},
             'overconfident_same_on_nonT': {'n': len(nonT), 'count': over, 'rate': frac(over, len(nonT))},
             'answers_by_truth': {f'{a}|{b}': n for (a, b), n in sorted(answers_by.items())}}
