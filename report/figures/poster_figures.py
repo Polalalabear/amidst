@@ -45,6 +45,9 @@ SURFACE = "#ffffff"
 FAMILY = {"rule": "#2a78d6", "api": "#eb6834", "laya": "#1baf7a", "qwen": "#eda100", "vega": "#c94f7c", "neutral": "#8a8983"}
 TINT = {"rule": "#eaf2fc", "api": "#fdeee7", "laya": "#e6f6ef", "qwen": "#fdf3d9", "vega": "#fbedf2", "neutral": "#f4f3ee", "gt": "#fbecea"}
 GT_EDGE = "#b3261e"
+LAYER_FILL = "#eef2f7"  # low-saturation grey-blue layer frames of the architecture figure
+LAYER_EDGE = "#b9c6d6"
+LAYER_INNER = 28.0  # x where layer content starts (right of the vertical name tag)
 
 SUMMARY_SCHEMA = "hard_case_summary_v1"
 VEGA_SCHEMA = "report.e8_vega_results.v1"
@@ -116,8 +119,9 @@ class Canvas:
     def strings(self) -> list[str]:
         return [t.get_text() for t, _ in self.texts]
 
-    def text(self, x, y, s, size, *, color=INK, weight=400, ha="left", va="center", bounds=None, z=6):
-        artist = self.ax.text(x, y, s, fontsize=size, color=color, fontweight=weight, ha=ha, va=va, zorder=z)
+    def text(self, x, y, s, size, *, color=INK, weight=400, ha="left", va="center", bounds=None, z=6, rotation=0, linespacing=1.2):
+        artist = self.ax.text(x, y, s, fontsize=size, color=color, fontweight=weight, ha=ha, va=va, zorder=z,
+                              rotation=rotation, rotation_mode="anchor", linespacing=linespacing)
         self.texts.append((artist, bounds))
         return artist
 
@@ -142,6 +146,14 @@ class Canvas:
         bounds = self.box(x, y, w, h, fill=fill or TINT[family], edge=edge or FAMILY[family], lw=lw, dashed=dashed)
         self.stack(x + w / 2, y + h / 2, lines, bounds=bounds)
         return bounds
+
+    def layer(self, y, h, label, *, edge=LAYER_EDGE, fill=LAYER_FILL, dashed=False, color=INK2):
+        """Full-width layer frame with a vertical name tag on its left; returns the x where its content starts."""
+        self.box(0, y, self.width, h, fill=fill, edge=edge, lw=1.8, radius=4.5, dashed=dashed, z=0)
+        self.text(11.5, y + h / 2, "\n".join(label), 21, color=color, weight=600, ha="center",
+                  bounds=(0, y, 23, y + h), linespacing=1.0)  # characters stacked upright, reading top to bottom
+        self.ax.plot([23, 23], [y + 6, y + h - 6], color=edge, linewidth=1.2, zorder=1)
+        return LAYER_INNER
 
     def diamond(self, cx, cy, w, h, lines, *, family="rule"):
         self.ax.add_patch(
@@ -236,36 +248,55 @@ POSTER_CARDS = (
 
 def architecture(layout: str = "poster", vega_state: str = "（實驗中）") -> Canvas:
     if layout == "poster":
-        # Poster: one or two keyword lines per box at ~28% larger type; the detail sentences live in the figure caption.
-        c = Canvas(375, 372, POSTER_STRETCH)
-        c.node(0, 1, 375, 40, [L("合成場景：8 台固定鏡頭", 34.2, INK, 600), L("Blender・Three.js・每秒 5 格", 25.1, INK2)])
-        c.arrow([(92, 41), (92, 54)])
-        c.node(0, 55, 183, 52, [L("RT-DETR 人物偵測", 34.2, INK, 600), L("每台鏡頭、每一格框人", 25.1, INK2)])
-        c.node(192, 55, 183, 52, [L("外觀與位置", 34.2, INK, 600), L("衣著顏色・地面位置", 25.1, INK2)])
-        c.arrow([(183, 81), (192, 81)], head=3)
-        c.arrow([(283, 107), (283, 130), (187.5, 130), (187.5, 142)], head=0)
-        c.text(0, 124, "決策層：由誰選人、換鏡", 32, weight=600)
-        xs = [0, 95.0, 190.0, 285.0]
-        c.arrow([(45, 142), (330, 142)], head=0)
-        for x in xs:
-            c.arrow([(x + 45, 142), (x + 45, 150)], head=2.8)
-        _decision_cards(c, POSTER_CARDS, [(x, 151, 90, 78) for x in xs], 32, 24, vega_state)
-        for x in xs:
-            c.arrow([(x + 45, 229), (x + 45, 238)], head=0)
-        c.arrow([(45, 238), (330, 238)], head=0)
-        c.arrow([(91.5, 238), (91.5, 247)])
-        c.node(0, 248, 183, 52, [L("切換鏡頭與顯示", 31.9, INK, 600), L("Workbench 網頁・2D／3D", 23.9, INK2)])
-        c.node(192, 248, 183, 52, [L("證據紀錄", 31.9, INK, 600), L("時間・鏡頭・影格雜湊", 23.9, INK2)])
-        c.arrow([(183, 274), (192, 274)], head=3)
-        c.arrow([(0, 311), (375, 311)], color=GT_EDGE, lw=2.2, dashed=True, head=0)
-        c.text(375, 319, "虛線以下是評分端：推論端讀不到", 22, color=GT_EDGE, weight=600, ha="right")
-        c.node(0, 327, 140, 44, [L("Ground Truth", 28.5, GT_EDGE, 600), L("軌跡・可見性", 22.8, INK2)],
-               fill=TINT["gt"], edge=GT_EDGE)
-        c.node(152, 327, 92, 44, [L("固定版評分器", 26.2, GT_EDGE, 600), L("Python", 22.8, INK2)], fill=TINT["gt"], edge=GT_EDGE)
-        c.node(256, 327, 119, 44, [L("跟對時間比例", 23.9, GT_EDGE, 600), L("錯人・錯鏡・失聯秒", 22.8, GT_EDGE, 600)],
-               fill=TINT["gt"], edge=GT_EDGE)
-        c.arrow([(140, 349), (152, 349)], color=GT_EDGE, head=3)
-        c.arrow([(244, 349), (256, 349)], color=GT_EDGE, head=3)
+        # Poster: five layers (data / perception / decision / presentation+evidence / evaluation), each in a tinted frame
+        # with a vertical name tag; the four decision boxes keep their model-family colours.
+        c = Canvas(375, 376, POSTER_STRETCH)
+        x0, inner = LAYER_INNER, 375 - LAYER_INNER - 4
+        gap = 14.0
+        y = 0.0
+
+        def mid(yy, hh):
+            return yy + hh / 2
+
+        h1, h2, h3, h4, h5 = 50.0, 60.0, 88.0, 58.0, 64.0
+        c.layer(y, h1, "資料層")
+        c.node(x0, y + 7, inner, h1 - 14, [L("合成場景：8 台固定鏡頭", 30, INK, 600), L("Blender・Three.js・每秒 5 格", 22, INK2)])
+        y1 = y + h1
+        y += h1 + gap
+        c.arrow([(200, y1), (200, y)], head=3)
+        c.layer(y, h2, "感知層")
+        half = (inner - 8) / 2
+        c.node(x0, y + 8, half, h2 - 16, [L("RT-DETR 人物偵測", 29, INK, 600), L("每台鏡頭、每一格框人", 22, INK2)])
+        c.node(x0 + half + 8, y + 8, half, h2 - 16, [L("外觀與位置", 29, INK, 600), L("衣著顏色・地面位置", 22, INK2)])
+        c.arrow([(x0 + half, y + h2 / 2), (x0 + half + 8, y + h2 / 2)], head=2.6)
+        y1 = y + h2
+        y += h2 + gap
+        c.arrow([(200, y1), (200, y)], head=3)
+        c.layer(y, h3, "決策層")
+        c.text(x0, y + 9, "由誰選人、換鏡", 23, color=INK2, weight=600, bounds=(x0, y, 375, y + 18))
+        card_gap = 4.0
+        card_w = (inner - 3 * card_gap) / 4
+        cards_y = y + 19
+        _decision_cards(c, POSTER_CARDS, [(x0 + i * (card_w + card_gap), cards_y, card_w, h3 - 26) for i in range(4)], 28, 21,
+                        vega_state)
+        y1 = y + h3
+        y += h3 + gap
+        c.arrow([(200, y1), (200, y)], head=3)
+        c.layer(y, h4, "呈現與證據層")
+        c.node(x0, y + 8, half, h4 - 16, [L("切換鏡頭與顯示", 27, INK, 600), L("Workbench 網頁・2D／3D", 20, INK2)])
+        c.node(x0 + half + 8, y + 8, half, h4 - 16, [L("證據紀錄", 27, INK, 600), L("時間・鏡頭・影格雜湊", 20, INK2)])
+        c.arrow([(x0 + half, y + h4 / 2), (x0 + half + 8, y + h4 / 2)], head=2.6)
+        y += h4 + gap
+        c.layer(y, h5, "評估層", edge=GT_EDGE, fill="#fbf1f0", dashed=True, color=GT_EDGE)
+        c.text(375 - 4, y + 8, "推論端讀不到", 19, color=GT_EDGE, weight=600, ha="right", bounds=(x0, y, 375, y + 16))
+        ew = (inner - 2 * 12) / 3
+        for i, (title, sub, color) in enumerate((("Ground Truth", "軌跡・可見性", GT_EDGE), ("固定版評分器", "Python", GT_EDGE),
+                                                  ("跟對時間比例", "錯人・錯鏡・失聯秒", GT_EDGE))):
+            ex = x0 + i * (ew + 12)
+            c.node(ex, y + 17, ew, h5 - 22, [L(title, 23 if i else 24, GT_EDGE, 600), L(sub, 19, INK2 if i < 2 else GT_EDGE, 400)],
+                   fill=TINT["gt"], edge=GT_EDGE)
+            if i:
+                c.arrow([(ex - 12, y + 17 + (h5 - 22) / 2), (ex, y + 17 + (h5 - 22) / 2)], color=GT_EDGE, head=2.6)
         return c
     c = Canvas(400, 186)
     c.node(0, 14, 66, 125, [L("合成場景", 21, INK, 600), L("8 台固定鏡頭", 15, INK2), L("Blender 資產", 15, INK2),

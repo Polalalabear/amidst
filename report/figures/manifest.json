@@ -85,20 +85,20 @@
     {
       "filename": "fig9_system_architecture.svg",
       "format": "svg",
-      "bytes": 161206,
-      "sha256": "316bcf60632c9cf9bb19584582703186582bf2bc7e882d8ae268acb7c22d87db"
+      "bytes": 165348,
+      "sha256": "a997fef3525610f1b2a79b4568de31059640005b8d82ea1f6adf576647cdb67b"
     },
     {
       "filename": "fig9_system_architecture.png",
       "format": "png",
-      "bytes": 554472,
-      "sha256": "b272d7e65228141815eb15a3351899d154e96ad85b51d2e5dae1058beea1fdfc"
+      "bytes": 543132,
+      "sha256": "ac618512312371d267141a0a930f1ad09e27b4edb6868db140e6566686edd428"
     },
     {
       "filename": "fig9_system_architecture.jpg",
       "format": "jpg",
-      "bytes": 1092114,
-      "sha256": "4978932deeb8bd51ede7aabb5f133de58de71c2c526254e7037554931f2a8f76"
+      "bytes": 1109889,
+      "sha256": "6ed71174f25a1c0e29707fd428d475353ae9938c6c97c4eb671b8e611010abec"
     },
     {
       "filename": "fig9_system_architecture_wide.svg",

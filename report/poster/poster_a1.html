@@ -55,21 +55,21 @@
   td { color: var(--ink-2); }
   tr:last-child th, tr:last-child td { border-bottom: 0.71pt solid var(--line); }
 
-  .shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.41mm 3mm; }
+  .shots { display: grid; grid-template-columns: repeat(2, 40mm); justify-content: center; gap: 1.2mm 4mm; }
   .shots figure { width: auto; margin: 0; }
   .shots img { width: 100%; height: auto; border-radius: 1.41mm; }
   .shots figcaption { font-size: 13.5pt; line-height: 1.35; color: var(--ink-2); margin-top: 1.06mm; }
   .footnote { font-size: 13pt; line-height: 1.4; color: var(--muted); margin: 1.06mm 0 1.77mm; }
   .cap { font-size: 13.5pt; line-height: 1.4; color: var(--ink-2); margin-top: 1.41mm; text-align: justify; }
-  .conclusion { padding: 8mm 11mm 9mm; }
-  .conclusion p, .conclusion li { font-size: 20.5pt; line-height: 1.5; color: var(--ink-2); }
+  .conclusion { padding: 5mm 11mm 5mm; }
+  .conclusion p, .conclusion li { font-size: 19.5pt; line-height: 1.5; color: var(--ink-2); }
   .conclusion p { margin-top: 2.5mm; text-align: justify; }
-  .conclusion h3 { font-size: 23pt; font-weight: 700; color: var(--navy); margin: 6mm 0 1.5mm; }
+  .conclusion h3 { font-size: 22pt; font-weight: 700; color: var(--navy); margin: 4mm 0 1mm; }
   .conclusion ul { margin-top: 1mm; }
   .conclusion li { margin-top: 2.2mm; padding-left: 5.6mm; text-align: justify; }
   .conclusion li::before { left: 0.8mm; top: 0.68em; }
   .conclusion p.lead { margin-top: 1mm; color: #9aa0a6; }
-  .results p.footnote { font-size: 12.5pt; line-height: 1.4; margin: 4mm 0 0; color: #9aa0a6; }
+  .results p.footnote { font-size: 12.5pt; line-height: 1.4; margin: 2.5mm 0 0; color: #9aa0a6; }
 </style>
 </head>
 <body>
@@ -102,7 +102,7 @@
       <section class="card">
         <h2>系統架構</h2>
         <figure><img src="../figures/fig9_system_architecture.svg" alt="系統架構圖：合成場景、RT-DETR、外觀與位置、四種決策者、顯示與證據紀錄，以及隔離的評分端"></figure>
-        <p class="cap">規則基準為不呼叫模型的 Python 追蹤器；API Agent 看圖並附場景資訊選框；Qwen2.5-VL 為本機模型（雲端 GPU 推論）；Laya 含文字版 ModernBERT 與影像版 Vega。外觀用 HSV 衣著顏色，腳點投影到地面；證據紀錄含影格 SHA-256。</p>
+        <p class="cap">規則基準為不呼叫模型的追蹤器；API Agent 看圖並附場景資訊；Qwen 為本機模型（雲端 GPU）；Laya 含文字版與影像版 Vega。證據紀錄含影格 SHA-256。</p>
       </section>
       <section class="card">
         <h2>追蹤決策流程</h2>
@@ -129,10 +129,10 @@
       <section class="card">
         <h2>實際工作台</h2>
         <div class="shots">
-          <figure><img src="screenshots/1_query.jpg" alt="一句話查詢解析成條件，列出符合時段的畫面"><figcaption>① 一句話查詢解析成條件</figcaption></figure>
-          <figure><img src="screenshots/2_eight_cameras.jpg" alt="八台鏡頭同步播放，標出目標框、候選框與時間軸"><figcaption>② 八鏡同步與目標框</figcaption></figure>
-          <figure><img src="screenshots/3_camera_switch.jpg" alt="由走廊鏡頭切到教室鏡頭，時間軸標出缺口"><figcaption>③ 跨鏡換鏡與缺口</figcaption></figure>
-          <figure><img src="screenshots/4_evidence_review.jpg" alt="回看證據面板列出決策紀錄與來源影格"><figcaption>④ 回看證據與來源影格</figcaption></figure>
+          <figure><img src="screenshots/1_query.jpg" alt="一句話查詢解析成條件，列出符合時段的畫面"><figcaption>① 查詢解析</figcaption></figure>
+          <figure><img src="screenshots/2_eight_cameras.jpg" alt="八台鏡頭同步播放，標出目標框、候選框與時間軸"><figcaption>② 八鏡同步</figcaption></figure>
+          <figure><img src="screenshots/3_camera_switch.jpg" alt="由走廊鏡頭切到教室鏡頭，時間軸標出缺口"><figcaption>③ 跨鏡換鏡</figcaption></figure>
+          <figure><img src="screenshots/4_evidence_review.jpg" alt="回看證據面板列出決策紀錄與來源影格"><figcaption>④ 回看證據</figcaption></figure>
         </div>
       </section>
 

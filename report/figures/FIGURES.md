@@ -9,7 +9,7 @@
 
 | 圖 | 檔案（`.svg`／`.png`／`.jpg`） | 內容 | 用在 |
 |---|---|---|---|
-| **fig9** | `fig9_system_architecture`、`fig9_system_architecture_wide` | 系統架構與各模組使用的模型、技術；評分端隔離 | 海報（直式比例）、簡報（寬版） |
+| **fig9** | `fig9_system_architecture`、`fig9_system_architecture_wide` | 系統架構與各模組使用的模型、技術；海報版分五層（資料、感知、決策、呈現與證據、評估，評估層虛線隔離） | 海報（直式比例）、簡報（寬版） |
 | **fig10** | `fig10_decision_flow`、`fig10_decision_flow_wide` | 規則的選框、換鏡、接回，以及四個模型介入點 | 海報、簡報 |
 | **fig11** | `fig11_scenario_types` | 四種困難情境示意與段數（3／5／6／2） | 海報、簡報 |
 | **fig12** | `fig12_hard_case_summary` | 各做法的跟對率對照同一批劇本的規則基準（啞鈴圖，右欄為百分點差距） | 海報 |
