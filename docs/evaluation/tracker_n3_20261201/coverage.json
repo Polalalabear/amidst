@@ -1,0 +1,110 @@
+{
+ "arms": {
+  "N3": {
+   "cache_hit_rate": 0.803493,
+   "cache_hits": 1104,
+   "max_replay_depth": 121,
+   "questions_excluding_too_small": 1374,
+   "replay_ticks": 36136,
+   "replays": 849,
+   "status": {
+    "ANSWERED": 926,
+    "ARRIVES_AFTER_END": 178,
+    "NOT_CACHED": 270,
+    "TOO_SMALL": 81
+   },
+   "valid_answer_coverage": 0.803493
+  },
+  "N3-0lat": {
+   "cache_hit_rate": 0.786825,
+   "cache_hits": 1063,
+   "max_replay_depth": 0,
+   "questions_excluding_too_small": 1351,
+   "replay_ticks": 0,
+   "replays": 0,
+   "status": {
+    "ANSWERED": 1063,
+    "NOT_CACHED": 288,
+    "TOO_SMALL": 74
+   },
+   "valid_answer_coverage": 0.786825
+  },
+  "N3-alpha0.5": {
+   "cache_hit_rate": 0.771574,
+   "cache_hits": 1064,
+   "max_replay_depth": 121,
+   "questions_excluding_too_small": 1379,
+   "replay_ticks": 34420,
+   "replays": 821,
+   "status": {
+    "ANSWERED": 897,
+    "ARRIVES_AFTER_END": 167,
+    "NOT_CACHED": 315,
+    "TOO_SMALL": 89
+   },
+   "valid_answer_coverage": 0.771574
+  },
+  "N3-amb": {
+   "cache_hit_rate": 0.842872,
+   "cache_hits": 810,
+   "max_replay_depth": 121,
+   "questions_excluding_too_small": 961,
+   "replay_ticks": 28604,
+   "replays": 628,
+   "status": {
+    "ANSWERED": 686,
+    "ARRIVES_AFTER_END": 124,
+    "NOT_CACHED": 151,
+    "TOO_SMALL": 85
+   },
+   "valid_answer_coverage": 0.842872
+  },
+  "N3-queue": {
+   "cache_hit_rate": 0.87165,
+   "cache_hits": 1236,
+   "max_replay_depth": 149,
+   "questions_excluding_too_small": 1418,
+   "replay_ticks": 30956,
+   "replays": 388,
+   "status": {
+    "ANSWERED": 395,
+    "ARRIVES_AFTER_END": 97,
+    "LATE_DROPPED": 744,
+    "NOT_CACHED": 182,
+    "TOO_SMALL": 78
+   },
+   "valid_answer_coverage": 0.87165
+  },
+  "N3-raw": {
+   "cache_hit_rate": 0.78966,
+   "cache_hits": 1115,
+   "max_replay_depth": 121,
+   "questions_excluding_too_small": 1412,
+   "replay_ticks": 37068,
+   "replays": 870,
+   "status": {
+    "ANSWERED": 942,
+    "ARRIVES_AFTER_END": 173,
+    "NOT_CACHED": 297,
+    "TOO_SMALL": 81
+   },
+   "valid_answer_coverage": 0.78966
+  }
+ },
+ "code_sha256": {
+  "scripts/evaluation/tracker_n1.py": "9f07a26dc65540cfc8ec401fd3f6f0f3d40b41af6e76e31ece20025e5fa6165c",
+  "scripts/evaluation/tracker_n3.py": "bdcc33cfffb4c6cc3b310dfefe1fb19b81db84a9031039efee3617af92c4d0e0",
+  "scripts/evaluation/tracker_n6_appearance.py": "37bdf9f88fb8393ae55a652d4ab17b0ee6ffa4d15372dd4f67f4220bd5f64998"
+ },
+ "entry": "coverage",
+ "gt_read": false,
+ "note": "question and cache-hit counts only (no GT, no display rate); may not be used to change any rule (D469)",
+ "pack_manifest_sha256": "e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be",
+ "passed": true,
+ "schema": "amidst.tracker-n3.v1",
+ "source_sha256": {
+  "answers.jsonl": "b863bc9b1a7fc2a7101969eee4dbf352ab18eedf9c6024d79beb690cc29316c3",
+  "apply.json": "cec1a3b19b20e260ef3efadb729993a8e18edb9d01d074727863bdb14bbbf247",
+  "pairs.json": "f8efd93e5d8c3a9582696343d656f42e90aa9766e8773fbeeb23b6907d6db048"
+ }
+}
