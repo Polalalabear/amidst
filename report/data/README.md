@@ -31,9 +31,13 @@ python report/paper/build_paper.py         # 重建資料包、報告圖與 .doc
 | `number_sources.csv` | 每個數字 → 來源檔案:行號 → 原文片段 |
 | `datapack.json` | 同上，鍵值形式（`values.<key> = {value, source}`），報告產生程式從這裡取數 |
 | `e8_vega_results.json` | 視覺輪巡實驗結果（`report.e8_vega_results.v1`，`status: COMPLETE`，最終為第二輪），由實驗流程產生；`build_data.py` 只讀不改，數字以 JSON 指標記出處（`report/data/e8_vega_results.json:/r2/...`） |
-| `e8_vega_per_case.csv` | 視覺輪巡實驗第二輪：3 段 × 4 組（同時點 B1、5 Hz B1、1 Hz Vega、0.6 s 週期 Vega）與合計列 |
+| `e8_vega_per_case.csv` | 視覺輪巡實驗第二輪：3 段 × 4 組（同時點 B1、5 Hz B1、1 Hz Vega、0.6 s 週期 Vega）與合計列；另有換看圖模型兩組（`run=e8b`） |
 
-同目錄的 `e6_formal_results.csv`、`e7_laya_results.csv`、`e8_r1_results.csv`、`api_cost_summary.csv` 屬海報與簡報流程（見 [`report/README.md`](../README.md)），本資料包不讀也不改它們。
+### 換看圖模型（E8b）在哪裡
+
+結果在 `e8_vega_results.json` 的 `e8b` 鍵（OpenAI `gpt-6.1-terra`、本機 Qwen2.5-VL-7B；沿用視覺輪巡第二輪的 3 段與題目）。**單點選人／離線評分，不是追蹤閉迴路。** 資料包以實驗代號 `E8B` 列入 `group_results.csv`（每秒跟對率，1 Hz、假設答案即時送達）、`hypotheses.csv`（單次選人 P1、停止規則判定、擴跑門檻）、`latency.csv`（其中 Qwen 過期次數是排程模擬，非實跑觀察）、`costs.csv`、`evidence_index.csv`、`hardware_versions.json`、`number_sources.csv`／`datapack.json`，以及 `e8_vega_per_case.csv`（`run=e8b`；逐段只有跟對率，其餘欄位結果檔未列）。E8b 的原始輸出與評分檔已在 2026-11-30 本機清理時刪除（[刪除紀錄](../../docs/index/LOCAL_DELETION_RECORD_20261130.md) §3.5），`evidence_index.csv` 只存雜湊；API 帳本有封存副本。
+
+同目錄的 `e6_formal_results.csv`、`e7_laya_results.csv`、`e8_r1_results.csv`、`api_cost_summary.csv` 屬海報與簡報流程（見 [`report/README.md`](../README.md)）。本資料包不讀也不改前三個；`api_cost_summary.csv` 其餘列手寫，`build_data.py` 只維護末尾的 E8b 列。
 
 ## 評分口徑（摘要，完整定義見 `scoring_definitions.json`）
 
@@ -45,6 +49,7 @@ python report/paper/build_paper.py         # 重建資料包、報告圖與 .doc
 
 ## 推導與未取得的數字
 
+- 換看圖模型的 `group_results.csv` 錯人秒由 `wrong_person_only_s`＋`wrong_camera_s` 相加得到（與 fig12 同一算法），不是結果檔直接寫出的欄位。
 - 去錨定實驗的 `dp_correct` 由來源列的 `full_track_dp_acc` × 48 四捨五入得到（例如 B1 0.7083 → 34/48），不是來源直接寫出的計數。
 - 去錨定實驗與資訊分級實驗的逐段（逐案）數字只在 LOCAL verdict 檔中，main 上沒有逐段表，`hard_scenario_per_segment.csv` 只收困難劇本對照實驗；其餘寫「未取得」。
 - 平台對帳值無法拆出各實驗單獨的費用（`UNKNOWN`）。
@@ -53,3 +58,5 @@ python report/paper/build_paper.py         # 重建資料包、報告圖與 .doc
 ## LOCAL 產物
 
 原始影像、逐 tick 紀錄、模型輸出、權重與 Ground Truth 不進 git，只在 `evidence_index.csv` 列出 `local/…` 相對路徑與 SHA-256。
+
+2026-11-30（#854）依[刪除紀錄](../../docs/index/LOCAL_DELETION_RECORD_20261130.md)與本機現況更新了「能否重建」欄：已刪除或找不到的檔案不再寫成可重建，另加一列 E3 GT 重建檔（非原檔）。「檔案仍在」是 2026-11-30 在 Mac 上核對的狀態，產生程式不讀本機檔案。已提交的 `report/paper/` docx、LaTeX 與 PDF 沒有重產，附錄的 LOCAL 證據表仍是更新前的文字；下次重產論文才會同步。

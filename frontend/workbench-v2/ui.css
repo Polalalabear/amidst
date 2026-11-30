@@ -20,6 +20,9 @@ body.ui-admin{margin:0}
 .ui-cover-bar{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;padding:24px 48px;z-index:2}
 .ui-cover-body{display:flex;flex-direction:column;align-items:center;gap:28px;text-align:center;position:relative;z-index:1}
 .ui-glow{position:absolute;width:900px;height:900px;left:50%;margin-left:-450px;top:-260px;border-radius:50%;background:radial-gradient(circle,rgba(217,119,87,.16),rgba(20,20,19,0) 62%)}
+/* #863 cover shader: behind the text, never interactive; the CSS glow is the fallback when WebGL is unavailable */
+.ui-cover-shader{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;pointer-events:none}
+.ui-cover:is([data-shader="on"],[data-shader="static"]) .ui-glow{display:none}
 .ui-kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--accent)}
 .ui-hero{margin:0;font-family:var(--serif);font-weight:400;font-size:132px;line-height:1;letter-spacing:-.02em}
 .ui-tagline{margin:0;font-family:var(--serif);font-size:30px;line-height:1.4}
@@ -293,3 +296,12 @@ body[data-ui="v1"]:has(>#synthetic-api-banner) #ui-v1{top:32px}
 .ui-review-row summary{cursor:pointer}
 .ui-review-fields{display:grid;grid-template-columns:96px 1fr;gap:2px 8px;margin:6px 0}
 .ui-review-fields dt{color:var(--muted,#888)}.ui-review-fields dd{margin:0;word-break:break-all}
+/* #863 larger hit targets (≥44 px): cover 後台, admin side brand (back to the front desk), front brand (home) */
+.ui-cover-bar{padding:40px 56px 0}
+.ui-cover-bar .ui-admin-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:96px;padding:10px 24px;font-size:15px;background:rgba(20,20,19,.55)}
+.ui-cover-bar .ui-admin-link:hover{color:var(--text);border-color:var(--accent)}
+.ui-side .ui-side-brand{display:flex;align-items:center;min-height:52px;padding:8px 12px;font-family:var(--serif);font-size:24px;color:var(--text);border-radius:10px}
+.ui-side .ui-side-brand:hover{background:var(--surface-2)}
+.ui-brand{display:inline-flex;align-items:center;min-height:44px;padding:4px 12px;margin-left:-12px;border-radius:10px}
+.ui-brand:hover{background:var(--surface-2)}
+:is(.ui-cover-bar .ui-admin-link,.ui-side .ui-side-brand,.ui-brand):focus-visible{outline:2px solid var(--accent);outline-offset:3px}

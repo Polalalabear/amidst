@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import io
 import json
 import re
@@ -40,6 +41,13 @@ E3CASES = "docs/operations/E3_CASES_20261122.md"
 E3PRE = "docs/evaluation/E3_PREREGISTRATION_20261122.md"
 Q13 = "docs/evaluation/Q1Q3_FUNCTIONAL_20_20261124.md"
 VEGA_RESULT = "report/data/e8_vega_results.json"
+DELREC = "docs/index/LOCAL_DELETION_RECORD_20261130.md"
+STAGE0 = "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md"
+N6DOC = "docs/evaluation/TRACKER_N6_N5_20261130.md"
+RELOCK = "docs/engineering/LIVE_MODE_RELOCK_R1_20261118.md"
+E8B_LEDGER_ARCHIVE = "local/evidence/api-usage/archived-ledgers/e8b-oai-20261129/r1/ledger/usage.jsonl"  # local-ref-ignore (SHA-256 from the result file)
+NAME_E8B = "視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）"
+E8B_ARMS = (("OAI", "OpenAI gpt-6.1-terra"), ("QWEN7B", "Qwen2.5-VL-7B"))
 VEGADOC = "docs/operations/E8_VEGA_VISUAL_PATROL_DECISION_20261129.md"
 
 _cache: dict[str, list[str]] = {}
@@ -235,6 +243,18 @@ def build_groups():
                     for f in ("follow_rate", "wrong_person_s", "wrong_camera_s", "lost_s", "blind_false_lock_s")}
             rec.update(vals, status=jget(VEGA_RESULT, "/stop_rule"), source_line=ptr)
         GROUPS.append(rec)
+    if vega_complete() and "e8b" in json.loads((ROOT / VEGA_RESULT).read_text(encoding="utf-8")):
+        for key, label in E8B_ARMS:
+            ptr = f"/e8b/groups/{key}/p2/model_1hz"
+            vals = {f: jcite(f"E8B.{key}.p2.{f}", VEGA_RESULT, f"{ptr}/{f}")
+                    for f in ("follow_rate", "wrong_camera_s", "wrong_person_only_s", "lost_s", "false_lock_s",
+                              "correct", "visible_ticks")}
+            add_group("E8B", NAME_E8B, "E3-C2、E3-C1、E6-S03（3 段）", key,
+                      f"{label} 每秒看圖選框；1 Hz 離線評分，假設答案即時送達", "DESCRIPTIVE", VEGA_RESULT, ptr,
+                      n_segments=3, follow_rate=vals["follow_rate"],
+                      wrong_person_s=round(vals["wrong_person_only_s"] + vals["wrong_camera_s"], 1),
+                      wrong_camera_s=vals["wrong_camera_s"], lost_s=vals["lost_s"],
+                      blind_false_lock_s=vals["false_lock_s"])
 
 
 # ---------------------------------------------------------------- hard-scenario per segment
@@ -359,11 +379,13 @@ def build_hypotheses():
 
 
 # ---------------------------------------------------------------- visual patrol (Vega)
+EXPANSION_CHECKS = (("wrong_camera_fewer", "錯鏡秒少於同時點 B1"), ("follow_rate_not_lower", "跟對率不低於 B1"),
+                    ("lost_not_more", "失聯秒不多於 B1"), ("latency_p95_le_1s", "端到端暖機 p95 ≤ 1 s"))
 VEGA_CASE_COLS = ["run", "segment", "group", "follow_rate", "wrong_camera_s", "wrong_person_only_s", "lost_s",
                   "false_lock_s", "visible_s", "correct_samples", "visible_samples", "source_path", "source_line"]
 
 
-def build_vega(H: list, L: list, E: list) -> list[dict]:
+def build_vega(H: list, L: list, E: list, C: list) -> list[dict]:
     """Visual patrol results from report/data/e8_vega_results.json (final run) and its decision document."""
     if not vega_complete():
         return []
@@ -406,8 +428,7 @@ def build_vega(H: list, L: list, E: list) -> list[dict]:
                                  jcite("E8_VEGA.stop.verdict", VEGA_RESULT, f"{sr}/verdict"), "", "",
                                  "預先宣告的停止規則", "停止此線（STOP）", VEGA_RESULT, f"{sr}/verdict"])))
     ex = f"/{run}/expansion/checks"
-    for chk, label in (("wrong_camera_fewer", "錯鏡秒少於同時點 B1"), ("follow_rate_not_lower", "跟對率不低於 B1"),
-                       ("lost_not_more", "失聯秒不多於 B1"), ("latency_p95_le_1s", "端到端暖機 p95 ≤ 1 s")):
+    for chk, label in EXPANSION_CHECKS:
         ok = jcite(f"E8_VEGA.expansion.{chk}", VEGA_RESULT, f"{ex}/{chk}")
         H.append(dict(zip(HYP_COLS, ["E8_VEGA", NAME_VEGA, "擴跑門檻", "Vega − B1（同時點，3 段合計）", label,
                                      "通過" if ok else "未通過", "", "", "四項都通過才擴跑到 28 段",
@@ -444,6 +465,11 @@ def build_vega(H: list, L: list, E: list) -> list[dict]:
         jcite("E8B.QWEN7B.model_follow_rate", VEGA_RESULT, "/e8b/groups/QWEN7B/p2/model_1hz/follow_rate")
         jcite("E8B.QWEN7B.end_to_end_p95_s", VEGA_RESULT, "/e8b/groups/QWEN7B/latency/end_to_end_p95_s")
         jcite("E8B.OAI.b1_follow_rate", VEGA_RESULT, "/e8b/groups/OAI/p2/b1_1hz/follow_rate")
+        jcite("E8B.QWEN7B.b1_follow_rate", VEGA_RESULT, "/e8b/groups/QWEN7B/p2/b1_1hz/follow_rate")
+        jcite("E8B.QWEN7B.ask_wall_s_p95", VEGA_RESULT, "/e8b/groups/QWEN7B/secondary/ask_wall_s_p95")
+        for k in ("expired", "issued", "skipped"):
+            jcite(f"E8B.QWEN7B.at_1hz.{k}", VEGA_RESULT, f"/e8b/groups/QWEN7B/latency/at_1hz/{k}")
+        build_e8b_hypotheses(H)
 
     # design facts from the decision document
     cite("E8_VEGA.design.rounds", 129, VEGADOC, "按 1 Hz 跑 129 次連續判斷")
@@ -484,9 +510,124 @@ def build_vega(H: list, L: list, E: list) -> list[dict]:
                   "source_path": VEGA_RESULT, "source_line": f"/{r}/source/run_zip_sha256"})
         if "score" in src:
             E.append({"experiment": "E8_VEGA", "local_path": src["score"], "kind": f"評分結果（{r}）",
-                      "sha256": src["score_sha256"], "count_size": "", "rebuildable": "可由評分器在 Mac 重算",
+                      "sha256": src["score_sha256"], "count_size": "", "rebuildable": "檔案仍在；重評要讀的 E3-C1、E3-C2 GT 原檔已刪除（D448），目前無法照原指令重算",
                       "source_path": VEGA_RESULT, "source_line": f"/{r}/source/score_sha256"})
+    if "e8b" in json.loads((ROOT / VEGA_RESULT).read_text(encoding="utf-8")):
+        build_e8b_tables(rows, L, E, C)  # appended after the Vega rows
     return rows
+
+
+def build_e8b_hypotheses(H: list) -> None:
+    """E8b verdict rows (#834): single-choice P1 with Holm, the stop rule and the expansion gate of each model."""
+    def add(hyp, comp, metric, est, interval, p, method, verdict, ptr):
+        H.append(dict(zip(HYP_COLS, ["E8B", NAME_E8B, hyp, comp, metric, est, interval, p, method, verdict,
+                                     VEGA_RESULT, ptr])))
+
+    for key, label in E8B_ARMS:
+        base = f"/e8b/groups/{key}"
+        p1 = jget(VEGA_RESULT, f"{base}/p1")
+        holm = jget(VEGA_RESULT, f"{base}/holm/{key}")
+        usable = jget(VEGA_RESULT, f"{base}/verdict") == "USABLE"
+        add("P1", f"{label} − 均勻亂猜期望（單次選人）", "2 個以上候選時命中", f"{p1['hits']}/{p1['rounds_2plus']}",
+            f"亂猜期望 {p1['uniform_expected']}；固定第一框 {p1['always_first_option_hits']}",
+            f"{p1['p_one_tailed']:.3g}",
+            f"單尾 Poisson-binomial 精確檢定；Holm 門檻 {holm['threshold']}（{'通過' if holm['reject'] else '未通過'}）",
+            "可用於選人" if usable else "不可用於選人", f"{base}/p1")
+        stop = jcite(f"E8B.{key}.stop.verdict", VEGA_RESULT, f"{base}/stop_rule/verdict")
+        add("停止規則", f"{label}（3 段合計）", "判定", stop, "", "", "預先宣告的停止規則（任一觸發即停止）",
+            "未觸發" if not jget(VEGA_RESULT, f"{base}/stop_rule/triggered") else "觸發", f"{base}/stop_rule/verdict")
+        for chk, name in EXPANSION_CHECKS:
+            if key == "OAI" and chk == "latency_p95_le_1s":  # not a warm-up-excluded measurement
+                name = "端到端 p95 ≤ 1 s（跨硬體估計）"
+            ok = jcite(f"E8B.{key}.expansion.{chk}", VEGA_RESULT, f"{base}/expansion/checks/{chk}")
+            add("擴跑門檻", f"{label} − B1（同時點，3 段合計）", name, "通過" if ok else "未通過", "", "",
+                "四項都通過才擴跑到 28 段；" + ("Vega r2 偵測端暖機 p95＋OpenAI API p95（API 樣本未排除暖機）" if key == "OAI" and chk == "latency_p95_le_1s"
+                else "延遲為同 GPU 實測" if chk == "latency_p95_le_1s" else "跟對率、錯鏡、失聯取假設即時的離線評分"),
+                "通過" if ok else "未通過",
+                f"{base}/expansion/checks/{chk}")
+        jcite(f"E8B.{key}.expand_to_28", VEGA_RESULT, f"{base}/expansion/expand_to_28")
+
+
+def build_e8b_tables(rows: list, L: list, E: list, C: list) -> None:
+    """E8b rows of the per-case, latency, cost and LOCAL evidence tables, all read from the result file."""
+    for seg in jget(VEGA_RESULT, "/segments"):
+        for key, _ in E8B_ARMS:  # the result file lists only the follow rate per segment
+            grp = f"{key}_1HZ"
+            ptr = f"/e8b/groups/{key}/per_case_follow_rate/{seg}/{grp}"
+            rows.append({"run": "e8b", "segment": seg, "group": grp,
+                         "follow_rate": jcite(f"E8B.{key}.{seg}.follow_rate", VEGA_RESULT, ptr),
+                         "source_path": VEGA_RESULT, "source_line": ptr})
+    for key, _ in E8B_ARMS:
+        ptr = f"/e8b/groups/{key}/p2/model_1hz"
+        m = jget(VEGA_RESULT, ptr)
+        rows.append({"run": "e8b", "segment": "合計（3 段）", "group": f"{key}_1HZ",
+                     **{k: m[k] for k in ("follow_rate", "wrong_camera_s", "wrong_person_only_s", "lost_s", "false_lock_s")},
+                     "visible_s": float(m["visible_ticks"]),  # 1 Hz: one sample is one second
+                     "correct_samples": m["correct"], "visible_samples": m["visible_ticks"],
+                     "source_path": VEGA_RESULT, "source_line": ptr})
+
+    oai, qwen = "/e8b/groups/OAI", "/e8b/groups/QWEN7B"
+    api = "OpenAI API（gpt-6.1-terra），Mac 執行"
+    gpu = "Colab NVIDIA L4（同程序 RT-DETR＋Qwen2.5-VL-7B）"
+
+    def lat(group, metric, value, pointer, platform):
+        L.append({"experiment": "E8B", "group": group, "metric": metric, "value": value, "platform": platform,
+                  "source_path": VEGA_RESULT, "source_line": pointer})
+        SOURCES.append({"key": f"E8B.{group}.{metric}", "value": value, "path": VEGA_RESULT, "line": pointer,
+                        "evidence": "JSON pointer", "note": ""})
+
+    def pair(a, b):
+        return f"{round(jget(VEGA_RESULT, a), 3)} / {round(jget(VEGA_RESULT, b), 3)} s"
+
+    lat("OAI", "API latency p50/p95", pair(f"{oai}/secondary/api_s_p50", f"{oai}/secondary/api_s_p95"),
+        f"{oai}/secondary", api)
+    lat("OAI", "end-to-end p95 (cross-hardware estimate)",
+        f"{round(jget(VEGA_RESULT, f'{oai}/expansion/end_to_end_p95_s'), 3)} s", f"{oai}/expansion/end_to_end_p95_s",
+        "估計值：偵測端（Colab L4）＋OpenAI API（Mac）")
+    lat("QWEN7B", "end-to-end warm p50/p95",
+        pair(f"{qwen}/latency/end_to_end_p50_s", f"{qwen}/latency/end_to_end_p95_s"), f"{qwen}/latency", gpu)
+    lat("QWEN7B", "detector side p95", f"{round(jget(VEGA_RESULT, f'{qwen}/latency/detector_side_p95_s'), 3)} s",
+        f"{qwen}/latency/detector_side_p95_s", gpu)
+    at = f"{qwen}/latency/at_1hz"
+    lat("QWEN7B", "expired answers (1 Hz schedule simulation)",
+        f"{jget(VEGA_RESULT, f'{at}/expired')}/{jget(VEGA_RESULT, f'{at}/issued')}", at,
+        "把實測延遲代入單一請求排程的模擬（非實跑觀察）")
+
+    item = f"雲端模型正式執行（{jget(VEGA_RESULT, f'{oai}/cost/calls')} 次呼叫）"
+    usd = jget(VEGA_RESULT, f"{oai}/cost/usd")
+    basis = "ApiGuard 帳本估計；上列平台讀數之後的支出，不含在該讀數內"
+    C.append({"experiment": "E8B", "item": item, "usd": usd, "basis": basis, "source_path": VEGA_RESULT,
+              "source_line": f"{oai}/cost/usd"})
+    SOURCES.append({"key": f"cost.E8B.{item}", "value": usd, "path": VEGA_RESULT, "line": f"{oai}/cost/usd",
+                    "evidence": "JSON pointer", "note": basis})
+
+    gone = "否（本機檔案已於 2026-11-30 清理時刪除，僅存雜湊）"
+    for folder in ("e8b-oai-20261129", "e8b-qwen-20261129"):
+        find(DELREC, f"`{folder}`")  # the deletion must be on record before the table says so
+    for key, label in E8B_ARMS:
+        base = f"/e8b/groups/{key}/source"
+        for kind, path_key, sha_key in (("run zip", "run_zip", "run_zip_sha256"), ("評分結果", "score", "score_sha256")):
+            E.append({"experiment": "E8B", "local_path": jget(VEGA_RESULT, f"{base}/{path_key}"),
+                      "kind": f"{kind}（{label}）", "sha256": jget(VEGA_RESULT, f"{base}/{sha_key}"), "count_size": "",
+                      "rebuildable": gone, "source_path": VEGA_RESULT, "source_line": f"{base}/{sha_key}"})
+    E.append({"experiment": "E8B", "local_path": E8B_LEDGER_ARCHIVE, "kind": "API 帳本（清理時封存的副本）",
+              "sha256": jget(VEGA_RESULT, f"{oai}/cost/ledger_sha256"), "count_size": "", "rebuildable": "否",
+              "source_path": VEGA_RESULT, "source_line": f"{oai}/cost/ledger_sha256"})
+
+
+API_SUMMARY_E8B_PREFIX = "ApiGuard_E8b,"
+
+
+def build_api_cost_summary(costs: list[dict]) -> str:
+    """The poster/slide cost table is hand-kept; only its E8b row (after the D413 platform reading) is generated here."""
+    kept = [ln for ln in (OUT / "api_cost_summary.csv").read_text(encoding="utf-8").splitlines()
+            if not ln.startswith(API_SUMMARY_E8B_PREFIX)]
+    for row_ in costs:
+        if row_["experiment"] == "E8B":
+            kept.append(f'{API_SUMMARY_E8B_PREFIX}e8b_picture_reader_run,{row_["usd"]},USD,LEDGER_AFTER_D413,'
+                        '"E8b 雲端看圖選人的 ApiGuard 帳本估計費用；D413 平台讀數之後的支出，上列累計與剩餘額度未扣除",'
+                        f'"{row_["source_path"]}:{row_["source_line"]}"')
+    return "\n".join(kept) + "\n"
 
 
 # ---------------------------------------------------------------- latency, cost, misc prose numbers
@@ -530,7 +671,7 @@ def build_costs():
     c("E5", "AO-L", 1.931, "ApiGuard 帳本上界", E5, "**USD 1.931**")
     c("E6", "新增合計（診斷＋正式＋消融）", 32.571, "ApiGuard 估計", E6REC, "| **新增合計（ApiGuard 估計）** | **32.571** |")
     c("ALL", "累計（ApiGuard 估計）", 70.741, "ApiGuard 估計", E6REC, "| **累計（ApiGuard 估計）** | **70.741** |")
-    c("ALL", "累計（平台對帳）", 48.22, "OpenAI 平台讀數（取代上列估計）", E6REC, "累計 48.22，取代上面的估計值")
+    c("ALL", "累計（平台對帳）", 48.22, "OpenAI 平台讀數，2026-11-27（取代上列估計）", E6REC, "累計 48.22，取代上面的估計值")
     c("E7/E8", "本機模型推論", 0, "Colab 運算由使用者負擔，無付費 API", E7SPEC, "**No paid API calls** in Colab")
     return C
 
@@ -612,6 +753,79 @@ def build_misc():
     cite("e5.aol.latency_p50_ms", 4784, E5, "模型延遲 p50／p95 = 4784／10524 ms")
 
 
+# ---------------------------------------------------------------- tracking-architecture follow-up (exploratory)
+def _signed(s: str) -> float:
+    return float(s.replace("−", "-"))
+
+
+def build_tracking():
+    """Error breakdown, appearance / re-identification / pairwise results (all exploratory, 28 synthetic segments).
+
+    Prefix ``trk.``. Table cells are parsed from the committed result documents; prose numbers need an exact fragment.
+    """
+    # stage 0: where the rule method B1 goes wrong, and the perfect-answer upper bound
+    cite("trk.s0.wp_total_s", 45.8, STAGE0, "**同鏡頭錯人 45.8 s**")
+    cite("trk.s0.same_color_share", 97.8, STAGE0, "**同色混淆 97.8%**")
+    cite("trk.s0.fl_total_s", 117.2, STAGE0, "**盲區誤鎖 117.2 s**")
+    cite("trk.s0.fl_same_color_share", 92.3, STAGE0, "盲區誤鎖 92.3% 是鎖在同色的 A 或 B")
+    cite("trk.s0.fl_from_prior_error_share", 58.0, STAGE0, "58.0% 是從前一個錯誤延續過來的")
+    cite("trk.s0.wc_total_s", 84.4, STAGE0, "**錯鏡 84.4 s**")
+    cite("trk.s0.wc_toofast_share", 2.6, STAGE0, "| `TOO_FAST` | 2.2 | 2.6% |")
+    cite("trk.s0.wc_toofast_s", 2.2, STAGE0, "| `TOO_FAST` | 2.2 | 2.6% |")
+    cite("trk.s0.wc_stepwise_share", 50.0, STAGE0, "| S1 逐步鏈 | **50.0%**（42.2 s） |")
+    cite("trk.s0.wc_stepwise_s", 42.2, STAGE0, "| S1 逐步鏈 | **50.0%**（42.2 s） |")
+    cite("trk.thr.wc_priority", 40, STAGE0, "（`GRAPH_UNREACHABLE`＋`TOO_FAST`）秒 ÷ 錯鏡秒 ≥ 40%")
+    c, ln = row(STAGE0, "完美 oracle（門檻用）", after="### 8.2 (b) N4")
+    table_cite("trk.s0.oracle", STAGE0, ln, {"follow_rate_pct": num(c[1]), "wrong_person_s": num(c[2]),
+                                            "lost_s": num(c[4]), "blind_false_lock_s": num(c[5])})
+    r = [_signed(x) for x in re.findall(r"[−-]?\d+(?:\.\d+)?", c[7])]
+    table_cite("trk.s0.oracle", STAGE0, ln, {"reduction_pct": r[0], "ci_lo_pct": r[1], "ci_hi_pct": r[2]})
+
+    # appearance / re-identification / pairwise comparison: single-point separability
+    cite("trk.thr.auc", 0.80, N6DOC, "AUC(T 對 A) ≥ 0.80")
+    cite("trk.thr.wp_ratio", 0.80, N6DOC, "錯人秒 ≤ 0.80 × B1")
+    cite("trk.thr.follow_pp", 2.0, N6DOC, "跟對率 ≥ B1 − 2.0 個百分點")
+    cite("trk.thr.ece", 0.10, N6DOC, "ECE ≤ 0.10")
+    cite("trk.thr.high_acc", 0.85, N6DOC, "`HIGH` 準確率 ≥ 0.85")
+    cite("trk.asks", 632, N6DOC, "全部觸發：632 次詢問")
+    for key, first in (("attr", "N6a"), ("reid", "N6b"), ("both", "N6a+N6b")):
+        c, ln = row(N6DOC, first, after="## 11. 單點結果")
+        table_cite(f"trk.single.{key}", N6DOC, ln, {"auc_vs_a": num(c[1]), "auc_vs_b": num(c[2]), "top1": num(c[5])})
+    cite("trk.single.b1_shown_correct", 0.681, N6DOC, "B1 當下顯示正確 0.681")
+    cite("trk.single.random_red", 0.553, N6DOC, "紅色選項中隨機的期望值 0.553")
+
+    # closed loop
+    arms = (("b1", "B1"), ("attr", "B1+N6a"), ("reid", "B1+N6b"), ("both", "B1+N6a+N6b"), ("pair", "B1+N5"),
+            ("oracle", "參照：完美 oracle"))
+    for key, first in arms:
+        c, ln = row(N6DOC, first, after="## 12. 閉迴路結果")
+        f = {"follow_rate_pct": num(c[1]), "wrong_person_s": num(c[2]), "wrong_camera_s": num(c[3]), "lost_s": num(c[4]),
+             "blind_false_lock_s": num(c[5]), "same_color_s": num(c[6]), "dp_correct": num(c[7])}
+        if key not in ("b1", "oracle"):
+            rr = [_signed(x) for x in re.findall(r"[−-]?\d+(?:\.\d+)?", c[8])]
+            f.update(reduction_pct=rr[0], ci_lo_pct=rr[1], ci_hi_pct=rr[2])
+        table_cite(f"trk.closed.{key}", N6DOC, ln, f)
+    cite("trk.closed.b1.wp_plus_fl_s", 247.4, N6DOC, "B1 247.4、`B1+N6b` 274.8、`B1+N6a+N6b` 286.4")
+    cite("trk.closed.both.wp_plus_fl_s", 286.4, N6DOC, "B1 247.4、`B1+N6b` 274.8、`B1+N6a+N6b` 286.4")
+    cite("trk.closed.pair.wp_plus_fl_s", 277.2, N6DOC, "`B1+N5` 277.2、oracle 101.2 s")
+
+    # pairwise comparison and confidence
+    c, ln = row(N6DOC, "ECE", after="### 13.1" if False else "## 13. N5 與判定")
+    table_cite("trk.pair", N6DOC, ln, {"ece": num(c[1])})
+    cite("trk.pair.high_acc", 0.886, N6DOC, "| `HIGH` | 1361／0.886／0.986 |")
+    cite("trk.pair.high_n", 1361, N6DOC, "| `HIGH` | 1361／0.886／0.986 |")
+    cite("trk.pair.neither_high_pct", 60.1, N6DOC, "60.1%（3,132 題）")
+    # post-hoc description of the badge detector defect
+    cite("trk.defect.badge_a_pct", 57.7, N6DOC, "57.7%（2510／4351）")
+    cite("trk.defect.badge_t_pct", 9.9, N6DOC, "T 只有 9.9%（639／6478）")
+
+    # parameters of the rule baseline
+    cite("trk.relock.speed_p50", 0.6615, RELOCK, "p50 0.6615 m/s")
+    cite("trk.relock.speed_p95", 2.4494, RELOCK, "p95 2.4494 m/s")
+    cite("trk.relock.speed_n", 150, RELOCK, "Projected speed has N=150")
+    cite("trk.gate.class_default_m", 3.0, "src/amidst/live_mode/tracker.py", "gate_m: float = 3.0")
+
+
 # ---------------------------------------------------------------- evidence index, hardware, scoring
 def build_evidence():
     E = []
@@ -621,18 +835,33 @@ def build_evidence():
         E.append({"experiment": exp, "local_path": path_rel, "kind": kind, "sha256": sha, "count_size": count_size,
                   "rebuildable": rebuild, "source_path": src, "source_line": ln})
 
+    # Local state after the 2026-11-30 cleanup (D448): a row may only say "deleted" when the folder is on that record.
+    for folder in ("e3-652-20261122", "e3-reappearances-20261122", "e6-run-20261127", "e8-offline-b-20261128",
+                   "e8-run-20261128-r1-codex", "neon-datapack-20261126"):
+        find(DELREC, f"`{folder}`")
+    catalog_sha = "930e85fec4362315d11cea86886f9d84ce6a5b0cee10dc3e7802c6db4b99c50d"
+    catalog_copy = "configs/evaluation/e3_live_cases_v1.json"
+    if hashlib.sha256((ROOT / catalog_copy).read_bytes()).hexdigest() != catalog_sha:
+        raise SystemExit(f"SOURCE MISMATCH: {catalog_copy!r} is no longer the deleted E3 catalog input")
+
     e("E3", "local/evidence/f4-658-20261122/MANIFEST.sha256", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
       "86899282f5e1d14a17a998c933d8f1407cc165042e0997b0d5ca414b66bc13a5", "407 files, 51 MB",
       "否（模型答案每次不同）", F4, "86899282f5e1d14a17a998c933d8f1407cc165042e0997b0d5ca414b66bc13a5")
     e("E3", "local/evidence/f4-658-20261122/report-v2.json", "file",  # local-ref-ignore (SHA-256 on the next line)
-      "3adb4fc738bdc3c984f5d3608cc85fb3bf720a5c719b3d1951e9d999d55e9be4", "", "可由執行檔離線重算", F4,
+      "3adb4fc738bdc3c984f5d3608cc85fb3bf720a5c719b3d1951e9d999d55e9be4", "",
+      "檔案仍在；原評分指令要讀已刪除（D448）的 E3 案例資料夾（凍結偵測索引與紀錄、須符合原雜湊的 GT），目前無法照原指令重算", F4,
       "3adb4fc738bdc3c984f5d3608cc85fb3bf720a5c719b3d1951e9d999d55e9be4")
     e("E3", "local/evidence/e3-652-20261122/inputs/e3_live_cases_v1.json", "file",  # local-ref-ignore (SHA-256 on the next line)
-      "930e85fec4362315d11cea86886f9d84ce6a5b0cee10dc3e7802c6db4b99c50d", "", "凍結輸入", F4,
+      catalog_sha, "", f"已刪除（D448）；同內容檔在 {catalog_copy}", F4,
       "930e85fec4362315d11cea86886f9d84ce6a5b0cee10dc3e7802c6db4b99c50d")
     e("E3", "local/evidence/e3-reappearances-20261122/MANIFEST.json", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
-      "5eac93379533485e754f29ebf54f409e7992bd551db822ab6aeea2022aa78517", "", "凍結輸入", F4,
+      "5eac93379533485e754f29ebf54f409e7992bd551db822ab6aeea2022aa78517", "",
+      "已刪除（D448），原檔無法重建；E3 GT 另有重建檔（非原檔，見下一列）", F4,
       "5eac93379533485e754f29ebf54f409e7992bd551db822ab6aeea2022aa78517")
+    e("E3", "local/evidence/e3-gt-rebuilt-20261130/MANIFEST.json", "MANIFEST（E3 GT 重建檔，非原檔）",  # local-ref-ignore (SHA-256 on the next line)
+      "95ae62491f105a29e3f0858e6a06c1d32df1b673a4b23121f92fb3309b7db70e", "19 files, 4,561,284 B",
+      "可用 scripts/evaluation/e3_gt_rebuild.mjs 重新產生（MANIFEST 記 commit 等環境資訊，改變時其雜湊不同）", STAGE0,
+      "95ae62491f105a29e3f0858e6a06c1d32df1b673a4b23121f92fb3309b7db70e")
     e("E5", "local/evidence/e5-20261123/MANIFEST.sha256", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
       "f2afea147029affad9bcf5718b94eab29ee16163e9fc6938b6e0ffeecd2a5f3e", "53 lines", "否（重跑要付費）", E5,
       "f2afea147029affad9bcf5718b94eab29ee16163e9fc6938b6e0ffeecd2a5f3e")
@@ -640,11 +869,12 @@ def build_evidence():
       "5b389e3bb5733e5ad2277fee5586ca3505758d1c85093b64981792a2cb6e5fe8", "21 lines", "否（重跑要付費）", E5,
       "5b389e3bb5733e5ad2277fee5586ca3505758d1c85093b64981792a2cb6e5fe8")
     e("E5", "local/evidence/e6-run-20261127/aol_zero_latency_rescore.json", "file",  # local-ref-ignore (SHA-256 on the next line)
-      "4401daaaaf9bf93377365a4e2bfb020206456b1a20a33d73cf644741c4a94e04", "", "可用記錄的指令重建", RUN732,
+      "4401daaaaf9bf93377365a4e2bfb020206456b1a20a33d73cf644741c4a94e04", "",
+      "已刪除（D448）；原指令要讀的資料包 neon-datapack-20261126（含 AOL.k1.json、凍結偵測與釘選 GT）也已刪除，目前無法重建", RUN732,
       "4401daaaaf9bf93377365a4e2bfb020206456b1a20a33d73cf644741c4a94e04")
     e("E6", "local/evidence/cx-e6-717-20261124/MANIFEST", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
       "c584905a14b9f1c9684d0068e0f8d068ce984a92113648377409a0b7eba4926f", "39 files, 28,089,295 bytes",
-      "可由凍結輸入重製（人工判讀除外）", E6ANS, "c584905a14b9f1c9684d0068e0f8d068ce984a92113648377409a0b7eba4926f")
+      "本機找不到（不在 D448 刪除清單，移除時間 UNKNOWN）；重製要讀的 E3 資料夾已刪除，目前無法重建", E6ANS, "c584905a14b9f1c9684d0068e0f8d068ce984a92113648377409a0b7eba4926f")
     e("E6", "local/evidence/e6-formal-20261127/MANIFEST.sha256", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
       "e929713224851394bca1adaea0008eb0076169f9b8265528a79131c3eda44efc", "118 MB, 14 901 files", "否（重錄屬偏離）",
       E6REC, "e929713224851394bca1adaea0008eb0076169f9b8265528a79131c3eda44efc")
@@ -661,16 +891,18 @@ def build_evidence():
       "file", "2e23f37a3d879c7c4962c56051c70a6e3300bdf9993de469bc1cdd6ea798b3cb", "", "否（GPU 答案非逐位元相同）",
       E7, "2e23f37a3d879c7c4962c56051c70a6e3300bdf9993de469bc1cdd6ea798b3cb")
     e("E7", "local/evidence/e8-offline-b-20261128/e8_w2_offline_baselines.json", "file",  # local-ref-ignore (SHA-256 on the next line)
-      "7cd069bcf065da71c2e72fcfe580a9caa7c6243c68932fd7a82979aa76a79878", "", "可用腳本重建", E7,
+      "7cd069bcf065da71c2e72fcfe580a9caa7c6243c68932fd7a82979aa76a79878", "",
+      "已刪除（D448）；腳本要讀的 E3 資料夾也已刪除，目前無法重建", E7,
       "7cd069bcf065da71c2e72fcfe580a9caa7c6243c68932fd7a82979aa76a79878")
     e("E8", "$AMIDST_ARTIFACTS/e8-run-20261128-r1/MANIFEST", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
       "fc0045b54d7cde96884588328119edd73cab1c0b9815d39191696c0a9bc239cb", "76 files, 21,496,299 B",
-      "否（GPU 推論不保證逐位元重建）", E8R, "fc0045b54d7cde96884588328119edd73cab1c0b9815d39191696c0a9bc239cb")
-    e("E8", "local/evidence/e8-pack-20261128/pack/MANIFEST", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
-      "e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be", "2,873 files, 85,483,067 B", "可重建",
-      E8R, "e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be")
+      "否（GPU 推論不保證逐位元重建；2026-11-30 本機找不到原匯出）", E8R, "fc0045b54d7cde96884588328119edd73cab1c0b9815d39191696c0a9bc239cb")
+    e("E8", "local/evidence/e8-pack-20261128/pack/MANIFEST.sha256", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
+      "e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be", "2,873 files, 85,483,067 B",
+      "檔案仍在；照原指令從來源重建要讀已刪除的 E3 資料夾（D448），目前無法重建", E8R, "e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be")
     e("E8", "local/evidence/e8-run-20261128-r1-codex/score/E8_RESULTS_20261128.json", "file",  # local-ref-ignore (SHA-256 on the next line)
-      "5111298bd48c33cc67f88810fc86fb4b84176c549f602eab523a359e9716f55e", "191,187 B", "可用評分指令重評", E8R,
+      "5111298bd48c33cc67f88810fc86fb4b84176c549f602eab523a359e9716f55e", "191,187 B",
+      "已刪除（D448）；重評要讀的 E8 r1 原匯出本機找不到、E3 GT 原檔已刪除，目前無法重評", E8R,
       "5111298bd48c33cc67f88810fc86fb4b84176c549f602eab523a359e9716f55e")
     return E
 
@@ -714,6 +946,19 @@ def build_hardware():
             inference_commit=jget(VEGA_RESULT, f"/{run}/source/git_commit"),
             pack_manifest_sha256=jget(VEGA_RESULT, f"/{run}/source/pack_manifest_sha256"),
             hardware_source=f"{VEGA_RESULT}:/{run}/latency/hardware")
+        if "e8b" in json.loads((ROOT / VEGA_RESULT).read_text(encoding="utf-8")):
+            oai, qwen = "/e8b/groups/OAI", "/e8b/groups/QWEN7B"
+            hw["experiments"]["E8B_OAI"] = {
+                "platform": jget(VEGA_RESULT, f"{oai}/backend"), "models": [jget(VEGA_RESULT, f"{oai}/model")],
+                "inference_commit": jget(VEGA_RESULT, f"{oai}/source/git_commit"),
+                "pack_manifest_sha256": jget(VEGA_RESULT, f"{oai}/source/pack_manifest_sha256"),
+                "source": f"{VEGA_RESULT}:{oai}"}
+            hw["experiments"]["E8B_QWEN7B"] = {
+                "platform": jget(VEGA_RESULT, f"{qwen}/backend"), "models": [jget(VEGA_RESULT, f"{qwen}/model")],
+                "hardware": jget(VEGA_RESULT, f"{qwen}/source/hardware"),
+                "inference_commit": jget(VEGA_RESULT, f"{qwen}/source/run_git_commit"),
+                "pack_manifest_sha256": jget(VEGA_RESULT, f"{qwen}/source/pack_manifest_sha256"),
+                "source": f"{VEGA_RESULT}:{qwen}"}
     return hw
 
 
@@ -778,8 +1023,9 @@ def build() -> dict[str, str]:
     lat = build_latency()
     costs = build_costs()
     build_misc()
+    build_tracking()
     ev = build_evidence()
-    vega_cases = build_vega(hyps, lat, ev)
+    vega_cases = build_vega(hyps, lat, ev, costs)
     files = {
         "group_results.csv": to_csv(GROUPS, GROUP_COLS),
         "hard_scenario_per_segment.csv": to_csv(segs, SEG_COLS),
@@ -793,6 +1039,7 @@ def build() -> dict[str, str]:
         "number_sources.csv": to_csv(SOURCES, ["key", "value", "path", "line", "evidence", "note"]),
         "hardware_versions.json": json.dumps(build_hardware(), ensure_ascii=False, indent=2) + "\n",
         "scoring_definitions.json": json.dumps(SCORING, ensure_ascii=False, indent=2) + "\n",
+        "api_cost_summary.csv": build_api_cost_summary(costs),
     }
     values = {s["key"]: {"value": s["value"], "source": f"{s['path']}:{s['line']}"} for s in SOURCES}
     files["datapack.json"] = json.dumps({"schema": "report.datapack.v1", "values": values}, ensure_ascii=False,

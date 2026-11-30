@@ -40,8 +40,8 @@ def test_report_directory_structure() -> None:
     expected_paths = [
         REPORT_DIR / "README.md",
         REPORT_DIR / "README_讀者版.md",
-        POSTER_DIR / "poster_a0.html",
-        POSTER_DIR / "poster_a0.pdf",
+        POSTER_DIR / "poster_a1.html",
+        POSTER_DIR / "poster_a1.pdf",
         POSTER_DIR / "README.md",
         SLIDES_DIR / "package.json",
         SLIDES_DIR / "README.md",
@@ -103,16 +103,16 @@ def test_slides_have_speaker_notes_transitions_and_reveals() -> None:
             assert f"from './assets/{page['figure']}'" in deck_src, f"deck must import {page['figure']}"
 
 
-def test_poster_is_a0_portrait_and_shares_figures() -> None:
-    poster_html = (POSTER_DIR / "poster_a0.html").read_text(encoding="utf-8")
+def test_poster_is_a1_portrait_and_shares_figures() -> None:
+    poster_html = (POSTER_DIR / "poster_a1.html").read_text(encoding="utf-8")
     assert "@page" in poster_html
-    assert "841mm 1189mm" in poster_html, "Poster must target A0 portrait (841mm 1189mm)"
+    assert "594mm 841mm" in poster_html, "Poster must target A1 portrait (594mm 841mm)"
     for stem in POSTER_FIGURE_STEMS:
         assert f"../figures/{stem}.svg" in poster_html, f"Poster must reference ../figures/{stem}.svg"
     assert poster_html.count('<div class="frame">QR</div>') == 2
     assert "展示影片" in poster_html and "GitHub" in poster_html
     assert poster_html.count('<div class="column">') == 2
-    assert poster_html.count('<section class="card') == 5, "three blocks on the left, two on the right"
+    assert poster_html.count("<section class=\"card") == 6, "three blocks on the left, three on the right"
     assert "UNCONFIRMED" in poster_html
 
 
@@ -340,7 +340,7 @@ def test_e6_formal_input_has_available_e7_d416_and_e8_r1_numbers() -> None:
     assert "這個題目設計下" in e7["conclusion_wording"]
 
     e8 = data["e8_r1"]
-    assert e8["mandatory_label"] == "探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑"
+    assert e8["mandatory_label"] == "探索性；獨立複核 #782（#810）已合併 c00559d6；laya B／C 重播依 D423 延後"
     assert e8["part2_closed_loop"]["h2_verdict"] == "NOT_TESTED"  # D424 #5
     assert e8["part2_closed_loop"]["h2_l2_exploratory_verdict"] == "INCONCLUSIVE"
     assert e8["part1_single_point"]["selected_arm"] == "laya_typed@L1"
@@ -374,7 +374,7 @@ def test_report_wording_cost_direction_and_exclusions() -> None:
         assert "不可能優於規則" not in text, f"{name} must NOT claim '不可能優於規則'"
         assert "laya 不行" not in text, f"{name} must NOT claim 'laya 不行'"
         assert "UNCONFIRMED" in text, f"{name} must preserve UNCONFIRMED identity"
-        assert "探索性；獨立複核 #782（#810）待審查合併；laya B／C 重播待跑" in text, f"{name} must include E8 r1 label"
+        assert "探索性；獨立複核 #782（#810）已合併 c00559d6；laya B／C 重播依 D423 延後" in text, f"{name} must include E8 r1 label"
 
         # Cost dual display: ApiGuard estimate + platform reconciliation + E6-only UNKNOWN
         for token in ("32.57", "70.74", "48.22", "UNKNOWN"):
