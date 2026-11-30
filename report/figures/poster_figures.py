@@ -65,7 +65,7 @@ E8B_ARMS = (
 VEGA_METRICS = ("follow_rate", "wrong_person_s", "wrong_camera_s", "lost_s")
 ARM_KEYS = ("id", "family", "label", "follow_rate", "wrong_person_s", "wrong_camera_s", "lost_s")
 
-POSTER_STRETCH = 1.115  # vertical spread of the two poster diagrams so the left column is filled
+POSTER_STRETCH = 1.0  # vertical spread of the two poster diagrams so the left column is filled
 
 FIGURE_STEMS = (
     "fig9_system_architecture",
@@ -150,7 +150,7 @@ class Canvas:
     def layer(self, y, h, label, *, edge=LAYER_EDGE, fill=LAYER_FILL, dashed=False, color=INK2):
         """Full-width layer frame with a vertical name tag on its left; returns the x where its content starts."""
         self.box(0, y, self.width, h, fill=fill, edge=edge, lw=1.8, radius=4.5, dashed=dashed, z=0)
-        self.text(11.5, y + h / 2, "\n".join(label), 21, color=color, weight=600, ha="center",
+        self.text(11.5, y + h / 2, "\n".join(label), 23, color=color, weight=600, ha="center",
                   bounds=(0, y, 23, y + h), linespacing=1.0)  # characters stacked upright, reading top to bottom
         self.ax.plot([23, 23], [y + 6, y + h - 6], color=edge, linewidth=1.2, zorder=1)
         return LAYER_INNER
@@ -249,54 +249,48 @@ POSTER_CARDS = (
 def architecture(layout: str = "poster", vega_state: str = "（實驗中）") -> Canvas:
     if layout == "poster":
         # Poster: five layers (data / perception / decision / presentation+evidence / evaluation), each in a tinted frame
-        # with a vertical name tag; the four decision boxes keep their model-family colours.
-        c = Canvas(375, 376, POSTER_STRETCH)
+        # with an upright vertical name tag; the four decision boxes keep their model-family colours.
+        c = Canvas(375, 322, POSTER_STRETCH)
         x0, inner = LAYER_INNER, 375 - LAYER_INNER - 4
-        gap = 14.0
+        gap = 8.0
+        half = (inner - 8) / 2
+        h1, h2, h3, h4, h5 = 44.0, 54.0, 78.0, 58.0, 56.0
         y = 0.0
-
-        def mid(yy, hh):
-            return yy + hh / 2
-
-        h1, h2, h3, h4, h5 = 50.0, 60.0, 88.0, 58.0, 64.0
         c.layer(y, h1, "資料層")
-        c.node(x0, y + 7, inner, h1 - 14, [L("合成場景：8 台固定鏡頭", 30, INK, 600), L("Blender・Three.js・每秒 5 格", 22, INK2)])
+        c.node(x0, y + 5, inner, h1 - 10, [L("合成場景：8 台固定鏡頭", 34, INK, 600), L("Blender・Three.js・每秒 5 格", 25, INK2)])
         y1 = y + h1
         y += h1 + gap
         c.arrow([(200, y1), (200, y)], head=3)
         c.layer(y, h2, "感知層")
-        half = (inner - 8) / 2
-        c.node(x0, y + 8, half, h2 - 16, [L("RT-DETR 人物偵測", 29, INK, 600), L("每台鏡頭、每一格框人", 22, INK2)])
-        c.node(x0 + half + 8, y + 8, half, h2 - 16, [L("外觀與位置", 29, INK, 600), L("衣著顏色・地面位置", 22, INK2)])
+        c.node(x0, y + 6, half, h2 - 12, [L("RT-DETR 人物偵測", 34, INK, 600), L("每台鏡頭、每一格框人", 25, INK2)])
+        c.node(x0 + half + 8, y + 6, half, h2 - 12, [L("外觀與位置", 34, INK, 600), L("衣著顏色・地面位置", 25, INK2)])
         c.arrow([(x0 + half, y + h2 / 2), (x0 + half + 8, y + h2 / 2)], head=2.6)
         y1 = y + h2
         y += h2 + gap
         c.arrow([(200, y1), (200, y)], head=3)
         c.layer(y, h3, "決策層")
-        c.text(x0, y + 9, "由誰選人、換鏡", 23, color=INK2, weight=600, bounds=(x0, y, 375, y + 18))
+        c.text(x0, y + 8, "由誰選人、換鏡", 24, color=INK2, weight=600, bounds=(x0, y, 375, y + 16))
         card_gap = 4.0
         card_w = (inner - 3 * card_gap) / 4
-        cards_y = y + 19
-        _decision_cards(c, POSTER_CARDS, [(x0 + i * (card_w + card_gap), cards_y, card_w, h3 - 26) for i in range(4)], 28, 21,
+        _decision_cards(c, POSTER_CARDS, [(x0 + i * (card_w + card_gap), y + 17, card_w, h3 - 22) for i in range(4)], 31, 21.5,
                         vega_state)
         y1 = y + h3
         y += h3 + gap
         c.arrow([(200, y1), (200, y)], head=3)
         c.layer(y, h4, "呈現與證據層")
-        c.node(x0, y + 8, half, h4 - 16, [L("切換鏡頭與顯示", 27, INK, 600), L("Workbench 網頁・2D／3D", 20, INK2)])
-        c.node(x0 + half + 8, y + 8, half, h4 - 16, [L("證據紀錄", 27, INK, 600), L("時間・鏡頭・影格雜湊", 20, INK2)])
+        c.node(x0, y + 5, half, h4 - 10, [L("切換鏡頭與顯示", 32, INK, 600), L("Workbench 網頁・2D／3D", 24, INK2)])
+        c.node(x0 + half + 8, y + 5, half, h4 - 10, [L("證據紀錄", 32, INK, 600), L("時間・鏡頭・影格雜湊", 24, INK2)])
         c.arrow([(x0 + half, y + h4 / 2), (x0 + half + 8, y + h4 / 2)], head=2.6)
         c.arrow([(200, y + h4), (200, y + h4 + gap)], color=GT_EDGE, dashed=True, head=0)  # dashed: the inference side cannot read it
         y += h4 + gap
         c.layer(y, h5, "評估層", edge=GT_EDGE, fill="#fbf1f0", dashed=True, color=GT_EDGE)
         ew = (inner - 2 * 12) / 3
-        for i, (title, sub, color) in enumerate((("Ground Truth", "軌跡・可見性", GT_EDGE), ("固定版評分器", "Python", GT_EDGE),
-                                                  ("跟對時間比例", "錯人・錯鏡・失聯秒", GT_EDGE))):
+        for i, (title, sub) in enumerate((("Ground Truth", "軌跡・可見性"), ("固定版評分器", "Python"), ("跟對時間比例", "錯人・錯鏡・失聯秒"))):
             ex = x0 + i * (ew + 12)
-            c.node(ex, y + 14, ew, h5 - 22, [L(title, 23 if i else 24, GT_EDGE, 600), L(sub, 19, INK2 if i < 2 else GT_EDGE, 400)],
+            c.node(ex, y + 6, ew, h5 - 12, [L(title, 28, GT_EDGE, 600), L(sub, 22, INK2 if i < 2 else GT_EDGE, 400)],
                    fill=TINT["gt"], edge=GT_EDGE)
             if i:
-                c.arrow([(ex - 12, y + 17 + (h5 - 22) / 2), (ex, y + 17 + (h5 - 22) / 2)], color=GT_EDGE, head=2.6)
+                c.arrow([(ex - 12, y + h5 / 2), (ex, y + h5 / 2)], color=GT_EDGE, head=2.6)
         return c
     c = Canvas(400, 186)
     c.node(0, 14, 66, 125, [L("合成場景", 21, INK, 600), L("8 台固定鏡頭", 15, INK2), L("Blender 資產", 15, INK2),
@@ -328,49 +322,47 @@ def architecture(layout: str = "poster", vega_state: str = "（實驗中）") ->
 def decision_flow(layout: str = "poster", vega_state: str = "（實驗中）") -> Canvas:
     # Rule parameters: 4 m gate, 2 ticks (0.4 s) before switching, 15 ticks (3 s) before LOST.
     if layout == "poster":
-        c = Canvas(375, 392, POSTER_STRETCH)
+        # Compact poster flow: same diamonds and branches, box heights trimmed to their text.
+        c = Canvas(375, 306, POSTER_STRETCH)
 
         def main(y, h, lines):
             c.node(118, y, 146, h, lines, family="rule")
 
-        main(1, 30, [L("每 0.2 秒讀入 8 台鏡頭", 25.1, INK, 600)])
-        main(40, 30, [L("RT-DETR 框出畫面中的人", 25.1, INK, 600)])
-        main(80, 44, [L("只留紅色衣著的框", 26.2, INK, 600), L("腳點投影成地面位置", 20.5, INK2)])
-        c.diamond(191, 164, 150, 62, [L("上一位置 4 m 內", 23.9, INK, 600), L("有候選嗎？", 23.9, INK, 600)])
-        main(211, 43, [L("選最近的一個", 26.2, INK, 600), L("更新目標位置", 20.5, INK2)])
-        c.diamond(191, 294, 150, 62, [L("目前鏡頭 0.4 秒", 23.9, INK, 600), L("沒看到目標？", 23.9, INK, 600)])
-        main(333, 22, [L("是：換到框最高的鏡頭", 22.8, INK, 600)])
-        c.node(118, 364, 146, 27, [L("顯示：鏡頭＋人物框", 25.1, SURFACE, 600)], fill=FAMILY["rule"], edge=FAMILY["rule"])
-        for y0, y1 in ((31, 40), (70, 80), (124, 133), (195, 211), (254, 263), (325, 333), (355, 364)):
+        main(0, 26, [L("每 0.2 秒讀入 8 台鏡頭", 25, INK, 600)])
+        main(31, 26, [L("RT-DETR 框出畫面中的人", 25, INK, 600)])
+        main(62, 34, [L("只留紅色衣著的框", 26, INK, 600), L("腳點投影成地面位置", 20, INK2)])
+        c.diamond(191, 128, 150, 54, [L("上一位置 4 m 內", 24, INK, 600), L("有候選嗎？", 24, INK, 600)])
+        main(160, 32, [L("選最近的一個", 26, INK, 600), L("更新目標位置", 20, INK2)])
+        c.diamond(191, 224, 150, 54, [L("目前鏡頭 0.4 秒", 23, INK, 600), L("沒看到目標？", 23, INK, 600)])
+        main(255, 22, [L("是：換到框最高的鏡頭", 22, INK, 600)])
+        c.node(118, 282, 146, 24, [L("顯示：鏡頭＋人物框", 25, SURFACE, 600)], fill=FAMILY["rule"], edge=FAMILY["rule"])
+        for y0, y1 in ((26, 31), (57, 62), (96, 101), (155, 160), (192, 197), (251, 255), (277, 282)):
             c.arrow([(191, y0), (191, y1)], head=3)
-        c.text(196, 203, "是", 21.7, color=FAMILY["rule"], weight=600)
-        c.arrow([(266, 294), (270, 294), (270, 377.5), (264, 377.5)])
-        c.text(256, 321, "否", 21.7, color=FAMILY["rule"], weight=600, ha="center")
-        # lost branch
-        c.node(0, 80, 104, 44, [L("起點：全場只有", 21.1, INK, 600), L("一個紅衣位置時鎖定", 18.8, INK2)], dashed=True)
-        c.arrow([(104, 102), (118, 102)], dashed=True, head=3)
-        c.arrow([(116, 164), (104, 164)])
-        c.text(110, 154, "否", 21.7, color=FAMILY["rule"], weight=600, ha="center")
-        c.node(0, 142, 104, 44, [L("開始計算", 23.9, INK, 600), L("看不到的時間", 23.9, INK, 600)], family="rule")
-        c.arrow([(52, 186), (52, 206)])
-        c.node(0, 207, 104, 48, [L("超過 3 秒", 23.9, INK, 600), L("判定「失聯」", 23.9, INK, 600)], family="rule")
-        c.arrow([(52, 255), (52, 276)])
-        c.node(0, 277, 104, 60, [L("接回", 26.2, INK, 600), L("紅衣候選回到 4 m 內", 18.8, INK2),
-                                 L("就切到那台鏡頭", 18.8, INK2)], family="rule")
-        c.arrow([(52, 337), (52, 377.5), (118, 377.5)])
-        # model intervention points
-        c.node(278, 1, 97, 100, [L("④ Laya Vega", 22.8, INK, 600), L(vega_state, 20.7, INK2), L("拿同一批人物框，", 18.2, INK2),
-                                 L("看參考圖與各鏡頭", 18.2, INK2), L("自己選，取代規則", 18.2, INK2)], family="vega", dashed=True)
-        c.arrow([(278, 75), (193, 75)], color=FAMILY["vega"], dashed=True, head=3)
-        c.node(278, 112, 97, 80, [L("① Agent 覆核", 22.8, INK, 600), L("附掛在規則上：", 18.2, INK2),
-                                  L("失聯、多人靠近或", 18.2, INK2), L("每 4 秒看圖改選", 18.2, INK2)], family="api")
-        c.arrow([(278, 164), (266, 164)], color=FAMILY["api"], head=3)
-        c.node(278, 197, 97, 80, [L("② 模型接手", 22.8, INK, 600), L("API Agent 或 Laya", 18.2, INK2),
-                                  L("每 2 秒或失聯時選框；", 17.7, INK2), L("太遲接不上就作廢", 18.2, INK2)], family="api")
-        c.arrow([(278, 232), (264, 232)], color=FAMILY["api"], head=3)
-        c.node(278, 283, 97, 80, [L("③ 本機模型建議", 21.7, INK, 600), L("失聯、換鏡或多人", 18.2, INK2),
-                                  L("靠近時由 Laya 或", 18.2, INK2), L("Qwen 建議並改寫", 18.2, INK2)], family="laya")
-        c.arrow([(278, 344), (264, 344)], color=FAMILY["laya"], head=3)
+        c.text(204, 157.5, "是", 15, color=FAMILY["rule"], weight=600)
+        c.arrow([(266, 224), (270, 224), (270, 294), (264, 294)])
+        c.text(268, 241, "否", 18, color=FAMILY["rule"], weight=600, ha="center")
+        c.node(0, 62, 104, 34, [L("起點：全場只有", 21, INK, 600), L("一個紅衣位置時鎖定", 18, INK2)], dashed=True)
+        c.arrow([(104, 79), (118, 79)], dashed=True, head=3)
+        c.arrow([(116, 128), (104, 128)])
+        c.text(110, 118, "否", 18, color=FAMILY["rule"], weight=600, ha="center")
+        c.node(0, 110, 104, 36, [L("開始計算", 24, INK, 600), L("看不到的時間", 24, INK, 600)], family="rule")
+        c.arrow([(52, 146), (52, 160)])
+        c.node(0, 160, 104, 36, [L("超過 3 秒", 24, INK, 600), L("判定「失聯」", 24, INK, 600)], family="rule")
+        c.arrow([(52, 196), (52, 210)])
+        c.node(0, 210, 104, 46, [L("接回", 26, INK, 600), L("紅衣候選回到 4 m 內", 18, INK2), L("就切到那台鏡頭", 18, INK2)], family="rule")
+        c.arrow([(52, 256), (52, 294), (118, 294)])
+        c.node(278, 0, 97, 66, [L("④ Laya Vega", 23, INK, 600), L(vega_state, 18, INK2), L("拿同一批人物框，看參考圖", 17.5, INK2),
+                                L("與各鏡頭自己選，取代規則", 17.5, INK2)], family="vega", dashed=True)
+        c.arrow([(278, 59), (193, 59)], color=FAMILY["vega"], dashed=True, head=3)
+        c.node(278, 72, 97, 62, [L("① Agent 覆核", 23, INK, 600), L("附掛在規則上：", 18, INK2), L("失聯、多人靠近或", 18, INK2),
+                                 L("每 4 秒看圖改選", 18, INK2)], family="api")
+        c.arrow([(278, 128), (266, 128)], color=FAMILY["api"], head=3)
+        c.node(278, 140, 97, 62, [L("② 模型接手", 23, INK, 600), L("API Agent 或 Laya", 18, INK2), L("每 2 秒或失聯時選框；", 17.5, INK2),
+                                  L("太遲接不上就作廢", 18, INK2)], family="api")
+        c.arrow([(278, 176), (264, 176)], color=FAMILY["api"], head=3)
+        c.node(278, 208, 97, 62, [L("③ 本機模型建議", 22, INK, 600), L("失聯、換鏡或多人", 18, INK2), L("靠近時由 Laya 或", 18, INK2),
+                                  L("Qwen 建議並改寫", 18, INK2)], family="laya")
+        c.arrow([(278, 266), (264, 266)], color=FAMILY["laya"], head=3)
         return c
     c = Canvas(400, 186)
     y, h = 60, 40
