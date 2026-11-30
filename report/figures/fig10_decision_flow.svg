@@ -1643,8 +1643,8 @@ z
     </g>
    </g>
    <g id="text_4">
-    <!-- 上一位置 4 m 內選最近的框 -->
-    <g style="fill: #33322f" transform="translate(174.176663 414.481051) scale(0.262 -0.262)">
+    <!-- 上一位置 4 m 內有候選，就選最近的框 -->
+    <g style="fill: #33322f" transform="translate(108.676663 414.481051) scale(0.262 -0.262)">
      <defs>
       <path id="PingFangTC-Regular-4e4" d="M 2662 5229
 L 2662 64
@@ -1852,6 +1852,107 @@ L 2944 3565
 C 2784 2682 2266 1856 1389 1101
 z
 " transform="scale(0.015625)"/>
+      <path id="PingFangTC-Regular-78ea" d="M 2234 1824
+L 4781 1824
+L 4781 1146
+L 2227 1146
+C 2227 1184 2234 1216 2234 1254
+L 2234 1824
+z
+M 4781 2227
+L 2234 2227
+L 2234 2925
+L 4781 2925
+L 4781 2227
+z
+M 2195 742
+L 4781 742
+L 4781 58
+C 4781 -122 4691 -218 4525 -218
+C 4326 -218 4109 -211 3878 -198
+L 3987 -614
+L 4659 -614
+C 5030 -614 5222 -442 5222 -96
+L 5222 3328
+L 2240 3328
+C 2394 3571 2534 3821 2662 4077
+L 6035 4077
+L 6035 4518
+L 2854 4518
+C 2944 4742 3027 4973 3098 5216
+L 2630 5267
+C 2554 5018 2458 4768 2349 4518
+L 442 4518
+L 442 4077
+L 2138 4077
+C 1696 3245 1075 2515 275 1875
+L 570 1491
+C 1037 1869 1446 2278 1805 2720
+L 1805 1229
+C 1792 589 1594 70 1210 -339
+L 1549 -646
+C 1888 -275 2106 192 2195 742
+z
+" transform="scale(0.015625)"/>
+      <path id="PingFangTC-Regular-72e1" d="M 4826 4544
+L 4602 3789
+L 2682 3789
+L 2682 3379
+L 5946 3379
+L 5946 3789
+L 5062 3789
+L 5331 4755
+L 5331 4954
+L 2982 4954
+L 2982 4544
+L 4826 4544
+z
+M 4678 890
+L 4454 563
+C 4934 275 5402 -122 5850 -621
+L 6106 -230
+C 5670 211 5197 582 4678 890
+z
+M 1542 5235
+C 1267 4243 826 3360 224 2592
+L 371 2106
+C 595 2368 800 2643 992 2938
+L 992 -653
+L 1421 -653
+L 1421 3686
+C 1632 4109 1811 4563 1952 5043
+L 1542 5235
+z
+M 1965 4064
+L 1965 288
+L 2394 288
+L 2394 4064
+L 1965 4064
+z
+M 3386 2317
+L 4096 2317
+L 4096 2259
+C 4090 2010 4064 1773 4013 1549
+L 2656 1549
+L 2656 1146
+L 3898 1146
+C 3635 493 3110 13 2330 -294
+L 2618 -672
+C 3501 -288 4077 314 4358 1146
+L 6054 1146
+L 6054 1549
+L 4461 1549
+C 4512 1786 4538 2042 4544 2317
+L 5786 2317
+L 5786 2726
+L 3603 2726
+C 3661 2867 3718 3008 3776 3155
+L 3386 3245
+C 3194 2746 2950 2336 2650 2029
+L 2931 1690
+C 3098 1875 3245 2086 3386 2317
+z
+" transform="scale(0.015625)"/>
       <path id="PingFangTC-Regular-87a1" d="M 3136 2957
 L 3136 2547
 L 2285 2547
@@ -1961,6 +2062,83 @@ L 2682 4685
 L 3488 4685
 L 3488 4237
 L 2682 4237
+z
+" transform="scale(0.015625)"/>
+      <path id="PingFangTC-Regular-75b0" d="M 371 4576
+L 371 4154
+L 3283 4154
+L 3283 4576
+L 2106 4576
+C 2016 4819 1920 5043 1824 5235
+L 1338 5158
+C 1453 4986 1555 4794 1645 4576
+L 371 4576
+z
+M 646 3629
+L 646 2029
+L 1600 2029
+L 1600 26
+C 1600 -122 1530 -198 1402 -198
+C 1261 -198 1120 -186 966 -166
+L 1056 -582
+L 1549 -582
+C 1869 -582 2035 -416 2035 -83
+L 2035 2029
+L 2957 2029
+L 2957 3629
+L 646 3629
+z
+M 2534 2426
+L 1069 2426
+L 1069 3238
+L 2534 3238
+L 2534 2426
+z
+M 787 1677
+C 634 1082 461 589 262 198
+L 640 58
+C 858 493 1030 998 1171 1574
+L 787 1677
+z
+M 2726 1690
+L 2349 1587
+C 2522 1190 2662 787 2778 378
+L 3149 518
+C 3046 877 2906 1267 2726 1690
+z
+M 5082 5120
+L 4736 4909
+C 5030 4570 5261 4262 5427 3981
+L 5766 4218
+C 5606 4474 5376 4774 5082 5120
+z
+M 3904 5222
+L 3904 3725
+L 3238 3725
+L 3238 3296
+L 3898 3296
+C 3859 1670 3501 474 2822 -282
+L 3149 -570
+C 3891 256 4288 1542 4326 3296
+L 5946 3296
+L 5946 3725
+L 4333 3725
+L 4333 5222
+L 3904 5222
+z
+M 5530 -538
+C 5722 -538 5856 -474 5946 -352
+C 6048 -211 6112 186 6150 838
+L 5747 966
+C 5728 435 5696 115 5645 13
+C 5606 -77 5542 -122 5453 -122
+L 5165 -122
+C 5062 -122 5018 -64 5018 45
+L 5018 2893
+L 4589 2893
+L 4589 -45
+C 4589 -371 4736 -538 5037 -538
+L 5530 -538
 z
 " transform="scale(0.015625)"/>
       <path id="PingFangTC-Regular-78e7" d="M 384 2746
@@ -2149,11 +2327,16 @@ z
      <use xlink:href="#PingFangTC-Regular-50" transform="translate(526.59375 0)"/>
      <use xlink:href="#PingFangTC-Regular-3" transform="translate(612.09375 0)"/>
      <use xlink:href="#PingFangTC-Regular-7349" transform="translate(645.390625 0)"/>
-     <use xlink:href="#PingFangTC-Regular-87a1" transform="translate(745.390625 0)"/>
-     <use xlink:href="#PingFangTC-Regular-78e7" transform="translate(845.390625 0)"/>
-     <use xlink:href="#PingFangTC-Regular-8731" transform="translate(945.390625 0)"/>
-     <use xlink:href="#PingFangTC-Regular-1331" transform="translate(1045.390625 0)"/>
-     <use xlink:href="#PingFangTC-Regular-edb" transform="translate(1145.390625 0)"/>
+     <use xlink:href="#PingFangTC-Regular-78ea" transform="translate(745.390625 0)"/>
+     <use xlink:href="#PingFangTC-Regular-72e1" transform="translate(845.390625 0)"/>
+     <use xlink:href="#PingFangTC-Regular-87a1" transform="translate(945.390625 0)"/>
+     <use xlink:href="#PingFangTC-Regular-7267" transform="translate(1045.390625 0)"/>
+     <use xlink:href="#PingFangTC-Regular-75b0" transform="translate(1145.390625 0)"/>
+     <use xlink:href="#PingFangTC-Regular-87a1" transform="translate(1245.390625 0)"/>
+     <use xlink:href="#PingFangTC-Regular-78e7" transform="translate(1345.390625 0)"/>
+     <use xlink:href="#PingFangTC-Regular-8731" transform="translate(1445.390625 0)"/>
+     <use xlink:href="#PingFangTC-Regular-1331" transform="translate(1545.390625 0)"/>
+     <use xlink:href="#PingFangTC-Regular-edb" transform="translate(1645.390625 0)"/>
     </g>
    </g>
    <g id="text_5">
@@ -2248,9 +2431,279 @@ z
     </g>
    </g>
    <g id="text_6">
-    <!-- 0.4 秒沒看到：換框最高的鏡頭 -->
-    <g style="fill: #33322f" transform="translate(172.448311 738.163287) scale(0.239 -0.239)">
+    <!-- 目前鏡頭 0.4 秒沒看到才換，換框最高的鏡頭 -->
+    <g style="fill: #33322f" transform="translate(96.769335 738.163287) scale(0.239 -0.239)">
      <defs>
+      <path id="PingFangTC-Regular-1353" d="M 5350 4915
+L 1056 4915
+L 1056 -646
+L 1523 -646
+L 1523 -218
+L 4890 -218
+L 4890 -634
+L 5350 -634
+L 5350 4915
+z
+M 1523 230
+L 1523 1434
+L 4890 1434
+L 4890 230
+L 1523 230
+z
+M 1523 1856
+L 1523 2982
+L 4890 2982
+L 4890 1856
+L 1523 1856
+z
+M 1523 3405
+L 1523 4467
+L 4890 4467
+L 4890 3405
+L 1523 3405
+z
+" transform="scale(0.015625)"/>
+      <path id="PingFangTC-Regular-736e" d="M 4326 5242
+C 4179 4960 4013 4685 3821 4429
+L 2566 4429
+C 2432 4730 2291 4998 2138 5229
+L 1677 5152
+C 1830 4934 1965 4698 2093 4429
+L 442 4429
+L 442 3981
+L 5952 3981
+L 5952 4429
+L 4333 4429
+C 4493 4621 4640 4845 4774 5088
+L 4326 5242
+z
+M 1242 1901
+L 2669 1901
+L 2669 1146
+L 1229 1146
+C 1235 1248 1242 1350 1242 1459
+L 1242 1901
+z
+M 2669 2310
+L 1242 2310
+L 1242 3046
+L 2669 3046
+L 2669 2310
+z
+M 1190 736
+L 2669 736
+L 2669 83
+C 2669 -109 2573 -205 2394 -205
+C 2227 -205 2042 -192 1843 -179
+L 1952 -589
+L 2528 -589
+C 2899 -589 3091 -410 3091 -64
+L 3091 3462
+L 813 3462
+L 813 1427
+C 806 698 659 102 365 -371
+L 698 -672
+C 941 -288 1107 179 1190 736
+z
+M 5050 -589
+C 5421 -589 5606 -397 5606 -26
+L 5606 3642
+L 5158 3642
+L 5158 90
+C 5158 -96 5069 -192 4896 -192
+C 4653 -192 4390 -179 4122 -160
+L 4218 -589
+L 5050 -589
+z
+M 3827 3174
+L 3827 397
+L 4262 397
+L 4262 3174
+L 3827 3174
+z
+" transform="scale(0.015625)"/>
+      <path id="PingFangTC-Regular-6937" d="M 2886 4704
+L 2886 4307
+L 3411 4307
+C 3482 4102 3546 3885 3610 3648
+L 2688 3648
+L 2688 3251
+L 6029 3251
+L 6029 3648
+L 5126 3648
+C 5203 3859 5267 4077 5318 4307
+L 5830 4307
+L 5830 4704
+L 4550 4704
+C 4499 4902 4448 5082 4397 5235
+L 3936 5158
+C 4000 5018 4058 4870 4115 4704
+L 2886 4704
+z
+M 4019 3648
+C 3968 3878 3910 4102 3846 4307
+L 4896 4307
+C 4851 4077 4781 3859 4691 3648
+L 4019 3648
+z
+M 3053 2886
+L 3053 851
+L 3667 851
+C 3610 582 3501 365 3347 198
+C 3155 0 2842 -154 2419 -262
+L 2579 -646
+C 3091 -506 3462 -314 3686 -58
+C 3878 173 4013 474 4083 851
+L 4557 851
+L 4557 -102
+C 4557 -416 4717 -576 5050 -576
+L 5574 -576
+C 5754 -576 5888 -531 5971 -448
+C 6067 -339 6131 -45 6163 435
+L 5786 550
+C 5773 192 5741 -26 5690 -102
+C 5651 -154 5587 -186 5498 -186
+L 5171 -186
+C 5043 -186 4979 -128 4979 -19
+L 4979 851
+L 5645 851
+L 5645 2886
+L 3053 2886
+z
+M 5229 1222
+L 3475 1222
+L 3475 1702
+L 5229 1702
+L 5229 1222
+z
+M 3475 2048
+L 3475 2515
+L 5229 2515
+L 5229 2048
+L 3475 2048
+z
+M 1312 3232
+L 1312 2522
+L 448 2522
+L 448 2112
+L 1312 2112
+L 1312 147
+C 998 77 678 19 352 -32
+L 461 -474
+C 1222 -326 1933 -141 2586 90
+L 2586 506
+C 2310 416 2029 333 1747 256
+L 1747 2112
+L 2566 2112
+L 2566 2522
+L 1747 2522
+L 1747 3232
+L 2304 3232
+L 2304 3642
+L 838 3642
+C 1082 3981 1306 4339 1504 4723
+C 1786 4442 2112 4058 2483 3578
+L 2778 3891
+C 2406 4339 2022 4762 1626 5165
+L 1312 5165
+C 979 4538 614 3987 218 3514
+L 467 3168
+C 557 3277 640 3386 730 3494
+L 730 3232
+L 1312 3232
+z
+M 794 1798
+L 454 1683
+C 544 1293 614 883 672 454
+L 1011 544
+C 947 1018 877 1434 794 1798
+z
+M 2246 1843
+C 2170 1408 2080 1050 1984 768
+L 2304 653
+C 2419 966 2509 1331 2586 1747
+L 2246 1843
+z
+" transform="scale(0.015625)"/>
+      <path id="PingFangTC-Regular-6be3" d="M 3149 3987
+L 3149 653
+L 5830 653
+L 5830 3987
+L 4602 3987
+C 4653 4173 4691 4358 4717 4550
+L 6112 4550
+L 6112 4966
+L 2912 4966
+L 2912 4550
+L 4269 4550
+C 4243 4358 4211 4173 4166 3987
+L 3149 3987
+z
+M 5395 1056
+L 3584 1056
+L 3584 1677
+L 5395 1677
+L 5395 1056
+z
+M 3584 2061
+L 3584 2618
+L 5395 2618
+L 5395 2061
+L 3584 2061
+z
+M 3584 3002
+L 3584 3610
+L 5395 3610
+L 5395 3002
+L 3584 3002
+z
+M 3904 570
+C 3610 230 3245 -64 2822 -320
+L 3091 -672
+C 3539 -397 3910 -77 4218 288
+L 3904 570
+z
+M 5114 576
+L 4826 301
+C 5254 -32 5594 -339 5837 -634
+L 6144 -333
+C 5862 -26 5523 275 5114 576
+z
+M 326 4902
+L 326 4474
+L 2688 4474
+L 2688 4902
+L 326 4902
+z
+M 512 3840
+L 512 1990
+L 2554 1990
+L 2554 3840
+L 512 3840
+z
+M 2144 2387
+L 922 2387
+L 922 3443
+L 2144 3443
+L 2144 2387
+z
+M 2707 410
+C 2515 371 2310 326 2099 282
+C 2240 666 2362 1101 2477 1587
+L 2080 1728
+C 1958 1184 1818 678 1651 205
+C 1235 141 781 83 294 32
+L 352 -390
+C 1235 -294 2016 -166 2707 -13
+L 2707 410
+z
+M 922 1677
+L 550 1562
+C 698 1190 819 800 909 390
+L 1286 493
+C 1178 934 1056 1331 922 1677
+z
+" transform="scale(0.015625)"/>
       <path id="PingFangTC-Regular-13" d="M 1920 4659
 C 1370 4659 960 4422 685 3936
 C 442 3526 320 2976 320 2285
@@ -2441,25 +2894,27 @@ L 2042 6
 L 2042 442
 z
 " transform="scale(0.015625)"/>
-      <path id="PingFangTC-Regular-7269" d="M 3200 3898
-C 3085 3898 2995 3859 2918 3776
-C 2842 3706 2810 3616 2810 3501
-C 2810 3392 2842 3302 2918 3226
-C 2995 3149 3085 3110 3200 3110
-C 3309 3110 3405 3149 3482 3226
-C 3558 3302 3597 3392 3597 3501
-C 3597 3616 3558 3706 3482 3776
-C 3405 3859 3309 3898 3200 3898
-z
-M 3200 1555
-C 3085 1555 2995 1517 2918 1434
-C 2842 1363 2810 1274 2810 1158
-C 2810 1050 2842 960 2918 883
-C 2995 806 3085 768 3200 768
-C 3309 768 3405 806 3482 883
-C 3558 960 3597 1050 3597 1158
-C 3597 1274 3558 1363 3482 1434
-C 3405 1517 3309 1555 3200 1555
+      <path id="PingFangTC-Regular-c8d" d="M 3757 -589
+C 4141 -589 4339 -378 4339 38
+L 4339 3610
+L 5946 3610
+L 5946 4051
+L 4339 4051
+L 4339 5222
+L 3872 5222
+L 3872 4051
+L 358 4051
+L 358 3610
+L 3200 3610
+C 2605 2432 1619 1466 250 710
+L 493 320
+C 1990 1171 3046 2266 3661 3610
+L 3872 3610
+L 3872 154
+C 3872 -58 3776 -166 3597 -166
+C 3296 -166 2982 -154 2650 -141
+L 2752 -589
+L 3757 -589
 z
 " transform="scale(0.015625)"/>
       <path id="PingFangTC-Regular-77e6" d="M 1056 -570
@@ -2594,205 +3049,30 @@ L 4051 1069
 L 4051 480
 z
 " transform="scale(0.015625)"/>
-      <path id="PingFangTC-Regular-6937" d="M 2886 4704
-L 2886 4307
-L 3411 4307
-C 3482 4102 3546 3885 3610 3648
-L 2688 3648
-L 2688 3251
-L 6029 3251
-L 6029 3648
-L 5126 3648
-C 5203 3859 5267 4077 5318 4307
-L 5830 4307
-L 5830 4704
-L 4550 4704
-C 4499 4902 4448 5082 4397 5235
-L 3936 5158
-C 4000 5018 4058 4870 4115 4704
-L 2886 4704
-z
-M 4019 3648
-C 3968 3878 3910 4102 3846 4307
-L 4896 4307
-C 4851 4077 4781 3859 4691 3648
-L 4019 3648
-z
-M 3053 2886
-L 3053 851
-L 3667 851
-C 3610 582 3501 365 3347 198
-C 3155 0 2842 -154 2419 -262
-L 2579 -646
-C 3091 -506 3462 -314 3686 -58
-C 3878 173 4013 474 4083 851
-L 4557 851
-L 4557 -102
-C 4557 -416 4717 -576 5050 -576
-L 5574 -576
-C 5754 -576 5888 -531 5971 -448
-C 6067 -339 6131 -45 6163 435
-L 5786 550
-C 5773 192 5741 -26 5690 -102
-C 5651 -154 5587 -186 5498 -186
-L 5171 -186
-C 5043 -186 4979 -128 4979 -19
-L 4979 851
-L 5645 851
-L 5645 2886
-L 3053 2886
-z
-M 5229 1222
-L 3475 1222
-L 3475 1702
-L 5229 1702
-L 5229 1222
-z
-M 3475 2048
-L 3475 2515
-L 5229 2515
-L 5229 2048
-L 3475 2048
-z
-M 1312 3232
-L 1312 2522
-L 448 2522
-L 448 2112
-L 1312 2112
-L 1312 147
-C 998 77 678 19 352 -32
-L 461 -474
-C 1222 -326 1933 -141 2586 90
-L 2586 506
-C 2310 416 2029 333 1747 256
-L 1747 2112
-L 2566 2112
-L 2566 2522
-L 1747 2522
-L 1747 3232
-L 2304 3232
-L 2304 3642
-L 838 3642
-C 1082 3981 1306 4339 1504 4723
-C 1786 4442 2112 4058 2483 3578
-L 2778 3891
-C 2406 4339 2022 4762 1626 5165
-L 1312 5165
-C 979 4538 614 3987 218 3514
-L 467 3168
-C 557 3277 640 3386 730 3494
-L 730 3232
-L 1312 3232
-z
-M 794 1798
-L 454 1683
-C 544 1293 614 883 672 454
-L 1011 544
-C 947 1018 877 1434 794 1798
-z
-M 2246 1843
-C 2170 1408 2080 1050 1984 768
-L 2304 653
-C 2419 966 2509 1331 2586 1747
-L 2246 1843
-z
-" transform="scale(0.015625)"/>
-      <path id="PingFangTC-Regular-6be3" d="M 3149 3987
-L 3149 653
-L 5830 653
-L 5830 3987
-L 4602 3987
-C 4653 4173 4691 4358 4717 4550
-L 6112 4550
-L 6112 4966
-L 2912 4966
-L 2912 4550
-L 4269 4550
-C 4243 4358 4211 4173 4166 3987
-L 3149 3987
-z
-M 5395 1056
-L 3584 1056
-L 3584 1677
-L 5395 1677
-L 5395 1056
-z
-M 3584 2061
-L 3584 2618
-L 5395 2618
-L 5395 2061
-L 3584 2061
-z
-M 3584 3002
-L 3584 3610
-L 5395 3610
-L 5395 3002
-L 3584 3002
-z
-M 3904 570
-C 3610 230 3245 -64 2822 -320
-L 3091 -672
-C 3539 -397 3910 -77 4218 288
-L 3904 570
-z
-M 5114 576
-L 4826 301
-C 5254 -32 5594 -339 5837 -634
-L 6144 -333
-C 5862 -26 5523 275 5114 576
-z
-M 326 4902
-L 326 4474
-L 2688 4474
-L 2688 4902
-L 326 4902
-z
-M 512 3840
-L 512 1990
-L 2554 1990
-L 2554 3840
-L 512 3840
-z
-M 2144 2387
-L 922 2387
-L 922 3443
-L 2144 3443
-L 2144 2387
-z
-M 2707 410
-C 2515 371 2310 326 2099 282
-C 2240 666 2362 1101 2477 1587
-L 2080 1728
-C 1958 1184 1818 678 1651 205
-C 1235 141 781 83 294 32
-L 352 -390
-C 1235 -294 2016 -166 2707 -13
-L 2707 410
-z
-M 922 1677
-L 550 1562
-C 698 1190 819 800 909 390
-L 1286 493
-C 1178 934 1056 1331 922 1677
-z
-" transform="scale(0.015625)"/>
      </defs>
-     <use xlink:href="#PingFangTC-Regular-13"/>
-     <use xlink:href="#PingFangTC-Regular-11" transform="translate(60 0)"/>
-     <use xlink:href="#PingFangTC-Regular-17" transform="translate(86.40625 0)"/>
-     <use xlink:href="#PingFangTC-Regular-3" transform="translate(146.40625 0)"/>
-     <use xlink:href="#PingFangTC-Regular-1441" transform="translate(179.703125 0)"/>
-     <use xlink:href="#PingFangTC-Regular-4df1" transform="translate(279.703125 0)"/>
-     <use xlink:href="#PingFangTC-Regular-1361" transform="translate(379.703125 0)"/>
-     <use xlink:href="#PingFangTC-Regular-6a9" transform="translate(479.703125 0)"/>
-     <use xlink:href="#PingFangTC-Regular-7269" transform="translate(579.703125 0)"/>
-     <use xlink:href="#PingFangTC-Regular-77e6" transform="translate(679.703125 0)"/>
-     <use xlink:href="#PingFangTC-Regular-edb" transform="translate(779.703125 0)"/>
-     <use xlink:href="#PingFangTC-Regular-78e7" transform="translate(879.703125 0)"/>
-     <use xlink:href="#PingFangTC-Regular-1e5b" transform="translate(979.703125 0)"/>
-     <use xlink:href="#PingFangTC-Regular-1331" transform="translate(1079.703125 0)"/>
-     <use xlink:href="#PingFangTC-Regular-6937" transform="translate(1179.703125 0)"/>
-     <use xlink:href="#PingFangTC-Regular-6be3" transform="translate(1279.703125 0)"/>
+     <use xlink:href="#PingFangTC-Regular-1353"/>
+     <use xlink:href="#PingFangTC-Regular-736e" transform="translate(100 0)"/>
+     <use xlink:href="#PingFangTC-Regular-6937" transform="translate(200 0)"/>
+     <use xlink:href="#PingFangTC-Regular-6be3" transform="translate(300 0)"/>
+     <use xlink:href="#PingFangTC-Regular-3" transform="translate(400 0)"/>
+     <use xlink:href="#PingFangTC-Regular-13" transform="translate(433.296875 0)"/>
+     <use xlink:href="#PingFangTC-Regular-11" transform="translate(493.296875 0)"/>
+     <use xlink:href="#PingFangTC-Regular-17" transform="translate(519.703125 0)"/>
+     <use xlink:href="#PingFangTC-Regular-3" transform="translate(579.703125 0)"/>
+     <use xlink:href="#PingFangTC-Regular-1441" transform="translate(613 0)"/>
+     <use xlink:href="#PingFangTC-Regular-4df1" transform="translate(713 0)"/>
+     <use xlink:href="#PingFangTC-Regular-1361" transform="translate(813 0)"/>
+     <use xlink:href="#PingFangTC-Regular-6a9" transform="translate(913 0)"/>
+     <use xlink:href="#PingFangTC-Regular-c8d" transform="translate(1013 0)"/>
+     <use xlink:href="#PingFangTC-Regular-77e6" transform="translate(1113 0)"/>
+     <use xlink:href="#PingFangTC-Regular-7267" transform="translate(1213 0)"/>
+     <use xlink:href="#PingFangTC-Regular-77e6" transform="translate(1313 0)"/>
+     <use xlink:href="#PingFangTC-Regular-edb" transform="translate(1413 0)"/>
+     <use xlink:href="#PingFangTC-Regular-78e7" transform="translate(1513 0)"/>
+     <use xlink:href="#PingFangTC-Regular-1e5b" transform="translate(1613 0)"/>
+     <use xlink:href="#PingFangTC-Regular-1331" transform="translate(1713 0)"/>
+     <use xlink:href="#PingFangTC-Regular-6937" transform="translate(1813 0)"/>
+     <use xlink:href="#PingFangTC-Regular-6be3" transform="translate(1913 0)"/>
     </g>
    </g>
    <g id="text_7">
@@ -2911,8 +3191,8 @@ z
     </g>
    </g>
    <g id="text_8">
-    <!-- 失聯 3 秒後，候選回 4 m 內就接回 -->
-    <g style="fill: #33322f" transform="translate(149.470702 989.199507) scale(0.239 -0.239)">
+    <!-- 失聯滿 3 秒後，候選回 4 m 內才接回 -->
+    <g style="fill: #33322f" transform="translate(137.520702 989.199507) scale(0.239 -0.239)">
      <defs>
       <path id="PingFangTC-Regular-966" d="M 1587 5094
 C 1299 4237 870 3552 294 3040
@@ -3051,6 +3331,90 @@ L 1702 3590
 L 992 3590
 z
 " transform="scale(0.015625)"/>
+      <path id="PingFangTC-Regular-7b15" d="M 1869 4749
+L 1869 4333
+L 2771 4333
+L 2771 3450
+L 3750 3450
+L 3750 2995
+L 2022 2995
+L 2022 -614
+L 2438 -614
+L 2438 2586
+L 3750 2586
+L 3750 403
+C 3475 723 3341 1254 3341 1990
+L 2714 1990
+L 2714 1670
+L 3027 1670
+C 2963 1126 2797 698 2522 378
+L 2682 58
+C 2912 339 3078 704 3181 1146
+C 3245 691 3373 346 3578 109
+L 3750 352
+L 3750 -538
+L 4160 -538
+L 4160 2586
+L 5485 2586
+L 5485 -19
+C 5485 -160 5408 -237 5261 -237
+L 4698 -218
+L 4813 -627
+L 5395 -627
+C 5728 -627 5901 -454 5901 -109
+L 5901 2995
+L 4160 2995
+L 4160 3450
+L 5139 3450
+L 5139 4333
+L 6048 4333
+L 6048 4749
+L 5139 4749
+L 5139 5235
+L 4698 5235
+L 4698 4749
+L 3213 4749
+L 3213 5235
+L 2771 5235
+L 2771 4749
+L 1869 4749
+z
+M 3213 4333
+L 4698 4333
+L 4698 3821
+L 3213 3821
+L 3213 4333
+z
+M 691 5120
+L 390 4838
+C 832 4486 1178 4154 1434 3846
+L 1734 4147
+C 1453 4474 1107 4800 691 5120
+z
+M 666 3590
+L 352 3296
+C 813 2957 1178 2637 1434 2342
+L 1741 2650
+C 1446 2963 1088 3277 666 3590
+z
+M 1376 1894
+C 1114 1126 806 371 448 -365
+L 870 -557
+C 1197 160 1498 922 1773 1741
+L 1376 1894
+z
+M 4403 1990
+L 4403 1670
+L 4717 1670
+C 4659 1184 4512 794 4269 499
+L 4435 179
+C 4634 442 4781 768 4877 1165
+C 4941 749 5062 429 5248 211
+L 5446 480
+C 5165 787 5024 1286 5024 1990
+L 4403 1990
+z
+" transform="scale(0.015625)"/>
       <path id="PingFangTC-Regular-16" d="M 1965 4659
 C 1530 4659 1178 4538 909 4288
 C 627 4038 461 3693 422 3251
@@ -3146,65 +3510,6 @@ C 1843 2765 2042 3085 2208 3424
 L 1811 3610
 z
 " transform="scale(0.015625)"/>
-      <path id="PingFangTC-Regular-72e1" d="M 4826 4544
-L 4602 3789
-L 2682 3789
-L 2682 3379
-L 5946 3379
-L 5946 3789
-L 5062 3789
-L 5331 4755
-L 5331 4954
-L 2982 4954
-L 2982 4544
-L 4826 4544
-z
-M 4678 890
-L 4454 563
-C 4934 275 5402 -122 5850 -621
-L 6106 -230
-C 5670 211 5197 582 4678 890
-z
-M 1542 5235
-C 1267 4243 826 3360 224 2592
-L 371 2106
-C 595 2368 800 2643 992 2938
-L 992 -653
-L 1421 -653
-L 1421 3686
-C 1632 4109 1811 4563 1952 5043
-L 1542 5235
-z
-M 1965 4064
-L 1965 288
-L 2394 288
-L 2394 4064
-L 1965 4064
-z
-M 3386 2317
-L 4096 2317
-L 4096 2259
-C 4090 2010 4064 1773 4013 1549
-L 2656 1549
-L 2656 1146
-L 3898 1146
-C 3635 493 3110 13 2330 -294
-L 2618 -672
-C 3501 -288 4077 314 4358 1146
-L 6054 1146
-L 6054 1549
-L 4461 1549
-C 4512 1786 4538 2042 4544 2317
-L 5786 2317
-L 5786 2726
-L 3603 2726
-C 3661 2867 3718 3008 3776 3155
-L 3386 3245
-C 3194 2746 2950 2336 2650 2029
-L 2931 1690
-C 3098 1875 3245 2086 3386 2317
-z
-" transform="scale(0.015625)"/>
       <path id="PingFangTC-Regular-8a7" d="M 1971 3443
 L 1971 1165
 L 4442 1165
@@ -3232,83 +3537,6 @@ L 1082 4435
 L 5318 4435
 L 5318 147
 L 1082 147
-z
-" transform="scale(0.015625)"/>
-      <path id="PingFangTC-Regular-75b0" d="M 371 4576
-L 371 4154
-L 3283 4154
-L 3283 4576
-L 2106 4576
-C 2016 4819 1920 5043 1824 5235
-L 1338 5158
-C 1453 4986 1555 4794 1645 4576
-L 371 4576
-z
-M 646 3629
-L 646 2029
-L 1600 2029
-L 1600 26
-C 1600 -122 1530 -198 1402 -198
-C 1261 -198 1120 -186 966 -166
-L 1056 -582
-L 1549 -582
-C 1869 -582 2035 -416 2035 -83
-L 2035 2029
-L 2957 2029
-L 2957 3629
-L 646 3629
-z
-M 2534 2426
-L 1069 2426
-L 1069 3238
-L 2534 3238
-L 2534 2426
-z
-M 787 1677
-C 634 1082 461 589 262 198
-L 640 58
-C 858 493 1030 998 1171 1574
-L 787 1677
-z
-M 2726 1690
-L 2349 1587
-C 2522 1190 2662 787 2778 378
-L 3149 518
-C 3046 877 2906 1267 2726 1690
-z
-M 5082 5120
-L 4736 4909
-C 5030 4570 5261 4262 5427 3981
-L 5766 4218
-C 5606 4474 5376 4774 5082 5120
-z
-M 3904 5222
-L 3904 3725
-L 3238 3725
-L 3238 3296
-L 3898 3296
-C 3859 1670 3501 474 2822 -282
-L 3149 -570
-C 3891 256 4288 1542 4326 3296
-L 5946 3296
-L 5946 3725
-L 4333 3725
-L 4333 5222
-L 3904 5222
-z
-M 5530 -538
-C 5722 -538 5856 -474 5946 -352
-C 6048 -211 6112 186 6150 838
-L 5747 966
-C 5728 435 5696 115 5645 13
-C 5606 -77 5542 -122 5453 -122
-L 5165 -122
-C 5062 -122 5018 -64 5018 45
-L 5018 2893
-L 4589 2893
-L 4589 -45
-C 4589 -371 4736 -538 5037 -538
-L 5530 -538
 z
 " transform="scale(0.015625)"/>
       <path id="PingFangTC-Regular-77d1" d="M 4205 5293
@@ -3391,24 +3619,25 @@ z
      </defs>
      <use xlink:href="#PingFangTC-Regular-966"/>
      <use xlink:href="#PingFangTC-Regular-80a5" transform="translate(100 0)"/>
-     <use xlink:href="#PingFangTC-Regular-3" transform="translate(200 0)"/>
-     <use xlink:href="#PingFangTC-Regular-16" transform="translate(233.296875 0)"/>
-     <use xlink:href="#PingFangTC-Regular-3" transform="translate(293.296875 0)"/>
-     <use xlink:href="#PingFangTC-Regular-1441" transform="translate(326.59375 0)"/>
-     <use xlink:href="#PingFangTC-Regular-76c5" transform="translate(426.59375 0)"/>
-     <use xlink:href="#PingFangTC-Regular-7267" transform="translate(526.59375 0)"/>
-     <use xlink:href="#PingFangTC-Regular-72e1" transform="translate(626.59375 0)"/>
-     <use xlink:href="#PingFangTC-Regular-87a1" transform="translate(726.59375 0)"/>
-     <use xlink:href="#PingFangTC-Regular-8a7" transform="translate(826.59375 0)"/>
-     <use xlink:href="#PingFangTC-Regular-3" transform="translate(926.59375 0)"/>
-     <use xlink:href="#PingFangTC-Regular-17" transform="translate(959.890625 0)"/>
-     <use xlink:href="#PingFangTC-Regular-3" transform="translate(1019.890625 0)"/>
-     <use xlink:href="#PingFangTC-Regular-50" transform="translate(1053.1875 0)"/>
-     <use xlink:href="#PingFangTC-Regular-3" transform="translate(1138.6875 0)"/>
-     <use xlink:href="#PingFangTC-Regular-7349" transform="translate(1171.984375 0)"/>
-     <use xlink:href="#PingFangTC-Regular-75b0" transform="translate(1271.984375 0)"/>
-     <use xlink:href="#PingFangTC-Regular-77d1" transform="translate(1371.984375 0)"/>
-     <use xlink:href="#PingFangTC-Regular-8a7" transform="translate(1471.984375 0)"/>
+     <use xlink:href="#PingFangTC-Regular-7b15" transform="translate(200 0)"/>
+     <use xlink:href="#PingFangTC-Regular-3" transform="translate(300 0)"/>
+     <use xlink:href="#PingFangTC-Regular-16" transform="translate(333.296875 0)"/>
+     <use xlink:href="#PingFangTC-Regular-3" transform="translate(393.296875 0)"/>
+     <use xlink:href="#PingFangTC-Regular-1441" transform="translate(426.59375 0)"/>
+     <use xlink:href="#PingFangTC-Regular-76c5" transform="translate(526.59375 0)"/>
+     <use xlink:href="#PingFangTC-Regular-7267" transform="translate(626.59375 0)"/>
+     <use xlink:href="#PingFangTC-Regular-72e1" transform="translate(726.59375 0)"/>
+     <use xlink:href="#PingFangTC-Regular-87a1" transform="translate(826.59375 0)"/>
+     <use xlink:href="#PingFangTC-Regular-8a7" transform="translate(926.59375 0)"/>
+     <use xlink:href="#PingFangTC-Regular-3" transform="translate(1026.59375 0)"/>
+     <use xlink:href="#PingFangTC-Regular-17" transform="translate(1059.890625 0)"/>
+     <use xlink:href="#PingFangTC-Regular-3" transform="translate(1119.890625 0)"/>
+     <use xlink:href="#PingFangTC-Regular-50" transform="translate(1153.1875 0)"/>
+     <use xlink:href="#PingFangTC-Regular-3" transform="translate(1238.6875 0)"/>
+     <use xlink:href="#PingFangTC-Regular-7349" transform="translate(1271.984375 0)"/>
+     <use xlink:href="#PingFangTC-Regular-c8d" transform="translate(1371.984375 0)"/>
+     <use xlink:href="#PingFangTC-Regular-77d1" transform="translate(1471.984375 0)"/>
+     <use xlink:href="#PingFangTC-Regular-8a7" transform="translate(1571.984375 0)"/>
     </g>
    </g>
    <g id="text_9">
@@ -3852,8 +4081,8 @@ z
     </g>
    </g>
    <g id="text_11">
-    <!-- 看圖自己選框 -->
-    <g style="fill: #33322f" transform="translate(833.969291 157.306088) scale(0.239 -0.239)">
+    <!-- 看圖自己選框，取代規則 -->
+    <g style="fill: #33322f" transform="translate(774.219291 157.306088) scale(0.239 -0.239)">
      <defs>
       <path id="PingFangTC-Regular-747d" d="M 1882 4237
 L 1882 3245
@@ -3970,6 +4199,217 @@ C 5344 -429 5619 -326 5754 -128
 C 5894 77 5990 525 6054 1210
 z
 " transform="scale(0.015625)"/>
+      <path id="PingFangTC-Regular-73b2" d="M 365 4979
+L 365 4544
+L 870 4544
+L 870 576
+C 691 550 499 531 307 506
+L 416 51
+C 1146 147 1837 269 2483 410
+L 2483 -640
+L 2931 -640
+L 2931 4544
+L 3411 4544
+L 3411 4979
+L 365 4979
+z
+M 1318 640
+L 1318 1754
+L 2483 1754
+L 2483 870
+C 2106 781 1715 704 1318 640
+z
+M 1318 2170
+L 1318 3136
+L 2483 3136
+L 2483 2170
+L 1318 2170
+z
+M 1318 3558
+L 1318 4544
+L 2483 4544
+L 2483 3558
+L 1318 3558
+z
+M 5453 4186
+C 5338 3238 5101 2400 4755 1670
+C 4384 2426 4166 3264 4090 4186
+L 5453 4186
+z
+M 4512 1216
+C 4173 640 3744 147 3219 -262
+L 3533 -621
+C 4013 -243 4422 218 4768 762
+C 5062 275 5421 -186 5843 -621
+L 6150 -269
+C 5696 173 5318 653 5011 1178
+C 5453 2016 5741 3027 5882 4211
+L 5882 4634
+L 3418 4634
+L 3418 4186
+L 3667 4186
+C 3757 3110 4038 2125 4512 1216
+z
+" transform="scale(0.015625)"/>
+      <path id="PingFangTC-Regular-564" d="M 5830 3699
+L 3750 3437
+C 3712 3955 3693 4557 3693 5242
+L 3219 5242
+C 3226 4538 3251 3917 3296 3379
+L 1875 3194
+L 1946 2752
+L 3334 2931
+C 3379 2458 3443 2067 3526 1747
+C 3706 1030 3974 448 4339 0
+C 4672 -403 4998 -608 5312 -608
+C 5485 -602 5632 -506 5747 -320
+C 5888 -64 5997 326 6080 851
+L 5677 1082
+C 5587 275 5459 -134 5286 -141
+C 5069 -134 4832 38 4582 384
+C 4307 755 4096 1267 3942 1933
+C 3878 2227 3827 2579 3789 2989
+L 5901 3258
+L 5830 3699
+z
+M 1075 2950
+L 1075 -653
+L 1549 -653
+L 1549 3674
+C 1798 4102 2003 4563 2170 5050
+L 1741 5254
+C 1421 4256 915 3366 211 2592
+L 358 2112
+C 614 2381 858 2656 1075 2950
+z
+M 4390 5197
+L 4096 4909
+C 4506 4557 4832 4224 5062 3910
+L 5382 4224
+C 5114 4544 4781 4870 4390 5197
+z
+" transform="scale(0.015625)"/>
+      <path id="PingFangTC-Regular-6192" d="M 3034 4973
+L 3034 1434
+L 3693 1434
+C 3616 659 3187 102 2400 -243
+L 2643 -627
+C 3546 -198 4038 486 4115 1434
+L 4582 1434
+L 4582 -96
+C 4582 -390 4755 -544 5114 -544
+L 5472 -544
+C 5747 -531 5926 -454 6010 -320
+C 6093 -179 6138 198 6138 806
+L 5741 947
+C 5741 563 5728 288 5702 115
+C 5677 -38 5594 -115 5453 -122
+L 5126 -122
+C 5050 -122 5018 -83 5018 -19
+L 5018 1434
+L 5702 1434
+L 5702 4973
+L 3034 4973
+z
+M 5280 1824
+L 3462 1824
+L 3462 2522
+L 5280 2522
+L 5280 1824
+z
+M 3462 2893
+L 3462 3565
+L 5280 3565
+L 5280 2893
+L 3462 2893
+z
+M 3462 3936
+L 3462 4589
+L 5280 4589
+L 5280 3936
+L 3462 3936
+z
+M 461 4186
+L 461 3738
+L 1395 3738
+L 1395 2624
+L 371 2624
+L 371 2182
+L 1370 2182
+C 1274 1082 915 262 288 -282
+L 621 -570
+C 1146 -109 1498 525 1690 1331
+C 1926 1088 2221 742 2573 288
+L 2829 678
+C 2470 1075 2112 1440 1766 1760
+C 1786 1901 1805 2042 1818 2182
+L 2739 2182
+L 2739 2624
+L 1837 2624
+C 1837 2662 1843 2701 1843 2739
+L 1843 3738
+L 2650 3738
+L 2650 4186
+L 1843 4186
+L 1843 5235
+L 1395 5235
+L 1395 4186
+L 461 4186
+z
+" transform="scale(0.015625)"/>
+      <path id="PingFangTC-Regular-3cf7" d="M 666 4986
+L 666 1069
+L 3258 1069
+L 3258 4986
+L 666 4986
+z
+M 2790 1498
+L 1126 1498
+L 1126 2310
+L 2790 2310
+L 2790 1498
+z
+M 1126 2714
+L 1126 3462
+L 2790 3462
+L 2790 2714
+L 1126 2714
+z
+M 1126 3872
+L 1126 4563
+L 2790 4563
+L 2790 3872
+L 1126 3872
+z
+M 2566 896
+L 2227 685
+C 2637 250 2963 -147 3206 -512
+L 3565 -262
+C 3334 70 3002 461 2566 896
+z
+M 1299 883
+C 1056 474 736 58 333 -358
+L 730 -563
+C 1120 -154 1434 269 1677 698
+L 1299 883
+z
+M 4038 4659
+L 4038 678
+L 4486 678
+L 4486 4659
+L 4038 4659
+z
+M 5267 -576
+C 5664 -576 5869 -384 5869 0
+L 5869 5210
+L 5408 5210
+L 5408 115
+C 5408 -64 5306 -154 5107 -154
+C 4832 -154 4538 -141 4230 -128
+L 4333 -576
+L 5267 -576
+z
+" transform="scale(0.015625)"/>
      </defs>
      <use xlink:href="#PingFangTC-Regular-1361"/>
      <use xlink:href="#PingFangTC-Regular-747d" transform="translate(100 0)"/>
@@ -3977,6 +4417,11 @@ z
      <use xlink:href="#PingFangTC-Regular-ae9" transform="translate(300 0)"/>
      <use xlink:href="#PingFangTC-Regular-87a1" transform="translate(400 0)"/>
      <use xlink:href="#PingFangTC-Regular-edb" transform="translate(500 0)"/>
+     <use xlink:href="#PingFangTC-Regular-7267" transform="translate(600 0)"/>
+     <use xlink:href="#PingFangTC-Regular-73b2" transform="translate(700 0)"/>
+     <use xlink:href="#PingFangTC-Regular-564" transform="translate(800 0)"/>
+     <use xlink:href="#PingFangTC-Regular-6192" transform="translate(900 0)"/>
+     <use xlink:href="#PingFangTC-Regular-3cf7" transform="translate(1000 0)"/>
     </g>
    </g>
    <g id="text_12">
@@ -4693,8 +5138,8 @@ z
     </g>
    </g>
    <g id="text_15">
-    <!-- 每 2 秒或失聯時選框 -->
-    <g style="fill: #33322f" transform="translate(794.941338 781.835221) scale(0.239 -0.239)">
+    <!-- 每 2 秒選框，取代規則 -->
+    <g style="fill: #33322f" transform="translate(782.991338 781.835221) scale(0.239 -0.239)">
      <defs>
       <path id="PingFangTC-Regular-faf" d="M 1664 4237
 L 5856 4237
@@ -4784,12 +5229,13 @@ z
      <use xlink:href="#PingFangTC-Regular-15" transform="translate(133.296875 0)"/>
      <use xlink:href="#PingFangTC-Regular-3" transform="translate(193.296875 0)"/>
      <use xlink:href="#PingFangTC-Regular-1441" transform="translate(226.59375 0)"/>
-     <use xlink:href="#PingFangTC-Regular-c72" transform="translate(326.59375 0)"/>
-     <use xlink:href="#PingFangTC-Regular-966" transform="translate(426.59375 0)"/>
-     <use xlink:href="#PingFangTC-Regular-80a5" transform="translate(526.59375 0)"/>
-     <use xlink:href="#PingFangTC-Regular-78bb" transform="translate(626.59375 0)"/>
-     <use xlink:href="#PingFangTC-Regular-87a1" transform="translate(726.59375 0)"/>
-     <use xlink:href="#PingFangTC-Regular-edb" transform="translate(826.59375 0)"/>
+     <use xlink:href="#PingFangTC-Regular-87a1" transform="translate(326.59375 0)"/>
+     <use xlink:href="#PingFangTC-Regular-edb" transform="translate(426.59375 0)"/>
+     <use xlink:href="#PingFangTC-Regular-7267" transform="translate(526.59375 0)"/>
+     <use xlink:href="#PingFangTC-Regular-73b2" transform="translate(626.59375 0)"/>
+     <use xlink:href="#PingFangTC-Regular-564" transform="translate(726.59375 0)"/>
+     <use xlink:href="#PingFangTC-Regular-6192" transform="translate(826.59375 0)"/>
+     <use xlink:href="#PingFangTC-Regular-3cf7" transform="translate(926.59375 0)"/>
     </g>
    </g>
    <g id="text_16">

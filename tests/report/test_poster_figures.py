@@ -282,7 +282,7 @@ def test_poster_and_slides_quote_the_vision_patrol_results(where: str) -> None:
     for token in expected:
         assert token in text, f"{where} is missing {token!r}"
     for stale in ("進行中", "實驗中", "結果待補"):
-        assert stale not in text.replace("（進行中）", ""), f"{where} still says {stale!r}"  # the outlook's own work in progress
+        assert stale not in text.replace("這部分進行中", ""), f"{where} still says {stale!r}"  # the outlook's own work in progress
     assert VEGA["stop_rule"] == "STOP" and run["categories_1hz_total"]["CORRECT"] == 0
 
 

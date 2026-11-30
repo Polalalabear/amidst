@@ -306,19 +306,19 @@ def decision_flow(layout: str = "poster", vega_state: str = "（實驗中）") -
 
         main(0, 46, [L("讀入 8 鏡頭，RT-DETR 框人", 29.6, INK, 600), L("只留紅衣框，腳點投影到地面", 23.9, INK2)])
         c.arrow([(118, 46), (118, 68)])
-        main(68, 108, [L("選框", 38.8, INK, 600), L("上一位置 4 m 內選最近的框", 26.2, INK2)])
+        main(68, 108, [L("選框", 38.8, INK, 600), L("上一位置 4 m 內有候選，就選最近的框", 26.2, INK2)])
         c.arrow([(118, 176), (118, 198)])
-        main(198, 60, [L("換鏡", 38.8, INK, 600), L("0.4 秒沒看到：換框最高的鏡頭", 23.9, INK2)])
+        main(198, 60, [L("換鏡", 38.8, INK, 600), L("目前鏡頭 0.4 秒沒看到才換，換框最高的鏡頭", 23.9, INK2)])
         c.arrow([(118, 258), (118, 280)])
-        main(280, 60, [L("接回", 38.8, INK, 600), L("失聯 3 秒後，候選回 4 m 內就接回", 23.9, INK2)])
+        main(280, 60, [L("接回", 38.8, INK, 600), L("失聯滿 3 秒後，候選回 4 m 內才接回", 23.9, INK2)])
         c.arrow([(118, 340), (118, 358)])
         c.node(0, 358, w, 34, [L("顯示：鏡頭＋人物框", 28.5, SURFACE, 600)], fill=FAMILY["rule"], edge=FAMILY["rule"])
         x0, bw, bh = 262, 113, 82
-        c.node(x0, 0, bw, bh, [L("④ Laya Vega", 27.4, INK, 600), L("看圖自己選框", 23.9, INK2)], family="vega", dashed=True)
+        c.node(x0, 0, bw, bh, [L("④ Laya Vega", 27.4, INK, 600), L("看圖自己選框，取代規則", 23.9, INK2)], family="vega", dashed=True)
         c.arrow([(x0, 41), (249, 41), (249, 80), (w, 80)], color=FAMILY["vega"], dashed=True, head=3)
         c.node(x0, 102, bw, bh, [L("① Agent 覆核", 27.4, INK, 600), L("失聯或多人時改選", 23.9, INK2)], family="api")
         c.arrow([(x0, 143), (249, 143), (249, 118), (w, 118)], color=FAMILY["api"], head=3)
-        c.node(x0, 204, bw, bh, [L("② 模型接手", 27.4, INK, 600), L("每 2 秒或失聯時選框", 23.9, INK2)], family="api")
+        c.node(x0, 204, bw, bh, [L("② 模型接手", 27.4, INK, 600), L("每 2 秒選框，取代規則", 23.9, INK2)], family="api")
         c.arrow([(x0, 245), (252, 245), (252, 158), (w, 158)], color=FAMILY["api"], head=3)
         c.node(x0, 306, bw, bh, [L("③ 本機模型建議", 27.4, INK, 600), L("交接時給建議", 23.9, INK2)], family="laya")
         c.arrow([(x0, 347), (243, 347), (243, 232), (w, 232)], color=FAMILY["laya"], head=3)
@@ -391,17 +391,17 @@ def scenario_types(scenarios: list[dict[str, Any]]) -> Canvas:
         c.text(x + width / 2, 9.5, item["label"], 19, weight=600, ha="center", bounds=(x, 0, x + width, 20))
         c.text(x + width / 2, 20.5, f"{item['segments']} 段", 15, color=FAMILY["rule"], weight=600, ha="center",
                bounds=(x, 14, x + width, 28))
-        c.text(x + width / 2, 90.5, item["challenge"], 13.5, color=INK2, ha="center", bounds=(x, 82, x + width, 99))
+        c.text(x + width / 2, 90.5, item["challenge"], 15.5, color=INK2, ha="center", bounds=(x, 82, x + width, 99))
         kind = item["id"]
         if kind == "similar_clothing":
             c.arrow([(x + 14, 36), (x + 74, 74)], color="#d03b3b", dashed=True, head=3)
             c.arrow([(x + 14, 74), (x + 74, 36)], color="#7d1f1f", dashed=True, head=3)
             _person(c, x + 14, 36)
             _person(c, x + 14, 74, "#7d1f1f")
-            c.text(x + 62, 55, "誰是誰？", 13, color=INK, weight=600, ha="center", bounds=(x, 48, x + width, 62))
+            c.text(x + 62, 55, "誰是誰？", 15, color=INK, weight=600, ha="center", bounds=(x, 48, x + width, 62))
         elif kind == "long_blind_gap":
             c.ax.add_patch(Rectangle((x + 30, 33), 30, 38, facecolor="#dedcd4", edgecolor="none", zorder=2))
-            c.text(x + 45, 42, "盲區", 13, color=INK, weight=600, ha="center", bounds=(x + 30, 35, x + 60, 50))
+            c.text(x + 45, 42, "盲區", 15, color=INK, weight=600, ha="center", bounds=(x + 30, 35, x + 60, 50))
             c.arrow([(x + 11, 58), (x + 30, 58)], color="#d03b3b", head=0)
             c.arrow([(x + 30, 58), (x + 60, 58)], color="#d03b3b", dashed=True, head=0)
             c.arrow([(x + 60, 58), (x + 78, 58)], color="#d03b3b", head=3)
@@ -413,16 +413,16 @@ def scenario_types(scenarios: list[dict[str, Any]]) -> Canvas:
             _person(c, x + 12, 55)
             _camera(c, x + 76, 35, flip=True)
             _camera(c, x + 76, 75, flip=True)
-            c.text(x + 58, 55, "哪一台？", 13, color=INK, weight=600, ha="center", bounds=(x + 40, 48, x + width, 62))
+            c.text(x + 58, 55, "哪一台？", 15, color=INK, weight=600, ha="center", bounds=(x + 40, 48, x + width, 62))
         elif kind == "occlusion_exit":
             c.ax.add_patch(Rectangle((x + 34, 33), 6, 20, facecolor="#8a8983", edgecolor="none", zorder=4))
             c.arrow([(x + 12, 43), (x + 66, 43)], color="#d03b3b", head=3)
             _person(c, x + 12, 43)
-            c.text(x + 56, 34.5, "擋住後回來", 12, color=INK, ha="center", bounds=(x + 40, 29, x + width, 41))
+            c.text(x + 56, 34.5, "擋住後回來", 14, color=INK, ha="center", bounds=(x + 40, 29, x + width, 41))
             c.ax.add_patch(Rectangle((x + 69, 59), 3, 18, facecolor=INK2, edgecolor="none", zorder=2))
             c.arrow([(x + 12, 68), (x + 82, 68)], color="#d03b3b", dashed=True, head=3)
             _person(c, x + 12, 68, filled=False)
-            c.text(x + 44, 77, "走出場景", 12, color=INK, ha="center", bounds=(x + 24, 71, x + 66, 83))
+            c.text(x + 44, 77, "走出場景", 14, color=INK, ha="center", bounds=(x + 24, 71, x + 66, 83))
         else:
             raise ValueError(f"UNKNOWN_SCENARIO:{kind}")
     return c
@@ -582,7 +582,7 @@ def rule_gap_chart(data: dict[str, Any], vega: dict[str, Any] | None) -> Canvas:
     c.ax.add_patch(Rectangle((pos, 1.4), 2.2, 7.2, facecolor=FAMILY["rule"], edgecolor="none", zorder=4))
     pos = end_of(c.text(pos + 5.0, 5.0, "規則基準（同批劇本）", 18.5, color=INK2)) + 6.0
     c.ax.add_patch(Circle((pos + 2.6, 5.0), 2.6, facecolor=SURFACE, edgecolor=FAMILY["neutral"], linewidth=1.8, zorder=4))
-    c.text(pos + 7.5, 5.0, "空心點＝假設即時送達、不計延遲", 18.5, color=INK2)
+    c.text(pos + 7.5, 5.0, "空心點＝實驗三假設即時送達、不計延遲", 18.5, color=INK2)
     c.text(375.0, 19.0, "與基準差（百分點）", 18.5, color=INK2, ha="right")
     c.text(0.0, 19, "模型系列：", 18.5, color=INK2)
     legend_x = 38.0
