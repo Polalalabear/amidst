@@ -771,6 +771,10 @@ def build_tracking():
     cite("trk.s0.fl_from_prior_error_share", 58.0, STAGE0, "58.0% 是從前一個錯誤延續過來的")
     cite("trk.s0.wc_total_s", 84.4, STAGE0, "**錯鏡 84.4 s**")
     cite("trk.s0.wc_toofast_share", 2.6, STAGE0, "| `TOO_FAST` | 2.2 | 2.6% |")
+    cite("trk.s0.wc_toofast_s", 2.2, STAGE0, "| `TOO_FAST` | 2.2 | 2.6% |")
+    cite("trk.s0.wc_stepwise_share", 50.0, STAGE0, "| S1 逐步鏈 | **50.0%**（42.2 s） |")
+    cite("trk.s0.wc_stepwise_s", 42.2, STAGE0, "| S1 逐步鏈 | **50.0%**（42.2 s） |")
+    cite("trk.thr.wc_priority", 40, STAGE0, "（`GRAPH_UNREACHABLE`＋`TOO_FAST`）秒 ÷ 錯鏡秒 ≥ 40%")
     c, ln = row(STAGE0, "完美 oracle（門檻用）", after="### 8.2 (b) N4")
     table_cite("trk.s0.oracle", STAGE0, ln, {"follow_rate_pct": num(c[1]), "wrong_person_s": num(c[2]),
                                             "lost_s": num(c[4]), "blind_false_lock_s": num(c[5])})
