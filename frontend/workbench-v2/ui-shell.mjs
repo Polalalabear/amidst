@@ -15,6 +15,7 @@ import {ZOOM_LEVELS, ZOOM_STORAGE_KEY, normalizeZoom, wallColumns} from './ui-zo
 import {PLAIN, cameraName, plainState, gapNote, lostNote, pendingNote, gapLiveNote, lostLiveNote, planHeadText, reacquiredText, speedNoteText, techSummary} from './ui-present.mjs';
 import {countsFromSearch, HISTORY_LIMIT} from './admin-overview-model.mjs';
 import {createPhaseStore, progressPercent} from './search-phase-model.mjs';
+import {createCoverShader} from './cover-shader.mjs';
 import {sourcePresentation} from './q-tokens.mjs';
 import {resolveCardImageSrc, resolveFrameImageSrc} from './core-media.mjs';
 import {canPlay} from './q-playback.mjs';
@@ -120,6 +121,8 @@ export function mountUi(ctx) {
     el('p', 'Agentic 驅動之智慧監控數位孿生系統', 'ui-tagline ui-rise ui-d3'),
     el('p', '輸入時間、地點或特徵，系統幫你找出畫面；鎖定之後，鏡頭會自動切換。', 'ui-lede ui-rise ui-d3'), enter);
   cover.append(el('span', undefined, 'ui-glow'), coverBar, coverBody);
+  // #863: WebGL background only while the cover is shown; falls back to .ui-glow when WebGL is unavailable.
+  const coverShader = createCoverShader({host: cover}); disposers.push(() => coverShader.destroy());
   const chooseBody = el('div', undefined, 'ui-choose-body'), cards = el('div', undefined, 'ui-choose-cards');
   for (const c of CASES) {
     const a = el('button', undefined, 'ui-choice', {type: 'button', 'data-case': c.id});
@@ -409,6 +412,7 @@ export function mountUi(ctx) {
     screen = next; host.dataset.screen = next; host.dataset.chooser = String(next === 'choose');
     for (const [id, n] of [['case1', sCase1], ['case2', sCase2], ['case3', sCase3]]) n.hidden = id !== next;
     cover.dataset.on = String(next === 'cover'); choose.dataset.on = String(next === 'choose');
+    if (next === 'cover') coverShader.start(); else coverShader.stop();
     const wasCase = next === 'case1' || next === 'case2' || next === 'case3';
     top.hidden = !wasCase;
     if (next === 'case1') setQuery(!store.getState().coreSearchResponse || settings.searchPanelOpen);
