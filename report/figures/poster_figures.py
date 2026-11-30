@@ -586,18 +586,18 @@ POSTER_TITLES = {  # chart block titles (experiment one / two / three)
     "vision": "實驗三：看圖模型自己選框（3 段）",
 }
 POSTER_LABELS = {  # chart row names, keyed by (block, arm id)
-    ("hard16", "api_attached"): "API Agent＋規則（離線）",
-    ("hard16", "api_offline"): "API Agent 主導（離線）",
-    ("hard16", "api_simlive"): "API Agent 主導（模擬即時）",
-    ("hard16", "laya_a"): "Laya A（文字輸入，即時）",
-    ("hard16", "laya_b"): "Laya B（文字輸入，即時）",
+    ("hard16", "api_attached"): "API Agent＋規則，畫面暫停等回答",
+    ("hard16", "api_offline"): "API Agent 主導，畫面暫停等回答",
+    ("hard16", "api_simlive"): "API Agent 主導，照實測延遲才生效",
+    ("hard16", "laya_a"): "Laya A 主導，只讀文字、即時回答",
+    ("hard16", "laya_b"): "Laya B 主導，只讀文字、即時回答",
     ("fair28", "laya_a"): "規則＋Laya A 建議",
     ("fair28", "laya_b"): "規則＋Laya B 建議",
-    ("fair28", "qwen3b"): "規則＋Qwen2.5-VL 3B 建議（文字輸入）",
-    ("fair28", "qwen7b"): "規則＋Qwen2.5-VL 7B 建議（文字輸入）",
-    ("vision", "VEGA"): "Laya Vega（看圖，自己選框）",
-    ("vision", "QWEN7B"): "Qwen2.5-VL 7B（看圖，自己選框）",
-    ("vision", "OAI"): "雲端模型（看圖，自己選框）",
+    ("fair28", "qwen3b"): "規則＋Qwen2.5-VL 3B 只讀文字建議",
+    ("fair28", "qwen7b"): "規則＋Qwen2.5-VL 7B 只讀文字建議",
+    ("vision", "VEGA"): "Laya Vega 看畫面自己選框",
+    ("vision", "QWEN7B"): "Qwen2.5-VL 7B 看畫面自己選框",
+    ("vision", "OAI"): "雲端模型看畫面自己選框",
 }
 HYPOTHETICAL = {"QWEN7B", "OAI"}  # scored offline with answers assumed to arrive instantly: drawn as hollow dots
 HIGHLIGHT = ("hard16", "api_attached")  # the approach closest to its rule baseline
