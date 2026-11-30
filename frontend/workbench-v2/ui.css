@@ -296,3 +296,12 @@ body[data-ui="v1"]:has(>#synthetic-api-banner) #ui-v1{top:32px}
 .ui-review-row summary{cursor:pointer}
 .ui-review-fields{display:grid;grid-template-columns:96px 1fr;gap:2px 8px;margin:6px 0}
 .ui-review-fields dt{color:var(--muted,#888)}.ui-review-fields dd{margin:0;word-break:break-all}
+/* #863 larger hit targets (≥44 px): cover 後台, admin side brand (back to the front desk), front brand (home) */
+.ui-cover-bar{padding:40px 56px 0}
+.ui-cover-bar .ui-admin-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:96px;padding:10px 24px;font-size:15px;background:rgba(20,20,19,.55)}
+.ui-cover-bar .ui-admin-link:hover{color:var(--text);border-color:var(--accent)}
+.ui-side .ui-side-brand{display:flex;align-items:center;min-height:52px;padding:8px 12px;font-family:var(--serif);font-size:24px;color:var(--text);border-radius:10px}
+.ui-side .ui-side-brand:hover{background:var(--surface-2)}
+.ui-brand{display:inline-flex;align-items:center;min-height:44px;padding:4px 12px;margin-left:-12px;border-radius:10px}
+.ui-brand:hover{background:var(--surface-2)}
+:is(.ui-cover-bar .ui-admin-link,.ui-side .ui-side-brand,.ui-brand):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
