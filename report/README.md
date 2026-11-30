@@ -1,6 +1,6 @@
 # Amidst Q1–Q5 Research Report Package (`report/`)
 
-> **Status (2026-11-30):** Delivery package — A0 poster PDF, 16:9 slide PDF, written report (`.docx`, plus a LaTeX/PDF version from the same source) and experiment data pack — plus the shared figure pipeline (#734). Vega (visual patrol) is complete (`report/data/e8_vega_results.json`, `status: COMPLETE`, final run r2, stop rule STOP); the report, data pack, poster, slides and shared figures include it (see the table below). The follow-up model swap (E8b, #834 / #837 `df526abc`) is also filled in (#842 `9d9e49dd`, D448).
+> **Status (2026-11-30):** Delivery package — A1 poster PDF, 16:9 slide PDF, written report (`.docx`, plus a LaTeX/PDF version from the same source) and experiment data pack — plus the shared figure pipeline (#734). Vega (visual patrol) is complete (`report/data/e8_vega_results.json`, `status: COMPLETE`, final run r2, stop rule STOP); the report, data pack, poster, slides and shared figures include it (see the table below). The follow-up model swap (E8b, #834 / #837 `df526abc`) is also filled in (#842 `9d9e49dd`, D448).
 > **Reader-friendly guide (Traditional Chinese):** See [`report/README_讀者版.md`](README_讀者版.md).
 > **Data status:**
 > - **E3 / E5:** Frozen verdicts/metrics preserved unchanged (`docs/operations/E5_REPORT_20261123.md`, SHA-256 `4833adb7f608973194f24da9e54ea20742f3b6be31c208cf8bec024c638828eb`). AO-L Zero-Latency approximation (`0.5741`, `+0.3260`, `27/68` DP, `calibration_delta -0.0107`) from PR `#737 @ 2201f978`.
@@ -13,7 +13,7 @@
 
 | 交付物 | 檔案 | 怎麼重產 | 視覺輪巡（Vega）與換模型（E8b） |
 | --- | --- | --- | --- |
-| A0 直式海報 | [`report/poster/poster_a0.pdf`](poster/poster_a0.pdf)（原始檔 `poster_a0.html`） | 見 [`poster/README.md`](poster/README.md) | 已填入：視覺輪巡比較圖含 E8b 兩列、結果與結論段 |
+| A1 直式海報 | [`report/poster/poster_a1.pdf`](poster/poster_a1.pdf)（原始檔 `poster_a1.html`） | 見 [`poster/README.md`](poster/README.md) | 已填入：視覺輪巡比較圖含 E8b 兩列、結果與結論段 |
 | 簡報（16:9，16 頁） | [`report/slides/amidst_q1q5_slides.pdf`](slides/amidst_q1q5_slides.pdf)（文字來源 `slides/amidst-q1q5/content.json`） | 見 [`slides/README.md`](slides/README.md) | 已填入：第 13 頁比較圖與第 16 頁結論（E8b）、第 14 頁 Vega |
 | 專題書面報告 | [`report/paper/amidst_q1q5_report.docx`](paper/amidst_q1q5_report.docx) | `python report/paper/build_paper.py`，見 [`paper/README.md`](paper/README.md) | 已填入：第四章 4.7 視覺輪巡實驗（含換模型補充實驗與表 4.13）、摘要、第五章結論與後續方向（第二輪有效、停止規則觸發、延遲可行） |
 | 專題書面報告（LaTeX／PDF 版） | [`report/paper/latex/amidst_q1q5_report.pdf`](paper/latex/amidst_q1q5_report.pdf)（原始檔 [`amidst_q1q5_report.tex`](paper/latex/amidst_q1q5_report.tex)，圖引用 `paper/figures/`） | `python report/paper/build_latex.py --pdf`（需 XeLaTeX、ctex），或 `cd report/paper/latex && latexmk -xelatex amidst_q1q5_report.tex`；見 [`paper/README.md`](paper/README.md) | 與 `.docx` 同源，內容相同 |
@@ -49,8 +49,8 @@ report/
 ├── README_讀者版.md                        # Reader-friendly Chinese guide (boundaries, figure guide, E3–E8 summary)
 ├── poster/
 │   ├── README.md                          # Layout, blanks to fill, headless Chrome PDF export
-│   ├── poster_a0.html                     # A0 portrait (841mm × 1189mm) poster, left 3 / right 2 columns
-│   └── poster_a0.pdf                      # Exported poster PDF (deliverable)
+│   ├── poster_a1.html                     # A1 portrait (594mm × 841mm) poster, left 3 / right 2 columns
+│   └── poster_a1.pdf                      # Exported poster PDF (deliverable)
 ├── slides/
 │   ├── README.md                          # Page order, blanks to fill, PDF export
 │   ├── package.json                       # Pinned @open-slide/cli & scripts
@@ -126,15 +126,15 @@ npm run dev      # Interactive presenter preview (1920x1080 canvas, SlideTransit
 npm run build    # Static bundle
 ```
 
-### 4. Build & Export A0 Portrait Poster (`report/poster/`)
+### 4. Build & Export A1 Portrait Poster (`report/poster/`)
 
-The poster (`report/poster/poster_a0.html`) targets A0 portrait (`841mm × 1189mm`, `@page { size: 841mm 1189mm; margin: 0; }`) with the D424 layout (left 3 / right 2 columns; architecture fig9 and decision flow fig10 on the left; design, metrics, scenario types fig11 and the hard-case summary fig12 on the right; QR frames for the demo video and GitHub left blank). See `report/poster/README.md` for the exact export command.
+The poster (`report/poster/poster_a1.html`) targets A1 portrait (`594mm × 841mm`, `@page { size: 594mm 841mm; margin: 0; }`) with the D424 layout (left 3 / right 2 columns; architecture fig9 and decision flow fig10 on the left; design, metrics, scenario types fig11 and the hard-case summary fig12 on the right; QR frames for the demo video and GitHub left blank). See `report/poster/README.md` for the exact export command.
 
 Export to PDF using headless Chrome:
 
 ```bash
 chrome --headless=new --disable-gpu --no-pdf-header-footer \
-  --print-to-pdf=report/poster/poster_a0.pdf report/poster/poster_a0.html
+  --print-to-pdf=report/poster/poster_a1.pdf report/poster/poster_a1.html
 ```
 
 ## CI Verification

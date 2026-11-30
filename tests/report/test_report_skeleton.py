@@ -40,8 +40,8 @@ def test_report_directory_structure() -> None:
     expected_paths = [
         REPORT_DIR / "README.md",
         REPORT_DIR / "README_讀者版.md",
-        POSTER_DIR / "poster_a0.html",
-        POSTER_DIR / "poster_a0.pdf",
+        POSTER_DIR / "poster_a1.html",
+        POSTER_DIR / "poster_a1.pdf",
         POSTER_DIR / "README.md",
         SLIDES_DIR / "package.json",
         SLIDES_DIR / "README.md",
@@ -103,10 +103,10 @@ def test_slides_have_speaker_notes_transitions_and_reveals() -> None:
             assert f"from './assets/{page['figure']}'" in deck_src, f"deck must import {page['figure']}"
 
 
-def test_poster_is_a0_portrait_and_shares_figures() -> None:
-    poster_html = (POSTER_DIR / "poster_a0.html").read_text(encoding="utf-8")
+def test_poster_is_a1_portrait_and_shares_figures() -> None:
+    poster_html = (POSTER_DIR / "poster_a1.html").read_text(encoding="utf-8")
     assert "@page" in poster_html
-    assert "841mm 1189mm" in poster_html, "Poster must target A0 portrait (841mm 1189mm)"
+    assert "594mm 841mm" in poster_html, "Poster must target A1 portrait (594mm 841mm)"
     for stem in POSTER_FIGURE_STEMS:
         assert f"../figures/{stem}.svg" in poster_html, f"Poster must reference ../figures/{stem}.svg"
     assert poster_html.count('<div class="frame">QR</div>') == 2
