@@ -774,7 +774,7 @@ def build_evidence():
       "否（模型答案每次不同）", F4, "86899282f5e1d14a17a998c933d8f1407cc165042e0997b0d5ca414b66bc13a5")
     e("E3", "local/evidence/f4-658-20261122/report-v2.json", "file",  # local-ref-ignore (SHA-256 on the next line)
       "3adb4fc738bdc3c984f5d3608cc85fb3bf720a5c719b3d1951e9d999d55e9be4", "",
-      "檔案仍在；原評分指令要讀已刪除（D448）的 E3 案例資料夾並核對原 GT 雜湊，目前無法照原指令重算", F4,
+      "檔案仍在；原評分指令要讀已刪除（D448）的 E3 案例資料夾（凍結偵測索引與紀錄、須符合原雜湊的 GT），目前無法照原指令重算", F4,
       "3adb4fc738bdc3c984f5d3608cc85fb3bf720a5c719b3d1951e9d999d55e9be4")
     e("E3", "local/evidence/e3-652-20261122/inputs/e3_live_cases_v1.json", "file",  # local-ref-ignore (SHA-256 on the next line)
       catalog_sha, "", f"已刪除（D448）；同內容檔在 {catalog_copy}", F4,
@@ -795,7 +795,7 @@ def build_evidence():
       "5b389e3bb5733e5ad2277fee5586ca3505758d1c85093b64981792a2cb6e5fe8")
     e("E5", "local/evidence/e6-run-20261127/aol_zero_latency_rescore.json", "file",  # local-ref-ignore (SHA-256 on the next line)
       "4401daaaaf9bf93377365a4e2bfb020206456b1a20a33d73cf644741c4a94e04", "",
-      "已刪除（D448）；原指令要讀的資料包 neon-datapack-20261126 也已刪除，目前無法重建", RUN732,
+      "已刪除（D448）；原指令要讀的資料包 neon-datapack-20261126（含 AOL.k1.json、凍結偵測與釘選 GT）也已刪除，目前無法重建", RUN732,
       "4401daaaaf9bf93377365a4e2bfb020206456b1a20a33d73cf644741c4a94e04")
     e("E6", "local/evidence/cx-e6-717-20261124/MANIFEST", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
       "c584905a14b9f1c9684d0068e0f8d068ce984a92113648377409a0b7eba4926f", "39 files, 28,089,295 bytes",
