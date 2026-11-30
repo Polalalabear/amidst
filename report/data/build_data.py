@@ -43,6 +43,8 @@ Q13 = "docs/evaluation/Q1Q3_FUNCTIONAL_20_20261124.md"
 VEGA_RESULT = "report/data/e8_vega_results.json"
 DELREC = "docs/index/LOCAL_DELETION_RECORD_20261130.md"
 STAGE0 = "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md"
+N6DOC = "docs/evaluation/TRACKER_N6_N5_20261130.md"
+RELOCK = "docs/engineering/LIVE_MODE_RELOCK_R1_20261118.md"
 E8B_LEDGER_ARCHIVE = "local/evidence/api-usage/archived-ledgers/e8b-oai-20261129/r1/ledger/usage.jsonl"  # local-ref-ignore (SHA-256 from the result file)
 NAME_E8B = "視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）"
 E8B_ARMS = (("OAI", "OpenAI gpt-6.1-terra"), ("QWEN7B", "Qwen2.5-VL-7B"))
@@ -751,6 +753,79 @@ def build_misc():
     cite("e5.aol.latency_p50_ms", 4784, E5, "模型延遲 p50／p95 = 4784／10524 ms")
 
 
+# ---------------------------------------------------------------- tracking-architecture follow-up (exploratory)
+def _signed(s: str) -> float:
+    return float(s.replace("−", "-"))
+
+
+def build_tracking():
+    """Error breakdown, appearance / re-identification / pairwise results (all exploratory, 28 synthetic segments).
+
+    Prefix ``trk.``. Table cells are parsed from the committed result documents; prose numbers need an exact fragment.
+    """
+    # stage 0: where the rule method B1 goes wrong, and the perfect-answer upper bound
+    cite("trk.s0.wp_total_s", 45.8, STAGE0, "**同鏡頭錯人 45.8 s**")
+    cite("trk.s0.same_color_share", 97.8, STAGE0, "**同色混淆 97.8%**")
+    cite("trk.s0.fl_total_s", 117.2, STAGE0, "**盲區誤鎖 117.2 s**")
+    cite("trk.s0.fl_same_color_share", 92.3, STAGE0, "盲區誤鎖 92.3% 是鎖在同色的 A 或 B")
+    cite("trk.s0.fl_from_prior_error_share", 58.0, STAGE0, "58.0% 是從前一個錯誤延續過來的")
+    cite("trk.s0.wc_total_s", 84.4, STAGE0, "**錯鏡 84.4 s**")
+    cite("trk.s0.wc_toofast_share", 2.6, STAGE0, "| `TOO_FAST` | 2.2 | 2.6% |")
+    cite("trk.s0.wc_toofast_s", 2.2, STAGE0, "| `TOO_FAST` | 2.2 | 2.6% |")
+    cite("trk.s0.wc_stepwise_share", 50.0, STAGE0, "| S1 逐步鏈 | **50.0%**（42.2 s） |")
+    cite("trk.s0.wc_stepwise_s", 42.2, STAGE0, "| S1 逐步鏈 | **50.0%**（42.2 s） |")
+    cite("trk.thr.wc_priority", 40, STAGE0, "（`GRAPH_UNREACHABLE`＋`TOO_FAST`）秒 ÷ 錯鏡秒 ≥ 40%")
+    c, ln = row(STAGE0, "完美 oracle（門檻用）", after="### 8.2 (b) N4")
+    table_cite("trk.s0.oracle", STAGE0, ln, {"follow_rate_pct": num(c[1]), "wrong_person_s": num(c[2]),
+                                            "lost_s": num(c[4]), "blind_false_lock_s": num(c[5])})
+    r = [_signed(x) for x in re.findall(r"[−-]?\d+(?:\.\d+)?", c[7])]
+    table_cite("trk.s0.oracle", STAGE0, ln, {"reduction_pct": r[0], "ci_lo_pct": r[1], "ci_hi_pct": r[2]})
+
+    # appearance / re-identification / pairwise comparison: single-point separability
+    cite("trk.thr.auc", 0.80, N6DOC, "AUC(T 對 A) ≥ 0.80")
+    cite("trk.thr.wp_ratio", 0.80, N6DOC, "錯人秒 ≤ 0.80 × B1")
+    cite("trk.thr.follow_pp", 2.0, N6DOC, "跟對率 ≥ B1 − 2.0 個百分點")
+    cite("trk.thr.ece", 0.10, N6DOC, "ECE ≤ 0.10")
+    cite("trk.thr.high_acc", 0.85, N6DOC, "`HIGH` 準確率 ≥ 0.85")
+    cite("trk.asks", 632, N6DOC, "全部觸發：632 次詢問")
+    for key, first in (("attr", "N6a"), ("reid", "N6b"), ("both", "N6a+N6b")):
+        c, ln = row(N6DOC, first, after="## 11. 單點結果")
+        table_cite(f"trk.single.{key}", N6DOC, ln, {"auc_vs_a": num(c[1]), "auc_vs_b": num(c[2]), "top1": num(c[5])})
+    cite("trk.single.b1_shown_correct", 0.681, N6DOC, "B1 當下顯示正確 0.681")
+    cite("trk.single.random_red", 0.553, N6DOC, "紅色選項中隨機的期望值 0.553")
+
+    # closed loop
+    arms = (("b1", "B1"), ("attr", "B1+N6a"), ("reid", "B1+N6b"), ("both", "B1+N6a+N6b"), ("pair", "B1+N5"),
+            ("oracle", "參照：完美 oracle"))
+    for key, first in arms:
+        c, ln = row(N6DOC, first, after="## 12. 閉迴路結果")
+        f = {"follow_rate_pct": num(c[1]), "wrong_person_s": num(c[2]), "wrong_camera_s": num(c[3]), "lost_s": num(c[4]),
+             "blind_false_lock_s": num(c[5]), "same_color_s": num(c[6]), "dp_correct": num(c[7])}
+        if key not in ("b1", "oracle"):
+            rr = [_signed(x) for x in re.findall(r"[−-]?\d+(?:\.\d+)?", c[8])]
+            f.update(reduction_pct=rr[0], ci_lo_pct=rr[1], ci_hi_pct=rr[2])
+        table_cite(f"trk.closed.{key}", N6DOC, ln, f)
+    cite("trk.closed.b1.wp_plus_fl_s", 247.4, N6DOC, "B1 247.4、`B1+N6b` 274.8、`B1+N6a+N6b` 286.4")
+    cite("trk.closed.both.wp_plus_fl_s", 286.4, N6DOC, "B1 247.4、`B1+N6b` 274.8、`B1+N6a+N6b` 286.4")
+    cite("trk.closed.pair.wp_plus_fl_s", 277.2, N6DOC, "`B1+N5` 277.2、oracle 101.2 s")
+
+    # pairwise comparison and confidence
+    c, ln = row(N6DOC, "ECE", after="### 13.1" if False else "## 13. N5 與判定")
+    table_cite("trk.pair", N6DOC, ln, {"ece": num(c[1])})
+    cite("trk.pair.high_acc", 0.886, N6DOC, "| `HIGH` | 1361／0.886／0.986 |")
+    cite("trk.pair.high_n", 1361, N6DOC, "| `HIGH` | 1361／0.886／0.986 |")
+    cite("trk.pair.neither_high_pct", 60.1, N6DOC, "60.1%（3,132 題）")
+    # post-hoc description of the badge detector defect
+    cite("trk.defect.badge_a_pct", 57.7, N6DOC, "57.7%（2510／4351）")
+    cite("trk.defect.badge_t_pct", 9.9, N6DOC, "T 只有 9.9%（639／6478）")
+
+    # parameters of the rule baseline
+    cite("trk.relock.speed_p50", 0.6615, RELOCK, "p50 0.6615 m/s")
+    cite("trk.relock.speed_p95", 2.4494, RELOCK, "p95 2.4494 m/s")
+    cite("trk.relock.speed_n", 150, RELOCK, "Projected speed has N=150")
+    cite("trk.gate.class_default_m", 3.0, "src/amidst/live_mode/tracker.py", "gate_m: float = 3.0")
+
+
 # ---------------------------------------------------------------- evidence index, hardware, scoring
 def build_evidence():
     E = []
@@ -948,6 +1023,7 @@ def build() -> dict[str, str]:
     lat = build_latency()
     costs = build_costs()
     build_misc()
+    build_tracking()
     ev = build_evidence()
     vega_cases = build_vega(hyps, lat, ev, costs)
     files = {
