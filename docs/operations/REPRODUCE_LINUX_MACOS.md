@@ -65,6 +65,8 @@ uv sync --frozen --all-groups --python "$(tr -d '[:space:]' < .python-version)"
 
 ## 3. 重算並核對 E5 實驗數字（離線，不呼叫付費 API）
 
+> **2026-11-30 現況（D448，#854 補註）：** 本節指令要讀的 `e3-652-20261122/`、`e3-reappearances-20261122/` 本機副本已刪除（[刪除紀錄](../index/LOCAL_DELETION_RECORD_20261130.md) §3.5；`configs/reproduce/artifact_manifest_v1.json` 標為不可重建，沒有記錄雲端位置）。沒有取回並核對過原資料夾之前，本節與 §4.1「重算 E3／E5 數字」做不到。
+
 以下指令**僅讀取已凍結的 E3／E5 執行紀錄與評分器**，不呼叫任何付費 API。重算產生的 `report.json` 與 `report-skeleton.md` 應寫到 `local/` 外的暫存目錄，勿覆寫凍結證據。
 
 ```bash
