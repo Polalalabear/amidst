@@ -40,7 +40,7 @@
 | 檔案 | 內容 |
 | --- | --- |
 | [CODE_DOC_MAP_DELTA_20261124.md](CODE_DOC_MAP_DELTA_20261124.md) | `ea31b643`..`d52ce2f0` 的逐檔差異（91 檔，UNKNOWN 20）；歷史紀錄，LIVE 的 UNKNOWN 列已在 2026-11-30 併入 `CODE_DOC_MAP.md` §2 |
-| [CODE_DOC_MAP.md](CODE_DOC_MAP.md) | 程式碼 ↔ 規格／文件對應表（主規格章節、LIVE 模組、執行入口 §5、評估與報告入口 §6）；2026-11-30 以程式碼核對，`origin/main` `55c8b825` |
+| [CODE_DOC_MAP.md](CODE_DOC_MAP.md) | 程式碼 ↔ 規格／文件對應表（主規格章節、LIVE 模組、執行入口 §5、評估與報告入口 §6）；2026-11-30 以程式碼核對，`origin/main` `55c8b825`；同日 #854 補追蹤架構與第 0 階段兩列（`4e8be7fe`） |
 | [DEMO_INDEX.md](DEMO_INDEX.md) | demo 索引（見上） |
 | [CODE_DOC_MAP_INACTIVE.md](CODE_DOC_MAP_INACTIVE.md) | 非現行部分（其他套件、D319 第一輪處理結果） |
 
@@ -63,6 +63,7 @@
 | 2026-11-30 | D448／[#843](https://github.com/Polalalabear/amidst/issues/843) | 以程式碼重查全部索引：新增 `DEMO_INDEX.md`、`LOCAL_DELETION_RECORD_20261130.md`；`CODE_DOC_MAP.md` 加 §5 執行入口、§6 評估與報告入口並修正 live-mode 列；搬 14 份已封存文件到 `docs/archive/{operations,engineering}/`（見 `CLEANUP_LEDGER.md`） | 本 PR（分支 `claude/feat-repo-tidy`） |
 | 2026-11-30 | [#849](https://github.com/Polalalabear/amidst/issues/849) | 8785 換 pin gate 腳本化（`scripts/demo_gate.py`、`configs/demo_gate_v1.json`）；pin 紀錄併為 `docs/operations/DEMO_8785_PIN.md`，逐次收據搬到 `docs/archive/operations/`；`DEMO_INDEX.md` §5、§6、`CODE_DOC_MAP.md` §5 更新，現行文件不再寫死 pin SHA | 本 PR（分支 `claude/feat-demo-pin-tidy`） |
 | 2026-11-30 | D453、D454／[#847](https://github.com/Polalalabear/amidst/issues/847) | `DEMO_8785_PIN.md` 記錄 pin `f382d9ba`；封存 `LOCAL_FOLDER_FINALIZE_20261115.md`、`DEMO_RUNBOOK_20261104.md`（`ARCHIVE` §10）；`DEMO_INDEX.md`、`EVENT_NAMES.md`、`LOCAL_ASSET_POLICY.md` 更新連結 | 收尾 PR（分支同上） |
+| 2026-11-30 | [#854](https://github.com/Polalalabear/amidst/issues/854) | 當日合併後的內文同步：追蹤架構三份文件併入第 0 階段結果與 D456 決定；`LOCAL_DELETION_RECORD_20261130.md` §3.5 加更正二；`CODE_DOC_MAP.md`、`DEMO_INDEX.md`、`docs/README.md`、`Q1Q5_PROGRESS.md`、`report/data/` 證據索引、E8／E8 Vega／E8b 重現文件等本機現況附註（逐檔見 `CLEANUP_LEDGER.md`）、AGENTS.md／CLAUDE.md | 本 PR（分支 `claude/docs-sync-20261130`） |
 
 ## 論文素材
 

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import io
 import json
 import re
@@ -41,6 +42,7 @@ E3PRE = "docs/evaluation/E3_PREREGISTRATION_20261122.md"
 Q13 = "docs/evaluation/Q1Q3_FUNCTIONAL_20_20261124.md"
 VEGA_RESULT = "report/data/e8_vega_results.json"
 DELREC = "docs/index/LOCAL_DELETION_RECORD_20261130.md"
+STAGE0 = "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md"
 E8B_LEDGER_ARCHIVE = "local/evidence/api-usage/archived-ledgers/e8b-oai-20261129/r1/ledger/usage.jsonl"  # local-ref-ignore (SHA-256 from the result file)
 NAME_E8B = "視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）"
 E8B_ARMS = (("OAI", "OpenAI gpt-6.1-terra"), ("QWEN7B", "Qwen2.5-VL-7B"))
@@ -506,7 +508,7 @@ def build_vega(H: list, L: list, E: list, C: list) -> list[dict]:
                   "source_path": VEGA_RESULT, "source_line": f"/{r}/source/run_zip_sha256"})
         if "score" in src:
             E.append({"experiment": "E8_VEGA", "local_path": src["score"], "kind": f"評分結果（{r}）",
-                      "sha256": src["score_sha256"], "count_size": "", "rebuildable": "可由評分器在 Mac 重算",
+                      "sha256": src["score_sha256"], "count_size": "", "rebuildable": "檔案仍在；重評要讀的 E3-C1、E3-C2 GT 原檔已刪除（D448），目前無法照原指令重算",
                       "source_path": VEGA_RESULT, "source_line": f"/{r}/source/score_sha256"})
     if "e8b" in json.loads((ROOT / VEGA_RESULT).read_text(encoding="utf-8")):
         build_e8b_tables(rows, L, E, C)  # appended after the Vega rows
@@ -758,18 +760,33 @@ def build_evidence():
         E.append({"experiment": exp, "local_path": path_rel, "kind": kind, "sha256": sha, "count_size": count_size,
                   "rebuildable": rebuild, "source_path": src, "source_line": ln})
 
+    # Local state after the 2026-11-30 cleanup (D448): a row may only say "deleted" when the folder is on that record.
+    for folder in ("e3-652-20261122", "e3-reappearances-20261122", "e6-run-20261127", "e8-offline-b-20261128",
+                   "e8-run-20261128-r1-codex", "neon-datapack-20261126"):
+        find(DELREC, f"`{folder}`")
+    catalog_sha = "930e85fec4362315d11cea86886f9d84ce6a5b0cee10dc3e7802c6db4b99c50d"
+    catalog_copy = "configs/evaluation/e3_live_cases_v1.json"
+    if hashlib.sha256((ROOT / catalog_copy).read_bytes()).hexdigest() != catalog_sha:
+        raise SystemExit(f"SOURCE MISMATCH: {catalog_copy!r} is no longer the deleted E3 catalog input")
+
     e("E3", "local/evidence/f4-658-20261122/MANIFEST.sha256", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
       "86899282f5e1d14a17a998c933d8f1407cc165042e0997b0d5ca414b66bc13a5", "407 files, 51 MB",
       "否（模型答案每次不同）", F4, "86899282f5e1d14a17a998c933d8f1407cc165042e0997b0d5ca414b66bc13a5")
     e("E3", "local/evidence/f4-658-20261122/report-v2.json", "file",  # local-ref-ignore (SHA-256 on the next line)
-      "3adb4fc738bdc3c984f5d3608cc85fb3bf720a5c719b3d1951e9d999d55e9be4", "", "可由執行檔離線重算", F4,
+      "3adb4fc738bdc3c984f5d3608cc85fb3bf720a5c719b3d1951e9d999d55e9be4", "",
+      "檔案仍在；原評分指令要讀已刪除（D448）的 E3 案例資料夾（凍結偵測索引與紀錄、須符合原雜湊的 GT），目前無法照原指令重算", F4,
       "3adb4fc738bdc3c984f5d3608cc85fb3bf720a5c719b3d1951e9d999d55e9be4")
     e("E3", "local/evidence/e3-652-20261122/inputs/e3_live_cases_v1.json", "file",  # local-ref-ignore (SHA-256 on the next line)
-      "930e85fec4362315d11cea86886f9d84ce6a5b0cee10dc3e7802c6db4b99c50d", "", "凍結輸入", F4,
+      catalog_sha, "", f"已刪除（D448）；同內容檔在 {catalog_copy}", F4,
       "930e85fec4362315d11cea86886f9d84ce6a5b0cee10dc3e7802c6db4b99c50d")
     e("E3", "local/evidence/e3-reappearances-20261122/MANIFEST.json", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
-      "5eac93379533485e754f29ebf54f409e7992bd551db822ab6aeea2022aa78517", "", "凍結輸入", F4,
+      "5eac93379533485e754f29ebf54f409e7992bd551db822ab6aeea2022aa78517", "",
+      "已刪除（D448），原檔無法重建；E3 GT 另有重建檔（非原檔，見下一列）", F4,
       "5eac93379533485e754f29ebf54f409e7992bd551db822ab6aeea2022aa78517")
+    e("E3", "local/evidence/e3-gt-rebuilt-20261130/MANIFEST.json", "MANIFEST（E3 GT 重建檔，非原檔）",  # local-ref-ignore (SHA-256 on the next line)
+      "95ae62491f105a29e3f0858e6a06c1d32df1b673a4b23121f92fb3309b7db70e", "19 files, 4,561,284 B",
+      "可用 scripts/evaluation/e3_gt_rebuild.mjs 重新產生（MANIFEST 記 commit 等環境資訊，改變時其雜湊不同）", STAGE0,
+      "95ae62491f105a29e3f0858e6a06c1d32df1b673a4b23121f92fb3309b7db70e")
     e("E5", "local/evidence/e5-20261123/MANIFEST.sha256", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
       "f2afea147029affad9bcf5718b94eab29ee16163e9fc6938b6e0ffeecd2a5f3e", "53 lines", "否（重跑要付費）", E5,
       "f2afea147029affad9bcf5718b94eab29ee16163e9fc6938b6e0ffeecd2a5f3e")
@@ -777,11 +794,12 @@ def build_evidence():
       "5b389e3bb5733e5ad2277fee5586ca3505758d1c85093b64981792a2cb6e5fe8", "21 lines", "否（重跑要付費）", E5,
       "5b389e3bb5733e5ad2277fee5586ca3505758d1c85093b64981792a2cb6e5fe8")
     e("E5", "local/evidence/e6-run-20261127/aol_zero_latency_rescore.json", "file",  # local-ref-ignore (SHA-256 on the next line)
-      "4401daaaaf9bf93377365a4e2bfb020206456b1a20a33d73cf644741c4a94e04", "", "可用記錄的指令重建", RUN732,
+      "4401daaaaf9bf93377365a4e2bfb020206456b1a20a33d73cf644741c4a94e04", "",
+      "已刪除（D448）；原指令要讀的資料包 neon-datapack-20261126（含 AOL.k1.json、凍結偵測與釘選 GT）也已刪除，目前無法重建", RUN732,
       "4401daaaaf9bf93377365a4e2bfb020206456b1a20a33d73cf644741c4a94e04")
     e("E6", "local/evidence/cx-e6-717-20261124/MANIFEST", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
       "c584905a14b9f1c9684d0068e0f8d068ce984a92113648377409a0b7eba4926f", "39 files, 28,089,295 bytes",
-      "可由凍結輸入重製（人工判讀除外）", E6ANS, "c584905a14b9f1c9684d0068e0f8d068ce984a92113648377409a0b7eba4926f")
+      "本機找不到（不在 D448 刪除清單，移除時間 UNKNOWN）；重製要讀的 E3 資料夾已刪除，目前無法重建", E6ANS, "c584905a14b9f1c9684d0068e0f8d068ce984a92113648377409a0b7eba4926f")
     e("E6", "local/evidence/e6-formal-20261127/MANIFEST.sha256", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
       "e929713224851394bca1adaea0008eb0076169f9b8265528a79131c3eda44efc", "118 MB, 14 901 files", "否（重錄屬偏離）",
       E6REC, "e929713224851394bca1adaea0008eb0076169f9b8265528a79131c3eda44efc")
@@ -798,16 +816,18 @@ def build_evidence():
       "file", "2e23f37a3d879c7c4962c56051c70a6e3300bdf9993de469bc1cdd6ea798b3cb", "", "否（GPU 答案非逐位元相同）",
       E7, "2e23f37a3d879c7c4962c56051c70a6e3300bdf9993de469bc1cdd6ea798b3cb")
     e("E7", "local/evidence/e8-offline-b-20261128/e8_w2_offline_baselines.json", "file",  # local-ref-ignore (SHA-256 on the next line)
-      "7cd069bcf065da71c2e72fcfe580a9caa7c6243c68932fd7a82979aa76a79878", "", "可用腳本重建", E7,
+      "7cd069bcf065da71c2e72fcfe580a9caa7c6243c68932fd7a82979aa76a79878", "",
+      "已刪除（D448）；腳本要讀的 E3 資料夾也已刪除，目前無法重建", E7,
       "7cd069bcf065da71c2e72fcfe580a9caa7c6243c68932fd7a82979aa76a79878")
     e("E8", "$AMIDST_ARTIFACTS/e8-run-20261128-r1/MANIFEST", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
       "fc0045b54d7cde96884588328119edd73cab1c0b9815d39191696c0a9bc239cb", "76 files, 21,496,299 B",
-      "否（GPU 推論不保證逐位元重建）", E8R, "fc0045b54d7cde96884588328119edd73cab1c0b9815d39191696c0a9bc239cb")
-    e("E8", "local/evidence/e8-pack-20261128/pack/MANIFEST", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
-      "e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be", "2,873 files, 85,483,067 B", "可重建",
-      E8R, "e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be")
+      "否（GPU 推論不保證逐位元重建；2026-11-30 本機找不到原匯出）", E8R, "fc0045b54d7cde96884588328119edd73cab1c0b9815d39191696c0a9bc239cb")
+    e("E8", "local/evidence/e8-pack-20261128/pack/MANIFEST.sha256", "MANIFEST",  # local-ref-ignore (SHA-256 on the next line)
+      "e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be", "2,873 files, 85,483,067 B",
+      "檔案仍在；照原指令從來源重建要讀已刪除的 E3 資料夾（D448），目前無法重建", E8R, "e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be")
     e("E8", "local/evidence/e8-run-20261128-r1-codex/score/E8_RESULTS_20261128.json", "file",  # local-ref-ignore (SHA-256 on the next line)
-      "5111298bd48c33cc67f88810fc86fb4b84176c549f602eab523a359e9716f55e", "191,187 B", "可用評分指令重評", E8R,
+      "5111298bd48c33cc67f88810fc86fb4b84176c549f602eab523a359e9716f55e", "191,187 B",
+      "已刪除（D448）；重評要讀的 E8 r1 原匯出本機找不到、E3 GT 原檔已刪除，目前無法重評", E8R,
       "5111298bd48c33cc67f88810fc86fb4b84176c549f602eab523a359e9716f55e")
     return E
 
