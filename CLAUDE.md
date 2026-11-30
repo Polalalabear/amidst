@@ -37,6 +37,8 @@ When the user asks for a handoff, the coordinator first lists all work, grouped 
 
 ## Neon through the `agy` CLI（使用者 2026-11-29，D429）
 
+> **2026-11-30 起暫停使用（D450）：** 使用者說 Neon 能用之前，審查與輔助一律用下一節的 Codex CLI（D446 用法），包括下面「Review flow」裡原本由 Claude 子 session 或 Neon 做的審查；由 Opus 裁定的條件不變。本節規則在使用者說恢復後適用。
+
 Neon (Gemini, the Antigravity CLI `agy`, already signed in on this Mac) can do any work a Claude sub-session can: formal reviews and re-reviews, merges after an APPROVE with CI green (D305), status and #93 updates, report backfills and file-writing tasks. Claude calls it directly from Bash; the user does not have to relay anything.
 
 - Headless command (flags before `-p`, because `-p` takes the next word as its prompt):
