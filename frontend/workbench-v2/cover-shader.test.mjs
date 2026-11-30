@@ -17,12 +17,10 @@ function fakeGl({linkOk = true} = {}) {
   };
   return {gl, calls};
 }
-function env({webgl = true, reduced = false, hidden = false, linkOk = true} = {}) {
+function env({webgl = true, reduced = false, linkOk = true} = {}) {
   const {gl, calls} = fakeGl({linkOk});
   const host = {dataset: {}, children: [], clientWidth: 1600, clientHeight: 900, prepend(c) { this.children.unshift(c); c.parent = this; }};
   const doc = {
-    visibilityState: hidden ? 'hidden' : 'visible', listeners: {},
-    addEventListener(t, f) { this.listeners[t] = f; }, removeEventListener(t) { delete this.listeners[t]; },
     createElement: () => ({
       width: 0, height: 0, clientWidth: 1600, clientHeight: 900, attrs: {},
       setAttribute(k, v) { this.attrs[k] = v; }, addEventListener() {},
@@ -54,7 +52,6 @@ test('#863 cover shader: stop (leaving the cover) cancels the loop, loses the co
   s.start(); assert.equal(e.queue.size, 1);
   assert.equal(s.stop(), 'idle');
   assert.equal(e.queue.size, 0); assert.equal(e.calls.lost, 1); assert.equal(e.host.children.length, 0); assert.equal(s.canvas, null);
-  assert.equal(e.doc.listeners.visibilitychange, undefined);
   assert.equal(s.start(), 'on'); assert.equal(e.host.children.length, 1); // re-entering the cover builds a fresh context
   s.destroy(); assert.equal(e.calls.lost, 2);
 });
@@ -64,11 +61,11 @@ test('#863 cover shader: prefers-reduced-motion draws one static frame and never
   assert.equal(s.start(), 'static'); assert.equal(e.calls.draw, 1); assert.equal(e.queue.size, 0);
 });
 
-test('#863 cover shader: hidden tab pauses, visible again resumes', () => {
-  const e = env({hidden: true}); const s = createCoverShader({host: e.host, win: e.win, doc: e.doc});
-  assert.equal(s.start(), 'paused'); assert.equal(e.queue.size, 0);
-  e.doc.visibilityState = 'visible'; e.doc.listeners.visibilitychange();
-  assert.equal(s.state, 'on'); assert.equal(e.queue.size, 1);
+test('#863 cover shader: draws only from requestAnimationFrame (suspended by the browser in hidden tabs)', () => {
+  const e = env(); const s = createCoverShader({host: e.host, win: e.win, doc: e.doc});
+  s.start(); assert.equal(e.calls.draw, 0); assert.equal(e.queue.size, 1);
+  e.tick(0); assert.equal(e.calls.draw, 1); assert.equal(e.queue.size, 1);
+  s.stop(); e.tick(100); assert.equal(e.calls.draw, 1);
 });
 
 test('#863 cover shader: no WebGL or a failed link leaves the original CSS background', () => {

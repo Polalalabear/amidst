@@ -4,7 +4,7 @@
 // loop, loses the WebGL context and removes the canvas. Fallbacks keep the original CSS look (.ui-glow):
 // - no WebGL (or shader compile failure): nothing is inserted, data-shader="off";
 // - prefers-reduced-motion: one static frame, no animation loop;
-// - hidden tab: the loop pauses until the page is visible again.
+// - hidden tab: browsers suspend requestAnimationFrame in background tabs, so the loop draws nothing there.
 // GPU load is kept low by drawing at reduced resolution (RENDER_SCALE) and at most MAX_FPS frames per second.
 
 export const RENDER_SCALE = 0.5;
@@ -77,10 +77,8 @@ export function createCoverShader({host, win = globalThis, doc = globalThis.docu
     if (raf) { win.cancelAnimationFrame?.(raf); raf = 0; }
     if (!running || !gl) return;
     if (reduced()) { draw(STATIC_TIME); setState('static'); return; }
-    if (doc?.visibilityState === 'hidden') { setState('paused'); return; }
     setState('on'); raf = win.requestAnimationFrame(frame);
   }
-  const onVisibility = () => loop();
   const onMotion = () => loop();
   const onResize = () => { if (running && reduced()) draw(STATIC_TIME); };
 
@@ -88,7 +86,7 @@ export function createCoverShader({host, win = globalThis, doc = globalThis.docu
     if (!host || !doc?.createElement || typeof win.requestAnimationFrame !== 'function') return false;
     canvas = doc.createElement('canvas');
     canvas.className = 'ui-cover-shader'; canvas.setAttribute('aria-hidden', 'true');
-    const opts = {alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power', preserveDrawingBuffer: false};
+    const opts = {alpha: false, antialias: false, stencil: false, powerPreference: 'low-power', preserveDrawingBuffer: false};
     let ctx = null;
     try { ctx = canvas.getContext('webgl', opts) ?? canvas.getContext('experimental-webgl', opts); } catch { ctx = null; }
     if (!ctx) { canvas = null; return false; }
@@ -111,7 +109,6 @@ export function createCoverShader({host, win = globalThis, doc = globalThis.docu
     if (running) return state;
     if (!init()) { setState('off'); return state; }
     running = true; t0 = win.performance?.now?.() ?? Date.now(); lastDraw = -Infinity;
-    doc.addEventListener?.('visibilitychange', onVisibility);
     mq?.addEventListener?.('change', onMotion);
     win.addEventListener?.('resize', onResize);
     loop();
@@ -120,7 +117,6 @@ export function createCoverShader({host, win = globalThis, doc = globalThis.docu
   function stop() {
     running = false;
     if (raf) { win.cancelAnimationFrame?.(raf); raf = 0; }
-    doc?.removeEventListener?.('visibilitychange', onVisibility);
     mq?.removeEventListener?.('change', onMotion);
     win.removeEventListener?.('resize', onResize);
     if (gl) { try { gl.getExtension?.('WEBGL_lose_context')?.loseContext(); } catch { /* already lost */ } }
