@@ -191,7 +191,7 @@ def test_poster_and_slides_quote_the_summary_numbers(where: str) -> None:
 
 def test_conclusions_are_narrative_paragraphs() -> None:
     poster = POSTER_HTML.read_text(encoding="utf-8")
-    block = re.search(r'<section class="card conclusion">(.*?)</section>', poster, flags=re.S).group(1)
+    block = re.search(r'<section class="card grow conclusion">(.*?)</section>', poster, flags=re.S).group(1)
     # poster conclusion: findings / contribution / outlook, plain text (no bold, no numbering)
     assert [h for h in re.findall(r"<h3>([^<]*)</h3>", block)] == ["實驗發現", "研究貢獻", "未來展望"]
     assert "<strong>" not in block and "<b>" not in block and "＿" not in block
