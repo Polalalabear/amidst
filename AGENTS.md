@@ -35,6 +35,8 @@ This is an engineering demo, not identity, physical-safety, or formal research a
 - [A4/B4 scenario cards v1](https://github.com/Polalalabear/amidst/pull/253) (D89; `docs/evaluation/R004_A4B4_SCENARIO_CARDS_V1.md` once #253 merges)
 - [Progress guide](docs/operations/Q1Q5_PROGRESS.md)
 - [Latest coordinator handoff (2026-11-30)](docs/agents/COORDINATOR_HANDOFF_20261130.md)
+- [Tracking architecture](docs/specs/TRACKING_ARCHITECTURE.md) — core document (user, 2026-11-30): Line 2 research design in which a world-coordinate belief answers Q4/Q5; not implemented, and the product specification, development rules and contracts win on conflict. Project reuse map and minimal path: [reuse map](docs/evaluation/TRACKING_ARCHITECTURE_REUSE_MAP_20261130.md); stage 0 record: [tracker-first redesign §7–§8](docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md)
+- [8785 demo pin](docs/operations/DEMO_8785_PIN.md) — the only source for the current pin and the pin-switch procedure (D453)
 - [Report deliverable spec (D424)](docs/specs/REPORT_DELIVERABLE_SPEC.md) — poster, written report format and the experiment data pack (`report/`)
 - [E6 plan (D377)](docs/evaluation/E6_PLAN_20261124.md) — current experiment plan: P1/P2, R-N arm, Holm, data separation, staged review
 - [Task board and decision log #93](https://github.com/Polalalabear/amidst/issues/93)
