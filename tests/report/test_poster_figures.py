@@ -16,7 +16,7 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FIGURES_DIR = REPO_ROOT / "report" / "figures"
 DECK_DIR = REPO_ROOT / "report" / "slides" / "slides" / "amidst-q1q5"
-POSTER_HTML = REPO_ROOT / "report" / "poster" / "poster_a0.html"
+POSTER_HTML = REPO_ROOT / "report" / "poster" / "poster_a1.html"
 SCREENSHOT_DIR = POSTER_HTML.parent / "screenshots"
 SUMMARY_INPUT = FIGURES_DIR / "hard_case_summary_input.json"
 VEGA_RESULTS = REPO_ROOT / "report" / "data" / "e8_vega_results.json"
@@ -156,11 +156,8 @@ def test_poster_and_slides_quote_the_summary_numbers(where: str) -> None:
     values = DATA["insight_numbers"]
     expected = [
         f"{ARMS[('hard16', 'rule')]['follow_rate']:.1%}",
-        "這個題目設計下，本機模型輸給規則",
         "探索性",
         "身分",
-        "尚未全部實作",
-        "尚未實作",
     ]
     if where == "poster":
         # the approved poster conclusion: attach / takeover / real-latency numbers and the "not verified" labels
@@ -170,12 +167,19 @@ def test_poster_and_slides_quote_the_summary_numbers(where: str) -> None:
             f"{ARMS[('hard16', 'api_attached')]['wrong_person_s']} 秒",
             f"{ARMS[('hard16', 'api_simlive')]['follow_rate']:.1%}",
             "55～57",
-            "構想，尚未驗證",
-            "展望",
+            "未驗證",
+            "未來展望",
+            "實驗發現",
+            "研究貢獻",
+            "數位孿生",
+            "未接真實場域",
         ]
         assert 'content="UNCONFIRMED"' in POSTER_HTML.read_text(encoding="utf-8")
     else:
         expected += [
+            "這個題目設計下，本機模型輸給規則",
+            "尚未全部實作",
+            "尚未實作",
             "改良後仍未證實優於現有規則",
             f"{ARMS[('hard16', 'api_simlive')]['lost_s']} 秒",
             f"{ARMS[('fair28', 'qwen3b')]['lost_s']} 秒",
@@ -185,17 +189,18 @@ def test_poster_and_slides_quote_the_summary_numbers(where: str) -> None:
         ]
     for token in expected:
         assert token in text, f"{where} is missing {token!r}"
-    for forbidden in ("不可能優於規則", "laya 不行"):
+    for forbidden in ("不可能優於規則", "laya 不行", "可重現", "視覺判斷錯誤", "三組都最高", "均最高"):
         assert forbidden not in text
 
 
 def test_conclusions_are_narrative_paragraphs() -> None:
     poster = POSTER_HTML.read_text(encoding="utf-8")
-    block = re.search(r'<section class="card grow conclusion">(.*?)</section>', poster, flags=re.S).group(1)
-    # the poster conclusion is one plain continuous paragraph (no bold, no list, no numbering)
-    paragraphs = re.findall(r'<p class="essay">([^<]*)</p>', block)
-    assert len(paragraphs) == 1 and not re.search(r"[一二三四五]、|\(\w\)", paragraphs[0])
-    assert "<li" not in block and "＿" not in block and "<strong>" not in block and "<b>" not in block
+    block = re.search(r'<section class="card conclusion">(.*?)</section>', poster, flags=re.S).group(1)
+    # poster conclusion: findings / contribution / outlook, plain text (no bold, no numbering)
+    assert [h for h in re.findall(r"<h3>([^<]*)</h3>", block)] == ["實驗發現", "研究貢獻", "未來展望"]
+    assert "<strong>" not in block and "<b>" not in block and "＿" not in block
+    for title in re.findall(r"<h1>([^<]*)</h1>", poster):
+        assert title == "Agent AI 驅動之智慧監控數位孿生系統" and "Amidst" not in title
     page = json.loads((DECK_DIR / "content.json").read_text(encoding="utf-8"))["pages"][-1]
     assert page["kicker"] == "結論與限制" and page["layout"] == "narrative"
     assert len(page["paragraphs"]) >= 3
@@ -240,7 +245,7 @@ def test_reader_facing_text_has_no_work_codes(where: str) -> None:
 def test_work_code_pattern_catches_codes_and_allows_product_names() -> None:
     for code in ("#734", "PR", "D424", "E6", "H8a", "P2", "X12", "AO-L", "B1", "laya_typed", "Q5", "r2", "issue"):
         assert WORK_CODES.search(f"見 {code} 紀錄"), code
-    for name in ("Qwen2.5-VL 3B／7B", "RT-DETR", "SHA-256", "2D／3D", "gpt-6.1-terra", "A0", "QR", "Laya 文字版 B", "p95",
+    for name in ("Qwen2.5-VL 3B／7B", "RT-DETR", "SHA-256", "2D／3D", "gpt-6.1-terra", "A1", "QR", "Laya 文字版 B", "p95",
                  "Vega 0.8B", "NVIDIA L4"):
         assert not WORK_CODES.search(name), name
 
@@ -277,7 +282,7 @@ def test_poster_and_slides_quote_the_vision_patrol_results(where: str) -> None:
     for token in expected:
         assert token in text, f"{where} is missing {token!r}"
     for stale in ("進行中", "實驗中", "結果待補"):
-        assert stale not in text, f"{where} still says {stale!r}"
+        assert stale not in text.replace("（進行中）", ""), f"{where} still says {stale!r}"  # the outlook's own work in progress
     assert VEGA["stop_rule"] == "STOP" and run["categories_1hz_total"]["CORRECT"] == 0
 
 
@@ -342,7 +347,7 @@ def test_committed_vega_results_fill_the_chart(tmp_path: Path) -> None:
         assert arm["follow_rate"] == m["follow_rate"] and arm["lost_s"] == m["lost_s"]
         assert arm["wrong_camera_s"] == m["wrong_camera_s"]
         assert arm["wrong_person_s"] == m["wrong_person_only_s"] + m["wrong_camera_s"]
-    assert "假設即時" in block["arms"][3]["label"]
+    assert block["arms"][3]["id"] == "OAI" and "假設即時" in block["arms"][3]["label"]
     assert block["state_text"] == "（測試後停止）"
     assert "其中 3 段" in block["title"] and "120 秒" in block["note"]
     _, meta = poster_figures.build_all(SUMMARY_INPUT, tmp_path / "out", VEGA_RESULTS)
