@@ -122,12 +122,62 @@ def test_colour_mismatch_is_penalised():
     assert a['p_assign'][0][0] < 0.5 < b['p_assign'][0][0]
 
 
-def test_beam_is_exact_when_small_and_flags_truncation_when_cut():
-    preds = [pred((i, 0)) for i in range(4)]            # 4 x 4 -> 209 joint hypotheses < 500
-    obs = [obs_at((i + 0.1, 0)) for i in range(4)]
-    assert not N.association(preds, obs, P)['truncated']
-    narrow = dict(P, beam_width=3)
-    assert N.association(preds, obs, narrow)['truncated']
+def brute_force(miss, ratio, M):
+    """All joint hypotheses by plain enumeration (the definition)."""
+    import itertools
+    K = len(miss)
+    pa, pm, pu, Z = [[0.0] * M for _ in range(K)], [0.0] * K, [0.0] * M, 0.0
+    for asg in itertools.product(range(-1, M), repeat=K):
+        taken = [a for a in asg if a >= 0]
+        if len(taken) != len(set(taken)):
+            continue
+        w = 1.0
+        for i, a in enumerate(asg):
+            w *= miss[i] if a < 0 else ratio[i][a]
+        Z += w
+        for i, a in enumerate(asg):
+            if a < 0:
+                pm[i] += w
+            else:
+                pa[i][a] += w
+        for j in set(range(M)) - set(taken):
+            pu[j] += w
+    return [[x / Z for x in r] for r in pa], [x / Z for x in pm], [x / Z for x in pu]
+
+
+def test_exact_solver_equals_plain_enumeration():
+    preds = [pred((0, 0)), pred((0.8, 0.2), q=0.4), pred((5, 5), q=0.1), pred((0.3, 1.0), color='blue')]
+    obs = [obs_at((0.4, 0)), obs_at((1.0, 0.1)), obs_at((4.0, 5.0)), obs_at((0.3, 1.1), 'blue')]
+    miss, ratio, _ = N.pair_weights(preds, obs, P)
+    want = brute_force(miss, ratio, len(obs))
+    got = N.solve_exact(miss, ratio, len(obs))
+    for x, y in zip(want[0], got[0]):
+        assert x == pytest.approx(y, rel=1e-9, abs=1e-12)
+    assert want[1] == pytest.approx(got[1]) and want[2] == pytest.approx(got[2])
+    full = N.association(preds, obs, P)
+    assert np.allclose(full['p_assign'], got[0]) and not full['truncated']
+
+
+def test_components_split_far_apart_groups_and_pruning_rule():
+    nore = dict(P, reentry_per_tick=0.0)
+    preds = [pred((0, 0)), pred((50, 50))]
+    obs = [obs_at((0.2, 0)), obs_at((50.1, 50.0))]
+    miss, ratio, _ = N.pair_weights(preds, obs, nore)
+    assert sorted(N.components(miss, ratio, 2)) == [([0], [0]), ([1], [1])]
+    a = N.association(preds, obs, nore)
+    assert a['n_components'] == 2 and a['max_component_obs'] == 1 and a['p_assign'][0][1] == 0.0
+    miss, ratio, _ = N.pair_weights(preds, obs, P)           # with re-entry every person can claim every observation
+    assert len(N.components(miss, ratio, 2)) == 1
+
+
+def test_beam_fallback_only_for_a_large_component_and_is_flagged(monkeypatch):
+    preds = [pred((i, 0)) for i in range(5)]
+    obs = [obs_at((i + 0.1, 0)) for i in range(5)]
+    assert not N.association(preds, obs, P)['truncated']                      # 5 x 5 = 1,546 hypotheses: exact now
+    assert N.association(preds, obs, dict(P, beam_width=3), solver='beam')['truncated']
+    monkeypatch.setattr(N, 'EXACT_MAX_OBS', 2)
+    a = N.association(preds, obs, dict(P, beam_width=3))
+    assert a['truncated'] and a['beam_components'] == 1
 
 
 def test_no_tracks_or_no_observations():
@@ -318,3 +368,31 @@ def test_nothing_under_src_or_the_demo_imports_the_tracker():
     if serve.is_file():
         assert 'tracker_n1' not in serve.read_text()
     assert hits == []
+
+
+def test_computation_constants_equal_the_addendum():
+    doc = (ROOT / 'docs' / 'evaluation' / 'TRACKER_N1_20261130.md').read_text()
+    blocks = [json.loads(b) for b in re.findall(r'```json\n(.*?)\n```', doc, re.S)]
+    consts = next(b['computation_constants'] for b in blocks if 'computation_constants' in b)
+    assert consts == {'EXACT_MAX_OBS': N.EXACT_MAX_OBS, 'PRUNE_RATIO': N.PRUNE_RATIO}
+
+
+def test_entry_b_verdict_follows_the_preregistered_thresholds():
+    import tracker_n1_eval as EV
+    b1 = {'visible': 1000, 'correct': 750, 'wrong': 650, 'same_color': 220, 'false_lock': 580}
+    good = dict(b1, wrong=520, same_color=100, correct=750, false_lock=580)
+    assert EV.verdict(good, b1)['verdict'] == 'EFFECTIVE'
+    edge = dict(good, wrong=520)                                   # exactly 0.8 x B1 passes C1
+    assert EV.verdict(edge, b1)['C1_wrong_person_le_0.8_b1']
+    assert not EV.verdict(dict(good, wrong=521), b1)['C1_wrong_person_le_0.8_b1']
+    assert not EV.verdict(dict(good, correct=729), b1)['C3_follow_rate_ge_b1_minus_2pt']    # -2.1 points
+    assert EV.verdict(dict(good, correct=730), b1)['C3_follow_rate_ge_b1_minus_2pt']       # exactly -2.0 points
+    more_lock = dict(good, false_lock=581)
+    v = EV.verdict(more_lock, b1)
+    assert not v['C4_false_lock_le_b1'] and v['C5_wrong_plus_false_lock_le_b1'] and v['verdict'] == 'PARTIAL'
+    both_bad = dict(good, wrong=650, same_color=220, false_lock=700)
+    assert EV.verdict(both_bad, b1)['verdict'] == 'NOT_EFFECTIVE'
+    safe_only = dict(b1, wrong=649, false_lock=500)
+    assert EV.verdict(safe_only, b1)['verdict'] == 'PARTIAL'
+    with pytest.raises(SystemExit):
+        EV.verdict(dict(good, visible=999), b1)
