@@ -262,6 +262,7 @@ class LatexPaper(B.Paper):
         return f"圖 {number}"
 
     def tab(self, caption: str, header, rows, widths=None, size=10.5, source: str = ""):
+        rows = [[B._disp(c) for c in r] for r in rows]
         self.tab_n += 1
         number = f"{self.chapter}.{self.tab_n}"
         self.longtable(header, rows, widths, size, caption=rf"\caption{{{tex(caption)}}}{self.label('tab', number)}")

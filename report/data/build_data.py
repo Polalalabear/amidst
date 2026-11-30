@@ -768,7 +768,7 @@ def build_tracking():
     cite("trk.s0.same_color_share", 97.8, STAGE0, "**同色混淆 97.8%**")
     cite("trk.s0.fl_total_s", 117.2, STAGE0, "**盲區誤鎖 117.2 s**")
     cite("trk.s0.fl_same_color_share", 92.3, STAGE0, "盲區誤鎖 92.3% 是鎖在同色的 A 或 B")
-    cite("trk.s0.fl_carried_share", 58.0, STAGE0, "58.0% 是從前一個錯誤延續過來的")
+    cite("trk.s0.fl_from_prior_error_share", 58.0, STAGE0, "58.0% 是從前一個錯誤延續過來的")
     cite("trk.s0.wc_total_s", 84.4, STAGE0, "**錯鏡 84.4 s**")
     cite("trk.s0.wc_toofast_share", 2.6, STAGE0, "| `TOO_FAST` | 2.2 | 2.6% |")
     c, ln = row(STAGE0, "完美 oracle（門檻用）", after="### 8.2 (b) N4")
@@ -803,6 +803,7 @@ def build_tracking():
         table_cite(f"trk.closed.{key}", N6DOC, ln, f)
     cite("trk.closed.b1.wp_plus_fl_s", 247.4, N6DOC, "B1 247.4、`B1+N6b` 274.8、`B1+N6a+N6b` 286.4")
     cite("trk.closed.both.wp_plus_fl_s", 286.4, N6DOC, "B1 247.4、`B1+N6b` 274.8、`B1+N6a+N6b` 286.4")
+    cite("trk.closed.pair.wp_plus_fl_s", 277.2, N6DOC, "`B1+N5` 277.2、oracle 101.2 s")
 
     # pairwise comparison and confidence
     c, ln = row(N6DOC, "ECE", after="### 13.1" if False else "## 13. N5 與判定")
