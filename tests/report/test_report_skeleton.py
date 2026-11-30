@@ -112,7 +112,7 @@ def test_poster_is_a1_portrait_and_shares_figures() -> None:
     assert poster_html.count('<div class="frame">QR</div>') == 2
     assert "展示影片" in poster_html and "GitHub" in poster_html
     assert poster_html.count('<div class="column">') == 2
-    assert poster_html.count('<section class="card') == 5, "three blocks on the left, two on the right"
+    assert poster_html.count("<section class=\"card") == 6, "three blocks on the left, three on the right"
     assert "UNCONFIRMED" in poster_html
 
 

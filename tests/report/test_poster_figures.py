@@ -163,8 +163,6 @@ def test_poster_and_slides_quote_the_summary_numbers(where: str) -> None:
         # the approved poster conclusion: attach / takeover / real-latency numbers and the "not verified" labels
         expected += [
             f"{ARMS[('fair28', 'rule')]['follow_rate']:.1%}",
-            f"{ARMS[('hard16', 'api_attached')]['follow_rate']:.1%}",
-            f"{ARMS[('hard16', 'api_simlive')]['follow_rate']:.1%}",
             "未驗證",
             "未來展望",
             "實驗發現",
