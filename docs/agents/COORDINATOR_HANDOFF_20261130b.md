@@ -102,7 +102,7 @@
 ## 4. 待使用者（不阻擋）與協調規則
 - E3 原始 GT 與 14 段影格有沒有備份（例如 Windows 機）？目前用重建版。
 - 換 pin 後的 AC1–AC8 人工走查要不要做。
-- E8 r1 原匯出（`$AMIDST_ARTIFACTS/e8-run-20261128-r1/`）與 `local/evidence/cx-e6-717-20261124/` 本機找不到，也不在 D448 刪除清單；雲端副本 UNKNOWN。
+- E8 r1 原匯出（`$AMIDST_ARTIFACTS/e8-run-20261128-r1/`）與 `local/evidence/cx-e6-717-20261124/` 本機找不到（SHA-256 不適用），也不在 D448 刪除清單；雲端副本 UNKNOWN。
 - 規則提醒：子 session 不自行輪詢 CI；協調者收到回報時查一次 `gh pr checks` 再通知合併。`AGENTS.md`、`CLAUDE.md`、`Q1Q5_PROGRESS.md` 等受保護檔改動要在 `configs/architecture/authority_pins_v1.json` 追加收據（照 #839／#853／#855）。
 
 ## 5. 與派工內容不同之處（照實際狀態寫）
