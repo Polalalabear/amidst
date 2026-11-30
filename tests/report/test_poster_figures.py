@@ -164,9 +164,8 @@ def test_poster_and_slides_quote_the_summary_numbers(where: str) -> None:
         expected += [
             f"{ARMS[('fair28', 'rule')]['follow_rate']:.1%}",
             "未驗證",
-            "未來展望",
+            "貢獻與展望",
             "實驗發現",
-            "研究貢獻",
             "數位孿生",
             "未接真實場域",
         ]
@@ -193,7 +192,7 @@ def test_conclusions_are_narrative_paragraphs() -> None:
     poster = POSTER_HTML.read_text(encoding="utf-8")
     block = re.search(r'<section class="card grow conclusion">(.*?)</section>', poster, flags=re.S).group(1)
     # poster conclusion: findings / contribution / outlook, plain text (no bold, no numbering)
-    assert [h for h in re.findall(r"<h3>([^<]*)</h3>", block)] == ["實驗發現", "研究貢獻", "未來展望"]
+    assert [h for h in re.findall(r"<h3>([^<]*)</h3>", block)] == ["實驗發現", "貢獻與展望"]
     assert "<strong>" not in block and "<b>" not in block and "＿" not in block
     for title in re.findall(r"<h1>([^<]*)</h1>", poster):
         assert title == "Agent AI 驅動之智慧監控數位孿生系統" and "Amidst" not in title

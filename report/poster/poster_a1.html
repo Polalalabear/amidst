@@ -16,18 +16,18 @@
     font-family: "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", Inter, sans-serif; }
   .poster { width: 594mm; height: 841mm; padding: 10.6mm 12.02mm 10.6mm; display: flex; flex-direction: column; gap: 5.66mm; }
 
-  header { height: 67.87mm; background: var(--navy); color: #fff; border-radius: 4.24mm; padding: 6.36mm 8.48mm;
+  header { height: 60mm; background: var(--navy); color: #fff; border-radius: 4.24mm; padding: 6.36mm 8.48mm;
     position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
     text-align: center; }
-  .titles { width: 100%; padding-top: 4.24mm; }
-  h1 { font-size: 55.15pt; line-height: 1.15; font-weight: 600; letter-spacing: 0.35pt; }
-  .subtitle { font-size: 28.28pt; line-height: 1.25; color: #cfe0f8; margin-top: 1.41mm; }
+  .titles { width: 100%; padding-top: 0.5mm; }
+  h1 { font-size: 52pt; line-height: 1.15; font-weight: 600; letter-spacing: 0.35pt; }
+  .subtitle { font-size: 26pt; line-height: 1.25; color: #cfe0f8; margin-top: 1.41mm; }
   .meta { display: flex; justify-content: center; gap: 7.78mm; font-size: 18.38pt; color: #fff; align-items: flex-end; }
   .meta span { display: flex; align-items: flex-end; gap: 2.12mm; white-space: nowrap; }
   .blank { display: inline-block; width: 38.88mm; border-bottom: 0.99pt solid #9fb4d8; height: 1.1em; }
   .qr-set { position: absolute; top: 6.36mm; right: 6.36mm; display: flex; gap: 3.53mm; }
-  .qr { width: 46.66mm; display: flex; flex-direction: column; align-items: center; gap: 1.41mm; }
-  .qr .frame { width: 46.66mm; height: 46.66mm; background: #fff; border-radius: 2.12mm; border: 1.77pt dashed #8a8983;
+  .qr { width: 38mm; display: flex; flex-direction: column; align-items: center; gap: 1.41mm; }
+  .qr .frame { width: 38mm; height: 38mm; background: #fff; border-radius: 2.12mm; border: 1.77pt dashed #8a8983;
     display: flex; align-items: center; justify-content: center; font-size: 33.94pt; font-weight: 600; color: #8a8983; }
   .qr .caption { font-size: 15.55pt; font-weight: 600; }
 
@@ -55,16 +55,16 @@
   td { color: var(--ink-2); }
   tr:last-child th, tr:last-child td { border-bottom: 0.71pt solid var(--line); }
 
-  .shots { display: grid; grid-template-columns: repeat(2, 40mm); justify-content: center; gap: 1.2mm 4mm; }
+  .shots { display: grid; grid-template-columns: repeat(2, 56mm); justify-content: center; gap: 1.2mm 4mm; }
   .shots figure { width: auto; margin: 0; }
   .shots img { width: 100%; height: auto; border-radius: 1.41mm; }
   .shots figcaption { font-size: 13.5pt; line-height: 1.35; color: var(--ink-2); margin-top: 1.06mm; }
   .footnote { font-size: 13pt; line-height: 1.4; color: var(--muted); margin: 1.06mm 0 1.77mm; }
   .cap { font-size: 13.5pt; line-height: 1.4; color: var(--ink-2); margin-top: 1.41mm; text-align: justify; }
-  .conclusion { padding: 5mm 11mm 5mm; }
+  .conclusion { padding: 4mm 11mm 8mm; }
   .conclusion p, .conclusion li { font-size: 19.5pt; line-height: 1.5; color: var(--ink-2); }
   .conclusion p { margin-top: 2.5mm; text-align: justify; }
-  .conclusion h3 { font-size: 22pt; font-weight: 700; color: var(--navy); margin: 4mm 0 1mm; }
+  .conclusion h3 { font-size: 22pt; font-weight: 700; color: var(--navy); margin: 3mm 0 0.8mm; }
   .conclusion ul { margin-top: 1mm; }
   .conclusion li { margin-top: 2.2mm; padding-left: 5.6mm; text-align: justify; }
   .conclusion li::before { left: 0.8mm; top: 0.68em; }
@@ -102,12 +102,12 @@
       <section class="card">
         <h2>系統架構</h2>
         <figure><img src="../figures/fig9_system_architecture.svg" alt="系統架構圖：合成場景、RT-DETR、外觀與位置、四種決策者、顯示與證據紀錄，以及隔離的評分端"></figure>
-        <p class="cap">規則基準為不呼叫模型的追蹤器；API Agent 看圖並附場景資訊；Qwen 為本機模型（雲端 GPU）；Laya 含文字版與影像版 Vega。證據紀錄含影格 SHA-256。</p>
+        <p class="cap">規則基準為不呼叫模型的追蹤器；Qwen 為本機模型；Laya 含文字版與影像版 Vega。</p>
       </section>
       <section class="card">
         <h2>追蹤決策流程</h2>
         <figure><img src="../figures/fig10_decision_flow.svg" alt="追蹤決策流程圖：規則如何選框、換鏡、接回，以及模型在何處介入"></figure>
-        <p class="cap">每 0.2 秒讀入。① 附掛在規則上，失聯、多人靠近或每 4 秒看圖改選；② API Agent 或 Laya 每 2 秒或失聯時選框，太遲就作廢；③ Laya 或 Qwen 在交接時建議；④ Vega 看參考圖自己選，取代規則。</p>
+
       </section>
     </div>
 
@@ -151,10 +151,8 @@
           <li>實驗二中模型單點答對數與規則接近，錯在接回追蹤。</li>
           <li>看圖選框：雲端模型在 119 次選框中答對 102 次，但未證實勝過規則；本機模型不如規則。</li>
         </ul>
-        <h3>研究貢獻</h3>
-        <p>可追溯的模擬驗證平台，並量化 Agent AI 在跨鏡追蹤的適用邊界。</p>
-        <h3>未來展望</h3>
-        <p>規則負責即時與退路，Agent AI 負責理解查詢，第二意見尚未驗證；下一步改讓模型提供證據、由追蹤器整合。</p>
+        <h3>貢獻與展望</h3>
+        <p>可追溯的模擬驗證平台，並量化 Agent AI 在跨鏡追蹤的適用邊界。規則負責即時與退路，Agent AI 負責理解查詢，第二意見尚未驗證；下一步改讓模型提供證據、由追蹤器整合。</p>
       </section>
     </div>
   </div>
