@@ -902,8 +902,16 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/docs-sync-20261130@18d2521388b34cee1d78038d17f2070788469542",
       "sha256": "5f11ae685b849295c07c2389aa5a12d92867f0fdd2c7f86aa3f5ac5eccdf7079",
-      "status": "現行；2026-11-30 補列 #852–#855，#734 移到已完成；登記不等於核准",
+      "status": "已被 D458-PROGRESS 取代",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "D458-PROGRESS",
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "ref": "claude/docs-carryover-20261130@df31fc9992f9d9638ee35fd79372a8258736bfde",
+      "sha256": "c8e3b21805559bc08a0245e14450c2fe260dbec60fa910d59e11a13a4a42bd74",
+      "status": "現行；2026-11-30 補列 #856–#866（#865）；登記不等於核准",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/865"
     },
     {
       "id": "HANDOFF-20261130B-AGENTS",
@@ -1566,6 +1574,13 @@
       "requires_commit": "18d2521388b34cee1d78038d17f2070788469542",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D457：2026-11-30 合併後文件同步（#854，PR #855）：PROGRESS 補列 #852–#855（D91-4）"
+    },
+    {
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "sha256": "c8e3b21805559bc08a0245e14450c2fe260dbec60fa910d59e11a13a4a42bd74",
+      "requires_commit": "df31fc9992f9d9638ee35fd79372a8258736bfde",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/865",
+      "reason": "D458：上個帳號遺留雜務收尾（#865）：PROGRESS 補列 #856–#866（D91-4）"
     },
     {
       "path": "AGENTS.md",
