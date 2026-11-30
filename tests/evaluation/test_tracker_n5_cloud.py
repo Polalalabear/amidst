@@ -18,7 +18,7 @@ import tracker_n5_cloud as M  # noqa: E402
 
 # ------------------------------------------------------------------------------------------------ preregistered constants
 def test_preregistered_constants():
-    assert (M.MODEL, M.MAX_OUT, M.JPEG_QUALITY, M.DETAIL, M.GROUP_CAP_USD) == ('gpt-6.1-terra', 500, 92, 'high', 13.0)
+    assert (M.MODEL, M.MAX_OUT, M.JPEG_QUALITY, M.DETAIL, M.GROUP_CAP_USD) == ('gpt-6.1-terra', 1500, 92, 'high', 30.0)
     assert (M.QUERY_STRIDE, M.MIN_P, M.TOP_K, M.MIN_CROP_H) == (5, 0.02, 3, 20)
     assert (M.CAL_STRIDE, M.CAL_PER_CASE_TYPE, M.CAL_TOTAL, M.SEED) == (25, 12, 600, 845)
     assert (M.PANEL, M.INNER, M.GAP) == ((160, 320), (150, 310), 20)
@@ -153,7 +153,7 @@ def test_openai_reader_stops_on_guard_denial(tmp_path):
 def test_finish_reason_length_is_error(tmp_path):
     from amidst.q1q5 import api_budget as ab
     guard = ab.ApiGuard(M.guard_config(), usage_dir=tmp_path)
-    reply = {'usage': {'prompt_tokens': 480, 'completion_tokens': 500}, 'choices': [{'finish_reason': 'length', 'message': {'content': ''}}]}
+    reply = {'usage': {'prompt_tokens': 480, 'completion_tokens': 1500}, 'choices': [{'finish_reason': 'length', 'message': {'content': ''}}]}
     assert M.openai_reader(guard, post=lambda body: reply)(b'x')['status'] == 'ERROR'
 
 
