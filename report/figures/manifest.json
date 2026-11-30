@@ -121,20 +121,20 @@
     {
       "filename": "fig10_decision_flow.svg",
       "format": "svg",
-      "bytes": 123050,
-      "sha256": "bf21e8e35b66044238f21ea2feac263a64eacc435463a09886c23ab50fbec4a8"
+      "bytes": 123516,
+      "sha256": "c776007d8ade7d80d957d45c8c528411fe5d0130b91f5ece240d7244845903f9"
     },
     {
       "filename": "fig10_decision_flow.png",
       "format": "png",
-      "bytes": 492435,
-      "sha256": "05f7f85fd5a5df2a6878a80701a835989cea710a71ece31242554eaeff4dc245"
+      "bytes": 495965,
+      "sha256": "0d3444c0aa65921c2f60c57da57d0c9439be05401e46ff224f0927e3be2d87e4"
     },
     {
       "filename": "fig10_decision_flow.jpg",
       "format": "jpg",
-      "bytes": 960030,
-      "sha256": "4cbeebb5181c2347101aea2b64a4e9b6cd6205467b0bb0bb1fa4b5bcee36574a"
+      "bytes": 960573,
+      "sha256": "a52f2a6c7e49431b1e37bda803657dc599646ce69d2ab11a9b5bb919884e486f"
     },
     {
       "filename": "fig10_decision_flow_wide.svg",

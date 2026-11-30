@@ -300,19 +300,21 @@ def decision_flow(layout: str = "poster", vega_state: str = "（實驗中）") -
         # Poster: the core path (pick a box -> switch camera -> reconnect) with the four model entry points on the right.
         c = Canvas(375, 392, POSTER_STRETCH)
         w = 236
+        mx = 14  # main column starts here; the left margin carries the keep-camera bypass
 
         def main(y, h, lines, **kw):
-            c.node(0, y, w, h, lines, family="rule", **kw)
+            c.node(mx, y, w - mx, h, lines, family="rule", **kw)
 
         main(0, 46, [L("讀入 8 鏡頭，RT-DETR 框人", 29.6, INK, 600), L("只留紅衣框，腳點投影到地面", 23.9, INK2)])
-        c.arrow([(118, 46), (118, 68)])
+        c.arrow([(125, 46), (125, 68)])
         main(68, 108, [L("選框", 38.8, INK, 600), L("上一位置 4 m 內有候選，就選最近的框", 26.2, INK2)])
-        c.arrow([(118, 176), (118, 198)])
+        c.arrow([(125, 176), (125, 198)])
         main(198, 60, [L("換鏡", 38.8, INK, 600), L("看不到 0.4 秒才換框最高的鏡頭，否則維持", 23.9, INK2)])
-        c.arrow([(118, 258), (118, 280)])
+        c.arrow([(125, 258), (125, 280)])
         main(280, 60, [L("接回", 38.8, INK, 600), L("失聯（看不到超過 3 秒）後，候選回 4 m 內才接回", 23.9, INK2)])
-        c.arrow([(118, 340), (118, 358)])
-        c.node(0, 358, w, 34, [L("顯示：鏡頭＋人物框", 28.5, SURFACE, 600)], fill=FAMILY["rule"], edge=FAMILY["rule"])
+        c.arrow([(125, 340), (125, 358)])
+        c.arrow([(mx, 228), (5, 228), (5, 375), (mx, 375)], color=FAMILY["rule"], dashed=True, head=3)
+        c.node(mx, 358, w - mx, 34, [L("顯示：鏡頭＋人物框", 28.5, SURFACE, 600)], fill=FAMILY["rule"], edge=FAMILY["rule"])
         x0, bw, bh = 262, 113, 82
         c.node(x0, 0, bw, bh, [L("④ Laya Vega", 27.4, INK, 600), L("看圖自己選框，取代規則", 23.9, INK2)], family="vega", dashed=True)
         c.arrow([(x0, 41), (249, 41), (249, 80), (w, 80)], color=FAMILY["vega"], dashed=True, head=3)
