@@ -9,12 +9,18 @@
     "WRONG_PERSON": "顯示的鏡頭看得到目標，框不在目標上",
     "WRONG_CAMERA": "顯示的鏡頭看不到目標，別台看得到",
     "LOST": "目標可見，卻沒有顯示",
-    "FALSE_LOCK": "目標在所有鏡頭都不可見，系統仍顯示（盲區誤鎖，分母外）"
+    "FALSE_LOCK": "目標在所有鏡頭都不可見，系統仍顯示（盲區誤鎖，分母外）",
+    "MISLOCALIZED": "鏡頭對、框中心在目標上但 IoU < 0.3；只在 IoU 準則或即時模式位置顯示出現，主準則下為 0",
+    "BLIND_OK": "目標在所有鏡頭都不可見，系統沒有顯示（分母外，不算錯）",
+    "BLIND_HOLD": "目標在所有鏡頭都不可見，系統因偵測閃斷只保留鏡頭、沒有框（分母外，不算錯）",
+    "GT_UNKNOWN": "顯示的鏡頭看得到目標，但缺正解身體框，無法評分（另計，分母外）"
   },
+  "denominator": "GT 可見 tick＝目標至少在一台鏡頭可見的 tick＝CORRECT＋MISLOCALIZED＋WRONG_PERSON＋WRONG_CAMERA＋LOST；盲區（所有鏡頭都不可見）與 GT_UNKNOWN 不計入；多段合併以可見 tick 加權",
   "metrics": {
-    "follow_rate": "CORRECT tick ÷ GT 可見 tick",
+    "follow_rate": "CORRECT tick ÷ GT 可見 tick；100% 表示目標在任一鏡頭可見的每一刻，系統都在一台看得到目標的鏡頭上框對它",
     "wrong_person_s": "錯人秒＝WRONG_PERSON＋WRONG_CAMERA（主指標）；wrong_camera_s 為其中錯鏡頭部分",
-    "lost_s": "目標可見但沒有顯示的秒數",
+    "lost_s": "目標可見但沒有顯示的秒數（不是錯誤顯示，但直接壓低跟對率）",
+    "same_color_s": "同色混淆秒＝同鏡頭錯人（WRONG_PERSON）中框落在與目標同色系角色上的秒數，不含錯鏡頭",
     "blind_false_lock_s": "目標哪裡都不可見時仍顯示的秒數",
     "dp_correct": "決策點評估窗內至少一個 CORRECT tick，且沒有錯人或錯鏡頭 tick；Agent 組 K=3 取多數決",
     "top1_top3": "失聯決策點的下一台鏡頭排序前 k 名是否含目標下一次出現的鏡頭",
