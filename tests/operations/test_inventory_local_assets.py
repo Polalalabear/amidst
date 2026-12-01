@@ -7,7 +7,9 @@ from pathlib import Path
 import subprocess
 import sys
 
-from scripts.inventory_local_assets import inventory_local_assets, render_markdown
+import pytest
+
+from scripts.inventory_local_assets import inventory_local_assets, render_markdown, scan_repo_references
 
 
 def _snapshot_tree(root: Path) -> dict[str, bytes]:
@@ -269,6 +271,120 @@ def test_inventory_resolves_relative_paths_after_local_marker_on_same_line(tmp_p
         item = by_path[f"local/{path}"]
         assert item["classification"] == "DELETABLE_CANDIDATE"
         assert item["reference_sources"] == []
+
+
+def test_git_branch_refs_isolate_content_from_colon_in_filename(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+
+    def git(*args: str) -> None:
+        subprocess.run(
+            ["git", "-c", f"core.hooksPath={tmp_path / 'no-hooks'}", *args],
+            cwd=repo,
+            capture_output=True,
+            check=True,
+        )
+
+    branch = "inventory-scan"
+    git("init", "-b", branch)
+    rel_file = "docs/notes:review:local/evidence/branch.md"
+    source = repo / rel_file
+    source.parent.mkdir(parents=True)
+    source.write_text(
+        "See `local/evidence/branch-only`.\n"
+        "Repo input `data/repo-input` (AMIDST_ARTIFACTS).\n"
+        "Under `local/`, see `data/branch-relative`.\n",
+        encoding="utf-8",
+    )
+    git("add", "--", rel_file)
+    git(
+        "-c", "user.name=Inventory Test", "-c", "user.email=inventory@example.invalid",
+        "-c", "commit.gpgsign=false", "commit", "-m", "Add branch references",
+    )
+    source.unlink()  # Only the branch scan should encounter this fixture.
+
+    refs = scan_repo_references(repo, include_git_branches=True)["refs_by_path"]
+
+    assert set(refs) == {"local/evidence/branch-only", "local/data/branch-relative"}
+    for path, line in (("local/evidence/branch-only", 1), ("local/data/branch-relative", 3)):
+        ref, = refs[path]
+        assert (ref["file"], ref["line"], ref["kind"]) == (
+            f"git-branch:{branch}:{rel_file}", line, "open_pr_branch"
+        )
+
+
+def test_same_directory_listing_adds_hint_and_preserves_classification(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    local = tmp_path / "local"
+    (repo / "REPORT.md").write_text("See `local/evidence/kept`.\n", encoding="utf-8")
+    for path, content in (
+        ("evidence/kept", b"abc"),
+        ("archive/needs-review", b"def"),
+        ("evidence/unreferenced", b"ghi"),
+    ):
+        entry = local / path
+        entry.mkdir(parents=True)
+        (entry / "payload.txt").write_bytes(content)
+
+    by_path = {item["local_path"]: item for item in inventory_local_assets(repo, local)["items"]}
+    kept = by_path["local/evidence/kept"]
+    assert kept["classification"] == "KEEP"
+    for path, classification in (
+        ("local/archive/needs-review", "UNCERTAIN"),
+        ("local/evidence/unreferenced", "DELETABLE_CANDIDATE"),
+    ):
+        item = by_path[path]
+        assert item["reference_sources"] == []
+        assert item["hash_kind"] == kept["hash_kind"] == "dir_listing_sha256"
+        assert item["sha256"] == kept["sha256"]
+        assert item["classification"] == classification
+        assert "possible_duplicate_by_listing:local/evidence/kept" in item["rationale"]
+        assert "duplicate_of:" not in item["rationale"]
+
+
+@pytest.mark.parametrize("manifest_name", [None, "MANIFEST.sha256", "MANIFEST.json", "EVIDENCE_MANIFEST.json"])
+def test_duplicate_match_requires_file_or_sha256_manifest(tmp_path: Path, manifest_name: str | None) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    local = tmp_path / "local"
+    kept_path = "data/kept"
+    duplicate_path = "archive/copy"
+    protected_path = "evidence/calibration"
+    (repo / "REPORT.md").write_text(f"See `local/{kept_path}`.\n", encoding="utf-8")
+    payload = b"same content"
+    for path in (kept_path, duplicate_path, protected_path):
+        entry = local / path
+        if manifest_name is None:
+            entry.parent.mkdir(parents=True, exist_ok=True)
+            entry.write_bytes(payload)
+        else:
+            entry.mkdir(parents=True)
+            (entry / "payload.txt").write_bytes(payload)
+            manifest_content = (
+                f"{hashlib.sha256(payload).hexdigest()}  payload.txt\n"
+                if manifest_name == "MANIFEST.sha256" else '{"file": "payload.txt"}\n'
+            )
+            (entry / manifest_name).write_text(manifest_content, encoding="utf-8")
+
+    by_path = {item["local_path"]: item for item in inventory_local_assets(repo, local)["items"]}
+    kept = by_path[f"local/{kept_path}"]
+    duplicate = by_path[f"local/{duplicate_path}"]
+    protected = by_path[f"local/{protected_path}"]
+    assert duplicate["sha256"] == kept["sha256"] == protected["sha256"]
+    assert kept["classification"] == protected["classification"] == "KEEP"
+    assert protected["protected_reasons"] == ["protected_path_token:calibration"]
+    if manifest_name is None:
+        assert duplicate["classification"] == "DELETABLE_CANDIDATE"
+        assert f"duplicate_of:local/{kept_path}" in duplicate["rationale"]
+    elif manifest_name == "MANIFEST.sha256":
+        # An identical MANIFEST.sha256 does not prove the files still match it: hint only (#877 review).
+        assert duplicate["classification"] == "UNCERTAIN"
+        assert "duplicate_of:" not in duplicate["rationale"]
+        assert f"possible_duplicate_by_manifest:local/{kept_path}" in duplicate["rationale"]
+    else:
+        assert duplicate["classification"] == "UNCERTAIN"
+        assert "duplicate_of:" not in duplicate["rationale"]
 
 
 def test_inventory_path_map_only_stays_uncertain(tmp_path: Path) -> None:
@@ -561,3 +677,21 @@ def test_paginated_gh_api_collection_and_truncation_detection(tmp_path: Path) ->
     fail_md = render_markdown(fail_report)
     assert "刪除指令已暫停輸出" in fail_md
     assert '# rm -rf -- "local/evidence/uv-cache"' not in fail_md
+
+
+def test_git_branch_scan_reports_incomplete_when_grep_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import scripts.inventory_local_assets as inv  # noqa: PLC0415
+
+    real_run = inv.subprocess.run
+
+    def fake_run(cmd, *args, **kwargs):  # type: ignore[no-untyped-def]
+        if "for-each-ref" in cmd:
+            return inv.subprocess.CompletedProcess(cmd, 0, stdout="main\n", stderr="")
+        if "grep" in cmd:
+            return inv.subprocess.CompletedProcess(cmd, 128, stdout=b"", stderr=b"fatal")
+        return real_run(cmd, *args, **kwargs)
+
+    monkeypatch.setattr(inv.subprocess, "run", fake_run)
+    ok, warnings = inv._scan_git_branches(tmp_path, lambda *a, **k: None)
+    assert ok is False
+    assert any("exited 128" in w for w in warnings)
