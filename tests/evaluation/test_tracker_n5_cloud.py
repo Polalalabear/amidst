@@ -211,7 +211,7 @@ def test_reader_sends_nothing_once_stopped_not_even_a_retry(tmp_path):
     import threading
     from amidst.q1q5 import api_budget as ab
     guard = ab.ApiGuard(M.guard_config(), usage_dir=tmp_path)
-    stop, sent = threading.Event(), []
+    stop, sent = M.SendGate(), []
 
     def post(body):
         sent.append(1)
@@ -240,7 +240,7 @@ def _pairs_file(tmp_path, n=3):
 def test_ask_sends_nothing_after_stop(tmp_path):
     import threading
     _pairs_file(tmp_path)
-    calls, stop = [], threading.Event()
+    calls, stop = [], M.SendGate()
     stop.set()
     res = M.ask(tmp_path, _Crops(), lambda pic: calls.append(1), reader_name='mock', stop=stop)
     assert calls == [] and res['asked_now'] == 0
@@ -274,20 +274,66 @@ def test_usability_counts_every_charged_attempt():
 
 
 # ------------------------------------------------------------------------------------------------ review #878, round 2
-def test_stop_set_after_budget_is_reserved_sends_nothing(tmp_path):
-    """High 1 race: worker 1 has its budget from the guard but has not posted; worker 2's denial sets stop -> no post."""
-    import threading
+def test_request_registered_before_stop_may_finish(tmp_path):
+    """Round 3: a request that registered before the gate was set may finish (one send, one ledger row)."""
     from amidst.q1q5 import api_budget as ab
-    stop, sent = threading.Event(), []
+    stop, sent = M.SendGate(), []
+    reply = {'usage': {'prompt_tokens': 300, 'completion_tokens': 50},
+             'choices': [{'finish_reason': 'stop', 'message': {'content': '{"answer": "SAME", "confidence": 0.9}'}}]}
 
     class Racing(ab.ApiGuard):
         def run(self, *args):
-            stop.set()                                   # worker 2 is refused right after worker 1 was let through
+            stop.set()                                   # worker 2 is refused after worker 1 registered
             return super().run(*args)
     guard = Racing(M.guard_config(), usage_dir=tmp_path)
+    r = M.openai_reader(guard, post=lambda body: sent.append(body) or reply, stop=stop)(b'x')
+    assert r['status'] == 'VALID' and len(sent) == 1 and stop.in_flight == 0
+    assert len((tmp_path / ab.LEDGER_NAME).read_text().splitlines()) == 1
+
+
+def test_after_stop_no_new_send_and_no_ledger_row(tmp_path):
+    """Round 3: once the gate is set, 0 new sends; the cancelled attempt never reaches the guard (no row, no charge)."""
+    from amidst.q1q5 import api_budget as ab
+    stop, sent = M.SendGate(), []
+    stop.set()
+    guard = ab.ApiGuard(M.guard_config(), usage_dir=tmp_path)
     with pytest.raises(M.Stopped):
         M.openai_reader(guard, post=lambda body: sent.append(body) or {}, stop=stop)(b'x')
-    assert sent == []
+    assert sent == [] and not (tmp_path / ab.LEDGER_NAME).exists()
+
+
+def test_denial_sets_the_gate(tmp_path):
+    from amidst.q1q5 import api_budget as ab
+    stop = M.SendGate()
+    guard = ab.ApiGuard(M.guard_config(max_usd=0.0001), usage_dir=tmp_path)
+    with pytest.raises(M.GuardDenied):
+        M.openai_reader(guard, post=lambda body: {}, stop=stop)(b'x')
+    assert stop.is_set() and stop.in_flight == 0
+    assert not stop.begin()
+
+
+def test_gate_orders_begin_and_set_under_one_lock():
+    """Many threads: after set() returns, no begin() succeeds."""
+    import threading
+    gate, after = M.SendGate(), []
+    go = threading.Barrier(9)
+
+    def worker():
+        go.wait()
+        for _ in range(2000):
+            if gate.is_set():
+                after.append(gate.begin())
+                return
+            if gate.begin():
+                gate.end()
+    ts = [threading.Thread(target=worker) for _ in range(8)]
+    for t in ts:
+        t.start()
+    go.wait()
+    gate.set()
+    for t in ts:
+        t.join()
+    assert not any(after) and gate.in_flight == 0
 
 
 def test_cli_guard_cap_uses_the_unrounded_cumulative(tmp_path):
@@ -372,3 +418,36 @@ def test_false_lock_breakdown_counts_1hz_runs_in_seconds(monkeypatch):
     res = EV.false_lock_composition_1hz(None, {'cases': {'C': {}}, 'gt': {'C': None}}, {'C': rows}, {'C': cls})
     assert res['seconds'] == 3.0
     assert res['origin'] == {'AFTER_GAP': {'seconds': 2.0, 'share': 0.6667}, 'CARRIED': {'seconds': 1.0, 'share': 0.3333}}
+
+
+def test_mixed_cache_keeps_the_fingerprinted_record(tmp_path):
+    """Round 3, 7a: a rejected legacy record never removes a record that carries a valid pair_fp, even with the same key."""
+    pairs = _pairs_file(tmp_path, n=1)
+    fp = M.pair_fp(pairs[0])
+    recs = [{'pair_id': 'K0', 'order': 0, 'reader': 'openai', 'image_sha256': 'X', 'status': 'VALID', 'n': 1},
+            {'pair_id': 'K0', 'order': 0, 'reader': 'openai', 'image_sha256': 'X', 'status': 'VALID', 'pair_fp': fp, 'n': 2}]
+    path = tmp_path / 'answers.jsonl'
+    path.write_text(''.join(json.dumps(r) + '\n' for r in recs))
+    bad = M.legacy_rejects(path, 'openai', pairs, _Crops())
+    assert bad == {('K0', 0, 'X')}
+    got = M.load_answers(path, reader='openai', pairs=pairs, reject=bad)
+    assert got[('K0', 0)]['n'] == 2
+    assert M.has_legacy(path, 'openai') == 1
+    with pytest.raises(SystemExit):                     # the last record is new-format, but the file still has a legacy one
+        M.apply(tmp_path, tmp_path, tmp_path, reader='openai', crops=None)
+
+
+def test_outdated_apply_receipt_is_a_clear_error():
+    import tracker_n5_cloud_eval as EV
+    with pytest.raises(SystemExit, match='APPLY_RECEIPT_OUTDATED'):
+        EV.check_apply_receipt({'schema': 'x.apply'})
+    EV.check_apply_receipt({'reader': 'openai', 'legacy_rejected': []})
+
+
+def test_eval_reads_only_the_guards_ledger_file(tmp_path):
+    import tracker_n5_cloud_eval as EV
+    (tmp_path / 'ledger').mkdir()
+    row = {'caller': M.CALLER, 'model': M.MODEL, 'outcome': 'OK', 'est_cost_usd': 0.001}
+    (tmp_path / 'ledger' / 'usage.jsonl').write_text(json.dumps(row) + '\n')
+    (tmp_path / 'ledger' / 'other.jsonl').write_text(json.dumps(row) + '\n' + json.dumps(row) + '\n')
+    assert len(EV.ledger_rows(tmp_path)) == 1

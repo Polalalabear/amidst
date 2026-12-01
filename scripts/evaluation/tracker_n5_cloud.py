@@ -14,7 +14,8 @@ Preregistration: issue #873 (copied verbatim into ``docs/evaluation/TRACKER_N5_C
   python scripts/evaluation/tracker_n5_cloud.py ask --reader openai --out <run> --pack ... --evidence ... --frames-report ...
   python scripts/evaluation/tracker_n5_cloud.py apply --reader openai --out <run> --pack ... --n1-arms <dir> --evidence ...
 
-Every paid call goes through ``ApiGuard.run`` (caller ``tracker_n5_cloud``, ledger ``<run>/ledger/usage.jsonl``, total cap 13 USD).
+Every paid call goes through ``ApiGuard.run`` (caller ``tracker_n5_cloud``, ledger ``<run>/ledger/usage.jsonl``). The run's
+guard total is min(30 USD group cap (D468), 90 USD - cumulative before the run) (review #878, high 2).
 Only synthetic RGB crops are sent: no scene context, position, time, camera name, GT, renderer state or script text. Identity
 stays UNCONFIRMED.
 """
@@ -394,9 +395,43 @@ class Stopped(BaseException):
     """The run was stopped (a guard denial elsewhere): send nothing more, not even a retry (review #878, high 1)."""
 
 
-def openai_reader(guard, post=None, retries: int = 1, stop: threading.Event | None = None):
+class SendGate:
+    """Stop flag and in-flight register under one lock (review #878, rounds 3-4).
+
+    Semantics: once the gate is set, no new send starts; a request registered before that may finish. ``begin`` (check the
+    flag and register) and ``set`` (by the side a guard refused) take the same lock, so they are ordered. A cancelled attempt
+    never reaches ``ApiGuard.run``, so it leaves no ledger row and no charge. Drop-in for the ``threading.Event`` calls used
+    here (``set`` / ``is_set``)."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._stopped = False
+        self.in_flight = 0
+
+    def begin(self) -> bool:
+        with self._lock:
+            if self._stopped:
+                return False
+            self.in_flight += 1
+            return True
+
+    def end(self) -> None:
+        with self._lock:
+            self.in_flight -= 1
+
+    def set(self) -> None:
+        with self._lock:
+            self._stopped = True
+
+    def is_set(self) -> bool:
+        with self._lock:
+            return self._stopped
+
+
+def openai_reader(guard, post=None, retries: int = 1, stop: SendGate | None = None):
     """One guarded call per picture (one retry on transport errors only; each attempt is charged by the guard).
-    ``stop`` is checked before every attempt, retries included: once set, nothing more is sent (requests already sent finish)."""
+    Every attempt, retries included, first registers with ``stop`` (a ``SendGate``): once the gate is set no new send
+    starts; registered requests may finish. A refusal sets the gate itself, under the same lock."""
     import base64
     from amidst.evaluation import e8b_vispatrol as E8B
     post = post or E8B.openai_post
@@ -406,20 +441,20 @@ def openai_reader(guard, post=None, retries: int = 1, stop: threading.Event | No
         body = oai_body('data:image/jpeg;base64,' + base64.b64encode(jpeg_bytes).decode('ascii'))
         last = None
         for attempt in range(1, retries + 2):
-            if stop is not None and stop.is_set():
-                raise Stopped()
+            if stop is not None and not stop.begin():
+                raise Stopped()                            # before the guard: no reservation, no ledger row
             t0 = time.perf_counter()
-
-            def send():
-                if stop is not None and stop.is_set():     # stopped after this attempt got its budget: send nothing
-                    raise Stopped()                        # (the guard books it as ERROR at the estimate; review #878, high 1)
-                return E8B._unpack(post(body))
             try:
-                res = guard.run(CALLER, MODEL, est, MAX_OUT, send)
+                res = guard.run(CALLER, MODEL, est, MAX_OUT, lambda: E8B._unpack(post(body)))
             except (OSError, TimeoutError, RuntimeError) as exc:
                 last = f'{type(exc).__name__}: {str(exc)[:120]}'
                 continue
+            finally:
+                if stop is not None:
+                    stop.end()
             if not res.allowed:
+                if stop is not None:
+                    stop.set()
                 raise GuardDenied(str(res.reason))
             data, api_s = res.value, time.perf_counter() - t0
             ch = (data.get('choices') or [{}])[0]
@@ -477,6 +512,19 @@ def legacy_rejects(path: Path, reader: str, pairs: list[dict], crops) -> set:
     return bad
 
 
+def has_legacy(path: Path, reader: str) -> int:
+    """How many of ``reader``'s records in the file have no ``pair_fp`` (any line, not only the last per key)."""
+    n = 0
+    if path.is_file():
+        for line in path.read_text().splitlines():
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            n += r.get('reader') == reader and 'pair_fp' not in r
+    return n
+
+
 def load_answers(path: Path, reader: str | None = None, pairs: list[dict] | None = None, reject: set | None = None) -> dict:
     """(pair_id, order) -> last record. With ``reader``, only that reader's records; with ``pairs``, a record carrying a
     ``pair_fp`` counts only if it equals the pair's (records written before the fingerprint existed have none)."""
@@ -492,8 +540,8 @@ def load_answers(path: Path, reader: str | None = None, pairs: list[dict] | None
                 continue
             if fps is not None and (r['pair_id'] not in fps or ('pair_fp' in r and r['pair_fp'] != fps[r['pair_id']])):
                 continue
-            if reject and (r['pair_id'], r['order'], r.get('image_sha256')) in reject:
-                continue
+            if reject and 'pair_fp' not in r and (r['pair_id'], r['order'], r.get('image_sha256')) in reject:
+                continue                                   # only records without a fingerprint can be rejected
             out[(r['pair_id'], r['order'])] = r
     return out
 
@@ -506,7 +554,7 @@ def picture(crops: Crops, p: dict, order: int) -> tuple[bytes, str, str]:
 
 
 def ask(out: Path, crops: Crops, reader, *, reader_name: str, limit: int | None = None, workers: int = WORKERS,
-        jobs_filter=None, stop: threading.Event | None = None) -> dict:
+        jobs_filter=None, stop: SendGate | None = None) -> dict:
     doc = json.loads((out / 'pairs.json').read_bytes())
     path = out / 'answers.jsonl'
     reject = legacy_rejects(path, reader_name, doc['pairs'], crops)
@@ -516,7 +564,7 @@ def ask(out: Path, crops: Crops, reader, *, reader_name: str, limit: int | None 
         jobs = [j for j in jobs if jobs_filter(j)]
     if limit is not None:
         jobs = jobs[:limit]
-    stop = stop if stop is not None else threading.Event()
+    stop = stop if stop is not None else SendGate()
     lock, results = threading.Lock(), []
 
     def one(job):
@@ -682,8 +730,7 @@ def apply(out: Path, pack_root: Path, arms_dir: Path, reader: str, crops=None) -
     doc = json.loads((out / 'pairs.json').read_bytes())
     pairs = doc['pairs']
     path = out / 'answers.jsonl'
-    raw = load_answers(path, reader=reader, pairs=pairs)
-    legacy = sum('pair_fp' not in r for r in raw.values())
+    legacy = has_legacy(path, reader)
     if legacy and crops is None:
         raise SystemExit(f'LEGACY_ANSWERS_NEED_EVIDENCE {legacy}: pass --evidence to check their pictures')
     reject = legacy_rejects(path, reader, pairs, crops) if legacy else set()
@@ -739,7 +786,7 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(dry_run(a.out, a.evidence), indent=1))
     elif a.step == 'ask':
         crops = Crops(a.evidence, a.frames_report)
-        stop = threading.Event()
+        stop = SendGate()
         if a.reader == 'openai':
             guard, cap = openai_guard(a.out, a.evidence)
             print(json.dumps({'runtime_guard_max_usd_total': cap}))
