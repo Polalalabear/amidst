@@ -1,4 +1,14 @@
 {
+ "api_ledger_rows": {
+  "after": 12736,
+  "before": 12736,
+  "path": "/Users/polalabear/amidst/local/evidence/api-usage/usage.jsonl",
+  "unchanged": true
+ },
+ "arms_run_eval_code_sha256": {
+  "scripts/evaluation/tracker_lost_decomp.py": "66d31485739e382de27be0f75e0261e3bf8c8bc27a8480889c02a269b7452de5",
+  "scripts/evaluation/tracker_p2_eval.py": "a99d46b654081e7242564acf98ddd875917bee5af3098a2309b7b62d96f3bf1a"
+ },
  "b1": {
   "per_case": {
    "E3-A1": {
@@ -671,7 +681,7 @@
   "scripts/evaluation/tracker_n3_eval.py": "035ebd7b2f8f94451feedf29b44667b34b7fa0739e81008c1d5d2ebddf84d618",
   "scripts/evaluation/tracker_n6_appearance.py": "37bdf9f88fb8393ae55a652d4ab17b0ee6ffa4d15372dd4f67f4220bd5f64998",
   "scripts/evaluation/tracker_p2.py": "ca902cde77bd8e157e8055b51e76fda167d7462f64064a872cc17b61af13deb0",
-  "scripts/evaluation/tracker_p2_eval.py": "a99d46b654081e7242564acf98ddd875917bee5af3098a2309b7b62d96f3bf1a",
+  "scripts/evaluation/tracker_p2_eval.py": "9eff8f6fc7bbee550673b447e7f26a0c396a011d7e4f018420aa66096c9c3e5d",
   "scripts/evaluation/tracker_stage0.py": "edbd6c3487e6eaeff76fbd23707c69311be3e2e41e9fb8f8ad823cfc0536b022",
   "src/amidst/evaluation/e8_handoff.py": "2385ab423d576e2a3663ac515259a8adfe32f2d57aabb5da81f87044d0266e84",
   "src/amidst/evaluation/e8_requests.py": "c5ee559dbd82f0e63cbaab03a8445825b283796f2e56f11fb80c2b8f819ad828",
@@ -731,14 +741,15 @@
     "WRONG_PERSON>CORRECT": 19,
     "WRONG_PERSON>WRONG_CAMERA": 1
    },
+   "h4_note": "H4 cannot be estimated from the log of the written rows (no positive carry application); not a 0% rate",
    "line": "ceiling",
    "swap": {
-    "false_suppress_rate": 0.0,
+    "false_suppress_rate": null,
     "negative_on_non_target": 0,
     "negative_on_target": 0,
     "positive_on_non_target": 0,
     "positive_on_target": 0,
-    "swap_rate": 0.0
+    "swap_rate": null
    },
    "verdict": null
   },
@@ -799,6 +810,7 @@
     "WRONG_PERSON>CORRECT": 4,
     "WRONG_PERSON>LOST": 3
    },
+   "h4_note": null,
    "line": "sensitivity",
    "swap": {
     "false_suppress_rate": 0.130268,
@@ -867,6 +879,7 @@
     "WRONG_PERSON>CORRECT": 7,
     "WRONG_PERSON>LOST": 2
    },
+   "h4_note": null,
    "line": "sensitivity",
    "swap": {
     "false_suppress_rate": 0.077686,
@@ -935,6 +948,7 @@
     "WRONG_PERSON>CORRECT": 4,
     "WRONG_PERSON>LOST": 3
    },
+   "h4_note": null,
    "line": "sensitivity",
    "swap": {
     "false_suppress_rate": 0.158491,
@@ -1003,6 +1017,7 @@
     "WRONG_PERSON>CORRECT": 4,
     "WRONG_PERSON>LOST": 5
    },
+   "h4_note": null,
    "line": "sensitivity",
    "swap": {
     "false_suppress_rate": 0.102128,
@@ -1073,14 +1088,15 @@
     "WRONG_PERSON>LOST": 51,
     "WRONG_PERSON>WRONG_CAMERA": 2
    },
+   "h4_note": "H4 cannot be estimated from the log of the written rows (no positive carry application); not a 0% rate",
    "line": "delay",
    "swap": {
-    "false_suppress_rate": 0.0,
+    "false_suppress_rate": null,
     "negative_on_non_target": 0,
     "negative_on_target": 0,
     "positive_on_non_target": 0,
     "positive_on_target": 0,
-    "swap_rate": 0.0
+    "swap_rate": null
    },
    "verdict": {
     "effective_conditions": {
@@ -1090,6 +1106,7 @@
      "E4_error_upper_le_half_of_gain": true,
      "E5_between_questions_explains_the_gain": false
     },
+    "h4_estimable": false,
     "harm": {
      "H1_wrong_plus_false_lock_lower_gt_0": false,
      "H2_wrong_or_false_lock_lower_gt_0": false,
@@ -1098,7 +1115,7 @@
     },
     "line": "delay",
     "regressed_criteria": [],
-    "swap_rate": 0.0,
+    "swap_rate": null,
     "verdict": "SAME_DIRECTION"
    }
   },
@@ -1159,6 +1176,7 @@
     "WRONG_PERSON>CORRECT": 4,
     "WRONG_PERSON>LOST": 2
    },
+   "h4_note": null,
    "line": "full",
    "swap": {
     "false_suppress_rate": 0.1025,
@@ -1176,6 +1194,7 @@
      "E4_error_upper_le_half_of_gain": false,
      "E5_between_questions_explains_the_gain": true
     },
+    "h4_estimable": true,
     "harm": {
      "H1_wrong_plus_false_lock_lower_gt_0": false,
      "H2_wrong_or_false_lock_lower_gt_0": false,
@@ -1245,9 +1264,10 @@
     "WRONG_PERSON>CORRECT": 2,
     "WRONG_PERSON>LOST": 1
    },
+   "h4_note": null,
    "line": "sensitivity",
    "swap": {
-    "false_suppress_rate": 0.0,
+    "false_suppress_rate": null,
     "negative_on_non_target": 0,
     "negative_on_target": 0,
     "positive_on_non_target": 42,
@@ -11205,6 +11225,11 @@
    "valid_answer_coverage": 1.0
   }
  },
+ "receipts": {
+  "gates_json_sha256": "c6afaa100fe09a7419291383648301671324f7bf4789e43fba38fddf8115fcef",
+  "log_receipts_sha256": "2966db2b601972f3b312bbbbda179e9688009e56c04e3feafbe3b5bdb9ad496a"
+ },
  "schema": "amidst.tracker-p2.eval.v1",
+ "score_run_twice_identical": true,
  "stage": "score"
 }
