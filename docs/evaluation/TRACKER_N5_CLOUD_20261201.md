@@ -316,6 +316,8 @@ C4、C5 都過，C1、C3 沒過，所以代理判定為**部分**。
 
 以上都不影響 r1 結果，也不會超支。
 
+**第四輪修正（2026-12-01，協調者 Opus 最終一輪裁定）**：Codex 第四輪找到一個問題：第二輪寫出的 `apply.json` 已有 `reader` 和 `legacy_rejected` 欄位，所以能通過新版評分器的檢查。評分器用現行規則重新載入回答，卻沿用收據裡的 LR 與 arm；遇到混合格式快取時，兩邊會選到不同的回答，造成靜默的不一致。修法：`apply.json` 加 `receipt_version`（目前是 3），評分器只接受目前版本，其餘一律回 `APPLY_RECEIPT_OUTDATED`；補了測試。重算後 56 個 arm 檔逐位元組相同。`apply.json` 只有程式雜湊和 `receipt_version` 兩處不同；`eval.json` 只有兩個程式雜湊和 `apply_sha256` 不同，數字與判定不變。最新版：`apply.json` `c1e180df…1927`、`rescore_review878/eval.json` `8358b581…821d`。
+
 ## 14. 實際產出 / Actual output
 
 - Model / effort: Claude Opus 5.5 / medium（回答者：OpenAI `gpt-6.1-terra`，經 ApiGuard）

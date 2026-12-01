@@ -66,8 +66,9 @@ def frac(n: int, d: int):
 
 
 def check_apply_receipt(apply_doc: dict) -> None:
-    """An apply.json written before review #878 round 2 has no ``reader`` / ``legacy_rejected``: say so instead of KeyError."""
-    if 'reader' not in apply_doc or 'legacy_rejected' not in apply_doc:
+    """Only a receipt of the current format is scored (review #878, round 4): an older apply.json may have chosen its answers
+    under other rules than the ones this scorer reloads with, and mixing its LR / arms with them would be silently inconsistent."""
+    if apply_doc.get('receipt_version') != M.APPLY_RECEIPT_VERSION or 'reader' not in apply_doc or 'legacy_rejected' not in apply_doc:
         raise SystemExit('APPLY_RECEIPT_OUTDATED: rerun tracker_n5_cloud.py apply --reader ... --evidence ...')
 
 

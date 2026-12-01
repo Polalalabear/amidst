@@ -441,7 +441,11 @@ def test_outdated_apply_receipt_is_a_clear_error():
     import tracker_n5_cloud_eval as EV
     with pytest.raises(SystemExit, match='APPLY_RECEIPT_OUTDATED'):
         EV.check_apply_receipt({'schema': 'x.apply'})
-    EV.check_apply_receipt({'reader': 'openai', 'legacy_rejected': []})
+    with pytest.raises(SystemExit, match='APPLY_RECEIPT_OUTDATED'):      # round-2 receipt: has the fields, no version
+        EV.check_apply_receipt({'reader': 'openai', 'legacy_rejected': []})
+    with pytest.raises(SystemExit, match='APPLY_RECEIPT_OUTDATED'):
+        EV.check_apply_receipt({'receipt_version': M.APPLY_RECEIPT_VERSION - 1, 'reader': 'openai', 'legacy_rejected': []})
+    EV.check_apply_receipt({'receipt_version': M.APPLY_RECEIPT_VERSION, 'reader': 'openai', 'legacy_rejected': []})
 
 
 def test_eval_reads_only_the_guards_ledger_file(tmp_path):
