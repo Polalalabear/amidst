@@ -230,37 +230,37 @@ def _scan_git_branches(repo: Path, add_ref_fn: Any) -> tuple[bool, list[str]]:
         for b in proc.stdout.splitlines()
         if b.strip() and b.strip() not in ("HEAD", "origin/HEAD")
     ]
+    complete = True
     for branch in branches:
         try:
             gproc = subprocess.run(
-                ["git", "-C", str(repo), "grep", "-I", "-n", "-E", r"local/|AMIDST_ARTIFACTS", branch],
+                [
+                    "git", "-C", str(repo), "grep", "-I", "-n", "-z", "--no-column", "--no-color",
+                    "-E", r"local/|AMIDST_ARTIFACTS", branch,
+                ],
                 capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
                 check=False,
                 timeout=30,
             )
         except (OSError, subprocess.SubprocessError) as exc:
             warnings.append(f"git grep on branch {branch} failed: {exc}")
+            complete = False
             continue
         if gproc.returncode not in (0, 1):
+            warnings.append(f"git grep on branch {branch} exited {gproc.returncode}")
+            complete = False
             continue
         prefix = f"{branch}:"
-        for line in gproc.stdout.splitlines():
-            if not line.startswith(prefix):
+        # git grep -z -n emits <tree>:<path>\0<line>\0<content>\n. The path may contain newlines.
+        output = gproc.stdout.decode("utf-8", errors="replace")
+        for match in re.finditer(r"([^\0]+)\0([0-9]+)\0([^\n]*)\n", output):
+            source, line_str, content = match.groups()
+            if not source.startswith(prefix):
                 continue
-            rest = line[len(prefix):]
-            parts = rest.split(":", 2)
-            if len(parts) < 3:
-                continue
-            rel_file, line_str, content = parts
+            rel_file = source[len(prefix):]
             if rel_file == "configs/local_path_map_v1.json":
                 continue
-            try:
-                lno = int(line_str)
-            except ValueError:
-                lno = None
+            lno = int(line_str)
             is_arch = rel_file.startswith("docs/archive/") or rel_file.startswith("docs/history/")
             for path in _iter_local_refs(content):
                 add_ref_fn(
@@ -270,7 +270,7 @@ def _scan_git_branches(repo: Path, add_ref_fn: Any) -> tuple[bool, list[str]]:
                     kind="open_pr_branch",
                     is_archive_doc=is_arch,
                 )
-    return True, warnings
+    return complete, warnings
 
 
 def _parse_paginated_json_array(raw: str) -> list[dict[str, Any]]:
@@ -856,6 +856,18 @@ def _stale_marker_match(local_path: str) -> str | None:
     return None
 
 
+def _duplicate_hash_key(item: dict[str, Any]) -> tuple[str, str] | None:
+    sha256 = item["sha256"]
+    if not sha256:
+        return None
+    kind = item["hash_kind"]
+    if kind in ("file_sha256", "dir_listing_sha256") or (
+        kind == "manifest_sha256" and item["manifest_file"] == f"{item['local_path']}/MANIFEST.sha256"
+    ):
+        return kind, sha256
+    return None
+
+
 def inventory_local_assets(
     repo: Path,
     local_root: Path,
@@ -990,20 +1002,31 @@ def inventory_local_assets(
             }
         )
 
-    # Second pass: flag unreferenced duplicates of KEEP items (by sha256)
-    keep_hashes: dict[str, str] = {}
+    # Second pass: compare hashes of the same kind against those of KEEP items.
+    keep_hashes: dict[tuple[str, str], str] = {}
     for r in results:
-        if r["classification"] == "KEEP" and r["sha256"]:
-            keep_hashes.setdefault(r["sha256"], r["local_path"])
+        if r["classification"] == "KEEP":
+            key = _duplicate_hash_key(r)
+            if key is not None:
+                keep_hashes.setdefault(key, r["local_path"])
 
     for r in results:
-        if r["path_map_only_reference"]:
+        if r["classification"] == "KEEP" or r["protected_reasons"] or r["entry_type"] in ("symlink", "unreadable"):
             continue
-        if r["classification"] != "KEEP" and r["sha256"] and r["sha256"] in keep_hashes:
-            kept_origin = keep_hashes[r["sha256"]]
-            if not r["protected_reasons"] and r["entry_type"] not in ("symlink", "unreadable"):
-                r["classification"] = "DELETABLE_CANDIDATE"
-                r["rationale"] = f"duplicate_of:{kept_origin} (matching {r['hash_kind']}); " + r["rationale"]
+        key = _duplicate_hash_key(r)
+        if key is None:
+            continue
+        kept_origin = keep_hashes.get(key)
+        if kept_origin is None:
+            continue
+        if r["hash_kind"] == "dir_listing_sha256":
+            r["rationale"] += f"; possible_duplicate_by_listing:{kept_origin}"
+        elif r["hash_kind"] == "manifest_sha256":
+            # Identical MANIFEST.sha256 does not prove the files still match it.
+            r["rationale"] += f"; possible_duplicate_by_manifest:{kept_origin}"
+        elif not r["path_map_only_reference"]:
+            r["classification"] = "DELETABLE_CANDIDATE"
+            r["rationale"] = f"duplicate_of:{kept_origin} (matching {r['hash_kind']}); " + r["rationale"]
 
     summary: dict[str, dict[str, int]] = {}
     for cls in ("KEEP", "DELETABLE_CANDIDATE", "UNCERTAIN"):

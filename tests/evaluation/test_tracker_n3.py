@@ -234,10 +234,124 @@ def test_too_small_crops_are_not_asked():
 
 def test_queue_latency_serialises_the_calls():
     tr = N3.N3Tracker('CASE', CAMS, GRAPH, None, REF, Fixed(), {'latency': 'queue'})
-    assert tr._arrival(5, [2.0, 2.0]) == 5 + 15                  # sends at 1.0 s and 2.0 s, done at 4.0 s -> 3.0 s later = 15 ticks
-    assert tr._arrival(5, [2.0, 2.0]) == 5 + 25                  # the queue is busy until 3.0 s: sends at 3.0 and 4.0, done at 6.0
+    assert tr._arrival(5, {'latencies_s': [2.0, 2.0]}) == 5 + 15  # sends at 1.0 s and 2.0 s, done at 4.0 s -> 3.0 s later = 15 ticks
+    assert tr._arrival(5, {'latencies_s': [2.0, 2.0]}) == 5 + 25  # the queue is busy until 3.0 s: sends at 3.0 and 4.0, done at 6.0
     tr0 = N3.N3Tracker('CASE', CAMS, GRAPH, None, REF, Fixed(), {})
-    assert tr0._arrival(5, [1.01, 0.2]) == 5 + 6
+    assert tr0._arrival(5, {'latencies_s': [1.01, 0.2]}) == 5 + 6
+
+
+def test_queue_counts_invalid_calls_and_no_answer_pairs():
+    tr = N3.N3Tracker('CASE', CAMS, GRAPH, None, REF, Fixed(), {'latency': 'queue'})
+    ans = {'latencies_s': [2.0], 'orders': [{'valid': False, 'api_s': 30.0}, {'valid': True, 'api_s': 2.0}]}
+    assert tr._arrival(5, ans) == 5 + 15                         # the invalid first call still takes the 1.0 s slot; the valid one ends at 4.0 s
+    tr = N3.N3Tracker('CASE', CAMS, GRAPH, None, REF, Fixed(), {'latency': 'queue'})
+    tr._queue(5, [{'valid': False, 'api_s': None}, {'valid': False, 'api_s': 3.0}])   # a NO_ANSWER pair: two slots, no arrival
+    assert tr._arrival(5, {'latencies_s': [2.0, 2.0]}) == 5 + 25
+
+
+def test_queue_arm_consumes_slots_for_no_answer_pairs_in_the_loop():
+    frames = ambiguous_frames(40)
+    tr, _ = stepped(frames, lambda: N3.N3Tracker('CASE', CAMS, GRAPH, (0, [0.0, 0.0]), REF, Fixed(valid=False), {'latency': 'queue'}))
+    asked = [q['t_e'] for q in tr.log['queries']]
+    assert {q['status'] for q in tr.log['queries']} == {'NO_ANSWER'} and asked
+    free = 0.0
+    for t in asked:                                               # Fixed gives two calls per pair, 1 s per slot
+        for _ in range(2):
+            free = max(t * P['dt_s'], free) + 1.0
+    assert tr.queue_free_s == pytest.approx(free)
+
+
+def test_duplicate_answers_are_counted_and_do_not_trigger_a_replay():
+    frames = ambiguous_frames(12)
+    tr, _ = stepped(frames, lambda: N3.N3Tracker('CASE', CAMS, GRAPH, (0, [0.0, 0.0]), REF, Fixed(lr=20.0, latency=1.0)))
+    first = tr.log['accepted'][0]
+    item = {'t_e': first['t_e'], 'members': tuple(first['members']), 'lr': 5.0, 't_a': 11}
+    n_acc, replays = len(tr.log['accepted']), tr.log['replays']
+    assert tr._accept([item], 11) is None
+    assert tr.log['duplicates'] == 1 and len(tr.log['accepted']) == n_acc
+    assert tr.arrived[first['t_e']][tuple(first['members'])] == 20.0          # the first answer is kept
+    tr.pending[12] = [item]
+    tr.step3(12, frames[-1]['cands'], frames[-1]['dets'], 12)
+    assert tr.log['replays'] == replays and tr.log['duplicates'] == 2
+    assert any(b.startswith('A10_DUPLICATES') for b in N3.check_causal({'C': {'log': tr.log, 'rows': []}}))
+
+
+def test_unmatched_answers_are_recorded_and_not_applied():
+    frames = ambiguous_frames(8)
+    tr, _ = stepped(frames, lambda: N3.N3Tracker('CASE', CAMS, GRAPH, (0, [0.0, 0.0]), REF, N3.NullSource()))
+    obs = tr.obs_at[7]
+    tr.arrived[7] = {('CAM_Z:D9',): 20.0, N3.members_key(obs[0]): 3.0}
+    assert tr._lr_vector(7, obs) == {0: 3.0}
+    assert tr.log['lr_unmatched'] == [[7, ['CAM_Z:D9']]]
+    assert any(b.startswith('A10_UNMATCHED') for b in N3.check_causal({'C': {'log': tr.log, 'rows': []}}))
+
+
+@pytest.mark.parametrize('latency,status', [(30.0, 'ANSWERED'), (30.2, 'LATE_DROPPED')])
+def test_window_boundary_is_150_ticks(latency, status):
+    frames = ambiguous_frames(170)
+    tr, _ = stepped(frames, lambda: N3.N3Tracker('CASE', CAMS, GRAPH, (0, [0.0, 0.0]), REF, Fixed(latency=latency)))
+    q = tr.log['queries'][0]
+    assert q['t_e'] == 5 and q['status'] == status
+    if status == 'ANSWERED':
+        assert q['t_a'] == 155 and N3.check_causal({'C': {'log': tr.log, 'rows': []}}) == []
+
+
+class PerTick:
+    """Answers only the questions of the given evidence ticks, each with its own latency (s)."""
+    name = 'per-tick'
+
+    def __init__(self, lat_by_tick, lr=20.0):
+        self.lat, self.lr = lat_by_tick, lr
+
+    def lookup(self, case_id, tick, members):
+        if tick not in self.lat:
+            return None
+        return {'valid': True, 'lr': self.lr, 'lr_raw': self.lr, 'class': 'SAME_HIGH', 'latencies_s': [self.lat[tick]]}
+
+
+def test_out_of_order_overlapping_replays_end_in_the_zero_latency_belief():
+    frames = ambiguous_frames(40)
+    late = {5: 4.0, 10: 1.0, 15: 2.0}                             # arrive at 25, 15, 25: the later evidence comes first
+    tr, n3 = stepped(frames, lambda: N3.N3Tracker('CASE', CAMS, GRAPH, (0, [0.0, 0.0]), REF, PerTick(late)))
+    _, zero = stepped(frames, lambda: N3.N3Tracker('CASE', CAMS, GRAPH, (0, [0.0, 0.0]), REF, PerTick(late), {'latency': 'zero'}))
+    assert [q['t_a'] for q in tr.log['queries'] if q['status'] == 'ANSWERED'] == [25, 15, 25] and tr.log['replays'] >= 2
+    assert dump([b for _, b in n3[25:]]) == dump([b for _, b in zero[25:]])
+    assert dump([b for _, b in n3[15:25]]) != dump([b for _, b in zero[15:25]])     # before all have arrived they differ
+    assert N3.check_causal({'C': {'log': tr.log, 'rows': [r for r, _ in n3]}}) == []
+
+
+def test_causality_check_flags_bad_acceptance_records():
+    good = {'queries': [{'status': 'ANSWERED', 't_e': 5, 'members': ['CAM_A:D1'], 't_a': 10}],
+            'accepted': [{'at': 10, 't_e': 5, 'members': ['CAM_A:D1'], 't_a': 10}], 'duplicates': 0, 'lr_unmatched': []}
+    rows = [{'tick': 20}]
+    assert N3.check_causal({'C': {'log': good, 'rows': rows}}) == []
+    early = json.loads(json.dumps(good)); early['accepted'][0]['at'] = 9
+    missing = json.loads(json.dumps(good)); missing['accepted'] = []
+    dup = json.loads(json.dumps(good)); dup['duplicates'] = 1
+    unmatched = json.loads(json.dumps(good)); unmatched['lr_unmatched'] = [[5, ['CAM_B:D9']]]
+    for log, code in ((early, 'A10_ACCEPT_TIME'), (missing, 'A10_ACCEPTED_NE_ANSWERED'), (dup, 'A10_DUPLICATES'),
+                      (unmatched, 'A10_UNMATCHED')):
+        assert any(b.startswith(code) for b in N3.check_causal({'C': {'log': log, 'rows': rows}}))
+
+
+def handoff(k):
+    if k < 40:
+        people = [('CAM_A', (0.06 * k, 0.0))]
+    elif k < 50:
+        people = []
+    else:
+        people = [('CAM_B', (0.06 * k, 0.0))]
+    return frame(*people, ('CAM_C', (9.0, 0.0)), tick=k)
+
+
+@pytest.mark.parametrize('spec', [{}, {'latency': 'queue'}])
+def test_lr_one_reproduces_n1_across_a_camera_handoff(spec):
+    frames = [handoff(k) for k in range(100)]
+    n1 = run_n1(frames)
+    tr, n3 = run_n3(frames, N3.MockSource(lr_one=True), spec)
+    assert len({r['tracking']['active_cam'] for r, _ in n1 if r['tracking']['box'] is not None}) >= 2
+    assert dump([r for r, _ in n3]) == dump([r for r, _ in n1]) and dump([b for _, b in n3]) == dump([b for _, b in n1])
+    assert tr.log['replays'] > 0
 
 
 def test_deterministic():
@@ -263,6 +377,7 @@ def write_cache(tmp: Path, *, gt_read=False, extra_label=True):
         'E|C1|10|0': {'p_same': None, 'class': None, 'lr': 1.0, 'lr_raw': 1.0}}}
     (tmp / 'pairs.json').write_text(json.dumps(pairs))
     (tmp / 'answers.jsonl').write_text('\n'.join(json.dumps(a) for a in answers) + '\n')
+    apply['inputs'] = {'pairs_sha256': N3.sha_bytes((tmp / 'pairs.json').read_bytes()), 'answers_sha256': N3.sha_bytes((tmp / 'answers.jsonl').read_bytes())}
     (tmp / 'apply.json').write_text(json.dumps(apply))
 
 
@@ -270,10 +385,27 @@ def test_cache_source_reads_whitelisted_fields_by_sorted_members(tmp_path):
     write_cache(tmp_path)
     src = N3.CacheSource(tmp_path)
     hit = src.lookup('C1', 5, ('CAM_A:D1', 'CAM_B:D2'))
-    assert hit == {'valid': True, 'lr': 6.5, 'lr_raw': 9.0, 'class': 'SAME_HIGH', 'latencies_s': [8.0, 12.5]}
-    assert src.lookup('C1', 10, ('CAM_A:D1',))['valid'] is False
+    assert hit == {'valid': True, 'lr': 6.5, 'lr_raw': 9.0, 'class': 'SAME_HIGH', 'latencies_s': [8.0, 12.5],
+                   'orders': [{'valid': True, 'api_s': 8.0}, {'valid': True, 'api_s': 12.5}]}
+    miss = src.lookup('C1', 10, ('CAM_A:D1',))
+    assert miss['valid'] is False and miss['orders'] == [{'valid': False, 'api_s': 30.0}, {'valid': False, 'api_s': 3.0}]
     assert src.lookup('C1', 15, ('CAM_A:D1',)) is None and src.lookup('C2', 5, ('CAM_A:D1', 'CAM_B:D2')) is None
     assert len(src.entries) == 2                                                   # K pairs are not questions
+
+
+def test_cache_source_refuses_files_that_do_not_belong_together(tmp_path):
+    write_cache(tmp_path)
+    doc = json.loads((tmp_path / 'apply.json').read_text())
+    for key in ('answers_sha256', 'pairs_sha256'):
+        bad = json.loads(json.dumps(doc))
+        bad['inputs'][key] = '0' * 64
+        (tmp_path / 'apply.json').write_text(json.dumps(bad))
+        with pytest.raises(SystemExit, match='DO_NOT_BELONG'):
+            N3.CacheSource(tmp_path)
+    del doc['inputs']
+    (tmp_path / 'apply.json').write_text(json.dumps(doc))
+    with pytest.raises(SystemExit, match='DO_NOT_BELONG'):
+        N3.CacheSource(tmp_path)
 
 
 def test_cache_source_refuses_scoring_side_files(tmp_path):
@@ -348,7 +480,8 @@ def test_coverage_gate_and_summary_wording():
     v = {'verdict': 'PARTIAL'}
     n = {'versus_n1': 'SAME_DIRECTION_NOT_EVIDENCE'}
     assert EV.summary(v, n, g)['text'] == '依預登門檻部分；對 N1方向一致，未構成改善證據'
-    assert EV.summary(v, n, low)['status'] == 'UNDETERMINED_LOW_COVERAGE'
+    low_sum = EV.summary(v, n, low)
+    assert low_sum['status'] == 'UNDETERMINED_LOW_COVERAGE' and '依預登門檻' not in low_sum['text'] and '改善證據' not in low_sum['text']
 
 
 def test_oracle_answers_from_gt_labels_masked_by_the_cache():
