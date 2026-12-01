@@ -952,6 +952,38 @@
       "sha256": "477f54f2ff8ca38026245e53967c5329ab27fa471493610bb0fa00c31faefc35",
       "status": "現行；交接指向 COORDINATOR_HANDOFF_20261130c（#868）；登記不等於核准",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "HANDOFF-20261201-AGENTS",
+      "path": "AGENTS.md",
+      "ref": "claude/docs-handoff-20261201@f8bd5cdce4204705b7b91b8b1ea97237e8882599",
+      "sha256": "d754f0dea418479ae0c7085d5ba5476db128e739fad69e9751f848aa721a878a",
+      "status": "現行；交接指向 COORDINATOR_HANDOFF_20261201（#881）；登記不等於核准",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "HANDOFF-20261201-CLAUDE",
+      "path": "CLAUDE.md",
+      "ref": "claude/docs-handoff-20261201@f8bd5cdce4204705b7b91b8b1ea97237e8882599",
+      "sha256": "0678c1e9c6b8ab5f5beb738b84c40b02b01e951cbba5cebde61f8f1437b92fb0",
+      "status": "現行；交接指向 COORDINATOR_HANDOFF_20261201（#881）；登記不等於核准",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "HANDOFF-20261201B-AGENTS",
+      "path": "AGENTS.md",
+      "ref": "claude/docs-handoff-20261201b@15b146ff9d56fc0c4859644149f3f1f743e88d42",
+      "sha256": "8e4961bb1a628849b00d8efd4c3febdc6bea45756f5336e3daf1f579534d5656",
+      "status": "現行；交接指向 COORDINATOR_HANDOFF_20261201b（#892）；登記不等於核准",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "HANDOFF-20261201B-CLAUDE",
+      "path": "CLAUDE.md",
+      "ref": "claude/docs-handoff-20261201b@15b146ff9d56fc0c4859644149f3f1f743e88d42",
+      "sha256": "d2e21f76bd65df5f0cb4a67167316c33051e736753b54b4374544223fd9a3afa",
+      "status": "現行；交接指向 COORDINATOR_HANDOFF_20261201b（#892）；登記不等於核准",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     }
   ],
   "authorized_changes": [
@@ -1640,6 +1672,34 @@
       "requires_commit": "b9ef75982f4c3220c5e3206b6ae19c9ae47e5ae3",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D465：協調者批次補列（#872 CI 修正）：PROGRESS 補列 #867–#873，#865／#866 移到已完成（D91-4）"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "d754f0dea418479ae0c7085d5ba5476db128e739fad69e9751f848aa721a878a",
+      "requires_commit": "f8bd5cdce4204705b7b91b8b1ea97237e8882599",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "協調交接 2026-12-01（#881；合併待使用者在對話同意）：AGENTS.md 最新交接指向改到 2026-12-01"
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "0678c1e9c6b8ab5f5beb738b84c40b02b01e951cbba5cebde61f8f1437b92fb0",
+      "requires_commit": "f8bd5cdce4204705b7b91b8b1ea97237e8882599",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "協調交接 2026-12-01（#881；合併待使用者在對話同意）：CLAUDE.md「Read in this order」第 1 點改指向 2026-12-01"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "8e4961bb1a628849b00d8efd4c3febdc6bea45756f5336e3daf1f579534d5656",
+      "requires_commit": "15b146ff9d56fc0c4859644149f3f1f743e88d42",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "協調交接 2026-12-01b（#892；合併待使用者在對話同意）：AGENTS.md 最新交接指向改到 2026-12-01b"
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "d2e21f76bd65df5f0cb4a67167316c33051e736753b54b4374544223fd9a3afa",
+      "requires_commit": "15b146ff9d56fc0c4859644149f3f1f743e88d42",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "協調交接 2026-12-01b（#892；合併待使用者在對話同意）：CLAUDE.md「Read in this order」第 1 點改指向 2026-12-01b"
     }
   ]
 }
