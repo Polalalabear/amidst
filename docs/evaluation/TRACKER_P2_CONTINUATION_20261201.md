@@ -263,3 +263,90 @@ P2-oracle 線（基準 A）用同一套 HARMFUL／SAME_DIRECTION／NO_GAIN 判�
 **0 USD**。不新增任何付費呼叫；ApiGuard 帳本列數前後相同（G7）。真實答案（N5 快取）版本另立預登與費用裁定（N5 快取本身是已付費的回答，重播 0 USD）。
 
 （Claude Sonnet 5.5 / high，P2 預登子 session）
+
+<!-- RESULTS BELOW -->
+
+---
+
+## 附註與結果（2026-12-01，預登之後；§0–§12 逐字不變，SHA-256 `9e5f9102…b948`，由 `test_preregistration_text_before_the_results_marker_is_frozen` 檢查）
+
+### 附註（實作時的細節，不改預登規則）
+
+1. **實作**：`scripts/evaluation/tracker_p2.py`（推論端 `P2Tracker(N3Tracker)`，只覆寫 `_lr_vector`、`_belief_step` 的紀錄與 `_replay` 的旗標）、`tracker_p2_eval.py`（評分端）、`tests/evaluation/test_tracker_p2.py`（38 項）。N1、N3 檔案雜湊與 §9 相同（`test_frozen_inference_files_have_the_preregistered_hashes`）。
+2. **E5 的分類碼**從已合併的 #885（main `8a3116f5`）匯入 `tracker_lost_decomp.lost_reason`（`BETWEEN_QUESTIONS` 那一桶不需要發問追蹤），沒有複製；`tracker_lost_decomp.py` 的雜湊記在 `arms_report.json` 的 `code_sha256`。
+3. **S4（兩條軌跡落在同一後繼，留較新者）在實作上不可能觸發**：互為最近使兩條軌跡不會共用後繼，而同一個人的新答案（S3）會先結束舊軌跡。規則保留作防禦，變異檢查中改壞它不會讓任何測試失敗（等價改動）；缺口處的連結傳遞同理（缺口處已提早中止）。其餘 21 處故意改壞的程式都有對應測試失敗。
+4. **評分端標籤**：P2-oracle 線（有延遲遮罩）在 E1–E5 全過時標 `E_ALL_MET_NOT_DECIDED`（預登「不下 EFFECTIVE」的實作）；E5 在評分端算出前標 `PENDING_E5`。本次結果沒有用到這兩個標籤。
+5. **P2-oracle 線的延續日誌是空的**：實測延遲（p50 約 8 s）使答案到達時，軌跡的 k = 10 tick 視窗早已過期，所以「寫出每一列」的那一次信念更新沒有套用任何延續（0 次，換人率與誤壓率無法計算）。這條線的差異全部來自回溯重播時延續對歷史信念的作用。
+6. **閘門都在看成效之前通過**（LOCAL `gates.json`、`arms_report.json`）：G1（k=0 等於 N3，28/28 段，四個來源）、G6（LR 全為 1 等於 N1，28/28）、決定性、A2–A7、A10、A14 全 0 失敗；G2（k=0 的 N3-oracle、N3-oracle-full 逐位元等於凍結 N3）通過；評分端 G0a–G0d 與 G2b（兩組 N3 oracle 的逐段 tick 計數等於已發布的 `tracker_n3_20261201/entry_b.json`，雜湊 `c472a723…`）通過。0 USD，沒有 ApiGuard 拒絕。
+
+### 結果（探索性；同一批 28 段，E3 GT 為重建檔 `gt_pinned_to_e8_r1: false`，沒有多重比較校正）
+
+**判定（預登 §4.2）：主比較 P2-oracle-full 對 N3-oracle-full＝SAME_DIRECTION（同方向，不是有效，也不是有害）。** P2-oracle 對 N3-oracle 也是 SAME_DIRECTION。
+
+| 組 | 跟對率 | 錯人 s | 同色混淆 s | 盲區誤鎖 s | 錯人＋盲區誤鎖 s | 失聯 s | `BETWEEN_QUESTIONS` s | 決策點 | 對 B1（C1–C5） |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| B1 | 75.34% | 130.2 | 44.8 | 117.2 | 247.4 | 138.4 | — | 62 | — |
+| N1 | 42.20% | 99.6 | 26.4 | 39.0 | 138.6 | 530.4 | — | 48 | 部分（過 C1 C2 C4 C5） |
+| N3-oracle（基準 A） | 53.85% | 72.0 | 21.4 | 55.4 | 127.4 | 431.0 | 289.6 | 55 | 部分（過 C1 C2 C4 C5） |
+| **P2-oracle** | **56.90%** | 56.0 | 14.4 | 41.2 | 97.2 | 413.8 | 274.8 | 60 | 部分（過 C1 C2 C4 C5） |
+| N3-oracle-full（基準 B） | 75.72% | 21.4 | 4.6 | 17.2 | 38.6 | 243.2 | 153.2 | 80 | 有效（C1–C5 全過） |
+| **P2-oracle-full（主）** | **77.16%** | 28.6 | 5.2 | 21.0 | 49.6 | 220.4 | 125.0 | 77 | 有效（C1–C5 全過） |
+| CEIL-every-tick（天花板） | 84.61% | 18.0 | 1.6 | 6.4 | 24.4 | 149.8 | —（每 tick 都是發問 tick） | 90 | 有效（C1–C5 全過） |
+| 敏感度 P2-pos | 79.36% | 36.0 | 7.2 | 28.4 | 64.4 | 189.0 | 99.8 | 80 | 有效（C1–C5 全過） |
+| 敏感度 P2-k5 | 77.39% | 28.8 | 5.6 | 20.0 | 48.8 | 217.6 | 123.2 | 79 | 有效 |
+| 敏感度 P2-k25 | 77.30% | 28.4 | 4.6 | 19.4 | 47.8 | 219.0 | 123.4 | 79 | 有效 |
+| 敏感度 P2-k50 | 77.15% | 27.6 | 4.0 | 18.6 | 46.2 | 221.4 | 125.0 | 80 | 有效 |
+| 敏感度 P2-nodecay | 79.65% | 27.8 | 4.2 | 17.0 | 44.8 | 194.0 | 104.2 | 83 | 有效 |
+
+（「錯人」含錯鏡，同 N3 §9；敏感度組只是描述，**不取代主組**。）
+
+**P2 組對其基準的差（95% 區間：16 家族 cluster bootstrap，seed 660、2000 次）：**
+
+| 量 | P2-oracle-full 對 N3-oracle-full（決策線） | P2-oracle 對 N3-oracle（延遲線） |
+| --- | --- | --- |
+| 跟對率 Δ | **+1.43 pt（−1.88 ～ +6.41）**；+15.6 s（−27.6 ～ +49.6） | +3.05 pt（−0.70 ～ +6.39）；+33.2 s（−7.8 ～ +90.8） |
+| 錯人 Δ（含錯鏡） | +7.2 s（−1.6 ～ +18.2） | −16.0 s（−44.4 ～ +1.0） |
+| 盲區誤鎖 Δ | +3.8 s（−3.4 ～ +14.6） | −14.2 s（−39.4 ～ +1.6） |
+| **錯人＋盲區誤鎖 Δ（上界）** | **+11.0 s（−4.0 ～ +31.2）** | −30.2 s（−83.6 ～ +2.2） |
+| `BETWEEN_QUESTIONS` Δ | **−28.2 s（−54.2 ～ −2.8）** | −14.8 s（−43.6 ～ +10.8） |
+| 對 N1：D1／D2 | 有改善證據（+34.95 pt，+27.2 ～ +39.9） | 有改善證據（+14.70 pt，+8.7 ～ +18.9） |
+
+**預登條件逐條（P2-oracle-full）：**
+
+- 有害 H1：錯人＋盲區誤鎖區間下界 > 0？**否**（−4.0）。H2：錯人或盲區誤鎖各自區間下界 > 0？**否**（−1.6、−3.4）。H3：基準通過的 C1–C5 有掉的？**否**（五條全過）。H4：正向延續落在非目標的換人率 > 10%？**否**（1.36%，42／3,079）。
+- 有效 E1（Δfollow 點估計 > 0 且下界 > 0）：**否**（下界 −1.88）。E2（≥ +2.0 pt）：**否**（+1.43）。E3（交換比，新增跟對 78 tick ≥ 2 × 新增錯誤 55 tick）：**否**（78 < 110）。E4（ΔE 上界 ≤ 0.5 × 新增跟對秒＝7.8 s）：**否**（上界 31.2 s）。E5（`BETWEEN_QUESTIONS` 減少 ≥ 0.5 × 新增跟對秒）：**是**（28.2 ≥ 7.8）。
+- 沒有 HARMFUL、點估計 > 0、E1–E4 不成立 → **SAME_DIRECTION**。
+
+**天花板與追回比例**：每 tick 都發問的 oracle-full（CEIL）對基準 B 是 **+8.88 pt（+4.72 ～ +12.96）**，P2 主組追回 R ≈ 1.43 ÷ 8.88 ≈ **16%**。
+
+### 讀法（本文的解讀，不是預登判定）
+
+1. **延續確實把「兩次發問之間」的失聯壓下來**（153.2 → 125.0 s，區間不含 0），但沒有換成跟對：多數省下的失聯 tick 變成錯人或盲區誤鎖，淨增益 +1.4 pt，區間含 0。
+2. **傷害的主要來源是負向延續**：800 次負向延續中 82 次（10.3%）落在真目標上，把本來顯示對的 tick 壓成失聯（`CORRECT>LOST` 204 tick，對 `LOST>CORRECT` 277 tick）。正向延續的連結很準（換人率 1.4%），所以問題不在「觀測連結換人」，而在「負向延續的壓抑」與「延續後仍落在歧義處」。
+3. **描述組顯示的方向**（探索性，不能取代主組，也不能據此改規則）：不衰減（P2-nodecay）+3.93 pt（+0.68 ～ +8.13）；只延續正向（P2-pos）+3.63 pt（+2.24 ～ +6.32），但錯人＋盲區誤鎖 +25.8 s（−0.2 ～ +58.2，下界貼近 0）。k = 5／25／50 都在 +1.4 ～ +1.7 pt、區間含 0，所以結果對 k 不敏感，對「延續強度（衰減）與負向」敏感。
+4. **延遲線** P2-oracle 的錯人＋盲區誤鎖減少 30.2 s（區間上界 +2.2），跟對率 +3.05 pt（區間含 0）：延續經回溯重播改善了歷史信念，但 k = 10 在實測延遲下來不及直接作用於當下的列（附註 5）。
+5. **對決策的意義**：照預登 §4.3，P2-oracle-full 不是 EFFECTIVE，所以不進入「用 N5 真實答案再跑」；是否另立預登（例如只延續正向、或延續強度與負向的設計，或方案 B）由協調者裁定。本文沒有依結果改任何參數。
+
+### 重現與 LOCAL 產物
+
+```bash
+PYTHONPATH=src python scripts/evaluation/tracker_p2.py --entry gates --pack local/evidence/e8-pack-20261128/pack \
+  --n5-run local/evidence/tracker-n5-cloud-20261201/r1 --report local/evidence/tracker-p2-20261201/gates.json
+PYTHONPATH=src python scripts/evaluation/tracker_p2_eval.py --stage arms --pack local/evidence/e8-pack-20261128/pack \
+  --mac-index local/evidence/e8-pack-20261128/mac_index.json --gt-dir local/evidence/e3-gt-rebuilt-20261130 \
+  --gt-dir local/evidence/e6-formal-20261127 --allow-rebuilt-gt --f4-report local/evidence/f4-658-20261122/report.json \
+  --n5-run local/evidence/tracker-n5-cloud-20261201/r1 --out local/evidence/tracker-p2-20261201/arms
+PYTHONPATH=src python scripts/evaluation/tracker_p2_eval.py --stage score ... --n3-entry-b docs/evaluation/tracker_n3_20261201/entry_b.json \
+  --out local/evidence/tracker-p2-20261201/arms
+PYTHONPATH=src python -m pytest tests/evaluation/test_tracker_p2.py tests/evaluation/test_tracker_lost_decomp.py -q
+```
+
+| 產物 | 位置 | SHA-256 | 可重產 |
+| --- | --- | --- | --- |
+| 評分 | `docs/evaluation/tracker_p2_continuation_20261201/entry_b.json` | `37069b56fbf2303f89a1066ac0287aa3e3fa7d6f9ed2007c7dc391440e7d3384` | 可（決定性） |
+| arms 報告 | `…/arms_report.json` | `d42835fd349c00ad75e87a50f5dfc8d3516d49ed7f058f72237988869b13b708` | 可 |
+| 閘門 | `…/gates.json` | `c6afaa100fe09a7419291383648301671324f7bf4789e43fba38fddf8115fcef` | 可 |
+| 逐 tick 輸出（10 組 × 28 段 rows 與 log，約 27 MB） | LOCAL `local/evidence/tracker-p2-20261201/arms/<組>/<段>.{rows,log}.json`；逐段 SHA-256 在 `arms_report.json` | — | 可（決定性） |
+| N5 快取（只讀可得性與延遲） | LOCAL `local/evidence/tracker-n5-cloud-20261201/r1/answers.jsonl` | `b863bc9b1a7fc2a7101969eee4dbf352ab18eedf9c6024d79beb690cc29316c3` | 不可（付費回答；不重問） |
+
+（Claude Sonnet 5.5 / high，P2 子 session）
