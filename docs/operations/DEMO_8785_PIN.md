@@ -6,10 +6,10 @@
 
 | 項目 | 值 |
 | --- | --- |
-| commit | `f382d9ba2778c136af5966605609b352ee44c939` |
-| 核准 | Polalalabear，2026-11-30，D454（授權 D449） |
-| gate（LOCAL） | `local/evidence/gate-pin-20261130-f382d9ba/RESULT.txt`，SHA-256 `77c91874c30f34fae2e46e7affbdfb3ed50e7b6efe62a2b7771608897258ab52` |
-| gate 資料夾 | 235 檔、76,329,070 bytes；`SHA256SUMS` SHA-256 `7b2d53bf203b369bdd3d39dab63bb0a5002a08f182aefa6064a2141c9006863b`。可在同一 commit 用同一份資料重跑，但 `--base` 必須是當下的 pin，commit 差異與自動納入的測試會和這份收據不同，截圖與計時也不保證逐位元相同 |
+| commit | `a488875436bfa1aeee38148e8ae778710c74aee6` |
+| 核准 | Polalalabear，2026-11-30，D464（使用者親自執行 approve 與重啟） |
+| gate（LOCAL） | `local/evidence/gate-pin-20261130-a4888754/RESULT.txt`，SHA-256 `a467eb94b0139ac7e0fd5480900de1d912138a8ee96aa9df84f22f68746d8d41` |
+| gate 資料夾 | `SHA256SUMS` 已封存（見資料夾）；其他規則同前 |
 
 在 `~/amidst` 唯讀核對本機實際值：
 
@@ -171,7 +171,8 @@ gate 通過不代表驗收通過。腳本不驗：以目標 commit 從 `~/amidst
 
 | 日期 | pin commit | 決策 | 核准 | gate 資料夾（`local/evidence/`） | `RESULT.txt` SHA-256 | 備註 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2026-11-30 | `f382d9ba2778c136af5966605609b352ee44c939` | D454（授權 D449） | Polalalabear | `gate-pin-20261130-f382d9ba` | `77c91874c30f34fae2e46e7affbdfb3ed50e7b6efe62a2b7771608897258ab52` | 目前 pin。第一次用 `demo_gate.py` 產生的 gate（#849、#847） |
+| 2026-11-30 | `a488875436bfa1aeee38148e8ae778710c74aee6` | D464 | Polalalabear | `gate-pin-20261130-a4888754` | `a467eb94b0139ac7e0fd5480900de1d912138a8ee96aa9df84f22f68746d8d41` | 目前 pin。由 `f382d9ba` 換到，內容為 #864（首頁 WebGL shader、按鈕放大、搜尋框移除解析方式）；gate 全 PASS；無頭驗證 `data-shader=on`、無解析方式下拉、console 無錯誤 |
+| 2026-11-30 | `f382d9ba2778c136af5966605609b352ee44c939` | D454（授權 D449） | Polalalabear | `gate-pin-20261130-f382d9ba` | `77c91874c30f34fae2e46e7affbdfb3ed50e7b6efe62a2b7771608897258ab52` | 前一個 pin。第一次用 `demo_gate.py` 產生的 gate（#849、#847） |
 | 2026-11-29 | `85bdf6ce58884352b7981b7b62750a11a74caeff` | D438 | Polalalabear | `gate-pin-20261129-85bdf6ce` | `fd839f3ff30e3c676b92095661f97a1a77ed427788ba73b43e505edbf7730f20` | [封存的 D438 收據](../archive/operations/DEMO_8785_PIN_85bdf6ce_20261129.md)寫「由 `5727fc9a` 換到」，與下一列 D427 及該次 gate `NOTES.md`（當時 HEAD `0c4906d4`）不一致，以後兩者為準 |
 | 2026-11-29 | `0c4906d4b5c0fff07380239441f51a7a180058ad` | D427 | Polalalabear | `gate-pin-20261129-0c4906d4` | `fd03b8c5…c3c4`（紀錄只保留前後段） | 本機已不存在（D448） |
 | 2026-11-27 | `5727fc9ab6a5e16d5ad6897a0a9e450da81fa7b1` | D393（定目標） | 使用者 | `gate-pin-20261127-r5` | `53e5a7be…a04c6`（紀錄只保留前後段） | 本機已不存在（D448） |
