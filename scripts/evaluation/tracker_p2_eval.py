@@ -32,6 +32,7 @@ import tracker_n1 as N  # noqa: E402
 import tracker_n1_eval as N1E  # noqa: E402
 import tracker_n3 as N3  # noqa: E402
 import tracker_n3_eval as N3E  # noqa: E402
+import tracker_lost_decomp as LD  # noqa: E402
 import tracker_n6_eval as E6  # noqa: E402
 import tracker_p2 as P2  # noqa: E402
 import tracker_stage0 as T  # noqa: E402
@@ -39,7 +40,7 @@ import tracker_stage0 as T  # noqa: E402
 from amidst.evaluation import e8_handoff as H  # noqa: E402
 
 SCHEMA = 'amidst.tracker-p2.eval.v1'
-CODE_FILES = ('scripts/evaluation/tracker_p2_eval.py',) + P2.CODE_FILES + N3E.CODE_FILES
+CODE_FILES = ('scripts/evaluation/tracker_p2_eval.py', 'scripts/evaluation/tracker_lost_decomp.py') + P2.CODE_FILES + N3E.CODE_FILES
 # section 9 of the preregistration: the frozen files, hashed on main 93ed0727
 FROZEN_SHA256 = {
     'scripts/evaluation/tracker_n1.py': '9f07a26dc65540cfc8ec401fd3f6f0f3d40b41af6e76e31ece20025e5fa6165c',
@@ -165,6 +166,25 @@ def swap_stats(S, res: dict, gt_actors: dict, ticks: dict) -> dict:
             'negative_on_target': cnt[('negative', 'target')], 'negative_on_non_target': cnt[('negative', 'non_target')],
             'swap_rate': round(cnt[('positive', 'non_target')] / pos, 6) if pos else 0.0,
             'false_suppress_rate': round(cnt[('negative', 'target')] / neg, 6) if neg else 0.0}
+
+
+def between_questions_ticks(S, n_inp: dict, gt_actors: dict, rows_by_case: dict, classes: dict, has_ref: dict) -> dict:
+    """E5: LOST ticks whose first reason (PR #885 ``tracker_lost_decomp.lost_reason``, imported, not copied) is BETWEEN_QUESTIONS.
+    That bucket needs only the tracking state, the target detections and observations, and the question stride, so no trace is passed."""
+    out = {}
+    for cid, rows in rows_by_case.items():
+        by_tick = {r['tick']: r for r in n_inp['ticks'][cid]}
+        n = 0
+        for r in rows:
+            tick = r['tick']
+            if classes[cid].get(tick) != 'LOST':
+                continue
+            tdets = LD.target_dets(S, by_tick[tick], gt_actors[cid].get(tick, {}))
+            obs = N.merge_observations(by_tick[tick]['cands'], N.PARAMS)
+            obs_t = [o for o in obs if any(LD.member_key(m) in tdets for m in o['members'])]
+            n += LD.lost_reason(tick, r['tracking'], tdets, obs_t, None, [], has_ref[cid]) == 'BETWEEN_QUESTIONS'
+        out[cid] = n
+    return out
 
 
 def flip_table(arm_classes: dict, base_classes: dict) -> dict:
@@ -320,15 +340,19 @@ def stage_score(args) -> int:
     n_ticks = {cid: {r['tick']: r for r in n_inp['ticks'][cid]} for cid in n_inp['cases']}
     gt_actors = {cid: E6.actors_by_tick(inp['gt'][cid]) for cid in inp['cases']}
     classes = {a: T.score_group(S, inp, rows_by_arm[a], regime_of)['classes'] for a in rows_by_arm if a != 'N1'}
+    has_ref = {cid: N3.A.reference_of(inp['b1'][cid]) is not None for cid in inp['cases']}
+    bq = {a: between_questions_ticks(S, n_inp, gt_actors, rows_by_arm[a], classes[a], has_ref) for a in classes if a != 'CEIL-every-tick'}
     comparisons = {}
     for arm, info in arms_report['arms'].items():
         if info['base'] is None:
             continue
         logs = {cid: {'log': json.loads((args.out / arm / f'{cid}.log.json').read_bytes())} for cid in inp['cases']}
         swap = swap_stats(S, logs, gt_actors, n_ticks)
-        diff = difference(S, inp, res[arm]['per_case_ticks'], res[info['base']]['per_case_ticks'], None)
+        diff = difference(S, inp, res[arm]['per_case_ticks'], res[info['base']]['per_case_ticks'],
+                          {'arm': bq[arm], 'base': bq[info['base']]} if arm in bq else None)
         reg = regressed_criteria(res[info['base']]['verdict'], res[arm]['verdict'])
-        decided = info['line'] in ('full', 'delay')
+        decided = info['line'] in ('full', 'delay')                # the ceiling and the sensitivity groups are described, not judged
+        decided = decided and arm in bq
         comparisons[arm] = {'base': info['base'], 'line': info['line'], 'difference': diff, 'swap': swap,
                             'flip_table': flip_table(classes[arm], classes[info['base']]),
                             'verdict': verdict_p2(diff, reg, swap['swap_rate'], info['line']) if decided else None}
@@ -342,7 +366,8 @@ def stage_score(args) -> int:
                        'n3_entry_b_sha256': N3_ENTRY_B_SHA256, 'arms_report_sha256': hashlib.sha256((args.out / 'arms_report.json').read_bytes()).hexdigest()},
             'code_sha256': code, 'p2_parameters': P2.P2_PARAMS, 'criteria': CRITERIA,
             'questions': {a: v['questions'] for a, v in arms_report['arms'].items()},
-            'carry': {a: v['carry'] for a, v in arms_report['arms'].items()}}
+            'carry': {a: v['carry'] for a, v in arms_report['arms'].items()},
+            'between_questions_s': {a: T.seconds(sum(v.values())) for a, v in bq.items()}}
     if code != {p: T.sha_file(ROOT / p) for p in CODE_FILES}:
         raise SystemExit('CODE_CHANGED_DURING_RUN')
     b1_doc = {**{k: b1[k] for k in ('totals', 'per_case', 'per_family')}, 'ticks': b1_counts['total'],

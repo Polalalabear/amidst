@@ -584,3 +584,18 @@ def test_arm_table_has_the_preregistered_groups():
     assert t['N3-oracle']['p2'] == P2.OFF and t['N3-oracle-full']['p2'] == P2.OFF and t['P2-oracle']['p2'] == {}
     assert EV.merged_p2(t['P2-k25']['p2'])['k_ticks'] == 25 and EV.merged_p2(t['P2-k25']['p2'])['rho_per_tick'] == 0.95
     assert EV.merged_p2(t['P2-pos']['p2'])['carry_negative'] is False
+
+
+def test_between_questions_counts_only_lost_non_question_ticks_with_a_target_observation():
+    f = lambda tick: frame(('CAM_A', (0.0, 0.0)), tick=tick)
+    n_inp = {'ticks': {'C1': [f(6), f(7), f(10), f(8)]}}
+    tbox = f(6)['dets']['CAM_A'][0]['bbox']
+    seen = {'T': {'present': True, 'gt_visible': ['CAM_A'], 'gt_boxes': {'CAM_A': tbox}}}
+    gt = {'C1': {6: seen, 7: seen, 10: seen, 8: {}}}                      # tick 8: no detection lies on the target
+    rows = [{'tick': t, 'tracking': {'state': 'TRACKING'}} for t in (6, 7, 10, 8)]
+    lost = {'C1': {6: 'LOST', 7: 'CORRECT', 10: 'LOST', 8: 'LOST'}}
+    got = EV.between_questions_ticks(FakeS, n_inp, gt, {'C1': rows}, lost, {'C1': True})
+    assert got == {'C1': 1}                                               # tick 6 only: 7 is shown, 10 is a question tick, 8 is NOT_DETECTED
+    assert EV.between_questions_ticks(FakeS, n_inp, gt, {'C1': rows}, lost, {'C1': False}) == {'C1': 0}      # no reference: a different reason
+    searching = [dict(r, tracking={'state': 'SEARCHING'}) for r in rows]
+    assert EV.between_questions_ticks(FakeS, n_inp, gt, {'C1': searching}, lost, {'C1': True}) == {'C1': 0}  # before acquisition
