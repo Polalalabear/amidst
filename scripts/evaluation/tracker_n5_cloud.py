@@ -315,6 +315,12 @@ def cumulative_since_baseline(evidence: Path, exclude: Path | None = None) -> di
             'current_usd': round(LEDGER_BASELINE_USD + total, 4)}
 
 
+def runtime_cap(cumulative_usd: float) -> float:
+    """The guard's total for this run = min(group cap, 90 - cumulative before it); the guard adds this run's own ledger
+    (review #878, high 2). ``cumulative_usd`` excludes this run's ledger (``cumulative_since_baseline(..., exclude=out)``)."""
+    return round(max(0.0, min(GROUP_CAP_USD, CUMULATIVE_CAP_USD - cumulative_usd)), 6)
+
+
 def dry_run(out: Path, evidence: Path) -> dict:
     from amidst.q1q5 import api_budget as ab
     doc = json.loads((out / 'pairs.json').read_bytes())
@@ -373,8 +379,13 @@ class GuardDenied(BaseException):
     """ApiGuard refused a call: stop the run (§7)."""
 
 
-def openai_reader(guard, post=None, retries: int = 1):
-    """One guarded call per picture (one retry on transport errors only; each attempt is charged by the guard)."""
+class Stopped(BaseException):
+    """The run was stopped (a guard denial elsewhere): send nothing more, not even a retry (review #878, high 1)."""
+
+
+def openai_reader(guard, post=None, retries: int = 1, stop: threading.Event | None = None):
+    """One guarded call per picture (one retry on transport errors only; each attempt is charged by the guard).
+    ``stop`` is checked before every attempt, retries included: once set, nothing more is sent (requests already sent finish)."""
     import base64
     from amidst.evaluation import e8b_vispatrol as E8B
     post = post or E8B.openai_post
@@ -384,6 +395,8 @@ def openai_reader(guard, post=None, retries: int = 1):
         body = oai_body('data:image/jpeg;base64,' + base64.b64encode(jpeg_bytes).decode('ascii'))
         last = None
         for attempt in range(1, retries + 2):
+            if stop is not None and stop.is_set():
+                raise Stopped()
             t0 = time.perf_counter()
             try:
                 res = guard.run(CALLER, MODEL, est, MAX_OUT, lambda: E8B._unpack(post(body)))
@@ -423,7 +436,15 @@ def jobs_of(pairs: list[dict]) -> list[tuple[dict, int]]:
     return [(p, o) for p in ordered for o in (0, 1)]
 
 
-def load_answers(path: Path) -> dict:
+def pair_fp(p: dict) -> str:
+    """Fingerprint of what a pair asks about (case and both boxes): a cached answer counts only for the same pair (review #878, 7)."""
+    return sha(json.dumps({'case_id': p['case_id'], 'a': p['a'], 'b': p['b']}, sort_keys=True).encode())
+
+
+def load_answers(path: Path, reader: str | None = None, pairs: list[dict] | None = None) -> dict:
+    """(pair_id, order) -> last record. With ``reader``, only that reader's records; with ``pairs``, a record carrying a
+    ``pair_fp`` counts only if it equals the pair's (records written before the fingerprint existed have none)."""
+    fps = None if pairs is None else {p['pair_id']: pair_fp(p) for p in pairs}
     out = {}
     if path.is_file():
         for line in path.read_text().splitlines():
@@ -431,36 +452,53 @@ def load_answers(path: Path) -> dict:
                 r = json.loads(line)
             except ValueError:
                 continue
+            if reader is not None and r.get('reader') != reader:
+                continue
+            if fps is not None and (r['pair_id'] not in fps or ('pair_fp' in r and r['pair_fp'] != fps[r['pair_id']])):
+                continue
             out[(r['pair_id'], r['order'])] = r
     return out
 
 
+def picture(crops: Crops, p: dict, order: int) -> tuple[bytes, str, str]:
+    ca, fa = crops.crop(p['case_id'], p['a'])
+    cb, fb = crops.crop(p['case_id'], p['b'])
+    left, right = (ca, cb) if order == 0 else (cb, ca)
+    return jpeg(compose(left, right)), fa, fb
+
+
 def ask(out: Path, crops: Crops, reader, *, reader_name: str, limit: int | None = None, workers: int = WORKERS,
-        jobs_filter=None) -> dict:
+        jobs_filter=None, stop: threading.Event | None = None) -> dict:
     doc = json.loads((out / 'pairs.json').read_bytes())
     path = out / 'answers.jsonl'
-    done = load_answers(path)
+    done = load_answers(path, reader=reader_name, pairs=doc['pairs'])
+    by_id = {p['pair_id']: p for p in doc['pairs']}
+    for k, r in list(done.items()):                       # older records without a fingerprint: the picture must match
+        if 'pair_fp' not in r and sha(picture(crops, by_id[k[0]], k[1])[0]) != r.get('image_sha256'):
+            del done[k]
     jobs = [j for j in jobs_of(doc['pairs']) if (j[0]['pair_id'], j[1]) not in done]
     if jobs_filter is not None:
         jobs = [j for j in jobs if jobs_filter(j)]
     if limit is not None:
         jobs = jobs[:limit]
-    lock, stop, results = threading.Lock(), threading.Event(), []
+    stop = stop if stop is not None else threading.Event()
+    lock, results = threading.Lock(), []
 
     def one(job):
         if stop.is_set():
             return None
         p, order = job
-        ca, fa = crops.crop(p['case_id'], p['a'])
-        cb, fb = crops.crop(p['case_id'], p['b'])
-        left, right = (ca, cb) if order == 0 else (cb, ca)
-        pic = jpeg(compose(left, right))
+        pic, fa, fb = picture(crops, p, order)
+        if stop.is_set():                                  # cropping takes time: check again right before sending
+            return None
         try:
             r = reader(pic)
+        except Stopped:
+            return None
         except GuardDenied as exc:
             stop.set()
             return {'denied': str(exc)}
-        rec = {'pair_id': p['pair_id'], 'order': order, 'reader': reader_name, 'image_sha256': sha(pic), 'image_bytes': len(pic),
+        rec = {'pair_id': p['pair_id'], 'order': order, 'reader': reader_name, 'pair_fp': pair_fp(p), 'image_sha256': sha(pic), 'image_bytes': len(pic),
                'frames_sha256': {'a': fa, 'b': fb}, **r,
                'p_same': p_same_of(r['answer'], r['confidence']) if r.get('status') == 'VALID' else None}
         with lock:
@@ -476,7 +514,7 @@ def ask(out: Path, crops: Crops, reader, *, reader_name: str, limit: int | None 
         if r and 'denied' in r:
             denied = r['denied']
             break
-    first = load_answers(path)
+    first = load_answers(path, reader=reader_name, pairs=doc['pairs'])
     first_recs = [first[k] for k in [(j[0]['pair_id'], j[1]) for j in jobs_of(doc['pairs'])] if k in first][:FIRST_CHECK_N]
     bad = sum(r['status'] != 'VALID' for r in first_recs)
     if len(first_recs) >= FIRST_CHECK_N and bad >= FIRST_CHECK_MAX_BAD:
@@ -487,7 +525,7 @@ def ask(out: Path, crops: Crops, reader, *, reader_name: str, limit: int | None 
             for r in ex.map(one, tail):
                 if r and 'denied' in r:
                     denied = denied or r['denied']
-    allrecs = load_answers(path)
+    allrecs = load_answers(path, reader=reader_name, pairs=doc['pairs'])
     status = {}
     for r in allrecs.values():
         status[r['status']] = status.get(r['status'], 0) + 1
@@ -502,6 +540,9 @@ def pair_p_same(answers: dict, pair_id: str) -> float | None:
 
 
 def lr_class(p: float) -> str:
+    """§3 class edges, judged on p rounded to 9 decimals so float noise (e.g. 1 - 0.55 = 0.44999999999999996) cannot move a
+    pair across an edge (review #878, 6)."""
+    p = round(p, 9)
     if p <= 0.20:
         return 'DIFF_HIGH'
     if p < 0.45:
@@ -538,10 +579,17 @@ def override_case(n1_rows: list[dict], beliefs: list[dict], ticks: dict, lr_of: 
     """§4 display override at the 1 Hz ticks: p'(j) = p_T(j) LR_j / Z (unasked observations LR 1); show the best if p' >= tau_show.
     ``lr_of`` maps (tick, sorted members tuple) -> LR. Returns the rows and a per-tick log. No feedback into the N1 belief."""
     out, log = [], []
-    for i, (row, b) in enumerate(zip(n1_rows, beliefs, strict=True)):
+    shown_cam = None                                       # the camera of the proxy's own last displayed box (review #878, high 3)
+
+    def keep(r):
+        nonlocal shown_cam
+        out.append(r)
+        if r['tracking'].get('box') is not None:
+            shown_cam = r['tracking']['active_cam']
+    for row, b in zip(n1_rows, beliefs, strict=True):
         t = row['tick']
         if t % QUERY_STRIDE or b['target'] is None or b['target']['p_miss'] is None:
-            out.append(row)
+            keep(row)
             continue
         assign = b['target']['assign']
         w = [(x['p'] * lr_of.get((t, tuple(sorted(x['members']))), 1.0), x) for x in assign]
@@ -554,9 +602,8 @@ def override_case(n1_rows: list[dict], beliefs: list[dict], ticks: dict, lr_of: 
             obs = next(o for o in N.merge_observations(ticks[t]['cands'])
                        if {f"{m['camera_id']}:{m['detection_id']}" for m in o['members']} == members)
             cams = {m['camera_id']: m['detection_id'] for m in obs['members']}
-            prev = n1_rows[i - 1]['tracking']['active_cam'] if i > 0 else None
             dets = ticks[t]['dets']
-            cam = prev if prev in cams else max(sorted(cams), key=lambda c: box_of(dets, c, cams[c])[3] - box_of(dets, c, cams[c])[1])
+            cam = shown_cam if shown_cam in cams else max(sorted(cams), key=lambda c: box_of(dets, c, cams[c])[3] - box_of(dets, c, cams[c])[1])
             new = {'state': 'TRACKING', 'active_cam': cam, 'est_xy': [N.r6(obs['xy'][0]), N.r6(obs['xy'][1])], 'lost_ticks': 0,
                    'box': box_of(dets, cam, cams[cam])}
             changed = tr.get('box') != new['box'] or tr.get('lost_ticks') != 0
@@ -564,7 +611,7 @@ def override_case(n1_rows: list[dict], beliefs: list[dict], ticks: dict, lr_of: 
             new = tr if tr.get('box') is None else {'state': 'TRACKING', 'active_cam': tr['active_cam'], 'est_xy': b['target']['mu'],
                                                      'lost_ticks': 1, 'box': None}
             changed = tr.get('box') is not None
-        out.append({**row, 'tracking': new, 'decision_source': 'N1_JOINT+N5_OVERRIDE' if changed else row['decision_source']})
+        keep({**row, 'tracking': new, 'decision_source': 'N1_JOINT+N5_OVERRIDE' if changed else row['decision_source']})
         log.append({'tick': t, 'n1_shown': tr.get('box') is not None, 'shown': new.get('box') is not None, 'changed': changed,
                     'best_post': round(post, 6)})
     return out, log
@@ -595,10 +642,10 @@ def lr_maps(pairs: list[dict], per_pair: dict, field: str) -> dict:
     return out
 
 
-def apply(out: Path, pack_root: Path, arms_dir: Path) -> dict:
+def apply(out: Path, pack_root: Path, arms_dir: Path, reader: str = 'openai') -> dict:
     doc = json.loads((out / 'pairs.json').read_bytes())
-    answers = load_answers(out / 'answers.jsonl')
     pairs = doc['pairs']
+    answers = load_answers(out / 'answers.jsonl', reader=reader, pairs=pairs)
     missing = [(p['pair_id'], o) for p, o in jobs_of(pairs) if (p['pair_id'], o) not in answers]
     tables = lr_tables(pairs, answers)
     pack = FR.Pack(pack_root)
@@ -617,7 +664,8 @@ def apply(out: Path, pack_root: Path, arms_dir: Path) -> dict:
             (out / 'arms' / arm / f'{cid}.rows.json').write_bytes(raw)
             arms[arm][cid] = {'sha256': sha(raw), 'changed_ticks': sum(x['changed'] for x in log),
                               'shown_1hz': sum(x['shown'] for x in log), 'n1_shown_1hz': sum(x['n1_shown'] for x in log)}
-    res = {'schema': SCHEMA + '.apply', 'identity': 'UNCONFIRMED', 'gt_read': False,
+    res = {'schema': SCHEMA + '.apply', 'identity': 'UNCONFIRMED', 'gt_read': False, 'reader': reader,
+           'answers_without_pair_fp': sum('pair_fp' not in r for r in answers.values()),
            'inputs': {'pairs_sha256': sha_file(out / 'pairs.json'), 'answers_sha256': sha_file(out / 'answers.jsonl'),
                       'n1_arms_report_sha256': sha_file(arms_dir / 'arms_report.json')},
            'code_sha256': {p: sha_file(ROOT / p) for p in CODE_FILES}, 'missing_answers': len(missing),
@@ -647,20 +695,23 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(dry_run(a.out, a.evidence), indent=1))
     elif a.step == 'ask':
         crops = Crops(a.evidence, a.frames_report)
+        stop = threading.Event()
         if a.reader == 'openai':
             from amidst.q1q5 import api_budget as ab
             pre = dry_run(a.out, a.evidence)
             if not (pre['within_group_cap'] and pre['cumulative']['within_cap']):
                 raise SystemExit(f"DRY_RUN_OVER_CAP {pre['worst_case']['est_total_usd']} / cumulative {pre['cumulative']['after_worst_usd']}")
-            guard = ab.ApiGuard(guard_config(), usage_dir=a.out / 'ledger')
-            reader = openai_reader(guard)
+            cap = runtime_cap(pre['cumulative']['current_usd'])
+            print(json.dumps({'runtime_guard_max_usd_total': cap}))
+            guard = ab.ApiGuard(guard_config(cap), usage_dir=a.out / 'ledger')
+            reader = openai_reader(guard, stop=stop)
         else:
             reader = mock_reader
-        res = ask(a.out, crops, reader, reader_name=a.reader, limit=a.limit, workers=a.workers)
+        res = ask(a.out, crops, reader, reader_name=a.reader, limit=a.limit, workers=a.workers, stop=stop)
         print(json.dumps(res, indent=1))
         return 3 if res['stopped'] else 0
     else:
-        res = apply(a.out, a.pack, a.n1_arms)
+        res = apply(a.out, a.pack, a.n1_arms, reader=a.reader)
         print(json.dumps({'missing_answers': res['missing_answers'], 'lr_all': res['lr']['all_families_description'],
                           'arms': {k: {'changed': sum(c['changed_ticks'] for c in v.values())} for k, v in res['arms'].items()}},
                          indent=1))

@@ -123,6 +123,26 @@ def test_override_without_answers_keeps_n1_and_can_hide():
     assert out[1]['tracking']['box'] is None and out[1]['tracking']['lost_ticks'] == 1 and log[0]['changed']
 
 
+def test_override_keeps_the_proxys_own_last_shown_camera():
+    """Review #878 high 3: keep the camera the proxy itself last showed, not the previous raw N1 row's ``active_cam``."""
+    two = [('CAM_A', 'D1', (0.0, 0.0), [10, 10, 30, 90]), ('CAM_B', 'D1', (0.1, 0.0), [10, 10, 20, 40])]
+    ticks = {t: _tick(t, two) for t in (3, 4, 5)}
+    shown_b = {'state': 'TRACKING', 'active_cam': 'CAM_B', 'est_xy': [0, 0], 'lost_ticks': 0, 'box': [10, 10, 20, 40]}
+    hidden_a = {'state': 'TRACKING', 'active_cam': 'CAM_A', 'est_xy': [0, 0], 'lost_ticks': 1, 'box': None}
+    rows = [{'tick': t, 'decision_source': 'N1_JOINT', 'events': [], 'ranking': [], 'tracking': tr}
+            for t, tr in ((3, shown_b), (4, hidden_a), (5, hidden_a))]
+    target = {'q': 1.0, 'mu': [0.0, 0.0], 'var': [1, 1], 'p_miss': 0.3, 'assign': [{'members': ['CAM_A:D1', 'CAM_B:D1'], 'p': 0.6}]}
+    beliefs = [{'tick': t, 'target': target} for t in (3, 4, 5)]
+    out, log = M.override_case(rows, beliefs, ticks, {(5, ('CAM_A:D1', 'CAM_B:D1')): 20.0})
+    assert log[0]['shown'] and out[2]['tracking']['active_cam'] == 'CAM_B' and out[2]['tracking']['box'] == [10, 10, 20, 40]
+
+
+def test_lr_class_float_noise_stays_in_ct():
+    """Review #878 6: two DIFFERENT 0.55 answers average to 1 - 0.55 = 0.44999999999999996, which is CT (>= 0.45)."""
+    ans = {('e', o): {'status': 'VALID', 'p_same': M.p_same_of('DIFFERENT', 0.55)} for o in (0, 1)}
+    assert M.pair_p_same(ans, 'e') < 0.45 and M.lr_class(M.pair_p_same(ans, 'e')) == 'CT'
+
+
 # ------------------------------------------------------------------------------------------------ picture and reader
 def test_compose_size_and_estimate():
     img = M.compose(np.zeros((40, 12, 3), np.uint8), np.full((90, 30, 3), 255, np.uint8))
@@ -183,3 +203,71 @@ def test_nothing_under_src_or_the_demo_imports_the_probe():
     hits = [p for p in (ROOT / 'src').rglob('*.py') if 'tracker_n5' in p.read_text()]
     hits += [p for p in (ROOT / 'frontend').rglob('*') if p.is_file() and p.suffix in ('.py', '.mjs', '.js') and 'tracker_n5' in p.read_text()]
     assert hits == []
+
+
+# ------------------------------------------------------------------------------------------------ review #878 fixes
+def test_reader_sends_nothing_once_stopped_not_even_a_retry(tmp_path):
+    """High 1: a stop set while a request is failing means the retry is not sent."""
+    import threading
+    from amidst.q1q5 import api_budget as ab
+    guard = ab.ApiGuard(M.guard_config(), usage_dir=tmp_path)
+    stop, sent = threading.Event(), []
+
+    def post(body):
+        sent.append(1)
+        stop.set()
+        raise OSError('boom')
+    with pytest.raises(M.Stopped):
+        M.openai_reader(guard, post=post, stop=stop)(b'x')
+    assert len(sent) == 1
+    with pytest.raises(M.Stopped):
+        M.openai_reader(guard, post=post, stop=stop)(b'x')
+    assert len(sent) == 1
+
+
+class _Crops:
+    def crop(self, case_id, box):
+        return np.zeros((30, 10, 3), np.uint8), 'f' * 64
+
+
+def _pairs_file(tmp_path, n=3):
+    pairs = [{'pair_id': f'K{i}', 'set': 'K', 'case_id': 'C', 'family': 'F', 'a': {'i': i}, 'b': {'j': i}, 'same': True}
+             for i in range(n)]
+    (tmp_path / 'pairs.json').write_text(json.dumps({'pairs': pairs}))
+    return pairs
+
+
+def test_ask_sends_nothing_after_stop(tmp_path):
+    import threading
+    _pairs_file(tmp_path)
+    calls, stop = [], threading.Event()
+    stop.set()
+    res = M.ask(tmp_path, _Crops(), lambda pic: calls.append(1), reader_name='mock', stop=stop)
+    assert calls == [] and res['asked_now'] == 0
+
+
+def test_cache_counts_only_same_reader_and_same_pair(tmp_path):
+    """Medium 7: mock answers do not count for an OpenAI run; a changed pair is asked again."""
+    pairs = _pairs_file(tmp_path, n=2)
+    M.ask(tmp_path, _Crops(), M.mock_reader, reader_name='mock')
+    assert len(M.load_answers(tmp_path / 'answers.jsonl', reader='mock', pairs=pairs)) == 4
+    assert M.load_answers(tmp_path / 'answers.jsonl', reader='openai', pairs=pairs) == {}
+    pairs[0]['b'] = {'j': 99}
+    assert len(M.load_answers(tmp_path / 'answers.jsonl', reader='mock', pairs=pairs)) == 2
+
+
+def test_runtime_cap_is_min_of_group_and_remaining_cumulative():
+    """High 2: the guard's total for the run = min(30, 90 - cumulative before the run)."""
+    assert M.runtime_cap(48.71) == M.GROUP_CAP_USD
+    assert M.runtime_cap(61.30) == pytest.approx(28.70)
+    assert M.runtime_cap(95.0) == 0.0
+
+
+def test_usability_counts_every_charged_attempt():
+    import tracker_n5_cloud_eval as EV
+    pairs = [{'pair_id': 'K0', 'set': 'K'}]
+    ans = {('K0', o): {'pair_id': 'K0', 'status': 'VALID', 'answer': 'SAME', 'api_s': 1.0, 'attempts': 1} for o in (0, 1)}
+    ledger = [{'outcome': 'OK', 'est_cost_usd': 0.001}] * 3 + [{'outcome': 'DENIED', 'est_cost_usd': None}]
+    a = EV.usability(pairs, ans, ledger)
+    assert a['attempts_charged'] == 3 and a['denied'] == 1 and a['usable_rate'] == round(2 / 3, 4)
+    assert a['ledger_cost_usd'] == pytest.approx(0.003)
