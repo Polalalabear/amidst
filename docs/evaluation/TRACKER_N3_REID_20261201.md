@@ -325,7 +325,7 @@ PYTHONPATH=src python -m pytest tests/evaluation/test_tracker_n3_reid.py tests/e
 | --- | --- | --- | --- |
 | N5 回答快取（輸入） | LOCAL `local/evidence/tracker-n5-cloud-20261201/r1/answers.jsonl` | `b863bc9b1a7fc2a7101969eee4dbf352ab18eedf9c6024d79beb690cc29316c3` | 不可（付費回答） |
 | N6 re-ID 分數（輸入） | LOCAL `local/evidence/tracker-n6-20261130/scores.json` | `2d3bf1a61f91364ee21c3425024b3266d3655783e40e8e2b0124535cc977920d` | 可（N6 推論步） |
-| N3 arms 報告（輸入，重產比對） | LOCAL `local/evidence/tracker-n3-20261201/arms/arms_report.json` | `d66508572bd69d10e3c12385e087fb1744158b0c64e478f44e5f34f958eeaa3d` | 可 |
+| N3 arms 報告（輸入，重產比對） | LOCAL `local/evidence/tracker-n3-20261201/arms/arms_report.json` | `cf3490bf7996c0f53cb073a69cfcee6f3bf3a50175da434257e72859a51d9138`（repo 內同名檔是另一版本，雜湊 `d6650857…eaa3d`） | 可 |
 | N3-L 逐 tick 輸出（7 組 × 28 段 rows 與 log，18 MB） | LOCAL `local/evidence/tracker-n3-reid-20261201/arms/` | `6627bc041485a6c4c0882b15541233c79d9bc7009939c54b4331f79919c9c220`（`arms_report.json`） | 可（決定性） |
 | 評分 | `docs/evaluation/tracker_n3_reid_20261201/entry_b.json`（同 LOCAL `…/eval/entry_b.json`） | `05090a75ae839ef667978852756eb12dc32a79fee67de7259edec0227d046810` | 可 |
 | A12-L | `docs/evaluation/tracker_n3_reid_20261201/a12l.json` | `e7371a64421eea09f5cbd0192a6ac8d96dc887ee4725bc2efd0cd4ea3a979956` | 可 |
