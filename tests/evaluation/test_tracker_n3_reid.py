@@ -132,12 +132,44 @@ def test_same_tick_arrival_is_legal_and_cloud_wins():
 
 def test_duplicate_evidence_is_rejected():
     tr = L.N3LTracker('CASE', CAMS, GRAPH, (0, [0.0, 0.0]), REF, N3.NullSource(), None, reid=L.FixedReid(2.0))
-    tr._accept([{'t_e': 5, 'members': ('CAM_A:D1',), 'lr': 2.0, 'temp': True}])
-    tr._accept([{'t_e': 5, 'members': ('CAM_A:D1',), 'lr': 8.0}])          # cloud replacing temp is the design, not a duplicate
+    k = ('CAM_A:D1',)
+    assert tr._accept([{'t_e': 5, 'members': k, 'lr': 2.0, 'temp': True, 't_a': 5}], 5) == 5
+    assert tr._accept([{'t_e': 5, 'members': k, 'lr': 8.0, 't_a': 9}], 9) == 5      # cloud replacing temp is the design
     with pytest.raises(RuntimeError):
-        tr._accept([{'t_e': 5, 'members': ('CAM_A:D1',), 'lr': 3.0, 'temp': True}])
-    with pytest.raises(RuntimeError):
-        tr._accept([{'t_e': 5, 'members': ('CAM_A:D1',), 'lr': 3.0}])
+        tr._accept([{'t_e': 5, 'members': k, 'lr': 3.0, 'temp': True, 't_a': 5}], 5)
+    # a duplicate cloud answer follows N3: not stored, counted, and None when nothing new (no replay)
+    assert tr._accept([{'t_e': 5, 'members': k, 'lr': 3.0, 't_a': 9}], 9) is None
+    assert tr.log['duplicates'] == 1 and tr.arrived[5][k] == 8.0
+    # temp next to a duplicate cloud answer: the temp still counts as new
+    assert tr._accept([{'t_e': 5, 'members': k, 'lr': 3.0, 't_a': 9},
+                       {'t_e': 10, 'members': k, 'lr': 2.0, 'temp': True, 't_a': 10}], 10) == 10
+
+
+def test_provisional_evidence_stays_out_of_n3_acceptance_record():
+    """With the current tracker_n3 (A10 from the acceptance record): N3-L runs with non-neutral provisional LRs pass A10 and A14, and
+    only cloud answers are in ``accepted``."""
+    fr = frames()
+    src = Fixed(lr=8.0, latency=2.0, only={KEY, (10, ('CAM_A:D1',))})
+    tr, nl = run_l(fr, src, L.FixedReid(0.05))
+    doc = {'CASE': {'log': tr.log, 'rows': [r for r, _ in nl]}}
+    assert tr.log['temp'] and tr.log['accepted']
+    assert len(tr.log['accepted']) == sum(q['status'] == 'ANSWERED' for q in tr.log['queries'])
+    assert not N3.check_causal(doc) and not L.check_a14(doc, stack=False)
+
+
+def test_naive_override_fails_the_gates(monkeypatch):
+    """Counter-example: routing provisional LRs through N3's ``_accept`` (the old interface's behaviour) puts them in the acceptance
+    record, and A10 must fail."""
+    def naive(self, items, now):
+        for it in items:
+            if it.get('temp'):
+                it = dict(it, t_a=now)
+            N3.N3Tracker._accept(self, [it], now)
+        return min(it['t_e'] for it in items)
+    monkeypatch.setattr(L.N3LTracker, '_accept', naive)
+    fr = frames()
+    tr, nl = run_l(fr, Fixed(lr=8.0, latency=2.0, only={KEY}), L.FixedReid(0.05))
+    assert N3.check_causal({'CASE': {'log': tr.log, 'rows': [r for r, _ in nl]}})
 
 
 def test_modes_select_questions():

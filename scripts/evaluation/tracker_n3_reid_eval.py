@@ -41,8 +41,9 @@ BASE = 'N3'
 DESCRIPTIVE = tuple(a for a in L.L_ARMS if a != MAIN)
 REFERENCE = ('N3-0lat',) + tuple(N3E.ORACLE)
 N_CASES = 28                       # the 28 segments of the frozen pack
-# #879 inference-side arms report (LOCAL local/evidence/tracker-n3-20261201/arms/arms_report.json) that N3 / N3-0lat must reproduce
-N3_ARMS_REPORT_SHA = 'cf3490bf7996c0f53cb073a69cfcee6f3bf3a50175da434257e72859a51d9138'
+# #879 final arms report as merged in main 1e4fe2ec (docs/evaluation/tracker_n3_20261201/arms_report.json, the same bytes as LOCAL
+# local/evidence/tracker-n3-20261201/arms/arms_report.json) that N3 / N3-0lat must reproduce case by case
+N3_ARMS_REPORT_SHA = '7cdfff56224e4d6f125e26274c42c1fe7de700de9b9aac8f751a4b091031c173'
 
 
 def versus_n3(S, inp: dict, arm_cases: dict, base_cases: dict) -> dict:

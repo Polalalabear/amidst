@@ -99,27 +99,48 @@ class N3LTracker(N3.N3Tracker):
         self.lspec = dict(DEFAULT_L, **(lspec or {}))
         self.temp: dict[int, dict[tuple, float]] = {}
         self.log['temp'] = []
+        self.log['temp_unmatched'] = []
 
     def _lr_vector(self, tick: int, obs: list[dict]) -> dict:
-        cloud, temp = self.arrived.get(tick) or {}, self.temp.get(tick) or {}
-        if not cloud and not temp:
-            return {}
-        out = {}
-        for j, o in enumerate(obs):
-            k = N3.members_key(o)
-            if k in cloud:
-                out[j] = cloud[k] * temp[k] if (self.lspec['stack'] and k in temp) else cloud[k]
-            elif k in temp:
-                out[j] = temp[k]
-        return out
+        """Cloud LRs through N3 (which also records unmatched answers), then the provisional ones: cloud wins (or temp x cloud with
+        ``stack``); a provisional LR is used only while no cloud LR of the same key has arrived."""
+        out = super()._lr_vector(tick, obs)
+        temp = self.temp.get(tick) or {}
+        if not temp:
+            return out
+        keys = {N3.members_key(o): j for j, o in enumerate(obs)}
+        for k, v in temp.items():
+            if k not in keys:
+                if [tick, list(k)] not in self.log['temp_unmatched']:
+                    self.log['temp_unmatched'].append([tick, list(k)])
+                continue
+            j = keys[k]
+            if j in out:
+                if self.lspec['stack']:
+                    out[j] = out[j] * v
+            else:
+                out[j] = v
+        return dict(sorted(out.items()))
 
-    def _accept(self, items: list[dict]) -> int:
+    def _accept(self, items: list[dict], now: int) -> int | None:
+        """Cloud answers go through N3's ``_accept`` (acceptance record, duplicate count, None when nothing new); provisional LRs are
+        kept apart in ``self.temp`` (never in N3's acceptance record) and a second provisional LR for the same key is a conflict.
+        Returns the earliest evidence tick among everything newly stored, or None."""
+        cloud = [it for it in items if not it.get('temp')]
+        starts = []
+        if cloud:
+            s = super()._accept(cloud, now)
+            if s is not None:
+                starts.append(s)
         for it in items:
-            store = (self.temp if it.get('temp') else self.arrived).setdefault(it['t_e'], {})
-            if it['members'] in store:          # one question per (t_e, members): a second value is a conflict, never an overwrite
-                raise RuntimeError(f"DUPLICATE_EVIDENCE {self.case_id} {it['t_e']} {'temp' if it.get('temp') else 'cloud'}")
+            if not it.get('temp'):
+                continue
+            store = self.temp.setdefault(it['t_e'], {})
+            if it['members'] in store:
+                raise RuntimeError(f"DUPLICATE_PROVISIONAL_EVIDENCE {self.case_id} {it['t_e']}")
             store[it['members']] = it['lr']
-        return min(it['t_e'] for it in items)
+            starts.append(it['t_e'])
+        return min(starts) if starts else None
 
     def _ask(self, tick: int, obs: list[dict], asc: dict, had: list, dets: dict, last_tick: int) -> list[dict]:
         n_before = len(self.log['queries'])
@@ -208,6 +229,8 @@ def check_a14(res: dict, stack: bool) -> list[str]:
     (tests/evaluation/test_tracker_n3_reid.py, non-neutral LRs, and the same test fails with the replay disabled)."""
     bad = []
     for cid, doc in res.items():
+        if doc['log'].get('temp_unmatched'):
+            bad.append(f'A14_TEMP_UNMATCHED {cid}')
         for e in doc['log']['effective']:
             want = e['lr_temp'] if e['lr_cloud'] is None else (e['lr_temp'] * e['lr_cloud'] if stack else e['lr_cloud'])
             if e['lr_effective'] != want:
