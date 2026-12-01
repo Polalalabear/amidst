@@ -111,6 +111,7 @@
    - 關卡加嚴：G1 改為逐位元比對；G3 改為比對兩遍的完整重播結果（輸出列、信念、發問與接受紀錄），格式與 A10 兩遍都檢查；評分端守門逐一核對 G1–G3 的明細與總旗標。
    - 反例測試：補了 G0a 走實際 SHA 比對、G1 的 `0` 與 `0.0`、G3 只改第二遍、守門的「明細不過、總旗標過」，以及 G2 不過時推論端停止、評分端在讀 GT 前拒收。
    - 用加嚴後的程式重跑推論端閘門與評分：G1–G3 全過；16 組 × 28 段的輸出列 SHA 與之前全部相同；評分兩次逐位元相同。和之前的 `tau_eval.json` 相比，只有程式雜湊與推論端報告雜湊不同，所有數字與判定都沒變。
+   - 協調者讀 Codex 定點複審後裁定（第一輪第 3 點沒修完整）：評分端守門再加嚴，要求 G3 明細剛好是 16 組、每組結果和決定性、格式、因果紀錄一致，旗標都必須是布林 `true`；補了少一組、多一組、單組標通過但記有失敗、字串旗標的反例。只改評分端，評分重跑一次，`tau_eval.json` 只有評分程式雜湊不同。
    - §6 的讀法改為只講已測的 8 個格點；結論第 5 句改成點估計拆解；C5 補 D459 措辭。
 7. **與預登的差異（全部列出）**：
    - 檔案配置：附註 2。
@@ -222,7 +223,7 @@ PYTHONPATH=src python -m pytest tests/evaluation/test_tracker_n3_tau.py tests/ev
 | --- | --- | --- | --- |
 | 推論端報告（閘門 G1–G3、逐段 SHA） | `docs/evaluation/tracker_n3_tau_sweep_20261201/tau_report.json`（同 LOCAL `…/arms/tau_report.json`） | `44a7155b53147f98105071a5484e44992369caac481387f37bac719d65a9a07a`（附註 6 加嚴後；之前 `0d45908a…745a` 在 LOCAL `…/pre-review/`） | 可（決定性） |
 | 16 組 × 28 段輸出列 | LOCAL `local/evidence/tracker-n3-tau-20261201/arms/`（32 MB，16 個組資料夾＋報告） | 逐段 SHA-256 在 `tau_report.json` | 可（決定性） |
-| 評分 | `docs/evaluation/tracker_n3_tau_sweep_20261201/tau_eval.json`（同 LOCAL `…/eval1/`，`…/eval2/` 相同） | `9cce2eac20d7d74f6287ca9c5b0a48f09230414d33bbd55ae97b7043b7aad39d`（附註 6 後；之前 `6c797faf…8363`，兩者只差程式雜湊與推論端報告雜湊） | 可 |
+| 評分 | `docs/evaluation/tracker_n3_tau_sweep_20261201/tau_eval.json`（同 LOCAL `…/eval1/`） | `962ffa8c524fc7ae73a3786219d5add6a0c1bec9558de1ae834660410fe41141`（附註 6 守門加嚴後；之前 `9cce2eac…d39d` 與 `6c797faf…8363` 在 LOCAL `…/pre-review/`，彼此只差程式雜湊與推論端報告雜湊；同一版程式的兩次評分逐位元相同） | 可 |
 | 圖 | `docs/evaluation/tracker_n3_tau_sweep_20261201/tau_curve.svg` | `c0a4ad3e315d559808ee4a1e19ebd1db67a01feb3754996187320c408689d74e`（matplotlib 輸出 `f2aff527…7609` 去掉行尾空白，CI `git diff --check` 需要；圖形不變） | 可（內容相同；SVG 元素 id 不固定） |
 | 輸入：N5 快取 | LOCAL `local/evidence/tracker-n5-cloud-20261201/r1/`（`answers.jsonl` `b863bc9b…16c3`） | 見 `TRACKER_N3_20261201.md` §11 | 不可（付費回答） |
 | 輸入：#879 N3 主組 | LOCAL `local/evidence/tracker-n3-20261201/arms/`（`arms_report.json` `7cdfff56…c173`） | | 可 |

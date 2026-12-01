@@ -160,15 +160,27 @@ def test_gate_g3_uses_the_real_format_and_causality_checks():
 
 def test_scorer_refuses_a_failed_gt_reading_or_stale_inference_report():
     code = {p: 'x' for p in TAU.CODE_FILES}
-    gates = {'G1': {'passed': True}, 'G2': {'passed': True}, 'G3': {'passed': True, 'arms': {'N3-tau0.5': {'passed': True}}}}
+    arm = {'passed': True, 'deterministic': True, 'format_failures': {}, 'causal_failures': []}
+    all_arms = {TAU.arm_name(m, t): dict(arm) for m in ('N3', 'N1') for t in TAU.TAUS}
+    gates = {'G1': {'passed': True}, 'G2': {'passed': True}, 'G3': {'passed': True, 'arms': all_arms}}
     ok = {'gt_read': False, 'passed': True, 'code_sha256': dict(code), 'gates': gates}
     TE.check_tau_report(ok, code)
     detail_false = [{**ok, 'gates': {**gates, g: {**gates[g], 'passed': False}}} for g in ('G1', 'G2', 'G3')]   # top-level still True
-    arm_false = {**ok, 'gates': {**gates, 'G3': {'passed': True, 'arms': {'N3-tau0.5': {'passed': False}}}}}
+    def g3_with(arms):
+        return {**ok, 'gates': {**gates, 'G3': {'passed': True, 'arms': arms}}}
+    arm_false = g3_with({**all_arms, 'N3-tau0.5': {**arm, 'passed': False}})
+    one_missing = g3_with({k: v for k, v in all_arms.items() if k != 'N3-tau0.2'})          # 15 of the 16 arms
+    one_extra = g3_with({**all_arms, 'N3-tau0.1': dict(arm)})
+    passed_but_nondeterministic = g3_with({**all_arms, 'N3-tau0.2': {**arm, 'deterministic': False}})
+    passed_but_a10 = g3_with({**all_arms, 'N3-tau0.2': {**arm, 'causal_failures': ['A10_DUPLICATES C1#1']}})
+    passed_but_format = g3_with({**all_arms, 'N1-tau0.9': {**arm, 'format_failures': {'C1#2': ['A3_KEYS tick 0']}}})
+    string_flags = [{**ok, 'gates': {**gates, 'G2': {'passed': 'false'}}}, {**ok, 'passed': 'true'},
+                    g3_with({**all_arms, 'N1-tau0.2': {**arm, 'passed': 'true'}})]
     no_g3 = {**ok, 'gates': {'G1': gates['G1'], 'G2': gates['G2']}}
     stopped = {**ok, 'stopped': 'G2_FAILED'}
     for bad in ({**ok, 'passed': False}, {**ok, 'gt_read': True}, {**ok, 'code_sha256': {**code, TAU.CODE_FILES[0]: 'y'}},
-                *detail_false, arm_false, no_g3, stopped):
+                *detail_false, arm_false, no_g3, stopped, one_missing, one_extra, passed_but_nondeterministic, passed_but_a10,
+                passed_but_format, *string_flags, {**ok, 'gt_read': 'false'}):
         with pytest.raises(SystemExit, match='TAU_ARMS_NOT_PASSED_OR_CODE_DIFFERS'):
             TE.check_tau_report(bad, code)
 
