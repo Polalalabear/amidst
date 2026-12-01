@@ -91,11 +91,14 @@ def check_tau_report(report: dict, code: dict) -> None:
     """The inference-side report must have passed G1-G3 (every gate's own record and the overall flag, which must agree), read no
     GT and come from the same code as this scorer sees."""
     gates = report.get('gates') or {}
-    each = [bool((gates.get(g) or {}).get('passed')) for g in ('G1', 'G2', 'G3')]
+    each = [(gates.get(g) or {}).get('passed') is True for g in ('G1', 'G2', 'G3')]
     g3_arms = (gates.get('G3') or {}).get('arms') or {}
-    if (report['gt_read'] or report['passed'] is not True or not all(each) or report.get('stopped')
-            or not g3_arms or not all(v.get('passed') is True for v in g3_arms.values())
-            or report['code_sha256'] != {p: code[p] for p in TAU.CODE_FILES}):
+    expected = {TAU.arm_name(m, t) for m in ('N3', 'N1') for t in TAU.TAUS}
+    arm_ok = set(g3_arms) == expected and all(
+        v.get('passed') is True and v.get('deterministic') is True and v.get('format_failures') == {}
+        and v.get('causal_failures') == [] for v in g3_arms.values())
+    if (report['gt_read'] is not False or report['passed'] is not True or not all(each) or report.get('stopped')
+            or not arm_ok or report['code_sha256'] != {p: code[p] for p in TAU.CODE_FILES}):
         raise SystemExit('TAU_ARMS_NOT_PASSED_OR_CODE_DIFFERS')
 
 
