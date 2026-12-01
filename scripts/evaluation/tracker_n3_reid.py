@@ -46,6 +46,16 @@ CACHE_HIT = ('ANSWERED', 'ARRIVES_AFTER_END', 'LATE_DROPPED', 'NO_ANSWER')
 
 
 # ------------------------------------------------------------------------------------------------ the frozen N6 re-ID score
+def _no_duplicate_keys(pairs):
+    """Input boundary: a JSON object with the same key twice (e.g. one detection with two scores) is rejected, not silently resolved."""
+    out = {}
+    for k, v in pairs:
+        if k in out:
+            raise SystemExit(f'REID_DUPLICATE_KEY {k}')
+        out[k] = v
+    return out
+
+
 class ReidScores:
     """``L_reid`` of every detection from the N6 inference-side score file. Whitelist: schema, gt_read, identity, det_fields and the
     eighth value of every detection; nothing else (in particular nothing of the scoring side) is kept."""
@@ -53,7 +63,7 @@ class ReidScores:
     def __init__(self, path: Path):
         raw = Path(path).read_bytes()
         self.sha256 = hashlib.sha256(raw).hexdigest()
-        doc = json.loads(raw)
+        doc = json.loads(raw, object_pairs_hook=_no_duplicate_keys)
         if doc.get('gt_read') is not False or doc.get('schema') != 'amidst.tracker-n6.scores.v1':
             raise SystemExit('REID_SCORES_NOT_INFERENCE_SIDE')
         if doc['det_fields'][REID_FIELD_INDEX] != 'L_reid':
@@ -105,7 +115,10 @@ class N3LTracker(N3.N3Tracker):
 
     def _accept(self, items: list[dict]) -> int:
         for it in items:
-            (self.temp if it.get('temp') else self.arrived).setdefault(it['t_e'], {})[it['members']] = it['lr']
+            store = (self.temp if it.get('temp') else self.arrived).setdefault(it['t_e'], {})
+            if it['members'] in store:          # one question per (t_e, members): a second value is a conflict, never an overwrite
+                raise RuntimeError(f"DUPLICATE_EVIDENCE {self.case_id} {it['t_e']} {'temp' if it.get('temp') else 'cloud'}")
+            store[it['members']] = it['lr']
         return min(it['t_e'] for it in items)
 
     def _ask(self, tick: int, obs: list[dict], asc: dict, had: list, dets: dict, last_tick: int) -> list[dict]:
@@ -189,8 +202,10 @@ def temp_counts(res: dict) -> dict:
 
 
 def check_a14(res: dict, stack: bool) -> list[str]:
-    """A14: every provisional LR took effect at its t_e only (it is stored under t_e) and, once the cloud LR arrived inside the segment,
-    the LR in force equals the cloud LR (or temp x cloud with stack); a key without an arrived cloud LR keeps LR_temp."""
+    """A14 (bookkeeping): every provisional LR is stored under its t_e, a cloud LR never arrives before its t_e (t_a == t_e is legal with
+    zero latency) and, once the cloud LR arrived inside the segment, the LR in force equals the cloud LR (or temp x cloud with stack); a
+    key without an arrived cloud LR keeps LR_temp. That the replay really withdraws LR_temp from the belief is tested on synthetic data
+    (tests/evaluation/test_tracker_n3_reid.py, non-neutral LRs, and the same test fails with the replay disabled)."""
     bad = []
     for cid, doc in res.items():
         for e in doc['log']['effective']:
@@ -198,7 +213,7 @@ def check_a14(res: dict, stack: bool) -> list[str]:
             if e['lr_effective'] != want:
                 bad.append(f"A14 {cid} {e['t_e']}")
         for t in doc['log']['temp']:
-            if t['cloud_status'] == 'ANSWERED' and not t['t_e'] < t['t_a']:
+            if t['cloud_status'] == 'ANSWERED' and not t['t_e'] <= t['t_a']:
                 bad.append(f"A14_ARRIVAL {cid} {t['t_e']}")
     return bad
 
