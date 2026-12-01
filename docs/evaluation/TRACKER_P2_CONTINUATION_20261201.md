@@ -270,6 +270,14 @@ P2-oracle 線（基準 A）用同一套 HARMFUL／SAME_DIRECTION／NO_GAIN 判�
 
 ## 附註與結果（2026-12-01，預登之後；§0–§12 逐字不變，SHA-256 `9e5f9102…b948`，由 `test_preregistration_text_before_the_results_marker_is_frozen` 檢查）
 
+### 結論（五句；詳細在下面各節）
+
+1. 主比較 P2-oracle-full 對 N3-oracle-full，依預登判定 **SAME_DIRECTION**（不是有效，也不是有害）：跟對率 75.72% → 77.16%，Δ +1.43 pt（95% 區間 −1.88～+6.41），E1 與 E2 沒過，C1–C5 仍全過。
+2. 機制有作用但被代價抵銷：`BETWEEN_QUESTIONS` 153.2 → 125.0 s（區間 −54.2～−2.8），失聯 243.2 → 220.4 s，但錯人＋盲區誤鎖 38.6 → 49.6 s（Δ +11.0 s，區間 −4.0～+31.2，上界超過 E4 允許的約 +7.8 s）；H1–H4 都不成立。
+3. 傷害主要來自負向延續落在真目標上（800 次中 82 次，10.3%），正向延續換人率只有 1.4%；但只延續正向（P2-pos）的錯人＋盲區誤鎖也增加 +25.8 s（區間 −0.2～+58.2），所以「拿掉負向延續」不是乾淨的修法。
+4. 天花板（每 tick 都發問）84.61%（對基準 +8.88 pt，區間 +4.72～+12.96），主組只追回約 16%；描述組 P2-nodecay +3.93 pt（+0.68～+8.13）、P2-pos +3.63 pt（+2.24～+6.32），不能取代主組。
+5. 延遲線 P2-oracle 53.85% → 56.90%（+3.05 pt，區間 −0.70～+6.39）也是 SAME_DIRECTION，但 k = 10 在實測延遲下答案到達時軌跡已過期，延續日誌是空的，差異只來自回溯重播。
+
 ### 附註（實作時的細節，不改預登規則）
 
 1. **實作**：`scripts/evaluation/tracker_p2.py`（推論端 `P2Tracker(N3Tracker)`，只覆寫 `_lr_vector`、`_belief_step` 的紀錄與 `_replay` 的旗標）、`tracker_p2_eval.py`（評分端）、`tests/evaluation/test_tracker_p2.py`（39 項）。N1、N3 檔案雜湊與 §9 相同（`test_frozen_inference_files_have_the_preregistered_hashes`）。
