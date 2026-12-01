@@ -552,10 +552,10 @@
   "scripts/evaluation/e3_gt_rebuild.mjs": "c163b770332e4e5f1253a859f70010d9ddd7c0ea2cd75e2a15cacb46ca05ec3b",
   "scripts/evaluation/tracker_n1.py": "9f07a26dc65540cfc8ec401fd3f6f0f3d40b41af6e76e31ece20025e5fa6165c",
   "scripts/evaluation/tracker_n1_eval.py": "70a9c569254b69f298b7615c5cef1e6126e4aa18deaea962fe41e23182add3e7",
-  "scripts/evaluation/tracker_n3.py": "bdcc33cfffb4c6cc3b310dfefe1fb19b81db84a9031039efee3617af92c4d0e0",
-  "scripts/evaluation/tracker_n3_eval.py": "c3a19f4d6cd44600340de6990c01da504eb4e7c5081286609ccd5be8861a321f",
-  "scripts/evaluation/tracker_n3_reid.py": "72e712831d530e144cdd3f7517a293dd7174304e8ced8c85b9be1911b8b580ca",
-  "scripts/evaluation/tracker_n3_reid_eval.py": "d98818ad2af2dbedec0446fe476bf8987735ee5312ea8dcb36c3a2767ac43544",
+  "scripts/evaluation/tracker_n3.py": "580171df7f0308fcf3fbb224f1fe6fddb54fec852aafbc76fe34fc53fb8bdf1c",
+  "scripts/evaluation/tracker_n3_eval.py": "035ebd7b2f8f94451feedf29b44667b34b7fa0739e81008c1d5d2ebddf84d618",
+  "scripts/evaluation/tracker_n3_reid.py": "f45c18ab2050f2534b7280ee9d78e0f274daeb5e1e2ec34b1bac30f85d0fb833",
+  "scripts/evaluation/tracker_n3_reid_eval.py": "c64a738aa6a488b59c4610538d093e2574191cf487f12dcb9bc35b8a179ea312",
   "scripts/evaluation/tracker_n6_appearance.py": "37bdf9f88fb8393ae55a652d4ab17b0ee6ffa4d15372dd4f67f4220bd5f64998",
   "scripts/evaluation/tracker_stage0.py": "edbd6c3487e6eaeff76fbd23707c69311be3e2e41e9fb8f8ad823cfc0536b022",
   "src/amidst/evaluation/e8_handoff.py": "2385ab423d576e2a3663ac515259a8adfe32f2d57aabb5da81f87044d0266e84",
@@ -4195,7 +4195,7 @@
  },
  "identity": "UNCONFIRMED",
  "inputs": {
-  "arms_report_sha256": "6627bc041485a6c4c0882b15541233c79d9bc7009939c54b4331f79919c9c220",
+  "arms_report_sha256": "2f855a8fc9dea8e73ae22134e9fb86d14bb89a14c7d5e86a8e31115762138b13",
   "gt_list_sha256": "d29f30614cbf9c65d424715fce03ede8d892c3517b0df65bffc505104d1bfb69",
   "gt_pinned_to_e8_r1": false,
   "gt_source": "rebuilt",
@@ -4230,7 +4230,7 @@
    "E6-S12": "original"
   },
   "mac_index_sha256": "403718ac45cb4f3b804cae79aa6cbd0eb195c1ad5e69a679b0f05d4178548e7a",
-  "n3_arms_report_sha256": "cf3490bf7996c0f53cb073a69cfcee6f3bf3a50175da434257e72859a51d9138",
+  "n3_arms_report_sha256": "7cdfff56224e4d6f125e26274c42c1fe7de700de9b9aac8f751a4b091031c173",
   "n5_cache_sha256": {
    "answers.jsonl": "b863bc9b1a7fc2a7101969eee4dbf352ab18eedf9c6024d79beb690cc29316c3",
    "apply.json": "cec1a3b19b20e260ef3efadb729993a8e18edb9d01d074727863bdb14bbbf247",

@@ -164,10 +164,25 @@ N1 參數（`PARAMS`、`EXACT_MAX_OBS`、`PRUNE_RATIO`）、N3 參數（`N3_PARA
 
 6. **#890 正式審查後的修正（Codex CLI 審查 NEEDS_CHANGES；協調者 Opus 查證後裁定五點全修，2026-12-01）**：
    - A14 改為接受 t_a == t_e（0 延遲為合法）。A14 只是簿記檢查，「撤回」本身改用合成資料的信念層測試驗證：暫時 LR 0.05、雲端 LR 8；在發問 tick 信念與 N3 不同，自到達 tick 起逐位元等於 N3。把回溯換成空操作時，這個測試會失敗（另有一項測試確認）。
-   - 評分端的 N3 重產比對改為：兩邊案例集合都必須等於凍結 pack 的 28 段，並核對 #879 參照報告的 SHA-256（`cf3490bf…9138`）。
+   - 評分端的 N3 重產比對改為：兩邊案例集合都必須等於凍結 pack 的 28 段，並核對 #879 參照報告的 SHA-256（見附註 7）。
    - 重複鍵在輸入邊界拒絕：分數檔同一鍵出現兩次即停；同一 (t_e, 成員) 的暫時或雲端證據第二次寫入即停（雲端取代暫時仍照設計）。
    - wait 組改稱「限快取命中」並列出永久保留數；§9 兩處措辭依 D473 更正。
    - 推論端程式改了，所以 A12-L、計數、正式重播與評分端都用新程式重跑一次。**所有數字、判定與 28 段逐段列雜湊都和第一次相同**（見 §11）。
+
+7. **併入 main 與介面移植（協調者裁定，2026-12-01）**：
+   - #879 合併到 main（`1e4fe2ec`）時，`tracker_n3.py` 多了兩處第二輪修正：
+     - `_accept(items, now)` 可回傳 None，代表全部是重複答案、不回溯；
+     - A10 改為依 `accepted` 紀錄檢查，另有 `duplicates`、`lr_unmatched` 紀錄。
+   - 本分支原本從 `66001b06` 拉出，覆寫的是舊介面。依授權用 merge commit 併入 `origin/main`，不 rebase；再把覆寫移植到新介面：
+     - 雲端答案走 N3 的 `_accept`，進 `accepted`／`duplicates`／`lr_unmatched` 紀錄；
+     - 暫時 LR 另存，不進 `accepted`，同鍵重複即停；
+     - 回傳 None 的路徑有處理。
+   - 新增反例測試：如果把暫時 LR 送進 N3 的 `_accept`，A10 必須失敗；這個測試確實失敗。
+   - 用最新程式（`tracker_n3.py` `580171df…`）重跑 A12-L、計數、正式重播與評分端，**結果與 `66001b06` 版完全相同**：
+     - 7 組 × 28 段＝196 段逐段列雜湊不變（含 N3 與 N3-0lat 的 56 筆）；
+     - A12-L 15 組通過；計數相同；
+     - `entry_b.json` 除了程式與輸入雜湊之外逐值相同。
+   - N3 重產的參照改釘 main 上的 #879 最終 arms 報告 `docs/evaluation/tracker_n3_20261201/arms_report.json`（`7cdfff56…c173`）。LOCAL 同名檔已被 #879 的最終重跑覆寫成相同位元組。舊釘選值 `cf3490bf…9138` 是 #879 中途版，兩版的 56 筆逐段雜湊相同。
 
 ## 7. 執行與閘門
 
@@ -319,7 +334,7 @@ PYTHONPATH=src python scripts/evaluation/tracker_n3_reid.py --entry arms --pack 
 PYTHONPATH=src python scripts/evaluation/tracker_n3_reid_eval.py --pack local/evidence/e8-pack-20261128/pack \
   --mac-index local/evidence/e8-pack-20261128/mac_index.json --gt-dir local/evidence/e3-gt-rebuilt-20261130 \
   --gt-dir local/evidence/e6-formal-20261127 --allow-rebuilt-gt --f4-report local/evidence/f4-658-20261122/report.json \
-  --n5-run local/evidence/tracker-n5-cloud-20261201/r1 --n3-arms-report local/evidence/tracker-n3-20261201/arms/arms_report.json \
+  --n5-run local/evidence/tracker-n5-cloud-20261201/r1 --n3-arms-report docs/evaluation/tracker_n3_20261201/arms_report.json \
   --arms-dir local/evidence/tracker-n3-reid-20261201/arms --out local/evidence/tracker-n3-reid-20261201/eval
 ```
 
@@ -333,10 +348,10 @@ PYTHONPATH=src python -m pytest tests/evaluation/test_tracker_n3_reid.py tests/e
 | --- | --- | --- | --- |
 | N5 回答快取（輸入） | LOCAL `local/evidence/tracker-n5-cloud-20261201/r1/answers.jsonl` | `b863bc9b1a7fc2a7101969eee4dbf352ab18eedf9c6024d79beb690cc29316c3` | 不可（付費回答） |
 | N6 re-ID 分數（輸入） | LOCAL `local/evidence/tracker-n6-20261130/scores.json` | `2d3bf1a61f91364ee21c3425024b3266d3655783e40e8e2b0124535cc977920d` | 可（N6 推論步） |
-| N3 arms 報告（輸入，重產比對） | LOCAL `local/evidence/tracker-n3-20261201/arms/arms_report.json` | `cf3490bf7996c0f53cb073a69cfcee6f3bf3a50175da434257e72859a51d9138`（repo 內同名檔是另一版本，雜湊 `d6650857…eaa3d`） | 可 |
-| N3-L 逐 tick 輸出（7 組 × 28 段 rows 與 log，18 MB） | LOCAL `local/evidence/tracker-n3-reid-20261201/arms/` | `6627bc041485a6c4c0882b15541233c79d9bc7009939c54b4331f79919c9c220`（`arms_report.json`） | 可（決定性） |
-| 評分 | `docs/evaluation/tracker_n3_reid_20261201/entry_b.json`（同 LOCAL `…/eval/entry_b.json`） | `05090a75ae839ef667978852756eb12dc32a79fee67de7259edec0227d046810` | 可 |
-| A12-L | `docs/evaluation/tracker_n3_reid_20261201/a12l.json` | `e7371a64421eea09f5cbd0192a6ac8d96dc887ee4725bc2efd0cd4ea3a979956` | 可 |
-| 暫時 LR 計數 | `docs/evaluation/tracker_n3_reid_20261201/counts.json` | `d9bceeae51a046f8eea42db5395d2c045e8224966d00d99dc6212240c9fa1478` | 可 |
+| N3 arms 報告（輸入，重產比對） | `docs/evaluation/tracker_n3_20261201/arms_report.json`（main `1e4fe2ec`；與 LOCAL `local/evidence/tracker-n3-20261201/arms/arms_report.json` 相同） | `7cdfff56224e4d6f125e26274c42c1fe7de700de9b9aac8f751a4b091031c173` | 可 |
+| N3-L 逐 tick 輸出（7 組 × 28 段 rows 與 log，18 MB） | LOCAL `local/evidence/tracker-n3-reid-20261201/arms/` | `2f855a8fc9dea8e73ae22134e9fb86d14bb89a14c7d5e86a8e31115762138b13`（`arms_report.json`） | 可（決定性） |
+| 評分 | `docs/evaluation/tracker_n3_reid_20261201/entry_b.json`（同 LOCAL `…/eval/entry_b.json`） | `8a705d56f8dbb523bb393946a453b717d42c9c8bd3c7653a9eee56484d7f89f6` | 可 |
+| A12-L | `docs/evaluation/tracker_n3_reid_20261201/a12l.json` | `cf565638c0f1d45d68204645f841a247070b66bc2ceb48a20115a40107a8cbbe` | 可 |
+| 暫時 LR 計數 | `docs/evaluation/tracker_n3_reid_20261201/counts.json` | `e7b30d84f19edf2be4b7f87c3dddfa2ba30d3679340392d559a5cc46ff77eb78` | 可 |
 
 （Claude Opus 5.5 / medium，N3-L 子 session）
