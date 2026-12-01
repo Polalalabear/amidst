@@ -271,3 +271,104 @@ def test_usability_counts_every_charged_attempt():
     a = EV.usability(pairs, ans, ledger)
     assert a['attempts_charged'] == 3 and a['denied'] == 1 and a['usable_rate'] == round(2 / 3, 4)
     assert a['ledger_cost_usd'] == pytest.approx(0.003)
+
+
+# ------------------------------------------------------------------------------------------------ review #878, round 2
+def test_stop_set_after_budget_is_reserved_sends_nothing(tmp_path):
+    """High 1 race: worker 1 has its budget from the guard but has not posted; worker 2's denial sets stop -> no post."""
+    import threading
+    from amidst.q1q5 import api_budget as ab
+    stop, sent = threading.Event(), []
+
+    class Racing(ab.ApiGuard):
+        def run(self, *args):
+            stop.set()                                   # worker 2 is refused right after worker 1 was let through
+            return super().run(*args)
+    guard = Racing(M.guard_config(), usage_dir=tmp_path)
+    with pytest.raises(M.Stopped):
+        M.openai_reader(guard, post=lambda body: sent.append(body) or {}, stop=stop)(b'x')
+    assert sent == []
+
+
+def test_cli_guard_cap_uses_the_unrounded_cumulative(tmp_path):
+    """High 2: the ApiGuard the CLI builds has max_usd_total <= 90 - exact cumulative (no 4-decimal rounding)."""
+    out, ev = tmp_path / 'run', tmp_path / 'evidence'
+    out.mkdir()
+    (ev / 'other' / 'ledger').mkdir(parents=True)
+    extra = 61.300049 - M.LEDGER_BASELINE_USD
+    (ev / 'other' / 'ledger' / 'usage.jsonl').write_text(json.dumps(
+        {'ts': '2026-11-30T00:00:00Z', 'outcome': 'OK', 'est_cost_usd': extra, 'caller': 'x', 'model': 'm'}) + '\n')
+    (out / 'pairs.json').write_text(json.dumps({'pairs': [{'pair_id': 'K0', 'set': 'K'}], 'totals': {}}))
+    guard, cap = M.openai_guard(out, ev)
+    assert guard.config.max_usd_total == cap <= 90 - (M.LEDGER_BASELINE_USD + extra)
+    assert cap == pytest.approx(28.699951, abs=1e-6)
+
+
+def test_legacy_answers_are_checked_by_picture(tmp_path):
+    """7a: a record without pair_fp counts only if its picture matches the pair's picture now."""
+    pairs = _pairs_file(tmp_path, n=1)
+    good = M.sha(M.picture(_Crops(), pairs[0], 0)[0])
+    recs = [{'pair_id': 'K0', 'order': 0, 'reader': 'openai', 'image_sha256': good, 'status': 'VALID'},
+            {'pair_id': 'K0', 'order': 1, 'reader': 'openai', 'image_sha256': 'not-the-picture', 'status': 'VALID'}]
+    path = tmp_path / 'answers.jsonl'
+    path.write_text(''.join(json.dumps(r) + '\n' for r in recs))
+    bad = M.legacy_rejects(path, 'openai', pairs, _Crops())
+    assert bad == {('K0', 1, 'not-the-picture')}
+    assert set(M.load_answers(path, reader='openai', pairs=pairs, reject=bad)) == {('K0', 0)}
+    with pytest.raises(SystemExit):                     # apply refuses legacy records without pictures to check them
+        M.apply(tmp_path, tmp_path, tmp_path, reader='openai', crops=None)
+
+
+def test_cli_requires_reader_for_apply_and_ask(tmp_path):
+    """7b: no default reader (an OpenAI run applied as 'mock' would silently find no answers)."""
+    for step in ('apply', 'ask'):
+        with pytest.raises(SystemExit) as e:
+            M.main([step, '--out', str(tmp_path)])
+        assert e.value.code == 2
+
+
+def test_ledger_must_belong_to_the_reader():
+    """7c: mock answers with a charged ledger, or an OpenAI ledger with foreign rows, are refused; no rate above 100 %."""
+    import tracker_n5_cloud_eval as EV
+    own = {'caller': M.CALLER, 'model': M.MODEL, 'outcome': 'OK', 'est_cost_usd': 0.001}
+    with pytest.raises(SystemExit):
+        EV.ledger_for('mock', [own])
+    with pytest.raises(SystemExit):
+        EV.ledger_for('openai', [own, {**own, 'caller': 'someone_else'}])
+    assert EV.ledger_for('mock', None) is None and EV.ledger_for('openai', [own]) == [own]
+    pairs = [{'pair_id': 'K0', 'set': 'K'}]
+    ans = {('K0', o): {'pair_id': 'K0', 'status': 'VALID', 'answer': 'SAME', 'api_s': 1.0} for o in (0, 1)}
+    with pytest.raises(SystemExit):
+        EV.usability(pairs, ans, [own])
+
+
+def test_discrimination_resamples_all_families_and_uses_unrounded_auc(monkeypatch):
+    """Medium 4: all 16 families go to the bootstrap; an AUC of 0.79996 (shown 0.8) fails the 0.80 test."""
+    import tracker_n5_cloud_eval as EV
+    seen = []
+
+    class S:
+        @staticmethod
+        def cluster_bootstrap(clusters, stat):
+            seen.append(len(clusters))
+            return [0.7, 0.9]
+    monkeypatch.setattr(EV.E6, 'auc', lambda pos, neg: 0.79996 if pos and neg else None)
+    fams = [f'F{i:02d}' for i in range(16)]
+    e = [{'pair_id': f'e{i}', 'family': fams[i % 2]} for i in range(4)]
+    lab = {'e0': {'b': 'T'}, 'e1': {'b': 'A'}, 'e2': {'b': 'T'}, 'e3': {'b': 'B'}}
+    ans = {(p['pair_id'], 0): {'status': 'VALID', 'p_same': 0.6} for p in e}
+    res = EV.discrimination(S, e, lab, ans, fams)
+    assert seen and set(seen) == {16} and res['bootstrap_families'] == 16
+    assert res['auc_T_vs_A'] == 0.8 and res['pass'] is False
+
+
+def test_false_lock_breakdown_counts_1hz_runs_in_seconds(monkeypatch):
+    """Medium 5: 1 Hz ticks 5 and 10 form one run (1.0 s each) whose origin is the class before tick 5."""
+    import tracker_n5_cloud_eval as EV
+    monkeypatch.setattr(EV.E6, 'actors_by_tick', lambda gt: {t: {} for t in range(0, 30, 5)})
+    monkeypatch.setattr(EV.T, 'actor_under', lambda S, actors, cam, box, est: 'A')
+    cls = {0: 'LOST', 5: 'FALSE_LOCK', 10: 'FALSE_LOCK', 15: 'CORRECT', 20: 'FALSE_LOCK'}
+    rows = [{'tick': t, 'tracking': {'active_cam': 'CAM_A', 'box': [0, 0, 1, 1], 'est_xy': [0, 0]}} for t in sorted(cls)]
+    res = EV.false_lock_composition_1hz(None, {'cases': {'C': {}}, 'gt': {'C': None}}, {'C': rows}, {'C': cls})
+    assert res['seconds'] == 3.0
+    assert res['origin'] == {'AFTER_GAP': {'seconds': 2.0, 'share': 0.6667}, 'CARRIED': {'seconds': 1.0, 'share': 0.3333}}

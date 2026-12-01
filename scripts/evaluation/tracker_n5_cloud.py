@@ -12,7 +12,7 @@ Preregistration: issue #873 (copied verbatim into ``docs/evaluation/TRACKER_N5_C
       --frames-report docs/evaluation/tracker_n6_n5_20261130/frames.json --n1-arms <dir of tracker_n1.py --entry arms> --out <run>
   python scripts/evaluation/tracker_n5_cloud.py dry-run --out <run> --evidence local/evidence
   python scripts/evaluation/tracker_n5_cloud.py ask --reader openai --out <run> --pack ... --evidence ... --frames-report ...
-  python scripts/evaluation/tracker_n5_cloud.py apply --out <run> --pack ... --n1-arms <dir>
+  python scripts/evaluation/tracker_n5_cloud.py apply --reader openai --out <run> --pack ... --n1-arms <dir> --evidence ...
 
 Every paid call goes through ``ApiGuard.run`` (caller ``tracker_n5_cloud``, ledger ``<run>/ledger/usage.jsonl``, total cap 13 USD).
 Only synthetic RGB crops are sent: no scene context, position, time, camera name, GT, renderer state or script text. Identity
@@ -312,13 +312,24 @@ def cumulative_since_baseline(evidence: Path, exclude: Path | None = None) -> di
                 total += r['est_cost_usd']
                 rows += 1
     return {'baseline_usd': LEDGER_BASELINE_USD, 'new_rows': rows, 'new_usd': round(total, 4),
-            'current_usd': round(LEDGER_BASELINE_USD + total, 4)}
+            'current_usd': round(LEDGER_BASELINE_USD + total, 4), 'current_usd_exact': LEDGER_BASELINE_USD + total}
 
 
 def runtime_cap(cumulative_usd: float) -> float:
     """The guard's total for this run = min(group cap, 90 - cumulative before it); the guard adds this run's own ledger
-    (review #878, high 2). ``cumulative_usd`` excludes this run's ledger (``cumulative_since_baseline(..., exclude=out)``)."""
-    return round(max(0.0, min(GROUP_CAP_USD, CUMULATIVE_CAP_USD - cumulative_usd)), 6)
+    (review #878, high 2). ``cumulative_usd`` is the unrounded total excluding this run's ledger
+    (``cumulative_since_baseline(..., exclude=out)['current_usd_exact']``); the result is rounded down to 1e-6 USD."""
+    return max(0.0, math.floor(min(GROUP_CAP_USD, CUMULATIVE_CAP_USD - cumulative_usd) * 1e6) / 1e6)
+
+
+def openai_guard(out: Path, evidence: Path):
+    """The CLI's guard for ``ask --reader openai``: dry-run first (stop when over a cap), then ApiGuard with the runtime cap."""
+    from amidst.q1q5 import api_budget as ab
+    pre = dry_run(out, evidence)
+    if not (pre['within_group_cap'] and pre['cumulative']['within_cap']):
+        raise SystemExit(f"DRY_RUN_OVER_CAP {pre['worst_case']['est_total_usd']} / cumulative {pre['cumulative']['after_worst_usd']}")
+    cap = runtime_cap(pre['cumulative']['current_usd_exact'])
+    return ab.ApiGuard(guard_config(cap), usage_dir=out / 'ledger'), cap
 
 
 def dry_run(out: Path, evidence: Path) -> dict:
@@ -335,7 +346,7 @@ def dry_run(out: Path, evidence: Path) -> dict:
            'worst_case': worst, 'typical_out_90': typical, 'group_cap_usd': GROUP_CAP_USD,
            'within_group_cap': worst['est_total_usd'] <= GROUP_CAP_USD,
            'cumulative': {**cum, 'after_worst_usd': round(cum['current_usd'] + worst['est_total_usd'], 4), 'cap_usd': CUMULATIVE_CAP_USD,
-                          'within_cap': cum['current_usd'] + worst['est_total_usd'] <= CUMULATIVE_CAP_USD}}
+                          'within_cap': cum['current_usd_exact'] + worst['est_total_usd'] <= CUMULATIVE_CAP_USD}}
     dump(out / 'PRECHECK.json', res)
     return res
 
@@ -398,8 +409,13 @@ def openai_reader(guard, post=None, retries: int = 1, stop: threading.Event | No
             if stop is not None and stop.is_set():
                 raise Stopped()
             t0 = time.perf_counter()
+
+            def send():
+                if stop is not None and stop.is_set():     # stopped after this attempt got its budget: send nothing
+                    raise Stopped()                        # (the guard books it as ERROR at the estimate; review #878, high 1)
+                return E8B._unpack(post(body))
             try:
-                res = guard.run(CALLER, MODEL, est, MAX_OUT, lambda: E8B._unpack(post(body)))
+                res = guard.run(CALLER, MODEL, est, MAX_OUT, send)
             except (OSError, TimeoutError, RuntimeError) as exc:
                 last = f'{type(exc).__name__}: {str(exc)[:120]}'
                 continue
@@ -441,7 +457,27 @@ def pair_fp(p: dict) -> str:
     return sha(json.dumps({'case_id': p['case_id'], 'a': p['a'], 'b': p['b']}, sort_keys=True).encode())
 
 
-def load_answers(path: Path, reader: str | None = None, pairs: list[dict] | None = None) -> dict:
+def legacy_rejects(path: Path, reader: str, pairs: list[dict], crops) -> set:
+    """Records without ``pair_fp`` (written before review #878) count only if their picture SHA-256 equals the picture
+    rebuilt from the pair now; returns the (pair_id, order, image_sha256) of those that do not (review #878, 7a)."""
+    by_id = {p['pair_id']: p for p in pairs}
+    bad = set()
+    if not path.is_file():
+        return bad
+    for line in path.read_text().splitlines():
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        if r.get('reader') != reader or 'pair_fp' in r:
+            continue
+        key = (r['pair_id'], r['order'], r.get('image_sha256'))
+        if r['pair_id'] not in by_id or sha(picture(crops, by_id[r['pair_id']], r['order'])[0]) != r.get('image_sha256'):
+            bad.add(key)
+    return bad
+
+
+def load_answers(path: Path, reader: str | None = None, pairs: list[dict] | None = None, reject: set | None = None) -> dict:
     """(pair_id, order) -> last record. With ``reader``, only that reader's records; with ``pairs``, a record carrying a
     ``pair_fp`` counts only if it equals the pair's (records written before the fingerprint existed have none)."""
     fps = None if pairs is None else {p['pair_id']: pair_fp(p) for p in pairs}
@@ -455,6 +491,8 @@ def load_answers(path: Path, reader: str | None = None, pairs: list[dict] | None
             if reader is not None and r.get('reader') != reader:
                 continue
             if fps is not None and (r['pair_id'] not in fps or ('pair_fp' in r and r['pair_fp'] != fps[r['pair_id']])):
+                continue
+            if reject and (r['pair_id'], r['order'], r.get('image_sha256')) in reject:
                 continue
             out[(r['pair_id'], r['order'])] = r
     return out
@@ -471,11 +509,8 @@ def ask(out: Path, crops: Crops, reader, *, reader_name: str, limit: int | None 
         jobs_filter=None, stop: threading.Event | None = None) -> dict:
     doc = json.loads((out / 'pairs.json').read_bytes())
     path = out / 'answers.jsonl'
-    done = load_answers(path, reader=reader_name, pairs=doc['pairs'])
-    by_id = {p['pair_id']: p for p in doc['pairs']}
-    for k, r in list(done.items()):                       # older records without a fingerprint: the picture must match
-        if 'pair_fp' not in r and sha(picture(crops, by_id[k[0]], k[1])[0]) != r.get('image_sha256'):
-            del done[k]
+    reject = legacy_rejects(path, reader_name, doc['pairs'], crops)
+    done = load_answers(path, reader=reader_name, pairs=doc['pairs'], reject=reject)
     jobs = [j for j in jobs_of(doc['pairs']) if (j[0]['pair_id'], j[1]) not in done]
     if jobs_filter is not None:
         jobs = [j for j in jobs if jobs_filter(j)]
@@ -514,7 +549,7 @@ def ask(out: Path, crops: Crops, reader, *, reader_name: str, limit: int | None 
         if r and 'denied' in r:
             denied = r['denied']
             break
-    first = load_answers(path, reader=reader_name, pairs=doc['pairs'])
+    first = load_answers(path, reader=reader_name, pairs=doc['pairs'], reject=reject)
     first_recs = [first[k] for k in [(j[0]['pair_id'], j[1]) for j in jobs_of(doc['pairs'])] if k in first][:FIRST_CHECK_N]
     bad = sum(r['status'] != 'VALID' for r in first_recs)
     if len(first_recs) >= FIRST_CHECK_N and bad >= FIRST_CHECK_MAX_BAD:
@@ -525,7 +560,7 @@ def ask(out: Path, crops: Crops, reader, *, reader_name: str, limit: int | None 
             for r in ex.map(one, tail):
                 if r and 'denied' in r:
                     denied = denied or r['denied']
-    allrecs = load_answers(path, reader=reader_name, pairs=doc['pairs'])
+    allrecs = load_answers(path, reader=reader_name, pairs=doc['pairs'], reject=reject)
     status = {}
     for r in allrecs.values():
         status[r['status']] = status.get(r['status'], 0) + 1
@@ -642,10 +677,17 @@ def lr_maps(pairs: list[dict], per_pair: dict, field: str) -> dict:
     return out
 
 
-def apply(out: Path, pack_root: Path, arms_dir: Path, reader: str = 'openai') -> dict:
+def apply(out: Path, pack_root: Path, arms_dir: Path, reader: str, crops=None) -> dict:
+    """``reader`` must be named; records without ``pair_fp`` need ``crops`` to check their picture (review #878, 7a/7b)."""
     doc = json.loads((out / 'pairs.json').read_bytes())
     pairs = doc['pairs']
-    answers = load_answers(out / 'answers.jsonl', reader=reader, pairs=pairs)
+    path = out / 'answers.jsonl'
+    raw = load_answers(path, reader=reader, pairs=pairs)
+    legacy = sum('pair_fp' not in r for r in raw.values())
+    if legacy and crops is None:
+        raise SystemExit(f'LEGACY_ANSWERS_NEED_EVIDENCE {legacy}: pass --evidence to check their pictures')
+    reject = legacy_rejects(path, reader, pairs, crops) if legacy else set()
+    answers = load_answers(path, reader=reader, pairs=pairs, reject=reject)
     missing = [(p['pair_id'], o) for p, o in jobs_of(pairs) if (p['pair_id'], o) not in answers]
     tables = lr_tables(pairs, answers)
     pack = FR.Pack(pack_root)
@@ -665,7 +707,7 @@ def apply(out: Path, pack_root: Path, arms_dir: Path, reader: str = 'openai') ->
             arms[arm][cid] = {'sha256': sha(raw), 'changed_ticks': sum(x['changed'] for x in log),
                               'shown_1hz': sum(x['shown'] for x in log), 'n1_shown_1hz': sum(x['n1_shown'] for x in log)}
     res = {'schema': SCHEMA + '.apply', 'identity': 'UNCONFIRMED', 'gt_read': False, 'reader': reader,
-           'answers_without_pair_fp': sum('pair_fp' not in r for r in answers.values()),
+           'answers_without_pair_fp': sum('pair_fp' not in r for r in answers.values()), 'legacy_rejected': [list(k) for k in sorted(reject, key=lambda k: (k[0], k[1], str(k[2])))],
            'inputs': {'pairs_sha256': sha_file(out / 'pairs.json'), 'answers_sha256': sha_file(out / 'answers.jsonl'),
                       'n1_arms_report_sha256': sha_file(arms_dir / 'arms_report.json')},
            'code_sha256': {p: sha_file(ROOT / p) for p in CODE_FILES}, 'missing_answers': len(missing),
@@ -684,10 +726,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument('--evidence', type=Path)
     ap.add_argument('--frames-report', type=Path, default=ROOT / 'docs/evaluation/tracker_n6_n5_20261130/frames.json')
     ap.add_argument('--n1-arms', type=Path)
-    ap.add_argument('--reader', choices=['mock', 'openai'], default='mock')
+    ap.add_argument('--reader', choices=['mock', 'openai'], help='required for ask and apply (review #878, 7b)')
     ap.add_argument('--limit', type=int, help='ask at most this many (technical check: --limit 5)')
     ap.add_argument('--workers', type=int, default=WORKERS)
     a = ap.parse_args(argv)
+    if a.step in ('ask', 'apply') and a.reader is None:
+        ap.error('--reader is required for ask and apply')
     if a.step == 'sample':
         doc = sample(a.pack, a.n1_arms, a.out)
         print(json.dumps(doc['totals'], indent=1))
@@ -697,13 +741,8 @@ def main(argv: list[str] | None = None) -> int:
         crops = Crops(a.evidence, a.frames_report)
         stop = threading.Event()
         if a.reader == 'openai':
-            from amidst.q1q5 import api_budget as ab
-            pre = dry_run(a.out, a.evidence)
-            if not (pre['within_group_cap'] and pre['cumulative']['within_cap']):
-                raise SystemExit(f"DRY_RUN_OVER_CAP {pre['worst_case']['est_total_usd']} / cumulative {pre['cumulative']['after_worst_usd']}")
-            cap = runtime_cap(pre['cumulative']['current_usd'])
+            guard, cap = openai_guard(a.out, a.evidence)
             print(json.dumps({'runtime_guard_max_usd_total': cap}))
-            guard = ab.ApiGuard(guard_config(cap), usage_dir=a.out / 'ledger')
             reader = openai_reader(guard, stop=stop)
         else:
             reader = mock_reader
@@ -711,10 +750,13 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(res, indent=1))
         return 3 if res['stopped'] else 0
     else:
-        res = apply(a.out, a.pack, a.n1_arms, reader=a.reader)
+        res = apply(a.out, a.pack, a.n1_arms, reader=a.reader, crops=Crops(a.evidence, a.frames_report) if a.evidence else None)
         print(json.dumps({'missing_answers': res['missing_answers'], 'lr_all': res['lr']['all_families_description'],
                           'arms': {k: {'changed': sum(c['changed_ticks'] for c in v.values())} for k, v in res['arms'].items()}},
                          indent=1))
+        if res['missing_answers']:
+            print(f"MISSING_ANSWERS {res['missing_answers']}", file=sys.stderr)
+            return 4
     return 0
 
 

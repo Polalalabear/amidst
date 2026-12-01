@@ -65,6 +65,21 @@ def frac(n: int, d: int):
     return None if d == 0 else round(n / d, 4)
 
 
+def ledger_for(reader: str, rows: list[dict] | None) -> list[dict] | None:
+    """A's denominator is the ledger of the reader that wrote the answers (review #878, 7c): an OpenAI run needs a ledger
+    whose every row is this probe's caller and model; a mock run must have no charged rows (it is then counted per record)."""
+    if reader == 'openai':
+        if rows is None:
+            raise SystemExit('LEDGER_MISSING_FOR_OPENAI')
+        odd = [r for r in rows if r.get('caller') != M.CALLER or r.get('model') != M.MODEL]
+        if odd:
+            raise SystemExit(f'LEDGER_READER_MISMATCH {len(odd)} rows not {M.CALLER}/{M.MODEL}')
+        return rows
+    if rows and any(r.get('outcome') != 'DENIED' for r in rows):
+        raise SystemExit(f'LEDGER_READER_MISMATCH {reader} answers with a charged ledger')
+    return None
+
+
 def ledger_rows(run: Path) -> list[dict]:
     out = []
     for f in sorted((run / 'ledger').glob('*.jsonl')) if (run / 'ledger').is_dir() else []:
@@ -89,6 +104,8 @@ def usability(pairs: list[dict], answers: dict, ledger: list[dict] | None = None
     expected = 2 * len(pairs)
     charged = [r for r in (ledger or []) if r.get('outcome') != 'DENIED']
     attempts = len(charged) if ledger is not None else sum(int(r.get('attempts') or 1) for r in calls)
+    if attempts < len(calls):
+        raise SystemExit(f'LEDGER_SHORTER_THAN_ANSWERS {attempts} < {len(calls)}')
     return {'calls': len(calls), 'expected_calls': expected, 'valid': len(valid), 'status': dict(sorted(status.items())),
             'attempts_charged': attempts, 'denied': sum(r.get('outcome') == 'DENIED' for r in (ledger or [])),
             'ledger_cost_usd': None if ledger is None else round(sum(r['est_cost_usd'] for r in charged
@@ -354,7 +371,8 @@ def main(argv: list[str] | None = None) -> int:
     if pairs_doc['gt_read']:
         raise SystemExit('PAIRS_READ_GT')
     pairs = pairs_doc['pairs']
-    answers = M.load_answers(a.run / 'answers.jsonl', reader=apply_doc.get('reader', 'openai'), pairs=pairs)
+    answers = M.load_answers(a.run / 'answers.jsonl', reader=apply_doc['reader'], pairs=pairs,
+                             reject={tuple(k) for k in apply_doc['legacy_rejected']})   # the same answers apply used
     n1_report = json.loads((a.n1_arms / 'arms_report.json').read_bytes())
     if hashlib.sha256((a.n1_arms / 'arms_report.json').read_bytes()).hexdigest() != pairs_doc['inputs']['n1_arms_report_sha256']:
         raise SystemExit('N1_ARMS_DIFFER_FROM_SAMPLING')
@@ -403,7 +421,8 @@ def main(argv: list[str] | None = None) -> int:
     for arm, rbc in rows_by_arm.items():
         if any(len(rbc[c]) != len(inp['b1'][c]) for c in rbc):
             raise SystemExit(f'ARM_ROW_COUNT_DIFFERS {arm}')
-    A_ = usability(pairs, answers, ledger_rows(a.run) if (a.run / 'ledger').is_dir() else None)
+    A_ = usability(pairs, answers, ledger_for(apply_doc['reader'],
+                                               ledger_rows(a.run) if (a.run / 'ledger').is_dir() else None))
     B_ = discrimination(S, e_pairs, lab, answers, sorted({m['family'] for m in inp['cases'].values()}))
     C_ = confidence(e_pairs, lab, answers)
     C_desc = confidence(e_pairs, lab, answers, exclude_none=True)
