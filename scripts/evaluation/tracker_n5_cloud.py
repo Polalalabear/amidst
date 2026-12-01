@@ -398,21 +398,25 @@ class Stopped(BaseException):
 class SendGate:
     """Stop flag and in-flight register under one lock (review #878, rounds 3-4).
 
-    Semantics: once the gate is set, no new send starts; a request registered before that may finish. ``begin`` (check the
-    flag and register) and ``set`` (by the side a guard refused) take the same lock, so they are ordered. A cancelled attempt
-    never reaches ``ApiGuard.run``, so it leaves no ledger row and no charge. Drop-in for the ``threading.Event`` calls used
-    here (``set`` / ``is_set``)."""
+    Semantics ("no new send" = no new registration): once the gate is set, no attempt completes ``begin`` (registration),
+    which happens before ``ApiGuard.run`` and takes the same lock as ``set`` (called by the side a guard refused). An attempt
+    registered before that is in flight and may go through ``guard.run`` and the post; there are at most ``workers`` such
+    attempts, and the guard still checks each one (let through = within budget, refused = refused). A cancelled attempt never
+    reaches ``ApiGuard.run``, so it leaves no ledger row and no charge. ``registered`` counts successful registrations.
+    Drop-in for the ``threading.Event`` calls used here (``set`` / ``is_set``)."""
 
     def __init__(self):
         self._lock = threading.Lock()
         self._stopped = False
         self.in_flight = 0
+        self.registered = 0
 
     def begin(self) -> bool:
         with self._lock:
             if self._stopped:
                 return False
             self.in_flight += 1
+            self.registered += 1
             return True
 
     def end(self) -> None:

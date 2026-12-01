@@ -451,3 +451,27 @@ def test_eval_reads_only_the_guards_ledger_file(tmp_path):
     (tmp_path / 'ledger' / 'usage.jsonl').write_text(json.dumps(row) + '\n')
     (tmp_path / 'ledger' / 'other.jsonl').write_text(json.dumps(row) + '\n' + json.dumps(row) + '\n')
     assert len(EV.ledger_rows(tmp_path)) == 1
+
+
+def test_registrations_stop_growing_once_the_gate_is_set():
+    """Coordinator ruling: after set(), the registration count never grows; in-flight attempts end before the run ends."""
+    import threading
+    gate, counts = M.SendGate(), []
+    started, release = threading.Event(), threading.Event()
+
+    def in_flight():                                    # registered before set(): may finish
+        assert gate.begin()
+        started.set()
+        release.wait()
+        gate.end()
+    t = threading.Thread(target=in_flight)
+    t.start()
+    started.wait()
+    gate.set()
+    counts.append(gate.registered)
+    assert [gate.begin() for _ in range(50)] == [False] * 50
+    counts.append(gate.registered)
+    assert gate.in_flight == 1                          # still in flight after set()
+    release.set()
+    t.join()
+    assert counts == [1, 1] and gate.in_flight == 0
