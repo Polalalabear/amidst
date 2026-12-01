@@ -212,7 +212,7 @@ PYTHONPATH=src python -m pytest tests/evaluation/test_tracker_n3_tau.py tests/ev
 | 推論端報告（閘門 G1–G3、逐段 SHA） | `docs/evaluation/tracker_n3_tau_sweep_20261201/tau_report.json`（同 LOCAL `…/arms/tau_report.json`） | `0d45908aece95748aaf4e6877f2ddf08f6a01c3b2e6d7099baf414cfc0ab745a` | 可（決定性） |
 | 16 組 × 28 段輸出列 | LOCAL `local/evidence/tracker-n3-tau-20261201/arms/`（32 MB，16 個組資料夾＋報告） | 逐段 SHA-256 在 `tau_report.json` | 可（決定性） |
 | 評分 | `docs/evaluation/tracker_n3_tau_sweep_20261201/tau_eval.json`（同 LOCAL `…/eval1/`，`…/eval2/` 相同） | `6c797faf04455bc331d167103c9b9f91cd3129a930066e4ded50535ff7fb8363` | 可 |
-| 圖 | `docs/evaluation/tracker_n3_tau_sweep_20261201/tau_curve.svg` | `f2aff52740e978e5b1df9968d9cf9a9b37d689024a6d56e3d1b719b937147609` | 可（內容相同；SVG 元素 id 不固定） |
+| 圖 | `docs/evaluation/tracker_n3_tau_sweep_20261201/tau_curve.svg` | `c0a4ad3e315d559808ee4a1e19ebd1db67a01feb3754996187320c408689d74e`（matplotlib 輸出 `f2aff527…7609` 去掉行尾空白，CI `git diff --check` 需要；圖形不變） | 可（內容相同；SVG 元素 id 不固定） |
 | 輸入：N5 快取 | LOCAL `local/evidence/tracker-n5-cloud-20261201/r1/`（`answers.jsonl` `b863bc9b…16c3`） | 見 `TRACKER_N3_20261201.md` §11 | 不可（付費回答） |
 | 輸入：#879 N3 主組 | LOCAL `local/evidence/tracker-n3-20261201/arms/`（`arms_report.json` `7cdfff56…c173`） | | 可 |
 
