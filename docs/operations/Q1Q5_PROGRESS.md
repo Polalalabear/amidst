@@ -1,6 +1,6 @@
 # Q1–Q5 進度導覽
 
-快照時間：2026-12-01（#874–#897 補列；#740、#861、#862、#872、#873、#885、#895、#896 依 GitHub 狀態移到已完成；`main` `ab8322df`）。資料來源：GitHub 上全部 PR 與 issue。
+快照時間：2026-12-01（#874–#897 補列；#740、#861、#862、#872、#873、#882、#885、#890、#895、#896 依 GitHub 狀態移到已完成；`main` `a60eb5ae`）。資料來源：GitHub 上全部 PR 與 issue。
 本文涵蓋 **518 個 PR 與 379 個 issue，共 897 項**（編號 #1–#897 連續，無缺號），每項只列在一個主分類下。
 維護方式（D91-4）：本文的列由協調者批次補列，一般 PR／issue 不必各自更新，2026-11-10 起主線改為 `main`（D200），PR 的 base 一律是 `main`；`mainline/q1q5` 凍結，staging 已不再使用。即時狀態仍以[任務板 #93](https://github.com/Polalalabear/amidst/issues/93)為準。
 
@@ -28,7 +28,7 @@
 | [共用：工作台、HTTP 與 Demo](#共用工作台http-與-demo) | 62 | 0 | 0 | 0 | 62 |
 | [Line 2 複雜場景](#line-2-複雜場景) | 50 | 0 | 0 | 0 | 50 |
 | [流程：任務板、交接與文件](#流程任務板交接與文件) | 142 | 9 | 1 | 0 | 152 |
-| [Agent：WP／DP4 與評估](#agentwpdp4-與評估) | 139 | 7 | 3 | 0 | 149 |
+| [Agent：WP／DP4 與評估](#agentwpdp4-與評估) | 141 | 5 | 3 | 0 | 149 |
 | [即時模式（Live mode）](#即時模式live-mode) | 61 | 2 | 4 | 0 | 67 |
 | [4 人場景、8 鏡頭與 N6 素材（#516）](#4-人場景8-鏡頭與-n6-素材516) | 16 | 0 | 0 | 0 | 16 |
 | [Demo 整合、前台 UI 與 8785 更新（#445）](#demo-整合前台-ui-與-8785-更新445) | 65 | 0 | 2 | 0 | 67 |
@@ -36,7 +36,7 @@
 | [大掃除、CI 與可攜性（#486）](#大掃除ci-與可攜性486) | 40 | 1 | 1 | 0 | 42 |
 | [暫停：跨鏡頭盲區 3D 重建線](#暫停跨鏡頭盲區-3d-重建線) | 38 | 0 | 0 | 0 | 38 |
 | [歷史：Office Demo 與 Phase 1／2](#歷史office-demo-與-phase-12) | 36 | 0 | 0 | 0 | 36 |
-| **合計** | **867** | **19** | **11** | **0** | **897** |
+| **合計** | **869** | **17** | **11** | **0** | **897** |
 
 ## 最近改動（2026-10-23 起）
 
@@ -617,7 +617,7 @@
 
 ## Agent：WP／DP4 與評估
 
-### 已完成（139）
+### 已完成（141）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
@@ -760,15 +760,15 @@
 | [#878](https://github.com/Polalalabear/amidst/pull/878) | PR | N5 雲端看圖兩兩比對：總判定部分（#873） | — | 已合併 `main`（`a033ac06`） |
 | [#879](https://github.com/Polalalabear/amidst/pull/879) | PR | N3：看圖模型似然比閉迴路接入 N1＋晚到回溯（#876） | — | 已合併 `main`（`1e4fe2ec`） |
 | [#885](https://github.com/Polalalabear/amidst/pull/885) | PR | docs(report,tracker): 追蹤指標基本定義＋失聯分解與多鏡頭分析（#845） | — | 已合併 `main`（`8a3116f5`） |
+| [#882](https://github.com/Polalalabear/amidst/issues/882) | Issue | N3-L 預先登記：等待雲端答案期間以本機 re-ID 當暫時證據（追蹤架構 N3 延伸） | — | 已完成關閉（#890） |
+| [#890](https://github.com/Polalalabear/amidst/pull/890) | PR | N3-L：等待雲端答案期間以本機 re-ID 當暫時證據（#882，疊在 #879 上） | — | 已合併 `main`（`a60eb5ae`） |
 
-### 進行中（7）
+### 進行中（5）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
 | [#845](https://github.com/Polalalabear/amidst/issues/845) | Issue | 從零設計：追蹤器為主、Agent 為證據的架構與核心假設 N1–N6（設計文件） | — | 進行中：第 0 階段已合併（`b98434e6`，PR #846）；issue 保持開啟；D456 決定 N6 外觀與 N5 先做（進行中），N3／N1 在後；核心文件 `docs/specs/TRACKING_ARCHITECTURE.md`（PR #851 `02433ea1`），第 0 階段結果已併入（#854） |
 | [#880](https://github.com/Polalalabear/amidst/issues/880) | Issue | N3 顯示門檻 τ_show 掃描：取捨曲線＋留一家族選門檻（預先登記） | — | 進行中：PR #894 Draft；issue 開著 |
-| [#882](https://github.com/Polalalabear/amidst/issues/882) | Issue | N3-L 預先登記：等待雲端答案期間以本機 re-ID 當暫時證據（追蹤架構 N3 延伸） | — | 進行中（`in-progress`，owner:claude）；PR #890 Draft |
-| [#890](https://github.com/Polalalabear/amidst/pull/890) | PR | N3-L：等待雲端答案期間以本機 re-ID 當暫時證據（#882，疊在 #879 上） | — | 進行中：Draft；base `main`（merge commit 併過 main） |
 | [#894](https://github.com/Polalalabear/amidst/pull/894) | PR | tracker N3：τ_show 掃描與留一家族選門檻（#880） | — | 進行中：Draft，`claude/feat-tracker-n3` |
 | [#897](https://github.com/Polalalabear/amidst/issues/897) | Issue | 提案 A：預取與價值導向發問（預先登記，0 USD） | — | 進行中：預登凍結 `c5b6b0bc…`（D493），實作等寫入名額 |
 | [#886](https://github.com/Polalalabear/amidst/issues/886) | Issue | P2 確認延續：答案在之後幾個 tick 保留部分 LR，提高 oracle-full 上限（預先登記） | — | 進行中：實作中，本機分支 `claude/feat-tracker-p2`（LOCAL 閘門執行中，未 push） |
