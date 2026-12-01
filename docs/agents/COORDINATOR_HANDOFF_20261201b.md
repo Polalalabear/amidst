@@ -25,6 +25,7 @@
   - **D481 精簡審查**：Codex 一輪正式審查 → 協調者查證，每點分兩類：「要修」（影響結果、判定、措辭宣稱、費用安全）與「已知限制」（其餘，記文件不修）→ 修完最多一輪、只看標出的點；小修正協調者直接讀 diff。只有文件或骨架的 PR 協調者看過即可，不派 Codex。**每個關卡（A12、A14、重產比對、雜湊核對等）都要附反例測試**，證明條件不對時會失敗；寫進每個實作 brief。
   - **D477／D478 文件一主題一資料夾**：N 系列報告集中在 `report/tracker/`（`latex/`、`pdf/` 每版一份、`data/<實驗>/`、README、CHANGELOG）；名稱要能看懂，編號只當副標或放對照表。**只用一個 tag `tracker-report`**，每出新版就移到新版 commit，各版 SHA 記 CHANGELOG（移 tag 要強制更新遠端 tag，每次先問使用者）。全專案文件之後照同樣做法整理（#889）。
   - **Codex 額度不用省**（使用者：有重置也有額外點數）；Codex 真的回報 usage limit 才停。
+  - **封存規則**（使用者 2026-12-01）：交接一準備好就開新協調對話（放最上層），封存舊的協調對話與已完成的子 session（尤其上下文過長的），不重複使用；除非該對話壓縮後的價值仍大於開新對話。封存前確認沒有進行中的工作與未 push 的變更。
   - **`codex exec` 要關閉 stdin**（指令結尾加 `< /dev/null`），否則會停在「Reading additional input from stdin...」不動（本輪 #885 審查就卡在這裡，見 §2.4）。
 
 ## 1. 本輪已完成
@@ -94,7 +95,15 @@
 
 ### 2.5 8785 demo
 
-- 8785 執行中，pin `a4888754`，在終端機面板分頁「8785 demo」前景執行；不要在該分頁按 Ctrl-C。舊協調對話「檢查 PR 和記憶,先處理海報」（local_bdb97e8d-7342-4596-8003-4dd2abeb1cb0）可能開著該分頁，**不要封存**。筆電睡眠後若無反應，到該分頁重啟（`start_445_demo.command`）。
+- 8785 執行中，pin `a4888754`，在終端機面板分頁「8785 demo」前景執行；不要在該分頁按 Ctrl-C。
+- **8785 已不依賴任何對話**（使用者 2026-12-01）：舊對話「檢查 PR 和記憶,先處理海報」（local_bdb97e8d-7342-4596-8003-4dd2abeb1cb0）不必為了 8785 保留，可以封存。
+- 8785 若停了（例如筆電睡眠後沒有反應），照 [`DEMO_8785_PIN.md`](../operations/DEMO_8785_PIN.md) §2.4 在終端機分頁前景執行（完整指令以該節為準）：
+
+  ```sh
+  cd ~/amidst && env -u AMIDST_ROOT -u AMIDST_RECORDED_AGENT -u AMIDST_DEMO_ALLOW_UNPINNED AMIDST_DEMO_HOME="$HOME/amidst/local/data/demo-owned-v1" ./start_445_demo.command --port 8785
+  ```
+
+  再用另一個分頁驗兩個 200（本機 shell 有代理，要加 `--noproxy '*'`）：`curl --noproxy '*' -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8785/workbench-v2/` 與 `.../api/q_bootstrap`。
 
 ### 2.6 Codex 與 Neon
 
@@ -118,7 +127,9 @@
 | `tracker-n3-prereg` | local_1cc9b520-20af-4c2d-91e9-21168ba2bf93 | 進行中：#880 τ 掃描背景執行 | 同上；push／PR 前先問 |
 | `888-n-report-tracker` | local_0fef0d6a-0ad5-4b29-9974-3c4b0fd887a4 | 第一階段完成（PR #891），等通知 | #890、#885 合併後通知它做第二階段 |
 | `def-and-multicam` | local_06b9cea3-db66-4eb6-97de-e121875b1a34 | 完成（PR #885） | #885 審查要修時交回它 |
-| `tracker-n5-cloud` | local_5f459675-e0b6-4e18-bbfb-d633280603f6 | 完成（#878 已合併） | 可封存，封存前問使用者 |
+| `tracker-n5-cloud` | local_5f459675-e0b6-4e18-bbfb-d633280603f6 | 完成（#878 已合併） | 照 §0 封存規則封存 |
+| 舊協調對話 | local_ca305f56-c45f-49b1-b6a2-7b11cf8871ee（交接 2026-12-01 前的協調者）、local_3ae575b9-bd5d-4f3c-9fe7-81376ff8455a（本交接前的協調者） | 已交接 | 新協調對話開好、確認沒有進行中的工作與未 push 的變更後封存 |
+| 舊對話「檢查 PR 和記憶,先處理海報」 | local_bdb97e8d-7342-4596-8003-4dd2abeb1cb0 | 不再為 8785 保留 | 可以封存 |
 
 傳訊範本（新協調者用 `SendMessage`，`to` 填上面的 id）：
 
@@ -133,7 +144,7 @@
 3. 本交接 PR 合併。
 4. 書面報告 N1／N3 小節何時補（D465 先不補）。
 5. `tracker-report` tag 第一次打（v1.0 時）。
-6. 已合併分支刪除（§2.4）；`tracker-n5-cloud` 等已完成子 session 是否封存。
+6. 已合併分支刪除（§2.4）。（已完成子 session 與舊協調對話照 §0 封存規則處理，不必再問。）
 
 協調者自己決定、不必問使用者：新預登的確認（P2、P1＋P3、證據通道掃描）、D481 下的審查分類與裁定。
 
@@ -148,7 +159,7 @@
 3. CLAUDE.md「Codex through the codex CLI」（D446）；D450 仍有效，審查用 Codex CLI；codex exec 結尾要加 < /dev/null
 
 現況：
-- main @ 1e4fe2ec（#879 N3 已合併；#878 N5 已合併 a033ac06）；8785 pin a4888754，跑在終端機面板分頁「8785 demo」，不要停它；舊協調對話 local_bdb97e8d-7342-4596-8003-4dd2abeb1cb0 不要封存。
+- main @ 1e4fe2ec（#879 N3 已合併；#878 N5 已合併 a033ac06）；8785 pin a4888754，跑在終端機面板分頁「8785 demo」，不要停它；8785 已不依賴任何對話，停了就照 DEMO_8785_PIN.md §2.4 前景重啟並用 curl --noproxy '*' 驗兩個 200。
 - 付費累計約 53.43 USD，上限 90（D359）；Codex 週額度 76%（12/6 重置），使用者說不用省。
 - 開啟中的 PR：#890（N3-L Draft，五點修正中）、#885（失聯分解 Draft，Codex 審查卡住要重跑）、#891（N 系列報告骨架 v0.1 Draft）、#871（海報，使用者自己處理）、本交接 PR。
 - 子 session：tracker-n3-reid（#890）、tracker-n3-prereg（#880 τ 掃描）、888-n-report-tracker（#891 完成，等第二階段）、def-and-multicam（#885 要修時交回）、tracker-n5-cloud（完成）。先傳訊請它們改向你回報（範本在交接 §4）。
@@ -163,5 +174,7 @@
 
 規則：改完先給使用者看、同意才 push／開 PR／回填 issue；決定先發 GitHub 再開工；Codex 指出的問題要自己讀程式碼查證；D481 精簡審查（一輪＋定點複審，關卡要有反例測試）；合併要使用者在對話明確同意；demo_pin.py approve 使用者親自執行；給使用者的 gh 指令加 GH_PAGER=cat；子 session 遇 ApiGuard 拒絕必須停下等你（D470）。
 
-待使用者決定：#891 先合或等 v1.0；#890／#885／τ PR 與本交接 PR 的合併；書面報告 N1／N3 小節何時補；tracker-report tag 首次打；已合併分支刪除與完成子 session 封存。
+待使用者決定：#891 先合或等 v1.0；#890／#885／τ PR 與本交接 PR 的合併；書面報告 N1／N3 小節何時補；tracker-report tag 首次打；已合併分支刪除。
+
+封存：新協調對話開好後，封存舊協調對話（local_ca305f56-c45f-49b1-b6a2-7b11cf8871ee、local_3ae575b9-bd5d-4f3c-9fe7-81376ff8455a）、舊對話 local_bdb97e8d-7342-4596-8003-4dd2abeb1cb0 與已完成的子 session（tracker-n5-cloud 等）；封存前確認沒有進行中的工作與未 push 的變更。
 ```
