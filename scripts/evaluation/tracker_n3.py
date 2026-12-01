@@ -159,6 +159,9 @@ class CacheSource:
             raise SystemExit('N5_CACHE_NOT_INFERENCE_SIDE')
         if apply_doc.get('missing_answers'):
             raise SystemExit(f"N5_CACHE_INCOMPLETE missing_answers={apply_doc['missing_answers']}")
+        ins = apply_doc.get('inputs') or {}           # apply.json must have been computed from these very pairs and answers
+        if ins.get('pairs_sha256') != self.sha256['pairs.json'] or ins.get('answers_sha256') != self.sha256['answers.jsonl']:
+            raise SystemExit('N5_CACHE_FILES_DO_NOT_BELONG_TOGETHER')
         answers = {}
         for line in raws['answers.jsonl'].decode().splitlines():
             if line.strip():
@@ -170,11 +173,14 @@ class CacheSource:
             if pr['set'] != 'E':
                 continue
             lrp = {k: apply_doc['pairs'][pr['pair_id']].get(k) for k in N5_APPLY_FIELDS}
-            lat = [answers[(pr['pair_id'], o)]['api_s'] for o in (0, 1)
-                   if (pr['pair_id'], o) in answers and answers[(pr['pair_id'], o)]['status'] == 'VALID']
+            orders = [{'valid': answers[(pr['pair_id'], o)]['status'] == 'VALID', 'api_s': answers[(pr['pair_id'], o)]['api_s']}
+                      for o in (0, 1) if (pr['pair_id'], o) in answers]
+            lat = [x['api_s'] for x in orders if x['valid'] and x['api_s'] is not None]
             key = (pr['case_id'], pr['tick'], tuple(sorted(pr['members'])))
             self.entries[key] = {'valid': lrp['p_same'] is not None, 'lr': lrp['lr'], 'lr_raw': lrp['lr_raw'],
-                                 'latencies_s': [float(x) for x in lat if x is not None], 'class': lrp['class']}
+                                 'latencies_s': [float(x) for x in lat], 'class': lrp['class'],
+                                 'orders': [{'valid': x['valid'], 'api_s': None if x['api_s'] is None else float(x['api_s'])}
+                                            for x in orders]}
 
     def lookup(self, case_id: str, tick: int, members: tuple):
         return self.entries.get((case_id, tick, members))
@@ -212,7 +218,8 @@ class N3Tracker(N.N1Tracker):
         self.arrived: dict[int, dict[tuple, float]] = {}  # evidence tick -> {members: LR} of answers that have arrived
         self.pending: dict[int, list[dict]] = {}         # arrival tick -> answers
         self.queue_free_s = 0.0                          # N3-queue: time the next call can be sent
-        self.log = {'queries': [], 'replays': 0, 'replay_ticks': 0, 'max_replay_depth': 0}
+        self.log = {'queries': [], 'replays': 0, 'replay_ticks': 0, 'max_replay_depth': 0, 'accepted': [], 'duplicates': 0,
+                    'lr_unmatched': []}
         self.prev_shown = False
 
     # ---------------------------------------------------------------- belief
@@ -227,7 +234,11 @@ class N3Tracker(N.N1Tracker):
         lr = self.arrived.get(tick) or {}
         if not lr:
             return {}
-        return {j: lr[members_key(o)] for j, o in enumerate(obs) if members_key(o) in lr}
+        keys = {members_key(o): j for j, o in enumerate(obs)}
+        for m in lr:                                   # an arrived answer must name an observation of its evidence tick
+            if m not in keys and [tick, list(m)] not in self.log['lr_unmatched']:
+                self.log['lr_unmatched'].append([tick, list(m)])
+        return {keys[m]: v for m, v in lr.items() if m in keys}
 
     def _belief_step(self, tick: int, obs: list[dict]):
         """N1 ``step`` up to the display decision: predict, joint association (with LR), update, births, target designation, prune."""
@@ -272,19 +283,30 @@ class N3Tracker(N.N1Tracker):
         self.log['max_replay_depth'] = max(self.log['max_replay_depth'], end - start + 1)
 
     # ---------------------------------------------------------------- questions (§1.2, §1.3)
-    def _arrival(self, tick: int, latencies: list[float]) -> int:
+    @staticmethod
+    def _orders(ans: dict) -> list[dict]:
+        """Every call of the pair in order (valid or not); sources without per-order records give only their valid latencies."""
+        return ans.get('orders') or [{'valid': True, 'api_s': x} for x in ans['latencies_s']]
+
+    def _queue(self, tick: int, orders: list[dict]) -> list[float]:
+        """N3-queue: every call of the pair (also an invalid one) takes a FIFO slot; returns the completion times of the valid calls."""
+        dt, done = self.p['dt_s'], []
+        for o in orders:
+            send = max(tick * dt, self.queue_free_s)
+            self.queue_free_s = send + 1.0 / self.n3['queue_calls_per_s']
+            if o['valid'] and o['api_s'] is not None:
+                done.append(send + o['api_s'])
+        return done
+
+    def _arrival(self, tick: int, ans: dict) -> int:
         dt = self.p['dt_s']
         mode = self.spec['latency']
         if mode == 'zero':
             return tick
         if mode == 'queue':
-            done = []
-            for lat in latencies:                      # the two orders, sent one after the other through the shared FIFO
-                send = max(tick * dt, self.queue_free_s)
-                self.queue_free_s = send + 1.0 / self.n3['queue_calls_per_s']
-                done.append(send + lat)
+            done = self._queue(tick, self._orders(ans))
             return tick + max(0, math.ceil(round((max(done) - tick * dt) / dt, 9)))
-        return tick + math.ceil(round(max(latencies) / dt, 9))
+        return tick + math.ceil(round(max(ans['latencies_s']) / dt, 9))
 
     def _ask(self, tick: int, obs: list[dict], asc: dict, had: list, dets: dict, last_tick: int) -> list[dict]:
         n3 = self.n3
@@ -308,10 +330,12 @@ class N3Tracker(N.N1Tracker):
                 self.log['queries'].append({**rec, 'status': 'NOT_CACHED'})
                 continue
             if not ans['valid'] or not ans['latencies_s']:
+                if self.spec['latency'] == 'queue':    # the calls were still sent and occupy the queue
+                    self._queue(tick, self._orders(ans))
                 self.log['queries'].append({**rec, 'status': 'NO_ANSWER'})
                 continue
             lr = 1.0 if self.spec['force_lr_one'] else float(ans[self.spec['lr_field']])
-            t_a = self._arrival(tick, ans['latencies_s'])
+            t_a = self._arrival(tick, ans)
             status = 'ANSWERED'
             if t_a - tick > n3['window_ticks']:
                 status = 'LATE_DROPPED'
@@ -323,9 +347,14 @@ class N3Tracker(N.N1Tracker):
                 (now if t_a == tick else self.pending.setdefault(t_a, [])).append(item)
         return now
 
-    def _accept(self, items: list[dict]) -> int:
+    def _accept(self, items: list[dict], now: int) -> int:
         for it in items:
-            self.arrived.setdefault(it['t_e'], {})[it['members']] = it['lr']
+            slot = self.arrived.setdefault(it['t_e'], {})
+            if it['members'] in slot:
+                self.log['duplicates'] += 1             # never expected (one question per evidence tick and observation)
+                continue
+            slot[it['members']] = it['lr']
+            self.log['accepted'].append({'at': now, 't_e': it['t_e'], 'members': list(it['members']), 't_a': it['t_a']})
         return min(it['t_e'] for it in items)
 
     # ---------------------------------------------------------------- one tick
@@ -339,14 +368,14 @@ class N3Tracker(N.N1Tracker):
             del self.snaps[old]
         arriving = self.pending.pop(tick, [])
         if arriving:                                   # answers that arrive now: re-update from their evidence tick to tick - 1
-            start = self._accept(arriving)
+            start = self._accept(arriving, tick)
             if start < tick:
                 self._replay(start, tick - 1)
         asc, had, acquired = self._belief_step(tick, obs)
         snap_before = self.snaps.get(tick - 1)
         now = self._ask(tick, obs, asc, had, dets, last_tick) if not acquired else []
         if now:                                        # zero-latency answers: redo this tick with them
-            self._accept(now)
+            self._accept(now, tick)
             if snap_before is None:
                 raise RuntimeError(f'NO_SNAPSHOT {self.case_id} {tick}')
             self._restore(snap_before)
@@ -409,12 +438,25 @@ def query_counts(res: dict) -> dict:
 
 
 def check_causal(res: dict) -> list[str]:
-    """A10: every answer applied by row t has t_a <= t (answers are only applied through the arrival queue) and the window holds."""
-    bad = []
+    """A10 from the acceptance record: every answer entered the belief exactly at its arrival tick (so row t used only answers with
+    t_a <= t), inside the window, each ANSWERED question was accepted once, no duplicate, every accepted answer matched an observation."""
+    bad, w = [], N3_PARAMS['window_ticks']
     for cid, doc in res.items():
-        for q in doc['log']['queries']:
-            if q['status'] == 'ANSWERED' and not (q['t_e'] <= q['t_a'] <= q['t_e'] + N3_PARAMS['window_ticks']):
-                bad.append(f"A10 {cid} {q['t_e']}")
+        log = doc['log']
+        acc = log['accepted']
+        for x in acc:
+            if x['at'] != x['t_a'] or not (x['t_e'] <= x['t_a'] <= x['t_e'] + w):
+                bad.append(f"A10_ACCEPT_TIME {cid} {x['t_e']}")
+        answered = sorted((q['t_e'], q['members'], q['t_a']) for q in log['queries'] if q['status'] == 'ANSWERED')
+        if answered != sorted((x['t_e'], x['members'], x['t_a']) for x in acc):
+            bad.append(f'A10_ACCEPTED_NE_ANSWERED {cid}')
+        if log['duplicates']:
+            bad.append(f'A10_DUPLICATES {cid}')
+        if log['lr_unmatched']:
+            bad.append(f'A10_UNMATCHED {cid}')
+        rows = doc.get('rows') or []
+        if rows and max(x['at'] for x in acc + [{'at': -1}]) > rows[-1]['tick']:
+            bad.append(f'A10_AFTER_END {cid}')
     return bad
 
 
