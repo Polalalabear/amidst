@@ -71,11 +71,14 @@ def gate_g2(per_tau: dict) -> dict:
 
 
 def gate_g1(inp: dict, n3_05: dict, n1_05: dict, n3_arms: Path) -> dict:
+    """N3-tau0.5 rows equal the #879 N3 main-arm rows bit for bit (canonical serialisation of the rows; the files differ in their
+    outer fields, so their SHA-256 are not compared to ours), each #879 file matches the SHA in its report, and N1-tau0.5 equals N1."""
     report = json.loads((n3_arms / 'arms_report.json').read_bytes())
     bad = []
     for cid in sorted(inp['cases']):
         raw = (n3_arms / 'N3' / f'{cid}.rows.json').read_bytes()
-        if sha_bytes(raw) != report['arms']['N3']['cases'][cid]['sha256'] or json.loads(raw)['rows'] != n3_05[cid]['rows']:
+        if (sha_bytes(raw) != report['arms']['N3']['cases'][cid]['sha256']
+                or N.dump_bytes(json.loads(raw)['rows']) != N.dump_bytes(n3_05[cid]['rows'])):
             bad.append(cid)
     n1_ok = all_rows_sha(n1_05) == N1_MAIN_ROWS_SHA
     return {'passed': not bad and n1_ok, 'n3_tau0.5_differs_from_879': bad, 'n1_tau0.5_equals_n1': n1_ok,
@@ -83,12 +86,17 @@ def gate_g1(inp: dict, n3_05: dict, n1_05: dict, n3_arms: Path) -> dict:
 
 
 def gate_g3_arm(inp: dict, res: dict, again: dict, model: str) -> dict:
-    """G3 for one arm: two replays bit-identical, format gates A2-A7 clean, causality A10 clean (N3 arms only)."""
-    fmt = {c: N.check_format(res[c]['rows'], inp['b1'][c], inp['ticks'][c], inp['cases'][c]['cameras'], res[c]['beliefs'])[:5]
-           for c in sorted(res)}
-    fmt = {c: v for c, v in fmt.items() if v}
-    causal = N3.check_causal(res) if model == 'N3' else []
-    det = N.dump_bytes({c: res[c]['rows'] for c in res}) == N.dump_bytes({c: again[c]['rows'] for c in again})
+    """G3 for one arm: the two complete replays (rows, beliefs and, for N3, the question / acceptance log) are bit-identical, and
+    both replays pass the format gates A2-A7 and (N3 arms only) causality A10."""
+    fmt, causal = {}, []
+    for k, run in (('1', res), ('2', again)):
+        for c in sorted(run):
+            bad = N.check_format(run[c]['rows'], inp['b1'][c], inp['ticks'][c], inp['cases'][c]['cameras'], run[c]['beliefs'])[:5]
+            if bad:
+                fmt[f'{c}#{k}'] = bad
+        if model == 'N3':
+            causal += [f'{b}#{k}' for b in N3.check_causal(run)]
+    det = N.dump_bytes(res) == N.dump_bytes(again)
     return {'deterministic': det, 'format_failures': fmt, 'causal_failures': causal,
             'passed': det and not fmt and not causal}
 

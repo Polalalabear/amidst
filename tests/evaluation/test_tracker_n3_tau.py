@@ -99,6 +99,10 @@ def test_gate_g1_passes_only_when_both_references_match(tmp_path, monkeypatch):
     n1 = {c: {'rows': r} for c, r in rows.items()}
     monkeypatch.setattr(TAU, 'N1_MAIN_ROWS_SHA', TAU.all_rows_sha(n1))
     assert TAU.gate_g1(inp, n3, n1, tmp_path)['passed']
+    as_float = {**n3, 'C1': {'rows': [{'tick': 0.0}]}}               # equal in Python (0 == 0.0), different bytes
+    assert as_float['C1']['rows'] == rows['C1']
+    g = TAU.gate_g1(inp, as_float, n1, tmp_path)
+    assert not g['passed'] and g['n3_tau0.5_differs_from_879'] == ['C1']
     other = {**n3, 'C2': {'rows': [{'tick': 0}]}}                   # N3-tau0.5 differs from #879 in one case
     g = TAU.gate_g1(inp, other, n1, tmp_path)
     assert not g['passed'] and g['n3_tau0.5_differs_from_879'] == ['C2']
@@ -121,11 +125,11 @@ def test_gate_g3_fails_on_nondeterminism_format_or_causality(monkeypatch):
     monkeypatch.setattr(TAU.N, 'check_format', lambda *a, **k: [])
     monkeypatch.setattr(TAU.N3, 'check_causal', lambda r: [])
     assert TAU.gate_g3_arm(inp, res, res, 'N3')['passed']
-    again = {'C1': {'rows': [{'tick': 1}]}}
+    again = {'C1': {'rows': [{'tick': 1}], 'beliefs': [], 'log': {}}}
     assert not TAU.gate_g3_arm(inp, res, again, 'N3')['passed']                  # two replays differ
     monkeypatch.setattr(TAU.N, 'check_format', lambda *a, **k: ['A3_KEYS tick 0'])
     g = TAU.gate_g3_arm(inp, res, res, 'N1')
-    assert not g['passed'] and g['format_failures'] == {'C1': ['A3_KEYS tick 0']}
+    assert not g['passed'] and g['format_failures'] == {'C1#1': ['A3_KEYS tick 0'], 'C1#2': ['A3_KEYS tick 0']}
     monkeypatch.setattr(TAU.N, 'check_format', lambda *a, **k: [])
     monkeypatch.setattr(TAU.N3, 'check_causal', lambda r: ['A10_ACCEPT_TIME C1 5'])
     assert not TAU.gate_g3_arm(inp, res, res, 'N3')['passed']
@@ -143,13 +147,28 @@ def test_gate_g3_uses_the_real_format_and_causality_checks():
     assert not TAU.gate_g3_arm(inp, {'C1': {**res['C1'], 'log': bad}}, res, 'N3')['passed']
     short = {'C1': {**res['C1'], 'rows': res['C1']['rows'][:-1]}}
     assert not TAU.gate_g3_arm(inp, short, short, 'N3')['passed']                 # A2: ticks differ from the input
+    # only the second replay is wrong: same rows, but its beliefs, its log or its causality record differ
+    beliefs2 = json.loads(json.dumps(res['C1']['beliefs']))
+    beliefs2[-1]['tick'] = -1
+    g = TAU.gate_g3_arm(inp, res, {'C1': {**res['C1'], 'beliefs': beliefs2}}, 'N3')
+    assert not g['passed'] and not g['deterministic']
+    g = TAU.gate_g3_arm(inp, res, {'C1': {**res['C1'], 'log': bad}}, 'N3')
+    assert not g['passed'] and not g['deterministic'] and any(b.endswith('#2') for b in g['causal_failures'])
+    g = TAU.gate_g3_arm(inp, res, short, 'N3')
+    assert not g['passed'] and any(k.endswith('#2') for k in g['format_failures'])
 
 
 def test_scorer_refuses_a_failed_gt_reading_or_stale_inference_report():
     code = {p: 'x' for p in TAU.CODE_FILES}
-    ok = {'gt_read': False, 'passed': True, 'code_sha256': dict(code)}
+    gates = {'G1': {'passed': True}, 'G2': {'passed': True}, 'G3': {'passed': True, 'arms': {'N3-tau0.5': {'passed': True}}}}
+    ok = {'gt_read': False, 'passed': True, 'code_sha256': dict(code), 'gates': gates}
     TE.check_tau_report(ok, code)
-    for bad in ({**ok, 'passed': False}, {**ok, 'gt_read': True}, {**ok, 'code_sha256': {**code, TAU.CODE_FILES[0]: 'y'}}):
+    detail_false = [{**ok, 'gates': {**gates, g: {**gates[g], 'passed': False}}} for g in ('G1', 'G2', 'G3')]   # top-level still True
+    arm_false = {**ok, 'gates': {**gates, 'G3': {'passed': True, 'arms': {'N3-tau0.5': {'passed': False}}}}}
+    no_g3 = {**ok, 'gates': {'G1': gates['G1'], 'G2': gates['G2']}}
+    stopped = {**ok, 'stopped': 'G2_FAILED'}
+    for bad in ({**ok, 'passed': False}, {**ok, 'gt_read': True}, {**ok, 'code_sha256': {**code, TAU.CODE_FILES[0]: 'y'}},
+                *detail_false, arm_false, no_g3, stopped):
         with pytest.raises(SystemExit, match='TAU_ARMS_NOT_PASSED_OR_CODE_DIFFERS'):
             TE.check_tau_report(bad, code)
 
@@ -207,3 +226,53 @@ def test_stage0_gates_fail_on_each_counterexample(monkeypatch, over, b1_ok, args
     monkeypatch.setattr(TE.H, 'b1_reproduced', lambda rows, b1: {'ok': b1_ok})
     with pytest.raises(SystemExit, match=code):
         TE.gates_and_inputs(args)
+
+
+def test_stage0_g0a_counterexamples_go_through_the_real_sha_checks(tmp_path, monkeypatch):
+    import hashlib
+    sha = lambda b: hashlib.sha256(b).hexdigest()  # noqa: E731
+    index = tmp_path / 'mac_index.json'
+    index.write_bytes(b'{}')
+    pack = tmp_path / 'pack'
+    pack.mkdir()
+    (pack / 'a.json').write_bytes(b'{"x": 1}')
+    manifest = f'{sha(b"{\"x\": 1}")}  a.json\n'.encode()
+    (pack / 'MANIFEST.sha256').write_bytes(manifest)
+    real = dict(load_inputs=lambda pack, idx, gt: {'cases': {'C1': {}}, 'b1': {'C1': []}, 'gt_source_by_case': {'C1': 'original'}},
+                read_pinned=TE.T.read_pinned, PinnedPack=TE.T.PinnedPack, MAC_INDEX_SHA=sha(b'{}'), PACK_MANIFEST_SHA=sha(manifest))
+    args = types.SimpleNamespace(**{**vars(ARGS), 'mac_index': index, 'pack': pack})
+    monkeypatch.setattr(TE.H, 'b1_reproduced', lambda rows, b1: {'ok': True})
+    monkeypatch.setattr(TE, 'T', fake_stage0(**real))
+    assert TE.gates_and_inputs(args)[5]['G0a_pack_files_verified'] == 1            # clean inputs pass the real checks
+    monkeypatch.setattr(TE, 'T', fake_stage0(**{**real, 'MAC_INDEX_SHA': '0' * 64}))
+    with pytest.raises(SystemExit, match='G0A_PIN_MISMATCH mac_index.json'):
+        TE.gates_and_inputs(args)
+    monkeypatch.setattr(TE, 'T', fake_stage0(**{**real, 'PACK_MANIFEST_SHA': '0' * 64}))
+    with pytest.raises(SystemExit, match='G0A_PIN_MISMATCH MANIFEST.sha256'):
+        TE.gates_and_inputs(args)
+    (pack / 'a.json').write_bytes(b'{"x": 2}')                                       # a pack file no longer matches its manifest
+    monkeypatch.setattr(TE, 'T', fake_stage0(**real))
+    with pytest.raises(SystemExit, match='PACK_FILE_SHA_MISMATCH a.json'):
+        TE.gates_and_inputs(args)
+
+
+def test_g2_failure_stops_inference_and_the_scorer_refuses_before_reading_gt(tmp_path, monkeypatch):
+    inp = {'cases': {'C1': {}}, 'b1': {'C1': []}, 'ticks': {'C1': []}, 'graph': {}}
+    monkeypatch.setattr(TAU.N, 'Pack', lambda path: None)
+    monkeypatch.setattr(TAU.N, 'load', lambda pack: inp)
+    monkeypatch.setattr(TAU.N3, 'CacheSource', lambda path: types.SimpleNamespace(sha256={}))
+    monkeypatch.setattr(TAU, 'run_n3', lambda inp, src, tau: {'C1': {'rows': [], 'beliefs': [tau], 'log': {'queries': []}}})
+    monkeypatch.setattr(TAU, 'run_n1', lambda inp, tau: {'C1': {'rows': [], 'beliefs': []}})
+    monkeypatch.setattr(TAU, 'gate_g1', lambda *a: {'passed': True})
+    out = tmp_path / 'arms'
+    assert TAU.main(['--pack', 'p', '--n5-run', 'r', '--n3-arms', 'a', '--out', str(out)]) == 1
+    report = json.loads((out / 'tau_report.json').read_text())
+    assert not report['passed'] and not report['gates']['G2']['passed'] and report['stopped'].startswith('G2_FAILED')
+    assert 'G3' not in report['gates'] and report['arms'] == {} and sorted(p.name for p in out.iterdir()) == ['tau_report.json']
+
+    def no_gt(a):
+        raise AssertionError('the scorer read GT after a failed G2')
+    monkeypatch.setattr(TE, 'gates_and_inputs', no_gt)
+    with pytest.raises(SystemExit, match='TAU_ARMS_NOT_PASSED_OR_CODE_DIFFERS'):
+        TE.main(['--pack', 'p', '--mac-index', 'i', '--arms-dir', str(out), '--out', str(tmp_path / 'eval')])
+    assert not (tmp_path / 'eval').exists()

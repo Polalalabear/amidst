@@ -34,8 +34,8 @@
   "scripts/evaluation/tracker_n1_eval.py": "70a9c569254b69f298b7615c5cef1e6126e4aa18deaea962fe41e23182add3e7",
   "scripts/evaluation/tracker_n3.py": "580171df7f0308fcf3fbb224f1fe6fddb54fec852aafbc76fe34fc53fb8bdf1c",
   "scripts/evaluation/tracker_n3_eval.py": "035ebd7b2f8f94451feedf29b44667b34b7fa0739e81008c1d5d2ebddf84d618",
-  "scripts/evaluation/tracker_n3_tau.py": "80c01b18f8c10aad34be2f91a4b187eb80b23d7a9dc84e620f59f16de112994a",
-  "scripts/evaluation/tracker_n3_tau_eval.py": "4ace1e31260eec4bc1c4bdd6c76fd8ad338a7759ab8f8ce0766d2757262914fe",
+  "scripts/evaluation/tracker_n3_tau.py": "16959ad80f9c5e1000e971aedcd39105978c616234972cc7b3855b62da03151c",
+  "scripts/evaluation/tracker_n3_tau_eval.py": "28d6df7c04ed5547dc3709006acd3dd8d968f707092c2d7bfcce9d28a847dd9d",
   "scripts/evaluation/tracker_n6_appearance.py": "37bdf9f88fb8393ae55a652d4ab17b0ee6ffa4d15372dd4f67f4220bd5f64998",
   "scripts/evaluation/tracker_stage0.py": "edbd6c3487e6eaeff76fbd23707c69311be3e2e41e9fb8f8ad823cfc0536b022",
   "src/amidst/evaluation/e8_handoff.py": "2385ab423d576e2a3663ac515259a8adfe32f2d57aabb5da81f87044d0266e84",
@@ -1221,7 +1221,7 @@
    "E6-S12": "original"
   },
   "scorer_sha256": "acacce396f27e0d7c8bf03d527b22272f2622376ed4a43ae6db0842353f87d08",
-  "tau_report_sha256": "0d45908aece95748aaf4e6877f2ddf08f6a01c3b2e6d7099baf414cfc0ab745a"
+  "tau_report_sha256": "44a7155b53147f98105071a5484e44992369caac481387f37bac719d65a9a07a"
  },
  "lofo": {
   "chosen_tau_by_family": {
