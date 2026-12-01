@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import statistics
 import sys
 from collections import Counter
@@ -64,7 +65,20 @@ def frac(n: int, d: int):
     return None if d == 0 else round(n / d, 4)
 
 
-def usability(pairs: list[dict], answers: dict) -> dict:
+def ledger_rows(run: Path) -> list[dict]:
+    out = []
+    for f in sorted((run / 'ledger').glob('*.jsonl')) if (run / 'ledger').is_dir() else []:
+        for line in f.read_text().splitlines():
+            try:
+                out.append(json.loads(line))
+            except ValueError:
+                continue
+    return out
+
+
+def usability(pairs: list[dict], answers: dict, ledger: list[dict] | None = None) -> dict:
+    """A: valid answers / calls actually charged. Every charged attempt counts (failed transport attempts and retries
+    included, from the guard's ledger; review #878, 7); without a ledger, one call per cached record."""
     calls = [answers[(p['pair_id'], o)] for p, o in M.jobs_of(pairs) if (p['pair_id'], o) in answers]
     valid = [r for r in calls if r['status'] == 'VALID']
     status = Counter(r['status'] for r in calls)
@@ -73,9 +87,14 @@ def usability(pairs: list[dict], answers: dict) -> dict:
     lat = sorted(r['api_s'] for r in calls if isinstance(r.get('api_s'), (int, float)))
     decided = sum(r['answer'] != 'CANNOT_TELL' for r in valid)
     expected = 2 * len(pairs)
+    charged = [r for r in (ledger or []) if r.get('outcome') != 'DENIED']
+    attempts = len(charged) if ledger is not None else sum(int(r.get('attempts') or 1) for r in calls)
     return {'calls': len(calls), 'expected_calls': expected, 'valid': len(valid), 'status': dict(sorted(status.items())),
-            'usable_rate': frac(len(valid), len(calls)), 'usable_rate_by_set': by_set,
-            'pass': len(calls) == expected and Fraction(len(valid), max(1, len(calls))) >= USABLE_MIN,
+            'attempts_charged': attempts, 'denied': sum(r.get('outcome') == 'DENIED' for r in (ledger or [])),
+            'ledger_cost_usd': None if ledger is None else round(sum(r['est_cost_usd'] for r in charged
+                                                                    if isinstance(r.get('est_cost_usd'), (int, float))), 6),
+            'usable_rate': frac(len(valid), attempts), 'usable_rate_by_set': by_set,
+            'pass': len(calls) == expected and Fraction(len(valid), max(1, attempts)) >= USABLE_MIN,
             'answer_rate_all_valid': frac(decided, len(valid)),
             'api_s_p50': round(statistics.median(lat), 3) if lat else None,
             'api_s_p95': round(lat[min(len(lat) - 1, int(0.95 * (len(lat) - 1) + 0.5))], 3) if lat else None,
@@ -84,7 +103,9 @@ def usability(pairs: list[dict], answers: dict) -> dict:
             'completion_tokens_median': statistics.median([r['completion_tokens'] for r in calls if r.get('completion_tokens')] or [0])}
 
 
-def discrimination(S, e_pairs: list[dict], lab: dict, answers: dict) -> dict:
+def discrimination(S, e_pairs: list[dict], lab: dict, answers: dict, families: list[str]) -> dict:
+    """B. The bootstrap resamples all ``families`` (16; a family without such pairs adds none), and the 0.80 test uses the
+    unrounded AUC (review #878, 4)."""
     by = {}
     for p in e_pairs:
         ps = M.pair_p_same(answers, p['pair_id'])
@@ -95,7 +116,7 @@ def discrimination(S, e_pairs: list[dict], lab: dict, answers: dict) -> dict:
            {k: round(sum(v) / len(v), 4) for k, v in sorted(vals.items())}}
     for neg in ('A', 'B', 'C'):
         a = E6.auc(vals.get('T', []), vals.get(neg, []))
-        clusters = {}
+        clusters = {f: [] for f in families}
         for lbl in ('T', neg):
             for fam, v in by.get(lbl, []):
                 clusters.setdefault(fam, []).append((lbl, v))
@@ -107,7 +128,10 @@ def discrimination(S, e_pairs: list[dict], lab: dict, answers: dict) -> dict:
         ci = S.cluster_bootstrap({k: sorted(v) for k, v in clusters.items()}, stat) if a is not None else None
         res[f'auc_T_vs_{neg}'] = None if a is None else round(a, 4)
         res[f'auc_T_vs_{neg}_ci95'] = None if ci is None else [round(x, 4) for x in ci]
-    ta, tb = res['auc_T_vs_A'], res['auc_T_vs_B']
+        res[f'_raw_{neg}'] = a
+    ta, tb = res.pop('_raw_A'), res.pop('_raw_B')
+    res.pop('_raw_C')
+    res['bootstrap_families'] = len(families)
     res['pass'] = ta is not None and tb is not None and ta >= AUC_MIN and tb >= AUC_MIN
     return res
 
@@ -207,6 +231,39 @@ def oracle_rows(inp: dict, pack_rows: dict, n1_arms: Path, n1_report: dict, e_pa
     return out
 
 
+def false_lock_composition_1hz(S, inp: dict, rows_by_case: dict, classes: dict) -> dict:
+    """As tracker_n1_eval.false_lock_composition on the 1 Hz subset: each tick is 1.0 s and a run continues over a
+    QUERY_STRIDE gap (review #878, 5); the origin is the class of the previous 1 Hz tick."""
+    on, origin = Counter(), Counter()
+    for cid in sorted(inp['cases']):
+        gt, cls = E6.actors_by_tick(inp['gt'][cid]), classes[cid]
+        order_ = sorted(cls)
+        prev = {t: cls[q] for q, t in zip(order_, order_[1:])}
+        runs = []
+        for r in sorted(rows_by_case[cid], key=lambda r: r['tick']):
+            if cls.get(r['tick']) != 'FALSE_LOCK':
+                continue
+            if runs and r['tick'] == runs[-1][-1]['tick'] + M.QUERY_STRIDE:
+                runs[-1].append(r)
+            else:
+                runs.append([r])
+        for run in runs:
+            org = T.false_lock_origin(prev.get(run[0]['tick']))
+            for r in run:
+                tr, actors = r['tracking'], gt[r['tick']]
+                locked = T.actor_under(S, actors, tr['active_cam'], tr.get('box'), tr['est_xy'])
+                t = actors.get(T.TARGET)
+                if locked == 'NONE' and t and t.get('present') and math.dist(tr['est_xy'], t['xy']) <= T.NEAR_M:
+                    locked = 'TARGET_NEAR'
+                on[locked] += 1
+                origin[org] += 1
+    n = sum(on.values())
+
+    def tal(c):
+        return {k: {'seconds': float(v), 'share': frac(v, n)} for k, v in sorted(c.items())}
+    return {'seconds': float(n), 'locked_on': tal(on), 'origin': tal(origin)}
+
+
 def subset_counts(S, inp: dict, rows_by_case: dict, regime_of: dict) -> dict:
     scored = T.score_group(S, inp, rows_by_case, regime_of)
     sub_rows = {c: subset_ticks(r) for c, r in rows_by_case.items()}
@@ -250,7 +307,7 @@ def proxy(S, inp: dict, regime_of: dict, rows_by_arm: dict) -> dict:
         per[arm] = c['counts']['per_case']
         res[arm] = {'ticks': c['counts']['total'], 'seconds_1hz': seconds_1hz(c['counts']['total']),
                     'verdict_vs_b1': N1E.verdict(c['counts']['total'], b1['counts']['total']),
-                    'false_lock_composition': N1E.false_lock_composition(S, inp, c['rows'], c['classes']),
+                    'false_lock_composition': false_lock_composition_1hz(S, inp, c['rows'], c['classes']),
                     'per_case_ticks': c['counts']['per_case']}
     main = 'N1+V'
     res['bootstrap'] = {'N1+V_minus_N1_follow_rate': family_bootstrap(S, inp, per[main], per['N1'], follow_diff),
@@ -297,7 +354,7 @@ def main(argv: list[str] | None = None) -> int:
     if pairs_doc['gt_read']:
         raise SystemExit('PAIRS_READ_GT')
     pairs = pairs_doc['pairs']
-    answers = M.load_answers(a.run / 'answers.jsonl')
+    answers = M.load_answers(a.run / 'answers.jsonl', reader=apply_doc.get('reader', 'openai'), pairs=pairs)
     n1_report = json.loads((a.n1_arms / 'arms_report.json').read_bytes())
     if hashlib.sha256((a.n1_arms / 'arms_report.json').read_bytes()).hexdigest() != pairs_doc['inputs']['n1_arms_report_sha256']:
         raise SystemExit('N1_ARMS_DIFFER_FROM_SAMPLING')
@@ -346,8 +403,8 @@ def main(argv: list[str] | None = None) -> int:
     for arm, rbc in rows_by_arm.items():
         if any(len(rbc[c]) != len(inp['b1'][c]) for c in rbc):
             raise SystemExit(f'ARM_ROW_COUNT_DIFFERS {arm}')
-    A_ = usability(pairs, answers)
-    B_ = discrimination(S, e_pairs, lab, answers)
+    A_ = usability(pairs, answers, ledger_rows(a.run) if (a.run / 'ledger').is_dir() else None)
+    B_ = discrimination(S, e_pairs, lab, answers, sorted({m['family'] for m in inp['cases'].values()}))
     C_ = confidence(e_pairs, lab, answers)
     C_desc = confidence(e_pairs, lab, answers, exclude_none=True)
     D_ = order(pairs, answers)
