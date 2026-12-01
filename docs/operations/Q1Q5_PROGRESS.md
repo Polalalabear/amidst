@@ -28,7 +28,7 @@
 | [共用：工作台、HTTP 與 Demo](#共用工作台http-與-demo) | 62 | 0 | 0 | 0 | 62 |
 | [Line 2 複雜場景](#line-2-複雜場景) | 50 | 0 | 0 | 0 | 50 |
 | [流程：任務板、交接與文件](#流程任務板交接與文件) | 142 | 9 | 1 | 0 | 152 |
-| [Agent：WP／DP4 與評估](#agentwpdp4-與評估) | 139 | 6 | 4 | 0 | 149 |
+| [Agent：WP／DP4 與評估](#agentwpdp4-與評估) | 139 | 7 | 3 | 0 | 149 |
 | [即時模式（Live mode）](#即時模式live-mode) | 61 | 2 | 4 | 0 | 67 |
 | [4 人場景、8 鏡頭與 N6 素材（#516）](#4-人場景8-鏡頭與-n6-素材516) | 16 | 0 | 0 | 0 | 16 |
 | [Demo 整合、前台 UI 與 8785 更新（#445）](#demo-整合前台-ui-與-8785-更新445) | 65 | 0 | 2 | 0 | 67 |
@@ -36,7 +36,7 @@
 | [大掃除、CI 與可攜性（#486）](#大掃除ci-與可攜性486) | 40 | 1 | 1 | 0 | 42 |
 | [暫停：跨鏡頭盲區 3D 重建線](#暫停跨鏡頭盲區-3d-重建線) | 38 | 0 | 0 | 0 | 38 |
 | [歷史：Office Demo 與 Phase 1／2](#歷史office-demo-與-phase-12) | 36 | 0 | 0 | 0 | 36 |
-| **合計** | **867** | **18** | **12** | **0** | **897** |
+| **合計** | **867** | **19** | **11** | **0** | **897** |
 
 ## 最近改動（2026-10-23 起）
 
@@ -761,7 +761,7 @@
 | [#879](https://github.com/Polalalabear/amidst/pull/879) | PR | N3：看圖模型似然比閉迴路接入 N1＋晚到回溯（#876） | — | 已合併 `main`（`1e4fe2ec`） |
 | [#885](https://github.com/Polalalabear/amidst/pull/885) | PR | docs(report,tracker): 追蹤指標基本定義＋失聯分解與多鏡頭分析（#845） | — | 已合併 `main`（`8a3116f5`） |
 
-### 進行中（6）
+### 進行中（7）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
@@ -770,16 +770,16 @@
 | [#882](https://github.com/Polalalabear/amidst/issues/882) | Issue | N3-L 預先登記：等待雲端答案期間以本機 re-ID 當暫時證據（追蹤架構 N3 延伸） | — | 進行中（`in-progress`，owner:claude）；PR #890 Draft |
 | [#890](https://github.com/Polalalabear/amidst/pull/890) | PR | N3-L：等待雲端答案期間以本機 re-ID 當暫時證據（#882，疊在 #879 上） | — | 進行中：Draft；base `main`（merge commit 併過 main） |
 | [#894](https://github.com/Polalalabear/amidst/pull/894) | PR | tracker N3：τ_show 掃描與留一家族選門檻（#880） | — | 進行中：Draft，`claude/feat-tracker-n3` |
-| [#897](https://github.com/Polalalabear/amidst/issues/897) | Issue | 提案 A：預取與價值導向發問（預先登記，0 USD） | — | 進行中（協調者裁定） |
+| [#897](https://github.com/Polalalabear/amidst/issues/897) | Issue | 提案 A：預取與價值導向發問（預先登記，0 USD） | — | 進行中：預登凍結 `c5b6b0bc…`（D493），實作等寫入名額 |
+| [#886](https://github.com/Polalalabear/amidst/issues/886) | Issue | P2 確認延續：答案在之後幾個 tick 保留部分 LR，提高 oracle-full 上限（預先登記） | — | 進行中：實作中，本機分支 `claude/feat-tracker-p2`（LOCAL 閘門執行中，未 push） |
 
-### 未完成（4）
+### 未完成（3）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
 | [#781](https://github.com/Polalalabear/amidst/issues/781) | Issue | E8 擴充：GPT 組（L0–L4，ApiGuard，Mac） | — | blocked（正式付費實跑依 D423 延後；#780 已依 D450 關閉）；owner:codex |
-| [#884](https://github.com/Polalalabear/amidst/issues/884) | Issue | 證據通道掃描：模擬答案品質 × 追蹤器的操作範圍圖（落地方向第一步，D475） | — | 未完成：`ready`，尚未認領 |
-| [#886](https://github.com/Polalalabear/amidst/issues/886) | Issue | P2 確認延續：答案在之後幾個 tick 保留部分 LR，提高 oracle-full 上限（預先登記） | — | 未完成：`ready`，尚未認領 |
-| [#887](https://github.com/Polalalabear/amidst/issues/887) | Issue | P1＋P3：同鏡頭重複框去重＋答案延伸到 3 m 內被拆開的觀測（預先登記） | — | 未完成：`ready`，尚未認領 |
+| [#884](https://github.com/Polalalabear/amidst/issues/884) | Issue | 證據通道掃描：模擬答案品質 × 追蹤器的操作範圍圖（落地方向第一步，D475） | — | 未完成：預登凍結（#884 `55e54965…`），等寫入名額 |
+| [#887](https://github.com/Polalalabear/amidst/issues/887) | Issue | P1＋P3：同鏡頭重複框去重＋答案延伸到 3 m 內被拆開的觀測（預先登記） | — | 未完成：預登凍結（#887 `ec0e7d26…`），等寫入名額 |
 
 ## 即時模式（Live mode）
 
