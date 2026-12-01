@@ -86,7 +86,7 @@
 
 | 項目 | 預計產出 | 進度 | 卡點 |
 |---|---|---|---|
-| **#885 的 Codex 審查（卡住）** | Codex CLI 唯讀正式審查 | 前任協調者 17:19 啟動 `codex exec -s read-only`，沒有關 stdin，停在「Reading additional input from stdin...」，`-o` 結果檔 `codex-885.md` **沒有產生**。brief 與輸入都在 `/private/tmp/claude-501/-Users-polalabear-amidst/cf1b99c8-75da-4a6c-b841-e1f011043005/scratchpad/codex885/`（`brief.md`、`pr885.diff`、`n3/` 是 #879 合併前的 `tracker_n3*.py`，現在 main 上已有同內容） | 新協調者用同一份 brief 重跑，結尾加 `< /dev/null`；若 #885 head 不是 `4f04a2ab` 就重存 diff。卡住的舊 `codex exec` 程序若還在，請使用者在終端機結束（AGENTS：程序由使用者結束） |
+| **#885 的 Codex 審查（卡住）** | Codex CLI 唯讀正式審查 | 前任協調者 17:19 啟動 `codex exec -s read-only`，沒有關 stdin，停在「Reading additional input from stdin...」，`-o` 結果檔 `codex-885.md` **沒有產生**。brief 與輸入在前任協調者 session 的暫存資料夾 `codex885/`（`brief.md`、`pr885.diff`、`n3/`；暫存路徑不進版控，記在協調者共用筆記 `handoff-20261201b.md`）。`n3/` 是 #879 合併前的 `tracker_n3*.py`，現在 main 上已有同內容。暫存資料夾若已被清掉，用 `GH_PAGER=cat gh pr diff 885 --repo Polalalabear/amidst` 重存 diff，brief 照 §2.1 那一列的範圍重寫 | 新協調者用同一份 brief 重跑，結尾加 `< /dev/null`；若 #885 head 不是 `4f04a2ab` 就重存 diff。卡住的舊 `codex exec` 程序若還在，請使用者在終端機結束（AGENTS：程序由使用者結束） |
 | PROGRESS 補列 | #874–#892 的列（D91-4） | 未做 | 協調者下一批；Haiku low 子 session |
 | 已合併待刪分支 | — | `claude/feat-tracker-n3`（#879 已合併，ahead 0）**先不刪**：#880 τ 掃描還要在這條分支提交並另開 PR | τ PR 合併後再給使用者刪除指令；本交接合併後加 `claude/docs-handoff-20261201b` |
 | 磁碟 | ≥ 9 GiB 才開第三個寫入 session | 寫入時約 11 GiB 可用 | 第三個寫入前先 `df -h ~` |
@@ -156,7 +156,7 @@
 接手後先做：
 1. 傳訊子 session 改向你回報。
 2. 研究瓶頸：開 #886 P2 確認延續的子 session（Sonnet high 或 Opus）寫預登，0 USD oracle 重播（D476）；確認預登後再實作。先在 #886 留言記下決定再開工。
-3. 重跑 #885 的 Codex 審查（brief 在交接 §2.4 的路徑，加 < /dev/null）；讀程式碼查證後依 D481 分類裁定、貼 PR。
+3. 重跑 #885 的 Codex 審查（brief 的本機路徑見交接訊息附註；找不到就照交接 §2.4 用 gh pr diff 重建；指令結尾加 < /dev/null）；讀程式碼查證後依 D481 分類裁定、貼 PR。
 4. 等 #890 定點複審與 #880 τ 掃描結果；Opus 裁定後請使用者同意合併。
 5. #890、#885 合併後通知 888-n-report-tracker 做 #888 第二階段（搬數據、出 v1.0）；tag 前先問使用者。
 6. PROGRESS 補列 #874–#892（D91-4）。
