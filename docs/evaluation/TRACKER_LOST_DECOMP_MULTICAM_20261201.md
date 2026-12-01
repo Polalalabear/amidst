@@ -220,7 +220,7 @@ GT 有 ≥ 2 台可見的 3,934 tick 中：
 PYTHONPATH=src python scripts/evaluation/tracker_lost_decomp.py --pack local/evidence/e8-pack-20261128/pack \
   --mac-index local/evidence/e8-pack-20261128/mac_index.json --gt-dir local/evidence/e3-gt-rebuilt-20261130 \
   --gt-dir local/evidence/e6-formal-20261127 --n5-run local/evidence/tracker-n5-cloud-20261201/r1 \
-  --arms-dir local/evidence/tracker-n3-20261201/arms --out docs/evaluation/tracker_lost_decomp_20261201/summary.json
+  --arms-dir local/evidence/tracker-n3-20261201/arms --out report/tracker/data/lost-decomposition/summary.json
 PYTHONPATH=src python -m pytest tests/evaluation/test_tracker_lost_decomp.py -q
 ```
 
@@ -228,7 +228,7 @@ PYTHONPATH=src python -m pytest tests/evaluation/test_tracker_lost_decomp.py -q
 
 | 產物 | 位置 | SHA-256 | 可重產 |
 | --- | --- | --- | --- |
-| 摘要（逐組、逐段分桶秒數、多鏡頭分布） | `docs/evaluation/tracker_lost_decomp_20261201/summary.json` | `143694f3e02f4cf526e27a55183f2864cb73800a8884d119dbd767b5a518b9c5` | 可（決定性） |
+| 摘要（逐組、逐段分桶秒數、多鏡頭分布） | `report/tracker/data/lost-decomposition/summary.json` | `143694f3e02f4cf526e27a55183f2864cb73800a8884d119dbd767b5a518b9c5` | 可（決定性） |
 | N3 逐 tick 輸出（輸入） | LOCAL `local/evidence/tracker-n3-20261201/arms/arms_report.json` | `d66508572bd69d10e3c12385e087fb1744158b0c64e478f44e5f34f958eeaa3d` | 可 |
 | N5 回答快取（輸入） | LOCAL `local/evidence/tracker-n5-cloud-20261201/r1/answers.jsonl` | `b863bc9b1a7fc2a7101969eee4dbf352ab18eedf9c6024d79beb690cc29316c3` | 不可（付費回答，不重問） |
 | E8 凍結包（輸入） | LOCAL `local/evidence/e8-pack-20261128/pack`（`MANIFEST.sha256`） | `e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be` | 不適用 |

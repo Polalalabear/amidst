@@ -2,6 +2,15 @@
 
 只用一個 git tag `tracker-report`，每版移動；各版 commit SHA 記在這裡。舊版 PDF 保留在 `pdf/`。
 
+## v1.0 — 2026-12-01
+
+- 新增「總覽與客觀分析」一章（問題、解法與成果對照、有證據與沒證據的部分）。
+- 每個實驗的「實驗結果」開頭先放「結論（五句以內）」，再寫詳細說明。
+- 新增三節：看圖答案閉迴路（N3）、本機外觀暫時證據（N3-L，合併版數字）、失聯來源分解；顯示門檻掃描標為「初步」，內容取自尚未合併的 PR 摘要，v1.1 以合併版更新。
+- 七個實驗的結果 JSON 以 `git mv` 從 `docs/evaluation/` 搬到 `report/tracker/data/<實驗>/`，內容未改（SHA-256 不變）；引用處（文件連結、重現指令、`tracker_n1.py` 與 `tracker_n5_cloud.py` 的預設路徑、CODE_DOC_MAP、追蹤架構文件）已同步改為新路徑。歷史交接文件 `COORDINATOR_HANDOFF_20261130c.md` 內的舊路徑未改。
+- 注意：兩支腳本只改了預設路徑字串，所以它們的程式 SHA-256 與先前結果檔內記錄的 `code_sha256` 不同；結果數字與判定沒有任何改變（相關測試全過）。
+- 建立在 `origin/main` `a60eb5ae` 之上。commit SHA：待 push 後補。
+
 ## v0.1（骨架）— 2026-12-01
 
 - 建立 `report/tracker/` 結構、LaTeX 骨架（xelatex＋中文字型）、README、CHANGELOG、`data/<實驗>/MANIFEST.md`。
