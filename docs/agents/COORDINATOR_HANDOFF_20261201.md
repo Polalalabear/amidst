@@ -1,14 +1,14 @@
 # 協調者交接 2026-12-01
 
 > 寫入者：Claude Opus 5.5（協調對話的分支 session），依使用者 2026-12-01 要求交接。**新的協調對話全程用繁體中文回覆**（D255）。
-> 下一個決策號：**D473**。D465–D472 都在 [#93](https://github.com/Polalalabear/amidst/issues/93) 留言（D472 已被 τ_show 掃描預登確認用掉，見下）。更新紀錄追加到 #674。
+> 下一個決策號：**D474**。D465–D473 都在 [#93](https://github.com/Polalalabear/amidst/issues/93) 留言（D472、D473 是 #880、#882 的預登確認，見下）。更新紀錄追加到 #674。
 > 快照時點：2026-12-01 約 04:30（UTC）。`main` @ `98e08cd7`（#872）；8785 pin **`a4888754`**（D464，未變）。
 > 上一份：[`COORDINATOR_HANDOFF_20261130c.md`](COORDINATOR_HANDOFF_20261130c.md)（#868，PR #869）。本文件 issue：[#881](https://github.com/Polalalabear/amidst/issues/881)。
 
 ## 0. 先讀
 
 1. 本文件。
-2. #93 本文與留言 D465–D472。
+2. #93 本文與留言 D465–D473。
 3. 追蹤架構：`docs/specs/TRACKING_ARCHITECTURE.md`、`docs/evaluation/TRACKING_ARCHITECTURE_REUSE_MAP_20261130.md` §5；N1 結果 `docs/evaluation/TRACKER_N1_20261130.md`。N5（#878）與 N3（#879）的結果文件還在各自分支（`claude/feat-tracker-n5-cloud`、`claude/feat-tracker-n3` 的 `docs/evaluation/TRACKER_N3_20261201.md`），用 `gh pr view`／`gh api` 讀，不要在 `~/amidst` fetch。
 4. CLAUDE.md「Codex through the codex CLI」（D446）。D450 仍有效：使用者說 Neon 能用之前，**審查與輔助用 Codex CLI**（`codex exec -s read-only`），結果由 Claude 貼 GitHub，署名「（Codex／CLI）」。
 
@@ -33,6 +33,7 @@
 | N5 實跑（#873，PR #878） | — | 雲端看圖兩兩比對 3,584 次全 VALID，4.7074 USD；總判定**部分** | D465–D468、D470 |
 | N3 正式重播（#876，PR #879） | — | 用 N5 快取，0 新呼叫、0 USD；對 B1 **部分**、對 N1 **有改善證據** | D469、D471 |
 | τ_show 掃描預登確認（#880） | — | 預登照草稿登記，可實作與重播（0 USD） | D472 |
+| N3-L 預登確認（#882） | — | 預登照草稿登記，可實作與重播（0 USD） | D473 |
 
 - **關閉的 issue**：#868、#740。
 - **本輪決策**（全在 #93 留言）：
@@ -44,6 +45,7 @@
   - D470：追認 N5 遇速率上限後以 2 個併發續跑；程序提醒：之後遇 ApiGuard 拒絕一律先停。
   - D471：N3 正式重播放行（快取 SHA 相符、A12 28/28 逐位元重現 N1、覆蓋率 0.803）。
   - D472：#880 τ_show 掃描預登確認（N3／N1 各 8 組 τ ∈ {0.2…0.9}，只改顯示；描述性取捨曲線，不宣稱任何 τ 通過）。
+  - D473：#882 N3-L 預登確認（LR_temp = exp(L_reid) 夾 [1/20, 20]，來源 N6 推論端 `scores.json`；雲端答案到達後覆寫並回溯；對 B1 用 C1–C5，對 N3 用 E1／E2；A12-L 閘門）。
 - **付費累計**：約 **53.43 USD**（48.7097＋N5 4.7074＋技術檢查 0.0101），上限 90（D359）。
 
 ## 2. 所有工作（依類型）
@@ -55,7 +57,7 @@
 | N5 雲端兩兩比對（#873，PR #878 Draft） | 看圖模型只答「兩人是否同一人」＋信心，接成追蹤器證據 | 總判定**部分**：A 可用率過（3,584／3,584 VALID）；B 鑑別過（AUC T對A 0.919、T對B 0.938）；C 信心過（ECE 0.016、信心 ≥ 0.9 準確率 96.4%）；**D 順序不過**（交換左右一致 0.766 < 0.90）；E 代理 N1+V 對 B1 部分（C2／C4／C5 過，C1 錯人 108 > 101.6、C3 跟對率 58.2% < 73.7% 不過）。CI 綠 | 子 session `tracker-n5-cloud` 跑 Codex CLI 審查；之後**協調者 Opus 裁定**（複雜程式碼）＋**使用者同意合併** |
 | N3 似然比閉迴路接入 N1（#876，PR #879 Draft） | 答案轉似然比接入 N1 信念、晚到回溯 | 對 B1 **部分**（C1／C2／C4／C5 過；C3 跟對率 51.54% < 73.34%）；對 N1 **有改善證據**（跟對率 +9.34 pt，16 家族 95% 區間 +2.32 至 +18.07；錯人＋盲區誤鎖 −22.4 s）。oracle（同遮罩同延遲）53.85%、oracle-full 75.72%（五條全過）、0 延遲 60.83%。瓶頸是覆蓋（0.803）與延遲（p50 8.1 s、p95 17.2 s；13.0% 答案到時段落已結束），不是答案品質。CI 綠 | 子 session `tracker-n3-prereg` 跑 Codex CLI 審查；之後**協調者 Opus 裁定**＋**使用者同意合併** |
 | τ_show 門檻掃描（#880） | 描述性取捨曲線＋留一家族選門檻，0 USD | 預登已確認（D472），子 session `tracker-n3-prereg` 可實作與重播 | push／開 PR 前要先問使用者（D472、本輪偏好） |
-| N3-L：本機 OSNet-AIN re-ID 當暫時證據 | 雲端答案未到前用本機 re-ID 降有效延遲，0 USD | 子 session `tracker-n3-reid` 要先開 issue 預登；寫入時 **尚未查到 issue** | 等該 session 開 issue 預登 → **協調者確認預登**（新決策號從 D473 起） |
+| N3-L：本機 OSNet-AIN re-ID 當暫時證據（#882） | 雲端答案未到前用本機 re-ID 降有效延遲，0 USD | 預登已確認（D473），子 session `tracker-n3-reid` 實作與重播中 | push／開 PR 前要先問使用者 |
 | 書面報告 N1／N3 小節 | 多人聯合追蹤成效 | D465：先不補 | 等 N3 系列（#879、τ 掃描、N3-L）結果再決定何時補 |
 | 海報 fig12 標籤（#870，PR #871） | 組別括號改白話 | Codex CLI 審查 **NEEDS_CHANGES**：Laya A/B 的「即時回答」措辭、投影片 fig12_wide、重匯 `poster_a1.pdf` | **使用者在自己的對話（「括號內的意思」）回去改**；協調者不接手 |
 | 海報與論文自填欄位、海報 CMYK／PDF/X | — | 依規格留空／RGB 印刷模式 | 使用者自己處理；CMYK 延後 |
@@ -80,7 +82,7 @@
 |---|---|---|---|
 | #875 盤點副本判定（PR #877） | 副本只認內容雜湊、`git grep -z` 拆欄位 | CI 綠（checks 全 SUCCESS）；舊協調者在背景跑的 Codex CLI 審查**結果沒貼到 PR**（PR 上沒有審查留言） | **新協調者重跑 Codex CLI 審查**（`codex exec -s read-only -C ~/amidst`），貼 PR，再請使用者同意合併 |
 | 本交接（#881） | 本文件＋CLAUDE.md／AGENTS.md／docs/README.md 指向 20261201（附權威收據） | PR 已開 | **等使用者在新對話同意合併** |
-| PROGRESS 補列 | #874–#881 與本交接 PR 的列 | 未做 | 協調者下一批（D91-4） |
+| PROGRESS 補列 | #874–#882 與本交接 PR #883 的列（#880 τ 掃描、#881 本交接 issue、#882 N3-L） | 未做 | 協調者下一批（D91-4） |
 | 已合併待刪分支 | — | 遠端還在：`claude/docs-handoff-20261130c`、`claude/feat-demo-pin-tidy`；#877 合併後加 `claude/fix-inventory-875`、本交接合併後加 `claude/docs-handoff-20261201` | 使用者在終端機刪除 |
 | 重現包 #733／#728、更新測試文件 | — | — | 延後（D407）；更新測試文件範圍 UNKNOWN |
 | 磁碟 | ≥ 9 GiB 才開第三個寫入 session | 寫入時約 8.9 GiB 可用 | 第三個寫入 session 前先 `df -h ~` |
@@ -105,7 +107,7 @@
 |---|---|---|---|
 | `tracker-n5-cloud` | local_5f459675-e0b6-4e18-bbfb-d633280603f6 | 完成一輪（PR #878），跑 Codex CLI 審查 | 新協調者傳訊請它改向新協調者回報 |
 | `tracker-n3-prereg` | local_1cc9b520-20af-4c2d-91e9-21168ba2bf93 | 進行中：#879 審查＋#880 τ_show 掃描 | 同上；τ 掃描 push／PR 前先問 |
-| `tracker-n3-reid` | local_10f56427-c20a-46da-8670-decd7e6dffa0 | 進行中：N3-L 開 issue 預登 | 同上；預登由協調者確認後才實作 |
+| `tracker-n3-reid` | local_10f56427-c20a-46da-8670-decd7e6dffa0 | 進行中：#882 N3-L 實作與重播（D473） | 同上；push／PR 前先問 |
 | `progress-867-871` | local_2cc76435-2398-49d4-ad61-ed9b397a624a | 完成（#872） | 可封存，封存前問使用者 |
 
 傳訊範本（新協調者用 `SendMessage`，`to` 填上面的 id）：
@@ -122,7 +124,7 @@
 4. 書面報告 N1／N3 小節何時補（D465 先不補，等 N3 系列結果）。
 5. 已合併分支刪除（§2.4 清單）。
 
-協調者自己決定、不必問使用者：τ_show 掃描（#880，已確認 D472）與 N3-L 的預登確認。
+協調者自己決定、不必問使用者：τ_show 掃描（#880，D472）與 N3-L（#882，D473）的預登確認都已做完；之後新預登照同樣方式由協調者確認。
 
 ## 6. 交接訊息（貼給新協調對話）
 
@@ -131,21 +133,21 @@
 
 先讀：
 1. docs/agents/COORDINATOR_HANDOFF_20261201.md（本交接，issue #881）
-2. #93 本文與留言 D465–D472（下一個決策號 D473）
+2. #93 本文與留言 D465–D473（下一個決策號 D474）
 3. CLAUDE.md「Codex through the codex CLI」（D446）；D450 仍有效，審查用 Codex CLI
 
 現況：
 - main @ 98e08cd7；8785 pin a4888754，跑在終端機面板分頁「8785 demo」，不要停它；舊協調對話 local_bdb97e8d-7342-4596-8003-4dd2abeb1cb0 不要封存。
 - 付費累計約 53.43 USD，上限 90（D359）。
 - 開啟中的 PR：#871（海報 fig12，NEEDS_CHANGES，使用者自己的對話修）、#877（#875 盤點，CI 綠，Codex 審查要重跑）、#878（N5 Draft，總判定部分）、#879（N3 Draft，對 B1 部分、對 N1 有改善證據）。
-- 進行中子 session：tracker-n5-cloud（#878 審查）、tracker-n3-prereg（#879 審查＋#880 τ_show 掃描）、tracker-n3-reid（N3-L 預登）。先傳訊請它們改向你回報。
+- 進行中子 session：tracker-n5-cloud（#878 審查）、tracker-n3-prereg（#879 審查＋#880 τ_show 掃描）、tracker-n3-reid（#882 N3-L 實作與重播）。先傳訊請它們改向你回報。
 
 接手後先做：
 1. 傳訊三個子 session 改向你回報。
 2. 重跑 #877 的 Codex CLI 審查（codex exec -s read-only），貼到 PR，請使用者同意合併。
 3. 等 #878、#879 的審查結果，Opus 裁定後請使用者同意合併。
-4. N3-L 預登出來後確認（D473 起）。
-5. PROGRESS 補列 #874–#881 與交接 PR（D91-4）。
+4. 等 #880 τ 掃描與 #882 N3-L 的結果（兩者 push／PR 前先問使用者）。
+5. PROGRESS 補列 #874–#882 與交接 PR #883（D91-4）。
 
 規則：改完先給使用者看、同意才 push／開 PR／回填 issue；合併要使用者在對話明確同意；demo_pin.py approve 使用者親自執行；給使用者的 gh 指令加 GH_PAGER=cat；子 session 遇 ApiGuard 拒絕必須停下等你（D470）。
 
