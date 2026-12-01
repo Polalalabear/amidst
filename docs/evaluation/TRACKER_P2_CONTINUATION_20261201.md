@@ -272,7 +272,7 @@ P2-oracle 線（基準 A）用同一套 HARMFUL／SAME_DIRECTION／NO_GAIN 判�
 
 ### 附註（實作時的細節，不改預登規則）
 
-1. **實作**：`scripts/evaluation/tracker_p2.py`（推論端 `P2Tracker(N3Tracker)`，只覆寫 `_lr_vector`、`_belief_step` 的紀錄與 `_replay` 的旗標）、`tracker_p2_eval.py`（評分端）、`tests/evaluation/test_tracker_p2.py`（38 項）。N1、N3 檔案雜湊與 §9 相同（`test_frozen_inference_files_have_the_preregistered_hashes`）。
+1. **實作**：`scripts/evaluation/tracker_p2.py`（推論端 `P2Tracker(N3Tracker)`，只覆寫 `_lr_vector`、`_belief_step` 的紀錄與 `_replay` 的旗標）、`tracker_p2_eval.py`（評分端）、`tests/evaluation/test_tracker_p2.py`（39 項）。N1、N3 檔案雜湊與 §9 相同（`test_frozen_inference_files_have_the_preregistered_hashes`）。
 2. **E5 的分類碼**從已合併的 #885（main `8a3116f5`）匯入 `tracker_lost_decomp.lost_reason`（`BETWEEN_QUESTIONS` 那一桶不需要發問追蹤），沒有複製；`tracker_lost_decomp.py` 的雜湊記在 `arms_report.json` 的 `code_sha256`。
 3. **S4（兩條軌跡落在同一後繼，留較新者）在實作上不可能觸發**：互為最近使兩條軌跡不會共用後繼，而同一個人的新答案（S3）會先結束舊軌跡。規則保留作防禦，變異檢查中改壞它不會讓任何測試失敗（等價改動）；缺口處的連結傳遞同理（缺口處已提早中止）。其餘 21 處故意改壞的程式都有對應測試失敗。
 4. **評分端標籤**：P2-oracle 線（有延遲遮罩）在 E1–E5 全過時標 `E_ALL_MET_NOT_DECIDED`（預登「不下 EFFECTIVE」的實作）；E5 在評分端算出前標 `PENDING_E5`。本次結果沒有用到這兩個標籤。
