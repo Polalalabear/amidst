@@ -50,7 +50,7 @@ Refs: #729、#733、#598、D384、D386、D387、D171。
 1. **沒有任何引用**：反查不到任何 repo 文件、設定、程式、重現清單或 demo pin 引用。
 2. **已被新版取代**：同系列已有更新版本（如 `-v1` 已有 `-v2`，或同前綴已有較新日期 `YYYYMMDD`）且舊版無活躍引用。
 3. **失敗或中止的執行**：空目錄、0 位元組壞檔，或名稱含明確失敗／中止／暫存標記（如 `failed`、`aborted`、`broken`、`corrupt`、`stale`、`tmp`）。
-4. **重複副本**：檔案內容的 SHA-256 或目錄內 `MANIFEST.sha256` 的 SHA-256，須與另一份已標為 `KEEP` 的資產中同類雜湊完全相同。若只有以檔名和大小計算的 `dir_listing_sha256` 相符，保留原分類，並記錄 `possible_duplicate_by_listing:<保留項目路徑>` 供人工核對。
+4. **重複副本**：只有檔案內容的 SHA-256 與另一份已標為 `KEEP` 的檔案完全相同時，才列為可刪候選。目錄只有項目根目錄 `MANIFEST.sha256` 相同（`possible_duplicate_by_manifest`），或只有以檔名和大小計算的 `dir_listing_sha256` 相符（`possible_duplicate_by_listing`）時，保留原分類並加註保留項目路徑供人工核對，因為清單相同不代表目前檔案內容相符。
 5. **可由腳本重建的暫存與快取**：如 `uv-cache`、`__pycache__`、`.pytest_cache`、`.DS_Store`、`*.tmp`、`*.part`、`*.bak`。
 
 ### 3.3 `明顯過期或錯誤`（`OBVIOUSLY_STALE_OR_BROKEN`，D387 獨立專節）

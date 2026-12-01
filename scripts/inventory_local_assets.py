@@ -230,6 +230,7 @@ def _scan_git_branches(repo: Path, add_ref_fn: Any) -> tuple[bool, list[str]]:
         for b in proc.stdout.splitlines()
         if b.strip() and b.strip() not in ("HEAD", "origin/HEAD")
     ]
+    complete = True
     for branch in branches:
         try:
             gproc = subprocess.run(
@@ -243,8 +244,11 @@ def _scan_git_branches(repo: Path, add_ref_fn: Any) -> tuple[bool, list[str]]:
             )
         except (OSError, subprocess.SubprocessError) as exc:
             warnings.append(f"git grep on branch {branch} failed: {exc}")
+            complete = False
             continue
         if gproc.returncode not in (0, 1):
+            warnings.append(f"git grep on branch {branch} exited {gproc.returncode}")
+            complete = False
             continue
         prefix = f"{branch}:"
         # git grep -z -n emits <tree>:<path>\0<line>\0<content>\n. The path may contain newlines.
@@ -266,7 +270,7 @@ def _scan_git_branches(repo: Path, add_ref_fn: Any) -> tuple[bool, list[str]]:
                     kind="open_pr_branch",
                     is_archive_doc=is_arch,
                 )
-    return True, warnings
+    return complete, warnings
 
 
 def _parse_paginated_json_array(raw: str) -> list[dict[str, Any]]:
@@ -1017,6 +1021,9 @@ def inventory_local_assets(
             continue
         if r["hash_kind"] == "dir_listing_sha256":
             r["rationale"] += f"; possible_duplicate_by_listing:{kept_origin}"
+        elif r["hash_kind"] == "manifest_sha256":
+            # Identical MANIFEST.sha256 does not prove the files still match it.
+            r["rationale"] += f"; possible_duplicate_by_manifest:{kept_origin}"
         elif not r["path_map_only_reference"]:
             r["classification"] = "DELETABLE_CANDIDATE"
             r["rationale"] = f"duplicate_of:{kept_origin} (matching {r['hash_kind']}); " + r["rationale"]

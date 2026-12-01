@@ -374,9 +374,14 @@ def test_duplicate_match_requires_file_or_sha256_manifest(tmp_path: Path, manife
     assert duplicate["sha256"] == kept["sha256"] == protected["sha256"]
     assert kept["classification"] == protected["classification"] == "KEEP"
     assert protected["protected_reasons"] == ["protected_path_token:calibration"]
-    if manifest_name in (None, "MANIFEST.sha256"):
+    if manifest_name is None:
         assert duplicate["classification"] == "DELETABLE_CANDIDATE"
         assert f"duplicate_of:local/{kept_path}" in duplicate["rationale"]
+    elif manifest_name == "MANIFEST.sha256":
+        # An identical MANIFEST.sha256 does not prove the files still match it: hint only (#877 review).
+        assert duplicate["classification"] == "UNCERTAIN"
+        assert "duplicate_of:" not in duplicate["rationale"]
+        assert f"possible_duplicate_by_manifest:local/{kept_path}" in duplicate["rationale"]
     else:
         assert duplicate["classification"] == "UNCERTAIN"
         assert "duplicate_of:" not in duplicate["rationale"]
@@ -672,3 +677,21 @@ def test_paginated_gh_api_collection_and_truncation_detection(tmp_path: Path) ->
     fail_md = render_markdown(fail_report)
     assert "刪除指令已暫停輸出" in fail_md
     assert '# rm -rf -- "local/evidence/uv-cache"' not in fail_md
+
+
+def test_git_branch_scan_reports_incomplete_when_grep_fails(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import scripts.inventory_local_assets as inv  # noqa: PLC0415
+
+    real_run = inv.subprocess.run
+
+    def fake_run(cmd, *args, **kwargs):  # type: ignore[no-untyped-def]
+        if "for-each-ref" in cmd:
+            return inv.subprocess.CompletedProcess(cmd, 0, stdout="main\n", stderr="")
+        if "grep" in cmd:
+            return inv.subprocess.CompletedProcess(cmd, 128, stdout=b"", stderr=b"fatal")
+        return real_run(cmd, *args, **kwargs)
+
+    monkeypatch.setattr(inv.subprocess, "run", fake_run)
+    ok, warnings = inv._scan_git_branches(tmp_path, lambda *a, **k: None)
+    assert ok is False
+    assert any("exited 128" in w for w in warnings)
