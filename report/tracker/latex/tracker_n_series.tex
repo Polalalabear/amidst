@@ -1,0 +1,92 @@
+%% 追蹤器主架構（N 系列）實驗報告。每個實驗一個 sections/*.tex；數字只從 repo 結果檔抄錄，不重算。
+%% 重編：cd report/tracker/latex && latexmk -xelatex tracker_n_series.tex
+\documentclass[12pt,a4paper,fontset=none,zihao=-4]{ctexart}
+\usepackage{fontspec}
+\setmainfont{Times New Roman}[Ligatures=TeXOff]
+\setCJKmainfont{Songti TC}[BoldFont=* Bold]
+\setCJKsansfont{Heiti TC}
+\setCJKmonofont{Heiti TC}
+\usepackage[a4paper,top=2.54cm,bottom=2.54cm,left=3.17cm,right=3.17cm]{geometry}
+\usepackage{graphicx,array,longtable,seqsplit,enumitem,caption}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{pdftitle={追蹤器主架構實驗報告（N 系列）}}
+\emergencystretch=3em
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{4pt}
+\setlength{\parindent}{2em}
+\setlength{\LTcapwidth}{\textwidth}
+\captionsetup{font=small}
+\newcommand{\code}[1]{{\small\texttt{#1}}}
+\newsavebox{\fitb}
+\newcommand{\fitbox}[1]{\sbox{\fitb}{#1}\ifdim\wd\fitb>\textwidth\resizebox{\textwidth}{!}{\usebox{\fitb}}\else\usebox{\fitb}\fi}
+\newcommand{\sha}[1]{{\scriptsize\texttt{\seqsplit{#1}}}}
+\newcommand{\pending}[1]{\paragraph{狀態}待合併後加入。#1}
+\newcommand{\stdsec}[4]{%
+  \subsection{硬體與環境}#1
+  \subsection{實驗目標}#2
+  \subsection{實驗過程}#3
+  \subsection{實驗結果}#4}
+\ctexset{section={format=\bfseries\fontsize{14}{20}\selectfont}, subsection={format=\bfseries\fontsize{12}{18}\selectfont}}
+
+\title{追蹤器主架構實驗報告（N 系列）\\[4pt]\large 版本 v0.1（骨架）}
+\author{Amidst 專案}
+\date{2026 年 12 月 1 日}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\clearpage
+
+\section*{本報告是什麼}
+\addcontentsline{toc}{section}{本報告是什麼}
+本專案要在多支監視器畫面中追蹤一位指定的人，並在他走出一支鏡頭時判斷該切換到哪一支。目前的規則式做法（內部稱 B1）會把同樣穿紅衣的路人當成目標，也會在目標走進沒有畫面的區域時繼續顯示錯誤的人。為了改善這兩點，專案改以「追蹤器」為主架構：系統持續估計場景中每個人在地面上的位置，目標看不到時只估計他可能出現的範圍，再用看圖模型的比對結果修正。
+
+本報告集中記錄這條路線上的所有實驗：每個實驗說明所用的機器與環境、要回答的問題、做了什麼，以及結果。報告會隨新實驗完成而更新，每一版都在 \code{pdf/} 保留一份 PDF，並在 \code{CHANGELOG.md} 記錄改了什麼。
+
+\textbf{讀這份報告前請知道三件事。}（1）所有實驗都是探索性分析，使用同一批 28 段模擬劇本，沒有多重比較校正，不能當成對真實影像的證據。（2）判定一律照預先登記的措辭；本報告不調整任何判定，也不把「部分通過」寫成「改善」。（3）身分一律是\code{UNCONFIRMED}（未確認），實體可通行性是\code{UNKNOWN}（未知）。
+
+\textbf{本版（v0.1）內容。}已合併的四個實驗：第 0 階段錯誤拆解、最小追蹤器骨架、外觀訊號與模擬兩兩比較、雲端看圖模型兩兩比對。晚到答案回溯套用等四個實驗只放章節標題，待合併後加入。數據目前仍在原路徑（\code{docs/evaluation/}），資料夾 \code{data/} 內的 \code{MANIFEST.md} 列出路徑與 SHA-256；搬入新資料夾是第二階段的工作。
+
+\section{編號對照表}
+正文使用描述性名稱；內部編號只作副標與查找用。
+
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.2\textwidth}>{\raggedright\arraybackslash}p{0.36\textwidth}>{\raggedright\arraybackslash}p{0.3\textwidth}}
+\hline 內部編號 & 描述性名稱 & 狀態（v0.1）\\\hline\endhead
+第 0 階段（含 N4 oracle）& B1 錯誤來源拆解與完美答案上限 & 已收錄\\
+N1 & 最小追蹤器骨架（聯合追蹤、互斥、不在畫面狀態）& 已收錄\\
+N6／N5（第一輪）& 外觀訊號與模擬兩兩比較 & 已收錄\\
+N5（雲端）& 雲端看圖模型兩兩比對 & 已收錄\\
+N3 & 晚到答案回溯套用 & 待合併後加入\\
+N3-L & 晚到答案回溯套用（延遲模型版）& 待合併後加入\\
+τ 掃描 & 顯示門檻（$\tau_{\mathrm{show}}$）掃描 & 待合併後加入\\
+失聯分解 & 失聯秒來源拆解 & 待合併後加入\\\hline
+\end{longtable}
+
+\section{共同硬體與環境}
+\label{sec:env}
+以下各節的「硬體與環境」都以此為底，再補各實驗自己的差異。
+
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.22\textwidth}>{\raggedright\arraybackslash}p{0.65\textwidth}}
+\hline 項目 & 內容\\\hline
+機器 & MacBook，型號識別碼 Mac15,13，Apple M3，16 GB 記憶體（\code{hw.memsize} = 17,179,869,184 B）\\
+作業系統 & macOS 26.6.1（Darwin 25.6.0）\\
+專案 Python 環境 & \code{.venv}：Python 3.12.12、numpy 2.5.3、Pillow 12.3.0、pytest 9.1.1（本版撰寫時由 \code{importlib.metadata} 讀取）；\code{.venv} 內沒有 onnxruntime、torch、opencv、scipy、openai\\
+GPU & 各實驗的推論與評分步驟都在 CPU 上執行，沒有使用 GPU（各節另述影格重產的例外）\\
+雲端模型 & 只有雲端看圖模型兩兩比對使用，模型 id \code{gpt-6.1-terra}（經 OpenAI API），所有付費呼叫都經 \code{ApiGuard}（見該節）\\
+資料 & E8 凍結包的 28 段模擬劇本（E3 16 段、E6 12 段），共 116 個決策點；1 tick = 0.2 s\\
+GT 來源 & E6 12 段為原檔；E3 16 段為決定性重建檔（\code{gt\_pinned\_to\_e8\_r1: false}）。原檔在 2026-11-30 清理時刪除，找不回來\\\hline
+\end{tabular}
+
+\medskip
+\noindent 本報告文字使用宋體（Songti TC）；本機沒有標楷體，與既有專題書面報告的 LaTeX 版採同一字型。\emph{此版型為內部實驗報告，不套用專題書面報告的標楷體規格。}
+
+\input{sections/stage0}
+\input{sections/n1}
+\input{sections/n6}
+\input{sections/n5}
+\input{sections/n3}
+\input{sections/n3l}
+\input{sections/tau}
+\input{sections/lost}
+
+\end{document}
