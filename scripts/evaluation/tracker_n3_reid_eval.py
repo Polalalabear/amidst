@@ -40,6 +40,9 @@ MAIN = 'N3-L'
 BASE = 'N3'
 DESCRIPTIVE = tuple(a for a in L.L_ARMS if a != MAIN)
 REFERENCE = ('N3-0lat',) + tuple(N3E.ORACLE)
+N_CASES = 28                       # the 28 segments of the frozen pack
+# #879 inference-side arms report (LOCAL local/evidence/tracker-n3-20261201/arms/arms_report.json) that N3 / N3-0lat must reproduce
+N3_ARMS_REPORT_SHA = 'cf3490bf7996c0f53cb073a69cfcee6f3bf3a50175da434257e72859a51d9138'
 
 
 def versus_n3(S, inp: dict, arm_cases: dict, base_cases: dict) -> dict:
@@ -117,14 +120,15 @@ def main(argv: list[str] | None = None) -> int:
     cache = N3.CacheSource(a.n5_run)
     if arms_report['source_sha256'] != cache.sha256:
         raise SystemExit('N5_CACHE_DIFFERS_FROM_ARMS')
-    n3_report = json.loads(a.n3_arms_report.read_bytes())
+    n3_report = json.loads(T.read_pinned(a.n3_arms_report, N3_ARMS_REPORT_SHA, 'N3_ARMS_REPORT_PIN_MISMATCH'))
     n3_repro = {}
     for arm in (BASE, 'N3-0lat'):
-        same = all(arms_report['arms'][arm]['cases'][c]['sha256'] == n3_report['arms'][arm]['cases'][c]['sha256']
-                   for c in n3_report['arms'][arm]['cases'])
-        if not same:
+        ours, ref = arms_report['arms'][arm]['cases'], n3_report['arms'][arm]['cases']
+        if set(ours) != set(ref) or len(ref) != N_CASES:
+            raise SystemExit(f'N3_CASE_SET_DIFFERS {arm} ours={len(ours)} ref={len(ref)}')
+        if any(ours[c]['sha256'] != ref[c]['sha256'] for c in sorted(ref)):
             raise SystemExit(f'N3_NOT_REPRODUCED {arm}')
-        n3_repro[arm] = len(n3_report['arms'][arm]['cases'])
+        n3_repro[arm] = len(ref)
     # stage-0 gates (same as tracker_n3_eval)
     graph = T.load_graph(T.B1_GRAPH, T.B1_GRAPH_SHA)
     idx = json.loads(T.read_pinned(a.mac_index, T.MAC_INDEX_SHA, 'G0A_PIN_MISMATCH'))
@@ -152,6 +156,8 @@ def main(argv: list[str] | None = None) -> int:
         if bad or compared != len(rebuilt):
             raise SystemExit(f'G0D_E3_CASES_DIFFER compared {compared} of {len(rebuilt)}: {bad}')
         g0d = {'f4_report_sha256': T.F4_REPORT_SHA, 'rebuilt_cases_identical': compared}
+    if set(inp['cases']) != set(n3_report['arms'][BASE]['cases']):
+        raise SystemExit('N3_CASE_SET_NOT_THE_PACK')
     b1_counts = E6.error_counts(S, inp, inp['b1'], b1['classes'])
     n_inp = N.load(N.Pack(a.pack))
     n1 = N.run_all(n_inp)

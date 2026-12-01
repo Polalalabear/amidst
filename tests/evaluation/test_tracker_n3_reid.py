@@ -87,13 +87,57 @@ def test_cloud_replaces_temp_and_stack_multiplies():
     assert not L.check_a14({'CASE': {'log': tr2.log}}, stack=True)
 
 
-def test_after_full_replacement_belief_equals_n3_with_same_cloud():
-    """Once every cloud answer has arrived and replaced its temp, the replayed belief at the last tick equals N3's for the same answers
-    when the question sets coincide (temp LR 1 at the same keys would be N3; here the cloud LR is 1 so only temp could differ)."""
-    fr = frames(40)
-    tr, nl = run_l(fr, Fixed(lr=1.0, latency=0.6), L.FixedReid(1.0))
-    _, n3 = run_n3(fr, Fixed(lr=1.0, latency=0.6))
+KEY = (5, ('CAM_A:D1',))
+
+
+def _beliefs(out):
+    return [N.dump_bytes(b) for _, b in out]
+
+
+def test_replay_withdraws_temp_from_the_belief():
+    """Non-neutral LRs on one key (temp 0.05, cloud 8, wait mode so no other question carries evidence): the belief differs from N3's
+    while the cloud answer is in flight and equals N3's from the arrival tick on (LR_temp withdrawn by the replay)."""
+    fr = frames()
+    _, n3 = run_n3(fr, Fixed(lr=8.0, latency=2.0, only={KEY}))
+    tr, nl = run_l(fr, Fixed(lr=8.0, latency=2.0, only={KEY}), L.FixedReid(0.05), {'temp': 'wait'})
+    assert len(tr.log['temp']) == 1 and tr.log['temp'][0]['t_e'] == 5
+    t_a = tr.log['temp'][0]['t_a']
+    assert t_a == 15 and tr.log['replays'] >= 1
+    b3, bl = _beliefs(n3), _beliefs(nl)
+    assert b3[:5] == bl[:5]
+    assert b3[5] != bl[5]                                  # LR_temp acts at the question tick
+    assert b3[t_a:] == bl[t_a:]                            # withdrawn: from the arrival tick on, the belief is N3's
+    assert not L.check_a14({'CASE': {'log': tr.log}}, stack=False)
+
+
+def test_withdraw_test_fails_without_the_replay(monkeypatch):
+    """Power check of the test above: with the replay disabled, the belief at the arrival tick is no longer N3's."""
+    fr = frames()
+    _, n3 = run_n3(fr, Fixed(lr=8.0, latency=2.0, only={KEY}))
+    monkeypatch.setattr(L.N3LTracker, '_replay', lambda self, start, end: None)
+    tr, nl = run_l(fr, Fixed(lr=8.0, latency=2.0, only={KEY}), L.FixedReid(0.05), {'temp': 'wait'})
+    t_a = tr.log['temp'][0]['t_a']
+    assert _beliefs(n3)[t_a] != _beliefs(nl)[t_a]
+
+
+def test_same_tick_arrival_is_legal_and_cloud_wins():
+    """Zero latency (t_a == t_e): A14 accepts it and, with a cloud answer for every question, N3-L equals N3 bit for bit."""
+    fr = frames()
+    _, n3 = run_n3(fr, Fixed(lr=8.0, latency=2.0), {'latency': 'zero'})
+    tr, nl = run_l(fr, Fixed(lr=8.0, latency=2.0), L.FixedReid(0.05), spec={'latency': 'zero'})
+    assert tr.log['temp'] and all(t['t_a'] == t['t_e'] for t in tr.log['temp'])
+    assert not L.check_a14({'CASE': {'log': tr.log}}, stack=False)
     assert N.dump_bytes(nl) == N.dump_bytes(n3)
+
+
+def test_duplicate_evidence_is_rejected():
+    tr = L.N3LTracker('CASE', CAMS, GRAPH, (0, [0.0, 0.0]), REF, N3.NullSource(), None, reid=L.FixedReid(2.0))
+    tr._accept([{'t_e': 5, 'members': ('CAM_A:D1',), 'lr': 2.0, 'temp': True}])
+    tr._accept([{'t_e': 5, 'members': ('CAM_A:D1',), 'lr': 8.0}])          # cloud replacing temp is the design, not a duplicate
+    with pytest.raises(RuntimeError):
+        tr._accept([{'t_e': 5, 'members': ('CAM_A:D1',), 'lr': 3.0, 'temp': True}])
+    with pytest.raises(RuntimeError):
+        tr._accept([{'t_e': 5, 'members': ('CAM_A:D1',), 'lr': 3.0}])
 
 
 def test_modes_select_questions():
@@ -125,6 +169,9 @@ def test_reid_scores_whitelist_clamp_and_inference_side(tmp_path):
     assert r.lr('C', 5, rep('D3')) is None and r.lr('C', 5, rep('D9')) is None
     assert r.lr('C', 5, rep('D4')) == pytest.approx(math.e)
     assert set(vars(r)) == {'sha256', 'L'}
+    p.write_text(json.dumps(doc)[:-3].replace('"5|CAM_A|D4"', '"5|CAM_A|D1"') + json.dumps(doc)[-3:])
+    with pytest.raises(SystemExit):
+        L.ReidScores(p)                                          # one detection with two scores: rejected at the input boundary
     doc['gt_read'] = True
     p.write_text(json.dumps(doc))
     with pytest.raises(SystemExit):
