@@ -681,7 +681,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument('--pack', type=Path, required=True, help='e8-pack-20261128/pack')
     ap.add_argument('--out', type=Path, help='directory for the per-case N1 rows and beliefs (LOCAL)')
     ap.add_argument('--quality', action='store_true', help='also run the beam 500 / 5000 vs exact computation-quality check (slow)')
-    ap.add_argument('--report', type=Path, default=ROOT / 'docs/evaluation/tracker_n1_20261130/entry_a.json')
+    ap.add_argument('--report', type=Path, default=ROOT / 'report/tracker/data/n1/entry_a.json')
     a = ap.parse_args(argv)
     code = {f: sha_bytes((ROOT / f).read_bytes()) for f in CODE_FILES}
     if a.entry == 'arms':

@@ -1,21 +1,21 @@
 # 數據清單：外觀訊號與模擬兩兩比較（N6／第一輪 N5）
 
-- 狀態：**第二階段搬入**（v0.1 只列出現行路徑，檔案仍在 `docs/evaluation/`，本資料夾尚無數據檔）。
+- 狀態：**已搬入**（v1.0）。結果檔由 `docs/evaluation/` 以 `git mv` 搬到本資料夾，內容未改，SHA-256 與搬入前相同。
 - 規則：數字只從下列結果檔抄錄；LOCAL 產物只列 `local/…` 相對路徑與 SHA-256，不進 git。
 
-## 文件（repo）
+## 文件（repo；預登與結果的完整紀錄，留在原處）
 
-- `docs/evaluation/TRACKER_N6_N5_20261130.md`（SHA-256 `bfa81c328a73fdc76b10101e9993a50b4edc0f4952bcbb51b46cb8f41c737bf4`）
+- `docs/evaluation/TRACKER_N6_N5_20261130.md`（SHA-256 `237fd862f301cc288ef0e2263008f9ec2cd45cc8a129782ca4b651a7660423c0`）
 
-## 結果檔（repo，現行路徑）
+## 結果檔
 
 | 路徑 | SHA-256 |
 | --- | --- |
-| `docs/evaluation/tracker_n6_n5_20261130/calibration.json` | `2de61d53c3f60c2e816c510a3d12018df730dbaa9f85e54c77726f1b35816706` |
-| `docs/evaluation/tracker_n6_n5_20261130/closed_loop.json` | `610f7414dc0f0909504ded8b82e68edced886b7e1c9dd7c5885576a214c74459` |
-| `docs/evaluation/tracker_n6_n5_20261130/frames.json` | `b2db54b2d258c63a6ff157d1ce7d83ad58cf780c9987c00a64763a3c1ebb3b2e` |
-| `docs/evaluation/tracker_n6_n5_20261130/n5.json` | `82104bdc44e4145767759681d58e9b743c20f3b8248d253ce6c531a080abea73` |
-| `docs/evaluation/tracker_n6_n5_20261130/single_point.json` | `03d8905d3e6377f1fb46854c48130b2aa47022623b9640f919e15b48d789bf39` |
+| `report/tracker/data/n6/calibration.json` | `2de61d53c3f60c2e816c510a3d12018df730dbaa9f85e54c77726f1b35816706` |
+| `report/tracker/data/n6/closed_loop.json` | `610f7414dc0f0909504ded8b82e68edced886b7e1c9dd7c5885576a214c74459` |
+| `report/tracker/data/n6/frames.json` | `b2db54b2d258c63a6ff157d1ce7d83ad58cf780c9987c00a64763a3c1ebb3b2e` |
+| `report/tracker/data/n6/n5.json` | `82104bdc44e4145767759681d58e9b743c20f3b8248d253ce6c531a080abea73` |
+| `report/tracker/data/n6/single_point.json` | `03d8905d3e6377f1fb46854c48130b2aa47022623b9640f919e15b48d789bf39` |
 
 ## LOCAL 產物（不進 git）
 

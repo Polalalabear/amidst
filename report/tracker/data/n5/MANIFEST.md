@@ -1,18 +1,18 @@
 # 數據清單：雲端看圖模型兩兩比對（N5 雲端）
 
-- 狀態：**第二階段搬入**（v0.1 只列出現行路徑，檔案仍在 `docs/evaluation/`，本資料夾尚無數據檔）。
+- 狀態：**已搬入**（v1.0）。結果檔由 `docs/evaluation/` 以 `git mv` 搬到本資料夾，內容未改，SHA-256 與搬入前相同。
 - 規則：數字只從下列結果檔抄錄；LOCAL 產物只列 `local/…` 相對路徑與 SHA-256，不進 git。
 
-## 文件（repo）
+## 文件（repo；預登與結果的完整紀錄，留在原處）
 
-- `docs/evaluation/TRACKER_N5_CLOUD_20261201.md`（SHA-256 `373c1e8669cdabcd198b543412a21794c052ec32b5ec89dddc3cf22b0c75dcd2`）
+- `docs/evaluation/TRACKER_N5_CLOUD_20261201.md`（SHA-256 `ed4657cb00a7a19779e8a2d6b46f1ac19278b42c46429d57bef4eced9e33e005`）
 
-## 結果檔（repo，現行路徑）
+## 結果檔
 
 | 路徑 | SHA-256 |
 | --- | --- |
-| `docs/evaluation/tracker_n5_cloud_20261201/eval.json` | `edfea64cf041e1f28fa01b833b0e7070988c0650d901400e126b8c839f19e37b` |
-| `docs/evaluation/tracker_n5_cloud_20261201/rescore_review878/eval.json` | `8358b5811c938467c2593bf31c9a4f81a83309232f594de7e6757bb67ce9821d` |
+| `report/tracker/data/n5/eval.json` | `edfea64cf041e1f28fa01b833b0e7070988c0650d901400e126b8c839f19e37b` |
+| `report/tracker/data/n5/rescore_review878/eval.json` | `8358b5811c938467c2593bf31c9a4f81a83309232f594de7e6757bb67ce9821d` |
 
 ## LOCAL 產物（不進 git）
 
