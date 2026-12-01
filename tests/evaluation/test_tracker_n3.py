@@ -252,7 +252,38 @@ def test_queue_counts_invalid_calls_and_no_answer_pairs():
 def test_queue_arm_consumes_slots_for_no_answer_pairs_in_the_loop():
     frames = ambiguous_frames(40)
     tr, _ = stepped(frames, lambda: N3.N3Tracker('CASE', CAMS, GRAPH, (0, [0.0, 0.0]), REF, Fixed(valid=False), {'latency': 'queue'}))
-    assert {q['status'] for q in tr.log['queries']} == {'NO_ANSWER'} and tr.queue_free_s > 0
+    asked = [q['t_e'] for q in tr.log['queries']]
+    assert {q['status'] for q in tr.log['queries']} == {'NO_ANSWER'} and asked
+    free = 0.0
+    for t in asked:                                               # Fixed gives two calls per pair, 1 s per slot
+        for _ in range(2):
+            free = max(t * P['dt_s'], free) + 1.0
+    assert tr.queue_free_s == pytest.approx(free)
+
+
+def test_duplicate_answers_are_counted_and_do_not_trigger_a_replay():
+    frames = ambiguous_frames(12)
+    tr, _ = stepped(frames, lambda: N3.N3Tracker('CASE', CAMS, GRAPH, (0, [0.0, 0.0]), REF, Fixed(lr=20.0, latency=1.0)))
+    first = tr.log['accepted'][0]
+    item = {'t_e': first['t_e'], 'members': tuple(first['members']), 'lr': 5.0, 't_a': 11}
+    n_acc, replays = len(tr.log['accepted']), tr.log['replays']
+    assert tr._accept([item], 11) is None
+    assert tr.log['duplicates'] == 1 and len(tr.log['accepted']) == n_acc
+    assert tr.arrived[first['t_e']][tuple(first['members'])] == 20.0          # the first answer is kept
+    tr.pending[12] = [item]
+    tr.step3(12, frames[-1]['cands'], frames[-1]['dets'], 12)
+    assert tr.log['replays'] == replays and tr.log['duplicates'] == 2
+    assert any(b.startswith('A10_DUPLICATES') for b in N3.check_causal({'C': {'log': tr.log, 'rows': []}}))
+
+
+def test_unmatched_answers_are_recorded_and_not_applied():
+    frames = ambiguous_frames(8)
+    tr, _ = stepped(frames, lambda: N3.N3Tracker('CASE', CAMS, GRAPH, (0, [0.0, 0.0]), REF, N3.NullSource()))
+    obs = tr.obs_at[7]
+    tr.arrived[7] = {('CAM_Z:D9',): 20.0, N3.members_key(obs[0]): 3.0}
+    assert tr._lr_vector(7, obs) == {0: 3.0}
+    assert tr.log['lr_unmatched'] == [[7, ['CAM_Z:D9']]]
+    assert any(b.startswith('A10_UNMATCHED') for b in N3.check_causal({'C': {'log': tr.log, 'rows': []}}))
 
 
 @pytest.mark.parametrize('latency,status', [(30.0, 'ANSWERED'), (30.2, 'LATE_DROPPED')])
@@ -365,7 +396,13 @@ def test_cache_source_reads_whitelisted_fields_by_sorted_members(tmp_path):
 def test_cache_source_refuses_files_that_do_not_belong_together(tmp_path):
     write_cache(tmp_path)
     doc = json.loads((tmp_path / 'apply.json').read_text())
-    doc['inputs']['answers_sha256'] = '0' * 64
+    for key in ('answers_sha256', 'pairs_sha256'):
+        bad = json.loads(json.dumps(doc))
+        bad['inputs'][key] = '0' * 64
+        (tmp_path / 'apply.json').write_text(json.dumps(bad))
+        with pytest.raises(SystemExit, match='DO_NOT_BELONG'):
+            N3.CacheSource(tmp_path)
+    del doc['inputs']
     (tmp_path / 'apply.json').write_text(json.dumps(doc))
     with pytest.raises(SystemExit, match='DO_NOT_BELONG'):
         N3.CacheSource(tmp_path)
