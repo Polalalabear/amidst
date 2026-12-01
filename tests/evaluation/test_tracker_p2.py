@@ -197,6 +197,17 @@ def test_fresh_answer_supersedes_carry():
     assert vec[0] < 1.0                                                              # (counterexample: the old positive carry is gone)
 
 
+def test_a_later_answer_on_the_same_person_ends_the_old_track_even_when_it_carries_nothing():
+    """S3 across ticks, not hidden by S4: a new answer with LR 1 (no carry of its own) or a negative one under P2-pos must still end the
+    track of tick 0; without S3 the old positive carry would reappear at tick 4."""
+    for p2, lr in ((None, 1.0), (P2.SENSITIVITY['P2-pos'], 1 / 20)):
+        tr = line_track([(0.0, 0.0)] * 6, p2=p2)
+        assert carry_at(tr, 2)[0] > 1.0                                              # before the new answer the old track acts
+        tr.arrived[3] = {key(): lr}
+        assert carry_at(tr, 4) == {}
+        assert carry_at(tr, 5) == {}
+
+
 def test_newer_evidence_wins_on_the_same_successor():
     # S4 is guaranteed twice over: mutual nearest keeps two tracks from sharing a successor, and a newer answer on the person's observation
     # (S3) ends the older track. So the rule 'newest wins' can only be observed through its consequence, which this test pins.
@@ -434,20 +445,43 @@ def oracle_lookup(cache_dir):
     return [src.lookup('C1', 5, ('CAM_A:D1',)), src.lookup('C1', 10, ('CAM_A:D1',)), src.lookup('C1', 15, ('CAM_A:D1',))]
 
 
+def write_cache_v2(tmp: Path, *, lr_value=6.5, p_same=0.9, status=('VALID', 'VALID'), api_s=(8.0, 12.5)):
+    """Tick 5 pair: both orders' status and latency, the answer content (p_same, lr) are separate knobs."""
+    pairs = {'gt_read': False, 'pairs': [{'pair_id': 'E|C1|5|0', 'set': 'E', 'case_id': 'C1', 'tick': 5, 'members': ['CAM_A:D1']}]}
+    answers = [{'pair_id': 'E|C1|5|0', 'order': o, 'status': status[o], 'api_s': api_s[o]} for o in (0, 1)]
+    apply = {'gt_read': False, 'missing_answers': 0, 'pairs': {'E|C1|5|0': {'p_same': p_same, 'class': 'SAME_HIGH', 'lr': lr_value,
+                                                                         'lr_raw': lr_value}}}
+    (tmp / 'pairs.json').write_text(json.dumps(pairs))
+    (tmp / 'answers.jsonl').write_text('\n'.join(json.dumps(a) for a in answers) + '\n')
+    apply['inputs'] = {'pairs_sha256': N3.sha_bytes((tmp / 'pairs.json').read_bytes()),
+                       'answers_sha256': N3.sha_bytes((tmp / 'answers.jsonl').read_bytes())}
+    (tmp / 'apply.json').write_text(json.dumps(apply))
+
+
+def oracle_at_5(cache_dir):
+    return oracle_lookup(cache_dir)[0]
+
+
 def test_oracle_arm_uses_only_cache_availability_and_latency(tmp_path):
-    a, b = tmp_path / 'a', tmp_path / 'b'
-    a.mkdir(); b.mkdir()
-    write_cache(a, lr_value=6.5, p_same=0.9)
-    write_cache(b, lr_value=0.1, p_same=0.01)                          # every answer content permuted
-    assert oracle_lookup(a) == oracle_lookup(b) and oracle_lookup(a)[2] is None
-    c = tmp_path / 'c'
-    c.mkdir()
-    write_cache(c, lr_value=6.5, p_same=0.9, latency_a=20.0)           # counterexample: the latency does change the oracle's answer
-    assert oracle_lookup(c) != oracle_lookup(a)
-    d = tmp_path / 'd'
-    d.mkdir()
-    write_cache(d, lr_value=6.5, p_same=0.9, valid=False)              # and so does the availability (an order failed)
-    assert oracle_lookup(d) != oracle_lookup(a)
+    """Four separate cases: the answer content never matters; both orders failing, p_same missing and a changed latency each do."""
+    dirs = {n: tmp_path / n for n in ('base', 'content', 'both_bad', 'no_p', 'one_bad', 'latency')}
+    for d in dirs.values():
+        d.mkdir()
+    write_cache_v2(dirs['base'])
+    write_cache_v2(dirs['content'], lr_value=0.1, p_same=0.01)                                  # content permuted
+    write_cache_v2(dirs['both_bad'], status=('ERROR', 'INVALID'))                               # no valid order at all
+    write_cache_v2(dirs['no_p'], p_same=None)                                                   # the answer could not be turned into p_same
+    write_cache_v2(dirs['one_bad'], status=('ERROR', 'VALID'))                                  # one order lost: availability stays, latency changes
+    write_cache_v2(dirs['latency'], api_s=(8.0, 20.0))                                          # only a latency
+    base = oracle_at_5(dirs['base'])
+    assert base['valid'] is True and base['lr'] == 20.0 and base['latencies_s'] == [8.0, 12.5]
+    assert oracle_at_5(dirs['content']) == base                                                 # (1) content: no change at all
+    assert oracle_at_5(dirs['both_bad'])['valid'] is False                                      # (2) no valid order: no answer
+    assert oracle_at_5(dirs['no_p'])['valid'] is False                                          # (3) p_same None: no answer
+    lat = oracle_at_5(dirs['latency'])
+    assert lat['valid'] is True and lat['lr'] == base['lr'] and lat['latencies_s'] == [8.0, 20.0] != base['latencies_s']   # (4) only the delay moves
+    one = oracle_at_5(dirs['one_bad'])
+    assert one['valid'] is True and one['latencies_s'] == [12.5] and one['lr'] == base['lr']
 
 
 # ------------------------------------------------------------------------------------------------ scoring side, synthetic counts
@@ -565,7 +599,7 @@ def test_swap_rate_counts_positive_carry_on_non_target():
     assert (r['positive_on_target'], r['positive_on_non_target'], r['negative_on_target'], r['negative_on_non_target']) == (1, 1, 1, 1)
     assert r['swap_rate'] == 0.5 and r['false_suppress_rate'] == 0.5
     none = EV.swap_stats(FakeS, {'C1': {'log': {'carry': []}}}, actors, {'C1': {7: f}})
-    assert none['swap_rate'] == 0.0
+    assert none['swap_rate'] is None and none['false_suppress_rate'] is None          # no application: not estimable, not 0%
 
 
 def test_flip_table_lists_only_ticks_whose_class_changed():
@@ -599,3 +633,103 @@ def test_between_questions_counts_only_lost_non_question_ticks_with_a_target_obs
     assert EV.between_questions_ticks(FakeS, n_inp, gt, {'C1': rows}, lost, {'C1': False}) == {'C1': 0}      # no reference: a different reason
     searching = [dict(r, tracking={'state': 'SEARCHING'}) for r in rows]
     assert EV.between_questions_ticks(FakeS, n_inp, gt, {'C1': searching}, lost, {'C1': True}) == {'C1': 0}  # before acquisition
+
+
+def stat(point, lo=None, hi=None):
+    return {'point': point, 'lo': point if lo is None else lo, 'hi': point if hi is None else hi}
+
+
+def synthetic_diff(follow=(5.0, 1.0, 9.0), correct_s=50.0, wrong=(0.0, -1.0, 1.0), fl=(0.0, -1.0, 1.0), err=(0.0, -2.0, 1.0), bq=-40.0,
+                   d_correct=250, d_error=0):
+    return {'follow_pt': stat(*follow), 'correct_s': stat(correct_s), 'wrong_s': stat(*wrong), 'false_lock_s': stat(*fl),
+            'wrong_plus_false_lock_s': stat(*err), 'between_questions_s': stat(bq),
+            'ticks': {'correct': d_correct, 'error': d_error, 'visible': 5450, 'wrong': 0, 'false_lock': 0}, 'between_questions_available': True}
+
+
+def test_e1_lower_bound_exactly_zero_is_not_effective():
+    ok = EV.verdict_p2(synthetic_diff(), [], 0.0, 'full')
+    assert ok['verdict'] == 'EFFECTIVE'
+    zero = EV.verdict_p2(synthetic_diff(follow=(5.0, 0.0, 9.0)), [], 0.0, 'full')                # every other condition still passes
+    assert zero['effective_conditions']['E1_follow_point_gt_0_and_lower_gt_0'] is False
+    assert all(v for k, v in zero['effective_conditions'].items() if not k.startswith('E1'))
+    assert zero['verdict'] == 'SAME_DIRECTION'
+
+
+def test_h1_alone_triggers_harmful():
+    d = synthetic_diff(err=(6.0, 1.0, 11.0), wrong=(3.0, -1.0, 7.0), fl=(3.0, -2.0, 8.0), d_error=30)   # total lower > 0, no part lower > 0
+    v = EV.verdict_p2(d, [], 0.0, 'full')
+    assert v['harm'] == {'H1_wrong_plus_false_lock_lower_gt_0': True, 'H2_wrong_or_false_lock_lower_gt_0': False,
+                         'H3_a_criterion_the_base_passes_now_fails': False, 'H4_positive_carry_on_non_target_gt_10pct': False}
+    assert v['verdict'] == 'HARMFUL'
+    calm = synthetic_diff(err=(6.0, 0.0, 11.0), wrong=(3.0, -1.0, 7.0), fl=(3.0, -2.0, 8.0), d_error=30)
+    assert EV.verdict_p2(calm, [], 0.0, 'full')['verdict'] != 'HARMFUL'                              # counterexample: lower bound 0 is not harm
+
+
+def test_verdict_uses_unrounded_values_and_the_report_rounds_them():
+    just_below = synthetic_diff(follow=(1.9999996, 1.0, 9.0))
+    v = EV.verdict_p2(just_below, [], 0.0, 'full')
+    assert v['effective_conditions']['E2_follow_point_ge_min_gain'] is False and v['verdict'] != 'EFFECTIVE'
+    assert EV.round_diff(just_below)['follow_pt']['point'] == 2.0                                    # the report shows 2.0, the verdict did not use it
+    assert EV.verdict_p2(synthetic_diff(follow=(2.0, 1.0, 9.0)), [], 0.0, 'full')['effective_conditions']['E2_follow_point_ge_min_gain'] is True
+
+
+def test_h4_is_not_estimable_without_a_positive_application():
+    v = EV.verdict_p2(synthetic_diff(), [], None, 'delay')
+    assert v['h4_estimable'] is False and v['harm']['H4_positive_carry_on_non_target_gt_10pct'] is False
+    assert EV.verdict_p2(synthetic_diff(), [], 0.0, 'delay')['h4_estimable'] is True                # a real 0% is a different statement
+
+
+def arms_report_for(arm_logs: dict) -> dict:
+    return {'arms': {a: {'carry': {'positive': sum(1 for r in c if r[4] > 1), 'negative': sum(1 for r in c if r[4] < 1)}}
+                     for a, c in arm_logs.items()}}
+
+
+def write_logs(out: Path, arm_logs: dict):
+    for arm, carry in arm_logs.items():
+        (out / arm).mkdir(parents=True, exist_ok=True)
+        (out / arm / 'C1.log.json').write_bytes(N.dump_bytes({'queries': [], 'carry': carry}))
+
+
+CARRY = [[7, 5, ['CAM_A:D1'], 2, 3.0, ['CAM_A:D1']], [8, 5, ['CAM_A:D1'], 3, 0.3, ['CAM_A:D2']]]
+
+
+def test_log_receipts_catch_a_tampered_or_emptied_carry_log(tmp_path):
+    logs = {'P2-oracle-full': CARRY}
+    write_logs(tmp_path, logs)
+    rec = EV.make_log_receipts(tmp_path, arms_report_for(logs), ['C1'])
+    assert EV.read_log(tmp_path, rec, 'P2-oracle-full', 'C1')['carry'] == CARRY
+    write_logs(tmp_path, {'P2-oracle-full': []})                                         # counterexample: carry emptied, rows untouched
+    with pytest.raises(SystemExit, match='LOG_FILE_DIFFERS_FROM_RECEIPT'):
+        EV.read_log(tmp_path, rec, 'P2-oracle-full', 'C1')
+    write_logs(tmp_path, {'P2-oracle-full': CARRY[:1]})
+    with pytest.raises(SystemExit, match='LOG_FILE_DIFFERS_FROM_RECEIPT'):
+        EV.read_log(tmp_path, rec, 'P2-oracle-full', 'C1')
+
+
+def test_log_receipts_must_add_up_to_the_arms_report(tmp_path):
+    logs = {'P2-oracle-full': CARRY}
+    write_logs(tmp_path, logs)
+    wrong = arms_report_for(logs)
+    wrong['arms']['P2-oracle-full']['carry']['positive'] += 1
+    with pytest.raises(SystemExit, match='LOG_CARRY_COUNTS_DIFFER'):
+        EV.make_log_receipts(tmp_path, wrong, ['C1'])
+
+
+GOOD_GATES = {'passed': True, 'gt_read': False,
+              'gates': {'passed': True, 'G1_k0_equals_n3': {'null': {'passed': True}}, 'G6_lr_one_equals_n1': {'null': {'passed': True}},
+                        'G5_deterministic': {'null': {'passed': True}},
+                        'format_causal': {'null': {'A2_A7_format_failures': {}, 'A10_causal_failures': [], 'A14_carry_failures': []}}},
+              'code_sha256': {'scripts/evaluation/tracker_p2.py': 'aa'}}
+
+
+def test_gates_receipt_must_exist_pass_every_section_and_match_the_code():
+    code = {'scripts/evaluation/tracker_p2.py': 'aa'}
+    assert EV.check_gates_receipt(GOOD_GATES, code) == []
+    assert EV.check_gates_receipt(None, code) == ['GATES_RECEIPT_MISSING']                    # counterexample: no receipt
+    for mutate in (lambda d: d.update(passed=False), lambda d: d['gates']['G1_k0_equals_n3']['null'].update(passed=False),
+                   lambda d: d['gates']['G6_lr_one_equals_n1'].clear(), lambda d: d['gates']['G5_deterministic']['null'].update(passed=False),
+                   lambda d: d['gates']['format_causal']['null'].update(A14_carry_failures=['x']), lambda d: d.update(gt_read=True),
+                   lambda d: d['code_sha256'].update({'scripts/evaluation/tracker_p2.py': 'bb'})):
+        bad = json.loads(json.dumps(GOOD_GATES))
+        mutate(bad)
+        assert EV.check_gates_receipt(bad, code), mutate

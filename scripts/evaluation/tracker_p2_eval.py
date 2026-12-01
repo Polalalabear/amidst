@@ -108,11 +108,23 @@ def difference(S, inp: dict, arm_ticks: dict, base_ticks: dict, bq_ticks: dict |
     for name, fn in stats.items():
         point = fn(allv)
         ci = S.cluster_bootstrap({k: sorted(v) for k, v in clusters.items()}, fn)
-        out[name] = {'point': None if point is None else round(point, 6), 'lo': None if ci is None else round(ci[0], 6),
-                     'hi': None if ci is None else round(ci[1], 6)}
+        out[name] = {'point': point, 'lo': None if ci is None else ci[0], 'hi': None if ci is None else ci[1]}
     d = {'correct': total(allv, 0), 'visible': total(allv, 1), 'wrong': total(allv, 2), 'false_lock': total(allv, 3)}
     out['ticks'] = {**d, 'error': d['wrong'] + d['false_lock'], 'follow_fraction': str(Fraction(d['correct'], d['visible']))}
     out['between_questions_available'] = bq_ticks is not None
+    return out
+
+
+STAT_KEYS = ('follow_pt', 'correct_s', 'wrong_s', 'false_lock_s', 'wrong_plus_false_lock_s', 'between_questions_s')
+
+
+def round_diff(diff: dict) -> dict:
+    """The report form of ``difference``: every statistic rounded to 6 decimals. The verdicts use the unrounded values (a follow gain of
+    1.9999996 pt is not +2.0 pt)."""
+    out = dict(diff)
+    for k in STAT_KEYS:
+        if k in diff:
+            out[k] = {x: None if v is None else round(v, 6) for x, v in diff[k].items()}
     return out
 
 
@@ -126,6 +138,7 @@ def verdict_p2(diff: dict, regressed: list, swap_rate: float | None, line: str) 
             'H2_wrong_or_false_lock_lower_gt_0': w['lo'] > 0 or fl['lo'] > 0,
             'H3_a_criterion_the_base_passes_now_fails': bool(regressed),
             'H4_positive_carry_on_non_target_gt_10pct': swap_rate is not None and swap_rate > cr['swap_rate_max']}
+    # H4 cannot be estimated without a single positive carry application in the log of the written rows (a zero denominator is not 0%)
     bq = diff['between_questions_s']['point'] if diff.get('between_questions_available') else None
     eff = {'E1_follow_point_gt_0_and_lower_gt_0': f['point'] > 0 and f['lo'] > 0,
            'E2_follow_point_ge_min_gain': f['point'] >= cr['min_follow_gain_pt'],
@@ -144,8 +157,8 @@ def verdict_p2(diff: dict, regressed: list, swap_rate: float | None, line: str) 
         label = 'PENDING_E5' if line == 'full' else 'E_ALL_MET_NOT_DECIDED'
     else:
         label = 'SAME_DIRECTION'
-    return {'verdict': label, 'harm': harm, 'effective_conditions': eff, 'regressed_criteria': regressed, 'swap_rate': swap_rate,
-            'line': line}
+    return {'verdict': label, 'harm': harm, 'h4_estimable': swap_rate is not None, 'effective_conditions': eff,
+            'regressed_criteria': regressed, 'swap_rate': swap_rate, 'line': line}
 
 
 def regressed_criteria(base_verdict: dict, arm_verdict: dict) -> list:
@@ -164,8 +177,8 @@ def swap_stats(S, res: dict, gt_actors: dict, ticks: dict) -> dict:
     neg = cnt[('negative', 'target')] + cnt[('negative', 'non_target')]
     return {'positive_on_target': cnt[('positive', 'target')], 'positive_on_non_target': cnt[('positive', 'non_target')],
             'negative_on_target': cnt[('negative', 'target')], 'negative_on_non_target': cnt[('negative', 'non_target')],
-            'swap_rate': round(cnt[('positive', 'non_target')] / pos, 6) if pos else 0.0,
-            'false_suppress_rate': round(cnt[('negative', 'target')] / neg, 6) if neg else 0.0}
+            'swap_rate': round(cnt[('positive', 'non_target')] / pos, 6) if pos else None,           # None: no application, not estimable
+            'false_suppress_rate': round(cnt[('negative', 'target')] / neg, 6) if neg else None}
 
 
 def between_questions_ticks(S, n_inp: dict, gt_actors: dict, rows_by_case: dict, classes: dict, has_ref: dict) -> dict:
@@ -286,11 +299,86 @@ def stage_arms(args) -> int:
     return 0 if report['passed'] else 1
 
 
-def stage_score(args) -> int:
+EVAL_ONLY_CODE = ('scripts/evaluation/tracker_p2_eval.py', 'scripts/evaluation/tracker_lost_decomp.py')
+GATE_SECTIONS = ('G1_k0_equals_n3', 'G6_lr_one_equals_n1', 'G5_deterministic')
+
+
+def sha_file_bytes(raw: bytes) -> str:
+    return hashlib.sha256(raw).hexdigest()
+
+
+def make_log_receipts(out: Path, arms_report: dict, cases) -> dict:
+    """Receipt of every ``<arm>/<case>.log.json`` (SHA-256 and the number of carry applications) taken from the files the arms stage wrote.
+    The carry counts must add up to the arms report's own ``carry`` totals (written before any score existed)."""
+    rec = {'schema': SCHEMA, 'arms': {}}
+    for arm, info in arms_report['arms'].items():
+        per, pos, neg = {}, 0, 0
+        for cid in sorted(cases):
+            raw = (out / arm / f'{cid}.log.json').read_bytes()
+            carry = json.loads(raw).get('carry', [])
+            per[cid] = {'sha256': sha_file_bytes(raw), 'carry_applications': len(carry)}
+            pos += sum(1 for r in carry if r[4] > 1.0)
+            neg += sum(1 for r in carry if r[4] < 1.0)
+        want = info['carry']
+        if (pos, neg) != (want['positive'], want['negative']):
+            raise SystemExit(f'LOG_CARRY_COUNTS_DIFFER_FROM_ARMS_REPORT {arm} {(pos, neg)} != {(want["positive"], want["negative"])}')
+        rec['arms'][arm] = per
+    return rec
+
+
+def read_log(out: Path, receipts: dict, arm: str, cid: str) -> dict:
+    """One log file, accepted only if its SHA-256 and carry count equal the receipt."""
+    raw = (out / arm / f'{cid}.log.json').read_bytes()
+    want = receipts['arms'][arm][cid]
+    log = json.loads(raw)
+    if sha_file_bytes(raw) != want['sha256'] or len(log.get('carry', [])) != want['carry_applications']:
+        raise SystemExit(f'LOG_FILE_DIFFERS_FROM_RECEIPT {arm} {cid}')
+    return log
+
+
+def check_gates_receipt(doc: dict | None, inference_code: dict) -> list[str]:
+    """The LOCAL gates receipt (``tracker_p2.py --entry gates``) must exist, pass every section and have been produced by this code."""
+    if not doc:
+        return ['GATES_RECEIPT_MISSING']
+    bad = []
+    g = doc.get('gates') or {}
+    if doc.get('passed') is not True or doc.get('gt_read') is not False or g.get('passed') is not True:
+        bad.append('GATES_RECEIPT_NOT_PASSED')
+    for sec in GATE_SECTIONS:
+        v = g.get(sec) or {}
+        if not v or not all(x.get('passed') is True for x in v.values()):
+            bad.append(f'GATES_RECEIPT_SECTION_FAILED {sec}')
+    fc = g.get('format_causal') or {}
+    if not fc or any(x.get('A2_A7_format_failures') or x.get('A10_causal_failures') or x.get('A14_carry_failures') for x in fc.values()):
+        bad.append('GATES_RECEIPT_FORMAT_CAUSAL_FAILED')
+    have = doc.get('code_sha256') or {}
+    if any(have.get(f) != h for f, h in inference_code.items() if f in have) or not have:
+        bad.append('GATES_RECEIPT_CODE_DIFFERS')
+    return bad
+
+
+def ledger_rows(path: Path | None) -> int | None:
+    """Rows of the ApiGuard ledger (read only; this program never imports ApiGuard). None when no ledger path is given."""
+    if path is None:
+        return None
+    return sum(1 for ln in Path(path).read_text('utf-8').splitlines() if ln.strip()) if Path(path).is_file() else 0
+
+
+def score_doc(args) -> dict:
     code = {p: T.sha_file(ROOT / p) for p in CODE_FILES}
     arms_report = json.loads((args.out / 'arms_report.json').read_bytes())
-    if arms_report['code_sha256'] != code or not arms_report['passed'] or frozen_hashes() != FROZEN_SHA256:
+    # the rows come from the inference side and the frozen N3 files; the scoring files may change after the arms stage (their hashes are kept)
+    inference_code = {p: h for p, h in code.items() if p not in EVAL_ONLY_CODE}
+    if ({p: arms_report['code_sha256'].get(p) for p in inference_code} != inference_code or not arms_report['passed']
+            or frozen_hashes() != FROZEN_SHA256):
         raise SystemExit('ARMS_NOT_PASSED_OR_CODE_DIFFERS')
+    gates_doc = json.loads(args.gates.read_bytes()) if args.gates and args.gates.is_file() else None
+    problems = check_gates_receipt(gates_doc, inference_code)
+    if problems:
+        raise SystemExit('GATES_RECEIPT_CHECK_FAILED ' + '; '.join(problems))
+    receipts = json.loads(args.log_receipts.read_bytes()) if args.log_receipts and args.log_receipts.is_file() else None
+    if receipts is None:
+        raise SystemExit('LOG_RECEIPTS_MISSING')
     published_raw = args.n3_entry_b.read_bytes()
     if hashlib.sha256(published_raw).hexdigest() != N3_ENTRY_B_SHA256:
         raise SystemExit('N3_ENTRY_B_PIN_MISMATCH')
@@ -346,16 +434,18 @@ def stage_score(args) -> int:
     for arm, info in arms_report['arms'].items():
         if info['base'] is None:
             continue
-        logs = {cid: {'log': json.loads((args.out / arm / f'{cid}.log.json').read_bytes())} for cid in inp['cases']}
+        logs = {cid: {'log': read_log(args.out, receipts, arm, cid)} for cid in inp['cases']}
         swap = swap_stats(S, logs, gt_actors, n_ticks)
         diff = difference(S, inp, res[arm]['per_case_ticks'], res[info['base']]['per_case_ticks'],
-                          {'arm': bq[arm], 'base': bq[info['base']]} if arm in bq else None)
+                          {'arm': bq[arm], 'base': bq[info['base']]} if arm in bq else None)      # unrounded; the report gets ``round_diff``
         reg = regressed_criteria(res[info['base']]['verdict'], res[arm]['verdict'])
         decided = info['line'] in ('full', 'delay')                # the ceiling and the sensitivity groups are described, not judged
         decided = decided and arm in bq
-        comparisons[arm] = {'base': info['base'], 'line': info['line'], 'difference': diff, 'swap': swap,
+        comparisons[arm] = {'base': info['base'], 'line': info['line'], 'difference': round_diff(diff), 'swap': swap,
                             'flip_table': flip_table(classes[arm], classes[info['base']]),
-                            'verdict': verdict_p2(diff, reg, swap['swap_rate'], info['line']) if decided else None}
+                            'verdict': verdict_p2(diff, reg, swap['swap_rate'], info['line']) if decided else None,
+                            'h4_note': None if swap['swap_rate'] is not None else
+                            'H4 cannot be estimated from the log of the written rows (no positive carry application); not a 0% rate'}
     meta = {'schema': SCHEMA, 'stage': 'score', 'identity': 'UNCONFIRMED', 'exploratory': True, 'paid_calls': 0,
             'gates': {'G0a_pack_files_verified': n_files, 'G0b_b1_reproduced_cases': len(inp['cases']), 'G0c_b1_totals': got,
                       'G0d_f4_per_case': g0d, 'G2b_n3_oracle_counts_equal_published': True,
@@ -364,7 +454,10 @@ def stage_score(args) -> int:
                        'gt_pinned_to_e8_r1': gt_set == 'original', 'gt_list_sha256': inp['gt_list_sha256'],
                        'scorer_sha256': T.F4.SCORER_SHA, 'n5_cache_sha256': arms_report['n5_cache_sha256'],
                        'n3_entry_b_sha256': N3_ENTRY_B_SHA256, 'arms_report_sha256': hashlib.sha256((args.out / 'arms_report.json').read_bytes()).hexdigest()},
-            'code_sha256': code, 'p2_parameters': P2.P2_PARAMS, 'criteria': CRITERIA,
+            'code_sha256': code, 'arms_run_eval_code_sha256': {p: arms_report['code_sha256'].get(p) for p in EVAL_ONLY_CODE},
+            'receipts': {'gates_json_sha256': sha_file_bytes(args.gates.read_bytes()),
+                         'log_receipts_sha256': sha_file_bytes(args.log_receipts.read_bytes())},
+            'p2_parameters': P2.P2_PARAMS, 'criteria': CRITERIA,
             'questions': {a: v['questions'] for a, v in arms_report['arms'].items()},
             'carry': {a: v['carry'] for a, v in arms_report['arms'].items()},
             'between_questions_s': {a: T.seconds(sum(v.values())) for a, v in bq.items()}}
@@ -373,14 +466,36 @@ def stage_score(args) -> int:
     b1_doc = {**{k: b1[k] for k in ('totals', 'per_case', 'per_family')}, 'ticks': b1_counts['total'],
               'seconds': {**E6.seconds_of(b1_counts['total']),
                           'wrong_plus_false_lock_s': T.seconds(b1_counts['total']['wrong'] + b1_counts['total']['false_lock'])}}
-    N1E.dump(args.out / 'entry_b.json', {**meta, 'b1': b1_doc, 'groups': res, 'comparisons': comparisons})
-    print(json.dumps({'verdicts': {a: c['verdict'] and c['verdict']['verdict'] for a, c in comparisons.items()}}, sort_keys=True))
+    return {**meta, 'b1': b1_doc, 'groups': res, 'comparisons': comparisons}
+
+
+def stage_score(args) -> int:
+    """Score twice (bit for bit equal) and note the ApiGuard ledger rows before and after (the shared ledger can grow from other
+    sessions' calls; this program makes none and imports no ApiGuard)."""
+    before = ledger_rows(args.ledger)
+    first, second = score_doc(args), score_doc(args)
+    if N.dump_bytes(first) != N.dump_bytes(second):
+        raise SystemExit('SCORE_NOT_DETERMINISTIC')
+    after = ledger_rows(args.ledger)
+    doc = {**first, 'score_run_twice_identical': True, 'api_ledger_rows': {'before': before, 'after': after, 'unchanged': before == after,
+                                                                         'path': None if args.ledger is None else str(args.ledger)}}
+    N1E.dump(args.out / 'entry_b.json', doc)
+    print(json.dumps({'verdicts': {a: c['verdict'] and c['verdict']['verdict'] for a, c in doc['comparisons'].items()},
+                      'ledger': doc['api_ledger_rows']}, sort_keys=True))
+    return 0
+
+
+def stage_receipts(args) -> int:
+    arms_report = json.loads((args.out / 'arms_report.json').read_bytes())
+    rec = make_log_receipts(args.out, arms_report, sorted(arms_report['arms']['N3-oracle']['cases']))
+    (args.out / 'log_receipts.json').write_text(json.dumps(rec, sort_keys=True, indent=1) + '\n')
+    print(json.dumps({'arms': len(rec['arms']), 'files': sum(len(v) for v in rec['arms'].values())}))
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--stage', choices=['arms', 'score'], required=True)
+    ap.add_argument('--stage', choices=['arms', 'receipts', 'score'], required=True)
     ap.add_argument('--pack', type=Path, required=True)
     ap.add_argument('--mac-index', type=Path, required=True)
     ap.add_argument('--gt-dir', type=Path, action='append', default=[])
@@ -389,8 +504,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument('--n5-run', type=Path, required=True)
     ap.add_argument('--n3-entry-b', type=Path, help='docs/evaluation/tracker_n3_20261201/entry_b.json (score stage)')
     ap.add_argument('--out', type=Path, required=True)
+    ap.add_argument('--gates', type=Path, help='LOCAL gates receipt written by tracker_p2.py --entry gates (score stage)')
+    ap.add_argument('--log-receipts', type=Path, help='log_receipts.json written by --stage receipts (score stage)')
+    ap.add_argument('--ledger', type=Path, help='ApiGuard usage.jsonl: rows are counted before and after scoring (read only)')
     a = ap.parse_args(argv)
-    return stage_arms(a) if a.stage == 'arms' else stage_score(a)
+    if a.stage == 'score' and a.log_receipts is None:
+        a.log_receipts = a.out / 'log_receipts.json'
+    return {'arms': stage_arms, 'receipts': stage_receipts, 'score': stage_score}[a.stage](a)
 
 
 if __name__ == '__main__':
