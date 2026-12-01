@@ -387,6 +387,9 @@ def oai_body(data_url: str) -> dict:
                                                       {'type': 'image_url', 'image_url': {'url': data_url, 'detail': DETAIL}}]}]}
 
 
+APPLY_RECEIPT_VERSION = 3   # apply.json format; the scorer accepts only this one (review #878, round 4)
+
+
 class GuardDenied(BaseException):
     """ApiGuard refused a call: stop the run (§7)."""
 
@@ -757,7 +760,8 @@ def apply(out: Path, pack_root: Path, arms_dir: Path, reader: str, crops=None) -
             (out / 'arms' / arm / f'{cid}.rows.json').write_bytes(raw)
             arms[arm][cid] = {'sha256': sha(raw), 'changed_ticks': sum(x['changed'] for x in log),
                               'shown_1hz': sum(x['shown'] for x in log), 'n1_shown_1hz': sum(x['n1_shown'] for x in log)}
-    res = {'schema': SCHEMA + '.apply', 'identity': 'UNCONFIRMED', 'gt_read': False, 'reader': reader,
+    res = {'schema': SCHEMA + '.apply', 'receipt_version': APPLY_RECEIPT_VERSION, 'identity': 'UNCONFIRMED', 'gt_read': False,
+           'reader': reader,
            'answers_without_pair_fp': sum('pair_fp' not in r for r in answers.values()), 'legacy_rejected': [list(k) for k in sorted(reject, key=lambda k: (k[0], k[1], str(k[2])))],
            'inputs': {'pairs_sha256': sha_file(out / 'pairs.json'), 'answers_sha256': sha_file(out / 'answers.jsonl'),
                       'n1_arms_report_sha256': sha_file(arms_dir / 'arms_report.json')},
