@@ -112,8 +112,8 @@ def summary(verdict_b1: dict, vs_n1: dict, gate: dict) -> dict:
     zh_n1 = {'IMPROVEMENT_EVIDENCE': '有改善證據', 'SAME_DIRECTION_NOT_EVIDENCE': '方向一致，未構成改善證據',
              'NO_IMPROVEMENT': '沒有改善'}[vs_n1['versus_n1']]
     if not gate['passed']:
-        return {'status': 'UNDETERMINED_LOW_COVERAGE', 'text': f'UNDETERMINED（答案覆蓋不足，覆蓋率 {gate["coverage"]}）；'
-                f'照算的數字：依預登門檻{zh_b1}；對 N1{zh_n1}'}
+        return {'status': 'UNDETERMINED_LOW_COVERAGE', 'text': f'UNDETERMINED（答案覆蓋不足，覆蓋率 {gate["coverage"]}，不作判定）；'
+                f'僅供描述的機械套用結果：B1 判準 {verdict_b1["verdict"]}；對 N1 {vs_n1["versus_n1"]}'}
     return {'status': verdict_b1['verdict'], 'text': f'依預登門檻{zh_b1}；對 N1{zh_n1}'}
 
 
