@@ -347,15 +347,18 @@ class N3Tracker(N.N1Tracker):
                 (now if t_a == tick else self.pending.setdefault(t_a, [])).append(item)
         return now
 
-    def _accept(self, items: list[dict], now: int) -> int:
+    def _accept(self, items: list[dict], now: int) -> int | None:
+        """Store the arrived answers; returns the earliest evidence tick among the newly accepted ones (None if all were duplicates)."""
+        new = []
         for it in items:
             slot = self.arrived.setdefault(it['t_e'], {})
             if it['members'] in slot:
                 self.log['duplicates'] += 1             # never expected (one question per evidence tick and observation)
                 continue
             slot[it['members']] = it['lr']
+            new.append(it['t_e'])
             self.log['accepted'].append({'at': now, 't_e': it['t_e'], 'members': list(it['members']), 't_a': it['t_a']})
-        return min(it['t_e'] for it in items)
+        return min(new) if new else None
 
     # ---------------------------------------------------------------- one tick
     def step3(self, tick: int, cands: list[dict], dets: dict, last_tick: int) -> tuple[dict, dict]:
@@ -369,13 +372,12 @@ class N3Tracker(N.N1Tracker):
         arriving = self.pending.pop(tick, [])
         if arriving:                                   # answers that arrive now: re-update from their evidence tick to tick - 1
             start = self._accept(arriving, tick)
-            if start < tick:
+            if start is not None and start < tick:
                 self._replay(start, tick - 1)
         asc, had, acquired = self._belief_step(tick, obs)
         snap_before = self.snaps.get(tick - 1)
         now = self._ask(tick, obs, asc, had, dets, last_tick) if not acquired else []
-        if now:                                        # zero-latency answers: redo this tick with them
-            self._accept(now, tick)
+        if now and self._accept(now, tick) is not None:   # zero-latency answers: redo this tick with them
             if snap_before is None:
                 raise RuntimeError(f'NO_SNAPSHOT {self.case_id} {tick}')
             self._restore(snap_before)
