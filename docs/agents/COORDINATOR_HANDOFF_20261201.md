@@ -80,7 +80,7 @@
 
 | 項目 | 預計產出 | 進度 | 卡點 |
 |---|---|---|---|
-| #875 盤點副本判定（PR #877） | 副本只認內容雜湊、`git grep -z` 拆欄位 | CI 綠（checks 全 SUCCESS）；舊協調者在背景跑的 Codex CLI 審查**結果沒貼到 PR**（PR 上沒有審查留言） | **新協調者重跑 Codex CLI 審查**（`codex exec -s read-only -C ~/amidst`），貼 PR，再請使用者同意合併 |
+| #875 盤點副本判定（PR #877） | 副本只認內容雜湊、`git grep -z` 拆欄位 | Codex CLI 審查 `a22cc336` **NEEDS_CHANGES**；協調者修正並 push `cedd1455`（MANIFEST 相同只加註、不改判；git grep 失敗標為盤點不完整），審查與回應都已貼 PR。寫入時 `cedd1455` 的 CI 執行中 | **CI 綠後請使用者同意合併**。未修的低優先項目（PermissionError、非 UTF-8 解碼、更多測試）記為 #875 後續限制 |
 | 本交接（#881） | 本文件＋CLAUDE.md／AGENTS.md／docs/README.md 指向 20261201（附權威收據） | PR 已開 | **等使用者在新對話同意合併** |
 | PROGRESS 補列 | #874–#882 與本交接 PR #883 的列（#880 τ 掃描、#881 本交接 issue、#882 N3-L） | 未做 | 協調者下一批（D91-4） |
 | 已合併待刪分支 | — | 遠端還在：`claude/docs-handoff-20261130c`、`claude/feat-demo-pin-tidy`；#877 合併後加 `claude/fix-inventory-875`、本交接合併後加 `claude/docs-handoff-20261201` | 使用者在終端機刪除 |
@@ -92,7 +92,7 @@
 | 代理 | 任務 | 狀態 |
 |---|---|---|
 | Codex（使用者轉貼） | #735、#762、#781、#589、#676、#675、#566、#795 | 全部延後；沒有開啟中的 Codex PR |
-| Codex CLI（D446、D450） | 審查與輔助；#874 由它實作 | #877 審查要重跑；#878、#879 審查由各自子 session 跑；#871 已審（NEEDS_CHANGES） |
+| Codex CLI（D446、D450） | 審查與輔助；#874 由它實作 | #877 已審（NEEDS_CHANGES → 已修 `cedd1455`）；#878、#879 審查由各自子 session 跑；#871 已審（NEEDS_CHANGES） |
 | Neon（agy） | #672、#733 | D450 起暫停，直到使用者說能用 |
 
 ## 3. 代理分工
@@ -118,7 +118,7 @@
 
 ## 5. 待使用者決定
 
-1. #877 合併（新協調者重跑 Codex CLI 審查並貼 PR 之後）。
+1. #877 合併（`cedd1455` CI 綠之後）。
 2. #878（N5）與 #879（N3）合併（Codex CLI 審查＋協調者 Opus 裁定之後）。
 3. 本交接 PR 合併。
 4. 書面報告 N1／N3 小節何時補（D465 先不補，等 N3 系列結果）。
@@ -139,12 +139,12 @@
 現況：
 - main @ 98e08cd7；8785 pin a4888754，跑在終端機面板分頁「8785 demo」，不要停它；舊協調對話 local_bdb97e8d-7342-4596-8003-4dd2abeb1cb0 不要封存。
 - 付費累計約 53.43 USD，上限 90（D359）。
-- 開啟中的 PR：#871（海報 fig12，NEEDS_CHANGES，使用者自己的對話修）、#877（#875 盤點，CI 綠，Codex 審查要重跑）、#878（N5 Draft，總判定部分）、#879（N3 Draft，對 B1 部分、對 N1 有改善證據）。
+- 開啟中的 PR：#871（海報 fig12，NEEDS_CHANGES，使用者自己的對話修）、#877（#875 盤點，Codex 審查 NEEDS_CHANGES 已修 cedd1455，等 CI 綠）、#878（N5 Draft，總判定部分）、#879（N3 Draft，對 B1 部分、對 N1 有改善證據）。
 - 進行中子 session：tracker-n5-cloud（#878 審查）、tracker-n3-prereg（#879 審查＋#880 τ_show 掃描）、tracker-n3-reid（#882 N3-L 實作與重播）。先傳訊請它們改向你回報。
 
 接手後先做：
 1. 傳訊三個子 session 改向你回報。
-2. 重跑 #877 的 Codex CLI 審查（codex exec -s read-only），貼到 PR，請使用者同意合併。
+2. #877 在 cedd1455 的 CI 綠後請使用者同意合併；低優先項目（PermissionError、非 UTF-8 解碼、更多測試）記為 #875 後續限制。
 3. 等 #878、#879 的審查結果，Opus 裁定後請使用者同意合併。
 4. 等 #880 τ 掃描與 #882 N3-L 的結果（兩者 push／PR 前先問使用者）。
 5. PROGRESS 補列 #874–#882 與交接 PR #883（D91-4）。
