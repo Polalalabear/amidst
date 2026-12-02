@@ -273,3 +273,16 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 | `docs/paper/F5_PAPER_DRAFT.md` | `report/agent-versus-rules/F5_PAPER_DRAFT.md`（加 README） |
 | `docs/research/experiment_record/` | `report/experiment-record/`（PDF 未重編） |
 | `docs/evaluation/E6_ROUTES_DESIGN_20261127.md`、`E6_ROUTES_DESIGN_CHECK_20261127.json`、`E6_ROUTES_RECORDING_20261127.md` | `docs/evaluation/e6-occlusion-routes/`（加 README） |
+
+## 7. 2026-12-02 根目錄啟動腳本整理（D506，#889）
+
+- 搬到 `launchers/`（`git mv`，腳本內的 repo 根改成上一層，從 `launchers/` 執行仍以 repo 根為工作目錄）：`start_445_demo.command`、`start_agent_gateway.command`、`start_live_mode.command`、`start_live_mode.ps1`。
+- 現行 pin `a4888754` 的 `~/amidst` 仍是舊結構（根目錄版本），換 pin 後才用新路徑（見 `docs/operations/DEMO_8785_PIN.md`）。
+- 保留原文：`docs/archive/`、`docs/history/`、`docs/engineering/` 的 JSON 與審查紀錄、`configs/provenance/artifact_ledger_v1.json`（只記當時路徑的歷史說明）、帶日期的 `docs/operations/` 驗收紀錄（D134、D135、DEMO_OWNED、DEMO_PY312、WORKBENCH_8CAM、DEMO_SCRIPT_ACCEPTANCE、ISSUES_AND_FIXES、LIVE_MODE_AB_HANDOFF）。
+- 刪除 `tests/q1q5/test_cross_platform_scripts.py` 中 `start_all_demo.ps1` 的兩個測試（腳本已刪）。
+
+| 原路徑 | 最後 commit | 原因 | 決策 |
+| --- | --- | --- | --- |
+| `start_demo.command` | `fd2dafb8` | 舊配置：三程序展示或 pinned replay 啟動器，現行入口是 `launchers/start_445_demo.command`、`scripts/start_q1q5_demo.py` | D506 |
+| `start_all_demo.command` | `16c796ee` | 舊配置：三程序展示或 pinned replay 啟動器，現行入口是 `launchers/start_445_demo.command`、`scripts/start_q1q5_demo.py` | D506 |
+| `start_all_demo.ps1` | `f6d7e8ff` | 舊配置：三程序展示或 pinned replay 啟動器，現行入口是 `launchers/start_445_demo.command`、`scripts/start_q1q5_demo.py` | D506 |

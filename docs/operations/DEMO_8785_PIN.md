@@ -140,8 +140,10 @@ cd ~/amidst && env -u AMIDST_ROOT python3 scripts/demo_pin.py approve --approved
 在一個終端機分頁**前景**執行（背景啟動曾收到結束訊號停止；關掉分頁 8785 就停）：
 
 ```bash
-cd ~/amidst && env -u AMIDST_ROOT -u AMIDST_RECORDED_AGENT -u AMIDST_DEMO_ALLOW_UNPINNED AMIDST_DEMO_HOME="$HOME/amidst/local/data/demo-owned-v1" ./start_445_demo.command --port 8785
+cd ~/amidst && env -u AMIDST_ROOT -u AMIDST_RECORDED_AGENT -u AMIDST_DEMO_ALLOW_UNPINNED AMIDST_DEMO_HOME="$HOME/amidst/local/data/demo-owned-v1" ./launchers/start_445_demo.command --port 8785
 ```
+
+**啟動腳本位置（D506）：** 啟動腳本已搬到 `launchers/`。現行 pin `a4888754` 的 `~/amidst` 還是舊結構，實際要跑根目錄的 `./start_445_demo.command`；換 pin 到含 `launchers/` 的 commit 之後才改用上面的 `./launchers/start_445_demo.command`。
 
 啟動指令明寫 `AMIDST_DEMO_HOME`，避免沿用 shell 裡別的值（§2.1 的 `DEMO_HOME` 若不是預設值，這裡也要改成同一個）。啟動約需一到數分鐘。另一個分頁確認兩者都回 200（本機 shell 有代理，要加 `--noproxy '*'`）：
 
