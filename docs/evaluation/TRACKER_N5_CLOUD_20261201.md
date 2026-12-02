@@ -149,7 +149,7 @@
 - 花費：**4.7074 USD**（ApiGuard 估計值加總）；技術檢查另計 0.0101 USD。累計 48.7097 ＋ 4.7074 ≈ **53.42 USD**，不到 90。
 - 用量：prompt 中位數 303 tokens、completion 中位數 173 tokens；API 延遲 p50 6.7 s、p95 15.3 s。
 - 決定性：`apply` 與評分各跑兩次，`apply.json`、`arms/` 所有檔案、`eval.json`（`edfea64c…e37b`）逐位元組相同。
-- 評分輸出：[`tracker_n5_cloud_20261201/eval.json`](tracker_n5_cloud_20261201/eval.json)。四道關卡都通過：G0a 包檔 2,872 個、G0b B1 重現 28 段、G0c B1 合計（跟對率 75.34%）、G0d F4 重建 16 段相同。GT 來源：E3 16 段是重建檔，E6 12 段是原檔。
+- 評分輸出：[`report/tracker/data/n5/eval.json`](../../report/tracker/data/n5/eval.json)。四道關卡都通過：G0a 包檔 2,872 個、G0b B1 重現 28 段、G0c B1 合計（跟對率 75.34%）、G0d F4 重建 16 段相同。GT 來源：E3 16 段是重建檔，E6 12 段是原檔。
 
 ## 11. 結果（對照 §5 判準）
 
@@ -258,7 +258,7 @@ C4、C5 都過，C1、C3 沒過，所以代理判定為**部分**。
 
 ### 附註 5（2026-12-01，PR #878 Codex 審查 8 點修正之後；協調者裁定、使用者同意；不新增付費呼叫）
 
-依 §7：原結果（§10–§13、`tracker_n5_cloud_20261201/eval.json`）**全部保留**。修正後的重算用同一份回答快取（`answers.jsonl` `b863bc9b…16c3`，不重問），寫在 LOCAL `local/evidence/tracker-n5-cloud-20261201/r1-rescore/`（`apply.json` 第一輪 `dad64803…b4d8`，第二輪 `bcae07b0…7221`）與 [`tracker_n5_cloud_20261201/rescore_review878/eval.json`](tracker_n5_cloud_20261201/rescore_review878/eval.json)（第一輪 `e990c990…d802`，第二輪 `0af284f7…baa9`）。兩次重跑逐位元組相同。
+依 §7：原結果（§10–§13、`report/tracker/data/n5/eval.json`）**全部保留**。修正後的重算用同一份回答快取（`answers.jsonl` `b863bc9b…16c3`，不重問），寫在 LOCAL `local/evidence/tracker-n5-cloud-20261201/r1-rescore/`（`apply.json` 第一輪 `dad64803…b4d8`，第二輪 `bcae07b0…7221`）與 [`report/tracker/data/n5/rescore_review878/eval.json`](../../report/tracker/data/n5/rescore_review878/eval.json)（第一輪 `e990c990…d802`，第二輪 `0af284f7…baa9`）。兩次重跑逐位元組相同。
 
 **所有判定不變**：A 過、B 過、C 可用、D 未過、E 部分（C1、C3 不過；C2、C4、C5 過）、總判定**部分**。N1+V-raw 仍是部分，N1+oracle 仍只差 C3。
 
@@ -322,7 +322,7 @@ C4、C5 都過，C1、C3 沒過，所以代理判定為**部分**。
 
 - Model / effort: Claude Opus 5.5 / medium（回答者：OpenAI `gpt-6.1-terra`，經 ApiGuard）
 - PR / commits: 見 PR 本文；審查修正見附註 5
-- Files changed: `scripts/evaluation/tracker_n5_cloud.py`, `scripts/evaluation/tracker_n5_cloud_eval.py`, `tests/evaluation/test_tracker_n5_cloud.py`, `docs/evaluation/TRACKER_N5_CLOUD_20261201.md`, `docs/evaluation/tracker_n5_cloud_20261201/eval.json`
+- Files changed: `scripts/evaluation/tracker_n5_cloud.py`, `scripts/evaluation/tracker_n5_cloud_eval.py`, `tests/evaluation/test_tracker_n5_cloud.py`, `docs/evaluation/TRACKER_N5_CLOUD_20261201.md`, `report/tracker/data/n5/eval.json`
 - Commands run and results:
   - `tracker_n5_cloud.py ask --reader openai`：先用 4 個 worker，遭 RATE_LIMIT 拒絕後依 D470 改 2 個接續 → 3,584 VALID／0 ERROR／0 INVALID，4.7074 USD
   - `apply` → N1+V 改了 247 個 tick，N1+V-raw 改了 176 個

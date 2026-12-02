@@ -251,7 +251,7 @@ Q4 和 Q5 不是兩個問題，是同一個問題的兩種讀法：**目標此�
 
 ## 12. 第 0 階段結果與設計重點（2026-11-30）
 
-第 0 階段（D451，[PR #846](https://github.com/Polalalabear/amidst/pull/846)，已合併 `b98434e6`）分析現行規則 B1 在 E8 那 28 段（116 決策點、5,450 可見 tick）的錯誤，並在現行詢問觸發與套用方式下給「完美答案」（用 GT 合成的 oracle，只在評分端）量 Agent 的增益上限：0 推論、0 付費、不渲染。定義、門檻與限制以[預先登記與結果](../evaluation/TRACKER_FIRST_REDESIGN_20261130.md#7-第-0-階段預先登記d451)（該文件 §7–§8）為準，數字在 [`tracker_stage0_20261130/`](../evaluation/tracker_stage0_20261130/) 的 JSON。
+第 0 階段（D451，[PR #846](https://github.com/Polalalabear/amidst/pull/846)，已合併 `b98434e6`）分析現行規則 B1 在 E8 那 28 段（116 決策點、5,450 可見 tick）的錯誤，並在現行詢問觸發與套用方式下給「完美答案」（用 GT 合成的 oracle，只在評分端）量 Agent 的增益上限：0 推論、0 付費、不渲染。定義、門檻與限制以[預先登記與結果](../evaluation/TRACKER_FIRST_REDESIGN_20261130.md#7-第-0-階段預先登記d451)（該文件 §7–§8）為準，數字在 [`report/tracker/data/stage0/`](../../report/tracker/data/stage0/) 的 JSON。
 
 **探索性**：同一批資料、沒有多重比較校正；E3 的 GT 是重建檔（`gt_pinned_to_e8_r1: false`）。它沒有量到本架構任何元件的效果，下表的「重點」是由 B1 的錯誤組成推論出的優先順序。
 
