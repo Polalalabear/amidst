@@ -918,7 +918,15 @@
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "ref": "claude/docs-progress-20261201@b9ef75982f4c3220c5e3206b6ae19c9ae47e5ae3",
       "sha256": "8e8333ad0778f954c7a4696407b002bab25f85fc071ff31f8eee494168d8b7d3",
-      "status": "現行；2026-12-01 補列 #867–#873，#865／#866 移到已完成；登記不等於核准",
+      "status": "已被 D494-PROGRESS 取代",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "D494-PROGRESS",
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "ref": "claude/docs-progress-20261201@9b5f0d98d36e1c8dac523cc7315dfc647f0c66e1",
+      "sha256": "8c2a4d5b98d0e23feebbc15c75d47c1d08a7d787dc37ec724f81820a398c8a9b",
+      "status": "現行；2026-12-01 補列 #874–#897（#898）；登記不等於核准",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     },
     {
@@ -1700,6 +1708,13 @@
       "requires_commit": "15b146ff9d56fc0c4859644149f3f1f743e88d42",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "協調交接 2026-12-01b（#892；合併待使用者在對話同意）：CLAUDE.md「Read in this order」第 1 點改指向 2026-12-01b"
+    },
+    {
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "sha256": "8c2a4d5b98d0e23feebbc15c75d47c1d08a7d787dc37ec724f81820a398c8a9b",
+      "requires_commit": "9b5f0d98d36e1c8dac523cc7315dfc647f0c66e1",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "D494：PROGRESS 補列 #874–#897（#898）：總覽 897 項，#882、#890 移到已完成（#898 authority pin 修正）"
     }
   ]
 }
