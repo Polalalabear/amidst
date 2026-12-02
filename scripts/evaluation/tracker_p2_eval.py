@@ -542,7 +542,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument('--allow-rebuilt-gt', action='store_true')
     ap.add_argument('--f4-report', type=Path)
     ap.add_argument('--n5-run', type=Path, required=True)
-    ap.add_argument('--n3-entry-b', type=Path, help='docs/evaluation/tracker_n3_20261201/entry_b.json (score stage)')
+    ap.add_argument('--n3-entry-b', type=Path, help='report/tracker/data/n3/entry_b.json (score stage)')
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--gates', type=Path, help='LOCAL gates receipt written by tracker_p2.py --entry gates (score stage)')
     ap.add_argument('--log-receipts', type=Path, help='log_receipts.json written by --stage receipts (score stage)')

@@ -9,7 +9,7 @@ Preregistration: issue #873 (copied verbatim into ``docs/evaluation/TRACKER_N5_C
   apply    leave-one-family-out likelihood ratios from K, and the display-override rows N1+V / N1+V-raw (not N3: no belief feedback)
 
   python scripts/evaluation/tracker_n5_cloud.py sample --pack <e8-pack/pack> --evidence local/evidence \
-      --frames-report docs/evaluation/tracker_n6_n5_20261130/frames.json --n1-arms <dir of tracker_n1.py --entry arms> --out <run>
+      --frames-report report/tracker/data/n6/frames.json --n1-arms <dir of tracker_n1.py --entry arms> --out <run>
   python scripts/evaluation/tracker_n5_cloud.py dry-run --out <run> --evidence local/evidence
   python scripts/evaluation/tracker_n5_cloud.py ask --reader openai --out <run> --pack ... --evidence ... --frames-report ...
   python scripts/evaluation/tracker_n5_cloud.py apply --reader openai --out <run> --pack ... --n1-arms <dir> --evidence ...
@@ -779,7 +779,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--pack', type=Path)
     ap.add_argument('--evidence', type=Path)
-    ap.add_argument('--frames-report', type=Path, default=ROOT / 'docs/evaluation/tracker_n6_n5_20261130/frames.json')
+    ap.add_argument('--frames-report', type=Path, default=ROOT / 'report/tracker/data/n6/frames.json')
     ap.add_argument('--n1-arms', type=Path)
     ap.add_argument('--reader', choices=['mock', 'openai'], help='required for ask and apply (review #878, 7b)')
     ap.add_argument('--limit', type=int, help='ask at most this many (technical check: --limit 5)')
