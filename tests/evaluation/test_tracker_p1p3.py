@@ -439,7 +439,7 @@ def test_no_network_or_apiguard_import_and_ledger_unchanged():
     text = (ROOT / 'scripts' / 'evaluation' / 'tracker_p1p3.py').read_text()
     assert 'ApiGuard' not in text and 'openai' not in text.lower().replace('docstring', '') and not banned_imports(text)
     assert banned_imports('import openai')                              # counterexample
-    assert EV.ledger_rows(Path('/nonexistent/usage.jsonl')) == 0
+    assert EV.ledger_rows(Path('/nonexistent/usage.jsonl')) is None      # a missing ledger is not 0 rows (G7 fails on it)
 
 
 def test_dedup_and_extension_are_functions_of_boxes_observations_and_answers_only():
@@ -639,3 +639,173 @@ def test_arm_plans_cover_exactly_the_preregistered_groups():
     assert plans['N1+P1']['null'] and not EV.judged(plans['N1+P1']) and not EV.judged(plans['P3-pos-oracle-full'])
     assert [a for a in plans if EV.judged(plans[a])] == ['P1-oracle', 'P1-oracle-full', 'P3-oracle', 'P3-oracle-full', 'P13-oracle', 'P13-oracle-full']
     assert EV.BUCKETS['P13'] == EV.BUCKETS['P1'] | EV.BUCKETS['P3']
+
+
+# ================================================================================================ review fixes of PR #903 (D481 counterexamples)
+import copy  # noqa: E402
+import random  # noqa: E402
+
+
+def good_a12_report():
+    src = {'passed': True, 'cases': 28, 'p1_acting': True, 'G1_flags_off_equals_n3_differing': [], 'G1b_p3_lr1_equals_n1_differing': [],
+           'G1c_impossible_threshold_equals_n3_differing': [], 'G1d_p13_lr1_equals_p1_lr1_differing': []}
+    return {'schema': P.SCHEMA, 'entry': 'A12', 'gt_read': False, 'passed': True, 'code_sha256': {'a.py': 'h1'}, 'pack_manifest_sha256': 'pk',
+            'n5_cache_sha256': 'n5', 'a12': {n: dict(src) for n in EV.A12_SOURCES}}
+
+
+A12_KW = dict(code={'a.py': 'h1'}, pack_sha='pk', n5_sha='n5', n_cases=28)
+
+
+def test_a12_binding_accepts_a_complete_report_and_refuses_every_gap():
+    assert EV.a12_binding_gate(good_a12_report(), **A12_KW) == []
+    assert EV.a12_binding_gate({'passed': True, 'gt_read': False}, **A12_KW)                      # the bare flag the review used
+    muts = {'schema': lambda r: r.update(schema='x'), 'entry': lambda r: r.update(entry='mock'), 'gt_read': lambda r: r.update(gt_read=True),
+            'code': lambda r: r.update(code_sha256={'a.py': 'h2'}), 'pack': lambda r: r.update(pack_manifest_sha256='zz'),
+            'n5': lambda r: r.update(n5_cache_sha256=None), 'passed': lambda r: r.update(passed=False),
+            'source_missing': lambda r: r['a12'].pop('n5_cache'), 'source_extra': lambda r: r['a12'].update(extra=dict(r['a12']['null'])),
+            'cases27': lambda r: r['a12']['mock'].update(cases=27), 'not_acting': lambda r: r['a12']['null'].update(p1_acting=False),
+            'differing': lambda r: r['a12']['mock'].update(G1_flags_off_equals_n3_differing=['C1']),
+            'source_failed': lambda r: r['a12']['n5_cache'].update(passed=False)}
+    for name, mut in muts.items():
+        r = good_a12_report()
+        mut(r)
+        assert EV.a12_binding_gate(r, **A12_KW), name
+    assert EV.a12_binding_gate(good_a12_report(), **{**A12_KW, 'n_cases': 16})                    # a different case count
+
+
+def test_score_binding_refuses_any_changed_dependency():
+    now = EV.scoring_binding(ROOT, gt_list_sha='g', scorer_sha='s', n5_sha='n')
+    assert 'scripts/evaluation/tracker_n6_eval.py' in now['frozen_sha256'] and all(now['frozen_sha256'].values())
+    doc = {'scoring_binding': copy.deepcopy(now)}
+    assert EV.score_binding_gate(doc, now) == []
+    assert EV.score_binding_gate({}, now) == ['SCORING_BINDING_MISSING']
+    for key, val in (('gt_list_sha256', 'other'), ('scorer_sha256', 'other'), ('n5_cache_sha256', 'other')):
+        assert EV.score_binding_gate(doc, {**now, key: val}) == [f'BINDING_DIFFERS {key}']
+    changed = copy.deepcopy(now)
+    changed['frozen_sha256']['scripts/evaluation/tracker_n6_eval.py'] = '0' * 64                  # label_of lives in this file
+    assert EV.score_binding_gate(doc, changed) == ['BINDING_FROZEN_DIFFERS scripts/evaluation/tracker_n6_eval.py']
+
+
+def test_g0c_b1_totals_gate_detects_a_different_total():
+    want = {'follow_rate': 0.7534, 'lost_s': 138.4}
+    assert EV.b1_totals_gate(dict(want), want) == []
+    assert EV.b1_totals_gate({**want, 'lost_s': 138.6}, want)
+
+
+def test_g1_comparator_reports_an_extra_or_missing_case():
+    one = {'C': {'rows': [1], 'beliefs': [2], 'log': {}}}
+    assert P.same_outputs(one, one, logs=True) == []
+    assert P.same_outputs({}, one, logs=True) == ['CASE_SET_DIFFERS C']
+    assert P.same_outputs(one, {}, logs=True) == ['CASE_SET_DIFFERS C']
+    assert P.same_outputs(one, {**one, 'D': one['C']}, logs=False) == ['CASE_SET_DIFFERS D']
+
+
+def arm_gate_entry(**over):
+    return {'deterministic': True, 'A2_A7_format_failures': {}, 'A10_causal_failures': [], 'A14_failures': [], **over}
+
+
+def test_gates_passed_refuses_g5_g7_a15_and_per_arm_failures():
+    arms = {'X': arm_gate_entry()}
+    assert EV.gates_passed(arms, [], 5, 5)
+    assert not EV.gates_passed({'X': arm_gate_entry(deterministic=False)}, [], 5, 5)               # G5: second replay differs
+    assert not EV.gates_passed(arms, [], 5, 6)                                                    # G7: ledger changed
+    assert not EV.gates_passed(arms, [], None, None)                                              # G7: ledger missing
+    assert not EV.gates_passed(arms, [], 5, None)
+    assert not EV.gates_passed(arms, ['A15_X'], 5, 5)
+    for bad in ({'A2_A7_format_failures': {'C': ['A3_KEYS']}}, {'A10_causal_failures': ['x']}, {'A14_failures': ['x']},
+                {'G1_differs_from_n3': ['C']}, {'G2_differs_from_published': ['TICKS_DIFFER C']}):
+        assert not EV.gates_passed({'X': arm_gate_entry(**bad)}, [], 5, 5), bad
+
+
+def test_ledger_gate_states(tmp_path):
+    assert EV.ledger_rows(tmp_path / 'missing.jsonl') is None and EV.ledger_rows(None) is None
+    f = tmp_path / 'usage.jsonl'
+    f.write_text('{"a":1}\n{"a":2}\n\n')
+    assert EV.ledger_rows(f) == 2
+    assert EV.ledger_gate(2, 2) == [] and EV.ledger_gate(2, 3) and EV.ledger_gate(None, None) == ['LEDGER_MISSING']
+
+
+def tiny_inp(frames):
+    _, res = run(frames, N3.NullSource(), pspec={})
+    rows = [r for r, _ in res]
+    return {'cases': {'CASE': {'cameras': CAMS, 'family': 'F'}}, 'ticks': {'CASE': frames}, 'b1': {'CASE': rows}, 'graph': GRAPH}, rows
+
+
+def test_g6_a12_reports_a_p1_that_does_nothing():
+    plain = [frame(('CAM_A', (0.06 * k, 0.0), BIG), ('CAM_B', (2.2 - 0.04 * k, 0.0), [5.0, 5.0, 95.0, 190.0]), tick=k) for k in range(12)]
+    out = P.a12(tiny_inp(plain)[0], {'null': (N3.NullSource(), {})})['null']
+    assert out['p1_acting'] is False and out['passed'] is False                                  # no nested box: P1 cannot be told from N1
+    out = P.a12(tiny_inp(nested_frames(12))[0], {'null': (N3.NullSource(), {})})['null']
+    assert out['p1_acting'] is True and out['passed'] is True                                    # counterexample's twin: it acts here
+
+
+def test_format_gates_fail_for_a2_a3_a6_samples():
+    inp, rows = tiny_inp(nested_frames(6))
+    tr, out = run(nested_frames(6), N3.NullSource(), pspec={})
+    res = {'CASE': {'rows': copy.deepcopy(rows), 'beliefs': [b for _, b in out], 'log': copy.deepcopy(tr.log)}}
+    assert P.format_gates(inp, res)['A2_A7_format_failures'] == {}
+    r2 = copy.deepcopy(res)
+    r2['CASE']['rows'][3]['tick'] = 99                                                            # A2: ticks differ from the input
+    assert any('A2' in x for x in P.format_gates(inp, r2)['A2_A7_format_failures']['CASE'])
+    r3 = copy.deepcopy(res)
+    r3['CASE']['rows'][2]['tracking']['state'] = 'BOGUS'                                          # A3: not a known state
+    assert any('A3' in x for x in P.format_gates(inp, r3)['A2_A7_format_failures']['CASE'])
+    r6 = copy.deepcopy(res)
+    r6['CASE']['rows'][0]['events'] = []                                                          # A6: no ACQUIRE where B1 has one
+    assert any('A6' in x for x in P.format_gates(inp, r6)['A2_A7_format_failures']['CASE'])
+
+
+def test_a15_catches_an_added_candidate():
+    inp = {'ticks': {'C': nested_frames(3)}}
+    real = P.dedup_nested
+
+    def adding(cands, dets, pp=P.P1P3_PARAMS):
+        kept, dec = real(cands, dets, pp)
+        return kept + [{'camera_id': 'CAM_C', 'detection_id': 'D99', 'ground_xy': [1.0, 1.0], 'score': 0.9, 'colors': ['red']}], dec
+    try:
+        P.dedup_nested = adding
+        assert any('A15_CANDIDATE_ADDED' in x for x in P.check_a15(inp))
+    finally:
+        P.dedup_nested = real
+    assert P.check_a15(inp) == []
+
+
+def test_h5_overall_rate_alone_is_harmful():
+    v = verdict(h5={'decisions': 100, 'wrong': 11, 'target_decisions': 100, 'target_wrong': 5})   # overall 11 % > 10 %, target-involved 5 %
+    assert v['harmful']['H5_wrong_merge_rate_gt_max'] and v['verdict'] == 'HARMFUL'
+    assert not verdict(h5={'decisions': 100, 'wrong': 10, 'target_decisions': 100, 'target_wrong': 10})['harmful']['H5_wrong_merge_rate_gt_max']
+
+
+def test_closure_rule_4_3_changes_when_a_single_group_is_effective():
+    base = {'P1-oracle': 'HARMFUL', 'P1-oracle-full': 'HARMFUL', 'P3-oracle': 'SAME_DIRECTION', 'P3-oracle-full': 'SAME_DIRECTION',
+            'P13-oracle': 'HARMFUL', 'P13-oracle-full': 'HARMFUL'}
+    assert EV.closure(base) == 'CLOSE_INVALID_OR_HARMFUL'
+    p1_ok = {**base, 'P1-oracle': 'SAME_DIRECTION', 'P1-oracle-full': 'EFFECTIVE'}
+    assert EV.closure(p1_ok) == 'ADOPT_ALONE:P1'                                                  # a single effective, non-harmful group
+    assert EV.closure({**p1_ok, 'P1-oracle': 'HARMFUL'}) == 'CLOSE_INVALID_OR_HARMFUL'            # but not when its masked line is harmful
+    good = {k: 'SAME_DIRECTION' for k in base}
+    assert EV.closure({**good, 'P13-oracle-full': 'EFFECTIVE'}) == 'WORTH_A_NEW_PREREGISTRATION_WITH_REAL_ANSWERS'
+    assert EV.closure({**good, 'P13-oracle-full': 'EFFECTIVE', 'P13-oracle': 'HARMFUL'}) == 'CLOSE_INVALID_OR_HARMFUL'
+    assert EV.closure(good) == 'REPORT_GAP_COORDINATOR_DECIDES'
+    assert EV.closure({**good, 'P13-oracle-full': 'NO_GAIN'}) == 'CLOSE_INVALID_OR_HARMFUL'
+
+
+def test_bootstrap_unit_seed_and_count_are_the_frozen_ones():
+    # 16 families with 1-3 cases each; different differences and denominators per case (fixed pseudo-random fixture)
+    rng = random.Random(5)
+    spec = {f'F{i}': [(rng.randint(-15, 40), rng.randint(40, 130)) for _ in range(1 + i % 3)] for i in range(16)}
+    inp = {'cases': {f'{f}-{i}': {'family': f} for f, v in spec.items() for i in range(len(v))}}
+    base = {f'{f}-{i}': per_case(50, visible=den) for f, v in spec.items() for i, (_, den) in enumerate(v)}
+    arm = {f'{f}-{i}': per_case(50 + d, visible=den) for f, v in spec.items() for i, (d, den) in enumerate(v)}
+    d = EV.paired(FakeS, inp, arm, base)
+    assert (d['follow_num'], d['follow_den']) == (sum(x[0] for v in spec.values() for x in v), sum(x[1] for v in spec.values() for x in v))
+    clusters = {f: sorted((dc, den, 0, 0) for dc, den in v) for f, v in spec.items()}
+    rate = lambda vs: sum(x[0] for v in vs for x in v) / sum(x[1] for v in vs for x in v)       # noqa: E731
+    assert d['follow_ci'] == E3S.cluster_bootstrap(clusters, rate, 2000, 660)
+    assert d['follow_ci'] != E3S.cluster_bootstrap(clusters, rate, 2000, 661)                      # a different seed gives other end points
+    assert d['follow_ci'] != E3S.cluster_bootstrap(clusters, rate, 1999, 660)                      # so does a different count
+    per_case_clusters = {f'{f}-{i}': [x] for f, v in clusters.items() for i, x in enumerate(v)}
+    assert d['follow_ci'] != E3S.cluster_bootstrap(per_case_clusters, rate, 2000, 660)             # sampling whole cases would differ
+    assert d['follow_ci'] == FIXED_FOLLOW_CI
+
+FIXED_FOLLOW_CI = [0.05928543384373773, 0.22828507795100222]

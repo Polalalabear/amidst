@@ -49,7 +49,8 @@ SCHEMA = 'amidst.tracker-p1p3.eval.v1'
 CODE_FILES = (('scripts/evaluation/tracker_p1p3_eval.py', 'scripts/evaluation/tracker_n3_eval.py', 'scripts/evaluation/tracker_n1_eval.py',
                'scripts/evaluation/tracker_lost_decomp.py') + P.CODE_FILES + T.CODE_FILES)
 DOC = 'docs/evaluation/TRACKER_P1P3_20261201.md'
-ENTRY_B_N3 = 'docs/evaluation/tracker_n3_20261201/entry_b.json'
+ENTRY_B_N3 = 'report/tracker/data/n3/entry_b.json'            # moved unchanged by #891 (SHA-256 as frozen in §9)
+A12_SOURCES = ('null', 'mock', 'mock_measured_latency', 'mock_zero_latency', 'n5_cache')
 
 # §9: frozen inputs (SHA-256), checked by G3
 FROZEN = {
@@ -136,9 +137,70 @@ def baseline_gate(now: dict, ref: dict) -> list[str]:
     return bad
 
 
-def ledger_rows(path: Path) -> int:
-    p = Path(path)
-    return len([x for x in p.read_text('utf-8').splitlines() if x.strip()]) if p.is_file() else 0
+def ledger_rows(path: Path | None) -> int | None:
+    """Rows of the ApiGuard ledger; ``None`` when it is missing (G7 then fails: an absent ledger proves nothing)."""
+    p = Path(path) if path else None
+    return len([x for x in p.read_text('utf-8').splitlines() if x.strip()]) if p and p.is_file() else None
+
+
+def ledger_gate(before: int | None, after: int | None) -> list[str]:
+    """G7: no paid call. Missing ledger or a changed row count fails."""
+    if before is None or after is None:
+        return ['LEDGER_MISSING']
+    return [] if before == after else [f'LEDGER_ROWS_CHANGED {before} -> {after}']
+
+
+def b1_totals_gate(got: dict, want: dict) -> list[str]:
+    """G0c: the reproduced B1 totals against the frozen E8 r1 values."""
+    return [] if got == want else [f'G0C_B1_TOTALS_DIFFER {got} != {want}']
+
+
+def a12_binding_gate(report: dict, *, code: dict, pack_sha: str, n5_sha: str, n_cases: int) -> list[str]:
+    """The A12 report must belong to this code, pack and N5 cache and cover every source on all cases (a bare passed flag is refused)."""
+    bad = []
+    if report.get('schema') != P.SCHEMA:
+        bad.append('A12_SCHEMA')
+    if report.get('entry') != 'A12':
+        bad.append('A12_ENTRY')
+    if report.get('gt_read') is not False:
+        bad.append('A12_GT_READ')
+    if report.get('code_sha256') != code:
+        bad.append('A12_CODE_SHA')
+    if report.get('pack_manifest_sha256') != pack_sha:
+        bad.append('A12_PACK_SHA')
+    if report.get('n5_cache_sha256') != n5_sha:
+        bad.append('A12_N5_CACHE_SHA')
+    srcs = report.get('a12') if isinstance(report.get('a12'), dict) else {}
+    if sorted(srcs) != sorted(A12_SOURCES):
+        bad.append(f'A12_SOURCES {sorted(srcs)}')
+    for name in A12_SOURCES:
+        v = srcs.get(name) or {}
+        if not (v.get('passed') is True and v.get('cases') == n_cases and v.get('p1_acting') is True
+                and not (v.get('G1_flags_off_equals_n3_differing') or v.get('G1b_p3_lr1_equals_n1_differing')
+                         or v.get('G1c_impossible_threshold_equals_n3_differing') or v.get('G1d_p13_lr1_equals_p1_lr1_differing'))):
+            bad.append(f'A12_SOURCE_NOT_PASSED {name}')
+    if report.get('passed') is not True:
+        bad.append('A12_NOT_PASSED')
+    return bad
+
+
+def scoring_binding(root: Path, *, gt_list_sha: str, scorer_sha: str, n5_sha: str) -> dict:
+    """Everything the scoring side depends on besides ``CODE_FILES``: the frozen files (``label_of`` lives in ``tracker_n6_eval.py``),
+    the approved GT list, the pinned scorer and the N5 cache. Written into gates.json and compared again by the score stage."""
+    return {'frozen_sha256': {rel: hashlib.sha256((Path(root) / rel).read_bytes()).hexdigest() if (Path(root) / rel).is_file() else None
+                              for rel in sorted(FROZEN)},
+            'gt_list_sha256': gt_list_sha, 'scorer_sha256': scorer_sha, 'n5_cache_sha256': n5_sha}
+
+
+def score_binding_gate(gates_doc: dict, now: dict) -> list[str]:
+    """Score entry: every item of the binding written by the gates stage must be unchanged (and the binding must exist)."""
+    was = gates_doc.get('scoring_binding')
+    if not isinstance(was, dict):
+        return ['SCORING_BINDING_MISSING']
+    bad = [f'BINDING_FROZEN_DIFFERS {rel}' for rel in sorted(set(now['frozen_sha256']) | set(was.get('frozen_sha256', {})))
+           if now['frozen_sha256'].get(rel) != was.get('frozen_sha256', {}).get(rel)]
+    bad += [f'BINDING_DIFFERS {k}' for k in ('gt_list_sha256', 'scorer_sha256', 'n5_cache_sha256') if now[k] != was.get(k)]
+    return bad
 
 
 # ------------------------------------------------------------------------------------------------ paired statistics (§4.2)
@@ -161,11 +223,28 @@ def paired(S, inp: dict, arm_cases: dict, base_cases: dict) -> dict:
     def total(idx):
         return lambda vs: sum(sum(x[i] for i in idx) for v in vs for x in v)
     num, den = sum(x[0] for x in allv), sum(x[1] for x in allv)
-    ci = lambda stat: S.cluster_bootstrap(cl, stat)             # noqa: E731
+    ci = lambda stat: S.cluster_bootstrap(cl, stat, CONSTS['bootstrap_n'], CONSTS['bootstrap_seed'])   # noqa: E731
     return {'follow_num': num, 'follow_den': den, 'follow_ci': ci(rate),
             'd_correct': num, 'd_wrong': sum(x[2] for x in allv), 'd_false_lock': sum(x[3] for x in allv),
             'd_errors': sum(x[2] + x[3] for x in allv),
             'wrong_ci': ci(total((2,))), 'false_lock_ci': ci(total((3,))), 'errors_ci': ci(total((2, 3)))}
+
+
+def closure(verdicts: dict) -> str:
+    """§4.3 (decision rule, handed to the coordinator, not automatic). ``verdicts``: arm name -> verdict of the six judged arms.
+    A group is adoptable alone only if its oracle-full verdict is EFFECTIVE and its masked line is not HARMFUL."""
+    v = lambda g, line: verdicts.get(f'{g}{line}')                                  # noqa: E731
+    if v('P13', '-oracle-full') == 'EFFECTIVE' and v('P13', '-oracle') != 'HARMFUL':
+        return 'WORTH_A_NEW_PREREGISTRATION_WITH_REAL_ANSWERS'
+    if v('P13', '-oracle-full') == 'HARMFUL' or v('P13', '-oracle') == 'HARMFUL':
+        alone = [g for g in ('P1', 'P3') if v(g, '-oracle-full') == 'EFFECTIVE' and v(g, '-oracle') != 'HARMFUL']
+        if alone:
+            return 'ADOPT_ALONE:' + '+'.join(alone)
+    if any(x == 'HARMFUL' for x in verdicts.values()) or v('P13', '-oracle-full') == 'NO_GAIN':
+        return 'CLOSE_INVALID_OR_HARMFUL'
+    if v('P13', '-oracle-full') == 'SAME_DIRECTION':
+        return 'REPORT_GAP_COORDINATOR_DECIDES'
+    return 'UNDECIDED'
 
 
 def rate_fraction(num: int, den: int) -> Fraction | None:
@@ -307,8 +386,8 @@ def open_stage0(a) -> dict:
     regime_of = T.regimes(inp)
     b1 = T.score_group(S, inp, inp['b1'], regime_of)
     got = {k: b1['totals'][k] for k in T.E8_B1}
-    if got != T.E8_B1:
-        raise SystemExit(f'G0C_B1_TOTALS_DIFFER {got} != {T.E8_B1}')
+    if b1_totals_gate(got, T.E8_B1):
+        raise SystemExit(b1_totals_gate(got, T.E8_B1)[0])
     g0d = None
     if rebuilt:
         report = json.loads(T.read_pinned(a.f4_report, T.F4_REPORT_SHA, 'G0D_F4_REPORT_PIN_MISMATCH'))
@@ -338,6 +417,13 @@ def dump_arm(out_dir: Path, arm: str, res: dict) -> dict:
     return cases
 
 
+def gates_passed(arms: dict, a15: list, ledger_before: int | None, ledger_after: int | None) -> bool:
+    """Every per-arm gate (G5 determinism, A2-A7, A10, A14, G1, G2), A15 and G7."""
+    return (not a15 and not ledger_gate(ledger_before, ledger_after) and all(
+        v['deterministic'] and not v['A2_A7_format_failures'] and not v['A10_causal_failures'] and not v['A14_failures']
+        and not v.get('G1_differs_from_n3') and not v.get('G2_differs_from_published') for v in arms.values()))
+
+
 def stage_gates(a) -> int:
     code = {p: T.sha_file(ROOT / p) for p in CODE_FILES}
     require_pinned(CONSTS)
@@ -345,12 +431,13 @@ def stage_gates(a) -> int:
     frozen_bad = frozen_hash_gate(ROOT, FROZEN)
     if frozen_bad:
         raise SystemExit(f'G3_FROZEN_HASH_MISMATCH {frozen_bad}')
-    a12 = json.loads(Path(a.a12_report).read_bytes())
-    if not a12.get('passed') or a12.get('gt_read') is not False:
-        raise SystemExit('A12_REPORT_NOT_PASSED')
     ctx = open_stage0(a)
     S, inp, n_inp, gt_actors, ticks = ctx['S'], ctx['inp'], ctx['n_inp'], ctx['gt_actors'], ctx['ticks']
     cache = N3.CacheSource(a.n5_run)
+    a12_bad = a12_binding_gate(json.loads(Path(a.a12_report).read_bytes()), code={f: T.sha_file(ROOT / f) for f in P.CODE_FILES},
+                               pack_sha=T.PACK_MANIFEST_SHA, n5_sha=cache.sha256, n_cases=len(inp['cases']))
+    if a12_bad:
+        raise SystemExit(f'A12_REPORT_NOT_BOUND {a12_bad}')
     regime_of = ctx['regime_of']
     ref = json.loads(Path(ROOT / ENTRY_B_N3).read_bytes())['oracle_reference']
     plans = arm_plans()
@@ -373,13 +460,12 @@ def stage_gates(a) -> int:
     a15 = P.check_a15(n_inp)
     ledger_after = ledger_rows(a.ledger)
     gates.update({'A15_failures': a15, 'G7_ledger_rows_before': ledger_before, 'G7_ledger_rows_after': ledger_after})
-    passed = (not a15 and ledger_before == ledger_after and all(
-        v['deterministic'] and not v['A2_A7_format_failures'] and not v['A10_causal_failures'] and not v['A14_failures']
-        and not v.get('G1_differs_from_n3') and not v.get('G2_differs_from_published') for v in arms.values()))
+    passed = gates_passed(arms, a15, ledger_before, ledger_after)
     if code != {p: T.sha_file(ROOT / p) for p in CODE_FILES}:
         raise SystemExit('CODE_CHANGED_DURING_RUN')
     doc = {'schema': SCHEMA, 'stage': 'gates', 'identity': 'UNCONFIRMED', 'passed': passed, 'gates': gates, 'arms': arms,
            'code_sha256': code, 'n5_cache_sha256': cache.sha256, 'gt_source_by_case': ctx['inp']['gt_source_by_case'],
+           'scoring_binding': scoring_binding(ROOT, gt_list_sha=inp['gt_list_sha256'], scorer_sha=T.F4.SCORER_SHA, n5_sha=cache.sha256),
            'gt_pinned_to_e8_r1': ctx['gt_set'] == 'original', 'constants': CONSTS, 'p1p3_parameters': P.P1P3_PARAMS}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(doc, sort_keys=True, indent=1, allow_nan=False) + '\n')
@@ -411,6 +497,11 @@ def stage_score(a) -> int:
         raise SystemExit('GATES_NOT_PASSED_OR_CODE_DIFFERS')
     ctx = open_stage0(a)
     S, inp, n_inp, gt_actors, ticks = ctx['S'], ctx['inp'], ctx['n_inp'], ctx['gt_actors'], ctx['ticks']
+    frozen_bad = frozen_hash_gate(ROOT, FROZEN)
+    binding_bad = score_binding_gate(gates, scoring_binding(ROOT, gt_list_sha=inp['gt_list_sha256'], scorer_sha=T.F4.SCORER_SHA,
+                                                            n5_sha=N3.CacheSource(a.n5_run).sha256))
+    if frozen_bad or binding_bad:
+        raise SystemExit(f'SCORING_BINDING_MISMATCH {frozen_bad} {binding_bad}')
     b1, b1_counts, regime_of = ctx['b1'], ctx['b1_counts'], ctx['regime_of']
     plans = arm_plans()
     n1 = N.run_all(n_inp)
@@ -490,6 +581,7 @@ def stage_score(a) -> int:
     b1_doc = {**{k: b1[k] for k in ('totals', 'per_case', 'per_family')}, 'ticks': b1_counts['total'],
               'seconds': {**E6.seconds_of(b1_counts['total']),
                           'wrong_plus_false_lock_s': T.seconds(b1_counts['total']['wrong'] + b1_counts['total']['false_lock'])}}
+    meta['closure_4_3'] = closure({arm: d['judgement']['verdict'] for arm, d in out_arms.items() if d.get('judged_as_main')})
     N1E.dump(a.out / 'results.json', {**meta, 'b1': b1_doc, 'n1': res['N1'], 'arms': out_arms})
     print(json.dumps({arm: {'follow': d['totals']['follow_rate'], 'verdict': d.get('judgement', {}).get('verdict')}
                       for arm, d in out_arms.items()}, indent=1, sort_keys=True))

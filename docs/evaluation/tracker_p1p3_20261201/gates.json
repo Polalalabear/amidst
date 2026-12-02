@@ -1791,8 +1791,8 @@
   "scripts/evaluation/tracker_n3.py": "580171df7f0308fcf3fbb224f1fe6fddb54fec852aafbc76fe34fc53fb8bdf1c",
   "scripts/evaluation/tracker_n3_eval.py": "035ebd7b2f8f94451feedf29b44667b34b7fa0739e81008c1d5d2ebddf84d618",
   "scripts/evaluation/tracker_n6_appearance.py": "37bdf9f88fb8393ae55a652d4ab17b0ee6ffa4d15372dd4f67f4220bd5f64998",
-  "scripts/evaluation/tracker_p1p3.py": "e7c395d1b8967365a33e0f9b5a14763ba22f33d972f68a3e4c1329f7d17bb214",
-  "scripts/evaluation/tracker_p1p3_eval.py": "95dd057e7ae90d78d5e184543d6a7f76610a39a177a6ee93028299b252014817",
+  "scripts/evaluation/tracker_p1p3.py": "5d3bcf16ce9d88e6bdecbd1c3eaff31a22d0e9b82f69b05304b60746f5031e04",
+  "scripts/evaluation/tracker_p1p3_eval.py": "b871a4a0f75597f2a5365bc6890913d4a9d0ec98bd15e636d34ac9dbb23242dc",
   "scripts/evaluation/tracker_stage0.py": "edbd6c3487e6eaeff76fbd23707c69311be3e2e41e9fb8f8ad823cfc0536b022",
   "src/amidst/evaluation/e8_handoff.py": "2385ab423d576e2a3663ac515259a8adfe32f2d57aabb5da81f87044d0266e84",
   "src/amidst/evaluation/e8_requests.py": "c5ee559dbd82f0e63cbaab03a8445825b283796f2e56f11fb80c2b8f819ad828",
@@ -1841,7 +1841,7 @@
   "G3_frozen_hashes_checked": 8,
   "G7_ledger_rows_after": 12736,
   "G7_ledger_rows_before": 12736,
-  "a12_report_sha256": "6e7844d02299319bf3ea098f06532b7446f21957f0a1e627cd6986d7224d1701"
+  "a12_report_sha256": "ffabd493bf69de83c7a222a8b6b167e68d669f9fa7a602cc10e7e39aceb3305d"
  },
  "gt_pinned_to_e8_r1": false,
  "gt_source_by_case": {
@@ -1897,5 +1897,24 @@
  },
  "passed": true,
  "schema": "amidst.tracker-p1p3.eval.v1",
+ "scoring_binding": {
+  "frozen_sha256": {
+   "report/tracker/data/n3/entry_b.json": "c472a723edd548a6d0337bfaa59fee518f57f45c28f734bb9961014e66edac08",
+   "scripts/evaluation/tracker_n1.py": "9f07a26dc65540cfc8ec401fd3f6f0f3d40b41af6e76e31ece20025e5fa6165c",
+   "scripts/evaluation/tracker_n1_eval.py": "70a9c569254b69f298b7615c5cef1e6126e4aa18deaea962fe41e23182add3e7",
+   "scripts/evaluation/tracker_n3.py": "580171df7f0308fcf3fbb224f1fe6fddb54fec852aafbc76fe34fc53fb8bdf1c",
+   "scripts/evaluation/tracker_n3_eval.py": "035ebd7b2f8f94451feedf29b44667b34b7fa0739e81008c1d5d2ebddf84d618",
+   "scripts/evaluation/tracker_n6_appearance.py": "37bdf9f88fb8393ae55a652d4ab17b0ee6ffa4d15372dd4f67f4220bd5f64998",
+   "scripts/evaluation/tracker_n6_eval.py": "3d9ecc2a9a71247b8f8fcdfbde90fc6b3c2a4a78cec553eed73ed95ced736006",
+   "scripts/evaluation/tracker_stage0.py": "edbd6c3487e6eaeff76fbd23707c69311be3e2e41e9fb8f8ad823cfc0536b022"
+  },
+  "gt_list_sha256": "d29f30614cbf9c65d424715fce03ede8d892c3517b0df65bffc505104d1bfb69",
+  "n5_cache_sha256": {
+   "answers.jsonl": "b863bc9b1a7fc2a7101969eee4dbf352ab18eedf9c6024d79beb690cc29316c3",
+   "apply.json": "cec1a3b19b20e260ef3efadb729993a8e18edb9d01d074727863bdb14bbbf247",
+   "pairs.json": "f8efd93e5d8c3a9582696343d656f42e90aa9766e8773fbeeb23b6907d6db048"
+  },
+  "scorer_sha256": "acacce396f27e0d7c8bf03d527b22272f2622376ed4a43ae6db0842353f87d08"
+ },
  "stage": "gates"
 }
