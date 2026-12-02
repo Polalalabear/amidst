@@ -8,7 +8,7 @@ Draft [#623](https://github.com/Polalalabear/amidst/pull/623)，head `9f3871f902
 
 ## B3：指定 main 換 pin gate
 
-交付commit `eafe94851a2a3b24ff2ac91d01e114b1f6b53d4f`。完整收據與命令見 [GATE_PIN_20261124.md](../archive/operations/GATE_PIN_20261124.md)。獨立clone detached `ada45f31`，預定port8797。workbench Node579 passed；LIVE Node148 passed／2 skipped；Python289 passed／1 skipped／1 failed（磁碟）。Dependency與服務啟動失敗，後續HTTP／browser／Agent檢查未跑，RESULT逐行FAIL。**整體FAIL，不能換pin。**付費呼叫0。
+交付commit `eafe94851a2a3b24ff2ac91d01e114b1f6b53d4f`。完整收據與命令見 GATE_PIN_20261124.md（已刪除，見 `docs/index/CLEANUP_LEDGER.md` §6）。獨立clone detached `ada45f31`，預定port8797。workbench Node579 passed；LIVE Node148 passed／2 skipped；Python289 passed／1 skipped／1 failed（磁碟）。Dependency與服務啟動失敗，後續HTTP／browser／Agent檢查未跑，RESULT逐行FAIL。**整體FAIL，不能換pin。**付費呼叫0。
 
 ## C1：E5 原數字摘錄
 

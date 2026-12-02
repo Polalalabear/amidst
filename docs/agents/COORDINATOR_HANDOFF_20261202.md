@@ -3,7 +3,7 @@
 > 寫入者：Claude Opus 5.5（協調對話，2026-12-01c 接手者）。使用者 2026-12-02 因 context 與額度將盡要求交接。**新的協調對話全程用繁體中文回覆**（D255）。
 > 下一個決策號：**D499**。D490–D498 都在 [#93](https://github.com/Polalalabear/amidst/issues/93) 留言；更新紀錄追加到 #674。
 > 快照：`main` @ `59c1dca1`（#899）；8785 pin `a4888754`（2026-12-01 晚使用者重啟後兩個 200）。
-> 上一份：[`COORDINATOR_HANDOFF_20261201c.md`](COORDINATOR_HANDOFF_20261201c.md)（PR #896 → `ab8322df`）。
+> 上一份：`COORDINATOR_HANDOFF_20261201c.md`（PR #896 → `ab8322df`；已刪，見 `docs/index/CLEANUP_LEDGER.md` §6）。
 
 ## 0. 先讀
 

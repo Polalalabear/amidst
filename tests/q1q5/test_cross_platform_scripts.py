@@ -4,7 +4,6 @@ Tests:
 1. scripts/ensure_env.py
 2. scripts/verify_clean_clone.py
 3. scripts/build_office_synthetic_fixture.py (test-only JSON, pins and no-clobber)
-4. start_all_demo.ps1 (-CheckOnly mode and validation)
 """
 from __future__ import annotations
 
@@ -12,7 +11,6 @@ import os
 import hashlib
 import json
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 from collections import namedtuple
@@ -381,47 +379,3 @@ def test_build_office_synthetic_fixture_cli(tmp_path: Path) -> None:
     assert receipt["status"] == "PASS"
     assert receipt["gt_read"] is False
     assert (tmp_path / "scene_manifest.json").is_file()
-
-
-# ---------------------------------------------------------------------------
-# 4. Tests for start_all_demo.ps1
-# ---------------------------------------------------------------------------
-
-@pytest.mark.skipif(shutil.which("powershell") is None, reason="PowerShell not available on this host")
-def test_start_all_demo_ps1_check_only_rejects_missing_assets(tmp_path: Path) -> None:
-    ps_script = REPO_ROOT / "start_all_demo.ps1"
-    assert ps_script.is_file()
-
-    cmd = [
-        "powershell",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-File",
-        str(ps_script),
-        "-CheckOnly",
-        "-Python", sys.executable,
-        "-P1Bundle", str(tmp_path / "missing-p1"),
-        "-CX7Root", str(tmp_path / "missing-cx7"),
-    ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
-    assert proc.returncode != 0
-    assert "Pre-flight checks passed successfully" not in proc.stdout
-
-
-@pytest.mark.skipif(shutil.which("powershell") is None, reason="PowerShell not available on this host")
-def test_start_all_demo_ps1_duplicate_ports() -> None:
-    ps_script = REPO_ROOT / "start_all_demo.ps1"
-    cmd = [
-        "powershell",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-File",
-        str(ps_script),
-        "-CheckOnly",
-        "-PortRec",
-        "8765",
-        "-PortLive",
-        "8765",
-    ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
-    assert proc.returncode != 0

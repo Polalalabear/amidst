@@ -1193,7 +1193,7 @@ S15 & PR \#490 描述「實際產出」與「Deviations」（head \code{ebc6d3f}
 S16 & 大問題 C（\#486）勾選清單（\#456 W-A14 GitHub Actions），\url{https://github.com/Polalalabear/amidst/issues/486}；\#93 協調清單留言 6719482435「D. 驗收之後」 \\
 S17 & 模型版本：RT-DETR 權重 SHA-256 取自 \code{configs/q1q5/r004_production_v1.json}@\code{1fdc1a4}（\code{weights_file_sha256}）與 S11 的 \code{D131_417_DEMO_DEFAULT_RESULTS.md}@\code{a786bde}；Qwen3 1.7B digest 取自 \code{docs/history/QWEN3_UNTRUNCATED_DIAGNOSTIC_20261025.json}@\code{1fdc1a4}（\code{model_digest}） \\
 S18 & \#93 決策 D147（2026-11-09）留言 6730595312，\url{https://github.com/Polalalabear/amidst/issues/93\#issuecomment-6730595312}；前端修正 \code{claude/ui-d139}@\code{8a45bea}（PR \#493） \\
-S19 & 人工參考 \code{configs/evaluation/d147_human_reference_v1.json}、評估程式 \code{src/amidst/evaluation/track_recall.py} 與 \code{scripts/eval_d147_recall.py}@\code{dceeb7c}；輸出 \code{docs/research/experiment_record/data/d147_recall_eval.json}；索引 A4-1 \code{1a6bfa20}…、B4-1 \code{24944adf}…（\code{content_sha256}） \\
+S19 & 人工參考 \code{configs/evaluation/d147_human_reference_v1.json}、評估程式 \code{src/amidst/evaluation/track_recall.py} 與 \code{scripts/eval_d147_recall.py}@\code{dceeb7c}；輸出 \code{report/experiment-record/data/d147_recall_eval.json}；索引 A4-1 \code{1a6bfa20}…、B4-1 \code{24944adf}…（\code{content_sha256}） \\
 S20 & PR \#498 描述與 \code{src/amidst/q1q5/cross_camera_demo.py}（\code{associate()}）@\code{9fade4a89d05eba3579625cf7355bc291a2fb07a}，\url{https://github.com/Polalalabear/amidst/pull/498}（Draft、未合併，2026-11-09 讀取）；D150 雙指標與測試數字取自描述 \\
 S21 & PR \#498 審查（Sonnet 5.5／high）\url{https://github.com/Polalalabear/amidst/pull/498\#pullrequestreview-5821500771}，P3-3 與時段抽查 \\
 S22 & \#93 決策 D149 留言 6731335622，\url{https://github.com/Polalalabear/amidst/issues/93\#issuecomment-6731335622} \\
@@ -1259,7 +1259,7 @@ python -B scripts/check_architecture_guard.py \
   --base 796cc176cd40bedbfe701b95192d3c8679755aa9
 \end{verbatim}
 \end{small}
-本紀錄本身的編譯：\code{docs/research/experiment_record/build.sh}。
+本紀錄本身的編譯：\code{report/experiment-record/build.sh}。
 
 %---------------------------------------------------------------------
 \section{可重現性對照表}\label{app:repro}

@@ -213,3 +213,76 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 | Codex 的系統 TMPDIR 工作目錄 | 未動，留給 Codex 自己清 | 不入庫 | 約 2.5 GB | — | 未處理（UNKNOWN） |
 
 說明：上傳與刪除都有使用者在對話中的明確同意（D441）。本表只記錄「已做」的事實；未驗證的重建與大小以 UNKNOWN 標示。
+
+## 6. 2026-12-02 repo 整理第一批（D504，#889）
+
+使用者授權（[D504](https://github.com/Polalalabear/amidst/issues/93#issuecomment-7342937696)）：舊交接與過時版本直接刪除、不封存；內容可由列出的最後 commit 取回（`git show <SHA>:<路徑>`）。留下的連結一律改成文字加「已刪除，見本帳本 §6」。
+
+### 6.1 刪除（41 檔）
+
+| 原路徑 | 最後 commit | 原因 | 決策 |
+| --- | --- | --- | --- |
+| `docs/agents/COORDINATOR_HANDOFF_20261127b.md` | `ceaf43c2` | 舊交接，已被 `COORDINATOR_HANDOFF_20261202.md` 取代（現行狀態在 #93） | D504 |
+| `docs/agents/COORDINATOR_HANDOFF_20261127c.md` | `ceaf43c2` | 舊交接，已被 `COORDINATOR_HANDOFF_20261202.md` 取代（現行狀態在 #93） | D504 |
+| `docs/agents/COORDINATOR_HANDOFF_20261128.md` | `8a31e8ad` | 舊交接，已被 `COORDINATOR_HANDOFF_20261202.md` 取代（現行狀態在 #93） | D504 |
+| `docs/agents/COORDINATOR_HANDOFF_20261129.md` | `5c88b2e5` | 舊交接，已被 `COORDINATOR_HANDOFF_20261202.md` 取代（現行狀態在 #93） | D504 |
+| `docs/agents/COORDINATOR_HANDOFF_20261129b.md` | `64ff4a2e` | 舊交接，已被 `COORDINATOR_HANDOFF_20261202.md` 取代（現行狀態在 #93） | D504 |
+| `docs/agents/COORDINATOR_HANDOFF_20261130.md` | `c4952e54` | 舊交接，已被 `COORDINATOR_HANDOFF_20261202.md` 取代（現行狀態在 #93） | D504 |
+| `docs/agents/COORDINATOR_HANDOFF_20261130b.md` | `7a048230` | 舊交接，已被 `COORDINATOR_HANDOFF_20261202.md` 取代（現行狀態在 #93） | D504 |
+| `docs/agents/COORDINATOR_HANDOFF_20261130c.md` | `66e8ef5f` | 舊交接，已被 `COORDINATOR_HANDOFF_20261202.md` 取代（現行狀態在 #93） | D504 |
+| `docs/agents/COORDINATOR_HANDOFF_20261201.md` | `7201500a` | 舊交接，已被 `COORDINATOR_HANDOFF_20261202.md` 取代（現行狀態在 #93） | D504 |
+| `docs/agents/COORDINATOR_HANDOFF_20261201b.md` | `6d9b9111` | 舊交接，已被 `COORDINATOR_HANDOFF_20261202.md` 取代（現行狀態在 #93） | D504 |
+| `docs/agents/COORDINATOR_HANDOFF_20261201c.md` | `b051277e` | 舊交接，已被 `COORDINATOR_HANDOFF_20261202.md` 取代（現行狀態在 #93） | D504 |
+| `docs/archive/engineering/CONTROLLED_SCENE_BACKEND_BATCH2_20261020.md` | `3a85addd` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/engineering/CONTROLLED_SCENE_BACKEND_FIRST_BATCH_20261018.md` | `3a85addd` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/engineering/WORKBENCH_AUDITORIUM_DISPLAY_REPAIR.md` | `3a85addd` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/engineering/WORKBENCH_OFFICE_DEMO_VISUAL_ACCEPTANCE.md` | `3a85addd` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/office/K1_BLOCKERS_DECISION_20261016.md` | `54265f03` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/office/OFFICE_DEMO_MVP.md` | `54265f03` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/office/OFFICE_DEMO_SCRIPT.md` | `54265f03` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/office/OFFICE_DEMO_TASKS.md` | `54265f03` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/operations/AC1_AC8_PIN_5727FC9A_20261127.md` | `1f0d6518` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/operations/CLAUDE_INITIAL_HANDOFF.md` | `3a85addd` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/operations/D131_459_MAC_CORE_PREVIEW.md` | `3a85addd` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/operations/D131_464_LOCAL_REVIEW_PAGE.md` | `3a85addd` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/operations/D139_CLASS_COUNTS_AND_REVIEW_20261108.md` | `3a85addd` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/operations/DEMO_8785_PIN_85bdf6ce_20261129.md` | `1f0d6518` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/operations/DEMO_8785_RESTART_20261129.md` | `1f0d6518` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/operations/DEMO_8785_UPDATE_PLAN_20261115.md` | `1f0d6518` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/operations/DEMO_PIN_GATE_D422_20261129.md` | `1f0d6518` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/operations/DEMO_UI_F_BROWSER_COMPOSITION_20261102.json` | `3a85addd` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/operations/DEMO_UI_F_LIVE_TRACKING_20261102.md` | `3a85addd` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/operations/FEAT5_UIF_INTEGRATION_20261103.md` | `3a85addd` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/operations/FEAT6_RESPONSE_V2_INTEGRATION_20261102.md` | `3a85addd` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/operations/GATE_PIN_20261124.md` | `1f0d6518` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/operations/LOCAL_FOLDER_FINALIZE_20261115.md` | `16c796ee` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/operations/PR487_REVIEW_FIXES_20261108.md` | `3a85addd` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/operations/TEAM_EVAL_PACK_20261102.md` | `3a85addd` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/operations/UI05_P1_SCOPE_AUDIT_20261102.json` | `3a85addd` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/archive/operations/UI05_P1_SCOPE_DIAGNOSIS_20261102.md` | `3a85addd` | 封存文件，src／scripts／tests／frontend／configs／.github 都沒有引用（逐檔 `git grep` 確認）；內容留在 git 歷史 | D504 |
+| `docs/operations/DOCS_CLEANUP_HANDOFF_20261127.md` | `27c33afc` | 2026-11-27 的文件整理交接，已執行完畢，被本帳本取代 | D504 |
+| `docs/report/CH5_CONCLUSION_DRAFT.md` | `b5cb6748` | 舊課程報告第五章草稿；WP5 數字（0.854、10.7%、20.0%、35.6%、2.96）已在 `report/experiment-record/` 與 `docs/evaluation/E5_NUMBERS_TABLE_20261124.md`；入口改指 `report/paper/README.md` | D504 |
+| `docs/history/CLEANUP_EXECUTE_D163.sh` | `1eba6b21` | 一次性清理腳本，D163 清理已執行完畢，只有 `CLEANUP_GATE_D163.md` 文字提到 | D504 |
+
+保留的例外：`docs/archive/ARCHIVE_20261027.md`；`docs/archive/office/OFFICE_DEMO_PLAN_20261101.md`（authority pin）；`docs/archive/operations/DEMO_RUNBOOK_20261104.md`（`start_all_demo.command`、`EVENT_NAMES.md`、artifact ledger 引用）；`docs/archive/operations/DEMO_8785_UPDATE_PLAN_20261117.md` 與 `demo_update_20261117/receipt.json`（`scripts/demo_update_receipt.mjs`、`schema_registry_v1.json`、`demo_dependencies_manifest_v1.json` 引用）；`docs/agents/COORDINATOR_HANDOFF_20261027.md`（pin A5）、`COORDINATOR_HANDOFF_20261202.md` 與 `docs/history/COORDINATOR_HANDOFFS_20261025_20261127.md`。
+
+### 6.2 搬移（`git mv`，引用已同步）
+
+| 原路徑 | 新路徑 |
+| --- | --- |
+| `docs/paper/F5_PAPER_DRAFT.md` | `report/agent-versus-rules/F5_PAPER_DRAFT.md`（加 README） |
+| `docs/research/experiment_record/` | `report/experiment-record/`（PDF 未重編） |
+| `docs/evaluation/E6_ROUTES_DESIGN_20261127.md`、`E6_ROUTES_DESIGN_CHECK_20261127.json`、`E6_ROUTES_RECORDING_20261127.md` | `docs/evaluation/e6-occlusion-routes/`（加 README） |
+
+## 7. 2026-12-02 根目錄啟動腳本整理（D506，#889）
+
+- 搬到 `launchers/`（`git mv`，腳本內的 repo 根改成上一層，從 `launchers/` 執行仍以 repo 根為工作目錄）：`start_445_demo.command`、`start_agent_gateway.command`、`start_live_mode.command`、`start_live_mode.ps1`。
+- 現行 pin `a4888754` 的 `~/amidst` 仍是舊結構（根目錄版本），換 pin 後才用新路徑（見 `docs/operations/DEMO_8785_PIN.md`）。
+- 保留原文：`docs/archive/`、`docs/history/`、`docs/engineering/` 的 JSON 與審查紀錄、`configs/provenance/artifact_ledger_v1.json`（只記當時路徑的歷史說明）、帶日期的 `docs/operations/` 驗收紀錄（D134、D135、DEMO_OWNED、DEMO_PY312、WORKBENCH_8CAM、DEMO_SCRIPT_ACCEPTANCE、ISSUES_AND_FIXES、LIVE_MODE_AB_HANDOFF）。
+- 刪除 `tests/q1q5/test_cross_platform_scripts.py` 中 `start_all_demo.ps1` 的兩個測試（腳本已刪）。
+
+| 原路徑 | 最後 commit | 原因 | 決策 |
+| --- | --- | --- | --- |
+| `start_demo.command` | `fd2dafb8` | 舊配置：三程序展示或 pinned replay 啟動器，現行入口是 `launchers/start_445_demo.command`、`scripts/start_q1q5_demo.py` | D506 |
+| `start_all_demo.command` | `16c796ee` | 舊配置：三程序展示或 pinned replay 啟動器，現行入口是 `launchers/start_445_demo.command`、`scripts/start_q1q5_demo.py` | D506 |
+| `start_all_demo.ps1` | `f6d7e8ff` | 舊配置：三程序展示或 pinned replay 啟動器，現行入口是 `launchers/start_445_demo.command`、`scripts/start_q1q5_demo.py` | D506 |

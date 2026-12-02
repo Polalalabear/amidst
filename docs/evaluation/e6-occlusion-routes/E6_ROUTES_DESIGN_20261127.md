@@ -1,7 +1,7 @@
 # E6 新 12 段：路線與干擾者時序設計（#742，D396；待 Opus 審查）
 
 **狀態：設計草案，尚未錄正式資料。** Issue：[#742](https://github.com/Polalalabear/amidst/issues/742)（#732 的前提 G1＋G2）。分支 `claude/feat-e6-routes`。付費 0，沒有呼叫任何模型或 API。身分 `UNCONFIRMED`。
-機器可讀版本：`configs/evaluation/e6_routes_v1.json`（釘住規格 `e6_scenarios_spec_v1.json` 的 SHA-256 `5eff6cb4…b074a83`，本設計**沒有改規格**）。設計檢查輸出：`docs/evaluation/E6_ROUTES_DESIGN_CHECK_20261127.json`。
+機器可讀版本：`configs/evaluation/e6_routes_v1.json`（釘住規格 `e6_scenarios_spec_v1.json` 的 SHA-256 `5eff6cb4…b074a83`，本設計**沒有改規格**）。設計檢查輸出：`docs/evaluation/e6-occlusion-routes/E6_ROUTES_DESIGN_CHECK_20261127.json`。
 
 ## 1. 做法
 

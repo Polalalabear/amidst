@@ -76,7 +76,7 @@ Requires macOS TeX Live (`/Library/TeX/texbin/xelatex`, `latexmk`) and the
 system fonts Songti TC, PingFang TC, Times New Roman, Helvetica Neue, Menlo.
 
 ```sh
-docs/research/experiment_record/build.sh
+report/experiment-record/build.sh
 ```
 
 The script runs `latexmk -xelatex`, fails on any undefined reference,
