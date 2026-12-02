@@ -445,11 +445,11 @@ def oracle_lookup(cache_dir):
     return [src.lookup('C1', 5, ('CAM_A:D1',)), src.lookup('C1', 10, ('CAM_A:D1',)), src.lookup('C1', 15, ('CAM_A:D1',))]
 
 
-def write_cache_v2(tmp: Path, *, lr_value=6.5, p_same=0.9, status=('VALID', 'VALID'), api_s=(8.0, 12.5)):
+def write_cache_v2(tmp: Path, *, lr_value=6.5, p_same=0.9, status=('VALID', 'VALID'), api_s=(8.0, 12.5), cls='SAME_HIGH'):
     """Tick 5 pair: both orders' status and latency, the answer content (p_same, lr) are separate knobs."""
     pairs = {'gt_read': False, 'pairs': [{'pair_id': 'E|C1|5|0', 'set': 'E', 'case_id': 'C1', 'tick': 5, 'members': ['CAM_A:D1']}]}
     answers = [{'pair_id': 'E|C1|5|0', 'order': o, 'status': status[o], 'api_s': api_s[o]} for o in (0, 1)]
-    apply = {'gt_read': False, 'missing_answers': 0, 'pairs': {'E|C1|5|0': {'p_same': p_same, 'class': 'SAME_HIGH', 'lr': lr_value,
+    apply = {'gt_read': False, 'missing_answers': 0, 'pairs': {'E|C1|5|0': {'p_same': p_same, 'class': cls, 'lr': lr_value,
                                                                          'lr_raw': lr_value}}}
     (tmp / 'pairs.json').write_text(json.dumps(pairs))
     (tmp / 'answers.jsonl').write_text('\n'.join(json.dumps(a) for a in answers) + '\n')
@@ -468,7 +468,7 @@ def test_oracle_arm_uses_only_cache_availability_and_latency(tmp_path):
     for d in dirs.values():
         d.mkdir()
     write_cache_v2(dirs['base'])
-    write_cache_v2(dirs['content'], lr_value=0.1, p_same=0.01)                                  # content permuted
+    write_cache_v2(dirs['content'], lr_value=0.1, p_same=0.01, cls='DIFF_HIGH')                      # content permuted, class too
     write_cache_v2(dirs['both_bad'], status=('ERROR', 'INVALID'))                               # no valid order at all
     write_cache_v2(dirs['no_p'], p_same=None)                                                   # the answer could not be turned into p_same
     write_cache_v2(dirs['one_bad'], status=('ERROR', 'VALID'))                                  # one order lost: availability stays, latency changes
@@ -515,7 +515,8 @@ def verdict_of(arm, base, regressed=(), swap=0.0, line='full', bq=None):
     if bq is not None:
         d['between_questions_s'] = {'point': bq, 'lo': bq, 'hi': bq}
         d['between_questions_available'] = True
-    return EV.verdict_p2(d, list(regressed), swap, line)
+    counts_ = None if swap is None else (round(swap * 10000), 10000)                  # a rate as exact counts (10% = 1000 / 10000)
+    return EV.verdict_p2(d, list(regressed), counts_, line)
 
 
 def test_verdict_effective_needs_every_condition():
@@ -529,7 +530,7 @@ def test_verdict_effective_needs_every_condition():
     base = {c: counts(60, wrong=10, false_lock=10) for c in inp['cases']}
     arm = {c: counts(80, wrong=70 if i < 2 else 10, false_lock=10) for i, c in enumerate(inp['cases'])}
     d = EV.difference(FakeS, inp, arm, base)
-    v = EV.verdict_p2(dict(d, between_questions_s={'point': -60.0, 'lo': -60.0, 'hi': -60.0}, between_questions_available=True), [], 0.0, 'full')
+    v = EV.verdict_p2(dict(d, between_questions_s={'point': -60.0, 'lo': -60.0, 'hi': -60.0}, between_questions_available=True), [], (0, 100), 'full')
     assert v['effective_conditions']['E3_trade_ratio'] is True and v['effective_conditions']['E4_error_upper_le_half_of_gain'] is False
     assert v['verdict'] == 'SAME_DIRECTION'
     assert verdict_of(GOOD['arm'], GOOD['base'], bq=-1.0)['effective_conditions']['E5_between_questions_explains_the_gain'] is False
@@ -647,9 +648,9 @@ def synthetic_diff(follow=(5.0, 1.0, 9.0), correct_s=50.0, wrong=(0.0, -1.0, 1.0
 
 
 def test_e1_lower_bound_exactly_zero_is_not_effective():
-    ok = EV.verdict_p2(synthetic_diff(), [], 0.0, 'full')
+    ok = EV.verdict_p2(synthetic_diff(), [], (0, 100), 'full')
     assert ok['verdict'] == 'EFFECTIVE'
-    zero = EV.verdict_p2(synthetic_diff(follow=(5.0, 0.0, 9.0)), [], 0.0, 'full')                # every other condition still passes
+    zero = EV.verdict_p2(synthetic_diff(follow=(5.0, 0.0, 9.0)), [], (0, 100), 'full')                # every other condition still passes
     assert zero['effective_conditions']['E1_follow_point_gt_0_and_lower_gt_0'] is False
     assert all(v for k, v in zero['effective_conditions'].items() if not k.startswith('E1'))
     assert zero['verdict'] == 'SAME_DIRECTION'
@@ -657,26 +658,48 @@ def test_e1_lower_bound_exactly_zero_is_not_effective():
 
 def test_h1_alone_triggers_harmful():
     d = synthetic_diff(err=(6.0, 1.0, 11.0), wrong=(3.0, -1.0, 7.0), fl=(3.0, -2.0, 8.0), d_error=30)   # total lower > 0, no part lower > 0
-    v = EV.verdict_p2(d, [], 0.0, 'full')
+    v = EV.verdict_p2(d, [], (0, 100), 'full')
     assert v['harm'] == {'H1_wrong_plus_false_lock_lower_gt_0': True, 'H2_wrong_or_false_lock_lower_gt_0': False,
                          'H3_a_criterion_the_base_passes_now_fails': False, 'H4_positive_carry_on_non_target_gt_10pct': False}
     assert v['verdict'] == 'HARMFUL'
     calm = synthetic_diff(err=(6.0, 0.0, 11.0), wrong=(3.0, -1.0, 7.0), fl=(3.0, -2.0, 8.0), d_error=30)
-    assert EV.verdict_p2(calm, [], 0.0, 'full')['verdict'] != 'HARMFUL'                              # counterexample: lower bound 0 is not harm
+    assert EV.verdict_p2(calm, [], (0, 100), 'full')['verdict'] != 'HARMFUL'                              # counterexample: lower bound 0 is not harm
 
 
 def test_verdict_uses_unrounded_values_and_the_report_rounds_them():
     just_below = synthetic_diff(follow=(1.9999996, 1.0, 9.0))
-    v = EV.verdict_p2(just_below, [], 0.0, 'full')
+    v = EV.verdict_p2(just_below, [], (0, 100), 'full')
     assert v['effective_conditions']['E2_follow_point_ge_min_gain'] is False and v['verdict'] != 'EFFECTIVE'
     assert EV.round_diff(just_below)['follow_pt']['point'] == 2.0                                    # the report shows 2.0, the verdict did not use it
-    assert EV.verdict_p2(synthetic_diff(follow=(2.0, 1.0, 9.0)), [], 0.0, 'full')['effective_conditions']['E2_follow_point_ge_min_gain'] is True
+    assert EV.verdict_p2(synthetic_diff(follow=(2.0, 1.0, 9.0)), [], (0, 100), 'full')['effective_conditions']['E2_follow_point_ge_min_gain'] is True
+
+
+def test_e2_through_difference_is_not_decided_on_a_rounded_value():
+    """+1.9999996 pt is shown as 2.0 in the report but must not satisfy E2: the whole path difference() -> verdict_p2() is exercised, so
+    rounding inside difference() would fail this test."""
+    inp = {'cases': {'C0': {'family': 'F0'}}}
+    base = {'C0': {'correct': 10, 'visible': 10 ** 9, 'wrong': 0, 'false_lock': 0}}
+    arm = {'C0': {'correct': 10 + 19999996, 'visible': 10 ** 9, 'wrong': 0, 'false_lock': 0}}
+    d = EV.difference(FakeS, inp, arm, base)
+    assert d['follow_pt']['point'] < 2.0 and EV.round_diff(d)['follow_pt']['point'] == 2.0
+    assert EV.verdict_p2(d, [], (0, 100), 'full')['effective_conditions']['E2_follow_point_ge_min_gain'] is False
+    arm2 = {'C0': {'correct': 10 + 20000000, 'visible': 10 ** 9, 'wrong': 0, 'false_lock': 0}}
+    assert EV.verdict_p2(EV.difference(FakeS, inp, arm2, base), [], (0, 100), 'full')['effective_conditions']['E2_follow_point_ge_min_gain'] is True
+
+
+def test_h4_uses_exact_counts_at_the_ten_percent_boundary():
+    assert round(100000 / 999999, 6) == 0.1                                                      # the rounded rate would sit on the line ...
+    over = EV.verdict_p2(synthetic_diff(), [], (100000, 999999), 'full')
+    assert over['harm']['H4_positive_carry_on_non_target_gt_10pct'] is True and over['verdict'] == 'HARMFUL'      # ... but 10.00001% is above it
+    at = EV.verdict_p2(synthetic_diff(), [], (100000, 1000000), 'full')
+    assert at['harm']['H4_positive_carry_on_non_target_gt_10pct'] is False and at['verdict'] == 'EFFECTIVE'      # exactly 10% is not above 10%
+    assert EV.verdict_p2(synthetic_diff(), [], (0, 0), 'full')['h4_estimable'] is False
 
 
 def test_h4_is_not_estimable_without_a_positive_application():
     v = EV.verdict_p2(synthetic_diff(), [], None, 'delay')
     assert v['h4_estimable'] is False and v['harm']['H4_positive_carry_on_non_target_gt_10pct'] is False
-    assert EV.verdict_p2(synthetic_diff(), [], 0.0, 'delay')['h4_estimable'] is True                # a real 0% is a different statement
+    assert EV.verdict_p2(synthetic_diff(), [], (0, 100), 'delay')['h4_estimable'] is True                # a real 0% is a different statement
 
 
 def arms_report_for(arm_logs: dict) -> dict:
@@ -715,21 +738,65 @@ def test_log_receipts_must_add_up_to_the_arms_report(tmp_path):
         EV.make_log_receipts(tmp_path, wrong, ['C1'])
 
 
-GOOD_GATES = {'passed': True, 'gt_read': False,
-              'gates': {'passed': True, 'G1_k0_equals_n3': {'null': {'passed': True}}, 'G6_lr_one_equals_n1': {'null': {'passed': True}},
-                        'G5_deterministic': {'null': {'passed': True}},
-                        'format_causal': {'null': {'A2_A7_format_failures': {}, 'A10_causal_failures': [], 'A14_carry_failures': []}}},
-              'code_sha256': {'scripts/evaluation/tracker_p2.py': 'aa'}}
+SRC4 = ('null', 'mock', 'mock_zero_latency', 'n5_cache')
+GOOD_GATES = {'passed': True, 'gt_read': False, 'pack_manifest_sha256': N.PACK_MANIFEST_SHA,
+              'gates': {'passed': True, **{sec: {n: {'passed': True} for n in SRC4}
+                                           for sec in ('G1_k0_equals_n3', 'G6_lr_one_equals_n1', 'G5_deterministic')},
+                        'format_causal': {n: {'A2_A7_format_failures': {}, 'A10_causal_failures': [], 'A14_carry_failures': []} for n in SRC4}},
+              'code_sha256': {f: 'aa' for f in P2.CODE_FILES}}
 
 
 def test_gates_receipt_must_exist_pass_every_section_and_match_the_code():
-    code = {'scripts/evaluation/tracker_p2.py': 'aa'}
+    code = {f: 'aa' for f in P2.CODE_FILES}
     assert EV.check_gates_receipt(GOOD_GATES, code) == []
     assert EV.check_gates_receipt(None, code) == ['GATES_RECEIPT_MISSING']                    # counterexample: no receipt
     for mutate in (lambda d: d.update(passed=False), lambda d: d['gates']['G1_k0_equals_n3']['null'].update(passed=False),
                    lambda d: d['gates']['G6_lr_one_equals_n1'].clear(), lambda d: d['gates']['G5_deterministic']['null'].update(passed=False),
                    lambda d: d['gates']['format_causal']['null'].update(A14_carry_failures=['x']), lambda d: d.update(gt_read=True),
-                   lambda d: d['code_sha256'].update({'scripts/evaluation/tracker_p2.py': 'bb'})):
+                   lambda d: d['code_sha256'].update({'scripts/evaluation/tracker_p2.py': 'bb'}),
+                   lambda d: d['code_sha256'].update({'scripts/evaluation/tracker_n3.py': 'bb'}),
+                   lambda d: d['code_sha256'].pop('scripts/evaluation/tracker_p2.py'),          # a missing field is a failure, not a pass
+                   lambda d: d['gates']['G1_k0_equals_n3'].pop('n5_cache'),
+                   lambda d: d['gates']['format_causal']['mock'].pop('A14_carry_failures'),
+                   lambda d: d['gates']['format_causal'].pop('mock_zero_latency'),
+                   lambda d: d.pop('pack_manifest_sha256')):
         bad = json.loads(json.dumps(GOOD_GATES))
         mutate(bad)
         assert EV.check_gates_receipt(bad, code), mutate
+
+
+def test_every_log_of_every_group_is_verified_at_the_entrance_baselines_included(tmp_path):
+    logs = {'N3-oracle': [], 'P2-oracle-full': CARRY}
+    write_logs(tmp_path, logs)
+    arms = arms_report_for(logs)
+    rec = EV.make_log_receipts(tmp_path, arms, ['C1'])
+    assert set(EV.verify_all_logs(tmp_path, rec, arms, ['C1'])) == {'N3-oracle', 'P2-oracle-full'}
+    write_logs(tmp_path, {'N3-oracle': CARRY[:1]})                                                 # a baseline log (no carry expected) was changed
+    with pytest.raises(SystemExit, match='LOG_FILE_DIFFERS_FROM_RECEIPT'):
+        EV.verify_all_logs(tmp_path, rec, arms, ['C1'])
+    write_logs(tmp_path, {'N3-oracle': []})
+    with pytest.raises(SystemExit, match='DO_NOT_COVER'):                                          # a group or a case the receipts do not cover
+        EV.verify_all_logs(tmp_path, rec, arms, ['C1', 'C2'])
+    thin = json.loads(json.dumps(rec)); thin['arms'].pop('N3-oracle')
+    with pytest.raises(SystemExit, match='DO_NOT_COVER'):
+        EV.verify_all_logs(tmp_path, thin, arms, ['C1'])
+
+
+def test_receipts_replaced_together_with_the_log_still_fail_against_the_arms_report_totals(tmp_path):
+    logs = {'P2-oracle-full': CARRY}
+    write_logs(tmp_path, logs)
+    arms = arms_report_for(logs)                                                                   # totals written before any score existed
+    write_logs(tmp_path, {'P2-oracle-full': []})                                                   # log emptied ...
+    forged = {'arms': {'P2-oracle-full': {'C1': {'sha256': EV.sha_file_bytes((tmp_path / 'P2-oracle-full' / 'C1.log.json').read_bytes()),
+                                                 'carry_applications': 0}}}}                      # ... and a receipt made to match it
+    with pytest.raises(SystemExit, match='LOG_CARRY_TOTALS_DIFFER_FROM_ARMS_REPORT'):
+        EV.verify_all_logs(tmp_path, forged, arms, ['C1'])
+
+
+def test_ledger_count_is_null_without_a_file_and_the_report_has_no_home_path(tmp_path):
+    assert EV.ledger_rows(None) is None and EV.ledger_rows(tmp_path / 'missing.jsonl') is None
+    f = tmp_path / 'usage.jsonl'
+    f.write_text('{"a":1}\n\n{"b":2}\n')
+    assert EV.ledger_rows(f) == 2
+    assert EV.rel_path(Path('/Users/someone/amidst/local/evidence/api-usage/usage.jsonl')) == 'local/evidence/api-usage/usage.jsonl'
+    assert EV.rel_path(Path('/elsewhere/usage.jsonl')) == 'usage.jsonl' and EV.rel_path(None) is None

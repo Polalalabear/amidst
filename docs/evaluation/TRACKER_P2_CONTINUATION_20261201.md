@@ -280,7 +280,7 @@ P2-oracle 線（基準 A）用同一套 HARMFUL／SAME_DIRECTION／NO_GAIN 判�
 
 ### 附註（實作時的細節，不改預登規則）
 
-1. **實作**：`scripts/evaluation/tracker_p2.py`（推論端 `P2Tracker(N3Tracker)`，只覆寫 `_lr_vector`、`_belief_step` 的紀錄與 `_replay` 的旗標）、`tracker_p2_eval.py`（評分端）、`tests/evaluation/test_tracker_p2.py`（審查後 47 項）。N1、N3 檔案雜湊與 §9 相同（`test_frozen_inference_files_have_the_preregistered_hashes`）。
+1. **實作**：`scripts/evaluation/tracker_p2.py`（推論端 `P2Tracker(N3Tracker)`，只覆寫 `_lr_vector`、`_belief_step` 的紀錄與 `_replay` 的旗標）、`tracker_p2_eval.py`（評分端）、`tests/evaluation/test_tracker_p2.py`（審查後 52 項）。N1、N3 檔案雜湊與 §9 相同（`test_frozen_inference_files_have_the_preregistered_hashes`）。
 2. **E5 的分類碼**從已合併的 #885（main `8a3116f5`）匯入 `tracker_lost_decomp.lost_reason`（`BETWEEN_QUESTIONS` 那一桶不需要發問追蹤），沒有複製；`tracker_lost_decomp.py` 的雜湊記在 `arms_report.json` 的 `code_sha256`。
 3. **S4（兩條軌跡落在同一後繼，留較新者）在實作上不可能觸發**：互為最近使兩條軌跡不會共用後繼，而同一個人的新答案（S3）會先結束舊軌跡。規則保留作防禦，變異檢查中改壞它不會讓任何測試失敗（等價改動）；缺口處的連結傳遞同理（缺口處已提早中止）。其餘 21 處故意改壞的程式都有對應測試失敗。
 4. **評分端標籤**：P2-oracle 線（有延遲遮罩）在 E1–E5 全過時標 `E_ALL_MET_NOT_DECIDED`（預登「不下 EFFECTIVE」的實作）；E5 在評分端算出前標 `PENDING_E5`。本次結果沒有用到這兩個標籤。
@@ -335,7 +335,7 @@ P2-oracle 線（基準 A）用同一套 HARMFUL／SAME_DIRECTION／NO_GAIN 判�
 ### 讀法（本文的解讀，不是預登判定）
 
 1. **延續確實把「兩次發問之間」的失聯壓下來**（153.2 → 125.0 s，區間不含 0），但淨增益有限：淨增跟對 15.6 s（+1.4 pt，區間含 0）、錯人＋盲區誤鎖 +11.0 s，E3、E4 沒過。整體翻轉表（不是 `BETWEEN_QUESTIONS` 那一桶的流向）上，原本失聯而有翻轉的 324 tick 中 277 變成跟對、44 變成錯鏡、3 變成錯人；盲區誤鎖增加另有 `BLIND_OK>FALSE_LOCK` 51 tick。要描述該桶的去向，需以基準的 `BETWEEN_QUESTIONS` tick 另做交叉表。
-2. **可能的機制（沒有逐 tick 證據）**：800 次負向延續中 82 次（10.3%）落在真目標上；整體翻轉表有 `CORRECT>LOST` 204 tick、`LOST>CORRECT` 277 tick。這兩個是各自的邊際計數，沒有逐 tick 對應（即使 82 次各在不同 tick、都對應當下翻轉，也只能涵蓋 204 個翻轉中的 82 個），所以本文只把負向延續的壓抑列為可能機制之一，不把它說成主因。正向延續的連結換人率只有 1.4%（42／3,079），觀測連結換人不是主要問題。
+2. **可能的機制（沒有逐 tick 證據）**：800 次負向延續中 82 次（10.3%）落在真目標上；整體翻轉表有 `CORRECT>LOST` 204 tick、`LOST>CORRECT` 277 tick。這兩個是各自的邊際計數，沒有逐 tick 對應（即使 82 次各在不同 tick、都對應當下翻轉，也只能涵蓋 204 個翻轉中的 82 個），所以本文只把負向延續的壓抑列為可能機制之一，不把它說成主因。正向延續落在非目標的比率只有 1.4%（42／3,079），這只是寫列日誌中正向延續的換人率，不衡量換人對之後信念與翻轉的影響，所以本文不據此判斷連結換人是不是原因。
 3. **描述組顯示的方向**（探索性，不能取代主組，也不能據此改規則）：不衰減（P2-nodecay）+3.93 pt（+0.68 ～ +8.13）；只延續正向（P2-pos）+3.63 pt（+2.24 ～ +6.32），但錯人＋盲區誤鎖 +25.8 s（−0.2 ～ +58.2，下界貼近 0）。k = 5／25／50（k25、k50 同時改了 ρ）的跟對點估計接近（+1.4 ～ +1.7 pt），區間含 0；不衰減與只延續正向的點估計較高，只延續正向時合計錯誤的點估計也更高。這些描述組沒有做校正，不能據此選參。
 4. **延遲線** P2-oracle 的錯人＋盲區誤鎖減少 30.2 s（區間上界 +2.2），跟對率 +3.05 pt（區間含 0）：延續經回溯重播改變了歷史信念，但 k = 10 在實測延遲下來不及直接作用於當下的列（附註 5）。
 5. **對決策的意義**：照預登 §4.3，P2-oracle-full 不是 EFFECTIVE，所以不進入「用 N5 真實答案再跑」；是否另立預登（例如只延續正向、或延續強度與負向的設計，或方案 B）由協調者裁定。本文沒有依結果改任何參數。
@@ -346,17 +346,17 @@ P2-oracle 線（基準 A）用同一套 HARMFUL／SAME_DIRECTION／NO_GAIN 判�
 
 1. **措辭**（裁定 1、2）：結論第 2、3、5 句與讀法第 1–4 點改成數據支持的說法（失聯去向、負向延續只是可能機制、k 的描述、「改變歷史信念」）。
 2. **零分母**：換人率與誤壓率在分母為 0 時輸出 `null`（原本是 `0.0`），判定加 `h4_estimable`；延遲線與沒有正向延續紀錄的組標「H4 無法由寫列日誌估計」，不是 0%。
-3. **log 完整性**：`--stage receipts` 為現有 LOCAL 的 280 個 `.log.json` 補記 SHA-256 與 carry 筆數（`log_receipts.json`，雜湊見下表），carry 的正負筆數必須等於 `arms_report.json` 在評分前寫下的 `carry` 總數；評分前逐段核對，被清空或改過的 log 會使評分失敗。收據是事後補記，證明的是「從補記起 log 沒被改」，以及與 `arms_report.json` 的總數一致。
-4. **收據**：評分入口要求 `gates.json` 存在、各閘門通過、程式雜湊相符（刪除或改壞即失敗）；評分跑兩次，結果逐位元相同（`score_run_twice_identical: true`）；ApiGuard 帳本 `usage.jsonl` 前後各 12,736 列（`unchanged: true`；這是共用帳本，其他 session 的呼叫也會改變它，本程式不匯入 ApiGuard、沒有呼叫）。評分端程式雜湊在審查後改變，所以評分入口只要求推論端與凍結檔案的雜湊與 `arms_report.json` 相同，評分端雜湊（arms 當時與評分當時）都記在 `entry_b.json`（`arms_run_eval_code_sha256`、`code_sha256`）。
-5. **判定用未捨入值**：判定函式用未四捨五入的區間與點估計，報表才捨入到 6 位；E2 為 1.9999996 pt 時不判 EFFECTIVE。
-6. **新增反例測試**：E1 下界恰為 0 時不是 EFFECTIVE；合計錯誤下界為正、各分項下界都不為正時 H1 單獨觸發 HARMFUL；oracle 測試拆成內容置換、兩個 order 都無效、`p_same=None`、只改延遲四種；S3 跨 tick 反例（新答 LR 為 1，或 P2-pos 收到新負向答案，舊軌跡不得再出現）；log 收據、gates 收據的反例。這些新反例都用「故意改壞程式」驗證過（11 處改動全被對應測試抓到）。
-7. **數字與判定逐位元不變**：新舊 `entry_b.json` 逐項比較，只有評分端程式雜湊、新增欄位（`api_ledger_rows`、`arms_run_eval_code_sha256`、`receipts`、`score_run_twice_identical`、`h4_note`、`h4_estimable`）與零分母的 `0.0 → null` 不同；所有跟對率、秒數、區間、判定、翻轉表都相同。
+3. **log 完整性**：`--stage receipts` 為現有 LOCAL 的 280 個 `.log.json`（10 組，含兩個基準組）補記 SHA-256 與 carry 筆數（`log_receipts.json`，雜湊見下表）。評分入口對這 280 個檔案**全部**核對 SHA-256 與筆數，核對收據涵蓋所有組與所有段，並把已驗證 log 的正向、負向 carry 總數與 `arms_report.json` 在評分前寫下的 `carry` 總數對照（連同 log 一起被改寫的收據也會因總數不符而失敗）；被清空或改過的 log 使評分失敗。收據是事後補記，證明的是「從補記起 log 沒被改」，以及與 `arms_report.json` 的總數一致。
+4. **收據**：評分入口要求 `gates.json` 存在，且必要欄位都在、都通過：四個來源（`null`、`mock`、`mock_zero_latency`、`n5_cache`）的 G1、G6、G5，每個來源的 A2–A7、A10、A14 欄位，`tracker_p2.py` 與其匯入的凍結 N1／N3 檔案的雜湊，以及 pack 雜湊；缺任何一項即失敗（不是預設通過）。評分跑兩次，結果逐位元相同（`score_run_twice_identical: true`）；ApiGuard 帳本 `usage.jsonl` 前後各 12,736 列（`unchanged: true`；沒有帳本檔或不存在時輸出 `null`，不是 `true`；這是共用帳本，其他 session 的呼叫也會改變它，本程式不匯入 ApiGuard、沒有呼叫）；報告中的路徑一律是 `local/…` 起算的相對路徑。**評分端的核對範圍**：評分端程式（`tracker_p2_eval.py`、`tracker_lost_decomp.py`）在審查後改變，所以評分入口只要求推論端（`tracker_p2.py`、`tracker_n6_appearance.py`）與凍結檔案（N1、N3、評分輔助檔）的雜湊與 `arms_report.json` 相同；評分端兩個檔案**沒有**與 arms 當時的雜湊比對（arms 當時的雜湊記在 `arms_run_eval_code_sha256`，評分當時的在 `code_sha256`）。輸出欄位因此改名為 `arms_report_passed_and_inference_side_code_equal` 並附 `scoring_side_files_not_compared_with_arms_report`。arms 階段的 10 組輸出只由推論端、凍結檔與 `OracleSource` 決定；評分端檔案中的 `arm_table`／`build_source` 在 arms 階段決定了各組怎麼跑，這部分靠 `arms_report.json` 記錄的各組設定（`p2`、`questions`）與逐段雜湊，而不是靠評分端雜湊。
+5. **判定用未捨入值**：判定函式用未四捨五入的區間與點估計，報表才捨入到 6 位；E2 為 1.9999996 pt 時不判 EFFECTIVE（測試走完整的 `difference()`→`verdict_p2()`，在 `difference()` 內先捨入就會失敗）。**H4 用未捨入的分子、分母**（`Fraction`），不再用四捨五入後的比率判定：10.00001%（100,000／999,999）判 H4 成立，剛好 10% 不成立。
+6. **新增反例測試**：E1 下界恰為 0 時不是 EFFECTIVE；合計錯誤下界為正、各分項下界都不為正時 H1 單獨觸發 HARMFUL；H4 的 10% 邊界；oracle 測試拆成內容置換（連 `class` 一起換）、兩個 order 都無效、`p_same=None`、只改延遲四種；S3 跨 tick 反例（新答 LR 為 1，或 P2-pos 收到新負向答案，舊軌跡不得再出現）；log 收據（含基準組、收據與 log 一起被改）、gates 收據（缺欄位、缺來源、缺雜湊都失敗）、帳本與路徑的反例。新增的反例都逐一用故意改壞的程式驗證過（oracle 的 `class` 變化除外：`OracleSource` 在凍結檔案，沒有改壞驗證）。
+7. **數字與判定逐位元不變**：新舊（審查前、第一次修正後）`entry_b.json` 逐項比較，只有評分端程式雜湊、新增或改名的欄位（`api_ledger_rows`、`arms_run_eval_code_sha256`、`receipts`、`score_run_twice_identical`、`h4_note`、`h4_estimable`、`gates` 的改名）、帳本路徑改為相對路徑與零分母的 `0.0 → null` 不同；所有跟對率、秒數、區間、判定、翻轉表都相同。
 
 ### 已知限制（審查指出、依裁定不修，只記錄）
 
 - 預登的部分診斷輸出缺漏：`chain_end` 沒有 `AGE`（超過 k 的軌跡在範圍檢查就被略過，沒有記入），也沒有軌跡總數與長度分布；補上需要重跑推論，描述性質，不影響判定。
 - 回溯窗邊界：延遲接近 150 tick 且 k 視窗內的觀測已被淘汰時，S3 檢查會讀已刪除的觀測而 `KeyError`；本批最深回溯 121 tick，沒有碰到。日後要疊加 P2（組合驗證）時必須先修，另開工作。
-- H4 的分母採 §6.3 的定義（非目標的正向延續 ÷ 正向延續總數）；§4.2 字面是「落在目標的次數」，本批兩種分母（42/3,079、42/3,037）都遠低於 10%。
+- H4 的分母採 §6.3 的定義（非目標的正向延續 ÷ 正向延續總數）；§4.2 字面是「落在目標的次數」，本批主組兩種分母（42/3,079、42/3,037）都遠低於 10%。審查後 H4 以未捨入的分子、分母判定。
 - A14 未檢查欄位缺失與 `age ≤ k`；G1 的 LOCAL 比較的 log 只涵蓋 `queries`；G5 的合成 mock 場景太短沒走到延續（LOCAL `mock_zero_latency` 有 3,144 筆延續，補到推論端的決定性）；G0a–G0d 沒有 P2 級的破壞輸入反例；零延遲重做時首算紀錄的取代沒有直接測試。
 
 ### 重現與 LOCAL 產物
@@ -376,7 +376,7 @@ PYTHONPATH=src python -m pytest tests/evaluation/test_tracker_p2.py tests/evalua
 
 | 產物 | 位置 | SHA-256 | 可重產 |
 | --- | --- | --- | --- |
-| 評分 | `docs/evaluation/tracker_p2_continuation_20261201/entry_b.json` | `ec089e7c2f8eb6f1d84a698f646ea21447e1c8d7dd15380b13fff428d51e2963`（審查後；審查前 `37069b56…3384`） | 可（決定性） |
+| 評分 | `docs/evaluation/tracker_p2_continuation_20261201/entry_b.json` | `eff8324dac9819ee46738794f2daa068795075d68472c1e14913ad84a7b8fdab`（審查後；審查前 `37069b56…3384`） | 可（決定性） |
 | arms 報告 | `…/arms_report.json` | `d42835fd349c00ad75e87a50f5dfc8d3516d49ed7f058f72237988869b13b708` | 可 |
 | log 收據（審查後新增） | `…/log_receipts.json` | `2966db2b601972f3b312bbbbda179e9688009e56c04e3feafbe3b5bdb9ad496a` | 可（由 LOCAL log 重算；之後 log 不得再變） |
 | 閘門 | `…/gates.json` | `c6afaa100fe09a7419291383648301671324f7bf4789e43fba38fddf8115fcef` | 可 |

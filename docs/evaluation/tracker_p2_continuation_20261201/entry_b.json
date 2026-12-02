@@ -2,7 +2,7 @@
  "api_ledger_rows": {
   "after": 12736,
   "before": 12736,
-  "path": "/Users/polalabear/amidst/local/evidence/api-usage/usage.jsonl",
+  "path": "local/evidence/api-usage/usage.jsonl",
   "unchanged": true
  },
  "arms_run_eval_code_sha256": {
@@ -681,7 +681,7 @@
   "scripts/evaluation/tracker_n3_eval.py": "035ebd7b2f8f94451feedf29b44667b34b7fa0739e81008c1d5d2ebddf84d618",
   "scripts/evaluation/tracker_n6_appearance.py": "37bdf9f88fb8393ae55a652d4ab17b0ee6ffa4d15372dd4f67f4220bd5f64998",
   "scripts/evaluation/tracker_p2.py": "ca902cde77bd8e157e8055b51e76fda167d7462f64064a872cc17b61af13deb0",
-  "scripts/evaluation/tracker_p2_eval.py": "9eff8f6fc7bbee550673b447e7f26a0c396a011d7e4f018420aa66096c9c3e5d",
+  "scripts/evaluation/tracker_p2_eval.py": "7876ddc589ab03e6a9b1958dd43c8663bc808b119eb74c383db596b66055a222",
   "scripts/evaluation/tracker_stage0.py": "edbd6c3487e6eaeff76fbd23707c69311be3e2e41e9fb8f8ad823cfc0536b022",
   "src/amidst/evaluation/e8_handoff.py": "2385ab423d576e2a3663ac515259a8adfe32f2d57aabb5da81f87044d0266e84",
   "src/amidst/evaluation/e8_requests.py": "c5ee559dbd82f0e63cbaab03a8445825b283796f2e56f11fb80c2b8f819ad828",
@@ -1304,7 +1304,11 @@
    "rebuilt_cases_identical": 16
   },
   "G2b_n3_oracle_counts_equal_published": true,
-  "arms_report_passed_same_code": true
+  "arms_report_passed_and_inference_side_code_equal": true,
+  "scoring_side_files_not_compared_with_arms_report": [
+   "scripts/evaluation/tracker_p2_eval.py",
+   "scripts/evaluation/tracker_lost_decomp.py"
+  ]
  },
  "groups": {
   "CEIL-every-tick": {
