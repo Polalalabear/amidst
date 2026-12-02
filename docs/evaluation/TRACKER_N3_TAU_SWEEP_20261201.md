@@ -156,11 +156,11 @@
 | N1-τ0.8 | 31.83%（24.3, 39.0） | 102.0（1.2, 221.0） | 72.8 | 16.6 | 29.2 | 670.2 | 56.2 | 39 | 部分（未過 C3） |
 | N1-τ0.9 | 28.72%（22.0, 35.2） | 95.8（1.2, 207.0） | 69.4 | 15.6 | 26.4 | 707.6 | 53.8 | 32 | 部分（未過 C3） |
 
-對 B1 的差（跟對率差、錯人＋盲區誤鎖秒差）與其區間，逐組列在 [`tau_eval.json`](tracker_n3_tau_sweep_20261201/tau_eval.json) 的 `curve_description_only.<組>.point`。
+對 B1 的差（跟對率差、錯人＋盲區誤鎖秒差）與其區間，逐組列在 [`tau_eval.json`](../../report/tracker/data/tau-sweep/tau_eval.json) 的 `curve_description_only.<組>.point`。
 
-圖：[`tau_curve.svg`](tracker_n3_tau_sweep_20261201/tau_curve.svg)。x 是錯人＋盲區誤鎖秒，y 是跟對率；N3 與 N1 兩條折線，B1 一點，誤差棒是上表的區間。
+圖：[`tau_curve.svg`](../../report/tracker/data/tau-sweep/tau_curve.svg)。x 是錯人＋盲區誤鎖秒，y 是跟對率；N3 與 N1 兩條折線，B1 一點，誤差棒是上表的區間。
 
-![N3 與 N1 的 τ_show 取捨曲線](tracker_n3_tau_sweep_20261201/tau_curve.svg)
+![N3 與 N1 的 τ_show 取捨曲線](../../report/tracker/data/tau-sweep/tau_curve.svg)
 
 讀法（描述）：
 
@@ -221,10 +221,10 @@ PYTHONPATH=src python -m pytest tests/evaluation/test_tracker_n3_tau.py tests/ev
 
 | 產物 | 位置 | SHA-256 | 可重產 |
 | --- | --- | --- | --- |
-| 推論端報告（閘門 G1–G3、逐段 SHA） | `docs/evaluation/tracker_n3_tau_sweep_20261201/tau_report.json`（同 LOCAL `…/arms/tau_report.json`） | `44a7155b53147f98105071a5484e44992369caac481387f37bac719d65a9a07a`（附註 6 加嚴後；之前 `0d45908a…745a` 在 LOCAL `…/pre-review/`） | 可（決定性） |
+| 推論端報告（閘門 G1–G3、逐段 SHA） | `report/tracker/data/tau-sweep/tau_report.json`（同 LOCAL `…/arms/tau_report.json`） | `44a7155b53147f98105071a5484e44992369caac481387f37bac719d65a9a07a`（附註 6 加嚴後；之前 `0d45908a…745a` 在 LOCAL `…/pre-review/`） | 可（決定性） |
 | 16 組 × 28 段輸出列 | LOCAL `local/evidence/tracker-n3-tau-20261201/arms/`（32 MB，16 個組資料夾＋報告） | 逐段 SHA-256 在 `tau_report.json` | 可（決定性） |
-| 評分 | `docs/evaluation/tracker_n3_tau_sweep_20261201/tau_eval.json`（同 LOCAL `…/eval1/`） | `962ffa8c524fc7ae73a3786219d5add6a0c1bec9558de1ae834660410fe41141`（附註 6 守門加嚴後；之前 `9cce2eac…d39d` 與 `6c797faf…8363` 在 LOCAL `…/pre-review/`，彼此只差程式雜湊與推論端報告雜湊；同一版程式的兩次評分逐位元相同） | 可 |
-| 圖 | `docs/evaluation/tracker_n3_tau_sweep_20261201/tau_curve.svg` | `c0a4ad3e315d559808ee4a1e19ebd1db67a01feb3754996187320c408689d74e`（matplotlib 輸出 `f2aff527…7609` 去掉行尾空白，CI `git diff --check` 需要；圖形不變） | 可（內容相同；SVG 元素 id 不固定） |
+| 評分 | `report/tracker/data/tau-sweep/tau_eval.json`（同 LOCAL `…/eval1/`） | `962ffa8c524fc7ae73a3786219d5add6a0c1bec9558de1ae834660410fe41141`（附註 6 守門加嚴後；之前 `9cce2eac…d39d` 與 `6c797faf…8363` 在 LOCAL `…/pre-review/`，彼此只差程式雜湊與推論端報告雜湊；同一版程式的兩次評分逐位元相同） | 可 |
+| 圖 | `report/tracker/data/tau-sweep/tau_curve.svg` | `c0a4ad3e315d559808ee4a1e19ebd1db67a01feb3754996187320c408689d74e`（matplotlib 輸出 `f2aff527…7609` 去掉行尾空白，CI `git diff --check` 需要；圖形不變） | 可（內容相同；SVG 元素 id 不固定） |
 | 輸入：N5 快取 | LOCAL `local/evidence/tracker-n5-cloud-20261201/r1/`（`answers.jsonl` `b863bc9b…16c3`） | 見 `TRACKER_N3_20261201.md` §11 | 不可（付費回答） |
 | 輸入：#879 N3 主組 | LOCAL `local/evidence/tracker-n3-20261201/arms/`（`arms_report.json` `7cdfff56…c173`） | | 可 |
 
