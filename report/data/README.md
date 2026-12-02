@@ -1,8 +1,8 @@
 # 實驗數據資料包（`report/data/`）
 
-> **第一次看？先讀 [成果摘要](成果摘要.md)**：用白話說明要解決的問題、做了哪七個實驗（第七個是換看圖模型的補充實驗）、各自證明了什麼，以及對系統設計的意義（約兩頁，不需要先懂實驗代號）。以下是給要查數字或重建資料包的人看的技術說明。
+> 第一次看可從下方的[七項成果](#七項成果)開始。
 
-專題書面報告（`report/paper/`）引用的全部實驗數字。規格見 [`docs/specs/REPORT_DELIVERABLE_SPEC.md`](../../docs/specs/REPORT_DELIVERABLE_SPEC.md) §3。
+專題書面報告（`report/paper/`）引用的全部實驗數字。規格見 [交付規格](../../docs/specs/report-delivery/README.md)。
 
 ## 重產
 
@@ -37,7 +37,7 @@ python report/paper/build_paper.py         # 重建資料包、報告圖與 .doc
 
 結果在 `e8_vega_results.json` 的 `e8b` 鍵（OpenAI `gpt-6.1-terra`、本機 Qwen2.5-VL-7B；沿用視覺輪巡第二輪的 3 段與題目）。**單點選人／離線評分，不是追蹤閉迴路。** 資料包以實驗代號 `E8B` 列入 `group_results.csv`（每秒跟對率，1 Hz、假設答案即時送達）、`hypotheses.csv`（單次選人 P1、停止規則判定、擴跑門檻）、`latency.csv`（其中 Qwen 過期次數是排程模擬，非實跑觀察）、`costs.csv`、`evidence_index.csv`、`hardware_versions.json`、`number_sources.csv`／`datapack.json`，以及 `e8_vega_per_case.csv`（`run=e8b`；逐段只有跟對率，其餘欄位結果檔未列）。E8b 的原始輸出與評分檔已在 2026-11-30 本機清理時刪除（[刪除紀錄](../../docs/index/LOCAL_DELETION_RECORD_20261130.md) §3.5），`evidence_index.csv` 只存雜湊；API 帳本有封存副本。
 
-海報與簡報的費用出處見 [`costs.csv`](costs.csv)。`build_data.py` 從 E6 執行紀錄與 E8b 結果生成這張表。`e6_formal_results.csv`、`e7_laya_results.csv` 和 `e8_r1_results.csv` 仍供比較各組結果。
+海報與簡報的費用出處見 [`costs.csv`](costs.csv)。`build_data.py` 從 E6 執行紀錄與 E8b 結果生成這張表。各組結果見 `group_results.csv`，E8 單點見 `e8_single_point.csv`，E7 逾期與格式退回見 `latency.csv`。
 
 ## 評分口徑（摘要，完整定義見 `scoring_definitions.json`）
 
@@ -60,3 +60,48 @@ python report/paper/build_paper.py         # 重建資料包、報告圖與 .doc
 原始影像、逐 tick 紀錄、模型輸出、權重與 Ground Truth 不進 git，只在 `evidence_index.csv` 列出 `local/…` 相對路徑與 SHA-256。
 
 2026-11-30（#854）依[刪除紀錄](../../docs/index/LOCAL_DELETION_RECORD_20261130.md)與本機現況更新了「能否重建」欄：已刪除或找不到的檔案不再寫成可重建，另加一列 E3 GT 重建檔（非原檔）。「檔案仍在」是 2026-11-30 在 Mac 上核對的狀態，產生程式不讀本機檔案。已提交的 `report/paper/` docx、LaTeX 與 PDF 沒有重產，附錄的 LOCAL 證據表仍是更新前的文字；下次重產論文才會同步。
+
+## 七項成果
+原檔：report/data/成果摘要.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
+
+1. E3 依附整合的 16 段困難劇本，B1 75.9%、A2 66.5%。 [F4 正式結果](../../docs/operations/F4_E3_REPORT_658.md)
+2. E5 模擬即時 AO-L 的 186 次呼叫有 98 次過期。 [E5 結果](../../docs/operations/E5_REPORT_20261123.md)
+3. E6 正式比較的 P1 無法判斷、P2 不成立。 [執行紀錄](../../docs/evaluation/E6_EXECUTION_RECORD_V1.md)
+4. E7 當時的設計下 laya_text／laya_typed 跟對率為 49.3%／54.1%。 [錯誤拆分](../../docs/evaluation/E7_LAYA_ANALYSIS_20261128.md#1-錯誤秒數拆分e3-16-段可見-8256-s)
+5. E8 設計指定 L1 為 55/116；該組未跑閉迴路，H2 未檢定。 [D424 裁定](../../docs/specs/report-delivery/README.md)
+6. Vega r2 觸發事前停止準則（STOP）。 [Vega 結果](e8_vega_results.json)
+7. E8b 雲端 102/119、本機 46/119，為三段 1 Hz 離線單點評分。 [E8b 與硬體](../../docs/operations/e8-visual-patrol/README.md#e8b-模型對照與重評)
+
+## F5 草稿中可引用的 E3 與 E5 結果
+原檔：report/agent-versus-rules/F5_PAPER_DRAFT.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
+
+1. E3 有 16 段、68 決策點；B1 跟對率 75.9%、A2 66.5%，錯人 114.0→243.8 s。 [F4](../../docs/operations/F4_E3_REPORT_658.md)
+2. E5 AO 65.1%、AO-L 24.8%，AO-L 98/186 答案過期。 [E5](../../docs/operations/E5_REPORT_20261123.md)
+3. AO-L 歸零近似重播跟對率 57.41%。 [#732](../../docs/operations/EXP_RUN_732_20261127.md)
+4. H4 的 33 點來自擴充語料和圖材宣告，37 點來自 F4 計分與 E5 預登；兩者逐點對應 `UNKNOWN`。 [語料](../../docs/operations/e3-corpus/README.md) [F4](../../docs/operations/F4_E3_REPORT_658.md) [E5 預登](../../docs/evaluation/E5_PREREGISTRATION_20261123.md)
+5. E5 H8a／H8b／H8d 不成立、H8c 無法判斷。
+
+## E6 正式組 CSV 對照
+原檔：report/data/e6_formal_results.csv（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
+
+1. 12 段／48 決策點的結果在 [group_results.csv](group_results.csv) 的 E6 新劇本各組。
+2. `in_holm`、`visible_dp_acc`、`full_blind_dp_acc` 與 D406 敏感度列用 [E6 執行紀錄](../../docs/evaluation/E6_EXECUTION_RECORD_V1.md#r3-指標預登-3每組-12-段家族彙總agent-組-k3) 的 R3。
+3. `single_dp_acc` 未執行（X12）；S3／S4 未計算（X13）。
+4. `TRUE_DEPARTURE` 無樣本（X2）；可見、全盲組各有 43、5 點。
+5. P1 `INCONCLUSIVE`、P2 `NOT_SUPPORTED`；NO_IMAGE 與 NO_SPATIAL 為探索性消融，未進 Holm。 [假設](hypotheses.csv)
+
+## E7 錯誤拆分與逾期
+原檔：report/data/e7_laya_results.csv（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
+
+1. 16 段可見分母為 825.6 s。
+2. laya_text 錯鏡 280.8 s、同鏡錯人 94.4 s。
+3. laya_typed 錯鏡 254.0 s、同鏡錯人 69.8 s。 [逐組結果](group_results.csv)
+4. 兩組過期分別為 55/601、50/602，格式退回率均為 0。 [逾期與格式資料](latency.csv)
+
+## E8 r1 單點與閉迴路
+原檔：report/data/e8_r1_results.csv（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
+
+1. 28 段、116 個單點決策。
+2. `laya_typed@L1` 原評分 56/116，D424 依設計重評 55/116。#785 評分器原選 L2 為 57/116。 [單點結果](e8_single_point.csv)
+3. 探索性閉迴路的跟對率為 B1 75.34%、加入 `laya_typed@L2` 53.89%。 [逐組結果](group_results.csv)
+4. laya B／C 重播延後，設計主組 L1 的 H2 未檢定。 [判定](hypotheses.csv)
