@@ -1,7 +1,7 @@
 # Q1–Q5 進度導覽
 
-快照時間：2026-12-01（#874–#897 補列；#740、#861、#862、#872、#873、#882、#885、#890、#895、#896 依 GitHub 狀態移到已完成；`main` `a60eb5ae`）。資料來源：GitHub 上全部 PR 與 issue。
-本文涵蓋 **518 個 PR 與 379 個 issue，共 897 項**（編號 #1–#897 連續，無缺號），每項只列在一個主分類下。
+快照時間：2026-12-03（#898–#905 補列；#889 由「未完成」改為進行中；`main` `d3caf1df`）。資料來源：GitHub 上全部 PR 與 issue。
+本文涵蓋 **525 個 PR 與 380 個 issue，共 905 項**（編號 #1–#905 連續，無缺號），每項只列在一個主分類下。
 維護方式（D91-4）：本文的列由協調者批次補列，一般 PR／issue 不必各自更新，2026-11-10 起主線改為 `main`（D200），PR 的 base 一律是 `main`；`mainline/q1q5` 凍結，staging 已不再使用。即時狀態仍以[任務板 #93](https://github.com/Polalalabear/amidst/issues/93)為準。
 
 ## 分類方式
@@ -27,8 +27,8 @@
 | [共用：r004 場景、資料、索引與儲存](#共用r004-場景資料索引與儲存) | 51 | 0 | 0 | 0 | 51 |
 | [共用：工作台、HTTP 與 Demo](#共用工作台http-與-demo) | 62 | 0 | 0 | 0 | 62 |
 | [Line 2 複雜場景](#line-2-複雜場景) | 50 | 0 | 0 | 0 | 50 |
-| [流程：任務板、交接與文件](#流程任務板交接與文件) | 142 | 9 | 1 | 0 | 152 |
-| [Agent：WP／DP4 與評估](#agentwpdp4-與評估) | 141 | 5 | 3 | 0 | 149 |
+| [流程：任務板、交接與文件](#流程任務板交接與文件) | 148 | 10 | 0 | 0 | 158 |
+| [Agent：WP／DP4 與評估](#agentwpdp4-與評估) | 143 | 5 | 3 | 0 | 151 |
 | [即時模式（Live mode）](#即時模式live-mode) | 61 | 2 | 4 | 0 | 67 |
 | [4 人場景、8 鏡頭與 N6 素材（#516）](#4-人場景8-鏡頭與-n6-素材516) | 16 | 0 | 0 | 0 | 16 |
 | [Demo 整合、前台 UI 與 8785 更新（#445）](#demo-整合前台-ui-與-8785-更新445) | 65 | 0 | 2 | 0 | 67 |
@@ -36,10 +36,11 @@
 | [大掃除、CI 與可攜性（#486）](#大掃除ci-與可攜性486) | 40 | 1 | 1 | 0 | 42 |
 | [暫停：跨鏡頭盲區 3D 重建線](#暫停跨鏡頭盲區-3d-重建線) | 38 | 0 | 0 | 0 | 38 |
 | [歷史：Office Demo 與 Phase 1／2](#歷史office-demo-與-phase-12) | 36 | 0 | 0 | 0 | 36 |
-| **合計** | **869** | **17** | **11** | **0** | **897** |
+| **合計** | **877** | **18** | **10** | **0** | **905** |
 
 ## 最近改動（2026-10-23 起）
 
+- 2026-12-03（協調者寫入，D91-4，#889 第二批）：快照擴大到 #1–#905。新增 #898–#905（PR 7、issue 1）：#898／#901／#905 與 #900 列在「流程」，#902、#904（repo 整理第一批）列在「流程」，#899（P2 確認延續，`59c1dca1`）與 #903（P1＋P3，`5800c020`）列在「Agent：WP／DP4 與評估」。#889 由「未完成」移到「進行中」（第二批整理）。已刪文件的路徑對照見[清理帳本 §8](../index/CLEANUP_LEDGER.md)。
 - 2026-12-01（協調者寫入，D91-4，D485）：快照擴大到 #1–#897。新增 #874–#897（PR 11、issue 13）。#740、#861、#862、#872、#873、#882、#885、#890、#895、#896 依 GitHub 狀態移到「已完成」（#882 已完成關閉（#890），#890 已合併 `main`（`a60eb5ae`））；#888、#891 列「流程」進行中（報告資料夾，協調者裁定），#889 列「流程」未完成（延後）；#880、#886、#897 列「Agent」進行中（#886 本機實作 `claude/feat-tracker-p2`，#897 預登凍結 `c5b6b0bc…`），#884、#887 列「Agent」未完成（預登凍結，等寫入名額）。#870、#871、#845 仍開著，未動。`main` `a60eb5ae`。
 - 2026-12-01（協調者批次補列，D91-4，D465；PR #872 CI 修正）：快照擴大到 #1–#873。#865／#866 依 GitHub 狀態（已合併 `1911a307`）移到「已完成」；新增 #872（本 PR，進行中）與 #873（N5 實測 issue，進行中，列「Agent」）。只依 `gh` 重查這些項目的狀態。
 - 2026-12-01（協調者批次補列，D91-4，D465）：快照擴大到 #1–#871。新增 #867（8785 換 pin 到 `a4888754`，D464，已合併 `7590a323`）列在「Demo 整合」；#868／#869（協調者交接 2026-11-30c，已合併 `25d3ad7e`）列在「流程」；#870／#871（海報 fig12 組別名稱標籤）未合併，列「流程」進行中。只依 `gh` 重查這些項目的狀態，其餘列未逐一重查。
@@ -79,8 +80,8 @@
 - 2026-10-25 新 Draft PR [#229](https://github.com/Polalalabear/amidst/pull/229)：Q5 逐事件決策窗（D79 核定版），文件 `docs/evaluation/Q5_DECISION_WINDOW_D79.md`。
 - 2026-10-25 新 Draft PR [#228](https://github.com/Polalalabear/amidst/pull/228)：P1 工程預驗收走查清單（AC1–AC8），分支 `claude/q1q5-p1-walkthrough-checklist`。
 - 2026-10-25 新 PR [#225](https://github.com/Polalalabear/amidst/pull/225)：CLAUDE.md 閱讀順序改指向 Q1–Q5 交接文件（已標 ready，分支 `claude/current-instructions-q1q5`）。
-- 2026-10-25 協調者交接：[COORDINATOR_HANDOFF_20261025（已併入合集）](../history/COORDINATOR_HANDOFFS_20261025_20261127.md#h20261025)；AGENTS.md 新增「Handoff documents go on GitHub」（交接與重現文件一律上傳 GitHub，LOCAL 只放原始資料）；新 issue [#218](https://github.com/Polalalabear/amidst/issues/218)（Q2／Q5 同鏡頭暫失後接不回）。
-- 2026-10-25 新增文件：[Q1Q5_LOCAL_TEST_SETUP.md](Q1Q5_LOCAL_TEST_SETUP.md)（工作台本機測試啟動方式、所需檔案與 GitHub 拿不到的項目；組員可攜測試包交 Codex CX-10）。D77：r004 重疊區延後到 Q5 穩定後（[#93](https://github.com/Polalalabear/amidst/issues/93)）。
+- 2026-10-25 協調者交接：COORDINATOR_HANDOFF_20261025（已併入合集）（已刪，見[清理帳本 §8](../index/CLEANUP_LEDGER.md)）；AGENTS.md 新增「Handoff documents go on GitHub」（交接與重現文件一律上傳 GitHub，LOCAL 只放原始資料）；新 issue [#218](https://github.com/Polalalabear/amidst/issues/218)（Q2／Q5 同鏡頭暫失後接不回）。
+- 2026-10-25 新增文件：[Q1Q5_LOCAL_TEST_SETUP.md](recorded-demo/README.md)（工作台本機測試啟動方式、所需檔案與 GitHub 拿不到的項目；組員可攜測試包交 Codex CX-10）。D77：r004 重疊區延後到 Q5 穩定後（[#93](https://github.com/Polalalabear/amidst/issues/93)）。
 - 2026-10-25 合併：[#90](https://github.com/Polalalabear/amidst/pull/90) 以 merge commit `19fd4f5` 合進 `mainline/q1q5`（10:00:32Z）。原標示 do-not-merge，合併依據為 D75（[#93](https://github.com/Polalalabear/amidst/issues/93)）。
 - 2026-10-25 關閉未合併：[#126](https://github.com/Polalalabear/amidst/pull/126)（09:54:20Z）。
 - 決定：D72–D75 見 [#93](https://github.com/Polalalabear/amidst/issues/93)；D73 擋 baseline；D74 規定 r004 圖 R01–R08 全部修完、經 Claude 複核凍結後才產生正式事件 run；D75 規定正式索引用 §11 HSV 初值；D76 見 #93（本 PR 同時貼出）。
@@ -448,7 +449,7 @@
 
 ## 流程：任務板、交接與文件
 
-### 已完成（142）
+### 已完成（148）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
@@ -478,7 +479,7 @@
 | [#223](https://github.com/Polalalabear/amidst/pull/223) | PR | docs: coordinator handoff 2026-10-25 and handoff-upload rule | — | 已合併主線（`1b6c56b`，2026-10-25） |
 | [#225](https://github.com/Polalalabear/amidst/pull/225) | PR | docs(claude): point CLAUDE.md reading order at Q1–Q5 handoff | — | 已合併主線（`549d8ac`，2026-10-25）；CLAUDE.md 閱讀順序改指向 Q1–Q5 交接文件 |
 | [#226](https://github.com/Polalalabear/amidst/pull/226) | PR | CX-2／#147 #151：組員說明、逐列回收拒錯與 PILOT 隔離 | Q1、Q3、Q4 | 已併入 staging（`4c96140`），待審入主線 |
-| [#228](https://github.com/Polalalabear/amidst/pull/228) | PR | docs(q1q5): P1 工程預驗收走查清單（AC1–AC8） | Q1、Q2、Q3、Q4、Q5 | 已合併主線（`bd44ff2`，2026-10-27）；P1 工程預驗收走查清單 [走查清單](Q1Q5_P1_WALKTHROUGH_CHECKLIST.md)；P1 不是正式成績（D76） |
+| [#228](https://github.com/Polalalabear/amidst/pull/228) | PR | docs(q1q5): P1 工程預驗收走查清單（AC1–AC8） | Q1、Q2、Q3、Q4、Q5 | 已合併主線（`bd44ff2`，2026-10-27）；P1 工程預驗收走查清單 走查清單（已刪，見[清理帳本 §8](../index/CLEANUP_LEDGER.md)）；P1 不是正式成績（D76） |
 | [#232](https://github.com/Polalalabear/amidst/pull/232) | PR | 交接：公開 LOCAL 文件與相對路徑、大小及 hash 收據 | — | 已併入 staging（`63ce04d`），待審入主線 |
 | [#241](https://github.com/Polalalabear/amidst/pull/241) | PR | docs(agents): 協調者交接 2026-10-26 與進度導覽更新 | — | 已合併主線（`2675c21`，2026-10-26） |
 | [#252](https://github.com/Polalalabear/amidst/pull/252) | PR | docs(agents): 兩條線工作分配（D87） | — | 兩條線工作分配（D87）；已合併主線（`9708fb6`，2026-10-27） |
@@ -594,8 +595,14 @@
 | [#893](https://github.com/Polalalabear/amidst/pull/893) | PR | docs(agents): 協調者交接 2026-12-01b（#892） | — | 已合併 `main`（`93ed0727`） |
 | [#895](https://github.com/Polalalabear/amidst/issues/895) | Issue | 協調者交接 2026-12-01c | — | 已完成關閉（#896） |
 | [#896](https://github.com/Polalalabear/amidst/pull/896) | PR | docs(agents): 協調者交接 2026-12-01c（#895） | — | 已合併 `main`（`ab8322df`） |
+| [#898](https://github.com/Polalalabear/amidst/pull/898) | PR | docs(progress): 補列 #874–#897 並更新總覽（D91-4） | — | 已合併 `main`（`f8d13cac`） |
+| [#900](https://github.com/Polalalabear/amidst/issues/900) | Issue | 協調者交接 2026-12-02 | — | 已完成關閉（#901） |
+| [#901](https://github.com/Polalalabear/amidst/pull/901) | PR | docs(agents): 協調者交接 2026-12-02（#900） | — | 已合併 `main`（`61fa735c`） |
+| [#902](https://github.com/Polalalabear/amidst/pull/902) | PR | docs(readme): README 重寫，標題改為 Agent AI驅動之智慧監控數位孿生系統（D502，#889） | — | 已合併 `main`（`50f697e4`） |
+| [#904](https://github.com/Polalalabear/amidst/pull/904) | PR | chore: repo 整理第一批——刪舊交接與舊稿、搬研究文件、啟動腳本收進 launchers/（#889，D504、D506） | — | 已合併 `main`（`10f2df26`） |
+| [#905](https://github.com/Polalalabear/amidst/pull/905) | PR | docs(agents): 協調者交接 2026-12-02b | — | 已合併 `main`（`d3caf1df`） |
 
-### 進行中（9）
+### 進行中（10）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
@@ -608,16 +615,16 @@
 | [#871](https://github.com/Polalalabear/amidst/pull/871) | PR | fix(report): 海報 fig12 組別名稱的括號改成白話說明（#870） | — | 進行中：base `main`，未合併 |
 | [#888](https://github.com/Polalalabear/amidst/issues/888) | Issue | N 系列實驗報告資料夾 report/tracker/：LaTeX＋PDF、版本化、數據集中（D477） | — | 進行中（協調者裁定：報告類，PR #891 Draft） |
 | [#891](https://github.com/Polalalabear/amidst/pull/891) | PR | docs(report): report/tracker 骨架 v0.1（#888 第一階段） | — | 進行中：Draft（協調者裁定：報告類） |
+| [#889](https://github.com/Polalalabear/amidst/issues/889) | Issue | 全專案文件整理：比照 #888 一主題一資料夾、描述性命名、版本化、編號對照表（D478） | — | 進行中：第一批 #904 已合併；第二批 `claude/feat-repo-cleanup-b`（D507–D509、D514），待使用者同意後開 PR |
 
-### 未完成（1）
+### 未完成（0）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
-| [#889](https://github.com/Polalalabear/amidst/issues/889) | Issue | 全專案文件整理：比照 #888 一主題一資料夾、描述性命名、版本化、編號對照表（D478） | — | 未完成：`deferred`，延後等 #888 v1.0 |
 
 ## Agent：WP／DP4 與評估
 
-### 已完成（141）
+### 已完成（143）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
@@ -627,7 +634,7 @@
 | [#482](https://github.com/Polalalabear/amidst/issues/482) | Issue | W-X3 AI agent：放寬逾時探索組，讓 Qwen 真的參與決策 | — | 已完成關閉（2026-11-08） |
 | [#483](https://github.com/Polalalabear/amidst/issues/483) | Issue | W-C14 OpenAI API 接入決策與解析（baseline 後），使用者驗收完整操作 | — | 已完成關閉（2026-11-08）；owner:codex |
 | [#489](https://github.com/Polalalabear/amidst/issues/489) | Issue | D｜讓 Agentic 成立：自然語言、數位孿生點選、Agent 實際決策、OpenAI | — | 關閉（不處理）（2026-11-19，D341：由 #645、#646 取代）；原備註：進行中；issue 開著 |
-| [#490](https://github.com/Polalalabear/amidst/pull/490) | PR | [DO NOT MERGE] feat: Epic D path (b) natural-language to options + design v1 | — | 關閉未合併（2026-11-15）；設計稿 `docs/specs/EPIC_D_AGENTIC_V1.md` 已搬進 main（#557，D250），路徑 (b) 的實作未進 main（已被 N1 取代） |
+| [#490](https://github.com/Polalalabear/amidst/pull/490) | PR | [DO NOT MERGE] feat: Epic D path (b) natural-language to options + design v1 | — | 關閉未合併（2026-11-15）；設計稿 `EPIC_D_AGENTIC_V1.md` 已搬進 main（#557，D250），2026-12-03 整理第二批刪除（見[清理帳本 §8](../index/CLEANUP_LEDGER.md)），路徑 (b) 的實作未進 main（已被 N1 取代） |
 | [#502](https://github.com/Polalalabear/amidst/pull/502) | PR | docs(design): Agent 決策設計稿 v1（DRAFT，D152） | — | 已合併 `mainline/q1q5`（2026-11-09） |
 | [#505](https://github.com/Polalalabear/amidst/pull/505) | PR | feat(agent): WP1 agent-decision v1 contract, validators, rule decider and call caps | — | 已合併 `mainline/q1q5`（2026-11-10） |
 | [#511](https://github.com/Polalalabear/amidst/issues/511) | Issue | WP3｜OpenAI（astra6/sol6.1/terra6.1）與 Ollama 轉接器＋錄製／重播（Argon） | — | 已完成關閉（2026-11-15）；owner:argon |
@@ -762,6 +769,8 @@
 | [#885](https://github.com/Polalalabear/amidst/pull/885) | PR | docs(report,tracker): 追蹤指標基本定義＋失聯分解與多鏡頭分析（#845） | — | 已合併 `main`（`8a3116f5`） |
 | [#882](https://github.com/Polalalabear/amidst/issues/882) | Issue | N3-L 預先登記：等待雲端答案期間以本機 re-ID 當暫時證據（追蹤架構 N3 延伸） | — | 已完成關閉（#890） |
 | [#890](https://github.com/Polalalabear/amidst/pull/890) | PR | N3-L：等待雲端答案期間以本機 re-ID 當暫時證據（#882，疊在 #879 上） | — | 已合併 `main`（`a60eb5ae`） |
+| [#899](https://github.com/Polalalabear/amidst/pull/899) | PR | feat(eval): P2 確認延續——沿觀測軌跡延續答案（預登 D484；SAME_DIRECTION） | — | 已合併 `main`（`59c1dca1`） |
+| [#903](https://github.com/Polalalabear/amidst/pull/903) | PR | feat(tracker): P1＋P3 去重與答案延伸——閘門全過，P1／P13 判 HARMFUL、P3 無作用（#887） | — | 已合併 `main`（`5800c020`） |
 
 ### 進行中（5）
 

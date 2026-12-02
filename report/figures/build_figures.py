@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate Amidst Q1-Q5 report figures from committed JSON inputs.
 
-Two figure sets are written, each as SVG, PNG and JPG:
+Two figure sets are written as SVG by default, with optional PNG and JPG export:
 - evidence figures (fig1-fig8) from a unified_analysis_v1 JSON file;
 - reader-facing poster/slide/paper figures (fig9-fig12, see poster_figures.py) from
   hard_case_summary_input.json plus, once it exists, report/data/e8_vega_results.json.
@@ -34,6 +34,7 @@ import poster_figures  # noqa: E402
 
 FIGURES_DIR = Path(__file__).resolve().parent
 REPO_ROOT = FIGURES_DIR.parents[1]
+DEFAULT_INPUT = FIGURES_DIR / "e6_formal_input.json"
 DEFAULT_SUMMARY_INPUT = FIGURES_DIR / "hard_case_summary_input.json"
 DEFAULT_VEGA_RESULTS = REPO_ROOT / "report" / "data" / "e8_vega_results.json"
 
@@ -122,18 +123,21 @@ def _configure_style() -> None:
     )
 
 
-def _save_fig(fig: plt.Figure, out_dir: Path, stem: str) -> list[Path]:
+def _save_fig(fig: plt.Figure, out_dir: Path, stem: str, *, raster: bool) -> list[Path]:
     svg_path = out_dir / f"{stem}.svg"
-    png_path = out_dir / f"{stem}.png"
     fig.savefig(svg_path, format="svg", bbox_inches="tight", metadata={"Date": None})
     # Strip matplotlib's trailing spaces on SVG path lines so git diff --check stays clean
     cleaned_svg = "\n".join(line.rstrip() for line in svg_path.read_text(encoding="utf-8").splitlines()) + "\n"
     svg_path.write_text(cleaned_svg, encoding="utf-8", newline="\n")
-    fig.savefig(png_path, format="png", dpi=200, bbox_inches="tight")
-    jpg_path = out_dir / f"{stem}.jpg"
-    fig.savefig(jpg_path, format="jpg", dpi=200, bbox_inches="tight", pil_kwargs={"quality": 92})
+    paths = [svg_path]
+    if raster:
+        png_path = out_dir / f"{stem}.png"
+        jpg_path = out_dir / f"{stem}.jpg"
+        fig.savefig(png_path, format="png", dpi=200, bbox_inches="tight")
+        fig.savefig(jpg_path, format="jpg", dpi=200, bbox_inches="tight", pil_kwargs={"quality": 92})
+        paths.extend((png_path, jpg_path))
     plt.close(fig)
-    return [svg_path, png_path, jpg_path]
+    return paths
 
 
 def _entry_by_id(entries: list[dict[str, Any]], party_id: str) -> dict[str, Any] | None:
@@ -143,7 +147,7 @@ def _entry_by_id(entries: list[dict[str, Any]], party_id: str) -> dict[str, Any]
     return None
 
 
-def build_fig1_e3_e5_summary(data: dict[str, Any], out_dir: Path) -> list[Path]:
+def build_fig1_e3_e5_summary(data: dict[str, Any], out_dir: Path, *, raster: bool = False) -> list[Path]:
     """Fig 1: E3/E5 frozen comparison (B1 Rule vs API AO offline K=3 vs API AO-L simlive K=1)."""
     entries = data["five_way_comparison"]["entries"]
     selected_ids = ["b1_rule", "api_ao", "api_aol"]
@@ -223,10 +227,10 @@ def build_fig1_e3_e5_summary(data: dict[str, Any], out_dir: Path) -> list[Path]:
         fontsize=8.5,
         color=PALETTE["muted"],
     )
-    return _save_fig(fig, out_dir, "fig1_e3_e5_summary")
+    return _save_fig(fig, out_dir, "fig1_e3_e5_summary", raster=raster)
 
 
-def build_fig2_five_way_comparison(data: dict[str, Any], out_dir: Path) -> list[Path]:
+def build_fig2_five_way_comparison(data: dict[str, Any], out_dir: Path, *, raster: bool = False) -> list[Path]:
     """Fig 2: Five-way comparison across reference, rule, API, and local models (PLACEHOLDER slots clearly hatched)."""
     entries = data["five_way_comparison"]["entries"]
     labels = [e.get("label", e.get("party_id", "?")) for e in entries]
@@ -302,10 +306,10 @@ def build_fig2_five_way_comparison(data: dict[str, Any], out_dir: Path) -> list[
         fontsize=8.3,
         color=PALETTE["muted"],
     )
-    return _save_fig(fig, out_dir, "fig2_five_way_comparison")
+    return _save_fig(fig, out_dir, "fig2_five_way_comparison", raster=raster)
 
 
-def build_fig3_latency_breakdown(data: dict[str, Any], out_dir: Path) -> list[Path]:
+def build_fig3_latency_breakdown(data: dict[str, Any], out_dir: Path, *, raster: bool = False) -> list[Path]:
     """Fig 3: Per-model latency (p50/p95 ms) and AO-L zero-latency approximation diagnostic."""
     lb = data["latency_breakdown"]
     per_model = lb.get("per_model_latency_ms") or []
@@ -422,10 +426,10 @@ def build_fig3_latency_breakdown(data: dict[str, Any], out_dir: Path) -> list[Pa
         fontsize=8.2,
         color=PALETTE["muted"],
     )
-    return _save_fig(fig, out_dir, "fig3_latency_breakdown")
+    return _save_fig(fig, out_dir, "fig3_latency_breakdown", raster=raster)
 
 
-def build_fig8_e6_formal_results(data: dict[str, Any], out_dir: Path) -> list[Path]:
+def build_fig8_e6_formal_results(data: dict[str, Any], out_dir: Path, *, raster: bool = False) -> list[Path]:
     """Fig 8: E6 formal results (M=12, N_dp=48): 4 primary arms + 2 exploratory ablations."""
     summary = data["e6_formal_summary"]
     primary = summary["primary_arms"]
@@ -527,7 +531,7 @@ def build_fig8_e6_formal_results(data: dict[str, Any], out_dir: Path) -> list[Pa
         fontsize=8.1,
         color=PALETTE["muted"],
     )
-    return _save_fig(fig, out_dir, "fig8_e6_formal_results")
+    return _save_fig(fig, out_dir, "fig8_e6_formal_results", raster=raster)
 
 
 # ---------------------------------------------------------------------------------------------- E8 (#780, optional)
@@ -542,7 +546,7 @@ def _e8_footer(fig: plt.Figure, e8: dict[str, Any]) -> None:
              "Colab GPU latency != local demo latency", ha="center", va="center", fontsize=8.5, color=PALETTE["muted"])
 
 
-def build_fig4_e8_information_ladder(e8: dict[str, Any], out_dir: Path) -> list[Path]:
+def build_fig4_e8_information_ladder(e8: dict[str, Any], out_dir: Path, *, raster: bool = False) -> list[Path]:
     """Fig 4: Part-1 majority accuracy by information level per model, with the rule baselines as reference lines."""
     acc = e8.get("accuracy") or {}
     fig, ax = plt.subplots(figsize=(10.5, 5.0))
@@ -567,10 +571,10 @@ def build_fig4_e8_information_ladder(e8: dict[str, Any], out_dir: Path) -> list[
     ax.legend(frameon=False, loc="upper left", bbox_to_anchor=(1.01, 1.0), fontsize=8.5)
     ax.set_title("E8 Part 1: Accuracy by Information Level (Models vs Rule Baselines)")
     _e8_footer(fig, e8)
-    return _save_fig(fig, out_dir, "fig4_e8_information_ladder")
+    return _save_fig(fig, out_dir, "fig4_e8_information_ladder", raster=raster)
 
 
-def build_fig5_e8_position_bias(e8: dict[str, Any], out_dir: Path) -> list[Path]:
+def build_fig5_e8_position_bias(e8: dict[str, Any], out_dir: Path, *, raster: bool = False) -> list[Path]:
     """Fig 5: first-option rate (mean over orders) and order agreement per group and level."""
     fo = e8.get("first_option_rate") or {}
     oa = e8.get("order_agreement") or {}
@@ -598,10 +602,10 @@ def build_fig5_e8_position_bias(e8: dict[str, Any], out_dir: Path) -> list[Path]
         ax.set_axisbelow(True)
     fig.suptitle("E8 Part 1: Position Bias and Order Stability", fontsize=12, fontweight="bold")
     _e8_footer(fig, e8)
-    return _save_fig(fig, out_dir, "fig5_e8_position_bias")
+    return _save_fig(fig, out_dir, "fig5_e8_position_bias", raster=raster)
 
 
-def build_fig6_e8_part2_errors(e8: dict[str, Any], out_dir: Path) -> list[Path]:
+def build_fig6_e8_part2_errors(e8: dict[str, Any], out_dir: Path, *, raster: bool = False) -> list[Path]:
     """Fig 6: Part-2 closed-loop error seconds split by kind, with follow rate annotated."""
     p2 = e8.get("part2") or {}
     groups = list(p2)
@@ -627,10 +631,10 @@ def build_fig6_e8_part2_errors(e8: dict[str, Any], out_dir: Path) -> list[Path]:
     ax.legend(frameon=False, fontsize=8.5, loc="upper left")
     ax.set_title("E8 Part 2: Closed-Loop Error Split by Group (lower is better)")
     _e8_footer(fig, e8)
-    return _save_fig(fig, out_dir, "fig6_e8_part2_errors")
+    return _save_fig(fig, out_dir, "fig6_e8_part2_errors", raster=raster)
 
 
-def build_fig7_e8_early_switch(e8: dict[str, Any], out_dir: Path) -> list[Path]:
+def build_fig7_e8_early_switch(e8: dict[str, Any], out_dir: Path, *, raster: bool = False) -> list[Path]:
     """Fig 7: seconds each Part-2 group reaches the correct target earlier than B1 (positive = earlier)."""
     es = e8.get("early_switch_s") or {}
     groups = [g for g in es if (es[g] or {}).get("values")]
@@ -652,7 +656,7 @@ def build_fig7_e8_early_switch(e8: dict[str, Any], out_dir: Path) -> list[Path]:
     ax.set_axisbelow(True)
     ax.set_title("E8 Part 2: Camera-Switch Timing vs B1")
     _e8_footer(fig, e8)
-    return _save_fig(fig, out_dir, "fig7_e8_early_switch")
+    return _save_fig(fig, out_dir, "fig7_e8_early_switch", raster=raster)
 
 
 def _repo_relative(path: Path) -> str:
@@ -667,6 +671,8 @@ def build_all_figures(
     out_dir: Path,
     summary_path: Path | None = None,
     vega_path: Path = DEFAULT_VEGA_RESULTS,
+    *,
+    raster: bool = False,
 ) -> dict[str, Any]:
     """Draw the evidence figures; with ``summary_path`` also the reader-facing set (the CLI default)."""
     if not input_path.is_file():
@@ -678,19 +684,19 @@ def build_all_figures(
     _configure_style()
 
     generated_paths: list[Path] = []
-    generated_paths.extend(build_fig1_e3_e5_summary(data, out_dir))
-    generated_paths.extend(build_fig2_five_way_comparison(data, out_dir))
-    generated_paths.extend(build_fig3_latency_breakdown(data, out_dir))
+    generated_paths.extend(build_fig1_e3_e5_summary(data, out_dir, raster=raster))
+    generated_paths.extend(build_fig2_five_way_comparison(data, out_dir, raster=raster))
+    generated_paths.extend(build_fig3_latency_breakdown(data, out_dir, raster=raster))
     if isinstance(data.get("e8"), dict):  # optional E8 (#780) figures, drawn only when the section is present
         for build in (build_fig4_e8_information_ladder, build_fig5_e8_position_bias, build_fig6_e8_part2_errors,
                       build_fig7_e8_early_switch):
-            generated_paths.extend(build(data["e8"], out_dir))
+            generated_paths.extend(build(data["e8"], out_dir, raster=raster))
     if isinstance(data.get("e6_formal_summary"), dict):
-        generated_paths.extend(build_fig8_e6_formal_results(data, out_dir))
+        generated_paths.extend(build_fig8_e6_formal_results(data, out_dir, raster=raster))
 
     reader_manifest: dict[str, Any] = {}
     if summary_path is not None:
-        reader_paths, reader = poster_figures.build_all(summary_path, out_dir, vega_path)
+        reader_paths, reader = poster_figures.build_all(summary_path, out_dir, vega_path, raster=raster)
         generated_paths.extend(reader_paths)
         if reader["layout_problems"]:
             listing = "; ".join(f"{k}: {', '.join(v)}" for k, v in reader["layout_problems"].items())
@@ -729,22 +735,20 @@ def build_all_figures(
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    default_input = Path(__file__).resolve().parent / "sample_placeholder_input.json"
-    default_out = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(
         description="Build Amidst Q1-Q5 report figures from a unified_analysis_v1 JSON file."
     )
     parser.add_argument(
         "--input",
         type=Path,
-        default=default_input,
+        default=DEFAULT_INPUT,
         help="Path to unified_analysis_v1 JSON input.",
     )
     parser.add_argument(
         "--out-dir",
         type=Path,
-        default=default_out,
-        help="Directory where SVG/PNG/JPG figures and manifest.json will be written.",
+        default=FIGURES_DIR,
+        help="Directory for generated figures and manifest.json.",
     )
     parser.add_argument(
         "--summary-input",
@@ -758,13 +762,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=DEFAULT_VEGA_RESULTS,
         help="e8_vega_results_v1 JSON; the chart shows a pending row while this file is absent.",
     )
+    parser.add_argument("--raster", action="store_true", help="Also export PNG and JPG figures.")
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
     try:
-        manifest = build_all_figures(args.input, args.out_dir, args.summary_input, args.vega_results)
+        manifest = build_all_figures(args.input, args.out_dir, args.summary_input, args.vega_results, raster=args.raster)
     except Exception as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2

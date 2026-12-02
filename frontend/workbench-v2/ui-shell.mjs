@@ -1,6 +1,6 @@
 // Legacy boundary: this module reaches the old workbench ONLY through ctx.legacy (built in one block in app.mjs).
 // Deleting the old screens = delete that block and the engine DOM in index.html.
-// Front desk for the redesigned workbench (docs/specs/UI_REDESIGN_V1.md): cover → chooser → case1 查找 / case2 追蹤 /
+// Front desk for the redesigned workbench (docs/agents/WORKBENCH_V2_Q1Q5_DESIGN.md): cover → chooser → case1 查找 / case2 追蹤 /
 // case3 查看. Presentation only. Every figure on screen comes from the store (API responses and view models built by
 // the existing models); the engine DOM in index.html keeps running underneath and is hidden. No inference inputs.
 import {

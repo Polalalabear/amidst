@@ -1,6 +1,6 @@
 """Evaluation metrics and statistical tests for Agent decision evaluation (WP4/WP5).
 
-Design: docs/design/AGENT_DECISION_V1.md §3.2, §3.4, §4.2, §4.4.
+See tests/q1q5/test_agent_eval_toolchain.py for metric and denominator checks.
 No actor names are ever included in exported metric structures.
 """
 from __future__ import annotations

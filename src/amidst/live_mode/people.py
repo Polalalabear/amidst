@@ -20,8 +20,8 @@ import math
 
 
 # Cross-camera merge distance. 1.0 m was picked from the two scripted routes (A4/B4), not from independent data: on A4 a
-# bystander walks 1.28-1.42 m from the target, so 1.0 m sits in the 0.64-1.28 m gap of the observed distances
-# (docs/evaluation/LIVE_MODE_A4_REGRESSION_20261116.md). Other scenes may need another value.
+# bystander walks 1.28-1.42 m from the target, so 1.0 m sits in the 0.64-1.28 m gap of the observed distances.
+# Other scenes may need another value.
 SAME_M = 1.0
 DUP_IOU = 0.6
 LINK_BASE_M = 1.5   # base of the frame-to-frame link gate; kept at the old merge distance so linking is unchanged

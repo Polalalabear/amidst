@@ -1,4 +1,4 @@
-// 預期的 safe 結構，取自 docs/engineering/R004_EVENT_RUNS_RECEIPT.md（#394）。
+// 預期的 safe 結構，取自 r004 交付收據（#394，固定於 9394b602）。
 // safe 區沒有 manifest／clock，故以此表為唯一預期；與磁碟不符即 UNAVAILABLE。
 export const FPS = 5;
 export const FRAME_WIDTH = 960;

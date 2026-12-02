@@ -4,13 +4,13 @@
     "weights_sha256_prefix": "3ba8b5c9…66f0",
     "source": "docs/specs/Q1Q5_PRODUCT_SPEC.md:94",
     "runtime": "torch 2.6.0、torchvision 0.21.0（新劇本偵測，Mac MPS）",
-    "runtime_source": "docs/operations/EXP_RUN_732_20261127.md:76"
+    "runtime_source": "docs/operations/EXP_RUN_732_20261127.md:23"
   },
   "frames": {
     "resolution": "320×180",
     "rate": "5 Hz（tick 200 ms）",
     "cameras": 8,
-    "source": "docs/operations/E3_CASES_20261122.md:46"
+    "source": "docs/operations/e3-corpus/README.md:7"
   },
   "scorer": {
     "file": "src/amidst/evaluation/e3_scoring.py",
@@ -38,7 +38,7 @@
         "convaiinnovations/laya @246177e5（laya_text、laya_typed）",
         "Qwen/Qwen2.5-VL-3B-Instruct"
       ],
-      "source": "docs/evaluation/E7_COLAB_UPLOAD_PACK_SPEC_V1.md:9"
+      "source": "docs/evaluation/agent-versus-rules/README.md:48"
     },
     "E8": {
       "platform": "Colab NVIDIA L4、bf16，notebook 2026-11-28-e8-r4，推論程式 pin 62981f08；評分在 Mac",
@@ -54,7 +54,7 @@
       "models": [
         "Laya Vega 預設 0.8B reader nandakishorm/vega-U（vegaml[vision]==0.20.1）"
       ],
-      "source": "docs/operations/E8_VEGA_VISUAL_PATROL_DECISION_20261129.md:49",
+      "source": "docs/operations/e8-visual-patrol/README.md:6",
       "hardware": "NVIDIA L4（Colab，同程序 RT-DETR＋Vega）",
       "notebook": "2026-11-29-vega-r2",
       "inference_commit": "7ffa2c2b89277afde17937468d9f0c5cd2f81aa9",

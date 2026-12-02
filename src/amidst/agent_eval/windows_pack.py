@@ -273,7 +273,7 @@ def _render_readme(upload_list: list[dict[str, str]]) -> str:
 
 1. 在本地解壓或建立實驗包後，先執行驗證腳本確認完整性與無禁止欄位：
    `python tools/verify_pack.py .`（應印出 `VALID` 且返回碼為 `0`）。
-2. 若在 Colab 執行開源模型評估，請將本資料夾上傳至 Google Drive 或 Colab 工作區，開啟 `colab_l4.ipynb`，確認 GPU 為 NVIDIA L4 並鎖定 Ollama 模型 digest（`q4_K_M`）。
+2. 若在 NVIDIA L4 上評估本機模型，請使用 WP5 Colab 包及其 `notebooks/agent_decision/wp5_colab_l4.ipynb`，依包內 README 驗證模型 digest 與 `q4_K_M` 量化。
 3. 執行完成後，將產出的 `decisions_*.jsonl`、`recordings_*.jsonl`、`latency_*.json` 與 `run_manifest_*.json` 放入 `RETURN/` 資料夾回傳。
 
 ## 不要改

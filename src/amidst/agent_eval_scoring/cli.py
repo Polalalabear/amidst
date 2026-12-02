@@ -1,6 +1,6 @@
 """Subprocess CLI for Agent evaluation scoring (WP4, Gate 4).
 
-Contract: docs/contracts/AGENT_EVAL_TOOLCHAIN_GATES_V1.md §5.
+See tests/q1q5/test_agent_eval_toolchain.py for the scoring CLI and output schema checks.
 Usage:
     python -m amidst.agent_eval_scoring.cli --questions Q.jsonl --decisions D.jsonl \\
         --candidate-observations O.json --gt-fixture G.json --params P.json --out DIR

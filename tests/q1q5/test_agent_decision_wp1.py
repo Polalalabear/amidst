@@ -1,4 +1,4 @@
-"""WP1 gate for docs/design/AGENT_DECISION_V1.md: contract, validators, rule decider, caps.
+"""WP1 tests for the agent-decision schemas, validators, rule decider and call caps.
 
 No LLM, provider or network is used: providers are scripted fakes returning Attempt objects.
 """

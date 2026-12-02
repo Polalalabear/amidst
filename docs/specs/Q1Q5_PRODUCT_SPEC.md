@@ -1,13 +1,13 @@
 # Q1–Q5 產品規格（現行）
 
 - 日期：2026-10-27。依據：[D91](https://github.com/Polalalabear/amidst/issues/93#issuecomment-6434355675) 第 2 項、計畫 [#263](https://github.com/Polalalabear/amidst/issues/263)。
-- 本文取代已封存的 [PRD](PRD.md)、[SYSTEM_DESIGN](SYSTEM_DESIGN.md)、[ISSUES_AND_DECISIONS](ISSUES_AND_DECISIONS.md)、[DATA_SCHEMA](DATA_SCHEMA.md)、[INTERFACES](INTERFACES.md) 對目前專案的導覽作用。封存索引見 [#264](https://github.com/Polalalabear/amidst/pull/264)（`docs/archive/ARCHIVE_20261027.md`，[@`3d012ff`](https://github.com/Polalalabear/amidst/blob/3d012ff995bf12db2e9442e6304fdecc6cb04fb2/docs/archive/ARCHIVE_20261027.md)，未合併）。
+- 本文取代已封存的 [PRD](PRD.md)、[SYSTEM_DESIGN](SYSTEM_DESIGN.md)、[ISSUES_AND_DECISIONS](ISSUES_AND_DECISIONS.md)、[DATA_SCHEMA](DATA_SCHEMA.md)、[INTERFACES](INTERFACES.md) 對目前專案的導覽作用。封存索引見 [#264](https://github.com/Polalalabear/amidst/pull/264)（原 `docs/archive/ARCHIVE_20261027.md` 已併入 [清理帳本](../index/CLEANUP_LEDGER.md)，[@`3d012ff`](https://github.com/Polalalabear/amidst/blob/3d012ff995bf12db2e9442e6304fdecc6cb04fb2/docs/archive/ARCHIVE_20261027.md)，未合併）。
 - **本文不新增規範。**每項敘述都只轉述既有決策（[#93](https://github.com/Polalalabear/amidst/issues/93) 的 D 編號）、契約與計畫，並附來源；查不到的寫 `UNKNOWN`。本文與來源不一致時，以來源為準。
 - 規則以 [DEVELOPMENT_RULES](DEVELOPMENT_RULES.md) 為準，本文不改它。
 - 即時狀態以 [#93](https://github.com/Polalalabear/amidst/issues/93) 與 [進度導覽](../operations/Q1Q5_PROGRESS.md) 為準；本文只寫範圍、組成與介面。
 - **2026-11-20 更新（D342，全面文件同步）**：§2 資料流加入 Agent 模式（`agent_service.py`、`scene_context.py`、`camera_projection.py`、`ApiGuard`）；§4.3 補付費路徑與 `ApiGuard`、G7、假設 H1–H6 的目前證據；§8 U-9 關閉、新增 U-18（G7）。2026-11-22 補：G7 已修正：所有付費呼叫經 ApiGuard（4f665d55）（#655）；§4.4 記 #608（重新取得 R1，`cfbfe4e9`）與 #617（錄製重播，`1742ed06`）已合併。原則不變：只轉述既有決策與文件。
 - **2026-11-20 更新（D340，issue [#641](https://github.com/Polalalabear/amidst/issues/641)）**：Agent 模式依 D340 放寬（§1.2、§3 表、§4.3），加入 H6 全模式可切換。
-- **2026-11-19 更新（D338，issue [#631](https://github.com/Polalalabear/amidst/issues/631)）**：依 D319 第一輪檢索（[`docs/index/SWEEP_D319_PASS1_20261119.md`](../index/SWEEP_D319_PASS1_20261119.md)）補上 LIVE 即時模式（新 §4.4）、預錄 Agent 開關與 3D 視圖（§4.2、§4.3）、外部模型例外（§1.2）、鏡頭數（§5.1）、決策索引到 D334（§6），並修正整合分支與契約版本的敘述、§1.3／§7 P-5／U-14 的 3D 敘述、關閉 U-1、U-13。原則不變：只轉述既有決策與文件。程式碼與文件的對應見 [`docs/index/CODE_DOC_MAP.md`](../index/CODE_DOC_MAP.md)。
+- **2026-11-19 更新（D338，issue [#631](https://github.com/Polalalabear/amidst/issues/631)）**：依 D319 第一輪檢索（原 `docs/index/SWEEP_D319_PASS1_20261119.md`，已刪，見 [清理帳本 §8](../index/CLEANUP_LEDGER.md)）補上 LIVE 即時模式（新 §4.4）、預錄 Agent 開關與 3D 視圖（§4.2、§4.3）、外部模型例外（§1.2）、鏡頭數（§5.1）、決策索引到 D334（§6），並修正整合分支與契約版本的敘述、§1.3／§7 P-5／U-14 的 3D 敘述、關閉 U-1、U-13。原則不變：只轉述既有決策與文件。程式碼與文件的對應見 [`docs/index/README.md`](../index/README.md)。
 
 **整合分支與契約版本（2026-11-19 更新）。**整合分支是 `main`（D200；GitHub 預設分支 D214）；`codex/q1q5-staging` 與 `mainline/q1q5`（凍結在 `8c741451`）只是歷史。契約檔 [`docs/contracts/Q1_Q2_FIRST_DEMO_V1.md`](../contracts/Q1_Q2_FIRST_DEMO_V1.md) 在 `main` 上的 SHA-256 是 `51df6977…e667`，對應 `configs/architecture/authority_pins_v1.json` 的 pin `A6''`（#260 @ `d560f22`）；同一份 pin 表中標「現行」的 pin `A6` 是 staging 版 `b700bf86…`（[#237](https://github.com/Polalalabear/amidst/pull/237)，AGENTS.md 所稱的契約 B）。契約不手改。下文的「契約 §x」章節編號兩版相同；條文差異（如 §0.1 的 D92 回應 v2）以 `main` 上的檔案為準。
 
@@ -59,7 +59,7 @@
 
 ## 2. 系統組成與資料流
 
-Q1–Q5 專用的 pipeline 圖：`UNKNOWN`（未找到）。[OFFICE_PIPELINE_MAP](../engineering/OFFICE_PIPELINE_MAP.md) 是 Office 線的文件，依 [#263](https://github.com/Polalalabear/amidst/issues/263) 歸為歷史，不描述 Q1–Q5。以下依契約章節整理資料流：
+Q1–Q5 專用的 pipeline 圖：`UNKNOWN`（未找到）。OFFICE_PIPELINE_MAP（已刪，見[清理帳本 §8](../index/CLEANUP_LEDGER.md)） 是 Office 線的文件，依 [#263](https://github.com/Polalalabear/amidst/issues/263) 歸為歷史，不描述 Q1–Q5。以下依契約章節整理資料流：
 
 ```
 r004 safe RGB（hash 驗證）
@@ -139,7 +139,7 @@ GT／visibility／depth 只在評分端（gt_scoring_r004.py 等評估腳本）�
 - **`q_track_boxes`（#771，8785 `scripts/serve_demo_integration.py` 專用，唯讀）**：請求 `{session_ref, scene_id, run_id, observation_ids[≤128]}`，回 `q-demo.track-boxes.v1`，每個觀測只含 `observation_id／camera_id／timestamp_us／frame_ref／class_label／score／bbox_xyxy_px`（偵測索引的 source observation，`gt_read:false`，身分 `UNCONFIRMED`）。只接受同 session 先前 `q_core_track` 回應的 `sightings[].observation_ids`，其他拒絕；不改追蹤回應與其 `output_sha256`。
 - stop 之後 API poll 的內層 Q2 回應是 `PARTIAL`＋`USER_STOPPED`，job 狀態另記 `STOPPED`（D82、D85，[#93](https://github.com/Polalalabear/amidst/issues/93#issuecomment-6416508414)）。
 - **現況（2026-11-19）**：同一份 route adapter 在 `main` 的 [`src/amidst/q1q5/api.py`](../../src/amidst/q1q5/api.py)；8785 的 demo 由 `scripts/serve_demo_integration.py` 提供（AGENTS.md、DEVELOPMENT_RULES），啟動檔 `launchers/start_445_demo.command`，`local/demo-pin.json` 鎖定 commit。LIVE 即時模式的後端是另一個服務（§4.4）。
-- 啟動方式（P1 工程預驗收，歷史）：可攜包 `./start.command`，或 `python3 -S app/scripts/start_q1q5_p1.py --bundle .`（staging [`docs/operations/Q1Q5_P1_START.md`](https://github.com/Polalalabear/amidst/blob/c1d9cbda51872de839a9c61a5b3b70ae8ff4e0f1/docs/operations/Q1Q5_P1_START.md)）。本機測試設定見 [Q1Q5_LOCAL_TEST_SETUP](../operations/Q1Q5_LOCAL_TEST_SETUP.md)。
+- 啟動方式（P1 工程預驗收，歷史）：可攜包 `./start.command`，或 `python3 -S app/scripts/start_q1q5_p1.py --bundle .`（staging [`docs/operations/Q1Q5_P1_START.md`](https://github.com/Polalalabear/amidst/blob/c1d9cbda51872de839a9c61a5b3b70ae8ff4e0f1/docs/operations/Q1Q5_P1_START.md)）。本機測試設定見 [錄製 demo 說明](../operations/recorded-demo/README.md)。
 
 ### 4.2 前端 workbench
 
@@ -168,7 +168,7 @@ GT／visibility／depth 只在評分端（gt_scoring_r004.py 等評估腳本）�
   2. **每次追蹤固定**：參考裁切圖（首次鎖定的觀測）與外觀（系統顏色標籤）。
   3. **每次變動**：時間、規則的顯示與答案（資訊）、該事件所有鏡頭的所有偵測（含低分與非人物類別，分數索引下限 0.3；每個偵測附 `gate={rule_eligible, reasons[]}`，重疊鏡頭標 `overlap_with_last_camera`）、當下各鏡頭影格（偵測畫成編號框）。只用鏡頭 ID 指向前綴，不重送鏡頭屬性。
   - **回答**：`SELECT`（任何偵測；選 `rule_eligible=false` 者記 `RULE_OVERRIDE:<原因>`）、`OWN_BOX`、`STILL_HERE_OCCLUDED`、`NOT_VISIBLE`（附 `next_camera_hint`）。`reason_codes` 超過 4 個先截斷，不是退回理由。無效回應、傳輸失敗或 ApiGuard 拒絕時退回規則答案並記 `fallback_reason`。
-  - **記錄**：每次呼叫的輸入 token、`cached_tokens`、`cache_write_tokens`、輸出 token、延遲，付費走 `ApiGuard`（`src/amidst/q1q5/api_budget.py`；`agent_service.decide` 不自己連網，呼叫端傳入的 `transport` 要在 `ApiGuard.run` 內呼叫，例如 `scripts/run_w2_agent.py` 的 `make_transport`；帳本在 `AMIDST_API_USAGE_DIR`）。結果與快取策略比較見 [`W2_ACTIVE_AGENT_20261120.md`](../evaluation/W2_ACTIVE_AGENT_20261120.md)。8785 開關改接這個介面是 #645 第二步（待 Codex #623）。
+  - **記錄**：每次呼叫的輸入 token、`cached_tokens`、`cache_write_tokens`、輸出 token、延遲，付費走 `ApiGuard`（`src/amidst/q1q5/api_budget.py`；`agent_service.decide` 不自己連網，呼叫端傳入的 `transport` 要在 `ApiGuard.run` 內呼叫，例如 `scripts/run_w2_agent.py` 的 `make_transport`；帳本在 `AMIDST_API_USAGE_DIR`）。結果與快取策略比較見 [`W2_ACTIVE_AGENT_20261120.md`](../evaluation/agent-versus-rules/README.md)。8785 開關改接這個介面是 #645 第二步（待 Codex #623）。
 - **付費路徑與 `ApiGuard`（[`AGENT_API_WIRING_AUDIT_20261120.md`](../engineering/AGENT_API_WIRING_AUDIT_20261120.md)，#643）**：8785 預錄 gateway（`openai_gateway.py`）、LIVE 裁決、W1／先導／W2 評估腳本、WP5 runner 的付費呼叫都經 `ApiGuard`。**G7 已修正：所有付費呼叫經 ApiGuard（4f665d55）**：#655（issue #651）讓 `scripts/agent_decision/run_provider.py` 的 OPENAI 每次嘗試、`OpenAIPredictionAdapter`（`openai_prediction.py`）的每次傳輸嘗試都先經 `ApiGuard.run`，DENIED 時不呼叫 provider，重試重新檢查；兩者仍預設關閉，adapter 仍未接到 8785（[`PAID_API_G7_20261120.md`](../operations/PAID_API_G7_20261120.md)）。見 §8 U-18。
 - **假設 H1–H6 的目前證據**（[`AGENT_VS_RULE_HYPOTHESES_20261120.md`](../evaluation/AGENT_VS_RULE_HYPOTHESES_20261120.md) §0；W1 #647、W2 #648）：H5 有條件成立、H2 有條件成立（部分）、H1 尚無數據、即時增益 0（延遲 p50 約 4.3 s）、H3 在兩個簡單事件上無害也無可見好處、H4 只有描述性訊號，不支持、H6 部分完成。條件：渲染合成、預錄、A4-1／B4-1 兩事件、單一目標、DRAFT 圖。
 - 契約 B（`Q1_Q2_FIRST_DEMO_V1.md`，不手改）的 §1、§8.4 仍寫 D64 時期的覆核者定義與 `q-demo.agent-decision.v2` 請求欄位；D340 的實作（請求加影格、空間資訊、閘門資訊）要另開契約版本，在新版契約確認前，舊欄位只代表規則模式與歷史重播。
@@ -180,8 +180,8 @@ GT／visibility／depth 只在評分端（gt_scoring_r004.py 等評估腳本）�
 - **預錄模式（8785）的 Agent 開關**（#601 → PR #604，2026-11-18 合併；D306、D313）：設定「追蹤方式：規則／Agent」；Agent 可接 OpenAI，預設關，要另開 gateway 程序（`launchers/start_agent_gateway.command`，只有它有網路與 key，每次呼叫過 ApiGuard），8785 程序本身不開 socket。逾時預設每輪 8000 ms、總共 24000 ms、最多 3 輪（D313）。不可用時選項反灰並寫原因（`GATEWAY_OFFLINE`、`GUARD_NOT_APPROVED`、`NO_API_KEY`、`MODEL_NOT_ENABLED`）；執行中失敗退回規則並記 `fallback_reason`。操作見 [`RECORDED_AGENT_OPENAI.md`](../operations/RECORDED_AGENT_OPENAI.md)。
   - **已修正**：A4-1、B4-1、B-05 上開關曾回 `TRACKING_SCOPE_MISSING`（D328-2，issue [#620](https://github.com/Polalalabear/amidst/issues/620)，已關閉）。PR #625 已於 2026-11-19 合併（merge `1d322837`）：`scene_projection` 保留已驗證的 tracking scope；A4-1／B4-1 的 Q5 參數集在 8785 demo 視為 APPROVED（使用者 2026-11-19 選 A，**只限 demo，不代表研究驗收**，`configs/q1q5/parameter_set_v1.json` 仍是 PROPOSED）；B-05 沒有 Agent 決策點，回 `agent_available=false`、`NOT_APPLICABLE_NO_DECIDER`，workbench-v2 選單顯示「Agent（不適用：此事件沒有 Agent 決策點）」。
   - **後續**：修正後 A4-1、B4-1 規則與 Agent 模式都能跑完，但 Q5 controller 每一輪的候選都是 0 個，Agent 一次都沒被呼叫。原因已查明（#629 已關閉，PR #635：`transition_candidates` 的 `GRAPH_NOT_APPROVED` 閘門）；修法是把 8785 開關改接 `agent_service`（#645 第二步，等 Codex #623；D341）。
-  - **規則 vs LLM 的預錄結果**（D325、D328）：A4-1、B4-1 上 terra／sol 與規則相同（跟對率 0.970／0.906），34 個決策點中規則只有 0 或 1 個合格候選，LLM 沒有可勝出的題目；見 [`RECORDED_RULE_VS_LLM_D325_20261118.md`](../evaluation/RECORDED_RULE_VS_LLM_D325_20261118.md)。因此 LLM 價值的評估移到 LIVE 難題集（§4.4）。
-    - **更正（2026-11-20）**：上述結果只適用於「LLM 覆核、不看圖」的架構，不能推論 LLM 無效；「34 個決策點」（以決策點計數；LLM 請求列有 35 筆，因 A4-1 37.4 s 重複一次）中只有 0／1 個合格候選的是 32 個（另 2 個是同一人在重疊鏡頭 W1／W2），見 PR [#637](https://github.com/Polalalabear/amidst/pull/637)（merge `3cdbbfc9`）。看圖 Agent 的先導結果見 PR [#647](https://github.com/Polalalabear/amidst/pull/647)；#629 的結論（候選被 `GRAPH_NOT_APPROVED` 擋成 0）見 [`AGENT_ZERO_CANDIDATES_629.md`](../evaluation/AGENT_ZERO_CANDIDATES_629.md)。
+  - **規則 vs LLM 的預錄結果**（D325、D328）：A4-1、B4-1 上 terra／sol 與規則相同（跟對率 0.970／0.906），34 個決策點中規則只有 0 或 1 個合格候選，LLM 沒有可勝出的題目；見 `RECORDED_RULE_VS_LLM_D325_20261118.md`（已刪，見[清理帳本 §8](../index/CLEANUP_LEDGER.md)）。因此 LLM 價值的評估移到 LIVE 難題集（§4.4）。
+    - **更正（2026-11-20）**：上述結果只適用於「LLM 覆核、不看圖」的架構，不能推論 LLM 無效；「34 個決策點」（以決策點計數；LLM 請求列有 35 筆，因 A4-1 37.4 s 重複一次）中只有 0／1 個合格候選的是 32 個（另 2 個是同一人在重疊鏡頭 W1／W2），見 PR [#637](https://github.com/Polalalabear/amidst/pull/637)（merge `3cdbbfc9`）。看圖 Agent 的先導結果見 PR [#647](https://github.com/Polalalabear/amidst/pull/647)；#629 的結論（候選被 `GRAPH_NOT_APPROVED` 擋成 0）見 `AGENT_ZERO_CANDIDATES_629.md`（已刪，見[清理帳本 §8](../index/CLEANUP_LEDGER.md)）。
 
 ### 4.4 LIVE 即時模式（D210 起）
 
@@ -192,8 +192,8 @@ GT／visibility／depth 只在評分端（gt_scoring_r004.py 等評估腳本）�
 | [`LIVE_MODE_AB_V1.md`](LIVE_MODE_AB_V1.md)（v2.1） | A/B 雙畫面、角色、腳本人物、不碰撞、B 選目標、A↔B 協定與 GT 隔離、評分、子 issue |
 | [`LIVE_MODE_RELOCK_V1.md`](LIVE_MODE_RELOCK_V1.md)（v1） | 重新取得（relock）R1 分段門檻契約 |
 | [`LIVE_MODE_GAME_DESIGN_V2.md`](../design/LIVE_MODE_GAME_DESIGN_V2.md)、[`LIVE_MODE_LLM_DECISION_V1.md`](../design/LIVE_MODE_LLM_DECISION_V1.md) | 遊戲設計、LLM 決策設計 |
-| [`LIVE_HARDSET_V1.md`](../evaluation/LIVE_HARDSET_V1.md)、[`LIVE_HARDSET_COMPARE_V1.md`](../evaluation/LIVE_HARDSET_COMPARE_V1.md) | 難題集事件／答案表、規則 vs LLM 比較工具 |
-| [`LIVE_MODE_SPIKE_20261115.md`](../evaluation/LIVE_MODE_SPIKE_20261115.md)、[`LIVE_AB_HANDOFF_20261118.md`](../operations/LIVE_AB_HANDOFF_20261118.md)、[`LIVE_MODE_LLM_TOGGLE_20261117.md`](../operations/LIVE_MODE_LLM_TOGGLE_20261117.md) | spike 報告、A/B 交接、LLM 開關操作 |
+| [`LIVE_HARDSET_V1.md`](../evaluation/live-validation/README.md)、`LIVE_HARDSET_COMPARE_V1.md`（已刪，見[清理帳本 §8](../index/CLEANUP_LEDGER.md)） | 難題集事件／答案表、規則 vs LLM 比較工具 |
+| `LIVE_MODE_SPIKE_20261115.md`（已刪，見[清理帳本 §8](../index/CLEANUP_LEDGER.md)）、[`LIVE_AB_HANDOFF_20261118.md`](../operations/LIVE_AB_HANDOFF_20261118.md)、[`LIVE_MODE_LLM_TOGGLE_20261117.md`](../operations/LIVE_MODE_LLM_TOGGLE_20261117.md) | spike 報告、A/B 交接、LLM 開關操作 |
 
 **目的與範圍。**D210 第 3 項：和工作台分開的即時展示，畫面一操作人物、畫面二是系統端；**系統端不得收到操作者的人物 ID 或座標**（要有測試）。D276：這個模式只用來展示即時追蹤。D304：LIVE 也是評估 LLM 價值的場景（製造難題、錄影重播比較）。正式版預計上雲，本機只是展示（D210）。
 
@@ -226,7 +226,7 @@ GT／visibility／depth 只在評分端（gt_scoring_r004.py 等評估腳本）�
 ### 5.1 Line 1：第一版 r004 baseline
 
 - 範圍：圖 v3 既有 8 台鏡頭與轉移、G4 範圍不變（D87 第 1、3 項）。工作分配見 [驗收計畫 §4](../agents/Q1Q5_BASELINE_ACCEPTANCE_PLAN.md)。
-- **鏡頭數：catalog 與查找 8 台，追蹤圖 7 台**（2026-11-19 依設定檔核對）。r004 camera catalog（D84 凍結，`docs/history/R004_CAMERA_CATALOG_FREEZE_D84_20261027.json`）有 8 台：CAM_BRANCH、CAM_ENTRY、CAM_EXT_CAR、CAM_EXT_CLEAR、CAM_R101_IN、CAM_W1、CAM_W2、CAM_WIDE。`configs/q1q5/graphs/r004/camera_graph_v3.json` 與 `camera_graph_v3_1.json` 的 `cameras` 只有 7 個節點（不含 CAM_ENTRY）；`tracking_scope_v3.json`／`v3_1.json` 的 `tracking_camera_ids` 7 台，`query_camera_ids` 8 台，`query_only_camera_ids` = [CAM_ENTRY]（D74：ENTRY 只供查找，不在追蹤圖；D81：Q2 只追蹤 scope 內鏡頭）。D211 之後 A4-1、B4-1 兩段都渲染了全部 8 台；8CAM run（#594）以 v3.1 graph 呈現 7 個節點，CAM_ENTRY 的跨鏡頭轉移仍是 `UNKNOWN`。所以「8 台」（本節、D84）與「7 台」（`UI_REDESIGN_V1.md` 的畫面範例）各自指不同範圍，並不矛盾；寫數字時要註明是 catalog／查找還是追蹤。
+- **鏡頭數：catalog 與查找 8 台，追蹤圖 7 台**（2026-11-19 依設定檔核對）。r004 camera catalog（D84 凍結，`docs/history/R004_CAMERA_CATALOG_FREEZE_D84_20261027.json`）有 8 台：CAM_BRANCH、CAM_ENTRY、CAM_EXT_CAR、CAM_EXT_CLEAR、CAM_R101_IN、CAM_W1、CAM_W2、CAM_WIDE。`configs/q1q5/graphs/r004/camera_graph_v3.json` 與 `camera_graph_v3_1.json` 的 `cameras` 只有 7 個節點（不含 CAM_ENTRY）；`tracking_scope_v3.json`／`v3_1.json` 的 `tracking_camera_ids` 7 台，`query_camera_ids` 8 台，`query_only_camera_ids` = [CAM_ENTRY]（D74：ENTRY 只供查找，不在追蹤圖；D81：Q2 只追蹤 scope 內鏡頭）。D211 之後 A4-1、B4-1 兩段都渲染了全部 8 台；8CAM run（#594）以 v3.1 graph 呈現 7 個節點，CAM_ENTRY 的跨鏡頭轉移仍是 `UNKNOWN`。所以「8 台」（本節、D84）與「7 台」（已刪的 `UI_REDESIGN_V1.md`（併入 WORKBENCH_V2_Q1Q5_DESIGN）的畫面範例）各自指不同範圍，並不矛盾；寫數字時要註明是 catalog／查找還是追蹤。
 - 事件：A4-1 50 s、B4-1 42 s，各 1 個 Q2 場次（D89，[#93](https://github.com/Polalalabear/amidst/issues/93#issuecomment-6423194857)；情境卡 [#253](https://github.com/Polalalabear/amidst/pull/253)，未合併）。D92 第 1 項調整室外端與計分事件（8 → 6 或 5），長度、時鐘、評分器與 D79 不動。
 - 評分範圍：SWITCH 空檔 ≤ 5.2 s、RETURN 暫失 < 1.8 s、每窗恰好一個已執行動作（D87 第 3 項；D90 第 1 項；[Q5 決策窗](../evaluation/Q5_DECISION_WINDOW_D79.md)）。
 - catalog 凍結 `3eba8572…`，與 G4 脫鉤；8 台 `static_validity` 維持 `NOT_EVALUATED`（D84，[#93](https://github.com/Polalalabear/amidst/issues/93#issuecomment-6416451756)）。
