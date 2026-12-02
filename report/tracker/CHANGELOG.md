@@ -6,9 +6,9 @@
 
 - 新增「總覽與客觀分析」一章（問題、解法與成果對照、有證據與沒證據的部分）。
 - 每個實驗的「實驗結果」開頭先放「結論（五句以內）」，再寫詳細說明。
-- 新增三節：看圖答案閉迴路（N3）、本機外觀暫時證據（N3-L，合併版數字）、失聯來源分解；顯示門檻掃描採合併版數字；答案延續（P2）標為「初步」（PR 尚未合併，判定「同方向」，內容取自 PR 結論摘要），合併後更新。
-- 八個實驗的結果 JSON 以 `git mv` 從 `docs/evaluation/` 搬到 `report/tracker/data/<實驗>/`，內容未改（SHA-256 不變）；引用處（文件連結、重現指令、`tracker_n1.py` 與 `tracker_n5_cloud.py` 的預設路徑、CODE_DOC_MAP、追蹤架構文件）已同步改為新路徑。歷史交接文件 `COORDINATOR_HANDOFF_20261130c.md` 內的舊路徑未改。
-- 注意：兩支腳本只改了預設路徑字串，所以它們的程式 SHA-256 與先前結果檔內記錄的 `code_sha256` 不同；結果數字與判定沒有任何改變（相關測試全過）。
+- 新增三節：看圖答案閉迴路（N3）、本機外觀暫時證據（N3-L，合併版數字）、失聯來源分解；顯示門檻掃描採合併版數字；答案延續（P2，判定「同方向」）採合併版數字，已知限制含回溯窗邊界的 KeyError（疊加前須先修）。
+- 九個實驗的結果 JSON 以 `git mv` 從 `docs/evaluation/` 搬到 `report/tracker/data/<實驗>/`，內容未改（SHA-256 不變）；引用處（文件連結、重現指令、`tracker_n1.py` 與 `tracker_n5_cloud.py` 的預設路徑、CODE_DOC_MAP、追蹤架構文件）已同步改為新路徑。歷史交接文件 `COORDINATOR_HANDOFF_20261130c.md` 內的舊路徑未改。`tracker_n1.py` 的 `--report` 預設路徑**沒有改**（P2 的測試釘死該檔雜湊），所以它仍指向舊位置；執行入口 A 時請明確帶 `--report report/tracker/data/n1/entry_a.json`。
+- 注意：`tracker_n5_cloud.py` 與 `tracker_p2_eval.py` 只改了預設路徑／說明字串，所以它們的程式 SHA-256 與先前結果檔內記錄的 `code_sha256` 不同；結果數字與判定沒有任何改變（相關測試全過）。
 - 建立在已合併顯示門檻掃描的 `origin/main` 之上。v1.0 內容 commit：`9034419a`（`f1eebb78` 為其前一個內容 commit；PDF 與 LaTeX 為此版）。
 
 ## v0.1（骨架）— 2026-12-01
