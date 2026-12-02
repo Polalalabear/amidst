@@ -79,7 +79,7 @@ def main():
             "sha256": hashlib.sha256(manifest.encode()).hexdigest(),
             "file_count": len(files),
             "bytes": sum(f["bytes"] for f in files),
-            "regeneration": "WP5_DP4_HANDOFF_20261117.md focused pytest + dry/fake commands",
+            "regeneration": "#554 focused pytest and dry/fake commands",
         },
         "not_verified": [
             "real provider latency/output/usage",

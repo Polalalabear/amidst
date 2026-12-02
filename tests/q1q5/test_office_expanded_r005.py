@@ -148,9 +148,7 @@ def test_r004_v3_1_bytes_are_unchanged():
 
 def test_v2_selected_graphs_keep_v1_and_camera_geometry():
     directory=GRAPH/'preview_v2';v2=source_documents(directory);v1=source_documents()
-    selection=g.parse((GRAPH/'current_preview.json').read_bytes())
-    assert selection['source_pins_ref']=='preview_v2/source_pins.json'
-    assert selection['source_pins_sha256']==b.sha((directory/'source_pins.json').read_bytes())
+    assert b.sha((directory/'source_pins.json').read_bytes())=='b13595a01e3c22098216093ca2c7c28540579ae4c235adf4ed655da2b822c897'
     assert b.sha((GRAPH/'source_pins.json').read_bytes())=='fe4f08a96972a190b8375dcdd0974f65e2b95e1f1a7e7ad13bdb809275b73470'
     for name,pin in v2['source_pins.json']['files'].items():assert b.sha((directory/name).read_bytes())==pin
     producer=ROOT/'scripts/revise_office_static_preview.py'

@@ -1405,6 +1405,18 @@
    "value": 48.22,
    "source": "docs/evaluation/E6_EXECUTION_RECORD_V1.md:196"
   },
+  "cost.ALL.D375 基準累計": {
+   "value": 38.17,
+   "source": "docs/evaluation/E6_EXECUTION_RECORD_V1.md:185"
+  },
+  "cost.ALL.剩餘額度（平台對帳）": {
+   "value": 41.78,
+   "source": "docs/evaluation/E6_EXECUTION_RECORD_V1.md:196"
+  },
+  "cost.E6.單獨費用（平台對帳）": {
+   "value": "UNKNOWN",
+   "source": "docs/evaluation/E6_EXECUTION_RECORD_V1.md:198"
+  },
   "cost.E7/E8.本機模型推論": {
    "value": 0,
    "source": "docs/evaluation/E7_COLAB_UPLOAD_PACK_SPEC_V1.md:11"

@@ -12,7 +12,7 @@
   "D331"
  ],
  "source_policy": "D331 (2026-11-18, user decision relayed by the coordinator): every hard-case segment (H1-H5) is produced by the scripted operator; nobody plays by hand. All segments are scripts designed against known rule weaknesses, without human unpredictability; reports list results by family and never pool them into one rate.",
- "doc": "docs/evaluation/LIVE_HARDSET_V1.md",
+ "doc": "docs/evaluation/live-validation/README.md",
  "gt_isolation": "Scoring only. This file holds planned events and correct answers derived from Ground Truth (scenario waypoints, A-log xy/gt_visible). It must not be read by src/amidst/live_mode, frontend/live-mode, the B window, the backend, prompts, ranking or reacquisition. Only offline scorers and the case generator (A side) may read it.",
  "identity": "unconfirmed; target_gt is an offline annotation only",
  "sources": {

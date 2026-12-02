@@ -350,6 +350,9 @@ cost.E5.AO-L,1.931,docs/operations/E5_REPORT_20261123.md,132,**USD 1.931**,ApiGu
 cost.E6.新增合計（診斷＋正式＋消融）,32.571,docs/evaluation/E6_EXECUTION_RECORD_V1.md,192,| **新增合計（ApiGuard 估計）** | **32.571** |,ApiGuard 估計
 cost.ALL.累計（ApiGuard 估計）,70.741,docs/evaluation/E6_EXECUTION_RECORD_V1.md,193,| **累計（ApiGuard 估計）** | **70.741** |,ApiGuard 估計
 cost.ALL.累計（平台對帳）,48.22,docs/evaluation/E6_EXECUTION_RECORD_V1.md,196,累計 48.22，取代上面的估計值,OpenAI 平台讀數，2026-11-27（取代上列估計）
+cost.ALL.D375 基準累計,38.17,docs/evaluation/E6_EXECUTION_RECORD_V1.md,185,| D375 基準 | 38.17 |,ApiGuard 估計，D413 平台對帳已取代
+cost.ALL.剩餘額度（平台對帳）,41.78,docs/evaluation/E6_EXECUTION_RECORD_V1.md,196,剩餘 41.78,OpenAI 平台讀數，2026-11-27（D413）
+cost.E6.單獨費用（平台對帳）,UNKNOWN,docs/evaluation/E6_EXECUTION_RECORD_V1.md,198,平台讀數無法拆出 E6 單獨的費用，UNKNOWN,OpenAI 平台讀數未拆分 E6
 cost.E7/E8.本機模型推論,0,docs/evaluation/E7_COLAB_UPLOAD_PACK_SPEC_V1.md,11,**No paid API calls** in Colab,Colab 運算由使用者負擔，無付費 API
 corpus.hard.segments,16,docs/operations/F4_E3_REPORT_658.md,9,16 段、68 個決策點,
 corpus.hard.dp,68,docs/operations/F4_E3_REPORT_658.md,9,16 段、68 個決策點,

@@ -24,6 +24,8 @@ def sha(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bundle", type=Path, required=True)
+    parser.add_argument("--dependencies", type=Path, required=True,
+                        help="Historical C4B dependency receipt from the original checkout")
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument(
         "--negative-evidence-mode",
@@ -104,9 +106,7 @@ def main():
         for r in (no_evidence, initial, rerun, *([feedback] if feedback else []))
     ):
         raise RuntimeError("ORIGINAL_OR_RESPONSE_HASH_MISMATCH")
-    dependencies = json.loads(
-        (REPO / "docs/engineering/C4B_DEPENDENCIES_20261017.json").read_text()
-    )
+    dependencies = json.loads(args.dependencies.read_text(encoding="utf-8"))
     producer_files = [
         "scripts/freeze_person_blind_hypotheses.py",
         "scripts/office_demo_backend.py",

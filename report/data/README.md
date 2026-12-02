@@ -24,7 +24,7 @@ python report/paper/build_paper.py         # 重建資料包、報告圖與 .doc
 | `hypotheses.csv` | 每個預登假設的比較、指標、估計、區間、p 值、校正與判定 |
 | `e6_components.csv` | 去錨定實驗 P1／P2 的四個元件（估計、符號翻轉 p、97.5% 區間） |
 | `latency.csv` | 各決策器延遲（平台另列） |
-| `costs.csv` | 付費 API 費用：ApiGuard 帳本估計（上界）與平台對帳值並列，不合併 |
+| `costs.csv` | 付費 API 費用並列 ApiGuard 帳本估計、D413 平台對帳、剩餘額度與對帳後的 E8b 支出 |
 | `scoring_definitions.json` | 評分口徑（tick 分類、指標、分母、判定用語、評分器 SHA-256） |
 | `hardware_versions.json` | 各實驗的平台、GPU、模型、版本、偵測器權重與評分器 SHA-256 |
 | `evidence_index.csv` | LOCAL 證據的相對路徑與 SHA-256、能否重建 |
@@ -37,7 +37,7 @@ python report/paper/build_paper.py         # 重建資料包、報告圖與 .doc
 
 結果在 `e8_vega_results.json` 的 `e8b` 鍵（OpenAI `gpt-6.1-terra`、本機 Qwen2.5-VL-7B；沿用視覺輪巡第二輪的 3 段與題目）。**單點選人／離線評分，不是追蹤閉迴路。** 資料包以實驗代號 `E8B` 列入 `group_results.csv`（每秒跟對率，1 Hz、假設答案即時送達）、`hypotheses.csv`（單次選人 P1、停止規則判定、擴跑門檻）、`latency.csv`（其中 Qwen 過期次數是排程模擬，非實跑觀察）、`costs.csv`、`evidence_index.csv`、`hardware_versions.json`、`number_sources.csv`／`datapack.json`，以及 `e8_vega_per_case.csv`（`run=e8b`；逐段只有跟對率，其餘欄位結果檔未列）。E8b 的原始輸出與評分檔已在 2026-11-30 本機清理時刪除（[刪除紀錄](../../docs/index/LOCAL_DELETION_RECORD_20261130.md) §3.5），`evidence_index.csv` 只存雜湊；API 帳本有封存副本。
 
-同目錄的 `e6_formal_results.csv`、`e7_laya_results.csv`、`e8_r1_results.csv`、`api_cost_summary.csv` 屬海報與簡報流程（見 [`report/README.md`](../README.md)）。本資料包不讀也不改前三個；`api_cost_summary.csv` 其餘列手寫，`build_data.py` 只維護末尾的 E8b 列。
+海報與簡報的費用出處見 [`costs.csv`](costs.csv)。`build_data.py` 從 E6 執行紀錄與 E8b 結果生成這張表。`e6_formal_results.csv`、`e7_laya_results.csv` 和 `e8_r1_results.csv` 仍供比較各組結果。
 
 ## 評分口徑（摘要，完整定義見 `scoring_definitions.json`）
 

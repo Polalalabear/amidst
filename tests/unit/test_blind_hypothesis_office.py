@@ -31,7 +31,6 @@ FIXTURE_PATH = ROOT / "configs" / "office_demo_fixture_v1.json"
 FRAME_QUERIES_PATH = (
     ROOT / "data" / "engineering" / "blender_workbench_20261011" / "frame_queries.json"
 )
-PRESETS_VALIDATION_PATH = ROOT / "docs" / "engineering" / "OFFICE_PRESETS_20261016.json"
 SCENE = "blender-office"
 
 
@@ -68,7 +67,6 @@ def office() -> dict[str, Any]:
         "fixture": fixture,
         "start": by_time[("CAM_1F_AUDITORIUM_FRONT", fixture["selected_timestamp"])],
         "end": by_time[("CAM_1F_AUDITORIUM_REAR", fixture["next_observed_timestamp"])],
-        "presets": json.loads(PRESETS_VALIDATION_PATH.read_text()),
     }
 
 
@@ -131,9 +129,11 @@ def test_office_4_4_to_8_6_fails_closed_without_usable_ground_estimates(
     is UNKNOWN/HEAD_ANCHOR_UNRELIABLE. The 8.6 s REAR estimate has not been produced
     (hybrid estimator pending; its contact_quality reasons are UNKNOWN here)."""
 
-    reasons_4_4 = office["presets"]["required_flag_reasons"]["4.4"]
-    assert all("AMBIGUOUS_MERGE" in reasons for reasons in reasons_4_4)
-    quality = {"version": "rgb-mask-contact-v2", "status": "FLAGGED", "reasons": reasons_4_4[0]}
+    quality = {
+        "version": "rgb-mask-contact-v2",
+        "status": "FLAGGED",
+        "reasons": ["LOW_INCIDENCE", "CONTACT_OCCLUDED", "AMBIGUOUS_MERGE"],
+    }
     start = _office_endpoint(
         office["start"],
         _unknown_ground_estimate(office["start"], "HEAD_ANCHOR_UNRELIABLE", quality),

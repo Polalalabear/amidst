@@ -160,6 +160,8 @@ def main():
     for kind in ('q3', 'q5'):
         parser.add_argument('--' + kind + '-bundle', type=Path)
         parser.add_argument('--' + kind + '-bundle-sha256')
+    parser.add_argument('--q5-v1-template', type=Path,
+                        help='Historical template for a q5-agent-v1 bundle; verified against its recorded SHA-256')
     args = parser.parse_args()
     if args.preload != (args.preload_timeout_ms is not None and args.keep_alive_seconds is not None):
         parser.error('Preload requires both explicit management bounds; no implicit preload')
@@ -185,9 +187,15 @@ def main():
             original = _object(original_raw)
             record = original['q3_provider_audit'][0]['provider_record'] if kind=='q3' else original['agent_trace']['events'][0]['record']
             version = record['prompt_template_version']
-            names = {'q3-parse.v1':'q3_parse_v1.txt','q3-parse.v2':'q3_parse_v2.txt'} if kind=='q3' else {'q5-agent-v1':'q5_agent_v1.txt','q5-agent-v2':'q5_agent_v2.txt'}
-            require(version in names,'Unsupported pinned template version')
-            template = (Path(__file__).resolve().parents[1]/'configs/q1q5/prompts'/names[version]).read_text()
+            if kind == 'q5' and version == 'q5-agent-v1':
+                if args.q5_v1_template is None:
+                    parser.error('A q5-agent-v1 bundle requires --q5-v1-template')
+                template = regular(args.q5_v1_template.absolute(), 2_097_152).decode('utf-8')
+            else:
+                names = ({'q3-parse.v1': 'q3_parse_v1.txt', 'q3-parse.v2': 'q3_parse_v2.txt'}
+                         if kind == 'q3' else {'q5-agent-v2': 'q5_agent_v2.txt'})
+                require(version in names, 'Unsupported pinned template version')
+                template = (Path(__file__).resolve().parents[1] / 'configs/q1q5/prompts' / names[version]).read_text()
             bundle, record = pinned_record(path, pin, kind, model=args.model, digest=args.model_digest, template=template)
             sources[kind] = (bundle, record, template, pin)
     if args.measure_timeout_ms is not None and not sources:
