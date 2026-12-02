@@ -88,7 +88,7 @@ N 系列各步（判定用專案措辭；跟對率門檻 C3 是「不低於規�
 - **P2**（答案沿觀測軌跡延續幾個 tick）：效果同方向但不足（+1.43 個百分點，區間含 0），不採用。[文件](docs/evaluation/TRACKER_P2_CONTINUATION_20261201.md)
 - **失聯分解**（描述）：多數時間有兩台以上鏡頭看到目標；失聯多落在兩次發問之間。[文件](docs/evaluation/TRACKER_LOST_DECOMP_MULTICAM_20261201.md)
 
-進行中（結果出來前不下結論）：P1＋P3（#887，同鏡頭重複框去重、答案延伸）、證據通道掃描（#884）、預取與價值導向發問（#897）。N 系列彙整報告（#888）尚未合併，所以 `report/tracker/` 目前不在 `main`。Demo 預設仍是規則 B1。
+進行中（結果出來前不下結論）：P1＋P3（#887，同鏡頭重複框去重、答案延伸）、證據通道掃描（#884）、預取與價值導向發問（#897）。N 系列彙整報告已合併（#891 → `b01367bc`），在 [`report/tracker/`](report/tracker/README.md)。Demo 預設仍是規則 B1。
 
 ### 快速開始
 
@@ -140,7 +140,7 @@ PYTHONPATH=src uv run --offline --no-project \
 - **文件索引：**[docs/README.md](docs/README.md)；[程式碼 ↔ 文件對應表](docs/index/CODE_DOC_MAP.md)；封存的舊文件見[封存索引](docs/archive/ARCHIVE_20261027.md)
 - **規格與規則：**[Q1–Q5 產品規格](docs/specs/Q1Q5_PRODUCT_SPEC.md)、[開發規則](docs/specs/DEVELOPMENT_RULES.md)、[追蹤架構](docs/specs/TRACKING_ARCHITECTURE.md)、[核心查找與追蹤契約](docs/contracts/Q_CORE_SEARCH_TRACK_V1.md)
 - **工作與決策：**[任務板 #93](https://github.com/Polalalabear/amidst/issues/93)（工作清單與決策紀錄，唯一來源）、[進度導覽](docs/operations/Q1Q5_PROGRESS.md)
-- **研究：**[Agent vs 規則假設 H1–H6](docs/evaluation/AGENT_VS_RULE_HYPOTHESES_20261120.md)、[E6 計畫](docs/evaluation/E6_PLAN_20261124.md)、[F5 論文草稿](docs/paper/F5_PAPER_DRAFT.md)、[Agent 接線與 ApiGuard 檢查](docs/engineering/AGENT_API_WIRING_AUDIT_20261120.md)
+- **研究：**[Agent vs 規則假設 H1–H6](docs/evaluation/AGENT_VS_RULE_HYPOTHESES_20261120.md)、[E6 計畫](docs/evaluation/E6_PLAN_20261124.md)、[F5 論文草稿](report/agent-versus-rules/F5_PAPER_DRAFT.md)、[Agent 接線與 ApiGuard 檢查](docs/engineering/AGENT_API_WIRING_AUDIT_20261120.md)
 - **報告與資料包：**[report/README.md](report/README.md)、[成果摘要](report/data/成果摘要.md)
 - **協作：**[AGENTS.md](AGENTS.md)（給 AI agent 的共同規則）、[CLAUDE.md](CLAUDE.md)。整合分支是 `main`，PR 只用 merge commit；`mainline/q1q5` 已凍結，只是歷史。
 
