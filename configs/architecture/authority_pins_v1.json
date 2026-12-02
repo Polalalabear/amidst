@@ -1008,6 +1008,14 @@
       "sha256": "9bfd11f49f7d15360799bd9bc66dbf2db8afb24ed70ea234fb78003d7c266dba",
       "status": "現行；交接指向 COORDINATOR_HANDOFF_20261202（#889、D504）；登記不等於核准",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "CLEANUP-889-SPEC",
+      "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
+      "ref": "claude/docs-cleanup-889@1d4818812a22bc2aa0ff6de6e2e0ef2003acdc2b",
+      "sha256": "6ee66c7b51c2adf212935eae00e102bdb771f95c351cd91702fc9c2b7f2f22ed",
+      "status": "現行；啟動腳本路徑改 launchers/（#889、D506）；登記不等於核准",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     }
   ],
   "authorized_changes": [
@@ -1745,6 +1753,13 @@
       "requires_commit": "64f7aae609ab6ba5966dc5d1fde2df8388c5cd12",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "repo 整理第一批（#889、D504；合併待使用者在對話同意）：CLAUDE.md 交接指向改到 2026-12-02，舊交接已刪除。只改文件敘述，規則不變"
+    },
+    {
+      "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
+      "sha256": "6ee66c7b51c2adf212935eae00e102bdb771f95c351cd91702fc9c2b7f2f22ed",
+      "requires_commit": "1d4818812a22bc2aa0ff6de6e2e0ef2003acdc2b",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "repo 整理（#889、D506；合併待使用者在對話同意）：啟動腳本路徑改為 launchers/。只改文件敘述，規則不變"
     }
   ]
 }
