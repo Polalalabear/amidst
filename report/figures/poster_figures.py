@@ -581,23 +581,23 @@ def _bar(c: Canvas, x: float, y: float, length: float, thickness: float, color: 
 
 
 POSTER_TITLES = {  # chart block titles (experiment one / two / three)
-    "hard16": "實驗一：模型主導選框（16 段劇本）",
-    "fair28": "實驗二：規則為主＋模型交接建議（28 段，探索性）",
-    "vision": "實驗三：看圖模型自己選框（3 段）",
+    "hard16": "實驗一：模型主導選框",
+    "fair28": "實驗二：規則追蹤，失聯後模型回答",
+    "vision": "實驗三：看圖模型自己選框",
 }
 POSTER_LABELS = {  # chart row names, keyed by (block, arm id)
-    ("hard16", "api_attached"): "API Agent＋規則（離線）",
-    ("hard16", "api_offline"): "API Agent 主導（離線）",
-    ("hard16", "api_simlive"): "API Agent 主導（模擬即時）",
-    ("hard16", "laya_a"): "Laya A（文字輸入，即時）",
-    ("hard16", "laya_b"): "Laya B（文字輸入，即時）",
-    ("fair28", "laya_a"): "規則＋Laya A 建議",
-    ("fair28", "laya_b"): "規則＋Laya B 建議",
-    ("fair28", "qwen3b"): "規則＋Qwen2.5-VL 3B 建議（文字輸入）",
-    ("fair28", "qwen7b"): "規則＋Qwen2.5-VL 7B 建議（文字輸入）",
-    ("vision", "VEGA"): "Laya Vega（看圖，自己選框）",
-    ("vision", "QWEN7B"): "Qwen2.5-VL 7B（看圖，自己選框）",
-    ("vision", "OAI"): "雲端模型（看圖，自己選框）",
+    ("hard16", "api_attached"): "API＋規則，無時間限制",
+    ("hard16", "api_offline"): "API，無時間限制",
+    ("hard16", "api_simlive"): "API，照實際延遲生效",
+    ("hard16", "laya_a"): "Laya A",
+    ("hard16", "laya_b"): "Laya B",
+    ("fair28", "laya_a"): "規則＋Laya A",
+    ("fair28", "laya_b"): "規則＋Laya B",
+    ("fair28", "qwen3b"): "規則＋Qwen2.5-VL 3B",
+    ("fair28", "qwen7b"): "規則＋Qwen2.5-VL 7B",
+    ("vision", "VEGA"): "Laya Vega",
+    ("vision", "QWEN7B"): "Qwen2.5-VL 7B",
+    ("vision", "OAI"): "API",
 }
 HYPOTHETICAL = {"QWEN7B", "OAI"}  # scored offline with answers assumed to arrive instantly: drawn as hollow dots
 HIGHLIGHT = ("hard16", "api_attached")  # the approach closest to its rule baseline
@@ -628,7 +628,7 @@ def rule_gap_chart(data: dict[str, Any], vega: dict[str, Any] | None) -> Canvas:
     c.text(375.0, 19.0, "與基準差（百分點）", 18.5, color=INK2, ha="right")
     c.text(0.0, 19, "模型系列：", 18.5, color=INK2)
     legend_x = 38.0
-    for family, name in (("api", "API Agent／雲端模型"), ("laya", "Laya"), ("qwen", "Qwen2.5-VL"), ("vega", "Laya Vega")):
+    for family, name in (("api", "API"), ("laya", "Laya"), ("qwen", "Qwen2.5-VL"), ("vega", "Laya Vega")):
         c.ax.add_patch(Circle((legend_x + 2.6, 19), 2.6, facecolor=FAMILY[family], edgecolor="none", zorder=4))
         artist = c.text(legend_x + 7.5, 19, name, 18.5, color=INK2)
         c.fig.canvas.draw()
@@ -668,8 +668,6 @@ def rule_gap_chart(data: dict[str, Any], vega: dict[str, Any] | None) -> Canvas:
             else:
                 c.text(xa - 5.0, cy, f"{arm['follow_rate'] * 100:.1f}%", 18, ha="right", weight=weight,
                        bounds=(x0 - 16, y - 1, x1, y + row_h + 1))
-                if marked:
-                    c.text(xa - 25.0, cy, "最接近基準", 16, color=MUTED, ha="right", bounds=(x0 - 16, y - 1, x1, y + row_h + 1))
             gap = (arm["follow_rate"] - rule["follow_rate"]) * 100
             c.text(375.0, cy, f"{gap:+.1f}".replace("-", "−"), 20.5, ha="right", weight=weight,
                    bounds=(x1 + 6, y - 1, 375.5, y + row_h + 1))
