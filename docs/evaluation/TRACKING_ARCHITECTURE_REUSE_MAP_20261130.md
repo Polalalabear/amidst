@@ -119,7 +119,7 @@ for r in (0.25, 0.30):  # 0.25 = 模擬器牆距；0.30 = 模擬器人際半徑�
 
 ### 第 0 階段結果與影響
 
-定義、門檻與結果以 [`TRACKER_FIRST_REDESIGN_20261130.md`](TRACKER_FIRST_REDESIGN_20261130.md) §7–§8 為準（[#846](https://github.com/Polalalabear/amidst/pull/846)，已合併 `b98434e6`；本文初版寫成時只有預先登記，head `18921719`）。數字取自 [`tracker_stage0_20261130/`](tracker_stage0_20261130/) 的 JSON。**探索性**：同一批 28 段、沒有多重比較校正、E3 GT 是重建檔。
+定義、門檻與結果以 [`TRACKER_FIRST_REDESIGN_20261130.md`](TRACKER_FIRST_REDESIGN_20261130.md) §7–§8 為準（[#846](https://github.com/Polalalabear/amidst/pull/846)，已合併 `b98434e6`；本文初版寫成時只有預先登記，head `18921719`）。數字取自 [`report/tracker/data/stage0/`](../../report/tracker/data/stage0/) 的 JSON。**探索性**：同一批 28 段、沒有多重比較校正、E3 GT 是重建檔。
 
 | 預登的量與門檻 | 結果 | 預登判定 | 對本路徑的意義（本文的解讀與界線） |
 | --- | --- | --- | --- |
