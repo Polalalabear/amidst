@@ -581,8 +581,16 @@ def test_wrong_merge_rate_counts_label_mismatch():
            {'kept': 'NONE', 'dropped': 'T'}]
     s = EV.wrong_merge_stats(dec)
     assert s == {'decisions': 5, 'wrong': 3, 'target_decisions': 3, 'target_wrong': 2, 'actor_vs_actor_wrong': 1, 'with_none': 2,
-                 'target_box_dropped': 1}
+                 'target_box_dropped': 1,
+                 'label_pairs': {'A|B': 1, 'NONE|T': 2}}
     assert EV.wrong_merge_stats([])['decisions'] == 0 and EV.wrong_merge_stats([{'kept': 'T', 'dropped': 'T'}])['wrong'] == 0
+
+
+def test_question_status_counts_the_logged_statuses():
+    logs = {'C1': {'queries': [{'status': 'ANSWERED'}, {'status': 'NOT_CACHED'}, {'status': 'TOO_SMALL'}]},
+            'C2': {'queries': [{'status': 'NOT_CACHED'}, {'status': 'ANSWERED'}]}}
+    q = EV.question_status(logs)
+    assert q['status'] == {'ANSWERED': 2, 'NOT_CACHED': 2, 'TOO_SMALL': 1} and q['questions_excluding_too_small'] == 4 and q['cache_hit_rate'] == 0.5
 
 
 def test_extension_error_rate_counts_positive_extension_on_non_target():
