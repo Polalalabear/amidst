@@ -10,7 +10,7 @@
 
 ## 匯出 PDF
 
-先重產圖（見 [`../figures/FIGURES.md`](../figures/FIGURES.md)），再用無頭 Chrome 匯出（macOS 路徑）：
+先重產圖（見 [`../figures/README.md`](../figures/README.md)），再用無頭 Chrome 匯出（macOS 路徑）：
 
 ```bash
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --disable-gpu --allow-file-access-from-files --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf="$PWD/report/poster/poster_a1.pdf" "file://$PWD/report/poster/poster_a1.html"

@@ -39,7 +39,6 @@ POSTER_FIGURE_STEMS = (
 def test_report_directory_structure() -> None:
     expected_paths = [
         REPORT_DIR / "README.md",
-        REPORT_DIR / "README_讀者版.md",
         POSTER_DIR / "poster_a1.html",
         POSTER_DIR / "poster_a1.pdf",
         POSTER_DIR / "README.md",
@@ -47,12 +46,12 @@ def test_report_directory_structure() -> None:
         SLIDES_DIR / "README.md",
         SLIDES_DIR / "amidst_q1q5_slides.pdf",
         SLIDES_DIR / "slides" / "amidst-q1q5" / "index.tsx",
-        FIGURES_DIR / "FIGURES.md",
+        FIGURES_DIR / "README.md",
         BUILD_SCRIPT,
         E6_FORMAL_INPUT,
-        DATA_DIR / "e6_formal_results.csv",
-        DATA_DIR / "e7_laya_results.csv",
-        DATA_DIR / "e8_r1_results.csv",
+        DATA_DIR / "group_results.csv",
+        DATA_DIR / "latency.csv",
+        DATA_DIR / "e8_single_point.csv",
         DATA_DIR / "costs.csv",
         FIGURES_DIR / "poster_figures.py",
         FIGURES_DIR / "hard_case_summary_input.json",
@@ -243,14 +242,14 @@ def test_build_figures_fails_cleanly_on_invalid_schema(tmp_path: Path, sample_in
     assert "ERROR:" in proc.stderr
 
 
-def test_figures_md_and_readme_preserve_required_wording() -> None:
-    figures_md = (FIGURES_DIR / "FIGURES.md").read_text(encoding="utf-8")
+def test_figures_and_report_readmes_preserve_required_wording() -> None:
+    figures_md = (FIGURES_DIR / "README.md").read_text(encoding="utf-8")
     report_readme = (REPORT_DIR / "README.md").read_text(encoding="utf-8")
 
     for stem in (*EXPECTED_FIGURE_STEMS, FIG8_STEM):
         assert f"{stem}.svg" in figures_md
 
-    for doc_name, text in (("FIGURES.md", figures_md), ("report/README.md", report_readme)):
+    for doc_name, text in (("report/figures/README.md", figures_md), ("report/README.md", report_readme)):
         assert "UNCONFIRMED" in text, f"{doc_name} must state UNCONFIRMED identity"
         assert "PLACEHOLDER" in text, f"{doc_name} must mark pending slots as PLACEHOLDER"
         assert "Colab" in text and "local demo" in text, (
@@ -369,24 +368,22 @@ def test_e6_formal_input_has_available_e7_d416_and_e8_r1_numbers() -> None:
 
 def test_report_wording_cost_direction_and_exclusions() -> None:
     """Evidence documents keep the full verdict wording; poster and slides are covered by test_poster_figures.py."""
-    figures_md = (FIGURES_DIR / "FIGURES.md").read_text(encoding="utf-8")
+    figures_md = (FIGURES_DIR / "README.md").read_text(encoding="utf-8")
     report_readme = (REPORT_DIR / "README.md").read_text(encoding="utf-8")
-    reader_readme = (REPORT_DIR / "README_讀者版.md").read_text(encoding="utf-8")
     formal_json = E6_FORMAL_INPUT.read_text(encoding="utf-8")
 
     assert f"{FIG8_STEM}.svg" in figures_md
     assert "fig4_e6_formal_results" not in figures_md
 
     # No stale awaiting #732 or awaiting PR #726
-    for doc_name, text in (("FIGURES.md", figures_md), ("report/README.md", report_readme)):
+    for doc_name, text in (("report/figures/README.md", figures_md), ("report/README.md", report_readme)):
         assert "awaiting PR #726" not in text, f"{doc_name} still has stale awaiting PR #726 text"
         assert "awaiting #732" not in text, f"{doc_name} still has stale awaiting #732 text"
 
     # Required conclusion wording & forbidden wording across all report artifacts
     for name, text in (
-        ("FIGURES.md", figures_md),
+        ("report/figures/README.md", figures_md),
         ("report/README.md", report_readme),
-        ("README_讀者版.md", reader_readme),
         ("e6_formal_input.json", formal_json),
     ):
         assert "這個題目設計下" in text, f"{name} must include D416 conclusion wording '這個題目設計下'"

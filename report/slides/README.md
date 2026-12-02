@@ -24,7 +24,7 @@
 
 ## 重產 PDF
 
-先重產圖（見 [`../figures/FIGURES.md`](../figures/FIGURES.md)），再執行：
+先重產圖（見 [`../figures/README.md`](../figures/README.md)），再執行：
 
 ```bash
 python3 report/slides/build_print.py --pdf

@@ -286,3 +286,30 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 | `start_demo.command` | `fd2dafb8` | 舊配置：三程序展示或 pinned replay 啟動器，現行入口是 `launchers/start_445_demo.command`、`scripts/start_q1q5_demo.py` | D506 |
 | `start_all_demo.command` | `16c796ee` | 舊配置：三程序展示或 pinned replay 啟動器，現行入口是 `launchers/start_445_demo.command`、`scripts/start_q1q5_demo.py` | D506 |
 | `start_all_demo.ps1` | `f6d7e8ff` | 舊配置：三程序展示或 pinned replay 啟動器，現行入口是 `launchers/start_445_demo.command`、`scripts/start_q1q5_demo.py` | D506 |
+
+## D448 LOCAL 刪除收據
+原檔：docs/index/LOCAL_DELETION_RECORD_20261130.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
+
+1. 2026-11-30 的 D448 共移除 149 個 LOCAL evidence 項目、舊 Ollama 模型和舊 scratchpad，實測淨釋出約 5.0 GiB。
+2. 原 E3 語料 `e3-652-20261122`、`e3-reappearances-20261122` 包含凍結索引、RGB 和 GT。E5／E8 重評也依賴原來源；重建 GT 的 manifest SHA-256 為 `95ae62491f105a29e3f0858e6a06c1d32df1b673a4b23121f92fb3309b7db70e`，原 GT 雜湊無法逐位元重製。 [重建證據](../evaluation/TRACKER_FIRST_REDESIGN_20261130.md#77-e3-gt-重建)
+3. E6 移除 `e6-run-20261127`、`e6-formal-det-20261127` 及舊 `neon-datapack-20261126`，保有 [正式執行紀錄](../evaluation/E6_EXECUTION_RECORD_V1.md)。E8 移除 `e8-offline-b-20261128`、`e8-run-20261128-r1-codex`，E8b 移除 `e8b-pack-20261129`、`e8b-oai-20261129`、`e8b-qwen-20261129`；彙總留在 [報告資料包](../../report/data/README.md)。15 個舊 gate（約 477 MB）的原執行收據一併移除。原品重評依賴凍結輸入和原輸出。
+4. D448 保留當時 pin `85bdf6ce` 的 gate、原始資產與必要校正。23 份 API 帳本先封存並驗 SHA。現行展示狀態另查 [pin](../operations/DEMO_8785_PIN.md)。
+5. [逐項清單與更正](https://github.com/Polalalabear/amidst/blob/5800c020be374516182b4aa99a6d8e985ccabf6b/docs/index/LOCAL_DELETION_RECORD_20261130.md) 固定於濃縮前快照。
+
+## D91 封存與 D408 搬移
+原檔：docs/archive/ARCHIVE_20261027.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
+
+1. D91 封存採原地加檔頭；[原始索引](https://github.com/Polalalabear/amidst/blob/3d012ff/docs/archive/ARCHIVE_20261027.md) 留在 `3d012ff`。
+2. D268 下線舊 `frontend/workbench/`；現行使用 Workbench v2。 [#486](https://github.com/Polalalabear/amidst/issues/486)
+3. D408 的 [完整舊新對照](https://github.com/Polalalabear/amidst/blob/5800c020be374516182b4aa99a6d8e985ccabf6b/docs/archive/ARCHIVE_20261027.md#7-2026-11-27-搬移與合併d408) 保留當時路徑。以下列目前仍在 checkout 的目的地。
+
+| 舊路徑 | 現址 |
+| --- | --- |
+| `docs/agents/COORDINATOR_HANDOFF_20261025.md`、`20261026`、`20261115`–`20261127` 的 D408 合併批次 | [歷史交接合刊](../history/COORDINATOR_HANDOFFS_20261025_20261127.md) |
+| `docs/agents/OFFICE_DEMO_PLAN_20261101.md` | [Office 計畫](../archive/office/OFFICE_DEMO_PLAN_20261101.md) |
+| `screenshots/d128_w_a5_tracking_topdown_synthetic.png` | [歷史俯視截圖](../history/screenshots/d128_w_a5_tracking_topdown_synthetic.png) |
+| `screenshots/d128_w_a5_core_screens_synthetic.png` | [歷史介面截圖](../history/screenshots/d128_w_a5_core_screens_synthetic.png) |
+| `screenshots/d128_w_a5_search_wall_synthetic.png` | [歷史搜尋牆](../history/screenshots/d128_w_a5_search_wall_synthetic.png) |
+
+4. D448、#904 的搬移和刪除依本總帳歷史列和 §6。
+5. D453 將 8785 的換 pin 流程和歷史集中至 [DEMO_8785_PIN.md](../operations/DEMO_8785_PIN.md)。

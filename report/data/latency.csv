@@ -3,6 +3,10 @@ E3,A2,model latency p50/p95,4.9 / 10.7 s,OpenAI API（gpt-6.1-terra），Mac 執
 E5,AO,model latency p50/p95,4557 / 11052 ms,OpenAI API（gpt-6.1-terra），Mac 執行,docs/operations/E5_REPORT_20261123.md,43
 E5,AO-L,model latency p50/p95,4784 / 10524 ms,OpenAI API（gpt-6.1-terra），Mac 執行,docs/operations/E5_REPORT_20261123.md,123
 E5,AO-L,expired answers,98/186,OpenAI API（gpt-6.1-terra），Mac 執行,docs/operations/E5_REPORT_20261123.md,123
+E7,laya_text,expired answers,55/601,Colab NVIDIA L4（E7 全段重播）,report/figures/e6_formal_input.json,/e7_error_breakdown/arms/2
+E7,laya_text,format fallback rate,0.0,Colab NVIDIA L4（E7 全段重播）,report/figures/e6_formal_input.json,/e7_error_breakdown/arms/2/format_fallback_rate
+E7,laya_typed,expired answers,50/602,Colab NVIDIA L4（E7 全段重播）,report/figures/e6_formal_input.json,/e7_error_breakdown/arms/3
+E7,laya_typed,format fallback rate,0.0,Colab NVIDIA L4（E7 全段重播）,report/figures/e6_formal_input.json,/e7_error_breakdown/arms/3/format_fallback_rate
 E8,laya_typed@L2,measured latency p50/p95,41 / 44 ms,"Colab NVIDIA L4, bf16",docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,97
 E8,laya_typed@L2,first-call latency,11.433 s,"Colab NVIDIA L4, bf16",docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,97
 E8,Qwen7B@L3,recorded inference p50/p95,1.057 / 1.201 s,"Colab NVIDIA L4, bf16",docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,98
