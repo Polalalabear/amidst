@@ -140,8 +140,10 @@ cd ~/amidst && env -u AMIDST_ROOT python3 scripts/demo_pin.py approve --approved
 在一個終端機分頁**前景**執行（背景啟動曾收到結束訊號停止；關掉分頁 8785 就停）：
 
 ```bash
-cd ~/amidst && env -u AMIDST_ROOT -u AMIDST_RECORDED_AGENT -u AMIDST_DEMO_ALLOW_UNPINNED AMIDST_DEMO_HOME="$HOME/amidst/local/data/demo-owned-v1" ./start_445_demo.command --port 8785
+cd ~/amidst && env -u AMIDST_ROOT -u AMIDST_RECORDED_AGENT -u AMIDST_DEMO_ALLOW_UNPINNED AMIDST_DEMO_HOME="$HOME/amidst/local/data/demo-owned-v1" ./launchers/start_445_demo.command --port 8785
 ```
+
+**啟動腳本位置（D506）：** 啟動腳本已搬到 `launchers/`。現行 pin `a4888754` 的 `~/amidst` 還是舊結構，實際要跑根目錄的 `./start_445_demo.command`；換 pin 到含 `launchers/` 的 commit 之後才改用上面的 `./launchers/start_445_demo.command`。
 
 啟動指令明寫 `AMIDST_DEMO_HOME`，避免沿用 shell 裡別的值（§2.1 的 `DEMO_HOME` 若不是預設值，這裡也要改成同一個）。啟動約需一到數分鐘。另一個分頁確認兩者都回 200（本機 shell 有代理，要加 `--noproxy '*'`）：
 
@@ -173,7 +175,7 @@ gate 通過不代表驗收通過。腳本不驗：以目標 commit 從 `~/amidst
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-11-30 | `a488875436bfa1aeee38148e8ae778710c74aee6` | D464 | Polalalabear | `gate-pin-20261130-a4888754` | `a467eb94b0139ac7e0fd5480900de1d912138a8ee96aa9df84f22f68746d8d41` | 目前 pin。由 `f382d9ba` 換到，內容為 #864（首頁 WebGL shader、按鈕放大、搜尋框移除解析方式）；gate 全 PASS；無頭驗證 `data-shader=on`、無解析方式下拉、console 無錯誤 |
 | 2026-11-30 | `f382d9ba2778c136af5966605609b352ee44c939` | D454（授權 D449） | Polalalabear | `gate-pin-20261130-f382d9ba` | `77c91874c30f34fae2e46e7affbdfb3ed50e7b6efe62a2b7771608897258ab52` | 前一個 pin。第一次用 `demo_gate.py` 產生的 gate（#849、#847） |
-| 2026-11-29 | `85bdf6ce58884352b7981b7b62750a11a74caeff` | D438 | Polalalabear | `gate-pin-20261129-85bdf6ce` | `fd839f3ff30e3c676b92095661f97a1a77ed427788ba73b43e505edbf7730f20` | [封存的 D438 收據](../archive/operations/DEMO_8785_PIN_85bdf6ce_20261129.md)寫「由 `5727fc9a` 換到」，與下一列 D427 及該次 gate `NOTES.md`（當時 HEAD `0c4906d4`）不一致，以後兩者為準 |
+| 2026-11-29 | `85bdf6ce58884352b7981b7b62750a11a74caeff` | D438 | Polalalabear | `gate-pin-20261129-85bdf6ce` | `fd839f3ff30e3c676b92095661f97a1a77ed427788ba73b43e505edbf7730f20` | 封存的 D438 收據（已刪除，見 `docs/index/CLEANUP_LEDGER.md` §6）寫「由 `5727fc9a` 換到」，與下一列 D427 及該次 gate `NOTES.md`（當時 HEAD `0c4906d4`）不一致，以後兩者為準 |
 | 2026-11-29 | `0c4906d4b5c0fff07380239441f51a7a180058ad` | D427 | Polalalabear | `gate-pin-20261129-0c4906d4` | `fd03b8c5…c3c4`（紀錄只保留前後段） | 本機已不存在（D448） |
 | 2026-11-27 | `5727fc9ab6a5e16d5ad6897a0a9e450da81fa7b1` | D393（定目標） | 使用者 | `gate-pin-20261127-r5` | `53e5a7be…a04c6`（紀錄只保留前後段） | 本機已不存在（D448） |
 | 2026-11-23 | `c988ed607cb2941bde2b84688f9675213efd2a98` | NONE（#674） | 使用者 | `gate-pin-20261123` | `1f13c82beb36704e7ca653dd0b7041887ce290b2a17f93134654dea9496b92d2` | 本機已不存在（D448） |

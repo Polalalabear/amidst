@@ -138,7 +138,7 @@ GT／visibility／depth 只在評分端（gt_scoring_r004.py 等評估腳本）�
 - 在該檔讀到的 action：`q_bootstrap`、`q_frames`、`q_media_grant`、`q1_camera_search`、`q3_parse`、`q2_seed_candidates`、`q2_select_seed`、`q2_start_session`、`q2_poll_session`、`q2_stop_session`、`q2_artifact`、`q_manual_seed`、`q_record_response`、`q_recorded_response`。各 action 的正式介面文件：`UNKNOWN`（未找到）。
 - **`q_track_boxes`（#771，8785 `scripts/serve_demo_integration.py` 專用，唯讀）**：請求 `{session_ref, scene_id, run_id, observation_ids[≤128]}`，回 `q-demo.track-boxes.v1`，每個觀測只含 `observation_id／camera_id／timestamp_us／frame_ref／class_label／score／bbox_xyxy_px`（偵測索引的 source observation，`gt_read:false`，身分 `UNCONFIRMED`）。只接受同 session 先前 `q_core_track` 回應的 `sightings[].observation_ids`，其他拒絕；不改追蹤回應與其 `output_sha256`。
 - stop 之後 API poll 的內層 Q2 回應是 `PARTIAL`＋`USER_STOPPED`，job 狀態另記 `STOPPED`（D82、D85，[#93](https://github.com/Polalalabear/amidst/issues/93#issuecomment-6416508414)）。
-- **現況（2026-11-19）**：同一份 route adapter 在 `main` 的 [`src/amidst/q1q5/api.py`](../../src/amidst/q1q5/api.py)；8785 的 demo 由 `scripts/serve_demo_integration.py` 提供（AGENTS.md、DEVELOPMENT_RULES），啟動檔 `start_445_demo.command`，`local/demo-pin.json` 鎖定 commit。LIVE 即時模式的後端是另一個服務（§4.4）。
+- **現況（2026-11-19）**：同一份 route adapter 在 `main` 的 [`src/amidst/q1q5/api.py`](../../src/amidst/q1q5/api.py)；8785 的 demo 由 `scripts/serve_demo_integration.py` 提供（AGENTS.md、DEVELOPMENT_RULES），啟動檔 `launchers/start_445_demo.command`，`local/demo-pin.json` 鎖定 commit。LIVE 即時模式的後端是另一個服務（§4.4）。
 - 啟動方式（P1 工程預驗收，歷史）：可攜包 `./start.command`，或 `python3 -S app/scripts/start_q1q5_p1.py --bundle .`（staging [`docs/operations/Q1Q5_P1_START.md`](https://github.com/Polalalabear/amidst/blob/c1d9cbda51872de839a9c61a5b3b70ae8ff4e0f1/docs/operations/Q1Q5_P1_START.md)）。本機測試設定見 [Q1Q5_LOCAL_TEST_SETUP](../operations/Q1Q5_LOCAL_TEST_SETUP.md)。
 
 ### 4.2 前端 workbench
@@ -177,7 +177,7 @@ GT／visibility／depth 只在評分端（gt_scoring_r004.py 等評估腳本）�
 - 兜底接手整段 session；fallback 時間只觀察（D71，[#93](https://github.com/Polalalabear/amidst/issues/93#issuecomment-6308081801)）。
 - Q3：規則語法先擴充當第一版 baseline，LLM 解析路徑保留（D86 第 1 項）；只有「紅色的人」「那個人」而沒有追蹤動詞時依查找規則判 Q1（D92 第 2 項，[#93](https://github.com/Polalalabear/amidst/issues/93#issuecomment-6434464633)）。Q3 失敗與兜底見契約 §7.3。
 - recorded replay：不連模型也能重播（[驗收計畫 AC1、AC7](../agents/Q1Q5_BASELINE_ACCEPTANCE_PLAN.md)）。
-- **預錄模式（8785）的 Agent 開關**（#601 → PR #604，2026-11-18 合併；D306、D313）：設定「追蹤方式：規則／Agent」；Agent 可接 OpenAI，預設關，要另開 gateway 程序（`start_agent_gateway.command`，只有它有網路與 key，每次呼叫過 ApiGuard），8785 程序本身不開 socket。逾時預設每輪 8000 ms、總共 24000 ms、最多 3 輪（D313）。不可用時選項反灰並寫原因（`GATEWAY_OFFLINE`、`GUARD_NOT_APPROVED`、`NO_API_KEY`、`MODEL_NOT_ENABLED`）；執行中失敗退回規則並記 `fallback_reason`。操作見 [`RECORDED_AGENT_OPENAI.md`](../operations/RECORDED_AGENT_OPENAI.md)。
+- **預錄模式（8785）的 Agent 開關**（#601 → PR #604，2026-11-18 合併；D306、D313）：設定「追蹤方式：規則／Agent」；Agent 可接 OpenAI，預設關，要另開 gateway 程序（`launchers/start_agent_gateway.command`，只有它有網路與 key，每次呼叫過 ApiGuard），8785 程序本身不開 socket。逾時預設每輪 8000 ms、總共 24000 ms、最多 3 輪（D313）。不可用時選項反灰並寫原因（`GATEWAY_OFFLINE`、`GUARD_NOT_APPROVED`、`NO_API_KEY`、`MODEL_NOT_ENABLED`）；執行中失敗退回規則並記 `fallback_reason`。操作見 [`RECORDED_AGENT_OPENAI.md`](../operations/RECORDED_AGENT_OPENAI.md)。
   - **已修正**：A4-1、B4-1、B-05 上開關曾回 `TRACKING_SCOPE_MISSING`（D328-2，issue [#620](https://github.com/Polalalabear/amidst/issues/620)，已關閉）。PR #625 已於 2026-11-19 合併（merge `1d322837`）：`scene_projection` 保留已驗證的 tracking scope；A4-1／B4-1 的 Q5 參數集在 8785 demo 視為 APPROVED（使用者 2026-11-19 選 A，**只限 demo，不代表研究驗收**，`configs/q1q5/parameter_set_v1.json` 仍是 PROPOSED）；B-05 沒有 Agent 決策點，回 `agent_available=false`、`NOT_APPLICABLE_NO_DECIDER`，workbench-v2 選單顯示「Agent（不適用：此事件沒有 Agent 決策點）」。
   - **後續**：修正後 A4-1、B4-1 規則與 Agent 模式都能跑完，但 Q5 controller 每一輪的候選都是 0 個，Agent 一次都沒被呼叫。原因已查明（#629 已關閉，PR #635：`transition_candidates` 的 `GRAPH_NOT_APPROVED` 閘門）；修法是把 8785 開關改接 `agent_service`（#645 第二步，等 Codex #623；D341）。
   - **規則 vs LLM 的預錄結果**（D325、D328）：A4-1、B4-1 上 terra／sol 與規則相同（跟對率 0.970／0.906），34 個決策點中規則只有 0 或 1 個合格候選，LLM 沒有可勝出的題目；見 [`RECORDED_RULE_VS_LLM_D325_20261118.md`](../evaluation/RECORDED_RULE_VS_LLM_D325_20261118.md)。因此 LLM 價值的評估移到 LIVE 難題集（§4.4）。
@@ -197,7 +197,7 @@ GT／visibility／depth 只在評分端（gt_scoring_r004.py 等評估腳本）�
 
 **目的與範圍。**D210 第 3 項：和工作台分開的即時展示，畫面一操作人物、畫面二是系統端；**系統端不得收到操作者的人物 ID 或座標**（要有測試）。D276：這個模式只用來展示即時追蹤。D304：LIVE 也是評估 LLM 價值的場景（製造難題、錄影重播比較）。正式版預計上雲，本機只是展示（D210）。
 
-**組成。**前端 `frontend/live-mode/`，後端 `src/amidst/live_mode/`（`server.py`、`tracker.py`、`detector.py`、`scheduler.py`、`advisor.py`、`llm_switch.py`、`people.py`、`color.py`、`candidates.py`、`track_sentence.py`）。本機在 8791 提供（`start_live_mode.command`；8791 沒有 demo pin），8785 不變。
+**組成。**前端 `frontend/live-mode/`，後端 `src/amidst/live_mode/`（`server.py`、`tracker.py`、`detector.py`、`scheduler.py`、`advisor.py`、`llm_switch.py`、`people.py`、`color.py`、`candidates.py`、`track_sentence.py`）。本機在 8791 提供（`launchers/start_live_mode.command`；8791 沒有 demo pin），8785 不變。
 
 **A/B 雙畫面**（D275、D276、D279；`LIVE_MODE_AB_V1` v2.1）：
 
