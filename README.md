@@ -109,12 +109,12 @@ export AMIDST_DEMO_HOME="${AMIDST_DEMO_HOME:-$PWD/local/data/demo-owned-v1}"
 PYTHONPATH=src uv run --offline --no-project \
   --python "$AMIDST_DEMO_HOME/runtime/python/bin/python3.12" \
   python -B scripts/setup_owned_demo.py        # 第一次，或鎖定檔變了之後才需要
-./start_445_demo.command --port 8785
+./launchers/start_445_demo.command --port 8785
 ```
 
-然後開 `http://localhost:8785/workbench-v2/`（後台 `…/workbench-v2/admin.html`）。`start_445_demo.command` 會呼叫 `scripts/serve_demo_integration.py`，需要 checkout 自有的 `.venv`；若存在 `local/demo-pin.json`，會要求 HEAD 等於 pin 且工作樹乾淨（見 [8785 pin](docs/operations/DEMO_8785_PIN.md)）。細節見[依賴收編說明](docs/operations/DEMO_OWNED_DEPENDENCIES_20261108.md)與[Demo 腳本兼驗收清單](docs/operations/DEMO_SCRIPT_ACCEPTANCE_V1.md)。目前只驗證過 macOS（darwin-arm64）。
+然後開 `http://localhost:8785/workbench-v2/`（後台 `…/workbench-v2/admin.html`）。`launchers/start_445_demo.command` 會呼叫 `scripts/serve_demo_integration.py`，需要 checkout 自有的 `.venv`；若存在 `local/demo-pin.json`，會要求 HEAD 等於 pin 且工作樹乾淨（見 [8785 pin](docs/operations/DEMO_8785_PIN.md)）。細節見[依賴收編說明](docs/operations/DEMO_OWNED_DEPENDENCIES_20261108.md)與[Demo 腳本兼驗收清單](docs/operations/DEMO_SCRIPT_ACCEPTANCE_V1.md)。目前只驗證過 macOS（darwin-arm64）。
 
-其他入口（皆為根目錄腳本）：`start_live_mode.command`／`.ps1`（即時模式，預設埠 8791，不可用 8785，advisor 關閉、不讀 API key）、`start_agent_gateway.command`（錄製 demo 的 OpenAI Agent 閘道，需自行設定金鑰與預算）、`start_all_demo.command`／`.ps1`（歷史多進程展示，路徑與參數依[歸檔的 runbook](docs/archive/operations/DEMO_RUNBOOK_20261104.md)）、`start_demo.command`（釘住 bundle 的 pinned replay，見 [Q1–Q5 pinned replay 啟動](docs/operations/Q1Q5_DEMO_LAUNCH.md)）。
+其他入口（啟動腳本都在 [`launchers/`](launchers/)）：`launchers/start_live_mode.command`／`.ps1`（即時模式，預設埠 8791，不可用 8785，advisor 關閉、不讀 API key）、`launchers/start_agent_gateway.command`（錄製 demo 的 OpenAI Agent 閘道，需自行設定金鑰與預算）。舊的 `start_all_demo`／`start_demo` 已刪除（見[清理帳本](docs/index/CLEANUP_LEDGER.md) §7）；pinned replay 改用 `python3 scripts/start_q1q5_demo.py`（見 [Q1–Q5 pinned replay 啟動](docs/operations/Q1Q5_DEMO_LAUNCH.md)）。
 
 ### 目錄導覽
 
@@ -184,7 +184,7 @@ scripts/setup_env.sh
 .venv/bin/pytest tests/q1q5
 ```
 
-A clone has code, configuration and documents only. Rendered frames, weights and the detection index live in a git-ignored local folder (default `local/data/demo-owned-v1`, overridable with `AMIDST_DEMO_HOME`), so a clone alone cannot run the demo. With that folder in place, run `scripts/setup_owned_demo.py` once as shown in the Chinese section, then `./start_445_demo.command --port 8785` and open `http://localhost:8785/workbench-v2/`. Only macOS (darwin-arm64) has been verified.
+A clone has code, configuration and documents only. Rendered frames, weights and the detection index live in a git-ignored local folder (default `local/data/demo-owned-v1`, overridable with `AMIDST_DEMO_HOME`), so a clone alone cannot run the demo. With that folder in place, run `scripts/setup_owned_demo.py` once as shown in the Chinese section, then `./launchers/start_445_demo.command --port 8785` and open `http://localhost:8785/workbench-v2/`. Only macOS (darwin-arm64) has been verified.
 
 ### Where to look
 

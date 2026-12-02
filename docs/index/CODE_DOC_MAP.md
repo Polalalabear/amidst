@@ -18,7 +18,7 @@
 | §1.1 Q4 畫面是否含目標 | 契約 §8.3 | `src/amidst/q1q5/detection_index.py`（RT-DETR＋HSV 索引） |
 | §2 兩層圖、候選排序 | 契約 §5；`configs/q1q5/graphs/r004/*_v3*.json` | `src/amidst/q1q5/graphs.py`、`attention_ranking.py`（DP4，`DP4_ATTENTION_RANKING_V1.md`） |
 | §3 schema | 契約 §2–§11；`configs/architecture/schema_registry_v1.json` | `src/amidst/q1q5/store.py` 等；`frontend/workbench-v2/q-validate.mjs` |
-| §4.1 後端 API | `Q_DEMO_API_BOOTSTRAP_V1.md`；規格 U-12（action 介面文件 `UNKNOWN`） | `src/amidst/q1q5/api.py`、`p1_workbench.py`；`scripts/serve_demo_integration.py`；`start_445_demo.command` |
+| §4.1 後端 API | `Q_DEMO_API_BOOTSTRAP_V1.md`；規格 U-12（action 介面文件 `UNKNOWN`） | `src/amidst/q1q5/api.py`、`p1_workbench.py`；`scripts/serve_demo_integration.py`；`launchers/start_445_demo.command` |
 | §4.2 workbench-v2 | `UI_REDESIGN_V1.md`（§12 為準）、`WORKBENCH_V2_Q1Q5_DESIGN.md`、`DEMO_UI_SUPPORT_V1.md` | `frontend/workbench-v2/`（`app.mjs`、`ui-shell.mjs`、`ui-target-box.mjs`（#771 目標框）、`ui-review-panel.mjs`（#772 審核決策檢視）、`ui-model.mjs`、`ui.css`、`monitor-room-model.mjs`、`live-entry.mjs`） |
 | §4.2 8CAM run | `docs/operations/WORKBENCH_8CAM_D302_20261118.md`、`R004_EIGHT_CAMERA_DELIVERY_20261114.md` | `scripts/demo_eightcam.py`、`scripts/check_demo_dependencies.py` |
 | §4.2 俯視圖 2D／3D | D316；#613 | `frontend/workbench-v2/topdown-model.mjs`、`scene3d-model.mjs`、`scene3d-view.mjs`；`est_xy` 來源 #612（PR #623 已合併 `f8b1a454`）；新版前台 3D 與 display_estimate：#714（`5727fc9a`），`ui-scene3d-panel.mjs`、`docs/operations/WORKBENCH_3D_710_20261124.md` |
@@ -41,9 +41,9 @@
 | 報告資料夾（FEAT-REPORT，#734、#736） | `report/README.md`、`report/figures/FIGURES.md`；論文第 5 章入口 `report/paper/README.md` | `report/figures/build_figures.py`；`report/slides/`（open-slide）；`report/poster/poster_a1.html` |
 | 重現包與 `local/` 盤點（FEAT-DELIVER，#733、#738；D407 延後） | `docs/operations/REPRODUCE_LINUX_MACOS.md`、`LOCAL_ASSET_POLICY.md` | `scripts/inventory_local_assets.py`；`scripts/reproduce/fetch_and_verify.py`、`check_symlinks.py`；`configs/reproduce/artifact_manifest_v1.json` |
 | ApiGuard 快取計價（#699、#701） | `docs/operations/APIGUARD_CACHE_20261124.md` | `src/amidst/q1q5/api_budget.py` |
-| §4.3 預錄 Agent 開關（OpenAI） | `docs/operations/RECORDED_AGENT_OPENAI.md`；D306、D313 | `src/amidst/q1q5/openai_gateway.py`、`api_budget.py`、`scene_graphs.py`；`frontend/workbench-v2/shell-view.mjs`；`start_agent_gateway.command`（#625 修正 scope 與 B-05 不適用；候選 0 見 #629） |
+| §4.3 預錄 Agent 開關（OpenAI） | `docs/operations/RECORDED_AGENT_OPENAI.md`；D306、D313 | `src/amidst/q1q5/openai_gateway.py`、`api_budget.py`、`scene_graphs.py`；`frontend/workbench-v2/shell-view.mjs`；`launchers/start_agent_gateway.command`（#625 修正 scope 與 B-05 不適用；候選 0 見 #629） |
 | §4.3 規則 vs LLM（預錄） | `docs/evaluation/RECORDED_RULE_VS_LLM_D325_20261118.md` | 分析結果在 LOCAL（見該文件） |
-| §4.4 LIVE 即時模式 | `LIVE_MODE_AB_V1.md`（v2.1）、`LIVE_MODE_GAME_DESIGN_V2.md`、`LIVE_MODE_LLM_DECISION_V1.md` | 前端 `frontend/live-mode/src/`；後端 `src/amidst/live_mode/`；`start_live_mode.command`（8791） |
+| §4.4 LIVE 即時模式 | `LIVE_MODE_AB_V1.md`（v2.1）、`LIVE_MODE_GAME_DESIGN_V2.md`、`LIVE_MODE_LLM_DECISION_V1.md` | 前端 `frontend/live-mode/src/`；後端 `src/amidst/live_mode/`；`launchers/start_live_mode.command`（8791） |
 | §4.4 重新取得 R1 | `LIVE_MODE_RELOCK_V1.md`；`docs/engineering/LIVE_MODE_RELOCK_R1_20261118.md` | `src/amidst/live_mode/relock.py`、`tracker.py`（R1 由 PR #608 合併 `cfbfe4e9`；`RelockConfig` 門檻預設 `None`＝關閉，`t_short_s`、`tau_app`、`margin_app` 為 `UNKNOWN`） |
 | §4.4 錄製重播 | `docs/operations/LIVE_AB_RECORDING_20261118.md`、`LIVE_AB_HANDOFF_20261118.md` | `frontend/live-mode/src/recording.mjs`（PR #617 合併 `1742ed06`；固定步長 0.05 s，輸入側確定性） |
 | §4.4 難題集 | `docs/evaluation/LIVE_HARDSET_V1.md`、`LIVE_HARDSET_COMPARE_V1.md`；`configs/evaluation/live_hardset_v1.json` | `frontend/live-mode/src/script_operator.mjs`、`hardset_routes.mjs`；`scripts/live_hardset_compare.py`、`live_hardset_dryrun.py`；`scripts/live_ab_score.py` |
@@ -75,11 +75,11 @@
 
 | 入口 | 實際程式 | 說明文件 |
 | --- | --- | --- |
-| `start_445_demo.command`（8785） | `scripts/demo_pin.py check`、`scripts/serve_demo_integration.py`、`frontend/workbench-v2/` | [DEMO_INDEX.md](DEMO_INDEX.md) §1–§3、§5 |
+| `launchers/start_445_demo.command`（8785） | `scripts/demo_pin.py check`、`scripts/serve_demo_integration.py`、`frontend/workbench-v2/` | [DEMO_INDEX.md](DEMO_INDEX.md) §1–§3、§5 |
 | `scripts/demo_gate.py run`／`seal`（8785 換 pin gate，手動執行；#849） | `configs/demo_gate_v1.json`、`scripts/demo_gate_serve.py`、`scripts/demo_gate_playwright.mjs`、`scripts/qa_demo_update.py`、`scripts/start_q1q5_demo.py`、`tests/browser/ui-redesign/`；產出給 `scripts/demo_pin.py approve`；測試 `tests/operations/test_demo_gate.py` | [DEMO_8785_PIN.md](../operations/DEMO_8785_PIN.md)、[DEMO_INDEX.md](DEMO_INDEX.md) §5 |
-| `start_live_mode.command`／`.ps1`（8791） | `scripts/start_live_mode.py`、`src/amidst/live_mode/server.py`、`frontend/live-mode/` | [DEMO_INDEX.md](DEMO_INDEX.md) §4 |
-| `start_agent_gateway.command` | `scripts/openai_agent_gateway.py`（檔案佇列，無埠） | [DEMO_INDEX.md](DEMO_INDEX.md) §1 |
-| `start_demo.command`、`start_all_demo.command`／`.ps1` | `scripts/start_q1q5_demo.py`；`scripts/start_q1q5_p1.py`＋`frontend/event-viewer/server.mjs`（8766／8765／8780，舊配置） | [DEMO_INDEX.md](DEMO_INDEX.md) §1、§6 |
+| `launchers/start_live_mode.command`／`.ps1`（8791） | `scripts/start_live_mode.py`、`src/amidst/live_mode/server.py`、`frontend/live-mode/` | [DEMO_INDEX.md](DEMO_INDEX.md) §4 |
+| `launchers/start_agent_gateway.command` | `scripts/openai_agent_gateway.py`（檔案佇列，無埠） | [DEMO_INDEX.md](DEMO_INDEX.md) §1 |
+| `start_demo.command`、`start_all_demo.command`／`.ps1`（2026-12-02 已刪，D506；見 `docs/index/CLEANUP_LEDGER.md` §7） | `scripts/start_q1q5_demo.py`；`scripts/start_q1q5_p1.py`＋`frontend/event-viewer/server.mjs`（8766／8765／8780，舊配置） | [DEMO_INDEX.md](DEMO_INDEX.md) §1、§6 |
 
 ## 6. 評估、實驗與報告入口（2026-11-30 以程式碼核對）
 

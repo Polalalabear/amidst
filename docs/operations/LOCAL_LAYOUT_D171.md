@@ -20,11 +20,11 @@ Status: code and tests for the relative paths are in this PR. The folder move it
 | `resolve_legacy(path)` | Old absolute or `~/` path to its new place, from `configs/local_path_map_v1.json` (longest prefix, whole path components only). Historical locators in pinned records are never edited; they resolve through this map. |
 | `office_canonical_root()` | `OFFICE_ASSETS_REPO`, else `local/archive/office-canonical` if it exists. |
 
-Before the move, set `AMIDST_DEMO_HOME` to the real owned package (for example `~/amidst-artifacts/demo-owned-v1`) and `AMIDST_ARTIFACTS` to the old artifacts folder; nothing else changes. `start_all_demo.command` falls back to the old locations only while the new ones do not exist yet.
+Before the move, set `AMIDST_DEMO_HOME` to the real owned package (for example `~/amidst-artifacts/demo-owned-v1`) and `AMIDST_ARTIFACTS` to the old artifacts folder; nothing else changes. `start_all_demo.command` (deleted, D506) falls back to the old locations only while the new ones do not exist yet.
 
 ## Demo pin
 
-`scripts/demo_pin.py approve --approved-by NAME --gate RESULT.txt` writes `local/demo-pin.json` for a clean tree and a passing, fresh `RESULT.txt` from `scripts/demo_gate.py` (procedure and pin history: [DEMO_8785_PIN.md](DEMO_8785_PIN.md)). `start_445_demo.command` runs `demo_pin.py check`: with a pin file, HEAD must equal the pin and the tree must be clean (`AMIDST_DEMO_ALLOW_UNPINNED=1` for QA ports only). Without a pin file it starts as before.
+`scripts/demo_pin.py approve --approved-by NAME --gate RESULT.txt` writes `local/demo-pin.json` for a clean tree and a passing, fresh `RESULT.txt` from `scripts/demo_gate.py` (procedure and pin history: [DEMO_8785_PIN.md](DEMO_8785_PIN.md)). `launchers/start_445_demo.command` (at the repo root before D506) runs `demo_pin.py check`: with a pin file, HEAD must equal the pin and the tree must be clean (`AMIDST_DEMO_ALLOW_UNPINNED=1` for QA ports only). Without a pin file it starts as before.
 
 ## Session scripts (`scripts/local/`, not installed by this PR)
 

@@ -1,6 +1,6 @@
 <# N6 live entry, separate port, advisor off. Extra arguments are passed to --help. #>
 $ErrorActionPreference = "Stop"
-$liveRepo = $PSScriptRoot
+$liveRepo = Split-Path -Parent $PSScriptRoot
 $livePython = if ($env:PYTHON) { $env:PYTHON } else { Join-Path $liveRepo ".venv\Scripts\python.exe" }
 if (-not (Test-Path -LiteralPath $livePython -PathType Leaf)) { throw "Python environment missing: $livePython (uv sync or set PYTHON)" }
 $env:PYTHONPATH = (Join-Path $liveRepo "src") + [IO.Path]::PathSeparator + $env:PYTHONPATH

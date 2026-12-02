@@ -123,7 +123,7 @@ print(f"E5 VERIFIED: B1 wrong_person_s={b1}, AO wrong_person_s={ao}")
 依 `docs/operations/DEMO_OWNED_DEPENDENCIES_20261108.md`：
 
 - 現有自有依賴包（`local/data/demo-owned-v1`，不適用單一雜湊）內建的 Python runtime 為 **macOS `darwin-arm64`（CPython 3.12.12）**。
-- **Linux 可以重現實驗評分、重算 E3／E5 數字與執行單元測試**（透過 `uv sync` 建立本機 Linux `.venv`），但**不能直接啟動 Mac `darwin-arm64` 的 `start_445_demo.command` 自有 runtime**；Linux 上執行 8785 demo 需另行建立原生 Linux runtime 並完成獨立平台驗收。
+- **Linux 可以重現實驗評分、重算 E3／E5 數字與執行單元測試**（透過 `uv sync` 建立本機 Linux `.venv`），但**不能直接啟動 Mac `darwin-arm64` 的 `launchers/start_445_demo.command` 自有 runtime**；Linux 上執行 8785 demo 需另行建立原生 Linux runtime 並完成獨立平台驗收。
 
 ### 4.2 換行符號與 SHA-256（`.gitattributes`）
 

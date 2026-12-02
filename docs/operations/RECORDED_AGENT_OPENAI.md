@@ -6,7 +6,7 @@
    ```bash
    export OPENAI_API_KEY=...   # 只放在這個程序的環境
    export AMIDST_API_ENABLED=1 AMIDST_API_MAX_USD_TOTAL=1
-   ./start_agent_gateway.command
+   ./launchers/start_agent_gateway.command
    ```
 2. **demo（8785）**，照平常方式啟動，另外設 `AMIDST_RECORDED_AGENT=openai`。稽核掛鉤（D269）不變：8785 程序不開 socket，只在 owned 的 `state/agent-gateway/` 讀寫檔案。
 

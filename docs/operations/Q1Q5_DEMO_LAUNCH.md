@@ -9,7 +9,7 @@
 從含本 feature 的 checkout 執行（Python ≥3.12）。`P1_BUNDLE` 是既有 LOCAL P1 v4 包的 canonical 絕對路徑；`NEW_STATE` 是 repo 外、包外、父目錄已存在的新 LOCAL 目錄路徑。
 
 ```sh
-./start_demo.command --bundle "$P1_BUNDLE" --manifest-sha256 6e9a0a4c5494b0bffad24dea0315b903216fcf8108a0c675d749466f4cb1f1d7 --state-root "$NEW_STATE"
+python3 scripts/start_q1q5_demo.py --bundle "$P1_BUNDLE" --manifest-sha256 6e9a0a4c5494b0bffad24dea0315b903216fcf8108a0c675d749466f4cb1f1d7 --state-root "$NEW_STATE"
 ```
 
 也可用 `uv run python scripts/start_q1q5_demo.py` 帶同樣參數。`--no-open` 只輸出網址；`--port 0` 由作業系統配置未占用的 loopback port，指定占用中的埠則回 `PORT_IN_USE`。啟動先驗 manifest／payload bytes、新 state、可用磁碟 ≥8 GiB 與 Python 版本；不改原包或素材。來源 source commit 為 `c26d7cdd07deb43c9991a4f46403ea0236277fb1`，不是正式 r004。
