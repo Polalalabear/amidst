@@ -9,7 +9,7 @@
 - 新增三節：看圖答案閉迴路（N3）、本機外觀暫時證據（N3-L，合併版數字）、失聯來源分解；顯示門檻掃描採合併版數字；答案延續（P2）標為「初步」（PR 尚未合併，判定「同方向」，內容取自 PR 結論摘要），合併後更新。
 - 八個實驗的結果 JSON 以 `git mv` 從 `docs/evaluation/` 搬到 `report/tracker/data/<實驗>/`，內容未改（SHA-256 不變）；引用處（文件連結、重現指令、`tracker_n1.py` 與 `tracker_n5_cloud.py` 的預設路徑、CODE_DOC_MAP、追蹤架構文件）已同步改為新路徑。歷史交接文件 `COORDINATOR_HANDOFF_20261130c.md` 內的舊路徑未改。
 - 注意：兩支腳本只改了預設路徑字串，所以它們的程式 SHA-256 與先前結果檔內記錄的 `code_sha256` 不同；結果數字與判定沒有任何改變（相關測試全過）。
-- 建立在已合併顯示門檻掃描的 `origin/main` 之上。commit SHA：待 push 後補。
+- 建立在已合併顯示門檻掃描的 `origin/main` 之上。v1.0 內容 commit：`9034419a`（`f1eebb78` 為其前一個內容 commit；PDF 與 LaTeX 為此版）。
 
 ## v0.1（骨架）— 2026-12-01
 
@@ -18,4 +18,4 @@
 - 只放章節標題：晚到答案回溯套用（N3）、其延遲模型版（N3-L）、顯示門檻掃描（τ）、失聯秒來源拆解。
 - 數據仍在原路徑（`docs/evaluation/`），沒有搬任何檔案；MANIFEST 列路徑與 SHA-256。
 - 建立在 `origin/main` `a033ac06`（N5 雲端 PR 合併點）之上。
-- commit SHA：待 push 後補。
+- v0.1 內容 commit：`3c45ae5b`。
