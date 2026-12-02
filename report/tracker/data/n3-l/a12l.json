@@ -1,0 +1,124 @@
+{
+ "a12l": {
+  "mock_lr1/N3-L": {
+   "cases": 28,
+   "differing": [],
+   "identical_cases": 28,
+   "passed": true,
+   "temp_applied": 1403
+  },
+  "mock_lr1/N3-L-fill": {
+   "cases": 28,
+   "differing": [],
+   "identical_cases": 28,
+   "passed": true,
+   "temp_applied": 0
+  },
+  "mock_lr1/N3-L-half": {
+   "cases": 28,
+   "differing": [],
+   "identical_cases": 28,
+   "passed": true,
+   "temp_applied": 1403
+  },
+  "mock_lr1/N3-L-stack": {
+   "cases": 28,
+   "differing": [],
+   "identical_cases": 28,
+   "passed": true,
+   "temp_applied": 1403
+  },
+  "mock_lr1/N3-L-wait": {
+   "cases": 28,
+   "differing": [],
+   "identical_cases": 28,
+   "passed": true,
+   "temp_applied": 1403
+  },
+  "mock_lr1/N3_rows_sha256": "33f2c7a40321fb3dce74734b300ddfc7169edbb8b5751d5867ce7b9d82ba5beb",
+  "n5_cache/N3-L": {
+   "cases": 28,
+   "differing": [],
+   "identical_cases": 28,
+   "passed": true,
+   "temp_applied": 1374
+  },
+  "n5_cache/N3-L-fill": {
+   "cases": 28,
+   "differing": [],
+   "identical_cases": 28,
+   "passed": true,
+   "temp_applied": 270
+  },
+  "n5_cache/N3-L-half": {
+   "cases": 28,
+   "differing": [],
+   "identical_cases": 28,
+   "passed": true,
+   "temp_applied": 1374
+  },
+  "n5_cache/N3-L-stack": {
+   "cases": 28,
+   "differing": [],
+   "identical_cases": 28,
+   "passed": true,
+   "temp_applied": 1374
+  },
+  "n5_cache/N3-L-wait": {
+   "cases": 28,
+   "differing": [],
+   "identical_cases": 28,
+   "passed": true,
+   "temp_applied": 1104
+  },
+  "n5_cache/N3_rows_sha256": "c2d30b833770677a9651100bab55e69ffefc3e1820256f2ed6a5e5b7a3f4a154",
+  "null/N3-L": {
+   "cases": 28,
+   "differing": [],
+   "identical_cases": 28,
+   "passed": true,
+   "temp_applied": 1403
+  },
+  "null/N3-L-fill": {
+   "cases": 28,
+   "differing": [],
+   "identical_cases": 28,
+   "passed": true,
+   "temp_applied": 1403
+  },
+  "null/N3-L-half": {
+   "cases": 28,
+   "differing": [],
+   "identical_cases": 28,
+   "passed": true,
+   "temp_applied": 1403
+  },
+  "null/N3-L-stack": {
+   "cases": 28,
+   "differing": [],
+   "identical_cases": 28,
+   "passed": true,
+   "temp_applied": 1403
+  },
+  "null/N3-L-wait": {
+   "cases": 28,
+   "differing": [],
+   "identical_cases": 28,
+   "passed": true,
+   "temp_applied": 0
+  },
+  "null/N3_rows_sha256": "33f2c7a40321fb3dce74734b300ddfc7169edbb8b5751d5867ce7b9d82ba5beb"
+ },
+ "code_sha256": {
+  "scripts/evaluation/tracker_n1.py": "9f07a26dc65540cfc8ec401fd3f6f0f3d40b41af6e76e31ece20025e5fa6165c",
+  "scripts/evaluation/tracker_n3.py": "580171df7f0308fcf3fbb224f1fe6fddb54fec852aafbc76fe34fc53fb8bdf1c",
+  "scripts/evaluation/tracker_n3_reid.py": "f45c18ab2050f2534b7280ee9d78e0f274daeb5e1e2ec34b1bac30f85d0fb833",
+  "scripts/evaluation/tracker_n6_appearance.py": "37bdf9f88fb8393ae55a652d4ab17b0ee6ffa4d15372dd4f67f4220bd5f64998"
+ },
+ "entry": "A12L",
+ "gt_read": false,
+ "pack_manifest_sha256": "e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be",
+ "passed": true,
+ "reid_read": false,
+ "schema": "amidst.tracker-n3-reid.v1"
+}

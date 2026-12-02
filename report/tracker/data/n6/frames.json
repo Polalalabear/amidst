@@ -1,0 +1,352 @@
+{
+ "accepted": [
+  "E3-A1",
+  "E3-A2",
+  "E3-A3",
+  "E3-B1",
+  "E3-B2",
+  "E3-B3",
+  "E3-B4",
+  "E3-B5",
+  "E3-C1",
+  "E3-C2",
+  "E3-C3",
+  "E3-C4",
+  "E3-C5",
+  "E3-C6",
+  "E3-D1",
+  "E3-D2",
+  "E6-S01",
+  "E6-S02",
+  "E6-S03",
+  "E6-S04",
+  "E6-S05",
+  "E6-S06",
+  "E6-S07",
+  "E6-S08",
+  "E6-S09",
+  "E6-S10",
+  "E6-S11",
+  "E6-S12"
+ ],
+ "cases": {
+  "E3-A1": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e3-frames-rebuilt-20261130",
+   "frames_source": "rebuilt",
+   "hsv": {
+    "detections": 1845,
+    "equal": 1845,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E3-A2": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e3-frames-rebuilt-20261130",
+   "frames_source": "rebuilt",
+   "hsv": {
+    "detections": 1503,
+    "equal": 1503,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E3-A3": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e3-frames-rebuilt-20261130",
+   "frames_source": "rebuilt",
+   "hsv": {
+    "detections": 1131,
+    "equal": 1131,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E3-B1": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e3-frames-rebuilt-20261130",
+   "frames_source": "rebuilt",
+   "hsv": {
+    "detections": 1754,
+    "equal": 1754,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E3-B2": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e3-frames-rebuilt-20261130",
+   "frames_source": "rebuilt",
+   "hsv": {
+    "detections": 1666,
+    "equal": 1666,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E3-B3": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e3-frames-rebuilt-20261130",
+   "frames_source": "rebuilt",
+   "hsv": {
+    "detections": 2969,
+    "equal": 2969,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E3-B4": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e3-frames-rebuilt-20261130",
+   "frames_source": "rebuilt",
+   "hsv": {
+    "detections": 3077,
+    "equal": 3077,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E3-B5": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e3-frames-rebuilt-20261130",
+   "frames_source": "rebuilt",
+   "hsv": {
+    "detections": 3051,
+    "equal": 3051,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E3-C1": {
+   "acceptance": "ACCEPT_HSV",
+   "folder": "local/evidence/e8-vega-pack-20261129/pack",
+   "frames_source": "original",
+   "hsv": {
+    "detections": 1839,
+    "equal": 1839,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": null
+  },
+  "E3-C2": {
+   "acceptance": "ACCEPT_HSV",
+   "folder": "local/evidence/e8-vega-pack-20261129/pack",
+   "frames_source": "original",
+   "hsv": {
+    "detections": 1604,
+    "equal": 1604,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": null
+  },
+  "E3-C3": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e3-frames-rebuilt-20261130",
+   "frames_source": "rebuilt",
+   "hsv": {
+    "detections": 2640,
+    "equal": 2640,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E3-C4": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e3-frames-rebuilt-20261130",
+   "frames_source": "rebuilt",
+   "hsv": {
+    "detections": 2790,
+    "equal": 2790,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E3-C5": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e3-frames-rebuilt-20261130",
+   "frames_source": "rebuilt",
+   "hsv": {
+    "detections": 2759,
+    "equal": 2759,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E3-C6": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e3-frames-rebuilt-20261130",
+   "frames_source": "rebuilt",
+   "hsv": {
+    "detections": 2644,
+    "equal": 2644,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E3-D1": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e3-frames-rebuilt-20261130",
+   "frames_source": "rebuilt",
+   "hsv": {
+    "detections": 1789,
+    "equal": 1789,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E3-D2": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e3-frames-rebuilt-20261130",
+   "frames_source": "rebuilt",
+   "hsv": {
+    "detections": 1500,
+    "equal": 1500,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E6-S01": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e6-formal-20261127",
+   "frames_source": "original",
+   "hsv": {
+    "detections": 618,
+    "equal": 618,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E6-S02": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e6-formal-20261127",
+   "frames_source": "original",
+   "hsv": {
+    "detections": 419,
+    "equal": 419,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E6-S03": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e6-formal-20261127",
+   "frames_source": "original",
+   "hsv": {
+    "detections": 301,
+    "equal": 301,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E6-S04": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e6-formal-20261127",
+   "frames_source": "original",
+   "hsv": {
+    "detections": 1017,
+    "equal": 1017,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E6-S05": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e6-formal-20261127",
+   "frames_source": "original",
+   "hsv": {
+    "detections": 404,
+    "equal": 404,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E6-S06": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e6-formal-20261127",
+   "frames_source": "original",
+   "hsv": {
+    "detections": 311,
+    "equal": 311,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E6-S07": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e6-formal-20261127",
+   "frames_source": "original",
+   "hsv": {
+    "detections": 678,
+    "equal": 678,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E6-S08": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e6-formal-20261127",
+   "frames_source": "original",
+   "hsv": {
+    "detections": 162,
+    "equal": 162,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E6-S09": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e6-formal-20261127",
+   "frames_source": "original",
+   "hsv": {
+    "detections": 171,
+    "equal": 171,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E6-S10": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e6-formal-20261127",
+   "frames_source": "original",
+   "hsv": {
+    "detections": 534,
+    "equal": 534,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E6-S11": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e6-formal-20261127",
+   "frames_source": "original",
+   "hsv": {
+    "detections": 98,
+    "equal": 98,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  },
+  "E6-S12": {
+   "acceptance": "ACCEPT_EXACT",
+   "folder": "local/evidence/e6-formal-20261127",
+   "frames_source": "original",
+   "hsv": {
+    "detections": 187,
+    "equal": 187,
+    "missing_frames": 0
+   },
+   "rgb_index_sha256_equal": true
+  }
+ },
+ "code_sha256": {
+  "scripts/evaluation/tracker_n6_frames.py": "111fee08035c0a0b20087f8e32a0f92645bfbe70248cdf440df2490e72229162"
+ },
+ "color_weak": 0.2,
+ "excluded": [],
+ "identity": "UNCONFIRMED",
+ "min_accepted": 24,
+ "pack_manifest_sha256": "e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be",
+ "rebuilt_manifest_sha256": "906a0ed1bba30dc2623dbf38169dbf3acba76effaeb4e9b0c73bf55ae5db2938",
+ "schema": "amidst.tracker-n6.frames.v1"
+}
