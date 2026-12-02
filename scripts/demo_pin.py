@@ -119,7 +119,7 @@ def verify(gate, head, demo_home):
     if time.time() - gate.stat().st_mtime > GATE_MAX_AGE_S - VERIFY_MARGIN_S:
         raise SystemExit('GATE_EXPIRES_WITHIN_1H: run the gate again before touching the running demo')
     if not shutil.which('uv'):
-        raise SystemExit('UV_NOT_ON_PATH: start_445_demo.command could not start the demo from this shell')
+        raise SystemExit('UV_NOT_ON_PATH: launchers/start_445_demo.command could not start the demo from this shell')
     free = shutil.disk_usage(state_folder(demo_home)).free
     if free < RESTART_MIN_FREE:
         raise SystemExit(f'DISK_BELOW_8_GIB: {free / 1024 ** 3:.2f} GiB free; keep the running demo, it could not restart')

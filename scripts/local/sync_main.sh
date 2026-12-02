@@ -11,7 +11,7 @@
 #     - a fast-forward is possible (never merge, never reset);
 #     - demo pin guard: when local/demo-pin.json exists, a fast-forward would move HEAD away from the
 #       approved 8785 version. 8785 serves frontend files live from this tree, and
-#       start_445_demo.command refuses an unpinned HEAD. So with a pin present the fast-forward is
+#       launchers/start_445_demo.command (start_445_demo.command at the repo root before the move) refuses an unpinned HEAD. So with a pin present the fast-forward is
 #       skipped unless AMIDST_SYNC_FF_PINNED=1.
 #     Sessions never need this fast-forward: bootstrap checks out origin/main, which step 1 fetched.
 set -u
