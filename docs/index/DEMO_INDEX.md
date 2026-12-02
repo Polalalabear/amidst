@@ -59,7 +59,7 @@
 | 8 | `CODE_DOC_MAP_DELTA_20261124.md` 說 `coverage_map`、`coverage_overlay`、`ui_state`、`live.css` 沒有對應文件 | 全部在 8791 路徑上 | 已併入 CODE_DOC_MAP |
 | 9 | `start_live_mode.ps1` 標頭說額外參數交給 `--help` | 當成真的參數傳給 `start_live_mode.py` | 記錄 |
 | 10 | `LIVE_MODE_AB_HANDOFF_20261129.md`：`CAMERAS` 指 `cameras.catalog.json` | 啟動器預設 `safe_static/cameras.json`；catalog 是否被接受 `UNKNOWN` | 記錄 |
-| 11 | D422 文件（[已封存](../archive/operations/DEMO_PIN_GATE_D422_20261129.md)，#850）寫 AC1「official bootstrap `recordings=[]`」 | `P1.bootstrap` 仍輸出 P1 recording store 的 `recordings`；真實 bundle 是否為空 `UNKNOWN` | 記錄 |
+| 11 | D422 文件（已封存（已刪除，見 `docs/index/CLEANUP_LEDGER.md` §6），#850）寫 AC1「official bootstrap `recordings=[]`」 | `P1.bootstrap` 仍輸出 P1 recording store 的 `recordings`；真實 bundle 是否為空 `UNKNOWN` | 記錄 |
 
 ## 7. 可疑未引用項（只標記，未刪）
 

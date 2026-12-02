@@ -2,7 +2,7 @@
 
 - 狀態：草稿，全章已填（引言、方法總覽、E3、E5、結論、附錄 A）。E5 已結束（AO #698 `d52ce2f0`、AO-L #706 `ca635c2e`）。Issue [#659](https://github.com/Polalalabear/amidst/issues/659)；PR 見 #659。
 - 依據：E3 章節 main @`396be050`（#685 合併）；E5 章節與其餘 main @`6afb4f76`。依 D351，數字與判定的正本是 main 上的原始文件；本稿只引用，不另算。每個數字的出處見文末「數字對照表」；來源沒有的寫 `UNKNOWN`。
-- 論文路徑原本是 `UNKNOWN`：main 上沒有論文 md（`docs/report/CH5_CONCLUSION_DRAFT.md` 是課程報告第五章，不是本論文）。W2 之前的舊論文只在 LOCAL `local/evidence/final-package-20261120/report/amidst_paper_20261120.md`（未進 git；SHA-256 `6c83b2558f59a5c310da1c72db6f8d7fb606d4f54b7d1cdc9903c2fe16a7992d`，2026-11-23 撰稿時量），本稿沒有沿用它的內容，新建於此。
+- 論文路徑原本是 `UNKNOWN`：main 上沒有論文 md（課程報告第五章（已刪除，見 `docs/index/CLEANUP_LEDGER.md` §6；現行入口 `report/paper/README.md`）不是本論文）。W2 之前的舊論文只在 LOCAL `local/evidence/final-package-20261120/report/amidst_paper_20261120.md`（未進 git；SHA-256 `6c83b2558f59a5c310da1c72db6f8d7fb606d4f54b7d1cdc9903c2fe16a7992d`，2026-11-23 撰稿時量），本稿沒有沿用它的內容，新建於此。
 - 身分一律 `UNCONFIRMED`：「對」只表示顯示的框或估計位置落在 GT 目標上。可行走連通是圖上的宣告，實體導航與碰撞是 `UNKNOWN`。
 - Model / effort：E3 章節 Claude Opus 5.5 / medium；其餘章節（引言、方法、E5、結論、附錄 A）Claude Sonnet 5.5 / medium（UNKNOWN：實際 effort 設定未記錄於 session）。
 
@@ -19,7 +19,7 @@
 
 **問題。** 多鏡頭監視影像中，操作者要持續追一個人：目標走出鏡頭、被遮擋、或和別人交錯時，系統必須決定「還在不在、在哪個框、下一台看哪裡」。本文問：能看畫面、拿到鏡頭空間資訊的 Agent，能否取代以 RT-DETR 偵測、HSV 顏色與規則閘門組成的規則追蹤，在困難劇本上更少錯人？
 
-**怎麼拆。** 假設分成六個（H1–H6，見 [`AGENT_VS_RULE_HYPOTHESES_20261120.md`](../evaluation/AGENT_VS_RULE_HYPOTHESES_20261120.md) §0.1）：H1 切換決策、H2 機制（好處是否來自看圖）、H3 閘門改成資訊、H4 空間資訊、H5 逐格辨識、H6 全模式可切換。本文報告三組實驗，每一組都在看結果之前先登記判定門檻：
+**怎麼拆。** 假設分成六個（H1–H6，見 [`AGENT_VS_RULE_HYPOTHESES_20261120.md`](../../docs/evaluation/AGENT_VS_RULE_HYPOTHESES_20261120.md) §0.1）：H1 切換決策、H2 機制（好處是否來自看圖）、H3 閘門改成資訊、H4 空間資訊、H5 逐格辨識、H6 全模式可切換。本文報告三組實驗，每一組都在看結果之前先登記判定門檻：
 
 1. **W1**（逐格辨識，H5）：r004 兩個簡單事件、422 格分層樣本。看圖 Agent 的整體 F1 高於規則（主準則 0.957 對 0.523，差 +0.433 [0.324, 0.566]；IoU 準則 0.887 對 0.518，沒有重算區間）。
 2. **E3**（第 3 章）：Agent **依附**規則追蹤器（只能選規則本地軌跡上的人，答案透過規則追蹤器的有限介面生效），16 段困難劇本、68 個決策點。H1、H2、H4 **不成立**。
@@ -97,7 +97,7 @@ A1 與 A2 的影像輸入完全相同，唯一差別是請求是否帶 `scene_co
 
 **統計**：以段為單位的 cluster bootstrap，2000 次，種子 660，95% 百分位區間；決策點用 McNemar 檢定。每個假設只有一個主要檢定，結論用「成立／不成立／無法判斷／探索性」四種字眼之一。
 
-**先登記、後看結果**：預先登記（[`E3_PREREGISTRATION_20261122.md`](../evaluation/E3_PREREGISTRATION_20261122.md)）在任何付費呼叫之前提交，判定一律用 PR #662 合併版的 `e3_scoring.py`（SHA-256 `acacce396f27e0d7c8bf03d527b22272f2622376ed4a43ae6db0842353f87d08`）。合併後的四次修訂都在**還沒計算或看過任何 E3 分數**時寫入，而且都不改 §4 評分與 §6 門檻：
+**先登記、後看結果**：預先登記（[`E3_PREREGISTRATION_20261122.md`](../../docs/evaluation/E3_PREREGISTRATION_20261122.md)）在任何付費呼叫之前提交，判定一律用 PR #662 合併版的 `e3_scoring.py`（SHA-256 `acacce396f27e0d7c8bf03d527b22272f2622376ed4a43ae6db0842353f87d08`）。合併後的四次修訂都在**還沒計算或看過任何 E3 分數**時寫入，而且都不改 §4 評分與 §6 門檻：
 
 - D348：空間資訊不做牆面裁切。
 - D349：納入 #665 的 7 段。
@@ -123,7 +123,7 @@ A1 與 A2 的影像輸入完全相同，唯一差別是請求是否帶 `scene_co
 
 三個「不成立」的意思是：**在依附規則的整合方式下，H1、H2、H4 沒有得到支持**。這不是「看圖 Agent 普遍比規則差」的證據（見 3.4）。
 
-Codex 從最終執行紀錄與凍結 GT 獨立重算（[`F4_INDEPENDENT_RECOMPUTE_20261123.md`](../evaluation/F4_INDEPENDENT_RECOMPUTE_20261123.md)），沒有使用 F4 的評分腳本。五組合計與 73 個段×組列共 478 個數值欄 0 差異，H1、H2、H4 的判定也一致。
+Codex 從最終執行紀錄與凍結 GT 獨立重算（[`F4_INDEPENDENT_RECOMPUTE_20261123.md`](../../docs/evaluation/F4_INDEPENDENT_RECOMPUTE_20261123.md)），沒有使用 F4 的評分腳本。五組合計與 73 個段×組列共 478 個數值欄 0 差異，H1、H2、H4 的判定也一致。
 
 #### 3.3.2 各組合計（主準則）
 
@@ -135,7 +135,7 @@ Codex 從最終執行紀錄與凍結 GT 獨立重算（[`F4_INDEPENDENT_RECOMPUT
 | A2 | 16 | 243.8 | 0.665 | 32.8 | 167.6 | 25/68 | 3/111 | 3/111 |
 | A3 | 9 | 49.3 | 0.826 | 17.2 | 13.6 | 23/38 | 0/21 | 0/21 |
 
-各類別的錯人秒（A／B／C／D）：B1 12.0／29.8／67.6／4.6；A2 36.0／36.5／151.3／20.0；A3（9 段）8.8／5.7／30.2／4.6。差距主要在 C 類（多出口分支）。逐段結果（16 段 × 各組）見 [F4 報告 §3](../operations/F4_E3_REPORT_658.md)。
+各類別的錯人秒（A／B／C／D）：B1 12.0／29.8／67.6／4.6；A2 36.0／36.5／151.3／20.0；A3（9 段）8.8／5.7／30.2／4.6。差距主要在 C 類（多出口分支）。逐段結果（16 段 × 各組）見 [F4 報告 §3](../../docs/operations/F4_E3_REPORT_658.md)。
 
 Agent 組的失聯秒比規則少（A2 32.8 s 對 B1 85.0 s），但盲區誤鎖秒較多（167.6 s 對 109.4 s），錯人秒也較多。
 
@@ -190,7 +190,7 @@ F4 報告 §8.1 引用的 Opus 診斷，回答的問題是「不成立是不是�
 
 ### 3.5 圖（LOCAL，不進 git）
 
-圖檔在 LOCAL `local/evidence/e3-figures-20261123/`（#668／#670 修訂 3；26 PNG＋3 個資料檔，MANIFEST SHA-256 `01996c508746cd3f334688edfd600116d8f5656bed963193987e602655532bc4`）。這些是情境圖與靜態可見區，不是任何組的結果；選點沒有看組別輸出。決策地圖與鏡頭總覽的圖底印有「僅為示意；E3 推論未使用牆面裁切（D348）」。完整清單與 16 張前後八鏡頭拼圖見 [`E3_FIGURES_20261123.md`](../operations/E3_FIGURES_20261123.md)。
+圖檔在 LOCAL `local/evidence/e3-figures-20261123/`（#668／#670 修訂 3；26 PNG＋3 個資料檔，MANIFEST SHA-256 `01996c508746cd3f334688edfd600116d8f5656bed963193987e602655532bc4`）。這些是情境圖與靜態可見區，不是任何組的結果；選點沒有看組別輸出。決策地圖與鏡頭總覽的圖底印有「僅為示意；E3 推論未使用牆面裁切（D348）」。完整清單與 16 張前後八鏡頭拼圖見 [`E3_FIGURES_20261123.md`](../../docs/operations/E3_FIGURES_20261123.md)。
 
 | 圖 | 檔案 | 內容 | SHA-256 |
 |---|---|---|---|
@@ -210,11 +210,11 @@ F4 報告 §8.1 引用的 Opus 診斷，回答的問題是「不成立是不是�
 
 ## 4. E5：完全開放的 Agent 對規則
 
-> E5 的問題與 E3 不同：E3 問「Agent 依附在規則上時行不行」，E5 問「Agent 直接決定目標、只受資源限制時，比規則好嗎」。兩者是不同的整合方式，**E5 的結果不能推翻 E3，反之亦然**（預先登記 §5）。判定與數字正本是 [`E5_REPORT_20261123.md`](../operations/E5_REPORT_20261123.md)（含 §9 AO-L）；全部數值欄的逐欄摘錄見 [`E5_NUMBERS_TABLE_20261124.md`](../evaluation/E5_NUMBERS_TABLE_20261124.md)。
+> E5 的問題與 E3 不同：E3 問「Agent 依附在規則上時行不行」，E5 問「Agent 直接決定目標、只受資源限制時，比規則好嗎」。兩者是不同的整合方式，**E5 的結果不能推翻 E3，反之亦然**（預先登記 §5）。判定與數字正本是 [`E5_REPORT_20261123.md`](../../docs/operations/E5_REPORT_20261123.md)（含 §9 AO-L）；全部數值欄的逐欄摘錄見 [`E5_NUMBERS_TABLE_20261124.md`](../../docs/evaluation/E5_NUMBERS_TABLE_20261124.md)。
 
 ### 4.1 設計（A-open）
 
-預先登記：[`E5_PREREGISTRATION_20261123.md`](../evaluation/E5_PREREGISTRATION_20261123.md)；介面契約：[`E5_AOPEN_INTERFACE_V1.md`](../contracts/E5_AOPEN_INTERFACE_V1.md)。
+預先登記：[`E5_PREREGISTRATION_20261123.md`](../../docs/evaluation/E5_PREREGISTRATION_20261123.md)；介面契約：[`E5_AOPEN_INTERFACE_V1.md`](../../docs/contracts/E5_AOPEN_INTERFACE_V1.md)。
 
 **組別。** B1（規則，沿用 E3 執行檔，固定在 E3 版本，不重跑）；B2（B1＋空間排序，沿用，只附報 top-k）；**AO**（A-open，離線同步，K=3，主結果）；**AO-L**（模擬即時，K=1，分開判定）。E3 的 A2 列為附報對照，沒有重跑也沒有判定。
 

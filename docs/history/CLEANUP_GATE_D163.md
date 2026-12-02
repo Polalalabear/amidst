@@ -170,7 +170,7 @@ done
 
 ## 6. 封存後刪除的執行腳本（預設 dry-run；本 PR 沒有執行）
 
-[CLEANUP_EXECUTE_D163.sh](CLEANUP_EXECUTE_D163.sh)：
+CLEANUP_EXECUTE_D163.sh（已刪除，見 `docs/index/CLEANUP_LEDGER.md` §6）：
 
 ```bash
 bash docs/history/CLEANUP_EXECUTE_D163.sh              # dry-run：只做檢查並印出計畫（預設）

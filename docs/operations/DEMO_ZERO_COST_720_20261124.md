@@ -25,7 +25,7 @@ pin 仍 `c988ed607cb2941bde2b84688f9675213efd2a98`。沒有改 pin 或重啟／�
 ## 4. 海報／簡報文字核對
 
 對照已合併 AR-F5 #715（merge `10a1384c9676875f92d3d9bf12c9f849f8bdfeba`）
-`docs/paper/F5_PAPER_DRAFT.md` §4.6、§5與結果來源。數字／判定保留。
+`report/agent-versus-rules/F5_PAPER_DRAFT.md` §4.6、§5與結果來源。數字／判定保留。
 找到並只修兩種文字：
 
 - 海報結論與簡報12：原「允許 Agent 回答不在／棄權…皆未做」改成
