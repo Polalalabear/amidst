@@ -288,7 +288,7 @@ P2-oracle 線（基準 A）用同一套 HARMFUL／SAME_DIRECTION／NO_GAIN 判�
 6. **有收據的閘門**（逐項；沒有收據的不算「通過」）：
    - 看成效之前，LOCAL `gates.json`：G1（k=0 等於 N3，28/28 段，四個來源）、G6（LR 全為 1 等於 N1，28/28）、G5 推論兩次逐位元相同、A2–A7、A10、A14 全 0 失敗。
    - 看成效之前，LOCAL `arms_report.json`：10 組各兩次逐位元相同；G2（k=0 的 N3-oracle、N3-oracle-full 逐位元等於凍結 N3）；A2–A7、A10、A14 全 0 失敗。
-   - 評分端：G0a–G0d 與 G2b（兩組 N3 oracle 的逐段 tick 計數等於已發布的 `tracker_n3_20261201/entry_b.json`，雜湊 `c472a723…`）。
+   - 評分端：G0a–G0d 與 G2b（兩組 N3 oracle 的逐段 tick 計數等於已發布的 `report/tracker/data/n3/entry_b.json`，雜湊 `c472a723…`）。
    - 審查後新增的收據見「審查後修正」：log 逐段 SHA-256、評分兩次逐位元相同、ApiGuard 帳本列數。
    - **審查前沒有獨立收據**：評分步驟只跑一次（審查後補兩次）；G7 只有匯入與字串檢查，沒有帳本列數（審查後補記帳本列數）。0 USD，沒有 ApiGuard 拒絕。
 
@@ -369,14 +369,14 @@ PYTHONPATH=src python scripts/evaluation/tracker_p2_eval.py --stage arms --pack 
   --gt-dir local/evidence/e6-formal-20261127 --allow-rebuilt-gt --f4-report local/evidence/f4-658-20261122/report.json \
   --n5-run local/evidence/tracker-n5-cloud-20261201/r1 --out local/evidence/tracker-p2-20261201/arms
 PYTHONPATH=src python scripts/evaluation/tracker_p2_eval.py --stage receipts ... --out local/evidence/tracker-p2-20261201/arms
-PYTHONPATH=src python scripts/evaluation/tracker_p2_eval.py --stage score ... --n3-entry-b docs/evaluation/tracker_n3_20261201/entry_b.json \
+PYTHONPATH=src python scripts/evaluation/tracker_p2_eval.py --stage score ... --n3-entry-b report/tracker/data/n3/entry_b.json \
   --gates local/evidence/tracker-p2-20261201/gates.json --ledger local/evidence/api-usage/usage.jsonl --out local/evidence/tracker-p2-20261201/arms
 PYTHONPATH=src python -m pytest tests/evaluation/test_tracker_p2.py tests/evaluation/test_tracker_lost_decomp.py -q
 ```
 
 | 產物 | 位置 | SHA-256 | 可重產 |
 | --- | --- | --- | --- |
-| 評分 | `docs/evaluation/tracker_p2_continuation_20261201/entry_b.json` | `eff8324dac9819ee46738794f2daa068795075d68472c1e14913ad84a7b8fdab`（審查後；審查前 `37069b56…3384`） | 可（決定性） |
+| 評分 | `report/tracker/data/p2/entry_b.json` | `eff8324dac9819ee46738794f2daa068795075d68472c1e14913ad84a7b8fdab`（審查後；審查前 `37069b56…3384`） | 可（決定性） |
 | arms 報告 | `…/arms_report.json` | `d42835fd349c00ad75e87a50f5dfc8d3516d49ed7f058f72237988869b13b708` | 可 |
 | log 收據（審查後新增） | `…/log_receipts.json` | `2966db2b601972f3b312bbbbda179e9688009e56c04e3feafbe3b5bdb9ad496a` | 可（由 LOCAL log 重算；之後 log 不得再變） |
 | 閘門 | `…/gates.json` | `c6afaa100fe09a7419291383648301671324f7bf4789e43fba38fddf8115fcef` | 可 |

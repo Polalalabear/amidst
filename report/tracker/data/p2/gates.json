@@ -1,0 +1,192 @@
+{
+ "code_sha256": {
+  "scripts/evaluation/tracker_n1.py": "9f07a26dc65540cfc8ec401fd3f6f0f3d40b41af6e76e31ece20025e5fa6165c",
+  "scripts/evaluation/tracker_n3.py": "580171df7f0308fcf3fbb224f1fe6fddb54fec852aafbc76fe34fc53fb8bdf1c",
+  "scripts/evaluation/tracker_n6_appearance.py": "37bdf9f88fb8393ae55a652d4ab17b0ee6ffa4d15372dd4f67f4220bd5f64998",
+  "scripts/evaluation/tracker_p2.py": "ca902cde77bd8e157e8055b51e76fda167d7462f64064a872cc17b61af13deb0"
+ },
+ "entry": "gates",
+ "gates": {
+  "G1_k0_equals_n3": {
+   "mock": {
+    "carry": {
+     "applications": 0,
+     "negative": 0,
+     "positive": 0,
+     "track_ends": {}
+    },
+    "cases": 28,
+    "differing": [],
+    "identical_cases": 28,
+    "passed": true
+   },
+   "mock_zero_latency": {
+    "carry": {
+     "applications": 0,
+     "negative": 0,
+     "positive": 0,
+     "track_ends": {}
+    },
+    "cases": 28,
+    "differing": [],
+    "identical_cases": 28,
+    "passed": true
+   },
+   "n5_cache": {
+    "carry": {
+     "applications": 0,
+     "negative": 0,
+     "positive": 0,
+     "track_ends": {}
+    },
+    "cases": 28,
+    "differing": [],
+    "identical_cases": 28,
+    "passed": true
+   },
+   "null": {
+    "carry": {
+     "applications": 0,
+     "negative": 0,
+     "positive": 0,
+     "track_ends": {}
+    },
+    "cases": 28,
+    "differing": [],
+    "identical_cases": 28,
+    "passed": true
+   }
+  },
+  "G5_deterministic": {
+   "mock": {
+    "carry": {
+     "applications": 0,
+     "negative": 0,
+     "positive": 0,
+     "track_ends": {}
+    },
+    "passed": true
+   },
+   "mock_zero_latency": {
+    "carry": {
+     "applications": 3144,
+     "negative": 1669,
+     "positive": 1475,
+     "track_ends": {
+      "AMBIGUOUS": 233,
+      "COLOR": 5,
+      "FRESH_ANSWER": 522,
+      "GATE": 147,
+      "NOT_MUTUAL": 109,
+      "NO_LINK": 22
+     }
+    },
+    "passed": true
+   },
+   "n5_cache": {
+    "carry": {
+     "applications": 0,
+     "negative": 0,
+     "positive": 0,
+     "track_ends": {}
+    },
+    "passed": true
+   },
+   "null": {
+    "carry": {
+     "applications": 0,
+     "negative": 0,
+     "positive": 0,
+     "track_ends": {}
+    },
+    "passed": true
+   }
+  },
+  "G6_lr_one_equals_n1": {
+   "mock": {
+    "carry": {
+     "applications": 0,
+     "negative": 0,
+     "positive": 0,
+     "track_ends": {}
+    },
+    "cases": 28,
+    "differing": [],
+    "identical_cases": 28,
+    "passed": true
+   },
+   "mock_zero_latency": {
+    "carry": {
+     "applications": 0,
+     "negative": 0,
+     "positive": 0,
+     "track_ends": {}
+    },
+    "cases": 28,
+    "differing": [],
+    "identical_cases": 28,
+    "passed": true
+   },
+   "n5_cache": {
+    "carry": {
+     "applications": 0,
+     "negative": 0,
+     "positive": 0,
+     "track_ends": {}
+    },
+    "cases": 28,
+    "differing": [],
+    "identical_cases": 28,
+    "passed": true
+   },
+   "null": {
+    "carry": {
+     "applications": 0,
+     "negative": 0,
+     "positive": 0,
+     "track_ends": {}
+    },
+    "cases": 28,
+    "differing": [],
+    "identical_cases": 28,
+    "passed": true
+   }
+  },
+  "format_causal": {
+   "mock": {
+    "A10_causal_failures": [],
+    "A14_carry_failures": [],
+    "A2_A7_format_failures": {}
+   },
+   "mock_zero_latency": {
+    "A10_causal_failures": [],
+    "A14_carry_failures": [],
+    "A2_A7_format_failures": {}
+   },
+   "n5_cache": {
+    "A10_causal_failures": [],
+    "A14_carry_failures": [],
+    "A2_A7_format_failures": {}
+   },
+   "null": {
+    "A10_causal_failures": [],
+    "A14_carry_failures": [],
+    "A2_A7_format_failures": {}
+   }
+  },
+  "passed": true
+ },
+ "gt_read": false,
+ "p2_parameters": {
+  "alpha": 1.0,
+  "carry_negative": true,
+  "k_ticks": 10,
+  "link_gate_m": 1.5,
+  "link_margin_ratio": 2.0,
+  "lr_cap": 5.0,
+  "rho_per_tick": 0.9
+ },
+ "pack_manifest_sha256": "e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be",
+ "passed": true,
+ "schema": "amidst.tracker-p2.v1"
+}
