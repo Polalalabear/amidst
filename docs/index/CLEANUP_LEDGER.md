@@ -317,7 +317,7 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 
 ## 8. 2026-12-03 repo 整理第二批（D507–D509、D514，#889）
 
-共刪除 514 檔（直接刪除 356, 解耦後刪除 93, 濃縮後移除（重點併入主題 README） 65）。每筆「最後 commit」是該檔最後一次被修改的 commit；內容可用 `git show <commit>:<路徑>` 取回。另有 85 份濃縮來源中 20 份原位改寫、65 份併入新 README（分類為「濃縮後移除」）。`data/` 的 195 檔、Phase 1 文件、契約 B 與 authority pin 保留檔本批不動。
+共刪除 512 檔（直接刪除 355、解耦後刪除 93、濃縮後移除 64）。每筆「最後 commit」是該檔最後一次被修改的 commit；內容可用 `git show <commit>:<路徑>` 取回。另有 85 份濃縮來源中 21 份原位改寫、64 份併入新 README（分類為「濃縮後移除」）。`data/` 的 195 檔、Phase 1 文件、契約 B 與 authority pin 保留檔本批不動。
 
 **凍結檔內的死連結（不改，以本節對照）**：被 SHA 鎖定或屬 authority／Phase 1 的檔仍會連到下表的舊路徑，包括 `configs/q1q5/{baseline_v1_protocol,baseline_v1_sources,linked_baseline_v1_sources,linked_playback_v2_sources}.json`、`configs/q1q5/scripts/r004_a4_1_script_draft_v1.json`、`docs/evaluation/{TRACKER_*,E6_PREREGISTRATION_DRAFT,E8_DESIGN_V1}`、`report/tracker/**`、`src/amidst/live_mode/server.py` 與 `blind_hypothesis/__init__.py`（help／docstring 字串）、`src/amidst/q1q5/agent_*.py`（docstring）、`docs/contracts/schemas/q-core.agent-decision*.json`、`configs/provenance/artifact_ledger_v1.json`、`notebooks/e8_vega_patrol.ipynb`、`scripts/evaluation/e3_cases/*` 的 regeneration 字串。查路徑時照下表找最後 commit。
 
@@ -834,6 +834,5 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 | `report/slides/slides/amidst-q1q5/assets/fig12_hard_case_summary_wide.svg` | `5edd0c70` | 解耦後刪除 |
 | `report/slides/slides/amidst-q1q5/assets/fig9_system_architecture_wide.svg` | `978e8870` | 解耦後刪除 |
 | `report/slides/slides_print.html` | `729693e2` | 解耦後刪除 |
-| `report/tracker/pdf/tracker_n_series_v0.1.pdf` | `3c45ae5b` | 直接刪除 |
 | `report/video/live_trial_report_20261129.json` | `3e5eb78f` | 濃縮後移除（重點併入主題 README） |
 | `report/video/record_live.mjs` | `3e5eb78f` | 直接刪除 |
