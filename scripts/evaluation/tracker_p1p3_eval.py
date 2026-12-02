@@ -219,6 +219,7 @@ def wrong_merge_stats(decisions: list[dict]) -> dict:
             'target_wrong': sum(1 for x in tgt if x['kept'] != x['dropped']),
             'actor_vs_actor_wrong': sum(1 for x in wrong if 'NONE' not in (x['kept'], x['dropped'])),
             'with_none': sum(1 for x in wrong if 'NONE' in (x['kept'], x['dropped'])),
+            'label_pairs': dict(sorted(Counter('|'.join(sorted((x['kept'], x['dropped']))) for x in wrong).items())),
             'target_box_dropped': sum(1 for x in decisions if x['dropped'] == 'T' and x['kept'] != 'T')}
 
 
@@ -250,6 +251,14 @@ def recovered_ticks(base_cls: dict, arm_cls: dict, bucket_of: dict, searching: s
             if b == 'LOST' and arm_cls[cid].get(tick) == 'CORRECT' and bucket_of.get((cid, tick)) in buckets and (cid, tick) not in searching:
                 n += 1
     return n
+
+
+def question_status(logs: dict) -> dict:
+    """§4.5: question statuses of an arm (answer coverage; the masked line's NOT_CACHED changes when P1 changes the observations)."""
+    st = Counter(q['status'] for l in logs.values() for q in l['queries'])
+    asked = sum(v for k, v in st.items() if k != 'TOO_SMALL')
+    return {'status': dict(sorted(st.items())), 'questions_excluding_too_small': asked,
+            'cache_hit_rate': round((asked - st.get('NOT_CACHED', 0)) / asked, 4) if asked else None}
 
 
 def label_boxes(S, gt_actors: dict, ticks: dict, cid: str, tick: int, members: list[str]) -> list[str]:
@@ -446,6 +455,7 @@ def stage_score(a) -> int:
         h5 = wrong_merge_stats(p1_decisions(S, gt_actors, ticks, logs)) if plan['pspec'].get('p1') else None
         h4 = ext_error_stats(p3_events(S, gt_actors, ticks, logs)) if plan['pspec'].get('p3') else None
         doc['p1_wrong_merge'], doc['p3_extension_errors'] = h5, h4
+        doc['questions'] = question_status(logs)
         doc['diagnostics'] = {'p1_decisions': sum(len(l.get('p1', [])) for l in logs.values()),
                               'p1_observations_changed': sum(n for l in logs.values() for _, n in l.get('p1_obs_changed', [])),
                               'p3_extensions': sum(len(l.get('p3', {})) for l in logs.values()),
