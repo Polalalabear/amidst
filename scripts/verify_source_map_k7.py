@@ -8,7 +8,7 @@ back to a map.
     PYTHONPATH=src python scripts/verify_source_map_k7.py \
         --map office=C7_OFFICE.json --map demo=C7_DEMO.json \
         --annotation geometry.json --route RUN=trajectory_plan.json ... \
-        --c7-commit 7214ef7 --output result.json --figures-dir docs/engineering/figures/k7
+        --c7-commit 7214ef7 --output result.json --figures-dir local/evidence/office-k7/figures
 """
 
 from __future__ import annotations

@@ -5,7 +5,7 @@
 [繁體中文](#繁體中文) | [English](#english)
 
 > **狀態（2026-12-02）：** 研究原型，全部資料來自合成的受控場景（Blender 渲染與 LIVE WebGL 引擎），不是部署系統，也不是身分辨識或實體安全的驗收。
-> 快照：`main` @ `61fa735c`。工作清單與決策紀錄在[任務板 #93](https://github.com/Polalalabear/amidst/issues/93)；目前的接手說明在[協調者交接 2026-12-02](docs/agents/COORDINATOR_HANDOFF_20261202.md)。
+> 快照：`main` @ `61fa735c`。工作清單與決策紀錄在[任務板 #93](https://github.com/Polalalabear/amidst/issues/93)；目前的接手說明在[協調者交接 2026-12-02](docs/agents/COORDINATOR_HANDOFF_20261202b.md)。
 
 ## 繁體中文
 

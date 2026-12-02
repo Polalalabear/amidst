@@ -29,7 +29,6 @@ E5 = "docs/operations/E5_REPORT_20261123.md"
 RUN732 = "docs/operations/EXP_RUN_732_20261127.md"
 E6REC = "docs/evaluation/E6_EXECUTION_RECORD_V1.md"
 E6ANS = "docs/evaluation/E6_ANSWER_TABLE_20261124.md"
-E6PLAN = "docs/evaluation/E6_PLAN_20261124.md"
 E7 = "docs/evaluation/E7_LAYA_ANALYSIS_20261128.md"
 E8D = "docs/evaluation/E8_DESIGN_V1.md"
 E8R = "docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md"
@@ -615,21 +614,6 @@ def build_e8b_tables(rows: list, L: list, E: list, C: list) -> None:
               "source_path": VEGA_RESULT, "source_line": f"{oai}/cost/ledger_sha256"})
 
 
-API_SUMMARY_E8B_PREFIX = "ApiGuard_E8b,"
-
-
-def build_api_cost_summary(costs: list[dict]) -> str:
-    """The poster/slide cost table is hand-kept; only its E8b row (after the D413 platform reading) is generated here."""
-    kept = [ln for ln in (OUT / "api_cost_summary.csv").read_text(encoding="utf-8").splitlines()
-            if not ln.startswith(API_SUMMARY_E8B_PREFIX)]
-    for row_ in costs:
-        if row_["experiment"] == "E8B":
-            kept.append(f'{API_SUMMARY_E8B_PREFIX}e8b_picture_reader_run,{row_["usd"]},USD,LEDGER_AFTER_D413,'
-                        '"E8b 雲端看圖選人的 ApiGuard 帳本估計費用；D413 平台讀數之後的支出，上列累計與剩餘額度未扣除",'
-                        f'"{row_["source_path"]}:{row_["source_line"]}"')
-    return "\n".join(kept) + "\n"
-
-
 # ---------------------------------------------------------------- latency, cost, misc prose numbers
 def build_latency():
     L = []
@@ -672,6 +656,9 @@ def build_costs():
     c("E6", "新增合計（診斷＋正式＋消融）", 32.571, "ApiGuard 估計", E6REC, "| **新增合計（ApiGuard 估計）** | **32.571** |")
     c("ALL", "累計（ApiGuard 估計）", 70.741, "ApiGuard 估計", E6REC, "| **累計（ApiGuard 估計）** | **70.741** |")
     c("ALL", "累計（平台對帳）", 48.22, "OpenAI 平台讀數，2026-11-27（取代上列估計）", E6REC, "累計 48.22，取代上面的估計值")
+    c("ALL", "D375 基準累計", 38.17, "ApiGuard 估計，D413 平台對帳已取代", E6REC, "| D375 基準 | 38.17 |")
+    c("ALL", "剩餘額度（平台對帳）", 41.78, "OpenAI 平台讀數，2026-11-27（D413）", E6REC, "剩餘 41.78")
+    c("E6", "單獨費用（平台對帳）", "UNKNOWN", "OpenAI 平台讀數未拆分 E6", E6REC, "平台讀數無法拆出 E6 單獨的費用，UNKNOWN")
     c("E7/E8", "本機模型推論", 0, "Colab 運算由使用者負擔，無付費 API", E7SPEC, "**No paid API calls** in Colab")
     return C
 
@@ -1046,7 +1033,6 @@ def build() -> dict[str, str]:
         "number_sources.csv": to_csv(SOURCES, ["key", "value", "path", "line", "evidence", "note"]),
         "hardware_versions.json": json.dumps(build_hardware(), ensure_ascii=False, indent=2) + "\n",
         "scoring_definitions.json": json.dumps(SCORING, ensure_ascii=False, indent=2) + "\n",
-        "api_cost_summary.csv": build_api_cost_summary(costs),
     }
     values = {s["key"]: {"value": s["value"], "source": f"{s['path']}:{s['line']}"} for s in SOURCES}
     files["datapack.json"] = json.dumps({"schema": "report.datapack.v1", "values": values}, ensure_ascii=False,

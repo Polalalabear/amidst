@@ -237,8 +237,8 @@
    "disposition": "keep_original",
    "purpose": "四個 preview checkout 與 job／receipts／tooling；node PID 54190/54195、python3.12 PID 54263 仍開其 logs",
    "referenced_by": [
-    "docs/operations/D132_417_CROSS_CAMERA_HANDOFF.md:33",
-    "docs/operations/D132_417_CROSS_CAMERA_HANDOFF.md:36"
+    "https://github.com/Polalalabear/amidst/blob/5800c020be374516182b4aa99a6d8e985ccabf6b/docs/operations/D132_417_CROSS_CAMERA_HANDOFF.md#L33",
+    "https://github.com/Polalalabear/amidst/blob/5800c020be374516182b4aa99a6d8e985ccabf6b/docs/operations/D132_417_CROSS_CAMERA_HANDOFF.md#L36"
    ],
    "retain_reason": "現行預覽服務使用中",
    "rebuildable": "partial",
@@ -1281,7 +1281,7 @@
    "disposition": "keep_original",
    "purpose": "q1q5 驗收／重播／linked／telemetry／staging 工程結果",
    "referenced_by": [
-    "docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
+    "https://github.com/Polalalabear/amidst/blob/1761c70f33638b8fd1c7b36ccd79bb830f0f4105/docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
    ],
    "retain_reason": "保存已發表工程結果與重播證據；重跑不等於恢復當次輸出",
    "rebuildable": "partial",
@@ -1313,7 +1313,7 @@
    "disposition": "keep_original",
    "purpose": "q1q5 驗收／重播／linked／telemetry／staging 工程結果",
    "referenced_by": [
-    "docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
+    "https://github.com/Polalalabear/amidst/blob/1761c70f33638b8fd1c7b36ccd79bb830f0f4105/docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
    ],
    "retain_reason": "保存已發表工程結果與重播證據；重跑不等於恢復當次輸出",
    "rebuildable": "partial",
@@ -1345,7 +1345,7 @@
    "disposition": "keep_original",
    "purpose": "q1q5 驗收／重播／linked／telemetry／staging 工程結果",
    "referenced_by": [
-    "docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
+    "https://github.com/Polalalabear/amidst/blob/1761c70f33638b8fd1c7b36ccd79bb830f0f4105/docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
    ],
    "retain_reason": "保存已發表工程結果與重播證據；重跑不等於恢復當次輸出",
    "rebuildable": "partial",
@@ -1377,7 +1377,7 @@
    "disposition": "keep_original",
    "purpose": "q1q5 驗收／重播／linked／telemetry／staging 工程結果",
    "referenced_by": [
-    "docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
+    "https://github.com/Polalalabear/amidst/blob/1761c70f33638b8fd1c7b36ccd79bb830f0f4105/docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
    ],
    "retain_reason": "保存已發表工程結果與重播證據；重跑不等於恢復當次輸出",
    "rebuildable": "partial",
@@ -1409,7 +1409,7 @@
    "disposition": "keep_original",
    "purpose": "q1q5 驗收／重播／linked／telemetry／staging 工程結果",
    "referenced_by": [
-    "docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
+    "https://github.com/Polalalabear/amidst/blob/1761c70f33638b8fd1c7b36ccd79bb830f0f4105/docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
    ],
    "retain_reason": "保存已發表工程結果與重播證據；重跑不等於恢復當次輸出",
    "rebuildable": "partial",
@@ -1549,7 +1549,7 @@
    "disposition": "keep_original",
    "purpose": "q1q5 驗收／重播／linked／telemetry／staging 工程結果",
    "referenced_by": [
-    "docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
+    "https://github.com/Polalalabear/amidst/blob/1761c70f33638b8fd1c7b36ccd79bb830f0f4105/docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
    ],
    "retain_reason": "保存已發表工程結果與重播證據；重跑不等於恢復當次輸出",
    "rebuildable": "partial",
@@ -1581,7 +1581,7 @@
    "disposition": "keep_original",
    "purpose": "q1q5 驗收／重播／linked／telemetry／staging 工程結果",
    "referenced_by": [
-    "docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
+    "https://github.com/Polalalabear/amidst/blob/1761c70f33638b8fd1c7b36ccd79bb830f0f4105/docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
    ],
    "retain_reason": "保存已發表工程結果與重播證據；重跑不等於恢復當次輸出",
    "rebuildable": "partial",
@@ -1645,7 +1645,7 @@
    "disposition": "keep_original",
    "purpose": "q1q5 驗收／重播／linked／telemetry／staging 工程結果",
    "referenced_by": [
-    "docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
+    "https://github.com/Polalalabear/amidst/blob/1761c70f33638b8fd1c7b36ccd79bb830f0f4105/docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
    ],
    "retain_reason": "保存已發表工程結果與重播證據；重跑不等於恢復當次輸出",
    "rebuildable": "partial",
@@ -1837,7 +1837,7 @@
    "disposition": "keep_original",
    "purpose": "rc3 重錄結果",
    "referenced_by": [
-    "docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
+    "https://github.com/Polalalabear/amidst/blob/1761c70f33638b8fd1c7b36ccd79bb830f0f4105/docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
    ],
    "retain_reason": "已發表工程結果、錄製與重播證據",
    "rebuildable": "no",
@@ -1869,7 +1869,7 @@
    "disposition": "keep_original",
    "purpose": "rc5 重錄結果",
    "referenced_by": [
-    "docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
+    "https://github.com/Polalalabear/amidst/blob/1761c70f33638b8fd1c7b36ccd79bb830f0f4105/docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
    ],
    "retain_reason": "已發表工程結果、錄製與重播證據",
    "rebuildable": "no",
@@ -1901,7 +1901,7 @@
    "disposition": "keep_original",
    "purpose": "q1q5 驗收／重播／linked／telemetry／staging 工程結果",
    "referenced_by": [
-    "docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
+    "https://github.com/Polalalabear/amidst/blob/1761c70f33638b8fd1c7b36ccd79bb830f0f4105/docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
    ],
    "retain_reason": "保存已發表工程結果與重播證據；重跑不等於恢復當次輸出",
    "rebuildable": "partial",
@@ -1933,7 +1933,7 @@
    "disposition": "keep_original",
    "purpose": "q1q5 驗收／重播／linked／telemetry／staging 工程結果",
    "referenced_by": [
-    "docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
+    "https://github.com/Polalalabear/amidst/blob/1761c70f33638b8fd1c7b36ccd79bb830f0f4105/docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
    ],
    "retain_reason": "保存已發表工程結果與重播證據；重跑不等於恢復當次輸出",
    "rebuildable": "partial",
@@ -2002,7 +2002,7 @@
    "disposition": "keep_original",
    "purpose": "q1q5 驗收／重播／linked／telemetry／staging 工程結果",
    "referenced_by": [
-    "docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
+    "https://github.com/Polalalabear/amidst/blob/1761c70f33638b8fd1c7b36ccd79bb830f0f4105/docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
    ],
    "retain_reason": "保存已發表工程結果與重播證據；重跑不等於恢復當次輸出",
    "rebuildable": "partial",
@@ -2066,7 +2066,7 @@
    "disposition": "keep_original",
    "purpose": "q1q5 驗收／重播／linked／telemetry／staging 工程結果",
    "referenced_by": [
-    "docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
+    "https://github.com/Polalalabear/amidst/blob/1761c70f33638b8fd1c7b36ccd79bb830f0f4105/docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json"
    ],
    "retain_reason": "保存已發表工程結果與重播證據；重跑不等於恢復當次輸出",
    "rebuildable": "partial",
@@ -3356,7 +3356,7 @@
    "purpose": "phase1-finalization 原資料、PG 與 Ollama state",
    "referenced_by": [
     "docs/operations/CURRENT_WORK_REPRODUCTION.md:40",
-    "docs/operations/OFFICE_DEMO_LAUNCHER.md:21",
+    "https://github.com/Polalalabear/amidst/blob/5800c020be374516182b4aa99a6d8e985ccabf6b/docs/operations/OFFICE_DEMO_LAUNCHER.md#L21",
     "scripts/start_office_demo.py:30",
     "start-office-demo.command:7",
     "tests/workbench/test_office_demo_presets.py:49",

@@ -71,7 +71,7 @@ Amidst Q1–Q5 是一個**可追溯的多鏡頭人物追蹤與跨鏡交接評估
 
 ## 4. 數字總表與來源
 
-詳細 CSV 檔位於 [`report/data/`](data/)：海報與簡報用的 `e6_formal_results.csv`、`e7_laya_results.csv`、`e8_r1_results.csv`、`api_cost_summary.csv`，以及書面報告用的實驗數據資料包（`group_results.csv`、`hard_scenario_per_segment.csv`、`hypotheses.csv` 等，每個數字附來源檔案與行號；說明見 [`data/README.md`](data/README.md)）。視覺輪巡結果檔 `e8_vega_results.json`（`status: COMPLETE`）的逐段結果另整理在 `e8_vega_per_case.csv`；換看圖模型（E8b）的逐段跟對率也列在 `e8_vega_per_case.csv`（`run=e8b`），延遲、費用與 LOCAL 證據雜湊列在 `latency.csv`、`costs.csv`、`evidence_index.csv`；完整結果在同一結果檔的 `e8b` 鍵。
+詳細 CSV 檔位於 [`report/data/`](data/)：海報與簡報用的 `e6_formal_results.csv`、`e7_laya_results.csv`、`e8_r1_results.csv`，以及書面報告用的實驗數據資料包（`costs.csv`、`group_results.csv`、`hard_scenario_per_segment.csv`、`hypotheses.csv` 等，每個數字附來源檔案與行號；說明見 [`data/README.md`](data/README.md)）。視覺輪巡結果檔 `e8_vega_results.json`（`status: COMPLETE`）的逐段結果另整理在 `e8_vega_per_case.csv`；換看圖模型（E8b）的逐段跟對率也列在 `e8_vega_per_case.csv`（`run=e8b`），延遲、費用與 LOCAL 證據雜湊列在 `latency.csv`、`costs.csv`、`evidence_index.csv`；完整結果在同一結果檔的 `e8b` 鍵。
 
 ### 4.1 E6 正式結果（`M=12, N_dp=48`）
 來源：`docs/evaluation/E6_EXECUTION_RECORD_V1.md` 第二部（`#754 @ 54df53d8`，SHA-256 `d995bad3e9310bba0bd7fde977ed5e0d28257b8293dc6ce1e0c90cb4a470cb7a`）。

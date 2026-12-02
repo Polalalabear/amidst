@@ -11,7 +11,7 @@
 | `slides/amidst-q1q5/assets/deck.css` | 兩個版本共用的樣式 |
 | `slides/amidst-q1q5/assets/*.svg` | 從 `report/figures/` 複製的圖（由 `build_print.py` 同步，不要手改） |
 | `build_print.py` | 同步圖檔、由 `content.json` 產生 `slides_print.html`、匯出 PDF |
-| `slides_print.html` | 產生檔，不要手改 |
+| `slides_print.html` | 執行 `build_print.py` 時生成 |
 | `amidst_q1q5_slides.pdf` | 16:9 PDF（可直接分享） |
 
 ## 頁序
@@ -33,6 +33,8 @@ python3 report/slides/build_print.py --pdf
 匯出用無頭 Chrome；非 macOS 預設路徑時用環境變數 `CHROME` 指定執行檔。
 
 ## open-slide 即時簡報
+
+`npm run dev` 與 `npm run build` 都會先從 `report/figures/` 同步所需 SVG。可單獨執行 `python3 build_print.py --sync-assets-only` 更新圖檔。
 
 ```bash
 cd report/slides && npm install && npm run dev

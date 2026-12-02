@@ -39,7 +39,7 @@ PYTHONPATH=src uv run --offline --no-project \
 | `/private/tmp/amidst-d131-playwright/node_modules/playwright-core` | **repo** `tests/browser/core-preview/node_modules/playwright-core`（從 lock 安裝）；遷移副本仍保留於 `tooling/playwright-core/` | 遷移副本 340 / 8,228,434 bytes；repo 套件 340 檔 hash 相符 | 兩個 browser gates 的 `owned-runtime.mjs` |
 | 舊 `INTEGRATION_OUTPUT`／臨時截圖根目錄、`/private/tmp/amidst-445-*` state | `evidence/486/{synthetic,real}`、`state/` | 每次產物大小與 SHA 見 LOCAL receipts | config `evidence_root/state_root`，兩個 browser gates／server main |
 
-完整 inventory：`docs/engineering/DEMO_DEPENDENCY_INVENTORY_20261108.json`。它還列出 baseline 82 列／60 個程式檔的其他 literal（另補入口 refs），區分不在 demo call path 的歷史工具、guard／測試字串；不把 regex、輸出位置或 GT 隔離測試的字串當成應複製資料。受保護資產不讀。host tools 是 `/opt/homebrew/bin/{uv,node}` 與 `/Applications/Google Chrome.app/.../Google Chrome`；本機版本 uv 0.9.26、Node 26.0.0、npm 11.12.1、Chrome 156.0.8078.80。它們是安裝的主機工具，沒有複製舊 checkout 的二進位或把主機 app 上傳 Git。
+現行清單見 [owned manifest](../../configs/demo_dependencies_manifest_v1.json)。#486 的歷史盤點另列出 baseline 82 列／60 個程式檔的其他 literal（另補入口 refs），區分不在 demo call path 的歷史工具、guard／測試字串；不把 regex、輸出位置或 GT 隔離測試的字串當成應複製資料。受保護資產不讀。host tools 是 `/opt/homebrew/bin/{uv,node}` 與 `/Applications/Google Chrome.app/.../Google Chrome`；本機版本 uv 0.9.26、Node 26.0.0、npm 11.12.1、Chrome 156.0.8078.80。它們是安裝的主機工具，沒有複製舊 checkout 的二進位或把主機 app 上傳 Git。
 
 ## Manifest 與持久 LOCAL 證據
 

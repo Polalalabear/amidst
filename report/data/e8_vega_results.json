@@ -77,9 +77,9 @@
       "git_commit": "002e62080cc697b8a94df80c1f83dc8d812f6e55",
       "scorer_command": "scripts/evaluation/e8_vega_score_run.py（#812）",
       "figures": [
-        "report/figures/e8_vega_r1/fig_e8v_cases.svg",
-        "report/figures/e8_vega_r1/fig_e8v_e3c2_timeline.svg",
-        "report/figures/e8_vega_r1/fig_e8v_latency.svg"
+        "https://github.com/Polalalabear/amidst/blob/c09ec9e1b4a5e8ff90340eab83c27a94b4373367/report/figures/e8_vega_r1/fig_e8v_cases.svg",
+        "https://github.com/Polalalabear/amidst/blob/c09ec9e1b4a5e8ff90340eab83c27a94b4373367/report/figures/e8_vega_r1/fig_e8v_e3c2_timeline.svg",
+        "https://github.com/Polalalabear/amidst/blob/c09ec9e1b4a5e8ff90340eab83c27a94b4373367/report/figures/e8_vega_r1/fig_e8v_latency.svg"
       ]
     },
     "groups": {

@@ -1,7 +1,6 @@
 """Enhanced deterministic rule baseline R1 for Agent evaluation (WP4, Gate 5).
 
-Contract: docs/contracts/AGENT_EVAL_TOOLCHAIN_GATES_V1.md §3.
-Design: docs/design/AGENT_DECISION_V1.md §3.1, §8.2 Q6.
+Exercised by tests/q1q5/test_agent_eval_toolchain.py (deterministic R1 baseline).
 """
 from __future__ import annotations
 

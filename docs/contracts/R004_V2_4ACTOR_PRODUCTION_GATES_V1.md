@@ -1,7 +1,7 @@
 # r004 4 人場景產製驗收關卡 v1（D206）
 
 - 狀態：**規範性（normative）**。對象：Codex，issue #516。測試：[`tests/q1q5/test_r004_v2_516_gates.py`](../../tests/q1q5/test_r004_v2_516_gates.py)。
-- 作者／Model / effort：Claude Code，Sonnet 5.5 / medium。形式比照 [`AGENT_EVAL_TOOLCHAIN_GATES_V1.md`](AGENT_EVAL_TOOLCHAIN_GATES_V1.md)（#518）。
+- 作者／Model / effort：Claude Code，Sonnet 5.5 / medium。形式比照 [#518 的歷史關卡格式](https://github.com/Polalalabear/amidst/blob/5800c020be374516182b4aa99a6d8e985ccabf6b/docs/contracts/AGENT_EVAL_TOOLCHAIN_GATES_V1.md)。
 - 依據：[情境卡 v2.1](../evaluation/R004_A4B4_SCENARIO_CARDS_V2_1_4ACTOR.md)（D198、D203、D204、D207）、[劇本草稿 v2.1](../evaluation/R004_A4B4_SCENARIO_V2_1_4ACTOR_DRAFT.json)（關卡改指向 v2.1；草稿優先順序 v2.3 → v2.2 → v2.1，取最新存在的版本；v2.2、v2.3 都必須附對應的 `R004_A4B4_SCENARIO_V2_2_CODEX_FIXLOG.md`、`R004_A4B4_SCENARIO_V2_3_CODEX_FIXLOG.md`，缺 FIXLOG 時測試失敗）、[場景 2D 幾何](../evaluation/R004_SCENE_GEOMETRY_2D_V1.json)、[`check_actor_clearance.py`](../../scripts/design/check_actor_clearance.py)。
 
 ## 完成條件

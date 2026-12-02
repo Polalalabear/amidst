@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import json
 import re
 import subprocess
@@ -17,7 +18,6 @@ SLIDES_DIR = REPORT_DIR / "slides"
 POSTER_DIR = REPORT_DIR / "poster"
 DATA_DIR = REPORT_DIR / "data"
 BUILD_SCRIPT = FIGURES_DIR / "build_figures.py"
-SAMPLE_INPUT = FIGURES_DIR / "sample_placeholder_input.json"
 
 EXPECTED_FIGURE_STEMS = (
     "fig1_e3_e5_summary",
@@ -45,17 +45,15 @@ def test_report_directory_structure() -> None:
         POSTER_DIR / "README.md",
         SLIDES_DIR / "package.json",
         SLIDES_DIR / "README.md",
-        SLIDES_DIR / "slides_print.html",
         SLIDES_DIR / "amidst_q1q5_slides.pdf",
         SLIDES_DIR / "slides" / "amidst-q1q5" / "index.tsx",
         FIGURES_DIR / "FIGURES.md",
         BUILD_SCRIPT,
-        SAMPLE_INPUT,
         E6_FORMAL_INPUT,
         DATA_DIR / "e6_formal_results.csv",
         DATA_DIR / "e7_laya_results.csv",
         DATA_DIR / "e8_r1_results.csv",
-        DATA_DIR / "api_cost_summary.csv",
+        DATA_DIR / "costs.csv",
         FIGURES_DIR / "poster_figures.py",
         FIGURES_DIR / "hard_case_summary_input.json",
         SLIDES_DIR / "build_print.py",
@@ -116,9 +114,31 @@ def test_poster_is_a1_portrait_and_shares_figures() -> None:
     assert "UNCONFIRMED" in poster_html
 
 
-def test_build_figures_runs_headlessly_on_sample_input(tmp_path: Path) -> None:
+@pytest.fixture
+def sample_input() -> dict:
+    return {
+        "schema_version": "unified_analysis_v1",
+        "datapack_manifest_sha256": "a" * 64,
+        "identity_status": "UNCONFIRMED",
+        "hardware_provenance": {},
+        "sources": [],
+        "five_way_comparison": {"entries": [
+            {"party_id": "b1_rule", "status": "AVAILABLE", "metrics": {"correct_rate": 0.6}},
+            {"party_id": "api_aol", "status": "PLACEHOLDER", "metrics": {}},
+        ]},
+        "latency_breakdown": {
+            "per_model_latency_ms": [{"party_id": "api_aol", "p50_ms": None, "p95_ms": None}],
+            "aol_zero_latency_approx": {},
+        },
+        "e6_verdict": {"status": "PLACEHOLDER"},
+    }
+
+
+def test_build_figures_runs_headlessly_on_sample_input(tmp_path: Path, sample_input: dict) -> None:
+    source = tmp_path / "sample.json"
+    source.write_text(json.dumps(sample_input), encoding="utf-8")
     proc = subprocess.run(
-        [sys.executable, str(BUILD_SCRIPT), "--input", str(SAMPLE_INPUT), "--out-dir", str(tmp_path)],
+        [sys.executable, str(BUILD_SCRIPT), "--input", str(source), "--out-dir", str(tmp_path), "--raster"],
         capture_output=True,
         text=True,
         check=False,
@@ -130,7 +150,8 @@ def test_build_figures_runs_headlessly_on_sample_input(tmp_path: Path) -> None:
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     assert manifest["schema_version"] == "unified_analysis_v1"
     assert manifest["identity_status"] == "UNCONFIRMED"
-    assert manifest["datapack_manifest_sha256"] == DATAPACK_MANIFEST_SHA256
+    assert manifest["datapack_manifest_sha256"] == sample_input["datapack_manifest_sha256"]
+    assert {item["format"] for item in manifest["figures"]} == {"svg", "png", "jpg"}
 
     for stem in EXPECTED_FIGURE_STEMS:
         svg_file = tmp_path / f"{stem}.svg"
@@ -141,8 +162,8 @@ def test_build_figures_runs_headlessly_on_sample_input(tmp_path: Path) -> None:
         assert png_file.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
 
 
-def test_build_figures_handles_populated_synthetic_input(tmp_path: Path) -> None:
-    data = json.loads(SAMPLE_INPUT.read_text(encoding="utf-8"))
+def test_build_figures_handles_populated_synthetic_input(tmp_path: Path, sample_input: dict) -> None:
+    data = sample_input
     for entry in data["five_way_comparison"]["entries"]:
         if entry["status"] == "PLACEHOLDER":
             entry["status"] = "AVAILABLE"
@@ -169,12 +190,11 @@ def test_build_figures_handles_populated_synthetic_input(tmp_path: Path) -> None
     assert proc.returncode == 0, f"build_figures.py failed on populated synthetic input: {proc.stderr}"
     for stem in EXPECTED_FIGURE_STEMS:
         assert (out_dir / f"{stem}.svg").is_file()
-        assert (out_dir / f"{stem}.png").is_file()
     assert not (out_dir / "fig4_e8_information_ladder.svg").exists()   # E8 figures only when the e8 section exists
 
 
-def test_build_figures_draws_e8_figures_when_section_present(tmp_path: Path) -> None:
-    data = json.loads(SAMPLE_INPUT.read_text(encoding="utf-8"))
+def test_build_figures_draws_e8_figures_when_section_present(tmp_path: Path, sample_input: dict) -> None:
+    data = sample_input
     data["e8"] = {
         "schema": "e8_unified_v1", "conclusion": "INCONCLUSIVE", "identity_status": "UNCONFIRMED",
         "accuracy": {"laya_typed|L0c": 0.4, "laya_typed|L1": 0.5, "qwen7b|L4": 0.6, "B1|L0c": 0.3, "NEAREST_RED|L2": 0.55},
@@ -191,10 +211,11 @@ def test_build_figures_draws_e8_figures_when_section_present(tmp_path: Path) -> 
     assert proc.returncode == 0, proc.stderr
     for stem in EXPECTED_FIGURE_STEMS + ("fig4_e8_information_ladder", "fig5_e8_position_bias", "fig6_e8_part2_errors",
                                          "fig7_e8_early_switch"):
-        assert (out_dir / f"{stem}.svg").is_file() and (out_dir / f"{stem}.png").is_file()
+        assert (out_dir / f"{stem}.svg").is_file()
     manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))
     names = {item["filename"] for item in manifest["figures"]}
-    assert {f"fig6_e8_part2_errors.{ext}" for ext in ("svg", "png", "jpg")} <= names
+    assert "fig6_e8_part2_errors.svg" in names
+    assert names == {path.name for path in out_dir.glob("*.svg")}
 
 
 @pytest.mark.parametrize(
@@ -206,8 +227,8 @@ def test_build_figures_draws_e8_figures_when_section_present(tmp_path: Path) -> 
         lambda d: d.pop("latency_breakdown"),
     ],
 )
-def test_build_figures_fails_cleanly_on_invalid_schema(tmp_path: Path, mutator) -> None:
-    data = json.loads(SAMPLE_INPUT.read_text(encoding="utf-8"))
+def test_build_figures_fails_cleanly_on_invalid_schema(tmp_path: Path, sample_input: dict, mutator) -> None:
+    data = sample_input
     mutator(data)
     bad_input = tmp_path / "bad.json"
     bad_input.write_text(json.dumps(data), encoding="utf-8")
@@ -228,7 +249,6 @@ def test_figures_md_and_readme_preserve_required_wording() -> None:
 
     for stem in (*EXPECTED_FIGURE_STEMS, FIG8_STEM):
         assert f"{stem}.svg" in figures_md
-        assert f"{stem}.png" in figures_md
 
     for doc_name, text in (("FIGURES.md", figures_md), ("report/README.md", report_readme)):
         assert "UNCONFIRMED" in text, f"{doc_name} must state UNCONFIRMED identity"
@@ -245,7 +265,7 @@ def test_figures_md_and_readme_preserve_required_wording() -> None:
 def test_build_figures_generates_fig8_on_e6_formal_input(tmp_path: Path) -> None:
     assert E6_FORMAL_INPUT.is_file(), "Missing formal E6/E7 input JSON"
     proc = subprocess.run(
-        [sys.executable, str(BUILD_SCRIPT), "--input", str(E6_FORMAL_INPUT), "--out-dir", str(tmp_path)],
+        [sys.executable, str(BUILD_SCRIPT), "--out-dir", str(tmp_path)],
         capture_output=True,
         text=True,
         check=False,
@@ -255,18 +275,18 @@ def test_build_figures_generates_fig8_on_e6_formal_input(tmp_path: Path) -> None
     manifest = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["schema_version"] == "unified_analysis_v1"
     assert manifest["identity_status"] == "UNCONFIRMED"
+    assert manifest["input_file"] == "report/figures/e6_formal_input.json"
     assert manifest["vega_status"] in ("PENDING", "AVAILABLE")
     stems = (*EXPECTED_FIGURE_STEMS, FIG8_STEM, *POSTER_FIGURE_STEMS)
     names = {item["filename"] for item in manifest["figures"]}
-    assert {f"{stem}.{ext}" for stem in stems for ext in ("svg", "png", "jpg")} <= names
+    assert {f"{stem}.svg" for stem in stems} <= names
+    assert names == {p.name for p in tmp_path.glob("*.svg")}
+    assert not [p for p in tmp_path.iterdir() if p.suffix in {".png", ".jpg"}]
 
     for stem in (*EXPECTED_FIGURE_STEMS, FIG8_STEM):
         svg_file = tmp_path / f"{stem}.svg"
-        png_file = tmp_path / f"{stem}.png"
         assert svg_file.is_file() and svg_file.stat().st_size > 1000
-        assert png_file.is_file() and png_file.stat().st_size > 1000
         assert "<svg" in svg_file.read_text(encoding="utf-8")
-        assert png_file.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
 
     assert "\u2212" not in BUILD_SCRIPT.read_text(encoding="utf-8"), "build_figures.py must not use U+2212 minus"
 
@@ -354,7 +374,7 @@ def test_report_wording_cost_direction_and_exclusions() -> None:
     reader_readme = (REPORT_DIR / "README_讀者版.md").read_text(encoding="utf-8")
     formal_json = E6_FORMAL_INPUT.read_text(encoding="utf-8")
 
-    assert f"{FIG8_STEM}.svg" in figures_md and f"{FIG8_STEM}.png" in figures_md
+    assert f"{FIG8_STEM}.svg" in figures_md
     assert "fig4_e6_formal_results" not in figures_md
 
     # No stale awaiting #732 or awaiting PR #726
@@ -391,6 +411,21 @@ def test_report_wording_cost_direction_and_exclusions() -> None:
         # P2 direction & D406 deviation X10
         assert "差值＝Agent 組 − B1" in text, f"{name} missing P2 direction wording"
         assert "偏離 X10" in text, f"{name} missing D406 偏離 X10 wording"
+
+
+def test_costs_preserve_estimates_reconciliation_and_later_spend() -> None:
+    with (DATA_DIR / "costs.csv").open(encoding="utf-8", newline="") as fh:
+        by_amount = {row["usd"]: row for row in csv.DictReader(fh)}
+    source = "docs/evaluation/E6_EXECUTION_RECORD_V1.md"
+    for amount in ("38.17", "32.571", "70.741", "48.22", "41.78", "UNKNOWN"):
+        row = by_amount[amount]
+        assert row["source_path"] == source
+        line = (REPO_ROOT / source).read_text(encoding="utf-8").splitlines()[int(row["source_line"]) - 1]
+        assert amount in line
+    e8b = by_amount["0.449501"]
+    assert e8b["source_path"] == "report/data/e8_vega_results.json"
+    assert e8b["source_line"] == "/e8b/groups/OAI/cost/usd"
+    assert "平台讀數之後" in e8b["basis"]
 
 
 def test_paper_datapack_is_current_and_includes_vega() -> None:

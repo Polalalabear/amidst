@@ -203,17 +203,18 @@ class Canvas:
                     problems.append(f"overlap {ox:.1f}x{oy:.1f} mm: {a[4]!r} / {b[4]!r}")
         return problems
 
-    def save(self, out_dir: Path, stem: str) -> list[Path]:
+    def save(self, out_dir: Path, stem: str, *, raster: bool = False) -> list[Path]:
         paths = []
         svg = out_dir / f"{stem}.svg"
         self.fig.savefig(svg, format="svg", metadata={"Date": None})
         cleaned = "\n".join(line.rstrip() for line in svg.read_text(encoding="utf-8").splitlines()) + "\n"
         svg.write_text(cleaned, encoding="utf-8", newline="\n")
         paths.append(svg)
-        for suffix, options in (("png", {}), ("jpg", {"pil_kwargs": {"quality": 92}})):
-            path = out_dir / f"{stem}.{suffix}"
-            self.fig.savefig(path, format=suffix, dpi=EXPORT_DPI, **options)
-            paths.append(path)
+        if raster:
+            for suffix, options in (("png", {}), ("jpg", {"pil_kwargs": {"quality": 92}})):
+                path = out_dir / f"{stem}.{suffix}"
+                self.fig.savefig(path, format=suffix, dpi=EXPORT_DPI, **options)
+                paths.append(path)
         plt.close(self.fig)
         return paths
 
@@ -763,7 +764,9 @@ def build_canvases(data: dict[str, Any], vega: dict[str, Any] | None) -> dict[st
     }
 
 
-def build_all(summary_path: Path, out_dir: Path, vega_path: Path | None) -> tuple[list[Path], dict[str, Any]]:
+def build_all(
+    summary_path: Path, out_dir: Path, vega_path: Path | None, *, raster: bool = False
+) -> tuple[list[Path], dict[str, Any]]:
     data = validate_summary(json.loads(summary_path.read_text(encoding="utf-8")))
     vega = load_vega(vega_path)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -774,7 +777,7 @@ def build_all(summary_path: Path, out_dir: Path, vega_path: Path | None) -> tupl
             found = canvas.violations()
             if found:
                 problems[stem] = found
-            paths.extend(canvas.save(out_dir, stem))
+            paths.extend(canvas.save(out_dir, stem, raster=raster))
     meta = {"vega_status": "AVAILABLE" if vega else "PENDING", "layout_problems": problems,
             "reference_font_installed": REFERENCE_FONT in installed_fonts()}
     return paths, meta

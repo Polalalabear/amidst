@@ -1,7 +1,6 @@
 """Question bank builder and extractor for Agent decision evaluation (WP4, Gates 1-2).
 
-Contract: docs/contracts/AGENT_EVAL_TOOLCHAIN_GATES_V1.md §1.
-Design: docs/design/AGENT_DECISION_V1.md §3.3, §4.1-§4.2.
+Exercised by tests/q1q5/test_agent_eval_toolchain.py (question bank and request provenance).
 """
 from __future__ import annotations
 

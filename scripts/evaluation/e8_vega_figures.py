@@ -3,7 +3,7 @@
 no GT, no recomputation of metrics.
 
   python scripts/evaluation/e8_vega_figures.py --score local/evidence/e8-vega-20261129/score-r1 \
-      --out report/figures/e8_vega_r1 --label r1 --validity 部分有效
+      --out local/evidence/e8-vega-20261129/figures-r1 --label r1 --validity 部分有效
 
 Writes per figure an SVG (glyph outlines) and a PNG:
 - fig_e8v_cases: per-case follow rate and wrong-camera seconds, Vega 1 Hz vs B1 at the same samples (two panels, one axis each);

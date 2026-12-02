@@ -3,8 +3,8 @@
 - 狀態：**契約（normative）**。D210 新增決策點 DP4；D214 寫契約、關卡和 Rule 版本。
 - 作者／Model / effort：Claude Code，Sonnet 5.5 / high。
 - 關卡：[`tests/q1q5/test_dp4_attention_gates.py`](../../tests/q1q5/test_dp4_attention_gates.py)。共用介面與 Rule：[`src/amidst/q1q5/attention_ranking.py`](../../src/amidst/q1q5/attention_ranking.py)。
-- 相關：[`AGENT_DECISION_V1.md`](../design/AGENT_DECISION_V1.md)（WP1/WP2 的 `Attempt`、退回原因）、#511／PR #526（轉接器）、#513。
-- 注意：`AGENT_DECISION_V1.md` §1.2 的舊「DP4（查找結果排序）」已暫停，與本文的 DP4 是不同的決策點；本文的 DP4 取代它的編號。
+- 相關：[原始 Agent 決策設計](https://github.com/Polalalabear/amidst/blob/5800c020be374516182b4aa99a6d8e985ccabf6b/docs/design/AGENT_DECISION_V1.md)（WP1/WP2 的 `Attempt`、退回原因）、#511／PR #526（轉接器）、#513。
+- 注意：原始 Agent 決策設計 §1.2 的舊「DP4（查找結果排序）」已暫停，與本文的 DP4 是不同的決策點；本文的 DP4 取代它的編號。
 - 範圍：只改新檔，不接進 `associate()`，不碰 `frontend/`。身分一律 `UNCONFIRMED`，物理導航一律 `UNKNOWN`。
 
 ## 1. 要解決什麼
