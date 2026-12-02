@@ -23,7 +23,7 @@ source/index/records/RGB descriptor/calibration/config/code/protocol SHA-256。
 舊 AO 有候選清單、ask/applied tick 與 rows，可派生描述欄位，但缺完整逐階段
 原始事件時不得宣稱舊紀錄已符合本規格。
 
-正式 12 段的錄製前設計偏離（起點修正、`TRUE_DEPARTURE`→`FULL_BLIND`、S12 尾段）與關卡結果見 [E6_ROUTES_RECORDING_20261127.md](e6-occlusion-routes/E6_ROUTES_RECORDING_20261127.md)。
+正式 12 段的錄製前設計偏離（起點修正、`TRUE_DEPARTURE`→`FULL_BLIND`、S12 尾段）與關卡結果見 [E6_ROUTES_RECORDING_20261127.md](E6_ROUTES_RECORDING_20261127.md)。
 
 ---
 
@@ -204,7 +204,7 @@ X1–X11 在任何組別分數產生前定案；X12、X13 是執行後發現的�
 
 | # | 偏離 | 預登條文 | 決策 | 處理與對結論的影響 |
 | --- | --- | --- | --- | --- |
-| X1 | **DC1 起點修正**：7/12 段規格起點與引擎不相容，改用修正起點錄製 | §6 劇本規格 | D399 | 規格欄位不改；修正起點逐段列在 [`E6_ROUTES_RECORDING_20261127.md`](e6-occlusion-routes/E6_ROUTES_RECORDING_20261127.md)。錄製前定案 |
+| X1 | **DC1 起點修正**：7/12 段規格起點與引擎不相容，改用修正起點錄製 | §6 劇本規格 | D399 | 規格欄位不改；修正起點逐段列在 [`E6_ROUTES_RECORDING_20261127.md`](E6_ROUTES_RECORDING_20261127.md)。錄製前定案 |
 | X2 | **DC3 S11-DP3／DP4 宣告 `FULL_BLIND`**：引擎中目標不會離場，`TRUE_DEPARTURE` 分層 n=0 | §6、§3.1 `gt_regime` | D399、D401 | 不改引擎；`TRUE_DEPARTURE` 分層不報數字，列為已知限制 |
 | X3 | **DC7 干擾者最高 2.1 m/s** | §6 | D399 | 列為限制（干擾者速度範圍窄於規格意圖） |
 | X4 | **S12 tail_s 1.0**：S12-DP4（tick 136）的 3.0 s 窗超出 30 s，錄製延長 1.0 s（156 tick） | §6（約 30 s） | D401 | 路線與軌跡不變；routes JSON `frozen_by` 文字不精確，以錄製文件為準，凍結檔不重算 |
