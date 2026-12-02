@@ -1,7 +1,7 @@
 // #597 offline check of a scripted segment's success conditions from its A log, and (when given) the B log
 // (GT, evaluation only). node measure/hardset_check.mjs <a-log.json> [<b-log.json>] ... -> JSON report on stdout.
 // Pairs: each A log may be followed by its B log (file name ending .b-log.json).
-// Implements the H1 / H2 / H3 / H4 / H5 / H5c conditions of docs/evaluation/LIVE_HARDSET_V1.md §4 in two readings:
+// Implements the H1 / H2 / H3 / H4 / H5 / H5c conditions of docs/evaluation/live-validation/README.md §4 in two readings:
 //   graph : CAM_ENTRY is removed first, as in graph v3   -> verdict (official, decided 2026-11-18)
 //   strict: every camera counts (CAM_ENTRY included)    -> verdict_strict (note only)
 // COMMON.pre (B ON_TARGET for the 3 s before the hard point) uses the B log and is a per-mode label

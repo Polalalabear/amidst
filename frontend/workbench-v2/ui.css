@@ -1,4 +1,4 @@
-/* Redesigned front desk + admin (docs/specs/UI_REDESIGN_V1.md). Desktop only (1280–1920 px). Fonts are local stacks:
+/* Redesigned front desk + admin (docs/agents/WORKBENCH_V2_Q1Q5_DESIGN.md). Desktop only (1280–1920 px). Fonts are local stacks:
    Source Serif 4 / Inter / Noto TC / JetBrains Mono are used when installed, no CDN. */
 @import url("tokens.css");
 body[data-ui="v1"]{margin:0}
