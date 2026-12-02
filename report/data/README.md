@@ -35,7 +35,7 @@ python report/paper/build_paper.py         # 重建資料包、報告圖與 .doc
 
 ### 換看圖模型（E8b）在哪裡
 
-結果在 `e8_vega_results.json` 的 `e8b` 鍵（OpenAI `gpt-6.1-terra`、本機 Qwen2.5-VL-7B；沿用視覺輪巡第二輪的 3 段與題目）。**單點選人／離線評分，不是追蹤閉迴路。** 資料包以實驗代號 `E8B` 列入 `group_results.csv`（每秒跟對率，1 Hz、假設答案即時送達）、`hypotheses.csv`（單次選人 P1、停止規則判定、擴跑門檻）、`latency.csv`（其中 Qwen 過期次數是排程模擬，非實跑觀察）、`costs.csv`、`evidence_index.csv`、`hardware_versions.json`、`number_sources.csv`／`datapack.json`，以及 `e8_vega_per_case.csv`（`run=e8b`；逐段只有跟對率，其餘欄位結果檔未列）。E8b 的原始輸出與評分檔已在 2026-11-30 本機清理時刪除（[刪除紀錄](../../docs/index/LOCAL_DELETION_RECORD_20261130.md) §3.5），`evidence_index.csv` 只存雜湊；API 帳本有封存副本。
+結果在 `e8_vega_results.json` 的 `e8b` 鍵（OpenAI `gpt-6.1-terra`、本機 Qwen2.5-VL-7B；沿用視覺輪巡第二輪的 3 段與題目）。**單點選人／離線評分，不是追蹤閉迴路。** 資料包以實驗代號 `E8B` 列入 `group_results.csv`（每秒跟對率，1 Hz、假設答案即時送達）、`hypotheses.csv`（單次選人 P1、停止規則判定、擴跑門檻）、`latency.csv`（其中 Qwen 過期次數是排程模擬，非實跑觀察）、`costs.csv`、`evidence_index.csv`、`hardware_versions.json`、`number_sources.csv`／`datapack.json`，以及 `e8_vega_per_case.csv`（`run=e8b`；逐段只有跟對率，其餘欄位結果檔未列）。E8b 的原始輸出與評分檔已在 2026-11-30 本機清理時刪除（[刪除紀錄（併入清理帳本 D448 節）](../../docs/index/CLEANUP_LEDGER.md) §3.5），`evidence_index.csv` 只存雜湊；API 帳本有封存副本。
 
 海報與簡報的費用出處見 [`costs.csv`](costs.csv)。`build_data.py` 從 E6 執行紀錄與 E8b 結果生成這張表。各組結果見 `group_results.csv`，E8 單點見 `e8_single_point.csv`，E7 逾期與格式退回見 `latency.csv`。
 
@@ -59,7 +59,7 @@ python report/paper/build_paper.py         # 重建資料包、報告圖與 .doc
 
 原始影像、逐 tick 紀錄、模型輸出、權重與 Ground Truth 不進 git，只在 `evidence_index.csv` 列出 `local/…` 相對路徑與 SHA-256。
 
-2026-11-30（#854）依[刪除紀錄](../../docs/index/LOCAL_DELETION_RECORD_20261130.md)與本機現況更新了「能否重建」欄：已刪除或找不到的檔案不再寫成可重建，另加一列 E3 GT 重建檔（非原檔）。「檔案仍在」是 2026-11-30 在 Mac 上核對的狀態，產生程式不讀本機檔案。已提交的 `report/paper/` docx、LaTeX 與 PDF 沒有重產，附錄的 LOCAL 證據表仍是更新前的文字；下次重產論文才會同步。
+2026-11-30（#854）依[刪除紀錄（併入清理帳本 D448 節）](../../docs/index/CLEANUP_LEDGER.md)與本機現況更新了「能否重建」欄：已刪除或找不到的檔案不再寫成可重建，另加一列 E3 GT 重建檔（非原檔）。「檔案仍在」是 2026-11-30 在 Mac 上核對的狀態，產生程式不讀本機檔案。已提交的 `report/paper/` docx、LaTeX 與 PDF 沒有重產，附錄的 LOCAL 證據表仍是更新前的文字；下次重產論文才會同步。
 
 ## 七項成果
 原檔：report/data/成果摘要.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）

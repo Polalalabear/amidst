@@ -112,9 +112,9 @@ PYTHONPATH=src uv run --offline --no-project \
 ./launchers/start_445_demo.command --port 8785
 ```
 
-然後開 `http://localhost:8785/workbench-v2/`（後台 `…/workbench-v2/admin.html`）。`launchers/start_445_demo.command` 會呼叫 `scripts/serve_demo_integration.py`，需要 checkout 自有的 `.venv`；若存在 `local/demo-pin.json`，會要求 HEAD 等於 pin 且工作樹乾淨（見 [8785 pin](docs/operations/DEMO_8785_PIN.md)）。細節見[依賴收編說明](docs/operations/DEMO_OWNED_DEPENDENCIES_20261108.md)與[Demo 腳本兼驗收清單](docs/operations/DEMO_SCRIPT_ACCEPTANCE_V1.md)。目前只驗證過 macOS（darwin-arm64）。
+然後開 `http://localhost:8785/workbench-v2/`（後台 `…/workbench-v2/admin.html`）。`launchers/start_445_demo.command` 會呼叫 `scripts/serve_demo_integration.py`，需要 checkout 自有的 `.venv`；若存在 `local/demo-pin.json`，會要求 HEAD 等於 pin 且工作樹乾淨（見 [8785 pin](docs/operations/DEMO_8785_PIN.md)）。細節見[錄製 demo 操作說明（依賴、驗收與事件）](docs/operations/recorded-demo/README.md)。目前只驗證過 macOS（darwin-arm64）。
 
-其他入口（啟動腳本都在 [`launchers/`](launchers/)）：`launchers/start_live_mode.command`／`.ps1`（即時模式，預設埠 8791，不可用 8785，advisor 關閉、不讀 API key）、`launchers/start_agent_gateway.command`（錄製 demo 的 OpenAI Agent 閘道，需自行設定金鑰與預算）。舊的 `start_all_demo`／`start_demo` 已刪除（見[清理帳本](docs/index/CLEANUP_LEDGER.md) §7）；pinned replay 改用 `python3 scripts/start_q1q5_demo.py`（見 [Q1–Q5 pinned replay 啟動](docs/operations/Q1Q5_DEMO_LAUNCH.md)）。
+其他入口（啟動腳本都在 [`launchers/`](launchers/)）：`launchers/start_live_mode.command`／`.ps1`（即時模式，預設埠 8791，不可用 8785，advisor 關閉、不讀 API key）、`launchers/start_agent_gateway.command`（錄製 demo 的 OpenAI Agent 閘道，需自行設定金鑰與預算）。舊的 `start_all_demo`／`start_demo` 已刪除（見[清理帳本](docs/index/CLEANUP_LEDGER.md) §7）；pinned replay 改用 `python3 scripts/start_q1q5_demo.py`（見 [錄製 demo 啟動與驗收](docs/operations/recorded-demo/README.md)）。
 
 ### 目錄導覽
 
@@ -128,7 +128,7 @@ PYTHONPATH=src uv run --offline --no-project \
 | `configs/` | pinned 設定：鏡頭圖、時鐘、參數、評估與架構守門設定（`configs/q1q5/` 是 Q1–Q5 現行設定） |
 | `tests/` | pytest 測試（`tests/q1q5/`、`tests/evaluation/`、`tests/report/` 等）；前端測試在 `frontend/*/` 內 |
 | `docs/` | 文件，入口見 [docs/README.md](docs/README.md) |
-| `report/` | 交付物：海報、簡報、書面報告（docx＋LaTeX/PDF）、實驗數據資料包與共用圖，見 [report/README.md](report/README.md) 與[讀者版](report/README_讀者版.md) |
+| `report/` | 交付物：海報、簡報、書面報告（docx＋LaTeX/PDF）、實驗數據資料包與共用圖，見 [report/README.md](report/README.md)  |
 | `notebooks/` | E7／E8 的 Colab 評估 notebook |
 | `human_review/` | Phase 1 人工審查紀錄與核准（歷史） |
 | `data/` | 早期工程資料盤點與收據（不含媒體、權重或資料庫；那些在本機 `local/`） |
@@ -137,11 +137,11 @@ PYTHONPATH=src uv run --offline --no-project \
 
 ### 文件入口
 
-- **文件索引：**[docs/README.md](docs/README.md)；[程式碼 ↔ 文件對應表](docs/index/CODE_DOC_MAP.md)；封存的舊文件見[封存索引](docs/archive/ARCHIVE_20261027.md)
+- **文件索引：**[docs/README.md](docs/README.md)；程式碼 ↔ 文件對應與已刪文件對照見[docs/index/README.md](docs/index/README.md)與[清理帳本](docs/index/CLEANUP_LEDGER.md)
 - **規格與規則：**[Q1–Q5 產品規格](docs/specs/Q1Q5_PRODUCT_SPEC.md)、[開發規則](docs/specs/DEVELOPMENT_RULES.md)、[追蹤架構](docs/specs/TRACKING_ARCHITECTURE.md)、[核心查找與追蹤契約](docs/contracts/Q_CORE_SEARCH_TRACK_V1.md)
 - **工作與決策：**[任務板 #93](https://github.com/Polalalabear/amidst/issues/93)（工作清單與決策紀錄，唯一來源）、[進度導覽](docs/operations/Q1Q5_PROGRESS.md)
-- **研究：**[Agent vs 規則假設 H1–H6](docs/evaluation/AGENT_VS_RULE_HYPOTHESES_20261120.md)、[E6 計畫](docs/evaluation/E6_PLAN_20261124.md)、[F5 論文草稿](report/agent-versus-rules/F5_PAPER_DRAFT.md)、[Agent 接線與 ApiGuard 檢查](docs/engineering/AGENT_API_WIRING_AUDIT_20261120.md)
-- **報告與資料包：**[report/README.md](report/README.md)、[成果摘要](report/data/成果摘要.md)
+- **研究：**[Agent vs 規則假設 H1–H6](docs/evaluation/AGENT_VS_RULE_HYPOTHESES_20261120.md)、[Agent vs 規則實驗彙整](docs/evaluation/agent-versus-rules/README.md)、[Agent 接線與 ApiGuard 檢查](docs/engineering/AGENT_API_WIRING_AUDIT_20261120.md)
+- **報告與資料包：**[report/README.md](report/README.md)、[資料包說明與成果摘要](report/data/README.md)
 - **協作：**[AGENTS.md](AGENTS.md)（給 AI agent 的共同規則）、[CLAUDE.md](CLAUDE.md)。整合分支是 `main`，PR 只用 merge commit；`mainline/q1q5` 已凍結，只是歷史。
 
 ## English
