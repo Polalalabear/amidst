@@ -232,9 +232,10 @@ def run_all(inp: dict, source, spec: dict | None = None, pspec: dict | None = No
 
 # ------------------------------------------------------------------------------------------------ gates (no GT)
 def same_outputs(a: dict, b: dict, *, logs: bool) -> list[str]:
-    """Cases whose rows and beliefs (and logs if ``logs``) differ."""
-    bad = []
-    for cid in sorted(a):
+    """Cases whose rows and beliefs (and logs if ``logs``) differ; a case present on one side only is a difference too
+    (``CASE_SET_DIFFERS <id>``)."""
+    bad = [f'CASE_SET_DIFFERS {cid}' for cid in sorted(set(a) ^ set(b))]
+    for cid in sorted(set(a) & set(b)):
         if N.dump_bytes(a[cid]['rows']) != N.dump_bytes(b[cid]['rows']) or N.dump_bytes(a[cid]['beliefs']) != N.dump_bytes(b[cid]['beliefs']):
             bad.append(cid)
         elif logs and N.dump_bytes(a[cid]['log']) != N.dump_bytes(b[cid]['log']):
@@ -243,7 +244,13 @@ def same_outputs(a: dict, b: dict, *, logs: bool) -> list[str]:
 
 
 def check_a14(res: dict) -> list[str]:
-    """A14: every extension came from an answer that had been accepted for that evidence tick and observation."""
+    """A14: every extension came from an answer that had been accepted for that evidence tick and observation.
+
+    Known limit (review of PR #903): this checks only that the source answer was accepted at some point for ``(t_e, members)``. The
+    log does not record the tick at which an extension was first applied, so an extension applied before its source answer arrived
+    would not be caught here. P3 is stateless (recomputed each tick from the answers that have arrived), and its measured effect is
+    nil (+0.02 pt), so an early application could only overstate P3 and cannot change the conclusion. Not changed after the run
+    (the inference side is frozen once results exist); stated in the results document."""
     bad = []
     for cid, doc in res.items():
         acc = {(x['t_e'], tuple(sorted(x['members']))) for x in doc['log']['accepted']}
@@ -262,7 +269,10 @@ def check_a15(inp: dict, pp: dict = P1P3_PARAMS) -> list[str]:
         for r in frames:
             kept, dec = dedup_nested(r['cands'], r['dets'], pp)
             kept2, dec2 = dedup_nested(r['cands'], r['dets'], pp)
-            gone = {(c['camera_id'], c['detection_id']) for c in r['cands']} - {(c['camera_id'], c['detection_id']) for c in kept}
+            orig = {(c['camera_id'], c['detection_id']) for c in r['cands']}
+            gone = orig - {(c['camera_id'], c['detection_id']) for c in kept}
+            if {(c['camera_id'], c['detection_id']) for c in kept} - orig:
+                bad.append(f'A15_CANDIDATE_ADDED {cid} {r["tick"]}')
             if dec != dec2 or [c['detection_id'] for c in kept] != [c['detection_id'] for c in kept2]:
                 bad.append(f'A15_NOT_DETERMINISTIC {cid} {r["tick"]}')
             if gone != {(d[0], d[3]) for d in dec}:
@@ -312,9 +322,12 @@ def main(argv: list[str] | None = None) -> int:
     if a.entry == 'A12':
         sources = {'null': (N3.NullSource(), {}), 'mock': (N3.MockSource(), {}),
                    'mock_measured_latency': (N3.MockSource(lr_one=True), {}), 'mock_zero_latency': (N3.MockSource(), {'latency': 'zero'})}
+        n5_sha = None
         if a.n5_run:
-            sources['n5_cache'] = (N3.CacheSource(a.n5_run), {})
-        report = {'schema': SCHEMA, 'entry': 'A12', 'gt_read': False, 'a12': a12(inp, sources)}
+            cache = N3.CacheSource(a.n5_run)
+            sources['n5_cache'] = (cache, {})
+            n5_sha = cache.sha256
+        report = {'schema': SCHEMA, 'entry': 'A12', 'gt_read': False, 'a12': a12(inp, sources), 'n5_cache_sha256': n5_sha}
         report['passed'] = all(v['passed'] for v in report['a12'].values())
     else:
         arms = {}
