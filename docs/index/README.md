@@ -16,4 +16,4 @@
 ## 歷史入口
 原檔：docs/index/README.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
 
-6. Phase 1 只保留 [資料索引](../../data/README.md) 與 [非現行程式對照](CODE_DOC_MAP_INACTIVE.md) 的入口。
+6. Phase 1 只保留 [資料索引](../../data/README.md) 的入口（非現行程式對照已刪，見[清理帳本 §8](CLEANUP_LEDGER.md)）。
