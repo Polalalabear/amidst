@@ -291,7 +291,7 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 原檔：docs/index/LOCAL_DELETION_RECORD_20261130.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
 
 1. 2026-11-30 的 D448 共移除 149 個 LOCAL evidence 項目、舊 Ollama 模型和舊 scratchpad，實測淨釋出約 5.0 GiB。
-2. 原 E3 語料 `e3-652-20261122`、`e3-reappearances-20261122` 包含凍結索引、RGB 和 GT。E5／E8 重評也依賴原來源；重建 GT 的 manifest SHA-256 為 `95ae62491f105a29e3f0858e6a06c1d32df1b673a4b23121f92fb3309b7db70e`，原 GT 雜湊無法逐位元重製。 [重建證據](../evaluation/TRACKER_FIRST_REDESIGN_20261130.md#77-e3-gt-重建)
+2. 原 E3 語料 `e3-652-20261122`、`e3-reappearances-20261122` 包含凍結索引、RGB 和 GT。E5／E8 重評也依賴原來源；重建 GT 的 manifest SHA-256 為 `95ae62491f105a29e3f0858e6a06c1d32df1b673a4b23121f92fb3309b7db70e`，原 GT 雜湊無法逐位元重製。 [重建證據](../evaluation/TRACKER_FIRST_REDESIGN_20261130.md)（§7.7）
 3. E6 移除 `e6-run-20261127`、`e6-formal-det-20261127` 及舊 `neon-datapack-20261126`，保有 [正式執行紀錄](../evaluation/E6_EXECUTION_RECORD_V1.md)。E8 移除 `e8-offline-b-20261128`、`e8-run-20261128-r1-codex`，E8b 移除 `e8b-pack-20261129`、`e8b-oai-20261129`、`e8b-qwen-20261129`；彙總留在 [報告資料包](../../report/data/README.md)。15 個舊 gate（約 477 MB）的原執行收據一併移除。原品重評依賴凍結輸入和原輸出。
 4. D448 保留當時 pin `85bdf6ce` 的 gate、原始資產與必要校正。23 份 API 帳本先封存並驗 SHA。現行展示狀態另查 [pin](../operations/DEMO_8785_PIN.md)。
 5. [逐項清單與更正](https://github.com/Polalalabear/amidst/blob/5800c020be374516182b4aa99a6d8e985ccabf6b/docs/index/LOCAL_DELETION_RECORD_20261130.md) 固定於濃縮前快照。
@@ -305,11 +305,11 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 
 | 舊路徑 | 現址 |
 | --- | --- |
-| `docs/agents/COORDINATOR_HANDOFF_20261025.md`、`20261026`、`20261115`–`20261127` 的 D408 合併批次 | [歷史交接合刊](../history/COORDINATOR_HANDOFFS_20261025_20261127.md) |
-| `docs/agents/OFFICE_DEMO_PLAN_20261101.md` | [Office 計畫](../archive/office/OFFICE_DEMO_PLAN_20261101.md) |
-| `screenshots/d128_w_a5_tracking_topdown_synthetic.png` | [歷史俯視截圖](../history/screenshots/d128_w_a5_tracking_topdown_synthetic.png) |
-| `screenshots/d128_w_a5_core_screens_synthetic.png` | [歷史介面截圖](../history/screenshots/d128_w_a5_core_screens_synthetic.png) |
-| `screenshots/d128_w_a5_search_wall_synthetic.png` | [歷史搜尋牆](../history/screenshots/d128_w_a5_search_wall_synthetic.png) |
+| `docs/agents/COORDINATOR_HANDOFF_20261025.md`、`20261026`、`20261115`–`20261127` 的 D408 合併批次 | 歷史交接合刊 `docs/history/COORDINATOR_HANDOFFS_20261025_20261127.md`（已刪，見 §8） |
+| `docs/agents/OFFICE_DEMO_PLAN_20261101.md` | `docs/archive/office/OFFICE_DEMO_PLAN_20261101.md`（已刪，見 §8） |
+| `screenshots/d128_w_a5_tracking_topdown_synthetic.png` | `docs/history/screenshots/d128_w_a5_tracking_topdown_synthetic.png`（已刪，見 §8） |
+| `screenshots/d128_w_a5_core_screens_synthetic.png` | `docs/history/screenshots/d128_w_a5_core_screens_synthetic.png`（已刪，見 §8） |
+| `screenshots/d128_w_a5_search_wall_synthetic.png` | `docs/history/screenshots/d128_w_a5_search_wall_synthetic.png`（已刪，見 §8） |
 
 4. D448、#904 的搬移和刪除依本總帳歷史列和 §6。
 5. D453 將 8785 的換 pin 流程和歷史集中至 [DEMO_8785_PIN.md](../operations/DEMO_8785_PIN.md)。
@@ -317,12 +317,14 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 
 ## 8. 2026-12-03 repo 整理第二批（D507–D509、D514，#889）
 
-共刪除 512 檔（直接刪除 355、解耦後刪除 93、濃縮後移除 64）。每筆「最後 commit」是該檔最後一次被修改的 commit；內容可用 `git show <commit>:<路徑>` 取回。另有 85 份濃縮來源中 21 份原位改寫、64 份併入新 README（分類為「濃縮後移除」）。`data/` 的 195 檔、Phase 1 文件、契約 B 與 authority pin 保留檔本批不動。
+共刪除 524 檔（濃縮後移除（重點併入主題 README） 65、直接刪除 358、解耦後刪除 90、退役（解耦後刪除：彩排格式／experiment-env） 11）。每筆「最後 commit」是該檔最後一次被修改的 commit；內容可用 `git show <commit>:<路徑>` 取回。另有 85 份濃縮來源中 20 份原位改寫、65 份併入新 README（分類為「濃縮後移除」）。`data/` 的 195 檔、Phase 1 文件、契約 B 與 authority pin 保留檔本批不動。
 
 **凍結檔內的死連結（不改，以本節對照）**：被 SHA 鎖定或屬 authority／Phase 1 的檔仍會連到下表的舊路徑，包括 `configs/q1q5/{baseline_v1_protocol,baseline_v1_sources,linked_baseline_v1_sources,linked_playback_v2_sources}.json`、`configs/q1q5/scripts/r004_a4_1_script_draft_v1.json`、`docs/evaluation/{TRACKER_*,E6_PREREGISTRATION_DRAFT,E8_DESIGN_V1}`、`report/tracker/**`、`src/amidst/live_mode/server.py` 與 `blind_hypothesis/__init__.py`（help／docstring 字串）、`src/amidst/q1q5/agent_*.py`（docstring）、`docs/contracts/schemas/q-core.agent-decision*.json`、`configs/provenance/artifact_ledger_v1.json`、`notebooks/e8_vega_patrol.ipynb`、`scripts/evaluation/e3_cases/*` 的 regeneration 字串。查路徑時照下表找最後 commit。
 
 | 舊路徑 | 最後 commit | 處置 |
 | --- | --- | --- |
+| `report/README_讀者版.md` | `e8ac32ad` | 濃縮後移除（重點併入主題 README） |
+| `report/data/成果摘要.md` | `d843a69d` | 濃縮後移除（重點併入主題 README） |
 | `configs/evaluation/e3_reappearances_design_v1.json` | `de32fae6` | 直接刪除 |
 | `configs/office_demo_presets_person_v1.json` | `1826dab5` | 解耦後刪除 |
 | `configs/q1q5/agent_scoring_params_v1.json` | `ca85b9fc` | 解耦後刪除 |
@@ -788,14 +790,12 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 | `docs/specs/REPORT_DELIVERABLE_SPEC.md` | `de76fe88` | 濃縮後移除（重點併入主題 README） |
 | `docs/specs/UI_REDESIGN_V1.md` | `546b3eeb` | 濃縮後移除（重點併入主題 README） |
 | `notebooks/agent_decision/colab_l4.ipynb` | `ca85b9fc` | 解耦後刪除 |
-| `report/README_讀者版.md` | `e8ac32ad` | 濃縮後移除（重點併入主題 README） |
 | `report/agent-versus-rules/F5_PAPER_DRAFT.md` | `64f7aae6` | 濃縮後移除（重點併入主題 README） |
 | `report/agent-versus-rules/README.md` | `64f7aae6` | 直接刪除 |
 | `report/data/api_cost_summary.csv` | `d843a69d` | 解耦後刪除 |
 | `report/data/e6_formal_results.csv` | `11021c0d` | 濃縮後移除（重點併入主題 README） |
 | `report/data/e7_laya_results.csv` | `11021c0d` | 濃縮後移除（重點併入主題 README） |
 | `report/data/e8_r1_results.csv` | `5b605a51` | 濃縮後移除（重點併入主題 README） |
-| `report/data/成果摘要.md` | `d843a69d` | 濃縮後移除（重點併入主題 README） |
 | `report/figures/FIGURES.md` | `e8ac32ad` | 濃縮後移除（重點併入主題 README） |
 | `report/figures/e8_vega_r1/fig_e8v_cases.png` | `50f0821e` | 解耦後刪除 |
 | `report/figures/e8_vega_r1/fig_e8v_cases.svg` | `c09ec9e1` | 解耦後刪除 |
@@ -803,9 +803,9 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 | `report/figures/e8_vega_r1/fig_e8v_e3c2_timeline.svg` | `c09ec9e1` | 解耦後刪除 |
 | `report/figures/e8_vega_r1/fig_e8v_latency.png` | `50f0821e` | 解耦後刪除 |
 | `report/figures/e8_vega_r1/fig_e8v_latency.svg` | `c09ec9e1` | 解耦後刪除 |
-| `report/figures/e8_vega_r2/fig_e8v_cases.png` | `1fbbf7a9` | 解耦後刪除 |
-| `report/figures/e8_vega_r2/fig_e8v_e3c2_timeline.png` | `1fbbf7a9` | 解耦後刪除 |
-| `report/figures/e8_vega_r2/fig_e8v_latency.png` | `1fbbf7a9` | 解耦後刪除 |
+| `report/figures/e8_vega_r2/fig_e8v_cases.png` | `1fbbf7a9` | 直接刪除 |
+| `report/figures/e8_vega_r2/fig_e8v_e3c2_timeline.png` | `1fbbf7a9` | 直接刪除 |
+| `report/figures/e8_vega_r2/fig_e8v_latency.png` | `1fbbf7a9` | 直接刪除 |
 | `report/figures/fig10_decision_flow.jpg` | `1d4ac038` | 解耦後刪除 |
 | `report/figures/fig10_decision_flow.png` | `1d4ac038` | 解耦後刪除 |
 | `report/figures/fig10_decision_flow_wide.jpg` | `978e8870` | 解耦後刪除 |
@@ -836,3 +836,14 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 | `report/slides/slides_print.html` | `729693e2` | 解耦後刪除 |
 | `report/video/live_trial_report_20261129.json` | `3e5eb78f` | 濃縮後移除（重點併入主題 README） |
 | `report/video/record_live.mjs` | `3e5eb78f` | 直接刪除 |
+| `scripts/check_demo_rehearsal.py` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |
+| `scripts/check_demo_script.py` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |
+| `scripts/demo_record_checks.py` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |
+| `scripts/research/experiment_env.py` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |
+| `tests/fixtures/demo_rehearsal/SYNTHETIC/checklist.SYNTHETIC.json` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |
+| `tests/fixtures/demo_rehearsal/SYNTHETIC/fallback-not-rehearsed.SYNTHETIC.json` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |
+| `tests/fixtures/demo_rehearsal/SYNTHETIC/missing-item.SYNTHETIC.json` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |
+| `tests/fixtures/demo_rehearsal/SYNTHETIC/pass-without-evidence.SYNTHETIC.json` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |
+| `tests/fixtures/demo_rehearsal/SYNTHETIC/positive.SYNTHETIC.json` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |
+| `tests/q1q5/test_check_demo_rehearsal.py` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |
+| `tests/unit/research/test_experiment_env.py` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |

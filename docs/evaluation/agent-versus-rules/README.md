@@ -11,7 +11,7 @@
 原檔：docs/evaluation/E3_SCORER_RECOMPUTE_20261122.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
 
 1. 主準則為中心落框或 IoU ≥ 0.3，另報純 IoU；定義在 [E3 預登](../E3_PREREGISTRATION_20261122.md) §4–5。
-2. 舊分母漏算盲區中的續顯，A4-1／B4-1 各多計 6／2 tick。
+2. 舊評分器的「續顯」規則在偵測不到目標的 tick 也記 CORRECT（分子多算）：A4-1 226/233 → 220/233（6 tick）、B4-1 184/203 → 182/203（2 tick）；改用 GT 可見分母後的分母變動另計。
 3. 新主準則下 A4-1／B4-1 規則跟對率為 0.904／0.889，失聯為 4.8／4.6 s。
 4. W1 的 422 格用純 IoU 評分時，看圖 F1 0.887、規則 0.518。
 5. 以 `.venv/bin/python scripts/e3_recompute_frozen.py` 重算凍結輸入，無 API 呼叫。LOCAL `local/evidence/e3-scorer-20261122/recompute.json`（215,953 bytes），SHA-256 `3d3065927adcce921b62ca16fa63d753c405ffec494fd5416815e9f1a31087f0`。

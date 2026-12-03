@@ -659,7 +659,7 @@ def build_latency():
             ("format fallback rate", arm["format_fallback_rate"], "/format_fallback_rate"),
         ):
             L.append({"experiment": "E7", "group": group, "metric": metric, "value": value,
-                      "platform": "Colab NVIDIA L4（E7 全段重播）", "source_path": FORMAL_FIGURE_INPUT,
+                      "platform": "Colab NVIDIA L4 逐 tick 推論；Mac 全段重播與評分", "source_path": FORMAL_FIGURE_INPUT,
                       "source_line": pointer + field})
         jcite(f"E7.{group}.format_fallback_rate", FORMAL_FIGURE_INPUT, f"{pointer}/format_fallback_rate")
     l("E8", "laya_typed@L2", "measured latency p50/p95", "41 / 44 ms", E8R, "p50 **41 ms**、p95 **44 ms**",
