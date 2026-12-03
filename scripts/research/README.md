@@ -13,7 +13,6 @@ PY=.venv/bin/python   # repo venv (uv sync --frozen --all-groups); run from the 
 
 | 腳本 | 做什麼 | 要等 Codex 的真實 run 嗎 |
 | --- | --- | --- |
-| `experiment_env.py` | 驗證 `amidst.experiment-env.v1` 並印出 `env_manifest_sha256`（正規化 JSON 的 SHA-256） | 不用；schema 與驗證現在就能用。**Codex 的 runner 要產出 manifest** |
 | `build_baseline_table.py` | CX-8 RULE_ONLY 結果 → 表 B-1（CSV＋Markdown）、圖 G-B1／G-B2／G-B3 | 要。真實輸入要等 CX-8；腳本已用合成 fixture 測過 |
 | `analyze_experiments.py m1` | 表 M1-1、M1-2；圖 G-M1a／b／d／e | 要（Agent 錄製、K＝5） |
 | `analyze_experiments.py m2` | 表 M2-1；圖 G-M2a | 要（v2 評分器 FEAT-4 #396 與 Baseline 錄製） |
@@ -21,9 +20,6 @@ PY=.venv/bin/python   # repo venv (uv sync --frozen --all-groups); run from the 
 | `analyze_experiments.py m4` | 表 M4-1；圖 G-M4（Q2、Q3 各一張） | 要（六個候選模型的錄製） |
 
 ```bash
-# 環境 manifest
-$PY scripts/research/experiment_env.py docs/contracts/examples/amidst.experiment-env.v1.example.json
-
 # Baseline 表（SYNTHETIC 範例）
 $PY scripts/research/build_baseline_table.py tests/fixtures/research/SYNTHETIC_baseline_results.json --out /tmp/out_b
 
@@ -99,9 +95,3 @@ $PY -m pytest tests/unit/research -q
 ```
 
 fixture 在 `tests/fixtures/research/`，檔名都以 `SYNTHETIC_` 開頭，內容的 `source_class` 都是 `SYNTHETIC`，全部合計約 120 KB。
-
-## 實驗環境 manifest schema
-
-`docs/contracts/schemas/amidst.experiment-env.v1.schema.json`（PROPOSED；範例在 `docs/contracts/examples/`）。
-已登錄於 `configs/architecture/schema_registry_v1.json`（登錄不等於核准）。必填：git SHA、run id、參數集 id／狀態（`PROPOSED`／`APPROVED`）／SHA-256、`source_class`、資料來源與 hash、模型與版本、硬體、OS、Python／node 版本、隨機種子、起訖時間、GT 隔離宣告（`inference_read_gt` 只能是 `false`）。
-取不到的值寫 `UNKNOWN`；資料來源 locator 不可是絕對路徑、`..` 或含 `gt_private`。額外規則：`APPROVED` 要有 `approval_ref` 與已知 hash；`FORMAL` 要有已知 commit 與參數集 hash，且 `gt_path_scan=PASS`；`gt_path_scan=FAIL` 一律不合格。

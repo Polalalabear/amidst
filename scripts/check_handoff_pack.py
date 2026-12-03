@@ -49,8 +49,7 @@ BAD_TEXT = re.compile('|'.join([
 BAD_KEY = re.compile(r'(?:^|[^a-z])(?:gt|trajectory|visibility|depth)(?:$|[^a-z])', re.I)
 KEY_TEXT = re.compile(r'''["']([^"'\r\n]+)["']\s*:''')
 SHA = re.compile(r'[0-9a-f]{64}')
-# D112: FEAT-3 #370 inventory, receipt TEAM_EVAL_P1_INPUTS_20261102.json
-# at 5442e6f; receipt SHA-256 60fba5040cbba36ca55e4fbd145b2652dc1a5edb35c905dc1ad944bb2be55b68.
+# D112: FEAT-3 #370 inventory at 5442e6f. Receipt SHA-256 60fba5040cbba36ca55e4fbd145b2652dc1a5edb35c905dc1ad944bb2be55b68.
 # This selects provenance only; scan() still rejects forbidden payload content.
 TEAM_EVAL_SOURCE_PINS = {
     'data/recordings/2777741d96ac9aff5bffb2f61a4d2938.json':

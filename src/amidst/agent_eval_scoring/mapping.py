@@ -1,7 +1,6 @@
 """Track-to-actor IoU mapping with multi-actor support and manual-review gating (WP4, Gate 4).
 
-Contract: docs/contracts/AGENT_EVAL_TOOLCHAIN_GATES_V1.md §5.
-Design: docs/design/AGENT_DECISION_V1.md §4.4.
+See tests/q1q5/test_agent_eval_toolchain.py for the scoring and mapping cases.
 """
 from __future__ import annotations
 
