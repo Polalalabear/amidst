@@ -1,5 +1,5 @@
 // Short event names for presentation mode (D139). Pure; keyed by run_id / recording_id, never by title text.
-// Provenance of each name: docs/operations/EVENT_NAMES.md. Titles from the bootstrap are NOT changed (real-e2e finds runs by title prefix).
+// Provenance of each name: docs/operations/recorded-demo/README.md. Titles from the bootstrap are NOT changed (real-e2e finds runs by title prefix).
 const entry = (short, desc = null) => Object.freeze({short, desc});
 export const EVENT_NAMES = Object.freeze({
   'ENGINEERING_DYNAMIC_RUN_20261025': entry('B-05', '8 秒工程場景'),

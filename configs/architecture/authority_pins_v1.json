@@ -1032,6 +1032,38 @@
       "sha256": "8adf1720588dcb55aa15f5c4cc83cb39b33a5cf96962d9b73b239f85701d5f3b",
       "status": "現行；交接指向 COORDINATOR_HANDOFF_20261202b；登記不等於核准",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "CLEANUP-889B-AGENTS",
+      "path": "AGENTS.md",
+      "ref": "claude/feat-repo-cleanup-b@dabc7237f721bf5a03eb979ace84c6e92b489a22",
+      "sha256": "756449a87dfeae5621fc1a87a133e4f96b6ed9090b6f50f810f14dc475e1c353",
+      "status": "現行；導覽改指新位置（已刪的 E6 計畫、封存索引、W2 等）（#889 第二批、D514）；登記不等於核准",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "CLEANUP-889B-CLAUDE",
+      "path": "CLAUDE.md",
+      "ref": "claude/feat-repo-cleanup-b@dabc7237f721bf5a03eb979ace84c6e92b489a22",
+      "sha256": "60dc0b991f73c1be0a55132e747ffdc7a0a0beaf0f1e9309c4ba0df6560d1c3a",
+      "status": "現行；導覽改指新位置（清理帳本、recorded-demo）（#889 第二批、D514）；登記不等於核准",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "CLEANUP-889B-SPEC",
+      "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
+      "ref": "claude/feat-repo-cleanup-b@dabc7237f721bf5a03eb979ace84c6e92b489a22",
+      "sha256": "04f1b100802575650246ed6ac6c1c27bbf94a38b597fce1e9f169230a7996054",
+      "status": "現行；已刪文件的連結改指新位置或清理帳本（#889 第二批、D514）；登記不等於核准",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "CLEANUP-889B-PROGRESS",
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "ref": "claude/feat-repo-cleanup-b@dabc7237f721bf5a03eb979ace84c6e92b489a22",
+      "sha256": "0abad5f91848bca9325f7197fc71fc3db9dc5b044a8ae25e05a9d24e23633854",
+      "status": "現行；補列 #898–#905、#889 改進行中（#889 第二批、D514）；登記不等於核准",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     }
   ],
   "authorized_changes": [
@@ -1790,6 +1822,34 @@
       "requires_commit": "511043a97d3573f87ec1e1b4190ffa0c7f7d1867",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "協調者交接 2026-12-02b（合併待使用者在對話同意）：CLAUDE.md 交接指向改到 COORDINATOR_HANDOFF_20261202b。只改文件敘述，規則不變"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "756449a87dfeae5621fc1a87a133e4f96b6ed9090b6f50f810f14dc475e1c353",
+      "requires_commit": "dabc7237f721bf5a03eb979ace84c6e92b489a22",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "repo 整理第二批（#889、D507–D509、D514；合併待使用者在對話同意）：導覽改指新位置（已刪的 E6 計畫、封存索引、W2 等）。只改文件敘述，規則不變"
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "60dc0b991f73c1be0a55132e747ffdc7a0a0beaf0f1e9309c4ba0df6560d1c3a",
+      "requires_commit": "dabc7237f721bf5a03eb979ace84c6e92b489a22",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "repo 整理第二批（#889、D507–D509、D514；合併待使用者在對話同意）：導覽改指新位置（清理帳本、recorded-demo）。只改文件敘述，規則不變"
+    },
+    {
+      "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
+      "sha256": "04f1b100802575650246ed6ac6c1c27bbf94a38b597fce1e9f169230a7996054",
+      "requires_commit": "dabc7237f721bf5a03eb979ace84c6e92b489a22",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "repo 整理第二批（#889、D507–D509、D514；合併待使用者在對話同意）：已刪文件的連結改指新位置或清理帳本。只改文件敘述，規則不變"
+    },
+    {
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "sha256": "0abad5f91848bca9325f7197fc71fc3db9dc5b044a8ae25e05a9d24e23633854",
+      "requires_commit": "dabc7237f721bf5a03eb979ace84c6e92b489a22",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "repo 整理第二批（#889、D507–D509、D514；合併待使用者在對話同意）：補列 #898–#905、#889 改進行中。只改文件敘述，規則不變"
     }
   ]
 }

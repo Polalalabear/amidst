@@ -286,3 +286,564 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 | `start_demo.command` | `fd2dafb8` | 舊配置：三程序展示或 pinned replay 啟動器，現行入口是 `launchers/start_445_demo.command`、`scripts/start_q1q5_demo.py` | D506 |
 | `start_all_demo.command` | `16c796ee` | 舊配置：三程序展示或 pinned replay 啟動器，現行入口是 `launchers/start_445_demo.command`、`scripts/start_q1q5_demo.py` | D506 |
 | `start_all_demo.ps1` | `f6d7e8ff` | 舊配置：三程序展示或 pinned replay 啟動器，現行入口是 `launchers/start_445_demo.command`、`scripts/start_q1q5_demo.py` | D506 |
+
+## D448 LOCAL 刪除收據
+原檔：docs/index/LOCAL_DELETION_RECORD_20261130.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
+
+1. 2026-11-30 的 D448 共移除 149 個 LOCAL evidence 項目、舊 Ollama 模型和舊 scratchpad，實測淨釋出約 5.0 GiB。
+2. 原 E3 語料 `e3-652-20261122`、`e3-reappearances-20261122` 包含凍結索引、RGB 和 GT。E5／E8 重評也依賴原來源；重建 GT 的 manifest SHA-256 為 `95ae62491f105a29e3f0858e6a06c1d32df1b673a4b23121f92fb3309b7db70e`，原 GT 雜湊無法逐位元重製。 [重建證據](../evaluation/TRACKER_FIRST_REDESIGN_20261130.md)（§7.7）
+3. E6 移除 `e6-run-20261127`、`e6-formal-det-20261127` 及舊 `neon-datapack-20261126`，保有 [正式執行紀錄](../evaluation/E6_EXECUTION_RECORD_V1.md)。E8 移除 `e8-offline-b-20261128`、`e8-run-20261128-r1-codex`，E8b 移除 `e8b-pack-20261129`、`e8b-oai-20261129`、`e8b-qwen-20261129`；彙總留在 [報告資料包](../../report/data/README.md)。15 個舊 gate（約 477 MB）的原執行收據一併移除。原品重評依賴凍結輸入和原輸出。
+4. D448 保留當時 pin `85bdf6ce` 的 gate、原始資產與必要校正。23 份 API 帳本先封存並驗 SHA。現行展示狀態另查 [pin](../operations/DEMO_8785_PIN.md)。
+5. [逐項清單與更正](https://github.com/Polalalabear/amidst/blob/5800c020be374516182b4aa99a6d8e985ccabf6b/docs/index/LOCAL_DELETION_RECORD_20261130.md) 固定於濃縮前快照。
+
+## D91 封存與 D408 搬移
+原檔：docs/archive/ARCHIVE_20261027.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
+
+1. D91 封存採原地加檔頭；[原始索引](https://github.com/Polalalabear/amidst/blob/3d012ff/docs/archive/ARCHIVE_20261027.md) 留在 `3d012ff`。
+2. D268 下線舊 `frontend/workbench/`；現行使用 Workbench v2。 [#486](https://github.com/Polalalabear/amidst/issues/486)
+3. D408 的 [完整舊新對照](https://github.com/Polalalabear/amidst/blob/5800c020be374516182b4aa99a6d8e985ccabf6b/docs/archive/ARCHIVE_20261027.md#7-2026-11-27-搬移與合併d408) 保留當時路徑。以下列目前仍在 checkout 的目的地。
+
+| 舊路徑 | 現址 |
+| --- | --- |
+| `docs/agents/COORDINATOR_HANDOFF_20261025.md`、`20261026`、`20261115`–`20261127` 的 D408 合併批次 | 歷史交接合刊 `docs/history/COORDINATOR_HANDOFFS_20261025_20261127.md`（已刪，見 §8） |
+| `docs/agents/OFFICE_DEMO_PLAN_20261101.md` | `docs/archive/office/OFFICE_DEMO_PLAN_20261101.md`（已刪，見 §8） |
+| `screenshots/d128_w_a5_tracking_topdown_synthetic.png` | `docs/history/screenshots/d128_w_a5_tracking_topdown_synthetic.png`（已刪，見 §8） |
+| `screenshots/d128_w_a5_core_screens_synthetic.png` | `docs/history/screenshots/d128_w_a5_core_screens_synthetic.png`（已刪，見 §8） |
+| `screenshots/d128_w_a5_search_wall_synthetic.png` | `docs/history/screenshots/d128_w_a5_search_wall_synthetic.png`（已刪，見 §8） |
+
+4. D448、#904 的搬移和刪除依本總帳歷史列和 §6。
+5. D453 將 8785 的換 pin 流程和歷史集中至 [DEMO_8785_PIN.md](../operations/DEMO_8785_PIN.md)。
+
+
+## 8. 2026-12-03 repo 整理第二批（D507–D509、D514，#889）
+
+共刪除 524 檔（濃縮後移除（重點併入主題 README） 65、直接刪除 358、解耦後刪除 90、退役（解耦後刪除：彩排格式／experiment-env） 11）。每筆「最後 commit」是該檔最後一次被修改的 commit；內容可用 `git show <commit>:<路徑>` 取回。另有 85 份濃縮來源中 20 份原位改寫、65 份併入新 README（分類為「濃縮後移除」）。`data/` 的 195 檔、Phase 1 文件、契約 B 與 authority pin 保留檔本批不動。
+
+**凍結檔內的死連結（不改，以本節對照）**：被 SHA 鎖定或屬 authority／Phase 1 的檔仍會連到下表的舊路徑，包括 `configs/q1q5/{baseline_v1_protocol,baseline_v1_sources,linked_baseline_v1_sources,linked_playback_v2_sources}.json`、`configs/q1q5/scripts/r004_a4_1_script_draft_v1.json`、`docs/evaluation/{TRACKER_*,E6_PREREGISTRATION_DRAFT,E8_DESIGN_V1}`、`report/tracker/**`、`src/amidst/live_mode/server.py` 與 `blind_hypothesis/__init__.py`（help／docstring 字串）、`src/amidst/q1q5/agent_*.py`（docstring）、`docs/contracts/schemas/q-core.agent-decision*.json`、`configs/provenance/artifact_ledger_v1.json`、`notebooks/e8_vega_patrol.ipynb`、`scripts/evaluation/e3_cases/*` 的 regeneration 字串。查路徑時照下表找最後 commit。
+
+| 舊路徑 | 最後 commit | 處置 |
+| --- | --- | --- |
+| `report/README_讀者版.md` | `e8ac32ad` | 濃縮後移除（重點併入主題 README） |
+| `report/data/成果摘要.md` | `d843a69d` | 濃縮後移除（重點併入主題 README） |
+| `configs/evaluation/e3_reappearances_design_v1.json` | `de32fae6` | 直接刪除 |
+| `configs/office_demo_presets_person_v1.json` | `1826dab5` | 解耦後刪除 |
+| `configs/q1q5/agent_scoring_params_v1.json` | `ca85b9fc` | 解耦後刪除 |
+| `configs/q1q5/baseline_integration_sources.json` | `3a87bc52` | 濃縮後移除（重點併入主題 README） |
+| `configs/q1q5/graphs/office_expanded_r005/current_preview.json` | `39b9c432` | 解耦後刪除 |
+| `configs/q1q5/prompts/q5_agent_v1.txt` | `50a506d5` | 解耦後刪除 |
+| `docs/agents/COORDINATOR_HANDOFF_20261202.md` | `64f7aae6` | 解耦後刪除 |
+| `docs/agents/Q1Q5_BROWSER_ACCEPTANCE.md` | `662847bc` | 直接刪除 |
+| `docs/agents/Q1Q5_DEMO_SCRIPT.md` | `cf325aa9` | 解耦後刪除 |
+| `docs/agents/schemas/demo-checklist.v1.json` | `1ffabe60` | 解耦後刪除 |
+| `docs/agents/schemas/demo-rehearsal-record.v1.json` | `1ffabe60` | 解耦後刪除 |
+| `docs/archive/ARCHIVE_20261027.md` | `64f7aae6` | 濃縮後移除（重點併入主題 README） |
+| `docs/archive/office/OFFICE_DEMO_PLAN_20261101.md` | `54265f03` | 直接刪除 |
+| `docs/archive/operations/DEMO_8785_UPDATE_PLAN_20261117.md` | `1f0d6518` | 解耦後刪除 |
+| `docs/archive/operations/DEMO_RUNBOOK_20261104.md` | `16c796ee` | 直接刪除 |
+| `docs/archive/operations/demo_update_20261117/receipt.json` | `1f0d6518` | 直接刪除 |
+| `docs/contracts/AGENT_EVAL_TOOLCHAIN_GATES_V1.md` | `b0ff390d` | 解耦後刪除 |
+| `docs/contracts/OFFICE_BLIND_HYPOTHESIS_V1.md` | `54265f03` | 解耦後刪除 |
+| `docs/contracts/OFFICE_DEMO_TARGET_V1.md` | `3d012ff9` | 直接刪除 |
+| `docs/contracts/OFFICE_FRAME_RETRIEVAL_V1.md` | `54265f03` | 解耦後刪除 |
+| `docs/contracts/OFFICE_INTERVAL_OBSERVATION_V1.md` | `54265f03` | 解耦後刪除 |
+| `docs/contracts/examples/amidst.experiment-env.v1.example.json` | `629d9c56` | 解耦後刪除 |
+| `docs/contracts/schemas/amidst.experiment-env.v1.schema.json` | `629d9c56` | 解耦後刪除 |
+| `docs/design/AGENT_DECISION_V1.md` | `46f0a71f` | 解耦後刪除 |
+| `docs/design/LIVE_MODE_GAME_DESIGN_V1.md` | `e07f44cc` | 直接刪除 |
+| `docs/design/img/live-mode-game-v1/make_scene_data.py` | `ad58c241` | 直接刪除 |
+| `docs/design/img/live-mode-game-v1/mockup-common.js` | `ad58c241` | 直接刪除 |
+| `docs/design/img/live-mode-game-v1/operator-mockup.html` | `ad58c241` | 直接刪除 |
+| `docs/design/img/live-mode-game-v1/operator-mockup.png` | `ad58c241` | 直接刪除 |
+| `docs/design/img/live-mode-game-v1/scene-data.js` | `ad58c241` | 直接刪除 |
+| `docs/design/img/live-mode-game-v1/system-mockup.html` | `ad58c241` | 直接刪除 |
+| `docs/design/img/live-mode-game-v1/system-mockup.png` | `ad58c241` | 直接刪除 |
+| `docs/design/img/live-mode-game-v2/capture.mjs` | `e367c10c` | 直接刪除 |
+| `docs/design/img/live-mode-game-v2/live-render.html` | `e367c10c` | 直接刪除 |
+| `docs/design/img/live-mode-game-v2/minimap-ab.html` | `e367c10c` | 直接刪除 |
+| `docs/design/img/live-mode-game-v2/minimap-ab.png` | `e367c10c` | 直接刪除 |
+| `docs/design/img/live-mode-game-v2/minimap-v2.js` | `e367c10c` | 直接刪除 |
+| `docs/design/img/live-mode-game-v2/operator-lost.png` | `e367c10c` | 直接刪除 |
+| `docs/design/img/live-mode-game-v2/operator-main.png` | `e367c10c` | 直接刪除 |
+| `docs/design/img/live-mode-game-v2/realism-after-cam-w2.png` | `e367c10c` | 直接刪除 |
+| `docs/design/img/live-mode-game-v2/realism-after-ots.png` | `e367c10c` | 直接刪除 |
+| `docs/design/img/live-mode-game-v2/realism-before-cam-w2.png` | `e367c10c` | 直接刪除 |
+| `docs/design/img/live-mode-game-v2/realism-before-ots.png` | `e367c10c` | 直接刪除 |
+| `docs/design/img/live-mode-game-v2/realism-compare.html` | `e367c10c` | 直接刪除 |
+| `docs/design/img/live-mode-game-v2/realism-compare.png` | `e367c10c` | 直接刪除 |
+| `docs/engineering/ARCHITECTURE_GUARD_20261102.md` | `067bf8f1` | 濃縮後移除（重點併入主題 README） |
+| `docs/engineering/ARCHITECTURE_GUARD_D114_REPORTS_20261103.json` | `9450f59a` | 直接刪除 |
+| `docs/engineering/ARCHITECTURE_GUARD_FEATURE_REPORTS_20261102.json` | `1f0a710f` | 直接刪除 |
+| `docs/engineering/ARCHITECTURE_GUARD_REGISTERED_CHANGES_20261103.json` | `b6f5a28b` | 直接刪除 |
+| `docs/engineering/C4A_D17_D18_20261017.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/C4A_FOOT_RAY_PIXEL_BAND_20261017.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/C4A_HYBRID_CONTACT_20261017.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/C4A_OFFICE_ENDPOINTS_20261017.json` | `2096937c` | 直接刪除 |
+| `docs/engineering/C4A_OFFICE_PERSON_D17_PREDICTIONS_20261017.json` | `099513ec` | 直接刪除 |
+| `docs/engineering/C4A_OFFICE_PERSON_D17_SUMMARY_20261017.json` | `099513ec` | 直接刪除 |
+| `docs/engineering/C4A_OFFICE_PERSON_D17_TABLE_20261017.json` | `099513ec` | 直接刪除 |
+| `docs/engineering/C4A_OFFICE_PERSON_PREDICTIONS_20261017.json` | `46dd4dfd` | 直接刪除 |
+| `docs/engineering/C4A_OFFICE_PERSON_RESULTS_20261017.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/C4A_OFFICE_PERSON_SUMMARY_20261017.json` | `46dd4dfd` | 直接刪除 |
+| `docs/engineering/C4A_OFFICE_PERSON_TABLE_20261017.json` | `46dd4dfd` | 直接刪除 |
+| `docs/engineering/C4A_OFFICE_PREDICTIONS_20261017.json` | `2096937c` | 直接刪除 |
+| `docs/engineering/C4A_PERSON_FOOT_BAND_SUMMARY_20261017.json` | `a6ce40c2` | 直接刪除 |
+| `docs/engineering/C4A_PERSON_FOOT_BAND_TABLE_20261017.json` | `a6ce40c2` | 直接刪除 |
+| `docs/engineering/C4B_DEPENDENCIES_20261017.json` | `86b9b243` | 解耦後刪除 |
+| `docs/engineering/C4B_OFFICE_PERSON_20261017.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/C4B_OFFICE_PERSON_RESPONSE_20261017.json` | `ad0be6d5` | 直接刪除 |
+| `docs/engineering/C5_D21_OFFICE_PERSON_20261017.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/C5_DEPENDENCIES_20261017.json` | `148e1a0c` | 直接刪除 |
+| `docs/engineering/C5_INDEX_SCALE_20261017.json` | `148e1a0c` | 直接刪除 |
+| `docs/engineering/C5_K1_K5_SYNC_20261017.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/C5_OFFICE_PERSON_20261017.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/C5_PERSON_C4B_REAL_EVIDENCE_VERIFIED_20261017.json.gz` | `148e1a0c` | 直接刪除 |
+| `docs/engineering/C5_PERSON_D19_20261017.json.gz` | `ad0be6d5` | 直接刪除 |
+| `docs/engineering/C5_PERSON_D19_RECEIPT_20261017.json` | `ad0be6d5` | 直接刪除 |
+| `docs/engineering/C5_PERSON_D21_20261017.json.gz` | `5ed536c7` | 直接刪除 |
+| `docs/engineering/C5_PERSON_D21_RECEIPT_20261017.json` | `5ed536c7` | 直接刪除 |
+| `docs/engineering/C5_PERSON_K1_SYNC_D19_20261017.json.gz` | `0cb2c228` | 直接刪除 |
+| `docs/engineering/C5_PERSON_K1_SYNC_D19_RECEIPT_20261017.json` | `0cb2c228` | 直接刪除 |
+| `docs/engineering/C5_PERSON_RESULT_RECEIPT_20261017.json` | `148e1a0c` | 直接刪除 |
+| `docs/engineering/C5_PERSON_VISIBILITY_INDEX_FINAL_20261017.json` | `148e1a0c` | 直接刪除 |
+| `docs/engineering/C7_DEMO_SOURCE_MAP_20261017.json` | `7214ef7f` | 直接刪除 |
+| `docs/engineering/C7_DEMO_SOURCE_MAP_20261017.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/C7_DEMO_SOURCE_MAP_20261017.png` | `7214ef7f` | 直接刪除 |
+| `docs/engineering/C7_DEMO_VERIFICATION_20261017.json` | `7214ef7f` | 直接刪除 |
+| `docs/engineering/C7_OFFICE_ANNOTATION_ORIGINS_20261017.json` | `4a692c63` | 直接刪除 |
+| `docs/engineering/C7_OFFICE_SOURCE_MAP_20261017.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/C7_OFFICE_SOURCE_MAP_20261017.png` | `4a692c63` | 直接刪除 |
+| `docs/engineering/C7_OFFICE_VERIFICATION_20261017.json` | `4a692c63` | 直接刪除 |
+| `docs/engineering/C7_RESTRICTED_POLICY_20261017.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/C7_REVIEW_FOLLOWUP_20261017.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/CONTACT_CONTROL_VALIDATION_20261016.json` | `bb3d2823` | 直接刪除 |
+| `docs/engineering/CONTACT_CONTROL_VALIDATION_20261016.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/CONTRACT_V11_CONFIRMATION_20261017.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/CQ27T_HANDOFF_PACK_CHECKER_20261029.md` | `aa319616` | 直接刪除 |
+| `docs/engineering/CQ27_YYIN_MAIN_PACK_20261029.md` | `41f3462d` | 直接刪除 |
+| `docs/engineering/CQ28_YYIN_REVIEW_PACK_20261030.md` | `332a717b` | 直接刪除 |
+| `docs/engineering/CQ37_LONG_TIMELINE_20261030.md` | `f9aa20b4` | 直接刪除 |
+| `docs/engineering/CQ42T_DEMO_CHECKERS_20261031.md` | `0e41dfe9` | 直接刪除 |
+| `docs/engineering/CX7T_EVENT_BUNDLE_CHECKER_20261029.md` | `8579b861` | 直接刪除 |
+| `docs/engineering/CX8T_BASELINE_FREEZE_CHECKER_20261029.md` | `be49c70c` | 直接刪除 |
+| `docs/engineering/D127_412_ARGON_411_REVIEW_20261104.md` | `fe0d3335` | 直接刪除 |
+| `docs/engineering/D127_413_SPEED_INCREMENT_REVIEW_20261104.md` | `5a415c44` | 直接刪除 |
+| `docs/engineering/D127_418_OFFICE_EXPANSION_PARAMETERS.md` | `a366f79c` | 直接刪除 |
+| `docs/engineering/D127_418_STATIC_PREVIEW_V2_20261105.md` | `39b9c432` | 直接刪除 |
+| `docs/engineering/D127_418_STATIC_SCENE_20261105.md` | `e862a17d` | 直接刪除 |
+| `docs/engineering/D127_420_ARGON_411_SPLIT_MAPPING_20261104.md` | `ce8d5ede` | 直接刪除 |
+| `docs/engineering/D129_457_R005_GRAPH_LOADER.md` | `ea707902` | 直接刪除 |
+| `docs/engineering/D129_464_R005_DETECTION_PROBE.md` | `978bf6ce` | 直接刪除 |
+| `docs/engineering/D131_459_MAC_E2E_CONTACT.jpg` | `398cdbdd` | 直接刪除 |
+| `docs/engineering/D131_459_MAC_E2E_RECEIPT.json` | `398cdbdd` | 直接刪除 |
+| `docs/engineering/D132_417_CROSS_CAMERA_RESULTS.json` | `b487dda7` | 直接刪除 |
+| `docs/engineering/D133_PLAYBACK_MEASURED_RESULTS_20261108.md` | `991abd71` | 濃縮後移除（重點併入主題 README） |
+| `docs/engineering/D133_PLAYBACK_PROXY_MEASUREMENT_20261108.md` | `3b2cacf8` | 濃縮後移除（重點併入主題 README） |
+| `docs/engineering/D78_ENGINEERING_RECEIPT.md` | `50a506d5` | 直接刪除 |
+| `docs/engineering/DEMO_DEPENDENCY_INVENTORY_20261108.json` | `eff11e47` | 解耦後刪除 |
+| `docs/engineering/E8_GPT_PART1_DESIGN_20261128.md` | `c781a3d4` | 濃縮後移除（重點併入主題 README） |
+| `docs/engineering/FEAT1_BASELINE_INTEGRATION_20261102.json` | `18d1a287` | 直接刪除 |
+| `docs/engineering/FEAT1_BASELINE_INTEGRATION_20261102.md` | `18d1a287` | 直接刪除 |
+| `docs/engineering/K7_LATTICE_CONNECTIVITY_20261017.json` | `aaa16f39` | 直接刪除 |
+| `docs/engineering/K7_MAP_VERIFICATION_20261017.json` | `1ef9bc95` | 直接刪除 |
+| `docs/engineering/K7_MAP_VERIFICATION_20261017.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/LIVE_ADAPTIVE_ENTRY_DESIGN_20261128.md` | `f237a302` | 濃縮後移除（重點併入主題 README） |
+| `docs/engineering/LIVE_FAR_TARGET_619_20261119.md` | `7e2a1b91` | 直接刪除 |
+| `docs/engineering/LIVE_MODE_RELOCK_R1_20261118.md` | `135dca4e` | 濃縮後移除（重點併入主題 README） |
+| `docs/engineering/LIVE_MODE_SPIKE_20261115.md` | `7550ac81` | 直接刪除 |
+| `docs/engineering/LIVE_PROJECTOR_ARITHMETIC_DESIGN_20261128.md` | `77d614f3` | 濃縮後移除（重點併入主題 README） |
+| `docs/engineering/LOCAL_PHASE2_PRODUCT.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/OFFICE_CONTACT_QA_20261016.json` | `e0bc73a9` | 直接刪除 |
+| `docs/engineering/OFFICE_CONTACT_SPATIAL_QA.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/OFFICE_DEMO_REVIEW_FOLLOWUP_20261017.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/OFFICE_MARKER_DIAGNOSIS_20261016.md` | `54265f03` | 直接刪除 |
+| `docs/engineering/OFFICE_MVP_AGENT_AUDIT.md` | `64f7aae6` | 直接刪除 |
+| `docs/engineering/OFFICE_PERSON_PRESET_SPLIT_20261017.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/OFFICE_PIPELINE_MAP.md` | `64f7aae6` | 直接刪除 |
+| `docs/engineering/OFFICE_PRESETS_20261016.json` | `84b4ba05` | 解耦後刪除 |
+| `docs/engineering/OFFICE_PRESETS_20261016.md` | `54265f03` | 直接刪除 |
+| `docs/engineering/OFFICE_PRESET_ISOLATION_20261016.json` | `a4d93d0b` | 直接刪除 |
+| `docs/engineering/OFFICE_PRESET_ISOLATION_20261016.md` | `64f7aae6` | 直接刪除 |
+| `docs/engineering/OFFICE_REHEARSAL_CHECK_20261018.json` | `f481fe0e` | 直接刪除 |
+| `docs/engineering/OFFICE_REHEARSAL_CHECK_20261018.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/P1_ENGINEERING_ACCEPTANCE_20261026.md` | `784a6e40` | 直接刪除 |
+| `docs/engineering/P1_REPORTED_GAP_DIAGNOSIS_20261027.md` | `6d2b4c43` | 直接刪除 |
+| `docs/engineering/PHASE2_INTEGRATION.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/PHASE2_LOCAL_BATCH_ABC.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/PHASE2_LOCAL_REPAIR_0511.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/Q1Q5_AB_GAP_REVIEW.md` | `9be20ada` | 直接刪除 |
+| `docs/engineering/Q1Q5_BASELINE_ACCEPTANCE.md` | `4f3cb8b6` | 直接刪除 |
+| `docs/engineering/Q1Q5_BASELINE_DECISIONS.md` | `8aed1822` | 直接刪除 |
+| `docs/engineering/Q1Q5_BASELINE_INTEGRATION.md` | `3a87bc52` | 直接刪除 |
+| `docs/engineering/Q1Q5_DYNAMIC_BASELINE.md` | `9be20ada` | 解耦後刪除 |
+| `docs/engineering/Q1Q5_DYNAMIC_BASELINE_RESULTS.json` | `9be20ada` | 直接刪除 |
+| `docs/engineering/Q1Q5_EVENT_MODES_EXPERIMENT.md` | `9a56bf8f` | 直接刪除 |
+| `docs/engineering/Q1Q5_LINKED_ACCEPTANCE.md` | `a8a38a74` | 直接刪除 |
+| `docs/engineering/Q1Q5_LINKED_RUNTIME.md` | `9be20ada` | 解耦後刪除 |
+| `docs/engineering/Q1Q5_LOCAL_MODEL_COMPARISON.md` | `9be20ada` | 直接刪除 |
+| `docs/engineering/Q1Q5_MERGED_REVIEW_NOTES_20261027.md` | `d3b83000` | 直接刪除 |
+| `docs/engineering/Q1Q5_PARAMETER_PROPOSAL.md` | `33eb1486` | 直接刪除 |
+| `docs/engineering/Q1Q5_PLAYBACK_CONTINUITY.md` | `9be20ada` | 直接刪除 |
+| `docs/engineering/Q1Q5_QWEN3_BOTTLENECKS.md` | `9be20ada` | 直接刪除 |
+| `docs/engineering/Q1Q5_QWEN_CONTENTION_MIGRATION.md` | `9be20ada` | 直接刪除 |
+| `docs/engineering/Q1Q5_QWEN_RUNTIME.md` | `9be20ada` | 直接刪除 |
+| `docs/engineering/Q1Q5_R004_REVIEW_RETURN_STATUS.md` | `927cc353` | 直接刪除 |
+| `docs/engineering/Q1Q5_RESPONSE_V2_CONSUMER_COMPATIBILITY.md` | `e23ef163` | 直接刪除 |
+| `docs/engineering/Q1Q5_REVIEW_403_DIAGNOSIS_20261103.md` | `9a470165` | 直接刪除 |
+| `docs/engineering/Q1Q5_REVIEW_CLOSEOUT.md` | `28653792` | 直接刪除 |
+| `docs/engineering/Q1Q5_REVIEW_FIXES_20261026.md` | `06f5da47` | 直接刪除 |
+| `docs/engineering/Q1Q5_SCOPE_PINS_RC4_20261027.md` | `7aed8a5b` | 直接刪除 |
+| `docs/engineering/R004_A4B4_SCRIPT_FREEZE_20261029.md` | `48133c1a` | 直接刪除 |
+| `docs/engineering/R004_A4_1_SCRIPT_DRAFT_20261027.md` | `20118373` | 直接刪除 |
+| `docs/engineering/R004_B4_1_SCRIPT_DRAFT_20261027.md` | `5ceedac1` | 直接刪除 |
+| `docs/engineering/R004_BUILD_RECEIPT.md` | `f263c3c9` | 直接刪除 |
+| `docs/engineering/R004_D124_RERENDER_RECEIPT.md` | `62a89796` | 濃縮後移除（重點併入主題 README） |
+| `docs/engineering/R004_D89_FEASIBILITY_20261027.md` | `c8f6f42f` | 直接刪除 |
+| `docs/engineering/R004_EVENT_RUNS_RECEIPT.json` | `49fac712` | 直接刪除 |
+| `docs/engineering/R004_EVENT_RUNS_RECEIPT.md` | `9394b602` | 解耦後刪除 |
+| `docs/engineering/R004_GRAPH_CHECK.json` | `70291179` | 直接刪除 |
+| `docs/engineering/R004_GRAPH_CHECK.md` | `b3427e0d` | 直接刪除 |
+| `docs/engineering/R004_INDEX_RECEIPT.md` | `89d00a73` | 直接刪除 |
+| `docs/engineering/R004_REVIEW_V2.md` | `9be20ada` | 直接刪除 |
+| `docs/engineering/R004_RUN_CLOCK_DECLARATIONS_20261026.md` | `0fbdc23a` | 直接刪除 |
+| `docs/engineering/RQ1_GROUND_INTERVAL_RESULTS_20261018.json` | `5672feee` | 解耦後刪除 |
+| `docs/engineering/RQ1_GROUND_INTERVAL_RESULTS_20261018.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/SHARED_WORKBENCH.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/SOURCE_PRESENTATION_WORKBENCH.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/WORKBENCH_EXPERIMENT_COVERAGE.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/WORKBENCH_INVESTIGATION_GALLERY.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/WORKBENCH_RUN_STUDY.md` | `3d012ff9` | 直接刪除 |
+| `docs/engineering/d127_412_baseline_20261104.json` | `fe0d3335` | 直接刪除 |
+| `docs/engineering/d127_412_file_decisions_20261104.json` | `fe0d3335` | 直接刪除 |
+| `docs/engineering/d127_412_repaired_results_20261104.json` | `fe0d3335` | 直接刪除 |
+| `docs/engineering/d127_413_speed_review_20261104.json` | `5a415c44` | 直接刪除 |
+| `docs/engineering/d127_418_preview_pixel_diagnostics.json` | `39b9c432` | 直接刪除 |
+| `docs/engineering/d127_418_preview_v2_authorization.json` | `39b9c432` | 直接刪除 |
+| `docs/engineering/d127_420_split_mapping_20261104.json` | `ce8d5ede` | 直接刪除 |
+| `docs/engineering/figures/k7/WALK_1F_AUDITORIUM.png` | `9539d8fe` | 解耦後刪除 |
+| `docs/engineering/figures/k7/WALK_1F_CLASS101.png` | `9539d8fe` | 解耦後刪除 |
+| `docs/engineering/figures/k7/WALK_1F_CLASS102.png` | `9539d8fe` | 解耦後刪除 |
+| `docs/engineering/figures/k7/WALK_1F_CLASS103.png` | `9539d8fe` | 解耦後刪除 |
+| `docs/engineering/figures/k7/WALK_1F_CORRIDOR_01.png` | `9539d8fe` | 解耦後刪除 |
+| `docs/engineering/figures/k7/WALK_1F_CORRIDOR_02.png` | `9539d8fe` | 解耦後刪除 |
+| `docs/engineering/figures/k7/WALK_1F_CORRIDOR_03.png` | `9539d8fe` | 解耦後刪除 |
+| `docs/engineering/figures/k7/WALK_1F_CORRIDOR_04.png` | `9539d8fe` | 解耦後刪除 |
+| `docs/engineering/figures/k7/WALK_1F_MAIN_ENTRANCE.png` | `9539d8fe` | 解耦後刪除 |
+| `docs/engineering/figures/k7/WALK_1F_MEETINGROOM.png` | `9539d8fe` | 解耦後刪除 |
+| `docs/engineering/figures/k7/WALK_1F_OFFICE.png` | `9539d8fe` | 解耦後刪除 |
+| `docs/engineering/figures/k7/WALK_1F_RESTAURANT_A.png` | `9539d8fe` | 解耦後刪除 |
+| `docs/engineering/figures/k7/WALK_1F_RESTAURANT_B.png` | `9539d8fe` | 解耦後刪除 |
+| `docs/engineering/figures/k7/WALK_1F_SIDE_ENTRANCE.png` | `9539d8fe` | 解耦後刪除 |
+| `docs/engineering/figures/k7/WALK_1F_STORAGE.png` | `9539d8fe` | 解耦後刪除 |
+| `docs/engineering/figures/rq1_distance_and_length.png` | `5672feee` | 解耦後刪除 |
+| `docs/engineering/figures/rq1_plan_view.png` | `5672feee` | 解耦後刪除 |
+| `docs/evaluation/AGENT_ZERO_CANDIDATES_629.md` | `38f33abc` | 直接刪除 |
+| `docs/evaluation/DESIGN_QA_20261124.md` | `99fac604` | 濃縮後移除（重點併入主題 README） |
+| `docs/evaluation/E3_SCORER_RECOMPUTE_20261122.md` | `9d7aa237` | 濃縮後移除（重點併入主題 README） |
+| `docs/evaluation/E5_NUMBERS_TABLE_20261124.md` | `a0ffdc6a` | 濃縮後移除（重點併入主題 README） |
+| `docs/evaluation/E6_ANSWER_TABLE_20261124.md` | `30563f0f` | 濃縮後移除（重點併入主題 README） |
+| `docs/evaluation/E6_PLAN_20261124.md` | `ca1b396f` | 解耦後刪除 |
+| `docs/evaluation/E7_COLAB_UPLOAD_PACK_SPEC_V1.md` | `6af89cd6` | 濃縮後移除（重點併入主題 README） |
+| `docs/evaluation/F4_INDEPENDENT_RECOMPUTE_20261123.md` | `8fcce162` | 濃縮後移除（重點併入主題 README） |
+| `docs/evaluation/LIVE_DETECTION_20261117.md` | `2e654b26` | 濃縮後移除（重點併入主題 README） |
+| `docs/evaluation/LIVE_DETECTION_SCHEDULE_D273_20261118.md` | `f237a302` | 濃縮後移除（重點併入主題 README） |
+| `docs/evaluation/LIVE_DETECTION_SCHEDULE_JOINT_20261117.md` | `2e654b26` | 直接刪除 |
+| `docs/evaluation/LIVE_HARDSET_COMPARE_V1.md` | `29110958` | 直接刪除 |
+| `docs/evaluation/LIVE_HARDSET_V1.md` | `f51c5362` | 濃縮後移除（重點併入主題 README） |
+| `docs/evaluation/LIVE_MODE_A4_REGRESSION_20261116.md` | `19469bbb` | 解耦後刪除 |
+| `docs/evaluation/LIVE_MODE_ADJUDICATION_20261116.md` | `0f1d5d11` | 直接刪除 |
+| `docs/evaluation/LIVE_MODE_ADVISOR_20261116.md` | `4520e1ac` | 解耦後刪除 |
+| `docs/evaluation/LIVE_MODE_PEOPLE_GROUPING_20261117.md` | `8988440d` | 直接刪除 |
+| `docs/evaluation/LIVE_MODE_SPIKE_20261115.md` | `049cb825` | 直接刪除 |
+| `docs/evaluation/LIVE_MODE_T1_20261115.md` | `049cb825` | 直接刪除 |
+| `docs/evaluation/LIVE_MODE_TRACKER_20261116.md` | `049cb825` | 直接刪除 |
+| `docs/evaluation/LIVE_OUTDOOR_COVERAGE_GAP_630_20261120.md` | `87dd61fb` | 濃縮後移除（重點併入主題 README） |
+| `docs/evaluation/LIVE_SCHEDULE_20261117.md` | `341f57d4` | 直接刪除 |
+| `docs/evaluation/Q4_PRESENCE_EVAL_V1.md` | `8b983392` | 濃縮後移除（重點併入主題 README） |
+| `docs/evaluation/R004_A4B4_SCENARIO_CARDS_V2_1_4ACTOR.md` | `2c565987` | 直接刪除 |
+| `docs/evaluation/R004_A4B4_SCENARIO_CARDS_V2_4ACTOR.md` | `f2786915` | 直接刪除 |
+| `docs/evaluation/R004_A4B4_SCENARIO_V2_1_4ACTOR_CLEARANCE_REPORT.json` | `2c565987` | 直接刪除 |
+| `docs/evaluation/R004_A4B4_SCENARIO_V2_1_4ACTOR_DP1_ESTIMATE.json` | `f2786915` | 直接刪除 |
+| `docs/evaluation/R004_A4B4_SCENARIO_V2_1_4ACTOR_DRAFT.json` | `f2786915` | 解耦後刪除 |
+| `docs/evaluation/R004_A4B4_SCENARIO_V2_2_CODEX_FIXLOG.md` | `c848cf5a` | 解耦後刪除 |
+| `docs/evaluation/R004_A4B4_SCENARIO_V2_3_CODEX_FIXLOG.md` | `d045df11` | 解耦後刪除 |
+| `docs/evaluation/R004_A4B4_SCENARIO_V2_4ACTOR_CLEARANCE_REPORT.json` | `45353d41` | 直接刪除 |
+| `docs/evaluation/R004_A4B4_SCENARIO_V2_4ACTOR_DP1_ESTIMATE.json` | `896e568a` | 直接刪除 |
+| `docs/evaluation/R004_A4B4_SCENARIO_V2_4ACTOR_DRAFT.json` | `896e568a` | 解耦後刪除 |
+| `docs/evaluation/R004_STATIC_QUESTIONABLE_OBJECTS_20261029.md` | `7617ffec` | 直接刪除 |
+| `docs/evaluation/RECORDED_RULE_VS_LLM_D325_20261118.md` | `c3a4be43` | 直接刪除 |
+| `docs/evaluation/RULE_VS_LLM_RECORDED_AND_LIVE_20261120.md` | `6c318377` | 濃縮後移除（重點併入主題 README） |
+| `docs/evaluation/TEAM_REVIEW_PACK_REGISTRY.md` | `c326e4e5` | 直接刪除 |
+| `docs/evaluation/VISION_AGENT_RECORDED_20261120.md` | `05af7944` | 濃縮後移除（重點併入主題 README） |
+| `docs/evaluation/W2_ACTIVE_AGENT_20261120.md` | `9d7aa237` | 濃縮後移除（重點併入主題 README） |
+| `docs/evaluation/WP5_DRYRUN_ESTIMATE_20261115.md` | `b95c3bb3` | 直接刪除 |
+| `docs/evaluation/WP5_OPENAI_CALIBRATION_20261115.md` | `92a4b0c7` | 濃縮後移除（重點併入主題 README） |
+| `docs/evaluation/e6-occlusion-routes/E6_ROUTES_DESIGN_20261127.md` | `64f7aae6` | 直接刪除 |
+| `docs/evaluation/e6-occlusion-routes/E6_ROUTES_DESIGN_CHECK_20261127.json` | `64f7aae6` | 直接刪除 |
+| `docs/evaluation/e6-occlusion-routes/E6_ROUTES_RECORDING_20261127.md` | `64f7aae6` | 濃縮後移除（重點併入主題 README） |
+| `docs/evaluation/e6-occlusion-routes/README.md` | `64f7aae6` | 直接刪除 |
+| `docs/evaluation/live_detection_20261117/acceptance.json` | `70e92239` | 直接刪除 |
+| `docs/evaluation/live_detection_20261117/diagnosis_frame_stats.json` | `b74bc723` | 直接刪除 |
+| `docs/evaluation/live_detection_20261117/diagnosis_frames.jpg` | `b74bc723` | 直接刪除 |
+| `docs/evaluation/live_detection_20261117/entry_threshold_attribution.json` | `efb2f498` | 直接刪除 |
+| `docs/evaluation/live_detection_20261117/joint_schedule_validation.json` | `2e654b26` | 直接刪除 |
+| `docs/evaluation/live_detection_20261118/d273_validation.json` | `8e60b13c` | 直接刪除 |
+| `docs/evaluation/live_mode_a4_regression_20261116/SHA256SUMS.txt` | `557d85df` | 直接刪除 |
+| `docs/evaluation/live_mode_a4_regression_20261116/asks_target_distance.txt` | `557d85df` | 直接刪除 |
+| `docs/evaluation/live_mode_a4_regression_20261116/bench_oracle_sweep.json` | `557d85df` | 直接刪除 |
+| `docs/evaluation/live_mode_a4_regression_20261116/bench_repro_gate3_gate4.json` | `557d85df` | 直接刪除 |
+| `docs/evaluation/live_mode_a4_regression_20261116/trace_ticks.py` | `557d85df` | 直接刪除 |
+| `docs/evaluation/live_mode_adjudication_20261116/COLAB_REPORT.md` | `0f1d5d11` | 直接刪除 |
+| `docs/evaluation/live_mode_adjudication_20261116/ENV.json` | `0f1d5d11` | 直接刪除 |
+| `docs/evaluation/live_mode_adjudication_20261116/SHA256SUMS.txt` | `0f1d5d11` | 直接刪除 |
+| `docs/evaluation/live_mode_adjudication_20261116/colab_score.json` | `0f1d5d11` | 直接刪除 |
+| `docs/evaluation/live_mode_adjudication_20261116/colab_summary.json` | `0f1d5d11` | 直接刪除 |
+| `docs/evaluation/live_mode_adjudication_20261116/hardware.json` | `0f1d5d11` | 直接刪除 |
+| `docs/evaluation/live_mode_adjudication_20261116/openai_score.json` | `0f1d5d11` | 直接刪除 |
+| `docs/evaluation/live_mode_advisor_20261116/SHA256SUMS.txt` | `cdb12496` | 直接刪除 |
+| `docs/evaluation/live_mode_advisor_20261116/SHA256SUMS_replay.txt` | `4520e1ac` | 直接刪除 |
+| `docs/evaluation/live_mode_advisor_20261116/SHA256SUMS_round2.txt` | `4520e1ac` | 直接刪除 |
+| `docs/evaluation/live_mode_advisor_20261116/nocost_t1_summary.json` | `3f14e6f9` | 直接刪除 |
+| `docs/evaluation/live_mode_advisor_20261116/round2_t1_summary.json` | `4520e1ac` | 直接刪除 |
+| `docs/evaluation/live_mode_advisor_20261116/t1_summary.json` | `3f14e6f9` | 直接刪除 |
+| `docs/evaluation/live_mode_design_v2_20261115/SHA256SUMS_local.txt` | `049cb825` | 直接刪除 |
+| `docs/evaluation/live_mode_n6_20261115/SHA256SUMS.txt` | `971b9763` | 直接刪除 |
+| `docs/evaluation/live_mode_n6_20261115/capsule_n6scene_320x180_r1.summary.json` | `971b9763` | 直接刪除 |
+| `docs/evaluation/live_mode_n6_20261115/capsule_n6scene_320x180_r2.summary.json` | `971b9763` | 直接刪除 |
+| `docs/evaluation/live_mode_n6_20261115/glb_n6scene_320x180_r1.summary.json` | `971b9763` | 直接刪除 |
+| `docs/evaluation/live_mode_n6_20261115/glb_n6scene_320x180_r2.summary.json` | `971b9763` | 直接刪除 |
+| `docs/evaluation/live_mode_n6_20261115/glb_spikescene_320x180_r1.summary.json` | `971b9763` | 直接刪除 |
+| `docs/evaluation/live_mode_n6_20261115/glb_spikescene_320x180_r2.summary.json` | `971b9763` | 直接刪除 |
+| `docs/evaluation/live_mode_n6_20261115/idle_side_by_side.png` | `971b9763` | 直接刪除 |
+| `docs/evaluation/live_mode_n6_20261115/load.log` | `971b9763` | 直接刪除 |
+| `docs/evaluation/live_mode_n6_20261115/n6_2cam_3fps_r1.latency.json` | `971b9763` | 直接刪除 |
+| `docs/evaluation/live_mode_n6_20261115/n6_2cam_3fps_r2.latency.json` | `971b9763` | 直接刪除 |
+| `docs/evaluation/live_mode_n6_20261115/n6_2cam_4fps_r1.latency.json` | `971b9763` | 直接刪除 |
+| `docs/evaluation/live_mode_n6_20261115/n6_2cam_4fps_r2.latency.json` | `971b9763` | 直接刪除 |
+| `docs/evaluation/live_mode_n6_20261115/n6_3cam_2fps_r1.latency.json` | `971b9763` | 直接刪除 |
+| `docs/evaluation/live_mode_n6_20261115/n6_3cam_2fps_r2.latency.json` | `971b9763` | 直接刪除 |
+| `docs/evaluation/live_mode_n6_20261115/n6_3cam_5fps_r1.latency.json` | `971b9763` | 直接刪除 |
+| `docs/evaluation/live_mode_n6_20261115/n6_3cam_5fps_r2.latency.json` | `971b9763` | 直接刪除 |
+| `docs/evaluation/live_mode_n6_20261115/npm_test.txt` | `971b9763` | 直接刪除 |
+| `docs/evaluation/live_mode_n6_20261115/run_side_by_side.png` | `971b9763` | 直接刪除 |
+| `docs/evaluation/live_mode_n6_20261115/shots.meta.json` | `971b9763` | 直接刪除 |
+| `docs/evaluation/live_mode_n6_20261115/switch_after_side_by_side.png` | `971b9763` | 直接刪除 |
+| `docs/evaluation/live_mode_n6_20261115/switch_before_side_by_side.png` | `971b9763` | 直接刪除 |
+| `docs/evaluation/live_mode_n6_20261115/walk_side_by_side.png` | `971b9763` | 直接刪除 |
+| `docs/evaluation/live_mode_people_grouping_20261117/SHA256SUMS.txt` | `8988440d` | 直接刪除 |
+| `docs/evaluation/live_mode_people_grouping_20261117/bench_after.json` | `8988440d` | 直接刪除 |
+| `docs/evaluation/live_mode_people_grouping_20261117/bench_before.json` | `8988440d` | 直接刪除 |
+| `docs/evaluation/live_mode_people_grouping_20261117/per_stream_review.json` | `8988440d` | 直接刪除 |
+| `docs/evaluation/live_mode_people_grouping_20261117/trace_ticks_27_34_after.txt` | `8988440d` | 直接刪除 |
+| `docs/evaluation/live_mode_spike_20261115/SHA256SUMS_local.txt` | `049cb825` | 直接刪除 |
+| `docs/evaluation/live_mode_spike_20261115/cpu_3cam_320_5fps.latency.json` | `5af38c2d` | 直接刪除 |
+| `docs/evaluation/live_mode_spike_20261115/cpu_3cam_640_5fps.latency.json` | `5af38c2d` | 直接刪除 |
+| `docs/evaluation/live_mode_spike_20261115/cpu_8cam_320_2fps.latency.json` | `5af38c2d` | 直接刪除 |
+| `docs/evaluation/live_mode_spike_20261115/side_by_side_cpu_3cam_320_5fps.png` | `5af38c2d` | 直接刪除 |
+| `docs/evaluation/live_mode_t1_20261115/SHA256SUMS_local.txt` | `049cb825` | 直接刪除 |
+| `docs/evaluation/live_mode_t1_20261115/t1_summary.json` | `2b14a84e` | 直接刪除 |
+| `docs/evaluation/live_mode_tracker_20261116/SHA256SUMS_gate.txt` | `3f406e5e` | 直接刪除 |
+| `docs/evaluation/live_mode_tracker_20261116/SHA256SUMS_replay.txt` | `3f406e5e` | 直接刪除 |
+| `docs/evaluation/live_mode_tracker_20261116/bench_final.json` | `3f406e5e` | 直接刪除 |
+| `docs/evaluation/live_mode_tracker_20261116/gate_t1_summary.json` | `3f406e5e` | 直接刪除 |
+| `docs/evaluation/live_schedule_20261117/receipt.json` | `341f57d4` | 直接刪除 |
+| `docs/evaluation/rule_vs_llm_20261120/SHA256SUMS.txt` | `6c318377` | 直接刪除 |
+| `docs/evaluation/rule_vs_llm_20261120/analyze_recorded.py` | `f48e3979` | 直接刪除 |
+| `docs/evaluation/rule_vs_llm_20261120/charts.py` | `6c318377` | 直接刪除 |
+| `docs/evaluation/rule_vs_llm_20261120/decision_point_candidates.png` | `f48e3979` | 直接刪除 |
+| `docs/evaluation/rule_vs_llm_20261120/llm_latency.png` | `f48e3979` | 直接刪除 |
+| `docs/evaluation/rule_vs_llm_20261120/lost_seconds_by_cause.png` | `6c318377` | 直接刪除 |
+| `docs/evaluation/rule_vs_llm_20261120/recorded_stats.json` | `f48e3979` | 濃縮後移除（重點併入主題 README） |
+| `docs/evaluation/vision_agent_20261120/fig_summary.png` | `b6e99c9d` | 直接刪除 |
+| `docs/evaluation/w1_frame_eval_20261120/fig_f1_by_stratum.png` | `7809aa13` | 直接刪除 |
+| `docs/evaluation/wp5_dp4_20261117/dry_run_report.json` | `92a4b0c7` | 直接刪除 |
+| `docs/evaluation/wp5_dp4_20261117/verification.json` | `92a4b0c7` | 直接刪除 |
+| `docs/history/ARTIFACT_LEDGER.md` | `ef71fc7b` | 解耦後刪除 |
+| `docs/history/CLEANUP_CANDIDATES_D138.md` | `1eba6b21` | 直接刪除 |
+| `docs/history/CLEANUP_GATE_D163.md` | `64f7aae6` | 直接刪除 |
+| `docs/history/COORDINATOR_HANDOFFS_20261025_20261127.md` | `54265f03` | 直接刪除 |
+| `docs/history/CQ37_LONG_TIMELINE_20261030.json` | `f9aa20b4` | 直接刪除 |
+| `docs/history/CQ42T_DEMO_CHECKERS_20261031.json` | `1caca21c` | 直接刪除 |
+| `docs/history/D78_ENGINEERING_20261026.json` | `50a506d5` | 直接刪除 |
+| `docs/history/P1_ENGINEERING_ACCEPTANCE_20261026.json` | `784a6e40` | 直接刪除 |
+| `docs/history/PHASE2_INTEGRATION_HARDENING.md` | `4271b2bd` | 直接刪除 |
+| `docs/history/PHASE2_INTEGRATION_VALIDATION.md` | `4271b2bd` | 直接刪除 |
+| `docs/history/PORTABLE_PACKAGE_20261026.json` | `875a33b1` | 直接刪除 |
+| `docs/history/Q1Q5_BASELINE_PREPARATION_RECEIPT_20261024.json` | `4f3cb8b6` | 直接刪除 |
+| `docs/history/Q1Q5_CONTRACT_B_ALIGNMENT_20261026.json` | `8b7e3669` | 直接刪除 |
+| `docs/history/Q1Q5_CONTRACT_B_LATEST_20261026.json` | `06f5da47` | 直接刪除 |
+| `docs/history/Q1Q5_LINKED_ACCEPTANCE_20261024.json` | `a8a38a74` | 直接刪除 |
+| `docs/history/Q1Q5_PLAYBACK_ACCEPTANCE_20261024.json` | `9be20ada` | 直接刪除 |
+| `docs/history/Q1Q5_R004_REVIEW_RETURN_20261025.json` | `927cc353` | 直接刪除 |
+| `docs/history/Q1Q5_RC3_RERECORD_PREPARATION_20261026.json` | `e057a5a5` | 直接刪除 |
+| `docs/history/Q1Q5_RC3_RERECORD_RESULTS_20261026.json` | `e057a5a5` | 直接刪除 |
+| `docs/history/Q1Q5_RC4_RERECORD_PREPARATION_20261027.json` | `e057a5a5` | 直接刪除 |
+| `docs/history/Q1Q5_RC5_RERECORD_RESULTS_20261027.json` | `cc7f5517` | 直接刪除 |
+| `docs/history/Q1Q5_REVIEW_CLOSEOUT_20261025.json` | `28653792` | 直接刪除 |
+| `docs/history/Q1Q5_REVIEW_FIXES_20261026.json` | `e8ff33c4` | 直接刪除 |
+| `docs/history/R004_FORMAL_CONTEXT_20261026.json` | `f159ac8e` | 直接刪除 |
+| `docs/history/R004_FORMAL_METADATA_STATUS_20261026.json` | `d3b83000` | 直接刪除 |
+| `docs/history/R004_GRAPH_CQ01_HASHES_20261027.json` | `fc36b916` | 直接刪除 |
+| `docs/history/R004_GRAPH_CQ01_HASHES_20261028.json` | `0c34287b` | 直接刪除 |
+| `docs/history/R004_GRAPH_RECEIPT_HASHES_20261027.json` | `d3b83000` | 直接刪除 |
+| `docs/history/R004_PREREVIEW_V2_PUBLICATION_20261024.json` | `9402c915` | 直接刪除 |
+| `docs/history/RESEARCH_TIMELINE.md` | `75f4bcd6` | 濃縮後移除（重點併入主題 README） |
+| `docs/history/STATUS.md` | `519e8744` | 直接刪除 |
+| `docs/history/YYIN_MAIN_PACK_20261028.json` | `41f3462d` | 直接刪除 |
+| `docs/history/YYIN_REVIEW_PACK_20261030.json` | `332a717b` | 直接刪除 |
+| `docs/history/branch_inventory_before_20261109.csv` | `75f4bcd6` | 直接刪除 |
+| `docs/history/p1_gap_diagnosis_20261027/frames.csv` | `0f8be9f2` | 直接刪除 |
+| `docs/history/p1_gap_diagnosis_20261027/summary.json` | `0f8be9f2` | 直接刪除 |
+| `docs/history/q1q5_ab_gap_20261025/frames.csv` | `c52cb90d` | 直接刪除 |
+| `docs/history/q1q5_ab_gap_20261025/gap-timing.svg` | `c52cb90d` | 直接刪除 |
+| `docs/history/q1q5_ab_gap_20261025/input-pins.json` | `c52cb90d` | 直接刪除 |
+| `docs/history/q1q5_ab_gap_20261025/topdown-projections.json` | `c52cb90d` | 直接刪除 |
+| `docs/history/q1q5_ab_gap_20261025/topdown-static.json` | `c52cb90d` | 直接刪除 |
+| `docs/history/q1q5_ab_gap_20261025/topdown.svg` | `c52cb90d` | 直接刪除 |
+| `docs/history/q1q5_ab_gap_20261025/verification.json` | `9be20ada` | 直接刪除 |
+| `docs/history/screenshots/d128_w_a5_core_screens_synthetic.png` | `54265f03` | 直接刪除 |
+| `docs/history/screenshots/d128_w_a5_search_wall_synthetic.png` | `54265f03` | 直接刪除 |
+| `docs/history/screenshots/d128_w_a5_tracking_topdown_synthetic.png` | `54265f03` | 直接刪除 |
+| `docs/index/CODE_DOC_MAP.md` | `1d481881` | 濃縮後移除（重點併入主題 README） |
+| `docs/index/CODE_DOC_MAP_DELTA_20261124.md` | `64f7aae6` | 直接刪除 |
+| `docs/index/CODE_DOC_MAP_INACTIVE.md` | `54265f03` | 直接刪除 |
+| `docs/index/DEMO_INDEX.md` | `1d481881` | 濃縮後移除（重點併入主題 README） |
+| `docs/index/LOCAL_DELETION_RECORD_20261130.md` | `68b0749e` | 濃縮後移除（重點併入主題 README） |
+| `docs/index/SWEEP_D319_PASS1_20261119.md` | `4faa5327` | 直接刪除 |
+| `docs/operations/AC7_B05_TRACK_HASH_20261127.md` | `32f764f7` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/ADJUDICATION_COLAB_PACK_20261116.md` | `0f1d5d11` | 直接刪除 |
+| `docs/operations/APIGUARD_CACHE_20261124.md` | `b1be1874` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/BRANCH_DELETE_LIST_20261130.md` | `df31fc99` | 直接刪除 |
+| `docs/operations/BROWSER_HEADLESS_20261118.md` | `c0498745` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/CODEX_W_SUPPORT_20261124.md` | `64f7aae6` | 直接刪除 |
+| `docs/operations/CQ41_REPLAY_LAUNCH_RECEIPT_20261102.json` | `660c8cd8` | 直接刪除 |
+| `docs/operations/CX_H6_8CAM_20261123.md` | `79a8d6d0` | 直接刪除 |
+| `docs/operations/D132_417_CROSS_CAMERA_HANDOFF.md` | `a3e526ad` | 解耦後刪除 |
+| `docs/operations/D134_445_MAC_INTEGRATION.md` | `a3e526ad` | 直接刪除 |
+| `docs/operations/D135_487_MAC_UI_ACCEPTANCE.md` | `a3e526ad` | 直接刪除 |
+| `docs/operations/D139_CLASS_COUNTS_COMPOSITION_20261108.json` | `fb490ceb` | 直接刪除 |
+| `docs/operations/DEMO_720_SCREENSHOT_REVIEW_20261124.md` | `7a390e4c` | 直接刪除 |
+| `docs/operations/DEMO_ACCEPTANCE_COMPOSITION_20261108.json` | `f1c28255` | 直接刪除 |
+| `docs/operations/DEMO_OWNED_DEPENDENCIES_20261108.md` | `e8ac32ad` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/DEMO_PY312_LOCK_SYNC_20261108.json` | `7e97c615` | 直接刪除 |
+| `docs/operations/DEMO_PY312_LOCK_SYNC_20261108.md` | `7e97c615` | 直接刪除 |
+| `docs/operations/DEMO_SCRIPT_ACCEPTANCE_V1.md` | `e07f44cc` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/DEMO_ZERO_COST_720_20261124.md` | `64f7aae6` | 直接刪除 |
+| `docs/operations/E3_CASES_20261122.md` | `26791730` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/E3_FIGURES_20261123.md` | `d717ba82` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/E3_REAPPEARANCES_20261122.md` | `20d7c691` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/E6_ARMS_DRYRUN_721.md` | `5a58cdbb` | 直接刪除 |
+| `docs/operations/E8B_VISPATROL_REPRO_20261129.md` | `c781a3d4` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/E8_HANDOFF_REPLAY_PREP_20261129.md` | `c2bdb180` | 直接刪除 |
+| `docs/operations/E8_VEGA_REPRO_20261129.md` | `c781a3d4` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/E8_VEGA_VISUAL_PATROL_DECISION_20261129.md` | `1fbbf7a9` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/EVENT_NAMES.md` | `16c796ee` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/F3_AGENT_TAKEOVER_657.md` | `ffe7add2` | 直接刪除 |
+| `docs/operations/FEAT5_UIF_INTEGRATION_20261103.json` | `3f81637b` | 直接刪除 |
+| `docs/operations/FEAT6_RESPONSE_V2_COMPOSITION_20261102.json` | `5f4ed678` | 直接刪除 |
+| `docs/operations/ISSUES_AND_FIXES_20261115.md` | `788c915d` | 直接刪除 |
+| `docs/operations/LIVE_AB_RECORDING_20261118.md` | `c8795deb` | 直接刪除 |
+| `docs/operations/LIVE_AGENT_675_20261123.md` | `4d60514e` | 直接刪除 |
+| `docs/operations/LIVE_AGENT_OFFLINE_20261124.md` | `7de93b93` | 直接刪除 |
+| `docs/operations/LIVE_COLOR_GATE_676_20261123.md` | `4d60514e` | 直接刪除 |
+| `docs/operations/LIVE_COLOR_GATE_EVIDENCE_20261124.md` | `97dad986` | 直接刪除 |
+| `docs/operations/LIVE_DETECTION_HANDOFF_20261117.md` | `11a3eace` | 直接刪除 |
+| `docs/operations/LIVE_ENTRY_D422_20261129.md` | `4ab69188` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/LIVE_MODE_AB_HANDOFF_20261129.md` | `77104c8b` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/LIVE_MODE_HANDOFF_20261116.md` | `85b37f2f` | 直接刪除 |
+| `docs/operations/LIVE_R2_ENTRY_VALIDATION_20261128.md` | `24f11e51` | 直接刪除 |
+| `docs/operations/LIVE_RELOCK_R2_PLAN_20261124.md` | `74dca6fb` | 直接刪除 |
+| `docs/operations/LIVE_SCHEDULE_HANDOFF_20261117.md` | `12e58b50` | 直接刪除 |
+| `docs/operations/LIVE_SHARED_STYLE_633_20261124.md` | `30023916` | 直接刪除 |
+| `docs/operations/LOCAL_CAMERA_EVENT_RESEARCH_HANDOFF.md` | `3d012ff9` | 直接刪除 |
+| `docs/operations/LOCAL_LAYOUT_D171.md` | `1d481881` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/N6_CEILING_D302_20261118.md` | `3c545fe5` | 直接刪除 |
+| `docs/operations/OFFICE_DEMO_LAUNCHER.md` | `e07f44cc` | 解耦後刪除 |
+| `docs/operations/POSTER_REVISION_PLAN_20261130.md` | `729693e2` | 直接刪除 |
+| `docs/operations/Q1Q5_DEMO_LAUNCH.md` | `1d481881` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/Q1Q5_LOCAL_TEST_SETUP.md` | `fa9a199a` | 直接刪除 |
+| `docs/operations/Q1Q5_P1_START.md` | `784a6e40` | 直接刪除 |
+| `docs/operations/Q1Q5_P1_WALKTHROUGH_CHECKLIST.md` | `6f70e601` | 直接刪除 |
+| `docs/operations/Q1Q5_QUERY_ALIAS_458_HANDOFF.md` | `38bb0aec` | 直接刪除 |
+| `docs/operations/Q1Q5_RC3_RERECORD.md` | `cc7f5517` | 直接刪除 |
+| `docs/operations/R004_EIGHT_CAMERA_DELIVERY_20261114.md` | `d045df11` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/RECORDED_8CAM_HANDOFF_PROJECTION_20261129.md` | `3c332731` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/RECORDED_WORKBENCH_FOLLOWUPS_20261129.md` | `9bfaefd4` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/RED_B1_DEMO_20261129.md` | `64f7aae6` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/REPRODUCE_LINUX_MACOS.md` | `1d481881` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/TEAM_EVAL_P1_C09_20261102.json` | `aaf660d7` | 直接刪除 |
+| `docs/operations/TEAM_EVAL_P1_INPUTS_20261102.json` | `5442e6f3` | 解耦後刪除 |
+| `docs/operations/VEGA_R1_RECORDED_WORKBENCH_AUDIT_20261129.md` | `4f78e29a` | 直接刪除 |
+| `docs/operations/WORKBENCH_3D_710_20261124.md` | `e008d715` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/WORKBENCH_RECORDED_ESTIMATE_20261118.md` | `18b074c9` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/WP5_COLAB_L4_README.md` | `710154e5` | 解耦後刪除 |
+| `docs/operations/WP5_DP4_HANDOFF_20261117.md` | `92a4b0c7` | 解耦後刪除 |
+| `docs/operations/WP5_PACKS_20261115.md` | `d131512a` | 濃縮後移除（重點併入主題 README） |
+| `docs/operations/YYIN_S2_V0_PILOT_20261102.md` | `5e8291c2` | 直接刪除 |
+| `docs/operations/q1q5_local_handoff_20261025/BASELINE_READINESS.md` | `1761c70f` | 直接刪除 |
+| `docs/operations/q1q5_local_handoff_20261025/CURRENT.md` | `1761c70f` | 直接刪除 |
+| `docs/operations/q1q5_local_handoff_20261025/DELIVERY_COMPOSITION.json` | `1761c70f` | 直接刪除 |
+| `docs/operations/q1q5_local_handoff_20261025/DEMO_V1_HANDOFF.md` | `1761c70f` | 直接刪除 |
+| `docs/operations/q1q5_local_handoff_20261025/HANDOFF_REQUIREMENTS.json` | `1761c70f` | 直接刪除 |
+| `docs/operations/q1q5_local_handoff_20261025/LOCAL_ARTIFACTS.json` | `1761c70f` | 解耦後刪除 |
+| `docs/operations/q1q5_local_handoff_20261025/README.md` | `1761c70f` | 直接刪除 |
+| `docs/specs/EPIC_D_AGENTIC_V1.md` | `c5d447fd` | 直接刪除 |
+| `docs/specs/REPORT_DELIVERABLE_SPEC.md` | `de76fe88` | 濃縮後移除（重點併入主題 README） |
+| `docs/specs/UI_REDESIGN_V1.md` | `546b3eeb` | 濃縮後移除（重點併入主題 README） |
+| `notebooks/agent_decision/colab_l4.ipynb` | `ca85b9fc` | 解耦後刪除 |
+| `report/agent-versus-rules/F5_PAPER_DRAFT.md` | `64f7aae6` | 濃縮後移除（重點併入主題 README） |
+| `report/agent-versus-rules/README.md` | `64f7aae6` | 直接刪除 |
+| `report/data/api_cost_summary.csv` | `d843a69d` | 解耦後刪除 |
+| `report/data/e6_formal_results.csv` | `11021c0d` | 濃縮後移除（重點併入主題 README） |
+| `report/data/e7_laya_results.csv` | `11021c0d` | 濃縮後移除（重點併入主題 README） |
+| `report/data/e8_r1_results.csv` | `5b605a51` | 濃縮後移除（重點併入主題 README） |
+| `report/figures/FIGURES.md` | `e8ac32ad` | 濃縮後移除（重點併入主題 README） |
+| `report/figures/e8_vega_r1/fig_e8v_cases.png` | `50f0821e` | 解耦後刪除 |
+| `report/figures/e8_vega_r1/fig_e8v_cases.svg` | `c09ec9e1` | 解耦後刪除 |
+| `report/figures/e8_vega_r1/fig_e8v_e3c2_timeline.png` | `50f0821e` | 解耦後刪除 |
+| `report/figures/e8_vega_r1/fig_e8v_e3c2_timeline.svg` | `c09ec9e1` | 解耦後刪除 |
+| `report/figures/e8_vega_r1/fig_e8v_latency.png` | `50f0821e` | 解耦後刪除 |
+| `report/figures/e8_vega_r1/fig_e8v_latency.svg` | `c09ec9e1` | 解耦後刪除 |
+| `report/figures/e8_vega_r2/fig_e8v_cases.png` | `1fbbf7a9` | 直接刪除 |
+| `report/figures/e8_vega_r2/fig_e8v_e3c2_timeline.png` | `1fbbf7a9` | 直接刪除 |
+| `report/figures/e8_vega_r2/fig_e8v_latency.png` | `1fbbf7a9` | 直接刪除 |
+| `report/figures/fig10_decision_flow.jpg` | `1d4ac038` | 解耦後刪除 |
+| `report/figures/fig10_decision_flow.png` | `1d4ac038` | 解耦後刪除 |
+| `report/figures/fig10_decision_flow_wide.jpg` | `978e8870` | 解耦後刪除 |
+| `report/figures/fig10_decision_flow_wide.png` | `978e8870` | 解耦後刪除 |
+| `report/figures/fig11_scenario_types.jpg` | `63062b81` | 解耦後刪除 |
+| `report/figures/fig11_scenario_types.png` | `63062b81` | 解耦後刪除 |
+| `report/figures/fig12_hard_case_summary.jpg` | `63062b81` | 解耦後刪除 |
+| `report/figures/fig12_hard_case_summary.png` | `63062b81` | 解耦後刪除 |
+| `report/figures/fig12_hard_case_summary_wide.jpg` | `5edd0c70` | 解耦後刪除 |
+| `report/figures/fig12_hard_case_summary_wide.png` | `5edd0c70` | 解耦後刪除 |
+| `report/figures/fig1_e3_e5_summary.jpg` | `9dc0e53c` | 解耦後刪除 |
+| `report/figures/fig1_e3_e5_summary.png` | `f51b1882` | 解耦後刪除 |
+| `report/figures/fig2_five_way_comparison.jpg` | `5b605a51` | 解耦後刪除 |
+| `report/figures/fig2_five_way_comparison.png` | `5b605a51` | 解耦後刪除 |
+| `report/figures/fig3_latency_breakdown.jpg` | `9dc0e53c` | 解耦後刪除 |
+| `report/figures/fig3_latency_breakdown.png` | `f51b1882` | 解耦後刪除 |
+| `report/figures/fig8_e6_formal_results.jpg` | `9dc0e53c` | 解耦後刪除 |
+| `report/figures/fig8_e6_formal_results.png` | `f51b1882` | 解耦後刪除 |
+| `report/figures/fig9_system_architecture.jpg` | `bd2e69ef` | 解耦後刪除 |
+| `report/figures/fig9_system_architecture.png` | `bd2e69ef` | 解耦後刪除 |
+| `report/figures/fig9_system_architecture_wide.jpg` | `978e8870` | 解耦後刪除 |
+| `report/figures/fig9_system_architecture_wide.png` | `978e8870` | 解耦後刪除 |
+| `report/figures/sample_placeholder_input.json` | `8137b263` | 解耦後刪除 |
+| `report/slides/slides/amidst-q1q5/assets/fig10_decision_flow_wide.svg` | `978e8870` | 解耦後刪除 |
+| `report/slides/slides/amidst-q1q5/assets/fig11_scenario_types.svg` | `63062b81` | 解耦後刪除 |
+| `report/slides/slides/amidst-q1q5/assets/fig12_hard_case_summary_wide.svg` | `5edd0c70` | 解耦後刪除 |
+| `report/slides/slides/amidst-q1q5/assets/fig9_system_architecture_wide.svg` | `978e8870` | 解耦後刪除 |
+| `report/slides/slides_print.html` | `729693e2` | 解耦後刪除 |
+| `report/video/live_trial_report_20261129.json` | `3e5eb78f` | 濃縮後移除（重點併入主題 README） |
+| `report/video/record_live.mjs` | `3e5eb78f` | 直接刪除 |
+| `scripts/check_demo_rehearsal.py` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |
+| `scripts/check_demo_script.py` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |
+| `scripts/demo_record_checks.py` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |
+| `scripts/research/experiment_env.py` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |
+| `tests/fixtures/demo_rehearsal/SYNTHETIC/checklist.SYNTHETIC.json` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |
+| `tests/fixtures/demo_rehearsal/SYNTHETIC/fallback-not-rehearsed.SYNTHETIC.json` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |
+| `tests/fixtures/demo_rehearsal/SYNTHETIC/missing-item.SYNTHETIC.json` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |
+| `tests/fixtures/demo_rehearsal/SYNTHETIC/pass-without-evidence.SYNTHETIC.json` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |
+| `tests/fixtures/demo_rehearsal/SYNTHETIC/positive.SYNTHETIC.json` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |
+| `tests/q1q5/test_check_demo_rehearsal.py` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |
+| `tests/unit/research/test_experiment_env.py` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |

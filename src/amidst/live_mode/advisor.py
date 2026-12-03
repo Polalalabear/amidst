@@ -206,8 +206,8 @@ class LiveDecider:
         self.mode, self.advisor, self.people = mode, advisor, people
         self.gate, self.keep, self.lost_n, self.max_c, self.recheck, self.show = gate_m, lock_keep_s, lost_ticks_before_ask, max_candidates, recheck_s, fallback_show_s
         # With a single candidate the model tends to say "yes": in the first live runs all 10 wrong answers were
-        # one-candidate questions where the target was absent, while 16 of 16 two-candidate questions were right
-        # (docs/evaluation/LIVE_MODE_ADVISOR_20261116.md). So a question needs at least two candidates by default.
+        # one-candidate questions where the target was absent, while 16 of 16 two-candidate questions were right.
+        # So a question needs at least two candidates by default.
         self.lost_min = lost_min_candidates
         # "lock": keep following the chosen track id. "reseed": move the rule tracker onto the chosen person once and
         # let the rule carry on (no id is trusted beyond the moment the answer is applied).

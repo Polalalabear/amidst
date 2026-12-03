@@ -40,7 +40,7 @@ const receipt = {issue:555, tested_code_head:'f6d7e8ff5fabab317026e9c33aa26facc2
     reason:'pytest basetemp was inside repository but recording/freeze fixtures require outside-repo output; rerun with checkout-external AMIDST_ARTIFACTS'},
   artifacts:{manifest:'$AMIDST_ARTIFACTS/cx555-20261117/MANIFEST.json',sha256:sha(manifest),
     result_sha256:sha(read('RESULT.txt')),file_count:files.length,total_bytes:files.reduce((n,f)=>n+f.bytes,0),
-    regeneration:'DEMO_8785_UPDATE_PLAN_20261117.md; logs and screenshots not guaranteed byte-identical; expires after 24h'},
+    regeneration:'historical #555 plan at 1f0d65185d2c775f518e2d08dfa0dffec60a18ea:docs/archive/operations/DEMO_8785_UPDATE_PLAN_20261117.md; logs and screenshots not guaranteed byte-identical; expires after 24h'},
   not_verified:['native Windows PowerShell (not installed)','pin approval or 8785 restart','new UI design adoption','paid API','physical/identity acceptance'],
   source_range:read('commit-range.txt').toString().trim().split('\n'),
 };

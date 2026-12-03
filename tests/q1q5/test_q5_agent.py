@@ -12,7 +12,7 @@ from amidst.q1q5.llm_provider import FakeProvider
 from amidst.q1q5.q5_agent import AgentController, AgentSettings, RecordedProvider, ReplayMismatch
 from amidst.q1q5.store import canonical_hash
 
-TEMPLATE=(Path(__file__).resolve().parents[2]/'configs/q1q5/prompts/q5_agent_v1.txt').read_text()
+TEMPLATE='SYNTHETIC Q5 v1 test. Respond with one JSON tool call or decision.'
 MODEL='qwen2.5:7b-instruct';DIGEST='a'*64
 
 

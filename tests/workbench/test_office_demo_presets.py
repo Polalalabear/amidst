@@ -446,13 +446,22 @@ def test_quality_hash_error_is_not_downgraded(live, monkeypatch):
         backend.load_scene(original.root, json.loads(backend.DEFAULT_CONFIG.read_text()))
 
 
-def test_person_split_preset_uses_pinned_config_and_d18_defaults(live):
+def test_person_split_preset_uses_pinned_config_and_d18_defaults(live, tmp_path):
     assets = Path(os.environ["OFFICE_TEST_ASSETS"])
-    catalog = backend.load_presets(
-        REPO / "configs/office_demo_presets_person_v1.json",
-        evidence_repo(assets),
-        assets,
-    )
+    presets = json.loads(backend.DEFAULT_PRESETS.read_text())
+    presets["presets"].append({
+        "scene_id": "blender-office-person",
+        "label": "Office person (synthetic preset)",
+        "description": "Opt-in person test preset",
+        "fixture": "configs/office_demo_office_person_fixture_v1.json",
+        "bundle_root": "assets",
+        "bundle": "data/engineering/office_person_20261016_v1/office",
+        "perception_version": "rgb-mask-contact-v2",
+        "hypothesis_binding": "configs/office_person_hypothesis_binding_v1.json",
+    })
+    preset_path = tmp_path / "person_presets.json"
+    preset_path.write_text(json.dumps(presets), encoding="utf-8")
+    catalog = backend.load_presets(preset_path, evidence_repo(assets), assets)
     assert list(catalog) == ["blender-office", "blender-contact-control", "blender-office-person"]
     person = catalog["blender-office-person"]
     fixture = json.loads((REPO / "configs/office_demo_office_person_fixture_v1.json").read_text())

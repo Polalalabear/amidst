@@ -1,6 +1,6 @@
 """Build the E7 Colab upload pack for the old E3 16 segments (#732 G5, D385/D392/D396).
 
-Spec: docs/evaluation/E7_COLAB_UPLOAD_PACK_SPEC_V1.md. Runs on the Mac only.
+Spec: docs/evaluation/agent-versus-rules/README.md. Runs on the Mac only.
 
 Layout written to --out:
   requests/e3_16_segments.jsonl   inference-only requests (detections + frame paths; no GT)

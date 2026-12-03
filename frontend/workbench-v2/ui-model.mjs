@@ -1,4 +1,4 @@
-// Pure model for the redesigned front desk (docs/specs/UI_REDESIGN_V1.md). No DOM, no network.
+// Pure model for the redesigned front desk (docs/agents/WORKBENCH_V2_Q1Q5_DESIGN.md). No DOM, no network.
 // Everything here derives from the existing API responses / view models; a number with no measured source is
 // reported as null so the view can print 尚未量測 (never an example value).
 
