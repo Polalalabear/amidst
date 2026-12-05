@@ -4,6 +4,15 @@
 
 維持四次轉場。主講 520 秒、影片 90 秒，正篇共 **10:10**。加設備與轉場緩衝 90 秒，預定 **11:40** 收尾，另有 20 秒餘裕。問答獨立 8:00。下列累計時間從 P1 起算，設備緩衝另計。 [配速規格](https://github.com/Polalalabear/amidst/pull/935)
 
+## 本日優先上版頁
+
+- **P03、P15／A4、A8、A10。** 模型結果、時序、分母及成本同列容易混讀。P03 圖帶標可見 5,450、盲區 1,608、全片 7,058。P15 只放同 28 段的 B1→OpenAI 兩項指標和 E 集延遲。Vega、Qwen、歷史縮放與各自證據留附錄，A4 成本列三個口徑。
+- **P06／A1、A12。** 候選影片量、實際節時與正式 gate 各有證據。核對影片字幕的候選 SHA，A1 圖例寫「候選鏡頭秒」，真人數字留待計時及盲標。A12 分列 `f8381a10` 的 gate 和 `9031c2cc` 的合成回歸。
+- **P08／A2、A10。** 早期 E8 的 Qwen 與當日 T4 實答容易混用。P08 圖腳明列歷史 E8 r1，A10 分列 L4 160 對及 T4 1,792 對。
+- **P12–P13、P17。** 整片錯鎖改善會遮住換鏡退步，或讓失聯全被歸到偵測。P12 並排 24/53→32/53 和 11/32→8/32，P13 三段標 246、114、917 共 1,277 格，P17 逐一回答 P02 的查找、抗錯與時序。
+
+當日其他交付與尚未驗證的範圍查[全日小結](Q1Q5_RESEARCH_ACCEPTANCE_20261205.md#12-月-5-日全日小結)。
+
 ## 正篇，每頁可直接採用
 
 ### P01 · 15 秒 · 00:15｜Agent AI 驅動之智慧監控數位孿生系統
@@ -18,7 +27,7 @@
 
 ### P03 · 35 秒 · 01:25｜追蹤評分分開計可見時段與盲區
 
-- 舊 P6。用八鏡牆 `shot_eight_cameras.jpg` 和一條等比例時間帶「可見 5,450 格」「盲區 1,608 格」，共 7,058 格，每格 0.2 秒，28 段、16 家族。可見帶標跟對／錯人（含錯鏡）／失聯，盲區標誤鎖。全片錯鎖率是兩類錯鎖格數除以 7,058。片角 `UNCONFIRMED`。
+- 舊 P6。用八鏡牆 `shot_eight_cameras.jpg` 和一條等比例時間帶「可見 5,450 格」「盲區 1,608 格」，共 7,058 格，每格 0.2 秒，28 段、16 家族。可見帶標跟對／錯人（含錯鏡）／失聯，盲區標誤鎖。圖例註跟對率以可見格、盲區誤鎖率以盲區格、全片錯鎖率以全片格為分母。片角 `UNCONFIRMED`。
 - 台詞「研究主表共有 28 段。目標可見時，我們看系統跟對、跟錯，或沒有顯示。所有鏡頭都看不到時，另算誤鎖。把兩種錯鎖加起來、除以全片格數，就是全片錯鎖率。輸出保留來源，人物身分仍未確認。」 [固定評分分母](https://github.com/Polalalabear/amidst/blob/7451957da8e5d8ae8da768c223af41a3acff1718/docs/engineering/OPENAI_FULL_950.md)
 
 ### P04 · 10 秒 · 01:35｜價值一｜從一句話查詢到原始影格
@@ -33,7 +42,7 @@
 ### P06 · 90 秒 · 03:45｜預錄操作｜查詢、選框、換鏡、回查證據
 
 - 舊 P7。合成 B4-1-8CAM／B1。片內 0:00–0:20 輸入及確認條件，0:20–0:40 選框定位，0:40–1:05 顯示來源 28.8 秒從 `CAM_W1` 切到 `CAM_R101_IN`，1:05–1:30 點事件回來源影格及 GAP。片內秒數是剪輯位置，來源時間以工作台時鐘為準。首秒字幕「請看查詢條件、換鏡事件和證據回查」。準備 #918 的三張操作圖備用。
-- 台詞或字幕「先確認查詢條件，在候選畫面選框啟動追蹤。換鏡後點事件，就能回到來源影格。」既有示範交付為 3 分鐘，90 秒輸出仍待簡報端剪輯與試播。若採 #963，字幕標「預錄 B1 候選 f8381a10」。正式 gate 24/24，尚待核准啟用。E6-S03 研究重播放 A12。 [既有 3 分鐘示範 #838](https://github.com/Polalalabear/amidst/pull/838) · [B4 換鏡 #826](https://github.com/Polalalabear/amidst/pull/826) · [候選 #963](https://github.com/Polalalabear/amidst/pull/963) · [現行 pin](../operations/DEMO_8785_PIN.md)
+- 台詞或字幕「先確認查詢條件，在候選畫面選框啟動追蹤。換鏡後點事件，就能回到來源影格。」既有示範交付為 3 分鐘，90 秒輸出仍待簡報端剪輯與試播。採 #963 固定素材時字幕標「預錄 B1 候選 f8381a10」，24/24 正式 gate 對應此版。`9031c2cc` 已驗合成回歸，該版正式 gate 尚未重跑。候選減量與真人節時放 A1，E6-S03 研究重播放 A12。 [既有 3 分鐘示範 #838](https://github.com/Polalalabear/amidst/pull/838) · [B4 換鏡 #826](https://github.com/Polalalabear/amidst/pull/826) · [候選 #963](https://github.com/Polalalabear/amidst/pull/963) · [現行 pin](../operations/DEMO_8785_PIN.md)
 
 ### P07 · 10 秒 · 03:55｜價值二（上）｜單格看得準，連續追蹤會怎樣？
 
@@ -41,7 +50,7 @@
 
 ### P08 · 45 秒 · 04:40｜看圖可補單格漏框，直接採納仍可能追錯
 
-- 舊 P10、P12。拆成兩小圖。左為 W1 F1，規則 0.523、看圖可自畫框 0.957、看圖只選框 0.770、無圖 0.272。標「A4-1/B4-1，422 格分層，terra K＝3 多數決」。右為 E8 r1 探索性直接採納，B1 75.34%、Laya typed L2 53.89%、歷史 Qwen 3B L2 56.17%、7B L3 59.80%。標「28 段整段跟對率，Qwen 未完成實測時延閉迴路」。原 `fig12_hard_case_summary_wide.svg` 移 A2。
+- 舊 P10、P12。拆成兩小圖。左為 W1 F1，規則 0.523、看圖可自畫框 0.957、看圖只選框 0.770、無圖 0.272。標「A4-1/B4-1，422 格分層，terra K＝3 多數決」。右為 E8 r1 探索性直接採納，B1 75.34%、Laya typed L2 53.89%、歷史 Qwen 3B L2 56.17%、7B L3 59.80%。標「歷史 E8 r1，28 段整段跟對率，該組 Qwen 未完成實測時延閉迴路」。原 `fig12_hard_case_summary_wide.svg` 移 A2，當日 Qwen T4 全量另見 A10。
 - 台詞「在兩段預錄、422 個分層影格裡，看圖而且能自己畫框的模型，把單格 F1 從 0.523 提高到 0.957。但 E8 把特定模型回覆直接交給原追蹤器時，這幾組整段回放都低於 B1。兩邊有各自的任務與分母，接著看早期整段表現下降的原因。」 [W1](../evaluation/W1_FRAME_EVAL_20261120.md#3b-多數決版本主結果預先登記的做法) · [E8 r1](../operations/E8_COLAB_R1_ANALYSIS_20261128.md) · [D424 複核](../operations/E8_R1_INDEPENDENT_20261129.md)
 
 ### P09 · 40 秒 · 05:20｜早期直接覆寫會丟掉晚答，也會延續錯答
@@ -72,10 +81,10 @@
 
 - 維持 #935 純轉場。台詞「最後看兩個工程數字：模型回答要等多久，以及回查允許多等幾秒時，會得到什麼。」
 
-### P15 · 45 秒 · 08:40｜低延遲實答已測，空間先驗要逐設定驗證
+### P15 · 45 秒 · 08:40｜同批回放中，OpenAI 組全片錯鎖由 17.53% 降至 11.28%
 
-- 新圖兩欄。左 #951「1,792 對有效實答，E 集 API 延遲 p50 2.10 秒、p95 3.23 秒」，下標「校準＋DT，回放全片錯鎖 11.28%」。右把兩條開／關空間先驗線分開標。#957 固定 N5 詢問跟對 76.86→76.44%，#956 Vega-U 78.97→74.24%。圖腳「28 段，τ＝0.2，兩套回答與詢問時序」。其他比較放 A8。Tracklet 兩臂及發問數移 A7，四路同圖與 OSNet 延遲移 A10。
-- 台詞「我們收集了 1,792 對有效低延遲 OpenAI 回覆，追蹤用 E 集的 API 中位數約 2.1 秒。空間先驗依鏡頭連通與位移調權重。在固定發問的歷史 OpenAI 組，跟對幾乎持平；Vega 的回放掉了約 4.7 點。不同發問和回答時序會影響結果，因此在未見場景要重驗。」 [全量實答 #951](https://github.com/Polalalabear/amidst/blob/7451957da8e5d8ae8da768c223af41a3acff1718/docs/engineering/OPENAI_FULL_950.md) · [固定發問 #957](https://github.com/Polalalabear/amidst/blob/35fbc9169f83d3057f5eb3f720287d9cc6fa9373/docs/operations/TRACKER_AGENT_DT_FACTORIAL_20261205.md) · [Vega 退化 #956](https://github.com/Polalalabear/amidst/blob/b209e9d84ada1d6ab1a6410832fe315d00f1bf9b/docs/operations/TRACKER_VEGA_DT_DIAGNOSIS_20261205.md)
+- 正篇只畫 B1 → #951 OpenAI（校準＋DT）兩項同批比較。以雙列大字標「跟對 75.34% → 76.57%」「全片錯鎖 17.53% → 11.28%」。圖腳「28 段、τ＝0.2，模型到達採實測 API 回覆的離線回放；跟對／全片錯鎖分母 5,450／7,058 格，盲區 1,608 格」。側標「1,792 對有效實答，E 集 API p50 2.10 秒、p95 3.23 秒」。空間先驗消融、Vega 與 Qwen 比較放 A8／A10。
+- 台詞「同一批 28 段，以量到的 OpenAI 回覆時間做離線回放。跟對從 75.34% 到 76.57%，全片錯鎖從 17.53% 到 11.28%。追蹤用 E 集的 API 中位數約 2.1 秒。空間先驗用鏡頭連通和位移調權重，效果隨回答來源及排程變化，附錄有各組對照。」 [全量實答 #951](https://github.com/Polalalabear/amidst/blob/7451957da8e5d8ae8da768c223af41a3acff1718/docs/engineering/OPENAI_FULL_950.md)
 
 ### P16 · 45 秒 · 09:25｜回查可等待未來畫面，固定延遲提高跟對
 
@@ -85,24 +94,24 @@
 ### P17 · 45 秒 · 10:10｜可回查的工作台、經比較的追蹤、分開驗證的時序
 
 - 舊 P20 轉場刪除，P21、P22、P23 合成。「預錄工作台能回查來源」「研究追蹤可減少部分錯鎖」「當下與回查分別驗證」。限制一行「合成場景探索性評估／真人節時待量測／身分未確認」。
-- 台詞「我們交付了可操作、能回查來源的預錄工作台。研究顯示，把模型放到證據層，能在部分設定下降低錯鎖。下一步是在未參與調整的場景固定發問和到達條件再驗。真人是否節時，則由獨立計時和盲標回答。謝謝各位教授，歡迎提問。」 [研究入口](Q1Q5_RESEARCH_ACCEPTANCE_20261205.md) · [查找效率 #961](https://github.com/Polalalabear/amidst/pull/961)
+- 台詞「第一，預錄工作台能從查詢回到來源，候選看片量已量到，真人節時另用計時與盲標。第二，部分研究設定減少錯鎖，重取得與換鏡仍各有代價。第三，API 到達時間和延後回查的效益各有收據。下一步用未參與調整的合成場景固定條件再驗。謝謝各位教授，歡迎提問。」 [研究入口](Q1Q5_RESEARCH_ACCEPTANCE_20261205.md) · [查找效率 #961](https://github.com/Polalalabear/amidst/pull/961)
 
 ## 附錄與 8 分鐘問答
 
 | 頁 | 來源頁與處置 | 放上版的證據與翻頁問題 |
 | --- | --- | --- |
-| A1 | 舊 A1，重寫 Q1–Q3 驗收與搜尋效益 | 三步畫面「辨識條件→確認→檢索回查」。歷史 Q1 4/4 檢索題對凍結索引，Q2 3/3 種子集合，Q3 14/20 符合原預期狀態。新版 #961 的語句與結構式條件 8/9 同送出，Q1 200.8／648.0 鏡頭秒（縮減 69.01%）、Q2 99.8／320.0（縮減 68.81%），八題均 `PARTIAL`。教授問「省多少人力？」答「目前量到候選待看片量；真人節時、首正順位及漏查尚待四份真人計時與兩份獨立盲標。」 [功能驗收 #720](../evaluation/Q1Q3_FUNCTIONAL_20_20261124.md) · [效率 #961](https://github.com/Polalalabear/amidst/blob/5a85f560c543fbbeb8650687d768a74e7aa5be8a/docs/evaluation/Q1Q3_SEARCH_EFFICIENCY_20261205.md) |
+| A1 | 舊 A1，重寫 Q1–Q3 驗收與搜尋效益 | 三步畫面「辨識條件→確認→檢索回查」。歷史 Q1 4/4 檢索題對凍結索引，Q2 3/3 種子集合，Q3 14/20 符合原預期狀態。新版 #961 的語句與結構式條件 8/9 同送出。圖列「5 組 Q1：候選 200.8／視窗總量 648.0 鏡頭秒（縮減 69.01%）」「3 組 Q2：候選 99.8／視窗總量 320.0 鏡頭秒（縮減 68.81%）」，8 組均 `PARTIAL`。教授問「省多少人力？」答「目前量到候選看片量。真人節時、首正順位及漏查待四份真人計時與兩份獨立盲標。」 [功能驗收 #720](../evaluation/Q1Q3_FUNCTIONAL_20_20261124.md) · [效率 #961](https://github.com/Polalalabear/amidst/blob/f0fd567e63fbc49b729c339e6e6affd1d0a6e340/docs/evaluation/Q1Q3_SEARCH_EFFICIENCY_20261205.md) |
 | A2 | 舊 A2–A4、P12、P13，合併但各用分面 | 旁列 W1 422 影格、E3/E5 16 段、E6 新 12 段、E7 16 段、E8 r1 單點 116 和整段 7,058 格、E8b 3 段和 119 個 ≥2 候選巡檢輪。舊 Qwen 分母與限制見下。 [逐題證據](../evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md) |
 | A3 | 舊 A5、A7、P18，加 #920、#930、#958 | 先畫 28 段全段和 26 段起追後雙面板，切換時顯示分母 5,450→5,204 可見格。τ＝0.5 的 N3-L 68.11→71.33%，B1 75.34→78.90%。獨立放 #930 τ＝0.2 的 80.42→84.22%。事件小表（B1→N3-L τ＝0.5）列正確鏡頭 21/32→25/32、相符切鏡 11/32→12/32、重取得 24/53→30/53，多切 6→9 次；這些是 E3/E6 的 3 秒觀察窗。並列 #966 的實答六臂與 #968 的九組確認；#968 最接近的一組保留 32/53、相符換鏡 8→9/32、錯鎖 11.28→10.60%，跟對 76.57→73.91% 仍超容忍幅。原同覆蓋率圖保留 B1/N3-L 87.30%，以所有顯示格（含盲區顯示）為分母的正確率 76.83%／82.22%，盲區誤鎖 36.44%／25.43%；N3-L 比較點為插值。 [#966](https://github.com/Polalalabear/amidst/blob/f191d7351019f817ba0af2c96310dd83dcf781d4/docs/operations/TRACKER_Q5_SEED_AND_OPENAI_20261205.md) · [#968](https://github.com/Polalalabear/amidst/blob/7eb45b37ffbfd1863a90b3ad7d12bff2a1f00e5b/docs/operations/TRACKER_Q5_DISPLAY_CONFIRMATION_20261205.md) · [同覆蓋率 #916](https://github.com/Polalalabear/amidst/blob/06a2aaf02ba803b24bc1fb5ad91025d12442b44c/docs/evaluation/TRACKER_PARETO_REID_LAT_20261205.md) · [起追後 #920](https://github.com/Polalalabear/amidst/blob/4c0dd29bc5c496423caea64113b6d1719e3b01b0/docs/evaluation/TRACKER_POST_ACQ_SLICE_20261205.md) · [平滑 #930](https://github.com/Polalalabear/amidst/pull/930) · [事件 #958](https://github.com/Polalalabear/amidst/blob/f0d7de17ab424e50ec4bdc1c27dc477b3c6f8d55/docs/operations/TRACKER_Q5_EVENT_AUDIT_20261205.md) |
-| A4 | 舊 A6，加配對統計及成本 | #917 雲端加在本機上的兩類錯鎖和差 −56.8 秒，95% CI [−131.2, −0.2]；跟對差 +1.83 pp 的 CI 含零。#957 τ＝0.2 跟對交互作用 +1.56 pp [−3.39, +7.81]、全片錯鎖 −0.09 pp [−4.67, +3.71]。以劇本家族配對重抽，結果限於既有合成場景；E6 的預先檢定與顯著性另列。#951 有效回答（含沿用）USD 1.025589，本次新增守門帳本 USD 0.939650，包含三筆未送出的保守占額。 [消融](https://github.com/Polalalabear/amidst/pull/917) · [固定排程](https://github.com/Polalalabear/amidst/pull/957) · [全量帳本](https://github.com/Polalalabear/amidst/pull/951) |
+| A4 | 舊 A6，加配對統計及成本 | #917 雲端加在本機上的兩類錯鎖和差 −56.8 秒，95% CI [−131.2, −0.2]；跟對差 +1.83 pp 的 CI 含零。#957 τ＝0.2 跟對交互作用 +1.56 pp [−3.39, +7.81]、全片錯鎖 −0.09 pp [−4.67, +3.71]。以劇本家族配對重抽，結果限於既有合成場景；E6 的預先檢定與顯著性另列。#951 新收 1,632 對有效回答 USD 0.934484，含沿用的全量有效回答 USD 1.025589。新增 ApiGuard 帳本 USD 0.939650，含三筆未送出的保守占額。 [消融](https://github.com/Polalalabear/amidst/pull/917) · [固定排程](https://github.com/Polalalabear/amidst/pull/957) · [全量帳本](https://github.com/Polalalabear/amidst/pull/951) |
 | A5 | 舊 P16 | N6 S3 的 2×4 矩陣保留，同時附改善集中於 3–4／16 家族，零樣本 OSNet AUC 0.625（T/A）、0.743（T/B）。用同一圖回答「為什麼避免所有候選都介入？」 [#914](https://github.com/Polalalabear/amidst/pull/914) · [#920 圖](https://github.com/Polalalabear/amidst/blob/4c0dd29bc5c496423caea64113b6d1719e3b01b0/report/figures/fig_n6s3_and_reid_lat.svg) |
 | A6 | 舊 P19、舊 A9 各一部 | 「固定 N3 理想回答」與「凍結框可達上界」兩張卡。加下節種子、取得前及問間失聯，數值各標分母。用 #965 圖展示全部條件界與各臂類別，包括 P13 的 480 個失聯中有 478 格在固定原上一鏡時仍有正確選項。#906 的網格是模擬通道掃描。巢狀框去重的負面結果留備查。 [#906](https://github.com/Polalalabear/amidst/pull/906) · [失聯分解](../evaluation/TRACKER_LOST_DECOMP_MULTICAM_20261201.md) · [固定框診斷 #965](https://github.com/Polalalabear/amidst/blob/14d88b3b68d8f74e36eb168513e257f1fba20ebe/docs/operations/TRACKER_COVERAGE_CEILING_20261205.md) · [#903](https://github.com/Polalalabear/amidst/pull/903) |
 | A7 | #935 新頁，補 Tracklet 兩臂 | τ＝0.5 去重臂發問 1,375→508（−63.05%）、失聯少 28.0 秒、合計錯鎖 98.8→130.0 秒（全片錯鎖 7.00→9.21%）。證據延續未啟用去重臂的發問是 1,296、失聯 289.4→207.8 秒、跟對 68.11→74.39%、合計錯鎖到 130.4 秒。兩個錯鎖差區間均含零。附 ByteTrack 兩階段比較與低分框定義。 [Tracklet #932](https://github.com/Polalalabear/amidst/pull/932) |
-| A8 | #935 新頁，補 DT 機制 | 一張有向圖與速度權重，最低 0.05。#929 重選發問組的 79.69%／8.46% 是點估計，開 DT 跟對差 +2.83 pp 的區間含零。#957 固定發問版及 #956 的逐格 anchor 退化與它各用原設定。 [#929](https://github.com/Polalalabear/amidst/pull/929) · [#956](https://github.com/Polalalabear/amidst/pull/956) · [#957](https://github.com/Polalalabear/amidst/pull/957) |
+| A8 | #935 新頁，補 DT 機制 | 一張有向圖與速度權重，最低 0.05。#929 重選發問組的 79.69%／8.46% 是點估計，開 DT 跟對差 +2.83 pp 的區間含零。同 28 段、τ＝0.2，#957 固定 N5 詢問的跟對率為 76.86%→76.44%。#956 的 Vega-U 校準開 DT，跟對／全片錯鎖由 78.97%／12.64% 變成 74.24%／11.75%。各組以原回答與時序作圖。 [#929](https://github.com/Polalalabear/amidst/pull/929) · [#956](https://github.com/Polalalabear/amidst/pull/956) · [#957](https://github.com/Polalalabear/amidst/pull/957) |
 | A9 | #935 新頁，用 #945 第一張圖 | `fig_robustness_lofo_compact.svg`。指定 20% 擾動掉框下，B1 59.87%，N3-L τ＝0.2 為 68.50%。同資料庫 16 折每次留一家族選門檻後為 77.80% 跟對／12.57% 全片錯鎖。圖說改「同庫留家族驗門檻」，可直接回答外推限制。 [擾動 #936](https://github.com/Polalalabear/amidst/pull/936) · [圖 #945](https://github.com/Polalalabear/amidst/blob/23b823f219c20607d4cfa682b069f451d3f77872/report/figures/fig_robustness_lofo_compact.svg) |
-| A10 | #935 新頁，用 #945 第二張圖 | `fig_vlm_4way_calibration.svg`，標歷史 160 同題、Colab L4。OpenAI 的 0.0% 是高信心非目標誤判，舊 Qwen 47.5%／Vega 100% 是原始類別。兩者用不同標示，避免共用一個誤判率圖例。全量 #951 與 #946 另分面，Qwen 的新 1,792 對來自 T4。盲區改善與整段差值的區間分開，見 [#946 Qwen 全量 JSON](https://github.com/Polalalabear/amidst/blob/142d060479552c60c29b5e8a0e2dc187a031b46a/report/tracker/data/calibrated-open-vlm-qwen25vl/summary.json)。實測 OSNet 為 Mac M3 CPU p50 90.9／238.8 ms（單／三候選），Vega 全量為 Tesla T4。 [原圖](https://github.com/Polalalabear/amidst/blob/23b823f219c20607d4cfa682b069f451d3f77872/report/figures/fig_vlm_4way_calibration.svg) · [同題 160 對](https://github.com/Polalalabear/amidst/blob/3b7359095175902b8d43007ef0404dd0abb443f8/docs/evaluation/PROPB_COLAB_160_HEAD_TO_HEAD_20261205.md) · [#951](https://github.com/Polalalabear/amidst/pull/951) |
+| A10 | #935 新頁，用 #945 第二張圖 | `fig_vlm_4way_calibration.svg`，標歷史 160 同題、Colab L4。OpenAI 的 0.0% 是高信心非目標誤判，舊 Qwen 47.5%／Vega 100% 是原始類別。兩者用不同標示，避免共用一個誤判率圖例。全量 #951 與 #946 另分面。Qwen T4 1,792 對的校準＋DT 回放為跟對 78.50%、全片錯鎖 9.51%。與 B1 的差值區間均含零，盲區誤鎖差 −19.96 pp（95% CI [−25.29, −3.77]）。另標 #940 歷史延遲縮放的 B1 75.34%／17.53% → 79.03%／9.63%。固定證據見 [#946 Qwen 全量 JSON](https://github.com/Polalalabear/amidst/blob/142d060479552c60c29b5e8a0e2dc187a031b46a/report/tracker/data/calibrated-open-vlm-qwen25vl/summary.json)。實測 OSNet 為 Mac M3 CPU p50 90.9／238.8 ms（單／三候選），Vega 全量為 Tesla T4。 [#940 延遲縮放](https://github.com/Polalalabear/amidst/pull/940) · [原圖](https://github.com/Polalalabear/amidst/blob/23b823f219c20607d4cfa682b069f451d3f77872/report/figures/fig_vlm_4way_calibration.svg) · [同題 160 對](https://github.com/Polalalabear/amidst/blob/3b7359095175902b8d43007ef0404dd0abb443f8/docs/evaluation/PROPB_COLAB_160_HEAD_TO_HEAD_20261205.md) · [#951](https://github.com/Polalalabear/amidst/pull/951) |
 | A11 | 舊 A8、A9、P3 | 技術角色、種子、Oracle、硬上限的問答。現成方法一行列偵測 RT-DETR、外觀 OSNet、追蹤資料關聯與近未來平滑。成熟 MTMC 系統仍待同題端到端對照。 [原問答 #915](https://github.com/Polalalabear/amidst/blob/24af58181ba08b25c177e97999228298b1c08231/docs/agents/ORAL_DEFENSE_QA_20261205.md) · [本稿起追校正](#種子失聯與上界可直接朗讀) |
-| A12 | 舊 A10、P8 | #963 候選 B4 跟看與 E6-S03 同一來源三種重播入口分列。研究片 150 個 0.2 秒格，共用 1,200 影格索引。正式 B1 pin、候選 gate、LIVE A/B `PARTIAL` 各標狀態。再放 D79 正式窗、真值隔離、來源時間與 API 牆鐘。 [#963](https://github.com/Polalalabear/amidst/pull/963) · [D79](../evaluation/Q5_DECISION_WINDOW_D79.md) · [現行 pin](../operations/DEMO_8785_PIN.md) · [LIVE A/B #809](https://github.com/Polalalabear/amidst/pull/809) |
+| A12 | 舊 A10、P8 | #963 候選 B4 跟看與 E6-S03 同一來源三種重播入口分列。研究片 150 個 0.2 秒格，共用 1,200 影格索引。正式 B1 pin、`f8381a10` 正式 gate 24/24、`9031c2cc` 合成回歸及 LIVE A/B `PARTIAL` 各標狀態。再放 D79 正式窗、真值隔離、來源時間與 API 牆鐘。 [#963](https://github.com/Polalalabear/amidst/pull/963) · [D79](../evaluation/Q5_DECISION_WINDOW_D79.md) · [現行 pin](../operations/DEMO_8785_PIN.md) · [LIVE A/B #809](https://github.com/Polalalabear/amidst/pull/809) |
 
 ### 種子、失聯與上界，可直接朗讀
 

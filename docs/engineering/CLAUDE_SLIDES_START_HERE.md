@@ -1,6 +1,6 @@
 # Claude 簡報製作入口
 
-**先開 [12 分鐘逐頁修訂稿](ORAL_DEFENSE_REVISION_20261205.md)。** 照稿內 P01–P17 的舊頁對應、圖、台詞與 A1–A12 問答上版。正篇 610 秒含 90 秒 Demo，另留設備與轉場 90 秒、餘裕 20 秒，問答獨立 8 分鐘。逐頁文案與配速由 #944 維護，來源與驗收細節可查 [研究與驗收總入口](Q1Q5_RESEARCH_ACCEPTANCE_20261205.md)。 [簡報工作 #907](https://github.com/Polalalabear/amidst/issues/907) · [導覽 #975](https://github.com/Polalalabear/amidst/issues/975)
+**先看[本日優先上版頁](ORAL_DEFENSE_REVISION_20261205.md#本日優先上版頁)與[12 月 5 日全日小結](Q1Q5_RESEARCH_ACCEPTANCE_20261205.md#12-月-5-日全日小結)。** 照 [12 分鐘逐頁修訂稿](ORAL_DEFENSE_REVISION_20261205.md) 的 P01–P17 與 A1–A12 上版。正篇 610 秒含 90 秒 Demo，另留設備與轉場 90 秒、餘裕 20 秒，問答獨立 8 分鐘。優先核對 P03／P15 分母與 B1→OpenAI 的兩項指標、P06／A1 的候選量與真人口徑，以及 P12–P13 的事件和逐格分解。 [簡報工作 #907](https://github.com/Polalalabear/amidst/issues/907) · [導覽 #975](https://github.com/Polalalabear/amidst/issues/975)
 
 **先核對目前能展示的修正。** [本輪修正驗收](REPOSITORY_AUDIT_20261205.md#本輪修正驗收)直接列出候選提交、程式、測試與操作文件。[逐檔 CSV](data/repository_audit_coverage.csv)用於查證閱讀範圍，[#977](https://github.com/Polalalabear/amidst/issues/977)保留待 Claude 確認的清理清單。正式 8785 pin 與歷史跑分維持既有來源。
 
@@ -27,7 +27,7 @@
 
 - **正式 8785** 讀 [唯一 pin 文件](https://github.com/Polalalabear/amidst/blob/main/docs/operations/DEMO_8785_PIN.md) 與本機 `local/demo-pin.json`。投影片 P06 依逐頁稿取 B4-1-8CAM 的 B1 預錄，查詢→選框→換鏡→回來源影格。既有 #838 是 3 分鐘交付，其 0:28–1:43 為歷史預錄實際工作台畫面；90 秒口試版仍待剪輯與試播。備用操作圖載於原 deck。 [3 分鐘影片與 LOCAL 收據 #838](https://github.com/Polalalabear/amidst/pull/838) · [影片來源文件](https://github.com/Polalalabear/amidst/blob/ec55e1da462bb5c68ab9aabaa47d56094671d5fd/report/video/README.md)
 - **#963 隔離候選** 使用候選 runbook 的 B4-1 查詢及 E6-S03 研究入口，依指定 safe bundle、時鐘、`frame_ref` 和模型輸出 SHA 查回證據。正式 gate 24/24 與人工操作候選對應 `f8381a10`；#971 的入口修正屬 `8b07974c`，跨錄製晚到影格與 Event Viewer 快取修正見本輪 #980（9031c2cc）。擬切換時以擬核准版本新跑正式 gate。研究回放採既有輸出；正式 pin、原始素材與服務由其維護者處理。 [候選 runbook](https://github.com/Polalalabear/amidst/blob/f8381a10b29126a69732560097c23c294e2bd85b/docs/operations/RECORDED_DEMO_UPGRADE_20261205.md) · [#971 入口修正](https://github.com/Polalalabear/amidst/blob/8b07974c1b77dd489b06f784c1e2619ac8598976/docs/operations/recorded-demo/README.md)
-- **A1、A12 真人與正式外推** 目前可引用離線候選片量與合成操作收據；真人節時、首正順位、漏查及真實場域仍待各自驗收。人物身分 `UNCONFIRMED`。 [#961 查找與人工計時](https://github.com/Polalalabear/amidst/blob/98074f1b266bcff563f425f3900d4b6b7c749c11/docs/evaluation/Q1Q3_SEARCH_EFFICIENCY_20261205.md)
+- **A1、A12 真人與證據範圍** 目前可引用離線候選看片量與合成操作收據。真人節時、首正順位和漏查待計時與盲標，真實場域本輪不做。人物身分 `UNCONFIRMED`。 [#961 查找與人工計時](https://github.com/Polalalabear/amidst/blob/f0fd567e63fbc49b729c339e6e6affd1d0a6e340/docs/evaluation/Q1Q3_SEARCH_EFFICIENCY_20261205.md)
 
 **驗收措辭補充。** 切換錄製時的影格來源，以及離線 E6 缺值能否列入盲區，已有合成案例可核對。引用原實驗沿用原分母，正式展示與新情境的證據邊界另見[盤點的驗收缺口](REPOSITORY_AUDIT_20261205.md#先看會影響驗收的缺口)。
 
@@ -37,4 +37,4 @@
 
 **目錄與清理覆核｜2026-12-05 22:16（台灣時間）** 核對 #970 的 CI 受測版本、#971 的展示入口、#972 的產物隔離與 #973 的目錄導覽。總導覽從固定 `ecc7d3de` 回連本穩定頁；簡報來源和兩個匯出命令沿用 #918。候選展示仍依原 gate 所屬提交與 #971 版本區分。#977 的 13 項清單待 Claude 逐項複核，本輪已退役 0 項，引用素材維持原版本。 [#974 CI 收據指引](https://github.com/Polalalabear/amidst/blob/69da28f478b469983fb1e4cf66b7e171873b183f/docs/engineering/README.md#ci-受測版本與離線覆蓋970) · [#976 產物根指引](https://github.com/Polalalabear/amidst/blob/6b0bc8fa78bbff05b8a3bacb3879a9b978a7e7f1/docs/operations/README.md#d171-本機配置) · [#954 整理總帳](https://github.com/Polalalabear/amidst/blob/ecc7d3de263fec4e426676c0e7e0652c173f1622/docs/index/CLEANUP_LEDGER.md) · [#977 待複核清單](https://github.com/Polalalabear/amidst/issues/977)
 
-**最後覆核｜2026-12-05 23:04（台灣時間）** [#963](https://github.com/Polalalabear/amidst/pull/963) 的跨錄製與圖片回呼已做合成回歸。[#974](https://github.com/Polalalabear/amidst/pull/974) 可檢查 E6 缺值和 E8 重複輸入，既有分母與版本選擇不變。[#976](https://github.com/Polalalabear/amidst/pull/976) 的六個預期失敗代表並行預算仍待修。三個程式／測試分支各自的 GitHub CI 均為 6/6。精確提交與驗收界線見[本輪修正驗收](REPOSITORY_AUDIT_20261205.md#本輪修正驗收)。
+**最後覆核｜資料截至 2026-12-05 23:24（台灣時間）** 全日交付與上版優先頁已對齊。#963 的 gate 24/24 屬 `f8381a10`，#980 的合成修正屬 `9031c2cc`。#974 已交離線診斷，評分規則待審。#976 已交共用帳本回歸，並行保留設計待審。上版有影響時依[文件同步與交接](Q1Q5_FOLLOW_UP.md#改動後同步文件)記主責檔案與收據。 [#984 PR 檢查摘要](https://github.com/Polalalabear/amidst/issues/984) · [#977 暫停清理](https://github.com/Polalalabear/amidst/issues/977) · [本輪修正驗收](REPOSITORY_AUDIT_20261205.md#本輪修正驗收)

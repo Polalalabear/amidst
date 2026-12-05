@@ -6,6 +6,19 @@
 
 接續修正、研究複核或正式驗收時，開啟 [Q1–Q5 驗收後續交接](Q1Q5_FOLLOW_UP.md)，按責任、前置決策與收據接工。
 
+## 12 月 5 日全日小結
+
+台灣時間 **2026-12-05 00:00–23:24** 的 GitHub 可見活動共有 31 個 PR（30 個新開及既有 #906），全部以 `main` 為基底，截點皆開放。50 個有活動的 issue 中，45 個當日新開，既有的是 #93、#674、#884、#907、#909。`main` 當日零提交、零合併。這些是活動數，交付與驗收依下列各線的收據。#985 是截點後的彙整工作。 [工作板 #93](https://github.com/Polalalabear/amidst/issues/93) · [決策與工作紀錄 #674](https://github.com/Polalalabear/amidst/issues/674) · [彙整 #985](https://github.com/Polalalabear/amidst/issues/985)
+
+| 工作線 | 當日成果與證據界線 | 活動 PR |
+| --- | --- | --- |
+| 研究（16） | 比較世界座標追蹤、外觀證據、固定輸出延遲、模型回答時序、DT 及換鏡。28 段全片 7,058 格中，可見 5,450 格、盲區 1,608 格。OpenAI 與 Qwen T4 均有全量實答及離線回放。Qwen 校準＋DT 對 B1 的盲區誤鎖差為 −19.96 個百分點，跟對與全片錯鎖差的區間均含零。#940 的 79.03% 跟對／9.63% 全片錯鎖來自歷史延遲縮放。160 對先導、E8 與同庫留家族各有分母。三秒研究窗的重取得與相符換鏡各報。未見合成場景、正式 D79 和 LIVE A/B 的驗收另有缺口。 | [#906](https://github.com/Polalalabear/amidst/pull/906) · [#914](https://github.com/Polalalabear/amidst/pull/914) · [#916](https://github.com/Polalalabear/amidst/pull/916) · [#917](https://github.com/Polalalabear/amidst/pull/917) · [#920](https://github.com/Polalalabear/amidst/pull/920) · [#929](https://github.com/Polalalabear/amidst/pull/929) · [#930](https://github.com/Polalalabear/amidst/pull/930) · [#932](https://github.com/Polalalabear/amidst/pull/932) · [#936](https://github.com/Polalalabear/amidst/pull/936) · [#937](https://github.com/Polalalabear/amidst/pull/937) · [#940](https://github.com/Polalalabear/amidst/pull/940) · [#946](https://github.com/Polalalabear/amidst/pull/946) · [#951](https://github.com/Polalalabear/amidst/pull/951) · [#956](https://github.com/Polalalabear/amidst/pull/956) · [#957](https://github.com/Polalalabear/amidst/pull/957) · [#958](https://github.com/Polalalabear/amidst/pull/958) |
+| 口試與報告（6） | 保留 15 分鐘舊版來源，交 12 分鐘藍圖、逐頁對照、問答與兩張附錄圖，另彙整追蹤研究報告。正式上版、90 秒影片、試播和投影仍由簡報線驗收，海報本輪暫緩。 | [#915](https://github.com/Polalalabear/amidst/pull/915) · [#918](https://github.com/Polalalabear/amidst/pull/918) · [#923](https://github.com/Polalalabear/amidst/pull/923) · [#935](https://github.com/Polalalabear/amidst/pull/935) · [#938](https://github.com/Polalalabear/amidst/pull/938) · [#945](https://github.com/Polalalabear/amidst/pull/945) |
+| 產品、LIVE 與 Demo（4） | #919 提交時間軸定位修正，#931 的 LIVE `target_color` 獨立模組 41 個聚焦案例通過，紅衣逐 tick 相同，8791 服務尚未接線。#961 交 Q1–Q3 離線題組、回放與部分時窗修正及人工計時工具。#963 的 `f8381a10` 通過正式 gate 24/24。`9031c2cc` 的跨錄製及圖片快取修正通過合成回歸，正式 gate 仍未跑。真人節時、首正順位及漏查待計時與盲標，真實場域本輪不做。 | [#919](https://github.com/Polalalabear/amidst/pull/919) · [#931](https://github.com/Polalalabear/amidst/pull/931) · [#961](https://github.com/Polalalabear/amidst/pull/961) · [#963](https://github.com/Polalalabear/amidst/pull/963) |
+| 架構、盤點、文件與 CI（5） | 固定 main 盤點列齊 2,945 個路徑，查驗層級見既有 CSV。#974 交 CI 受測版本、E6／E8 離線診斷與 #984 文件摘要提示。#976 交產物隔離、Git 狀態探針和共同帳本回歸，原子保留設計待審。#983 交常設接工頁及 PR 模板。#977 仍有 13 項待複核，本輪零刪移。 | [#921](https://github.com/Polalalabear/amidst/pull/921) · [#944](https://github.com/Polalalabear/amidst/pull/944) · [#954](https://github.com/Polalalabear/amidst/pull/954) · [#974](https://github.com/Polalalabear/amidst/pull/974) · [#976](https://github.com/Polalalabear/amidst/pull/976) |
+
+做簡報先使用[本日優先上版頁](ORAL_DEFENSE_REVISION_20261205.md#本日優先上版頁)。驗收或維護從[盤點的未結案順序](REPOSITORY_AUDIT_20261205.md#未結案項目的優先順序)查原 owner 與現有 PR。 [#983 接工與文件同步](https://github.com/Polalalabear/amidst/issues/983) · [#984 非阻斷提示](https://github.com/Polalalabear/amidst/issues/984) · [#977 清理複核](https://github.com/Polalalabear/amidst/issues/977)
+
 ## 六項驗收
 
 | 要核對的項目 | 現有結果與入口 | 可證明到哪裡 |
@@ -26,7 +39,7 @@
 | 共用索引 | [Draft #954](https://github.com/Polalalabear/amidst/pull/954) · [#953](https://github.com/Polalalabear/amidst/issues/953) | 任務板、研究入口及進度導覽批次維護。 |
 | 已交實驗 | [Vega DT #956](https://github.com/Polalalabear/amidst/pull/956) · [Agent × DT #957](https://github.com/Polalalabear/amidst/pull/957) · [換鏡 #958](https://github.com/Polalalabear/amidst/pull/958) | 各自保存可追溯資料、腳本與收據，後續只在原線處理審查修正。 |
 | 查找效率 | [#961 離線題組與計時工具](https://github.com/Polalalabear/amidst/pull/961) · [#955](https://github.com/Polalalabear/amidst/issues/955) | 同條件的 8 組離線查找皆為 PARTIAL。Q1 5 組合計 200.8／648.0 鏡頭秒，縮減 69.01%；Q2 3 組合計 99.8／320.0 鏡頭秒，縮減 68.81%。真人耗時、首個正確片段的順位及漏查率仍待量測。 |
-| 預錄展示候選與獨立新場景 | [#960 候選設計](https://github.com/Polalalabear/amidst/issues/960) · [#951 輸出](https://github.com/Polalalabear/amidst/pull/951) · [#845 追蹤設計](https://github.com/Polalalabear/amidst/issues/845) · [#897 發問排程預登](https://github.com/Polalalabear/amidst/issues/897) | #951 已提供 E6-S03 的研究逐格輸出，#960 的隔離候選端到端與正式 pin gate 待驗。獨立新場景需先封存、再配對驗證。 |
+| 預錄展示候選與獨立新場景 | [#960 候選設計](https://github.com/Polalalabear/amidst/issues/960) · [#951 輸出](https://github.com/Polalalabear/amidst/pull/951) · [#845 追蹤設計](https://github.com/Polalalabear/amidst/issues/845) · [#897 發問排程預登](https://github.com/Polalalabear/amidst/issues/897) | #951 已提供 E6-S03 的研究逐格輸出。隔離候選 `f8381a10` 已通過 24/24 正式 gate。`9031c2cc` 已驗合成回歸，該提交的正式 gate 尚未重跑。正式 8785 換版依權威 pin 與使用者核准。獨立新合成場景需先封存、再配對驗證。 |
 
 [全專案程式、目錄與文件盤點](REPOSITORY_AUDIT_20261205.md) 提供 #967 的工作分級、實作位置與驗證入口。
 
