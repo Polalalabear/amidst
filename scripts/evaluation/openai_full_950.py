@@ -14,6 +14,7 @@ PINS = {
     "tracker_calibrated_open_vlm":
         "15ca2ea83bc57687b90e7c6d7a0068f92b8694facdbc13dcefc95bc3d13bd2d6",
 }
+HEALTH_CHECK_PAIRS = 3
 
 
 def pinned(folder, name):
@@ -27,23 +28,50 @@ def pinned(folder, name):
     return module
 
 
+def health_check_ids(pairs, records, pilot_ids):
+    reused = pilot_ids | {key for key, row in records.items() if row.get("reused_937")}
+    fresh = [pair["pair_id"] for pair in pairs if pair["pair_id"] not in reused]
+    if len(fresh) < HEALTH_CHECK_PAIRS:
+        raise ValueError("fewer than three fresh health-check pairs")
+    return fresh[:HEALTH_CHECK_PAIRS]
+
+
+def pending_health(ids, records):
+    for key in ids:
+        if key in records and records[key]["status"] != "VALID":
+            raise ValueError(f"fresh health check failed for {key}; preserve this run and its ledger")
+    return [key for key in ids if key not in records]
+
+
 def collect(p, v, evidence, out, send, limit):
+    import fcntl
+
+    with (evidence / ".openai-full-950-collect.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as error:
+            raise ValueError("another #950 collection is active in this evidence directory") from error
+        out.mkdir(parents=True, exist_ok=True)
+        collect_locked(p, v, evidence, out, send, limit)
+
+
+def collect_locked(p, v, evidence, out, send, limit):
     from amidst.q1q5 import api_budget as ab
 
     pairs = json.loads(
         v.read_pinned(evidence / "tracker-n5-cloud-20261201/r1/pairs.json", v.PAIRS_SHA)
     )["pairs"]
     fp = p.config_fingerprint(p.MODEL, p.DETAIL, 300, "low")
-    out.mkdir(parents=True, exist_ok=True)
     dest = out / "answers.jsonl"
     crops = p.N5.Crops(evidence, ROOT / "report/tracker/data/n6/frames.json")
+    cached = p.load_answers(
+        evidence / "tracker-propb-20261205/answers.jsonl",
+        reader="openai",
+        config_fp=fp,
+        pairs=pairs,
+    )
+    pilot_ids = {key for key, row in cached.items() if row["status"] == "VALID"}
     if not dest.exists():
-        cached = p.load_answers(
-            evidence / "tracker-propb-20261205/answers.jsonl",
-            reader="openai",
-            config_fp=fp,
-            pairs=pairs,
-        )
         verified = []
         for pair in pairs:
             row = cached.get(pair["pair_id"])
@@ -56,6 +84,14 @@ def collect(p, v, evidence, out, send, limit):
             for line in verified:
                 print(line, file=f)
     done = p.load_answers(dest, reader="openai", config_fp=fp, pairs=pairs)
+    health_ids = health_check_ids(pairs, done, pilot_ids)
+    if send:
+        missing_health = pending_health(health_ids, done)
+        if missing_health and limit != HEALTH_CHECK_PAIRS:
+            raise ValueError("complete the fresh health check with ask --limit 3 before batch collection")
+        if not missing_health and limit == HEALTH_CHECK_PAIRS:
+            print("The three fresh health checks already passed.")
+            return
     remaining = len(pairs) - len(done)
     if not remaining:
         print("All pair IDs recorded. Inspect status before scoring.")
@@ -86,12 +122,24 @@ def collect(p, v, evidence, out, send, limit):
 
         stop = p.N5.SendGate()
         reader = p.openai_reader(guard, retries=0, stop=stop)
-        result = p.ask(
-            out, crops, reader, reader_name="openai", cfg_fp=fp, limit=limit, workers=3, stop=stop
-        )
-        print(result)
-        if result["stopped"]:
-            raise RuntimeError(result["stopped"])
+        def send_pairs(count, workers):
+            result = p.ask(
+                out, crops, reader, reader_name="openai", cfg_fp=fp,
+                limit=count, workers=workers, stop=stop,
+            )
+            print(result)
+            if result["stopped"]:
+                raise RuntimeError(result["stopped"])
+
+        if not missing_health:
+            send_pairs(limit, workers=3)
+            return
+        for key in missing_health:
+            send_pairs(1, workers=1)
+            checked = p.load_answers(dest, reader="openai", config_fp=fp, pairs=pairs)
+            if key in pending_health(health_ids, checked):
+                raise RuntimeError(f"fresh health check did not record {key}")
+        print("Three fresh health checks passed.")
 
 
 def checked_answers(p, v, pairs, path):
@@ -197,7 +245,7 @@ def replay(p, v, evidence, out, case_id=None):
     return rows, traces, detail
 
 
-def score(p, v, evidence, out):
+def score(p, v, evidence, out, output):
     from collections import Counter
 
     rows, traces, detail = replay(p, v, evidence, out)
@@ -232,7 +280,8 @@ def score(p, v, evidence, out):
         dependencies=PINS,
         calibration=folds,
     )
-    p.dump(out / "summary.json", summary)
+    with output.open("x", encoding="utf-8") as dst:
+        dst.write(json.dumps(summary, indent=1, sort_keys=True, allow_nan=False, ensure_ascii=False) + "\n")
 
 
 def export_case(p, v, evidence, out, case_id, output):
@@ -280,6 +329,7 @@ def export_case(p, v, evidence, out, case_id, output):
         dst.write(v.N.dump_bytes(payload))
     return payload
 
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("action", choices=["dry", "ask", "score", "export"])
@@ -288,15 +338,24 @@ def main():
     ap.add_argument("--limit", type=int)
     ap.add_argument("--case-id")
     ap.add_argument("--output", type=Path)
+    ap.add_argument("--run-id")
     args = ap.parse_args()
     if args.action == "export" and (args.case_id is None or args.output is None):
         ap.error("export requires --case-id and --output")
-    if args.action != "export" and (args.case_id is not None or args.output is not None):
-        ap.error("--case-id and --output are for export only")
+    if args.action != "export" and args.case_id is not None:
+        ap.error("--case-id is for export only")
+    if args.action not in ("score", "export") and args.output is not None:
+        ap.error("--output is for score and export only")
+    if args.run_id and not all(c.isascii() and (c.isalnum() or c in "-_") for c in args.run_id):
+        ap.error("--run-id uses only ASCII letters, numbers, hyphens, or underscores")
     p, v = [pinned(args.deps, name) for name in PINS]
-    out = args.evidence / "openai-full-950"
+    run_name = "openai-full-950" if not args.run_id else f"openai-full-950-{args.run_id}"
+    out = args.evidence / run_name
     if args.action == "score":
-        score(p, v, args.evidence, out)
+        output = args.output or out / "summary.json"
+        if output.exists():
+            ap.error("score output already exists; select a fresh --output path")
+        score(p, v, args.evidence, out, output)
     elif args.action == "export":
         export_case(p, v, args.evidence, out, args.case_id, args.output)
     else:

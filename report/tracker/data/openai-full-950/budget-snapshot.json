@@ -1,0 +1,47 @@
+{
+  "baseline": {
+    "path": "api-usage/RECONCILIATION_20261127.json",
+    "sha256": "3035e4bea6fbe01b241ad57c527d845cf7300c0b3bdce0d4adb8a3a2c30a8759"
+  },
+  "prior_through_utc": "2026-12-05T12:21:36Z",
+  "run_through_utc": "2026-12-05T12:42:03Z",
+  "prior_ledgers": [
+    {
+      "path": "api-usage/archived-ledgers/e8b-oai-20261129/r1/ledger/usage.jsonl",
+      "sha256": "693b2810366cb84d1ef4c7008940cbc9c62a059fcd678c7726a205fb5aaf4004"
+    },
+    {
+      "path": "api-usage/archived-ledgers/recorded-workbench-20261129/usage/usage.jsonl",
+      "sha256": "02e4ff184d4109d9d60a6f88dc21c147cafd1d0f772fab9ae26727932c62a086"
+    },
+    {
+      "path": "api-usage/archived-ledgers/workbench-fix-20261129/api/usage/usage.jsonl",
+      "sha256": "7276793555e94b69c89ab142b636ce7d6d0556c2a07b8738e02405a9b42783cf"
+    },
+    {
+      "path": "api-usage/usage.jsonl",
+      "sha256": "6502952fd66c88c265a370826155ef546a90737e9de161c4e44102f51bfd883a"
+    },
+    {
+      "path": "tracker-n5-cloud-20261201/r1/ledger/usage.jsonl",
+      "sha256": "dbcb75b31f7864fe0c945b31efae363cfc3f08fddb7bbfbdefe5ef2c2b884dec"
+    },
+    {
+      "path": "tracker-n5-cloud-20261201/r1-rescore/ledger/usage.jsonl",
+      "sha256": "dbcb75b31f7864fe0c945b31efae363cfc3f08fddb7bbfbdefe5ef2c2b884dec",
+      "duplicate_of": "tracker-n5-cloud-20261201/r1/ledger/usage.jsonl"
+    },
+    {
+      "path": "tracker-n5-cloud-20261201/tech/ledger/usage.jsonl",
+      "sha256": "c2bce5f628ce9d66080fa8a7cbed1cb5458be8e3b8faefa6df741bd0263ca481"
+    },
+    {
+      "path": "tracker-propb-20261205/ledger/usage.jsonl",
+      "sha256": "09dd701bc34eda8fd1191a28d733f049170168116d34e3faa0cb4afccf5d3f20"
+    }
+  ],
+  "run_ledger": {
+    "path": "openai-full-950/ledger/usage.jsonl",
+    "sha256": "a2023fe0c92ffa98154b9cafbf50c3571497a3e2ec48d639559deafe0950f500"
+  }
+}
