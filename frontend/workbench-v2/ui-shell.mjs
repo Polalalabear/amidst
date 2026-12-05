@@ -752,12 +752,12 @@ export function mountUi(ctx) {
     }
     const labelKey = JSON.stringify([start, asOf]);
     if (P2.tlLabelKey !== labelKey) { P2.tlLabelKey = labelKey; P2.tlLabels.replaceChildren(el('span', wallClockText(cm, start) ?? `${(start / 1e6).toFixed(1)} s`), el('span', '鏡頭時間軸'), el('span', wallClockText(cm, asOf) ?? `${(asOf / 1e6).toFixed(1)} s`)); }
-    const tlKey = JSON.stringify([tl.segments.map(x => [x.kind, x.cameraId, x.flex]), tl.uncovered > 0.001 ? tl.uncovered : 0, presentOn()]);
+    const tlKey = JSON.stringify([tl.segments.map(x => [x.kind, x.cameraId, x.left, x.width]), tl.uncovered > 0.001 ? tl.uncovered : 0, presentOn()]);
     if (P2.tlKey !== tlKey) {
       P2.tlKey = tlKey; for (const old of [...P2.tlRow.querySelectorAll('.ui-tl-seg')]) old.remove();
       const frag = doc.createDocumentFragment();
-      for (const seg of tl.segments) { const k = seg.kind === 'ON_CAMERA' ? 'observed' : seg.kind === 'GAP' ? 'gap' : seg.kind === 'PENDING' ? 'pending' : 'lost'; const b = el('span', seg.kind === 'ON_CAMERA' ? cameraName(seg.cameraId) : seg.kind === 'GAP' ? '盲區' : seg.kind === 'PENDING' ? '尚未鎖定' : (presentOn() ? '已跟丟' : 'LOST'), `ui-tl-seg is-${k}`, {'data-kind': seg.kind}); b.style.flex = `${seg.flex} 1 0`; b.addEventListener('click', () => { store.dispatch({type: 'PAUSE'}); store.dispatch({type: 'SET_T_US', tUs: Math.min(seg.startUs, Math.max(0, asOf - 1))}); }); frag.append(b); }
-      if (tl.uncovered > 0.001) { const rest = el('span', undefined, 'ui-tl-seg is-empty'); rest.style.flex = `${tl.uncovered} 1 0`; frag.append(rest); }
+      for (const seg of tl.segments) { const k = seg.kind === 'ON_CAMERA' ? 'observed' : seg.kind === 'GAP' ? 'gap' : seg.kind === 'PENDING' ? 'pending' : 'lost'; const b = el('span', seg.kind === 'ON_CAMERA' ? cameraName(seg.cameraId) : seg.kind === 'GAP' ? '盲區' : seg.kind === 'PENDING' ? '尚未鎖定' : (presentOn() ? '已跟丟' : 'LOST'), `ui-tl-seg is-${k}`, {'data-kind': seg.kind}); b.style.left = `${(seg.left * 100).toFixed(4)}%`; b.style.width = `${(seg.width * 100).toFixed(4)}%`; b.addEventListener('click', () => { store.dispatch({type: 'PAUSE'}); store.dispatch({type: 'SET_T_US', tUs: Math.min(seg.startUs, Math.max(0, asOf - 1))}); }); frag.append(b); }
+      if (tl.uncovered > 0.001) { const rest = el('span', undefined, 'ui-tl-seg is-empty'); rest.style.left = `${((1 - tl.uncovered) * 100).toFixed(4)}%`; rest.style.width = `${(tl.uncovered * 100).toFixed(4)}%`; frag.append(rest); }
       P2.tlRow.insertBefore(frag, P2.tlMarker);
     }
     const segEls = P2.tlRow.querySelectorAll('.ui-tl-seg:not(.is-empty)');
