@@ -75,20 +75,9 @@
 | **E3／E5** | 讓模型在關鍵時刻介入（E3）或全權決定（E5），16 段困難劇本會更好嗎？ | 都不成立：外觀相似或目標不在時會認錯人；E5 的 H8c 無法判斷 | [E3 報告](docs/operations/F4_E3_REPORT_658.md)、[E5 報告](docs/operations/E5_REPORT_20261123.md) |
 | **E6** | 去掉「被自己上一次答案綁住」並加歷史摘要，12 段新劇本能追上規則嗎？ | P1 無法判斷、P2 不成立（改良後仍未證實優於規則） | [E6 執行紀錄](docs/evaluation/E6_EXECUTION_RECORD_V1.md) |
 | **E7／E8／E8b** | 本機小模型、視覺輪巡、換雲端看圖模型 | 本機模型在這個題目設計下輸給規則（D416：LIVE demo 只用規則）；雲端模型單次選人可用，但閉迴路能否勝過規則未驗證 | [E7](docs/evaluation/E7_LAYA_ANALYSIS_20261128.md)、[E8 r1](docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md)、[E8 設計](docs/evaluation/E8_DESIGN_V1.md) |
-| **N 系列**（Line 2，#845） | 以世界座標信念為核心的追蹤器，加上模型證據，能不能同時降低錯人與盲區誤鎖？ | 全部探索性，同一批 28 段。下面逐項列出 | [追蹤架構](docs/specs/TRACKING_ARCHITECTURE.md)、[第 0 階段](docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md) |
+| **N 系列**（Line 2，#845） | 以世界座標信念為核心的追蹤器，加上模型證據，能不能同時降低錯人與盲區誤鎖？ | 同一批合成場景的探索性結果，依報告各組的評分條件判讀 | [N 系列報告](report/tracker/README.md) |
 
-N 系列各步（判定用專案措辭；跟對率門檻 C3 是「不低於規則 B1 的 75.34% 減 2 個百分點」）：
-
-- **N6／N5**（外觀與兩兩比較，只用分數）：部分通過，未構成改善證據。[文件](docs/evaluation/TRACKER_N6_N5_20261130.md)
-- **N1**（多人聯合、互斥、「不在畫面」狀態）：錯人與盲區誤鎖都比規則少，但多半靠「不顯示」，跟對率 42.20%，部分。[文件](docs/evaluation/TRACKER_N1_20261130.md)
-- **N5 雲端**（雲端看圖模型兩兩比對）：判定「部分」，模型單次比對可用，但接進追蹤仍不夠。[文件](docs/evaluation/TRACKER_N5_CLOUD_20261201.md)
-- **N3**（把比對答案逐 tick 接進信念，晚到回溯）：錯人與盲區誤鎖都低於規則，跟對率 51.54% 未過 C3，部分。[文件](docs/evaluation/TRACKER_N3_20261201.md)
-- **N3 顯示門檻掃描**：測了 8 個門檻，沒有一個讓 N3 過 C3，降門檻是用錯人換跟對率。[文件](docs/evaluation/TRACKER_N3_TAU_SWEEP_20261201.md)
-- **N3-L**（等待雲端答案時用本機 re-ID 當暫時證據）：對 N3 的跟對率多 16.57 個百分點，但仍沒過 C3。[文件](docs/evaluation/TRACKER_N3_REID_20261201.md)
-- **P2**（答案沿觀測軌跡延續幾個 tick）：效果同方向但不足（+1.43 個百分點，區間含 0），不採用。[文件](docs/evaluation/TRACKER_P2_CONTINUATION_20261201.md)
-- **失聯分解**（描述）：多數時間有兩台以上鏡頭看到目標；失聯多落在兩次發問之間。[文件](docs/evaluation/TRACKER_LOST_DECOMP_MULTICAM_20261201.md)
-
-進行中（結果出來前不下結論）：P1＋P3（#887，同鏡頭重複框去重、答案延伸）、證據通道掃描（#884）、預取與價值導向發問（#897）。N 系列彙整報告已合併（#891 → `b01367bc`），在 [`report/tracker/`](report/tracker/README.md)。Demo 預設仍是規則 B1。
+同鏡頭去重與答案延續的實驗已結案（#887／#903）；證據通道掃描見 #884，預取與價值導向發問見 #897。Demo 預設仍是規則 B1。其他研究與來源見[文件導覽](docs/README.md)。
 
 ### 快速開始
 
@@ -171,7 +160,7 @@ All experiments are on synthetic scenes with preregistered hypotheses and thresh
 - **W1:** frame-level recognition holds with conditions ([W1](docs/evaluation/W1_FRAME_EVAL_20261120.md)).
 - **E3 / E5 / E6:** model-assisted and open Agent integrations are not supported on the 16 hard scenarios; E6 P1 inconclusive, P2 not supported ([E3](docs/operations/F4_E3_REPORT_658.md), [E5](docs/operations/E5_REPORT_20261123.md), [E6](docs/evaluation/E6_EXECUTION_RECORD_V1.md)).
 - **E7 / E8 / E8b:** local small models lose to the rules (D416: the live demo uses rules only); a cloud vision model is usable for single-shot selection, closed-loop benefit unverified ([E7](docs/evaluation/E7_LAYA_ANALYSIS_20261128.md), [E8 r1](docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md)).
-- **N series (Line 2, #845):** a world-coordinate belief tracker with model evidence. N1, N5-cloud, N3, N3-L and P2 are all exploratory on the same 28 segments; each lowers wrong-person and blind-zone false-lock time versus the rules in part, but none reaches the follow-rate threshold (C3) yet. See [tracking architecture](docs/specs/TRACKING_ARCHITECTURE.md) and the `TRACKER_*` documents in [`docs/evaluation/`](docs/evaluation/). Work in progress: #887, #884, #897. The N-series report (#888) is not on `main` yet.
+- **N series (Line 2, #845):** exploratory evaluation of a world-coordinate belief tracker with model evidence on the same set of simulated scenes. See the [N-series report](report/tracker/README.md) for each arm and its scoring conditions. The same-camera deduplication and answer continuation study is complete (#887 / #903). Evidence-channel profiling is tracked in #884 and prefetching and value-driven queries in #897. The demo still defaults to rule-based B1. See the [documentation guide](docs/README.md) for other studies and their sources.
 
 ### Quick start
 

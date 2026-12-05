@@ -221,7 +221,7 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 
 四者均借共用 Git object store。四者未見範圍外硬連結，七個定點 repo 未見反向 alternates；完整外部依賴仍為 `UNKNOWN`。T3、T5 查核當下無可見 cwd 或開檔。#955 另有活躍工作副本，保留至真人回收完成。
 
-**本機文件。** 權威手冊、tracked 歷史文件、工作稿和交接分開維護。E8 舊操作引用原本的匯出；現行導讀應標本機缺席、保留原結果與 hash。T3／T5 的草稿由各 owner 保留；定向範圍未確認真正 LOCAL-only 交接，仍為 `UNKNOWN`。Telemetry 的 LOCAL `USAGE.md` 與受版控說明相同，交付 manifest 和 bundle README 仍引用原件；以受版控說明作查閱入口。案例 README 與場景候選收據的同內容檔各有來源入口，保留原位。Baseline telemetry 與 protocol 的共用量測定義可在現行契約核對後交叉指向，兩邊的專屬步驟與收據仍保留。
+**本機文件。** 權威手冊、tracked 歷史文件、工作稿和交接分開維護。E8 舊操作引用原本的匯出；現行導讀應標本機缺席、保留原結果與 hash。T3／T5 的草稿由各 owner 保留；定向範圍未確認真正 LOCAL-only 交接，仍為 `UNKNOWN`。Telemetry 的 LOCAL `USAGE.md` 與受版控說明相同，交付 manifest 和 bundle README 仍引用原件；以受版控說明作查閱入口。案例 README 與場景候選收據的同內容檔各有來源入口，保留原位。Baseline telemetry 與 protocol 的共用量測定義可在現行契約核對後交叉指向，兩邊的專屬步驟與收據仍保留。 舊 linked-baseline 套件的交接 Markdown 與相鄰 ZIP 同名成員位元相同；保留原套件，尚未核對 ZIP 其他成員。根 README 與書面 README 統一導向 N 系列報告，書面成品保留原交付時點。
 
 ## 4. 待辦（不屬於 §3 大整理、已經知道要做的）
 
