@@ -1,0 +1,73 @@
+{
+  "colab_hardware": {
+    "gpu": "NVIDIA L4, 23034 MiB, 580.82.07",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "python": "3.13.16"
+  },
+  "gt_pinned_to_e8_r1": false,
+  "identity": "UNCONFIRMED",
+  "models": {
+    "ColabL4_Qwen2.5-VL-7B_image_1x": {
+      "accuracy_all_valid": 0.8038,
+      "accuracy_decided": 0.8089,
+      "answer_rate": 0.9937,
+      "auc_T_vs_A": 0.8091,
+      "auc_T_vs_B": 0.9364,
+      "latency_p50_s": 1.221,
+      "latency_p95_s": 1.262,
+      "n_total": 160,
+      "n_valid": 158,
+      "nonT_same_false_pos_rate": 0.475,
+      "overconf_nonT_same_rate": 0.475,
+      "usd_per_100_pairs": 0.0,
+      "valid_rate": 0.9875
+    },
+    "ColabL4_Vega-U_0.8B_image_1x": {
+      "accuracy_all_valid": 0.75,
+      "accuracy_decided": 0.75,
+      "answer_rate": 1.0,
+      "auc_T_vs_A": 0.847,
+      "auc_T_vs_B": 0.7815,
+      "latency_p50_s": 0.112,
+      "latency_p95_s": 0.117,
+      "n_total": 160,
+      "n_valid": 160,
+      "nonT_same_false_pos_rate": 1.0,
+      "overconf_nonT_same_rate": 0.0,
+      "usd_per_100_pairs": 0.0,
+      "valid_rate": 1.0
+    },
+    "OpenAI_gpt-6.1-terra_N5_high_2x": {
+      "accuracy_all_valid": 0.7063,
+      "accuracy_decided": 0.8248,
+      "answer_rate": 0.8562,
+      "auc_T_vs_A": 0.8625,
+      "auc_T_vs_B": 0.9255,
+      "latency_p50_s": 7.113,
+      "latency_p95_s": 16.913,
+      "n_total": 160,
+      "n_valid": 160,
+      "nonT_same_false_pos_rate": null,
+      "overconf_nonT_same_rate": 0.0,
+      "usd_per_100_pairs": 0.2479,
+      "valid_rate": 1.0
+    },
+    "OpenAI_gpt-6.1-terra_PropB_low_1x": {
+      "accuracy_all_valid": 0.4813,
+      "accuracy_decided": 0.828,
+      "answer_rate": 0.5813,
+      "auc_T_vs_A": 0.7758,
+      "auc_T_vs_B": 0.8523,
+      "latency_p50_s": 2.052,
+      "latency_p95_s": 3.304,
+      "n_total": 160,
+      "n_valid": 160,
+      "nonT_same_false_pos_rate": null,
+      "overconf_nonT_same_rate": 0.0,
+      "usd_per_100_pairs": 0.0569,
+      "valid_rate": 1.0
+    }
+  },
+  "n_pairs": 160,
+  "schema": "amidst.propb-colab-160-eval.v1"
+}
