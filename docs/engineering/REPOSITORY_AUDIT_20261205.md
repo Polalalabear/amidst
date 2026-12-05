@@ -61,3 +61,20 @@
 ## 查驗程度
 
 文件與程式線核對固定樹、blob、行號、開放 PR 路徑、忽略規則、關鍵入口及 CI log。合成探針復現 WSGI、shared clone、版本與 Git 路徑問題。文件層僅驗相對連結、選定權威路徑和 symlink；缺路徑候選逐筆定位仍見來源留言。原始素材、GT、模型權重、憑證與本機資產內容維持唯讀邊界，完整服務、端到端瀏覽器、模型／渲染及全測試留各工作項執行。彙整只交本盤點，歸檔、正式 pin、原檔與 PR 狀態由各維護入口處理。 [文件線](https://github.com/Polalalabear/amidst/issues/967#issuecomment-7439004029) · [程式線](https://github.com/Polalalabear/amidst/issues/967#issuecomment-7439034175)
+
+## 固定版本的逐路徑覆蓋
+
+[逐路徑清單（CSV）](data/repository_audit_coverage.csv) 以 `ecf6caf1` 的 2,945 個 Git 檔案項為分母，同一路徑僅列一次。此輪尚在分批查核；CSV 是覆蓋進度，不能當成測試結果。工作區 LOCAL 另看[整理總帳](../index/CLEANUP_LEDGER.md)及 [#977 複核清單](https://github.com/Polalalabear/amidst/issues/977)。
+
+| 欄位 | 判讀方式 |
+|---|---|
+| `review_group` | 核讀分區。測試分為 Q1–Q5／評估（q）、unit／fixtures、整合八區（integration）、瀏覽器（browser）及其餘測試（coord）。此欄不授予分支寫入權。 |
+| `method`、`read_range` | `read_all` 是實讀完整內容；`read_partial` 僅所列區間；`identical_blob` 以相同內容核對；`structure_only` 查結構；`metadata` 僅允許層級的檔案資訊；`tree_only` 尚只有 Git 樹清冊。結構、雜湊和檔案枚舉不計作逐行閱讀。 |
+| `blob`、`bytes`、`scope_or_finding` | 固定來源、Git 檔案大小及該批核對註記。生成收據、凍結資料及 symlink 依原用途解讀，大小不代表可回收量。 |
+
+### 測試與正式驗收的界線
+
+- **CI 的分母。** [#974](https://github.com/Polalalabear/amidst/pull/974) 補了特定 WSGI、來源及時間軸測試；[錄製工作台](https://github.com/Polalalabear/amidst/issues/978)另查同一 run 的真實路由。Q3 相容 API 的單元測試與現行 Spotlight 路由各有自己的輸入、處理和斷言。回報時分列各條路由實際跑過的案例。
+- **Q1 答案的來源。** `tests/fixtures/q1q5_conformance/build_fixtures.py` 的 `q1_ready` 是契約格式樣本，查詢類別和回傳的代表觀測可能沒有對應到合成索引中的同一個偵測。另以實際搜尋查一份合成索引，獨立核對相機、類別和觀測編號，就能驗證這層來源關係；目前不能據此判定正式搜尋回傳有誤。
+- **畫面可讀取的時間。** Measurement B 定義以影像成功解碼為終點；`tests/perf/measurement-b/inject.js:64` 會吞掉解碼拒絕，後續仍可得到計時。宜用成功及拒絕兩種合成影像核對成功數與失敗數。此項只涉及量測工具，不據此更改現行效能或人工節時結論。
+- **本機清理證據。** `scripts/inventory_local_assets.py` 從離線 JSON 匯入引用清單時，只看到所需欄位仍不足以證明 GitHub 範圍抓齊。建議另測規格錯誤與標明截斷的匯入，不讓它們回報完整。#977 仍需逐項複核；本輪沒有刪移。
