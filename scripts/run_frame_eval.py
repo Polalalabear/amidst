@@ -207,10 +207,8 @@ def cmd_dry_run(args):
 
 # --------------------------------------------------------------------------------------------- calls
 def make_guard():
-    from run_vision_agent import approved_usage_dir
-
     base = ab.GuardConfig.from_env()
-    usage_dir = approved_usage_dir()
+    usage_dir = ab.research_usage_dir()
     probe = ab.ApiGuard(dataclasses.replace(base, enabled=True), usage_dir=usage_dir)
     existing = sum(r['est_cost_usd'] for r in probe._rows() if isinstance(r.get('est_cost_usd'), (int, float)) and r.get('outcome') != 'DENIED')
     cfg = dataclasses.replace(base, enabled=True, max_usd_total=existing + BUDGET_USD, max_usd_per_day=BUDGET_USD, max_calls_per_day=6000,
