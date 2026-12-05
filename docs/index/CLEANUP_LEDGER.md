@@ -232,6 +232,26 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 - #973：本機 owner 確認後更新 `local/README.md` 的失效清冊引用，指到 §3.8 的分區、path map、重現清單和證據索引。若發現真正 LOCAL-only 交接，只把可公開的操作說明交回原受版控文件。
 - #973：現行導讀補 E8 原匯出與 E6 缺席證據的可得性，保留原 hash；找到同來源且核對 SHA 後再更新可重建狀態。
 
+### 4.1 #977 退役候選（2026-12-05 暫停，12-06 待 Claude 確認）
+
+待確認期間不刪除、不搬移。過時的一次性交接和工具日後有需要可重寫；現行主線、重要研究、原始來源和唯一收據保留。有執行依賴的產物先解耦並確認可重現，才評估冗餘副本。兩個 tracked 項目目前皆在 `main ecf6caf1` 與本 Draft；合計 42,262 Git blob bytes。LOCAL 共 11 個候選，合計 195,571,712 B（186.51 MiB）inode 配置量，未計入親目錄，APFS 實際可回收空間仍為 `UNKNOWN`。
+
+| 候選 | 大小 | 供 Claude 核對 |
+| --- | ---: | --- |
+| `docs/operations/PHASE1_NEXT_CHAT_PROMPT.md` | 37,379 B | 2026-10 封存的一次性續作 prompt，內容可從 [main 固定版本](https://github.com/Polalalabear/amidst/blob/ecf6caf1a52f155083cff40976adc8165e0126f1/docs/operations/PHASE1_NEXT_CHAT_PROMPT.md)查閱。現有連結在 `CODEX_HANDOFF.md`、Phase 1 release handoff、restored runtime 與 work log；先判斷現行入口和歷史引用。保留 `CODEX_HANDOFF.md` 與凍結 checkpoint，需改受保護來源時另走權威流程。 |
+| `scripts/history/branch_inventory.py` | 4,883 B | D176 舊分支盤點的一次性工具。[Main 固定版本](https://github.com/Polalalabear/amidst/blob/ecf6caf1a52f155083cff40976adc8165e0126f1/scripts/history/branch_inventory.py)。在定向掃描裡只命中腳本自己的 usage；Claude 複核開放 PR、維護 runbook 與現用 CI，再確認是否退役。 |
+| T3 的 `tracker-t3-vega-dt-20261205/clone`（§3.8） | 160.42 MiB | Draft #956 的提交已保存。ignored 為快取；同層工作稿與原研究證據保留。 |
+| T5 的 `tracker-t5-q5-events-20261205/clone`（§3.8） | 25.48 MiB | Draft #958 的提交已保存。ignored 為快取；同層的維護稿和副本逐項複核，OpenAI 951 實答與其他研究收據保留。 |
+
+兩個 LOCAL 前綴都在 §3.8。除兩個 clone 外，其餘九項是：
+
+- T3 的 `issue-body.md`、`issue-result.md`、`pr-body.md`，已發布工作稿。
+- T5 的 `pr-body-958-7eb45b37.md`、`pr-body-958-f191d735.md`，Draft 內已有文字。
+- T5 的 `event-regression.json`、`seed-and-openai-regression.json`、`q5-display-confirmation-regression.json`，與 #958 固定結果逐位元一致。
+- T5 的 `openai-951-deps/`，三個測試副本對到提交 `7451957d`、`7df2325f`、`629533e1`。同層 `openai-951-rows.json`（12,874,514 B）有重現依賴，保留。
+
+本輪已刪 0 項。12-06 由 Claude 逐項核對當時的 main／相關 Draft、權威／manifest、現行入口和歷史引用，回報「退役、保留或待證」與理由。LOCAL 候選還要取得各 owner 交接，重查程序、開檔、硬連結與下游 alternates；clone 項目只審其子目錄；其餘九項仍須逐件確認。任何後續動作需等使用者確認；核准退役才記實際最後含檔提交。#975 的固定簡報入口已檢查，四個候選均無直接引用。
+
 ## 5. 2026-11-29 清理與 LOCAL 變動（D441）
 
 | 項目 | 處置 | 位置或路徑（相對） | 大小／檔案數 | SHA-256 | 可否重建 |
