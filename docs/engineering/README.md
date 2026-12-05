@@ -24,6 +24,12 @@ AMIDST_REQUIRE_IMPL=1 node --test frontend/product/timeline.test.mjs
 
 上列 WSGI 測試為行程內 fixture，來源界線測試讀取版控內的 `data/mock`，時間軸測試用合成事件。乾淨 clone 即可執行，無須 LOCAL 資料或瀏覽器。
 
+## PR 文件同步提醒（#984）
+
+開啟 PR、重新開啟或追加提交時，既有 `checks` 的 **Advise on documentation updates** 步驟會在 Actions 執行的 Summary 顯示適用文件。它用 PR base 與 head 的共同祖先比較 PR head，涵蓋改名前後及刪除的路徑。基準無法確認時，摘要提示依交接表人工檢查。獨立 push 不產生提醒。摘要供作者和審查者在 PR Checks 開啟，也會寫入步驟日誌。此步驟只提供提示，作者及審查者仍須核對內容，無額外 required check、PR 留言或私人推播。
+
+依初版對照核對錄製 Demo／UI、ApiGuard、E6／E8、Q1–Q3、研究交付及 CI／索引文件。摘要列出已一併修改的主責文件，請審查內容及其他適用條目。尚未修改時，在同一 PR 更新文件或說明理由。跨 Draft 的文件路徑與負責人見 [#983 的文件對照](https://github.com/Polalalabear/amidst/issues/983)。修改對照時請一併核對 [CI 路徑規則](../../scripts/ci_doc_sync.py)。盤點的固定 CSV 沿用原版。
+
 ## 安裝與環境查核（#970）
 
 `.python-version` 供 uv 選擇安裝的 Python 版本，接受範圍由 `pyproject.toml` 的 `requires-python` 定義。Node.js 安裝前及 preflight 都按 `.node-version` 比對。`scripts/setup_env.sh` 使用 `uv.lock` 安裝 core／product，按各自的 npm lock 安裝 product 和 core-preview 的套件。如果既有 `.venv` 損壞或使用其他 Python 版本，先用 `--recreate-venv` 顯式指定才會移到 checkout 內的 `.venv-backup.*/.venv` 並建立新環境。前一環境要復用時移回原 `.venv` 路徑。
