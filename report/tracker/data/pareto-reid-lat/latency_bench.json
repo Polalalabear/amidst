@@ -1,0 +1,156 @@
+{
+ "gt_read": false,
+ "hardware": {
+  "architecture": "arm64",
+  "chip_type": "Apple M3",
+  "machine_model": "Mac15,13",
+  "machine_name": "MacBook Air",
+  "macos": "26.6.1",
+  "number_processors": "proc 8:4:4:0",
+  "os": "Darwin",
+  "physical_memory": "16 GB"
+ },
+ "inputs": {
+  "candidates": [
+   {
+    "box": [
+     141.38906860351562,
+     75.78868103027344,
+     156.20297241210938,
+     125.52742004394531
+    ],
+    "bytes": 21375,
+    "camera_id": "CAM_W1",
+    "path": "local/evidence/e8-vega-pack-20261129/pack/frames/E3-C1/t000005/CAM_W1.png",
+    "sha256": "2c01d96d1d76773a2622b98bd1f2798b3dd12f6f467858a50254c793e8fe3466",
+    "tick": 5
+   },
+   {
+    "box": [
+     161.52345275878906,
+     66.80064392089844,
+     172.4130401611328,
+     100.28855895996094
+    ],
+    "bytes": 21210,
+    "camera_id": "CAM_W2",
+    "path": "local/evidence/e8-vega-pack-20261129/pack/frames/E3-C1/t000005/CAM_W2.png",
+    "sha256": "ec3fe5b9bde363902707c620280b6db4e198736c609b2fa9cf285c965491a497",
+    "tick": 5
+   },
+   {
+    "box": [
+     171.38648986816406,
+     81.7662353515625,
+     184.67333984375,
+     141.47552490234375
+    ],
+    "bytes": 23074,
+    "camera_id": "CAM_W1",
+    "path": "local/evidence/e8-vega-pack-20261129/pack/frames/E3-C1/t000015/CAM_W1.png",
+    "sha256": "fa7e44ba9f04b24c96e2db44933d4f101598ec6c97ba86fc84bbd4b4ff70134f",
+    "tick": 15
+   }
+  ],
+  "case": "E3-C1",
+  "family": "E3-C",
+  "frame_manifest_sha256": "fa87372c950d1cb9a45b49abea15bf4a98dbd4f4df7a376ac5cd49bf3df6503f",
+  "reference": {
+   "box": [
+    161.52345275878906,
+    66.80064392089844,
+    172.4130401611328,
+    100.28855895996094
+   ],
+   "bytes": 21210,
+   "camera_id": "CAM_W2",
+   "path": "local/evidence/e8-vega-pack-20261129/pack/frames/E3-C1/t000000/CAM_W2.png",
+   "sha256": "ec3fe5b9bde363902707c620280b6db4e198736c609b2fa9cf285c965491a497",
+   "tick": 0
+  }
+ },
+ "runs_per_batch": 240,
+ "runtime": {
+  "binding": "C ABI via ctypes",
+  "execution": "sequential",
+  "library_sha256": "033c67e1b06420827a00cffe9e6c63895b3fd0ef5d2044e392822a35b354d48d",
+  "numpy": "2.5.3",
+  "pillow": "12.3.0",
+  "provider": "CPUExecutionProvider",
+  "python": "3.12.12",
+  "threads_inter": 1,
+  "threads_intra": 1,
+  "version": "1.16.3"
+ },
+ "schema": "amidst.tracker-osnet-mac-latency.v1",
+ "stages": {
+  "1": {
+   "cosine_calibration": {
+    "batches_per_s": 19612.77998162773,
+    "candidates_per_s": 19612.77998162773,
+    "mean_ms": 0.0509871625,
+    "p50_ms": 0.049125,
+    "p95_ms": 0.07913124999999996
+   },
+   "crop_resize_normalize": {
+    "batches_per_s": 674.7130053411349,
+    "candidates_per_s": 674.7130053411349,
+    "mean_ms": 1.4821116416666669,
+    "p50_ms": 1.3036875,
+    "p95_ms": 2.2083396
+   },
+   "end_to_end": {
+    "batches_per_s": 10.890483650989697,
+    "candidates_per_s": 10.890483650989697,
+    "mean_ms": 91.82328646250001,
+    "p50_ms": 90.9000205,
+    "p95_ms": 139.17061669999995
+   },
+   "onnx_inference": {
+    "batches_per_s": 11.07540061589079,
+    "candidates_per_s": 11.07540061589079,
+    "mean_ms": 90.29018765833334,
+    "p50_ms": 89.57622900000001,
+    "p95_ms": 137.84392644999997
+   }
+  },
+  "3": {
+   "cosine_calibration": {
+    "batches_per_s": 13604.803584049454,
+    "candidates_per_s": 40814.41075214836,
+    "mean_ms": 0.07350345000000001,
+    "p50_ms": 0.0677915,
+    "p95_ms": 0.11302434999999997
+   },
+   "crop_resize_normalize": {
+    "batches_per_s": 261.8632348640137,
+    "candidates_per_s": 785.589704592041,
+    "mean_ms": 3.818787316666667,
+    "p50_ms": 3.7440205000000004,
+    "p95_ms": 5.065235749999999
+   },
+   "end_to_end": {
+    "batches_per_s": 4.053523236216482,
+    "candidates_per_s": 12.160569708649447,
+    "mean_ms": 246.69896821249998,
+    "p50_ms": 238.8215625,
+    "p95_ms": 330.75104789999995
+   },
+   "onnx_inference": {
+    "batches_per_s": 4.118502878583665,
+    "candidates_per_s": 12.355508635750994,
+    "mean_ms": 242.80667744583334,
+    "p50_ms": 235.1447495,
+    "p95_ms": 327.23852559999995
+   }
+  }
+ },
+ "timing": "perf_counter_ns; decoded RGB resident; session and B1 reference embedding warm",
+ "usd": 0,
+ "warmup_per_batch": 25,
+ "weights": {
+  "bytes": 8742442,
+  "path": "local/data/reid-osnet-ain-20261130/osnet_ain_x1_0_msmt17.onnx",
+  "sha256": "f11a8fa82c3980f13f563210ddf197346bbd8d1bd0dca364c4ad6c4e39794116"
+ }
+}
