@@ -1,0 +1,269 @@
+{
+  "all_tick_classes": {
+    "BLIND_OK": 1283,
+    "CORRECT": 4173,
+    "FALSE_LOCK": 325,
+    "LOST": 806,
+    "WRONG_CAMERA": 339,
+    "WRONG_PERSON": 132
+  },
+  "counts": {
+    "LOST": 480,
+    "WRONG_CAMERA": 308,
+    "WRONG_PERSON": 129
+  },
+  "coverage_summary_sha256": "0d3467330938da422317e37cc4771eb1aee9945e902c048ff544b88b025d1801",
+  "coverage_ticks_sha256": "052041f7b373d7f19ba13a01751b42e70bb765740aa65bc0d7295b9fd72cfde0",
+  "examples": {
+    "E3-C3:97": {
+      "case": "E3-C3",
+      "decision": {
+        "max_probability": 0.5859458649368947,
+        "policy_correct": 1,
+        "policy_correct_at_threshold": 1,
+        "primary": "OBSERVATION_RANKING",
+        "top_class": "WRONG_CAMERA",
+        "without_current_dt": "WRONG_CAMERA"
+      },
+      "highest_correct_member_candidate": {
+        "correct_members": [
+          [
+            "CAM_W2",
+            1
+          ]
+        ],
+        "dt_weight": 1.0,
+        "members": [
+          "CAM_W1:D2",
+          "CAM_W2:D1"
+        ],
+        "p": 0.413954537852444,
+        "picked_member": [
+          "CAM_W2",
+          1
+        ],
+        "scorer_class": "CORRECT"
+      },
+      "previous_camera": "CAM_W2",
+      "scorer_class": "WRONG_CAMERA",
+      "selected": {
+        "correct_members": [],
+        "dt_weight": 1.0,
+        "members": [
+          "CAM_W1:D5"
+        ],
+        "p": 0.5859458649368947,
+        "picked_member": [
+          "CAM_W1",
+          5
+        ],
+        "scorer_class": "WRONG_CAMERA"
+      },
+      "tick": 97
+    },
+    "E3-D1:167": {
+      "case": "E3-D1",
+      "decision": {
+        "max_probability": 0.07564351362291646,
+        "policy_correct": 1,
+        "policy_correct_at_threshold": 0,
+        "primary": "DISPLAY_THRESHOLD",
+        "top_class": "CORRECT",
+        "without_current_dt": "LOST"
+      },
+      "highest_correct_member_candidate": {
+        "correct_members": [
+          [
+            "CAM_W2",
+            1
+          ]
+        ],
+        "dt_weight": 1.0,
+        "members": [
+          "CAM_W2:D1"
+        ],
+        "p": 0.07564351362291646,
+        "picked_member": [
+          "CAM_W2",
+          1
+        ],
+        "scorer_class": "CORRECT"
+      },
+      "previous_camera": "CAM_BRANCH",
+      "scorer_class": "LOST",
+      "selected": null,
+      "tick": 167
+    },
+    "E6-S03:82": {
+      "case": "E6-S03",
+      "decision": {
+        "max_probability": 0.5264174208944671,
+        "policy_correct": 0,
+        "policy_correct_at_threshold": 0,
+        "primary": "MEMBER_SELECTION",
+        "top_class": "WRONG_CAMERA",
+        "without_current_dt": "WRONG_CAMERA"
+      },
+      "highest_correct_member_candidate": {
+        "correct_members": [
+          [
+            "CAM_W2",
+            1
+          ]
+        ],
+        "dt_weight": 1.0,
+        "members": [
+          "CAM_W1:D1",
+          "CAM_W2:D1"
+        ],
+        "p": 0.5264174208944671,
+        "picked_member": [
+          "CAM_W1",
+          1
+        ],
+        "scorer_class": "WRONG_CAMERA"
+      },
+      "previous_camera": "CAM_W1",
+      "scorer_class": "WRONG_CAMERA",
+      "selected": {
+        "correct_members": [
+          [
+            "CAM_W2",
+            1
+          ]
+        ],
+        "dt_weight": 1.0,
+        "members": [
+          "CAM_W1:D1",
+          "CAM_W2:D1"
+        ],
+        "p": 0.5264174208944671,
+        "picked_member": [
+          "CAM_W1",
+          1
+        ],
+        "scorer_class": "WRONG_CAMERA"
+      },
+      "tick": 82
+    }
+  },
+  "family_count": 16,
+  "frozen_display_replay_sha256": "39a175f2554f937bb7cd6dd3aa7afdbb36f6d85054dd49698f77e79a5ecb0f75",
+  "groups": {
+    "LOST": {
+      "DISPLAY_THRESHOLD:policy_correct_at_threshold:False": 480,
+      "DISPLAY_THRESHOLD:policy_correct_available:False": 2,
+      "DISPLAY_THRESHOLD:policy_correct_available:True": 478,
+      "accepted_now:False": 441,
+      "accepted_now:True": 39,
+      "peak:<.10": 413,
+      "peak:[.10,.20)": 67,
+      "primary:DISPLAY_THRESHOLD": 480,
+      "question:ANSWERED": 7,
+      "question:ANSWERED+NOT_CACHED": 2,
+      "question:CORRECT_OBSERVATION_BELOW_QUERY_THRESHOLD": 70,
+      "question:CORRECT_OBSERVATION_OUTSIDE_QUERY_TOP_K": 1,
+      "question:NOT_CACHED": 1,
+      "question:NO_QUERY_EVALUATION": 395,
+      "question:TOO_SMALL": 4,
+      "state:LOST": 152,
+      "state:TRACKING": 328,
+      "top_scores:CORRECT": 306,
+      "top_scores:WRONG_CAMERA": 124,
+      "top_scores:WRONG_PERSON": 50,
+      "without_current_dt:CORRECT": 7,
+      "without_current_dt:LOST": 472,
+      "without_current_dt:WRONG_PERSON": 1
+    },
+    "WRONG_CAMERA": {
+      "MEMBER_SELECTION:camera_rule:previous_member": 56,
+      "MEMBER_SELECTION:camera_rule:tallest_member": 1,
+      "MEMBER_SELECTION:policy_correct_at_threshold:False": 57,
+      "MEMBER_SELECTION:policy_correct_available:False": 50,
+      "MEMBER_SELECTION:policy_correct_available:True": 7,
+      "OBSERVATION_RANKING:camera_rule:previous_member": 222,
+      "OBSERVATION_RANKING:camera_rule:tallest_member": 29,
+      "OBSERVATION_RANKING:policy_correct_at_threshold:False": 238,
+      "OBSERVATION_RANKING:policy_correct_at_threshold:True": 13,
+      "OBSERVATION_RANKING:policy_correct_available:False": 14,
+      "OBSERVATION_RANKING:policy_correct_available:True": 237,
+      "accepted_now:False": 270,
+      "accepted_now:True": 38,
+      "primary:MEMBER_SELECTION": 57,
+      "primary:OBSERVATION_RANKING": 251,
+      "question:ANSWERED": 12,
+      "question:CORRECT_OBSERVATION_BELOW_QUERY_THRESHOLD": 47,
+      "question:NOT_CACHED": 2,
+      "question:NO_QUERY_EVALUATION": 247,
+      "state:TRACKING": 308,
+      "without_current_dt:CORRECT": 2,
+      "without_current_dt:LOST": 1,
+      "without_current_dt:WRONG_CAMERA": 305
+    },
+    "WRONG_PERSON": {
+      "MEMBER_SELECTION:camera_rule:previous_member": 5,
+      "MEMBER_SELECTION:policy_correct_at_threshold:False": 1,
+      "MEMBER_SELECTION:policy_correct_at_threshold:True": 4,
+      "MEMBER_SELECTION:policy_correct_available:True": 5,
+      "OBSERVATION_RANKING:camera_rule:previous_member": 117,
+      "OBSERVATION_RANKING:camera_rule:tallest_member": 7,
+      "OBSERVATION_RANKING:policy_correct_at_threshold:False": 104,
+      "OBSERVATION_RANKING:policy_correct_at_threshold:True": 20,
+      "OBSERVATION_RANKING:policy_correct_available:True": 124,
+      "accepted_now:False": 103,
+      "accepted_now:True": 26,
+      "primary:MEMBER_SELECTION": 5,
+      "primary:OBSERVATION_RANKING": 124,
+      "question:ANSWERED": 5,
+      "question:CORRECT_OBSERVATION_BELOW_QUERY_THRESHOLD": 16,
+      "question:NOT_CACHED": 3,
+      "question:NO_QUERY_EVALUATION": 104,
+      "question:TOO_SMALL": 1,
+      "state:TRACKING": 129,
+      "without_current_dt:WRONG_CAMERA": 1,
+      "without_current_dt:WRONG_PERSON": 128
+    }
+  },
+  "inference_sha256": "ad01a7e8f596c4ea4b1eee67226914170597a5e42e1c3af4bb66f278be87c268",
+  "original_openai_score_sha256": "1747c909e31f258c13b587f50b3afd82dc51eca0cb509244e7bb37af2426f0a6",
+  "schema": "amidst.tracker-decision-diagnosis-989.v1",
+  "scoring_sources": {
+    "f4_report_sha256": "90edd70194db3fc9127286a5a8aadb8774588ad42feba11b1bc731049b31825c",
+    "gt_list_sha256": "d29f30614cbf9c65d424715fce03ede8d892c3517b0df65bffc505104d1bfb69",
+    "gt_sha256_by_case": {
+      "E3-A1": "df26e4509f91d7360fcb605caa3c172748fcef0af1d505778f61610bcbfb2648",
+      "E3-A2": "1469cf2634b0460a206b6bdacd98dc4ea2bc521342dcd8431e112ff20187cbf5",
+      "E3-A3": "d39772c3d54ad417b5d3f03b73a385340d27dd87f131241a3a7245dc128df462",
+      "E3-B1": "297a5ee08c6706777d0d107f1d4b7320c9f6951111f62cf4d1c6f027b30bc0dc",
+      "E3-B2": "d9424c5949dd650ffcfdc700a05dcb6ba69cd7a3fcdc53479d9a2bf9e7865518",
+      "E3-B3": "1f7c7ff4d5edf849c263bba6bf33b99625b6a792b8aa3d0ea5df6bd3dc01822a",
+      "E3-B4": "4588ace4904a5215b36836a2416b1d597e155e19789ed00047185a5e54fe6144",
+      "E3-B5": "0f98aaa382fe078cb3d0d1eb0c97d509c7480ea4ed2f79b69cc4fcd9cdac31eb",
+      "E3-C1": "a26d854a69bf6fe130f9bd208597e04a03318f19241e8373f9769be56dc6d79f",
+      "E3-C2": "95e31eef20638f5e3d54d9a0b88acf5986594b45349a9628c7e63b865c54af80",
+      "E3-C3": "ed87876fcaf5d0a556047fe93e8af66e3f19694d4888d3e653e4a0bf7f72d236",
+      "E3-C4": "94f9bddbefb5fecb34c83b9f99ba249d3628f7acc9ab917f2c9d21342be058fc",
+      "E3-C5": "592335e3a6e35f73da4ed0bb1a57e62d5ee86e3c7bbdb97edfffd3a6c9eaeb00",
+      "E3-C6": "3fa8ebcffa7d223bb26aa838723b15a35bb49e469762f07ea8efbcbcb91cb9ca",
+      "E3-D1": "8d360ed9054e9b1d8ca725c261b1b1f02c77097155060bdc891eee93e085a476",
+      "E3-D2": "e23841289acb689636267e3424f04b44a10062405b1acca5032f28527d550add",
+      "E6-S01": "5954c60276fba6e68f8e4db9a6fd18c6bc21912ecbddc6a7cb7dd6b10616a0e5",
+      "E6-S02": "450e4aea1fa0173a3289d1ded5e0c3b2e5fab2264a45a12fddcf87ae41699b07",
+      "E6-S03": "a9576a4435910e4e2eeb10bb6b729c56c08f79f50bedb560ae62640f84aab1ed",
+      "E6-S04": "46dc73133fadcf613b92b01325e11fc5a0693e88a6a18b57aeccad640a266057",
+      "E6-S05": "ce73b4ca91032d205081495f166c0c6974b7d51947f7c0b01511172435956ffc",
+      "E6-S06": "59144a7bb042921899b7942a392fd9fedfbb244ef7554407af9e9bef839fb924",
+      "E6-S07": "91abcdab1c81412749df1d4e08405f08054fce7f2ec4d72fa031b4b20c8b1ba6",
+      "E6-S08": "e5a434c7f31cbd44804566394431facb99428589f966c5673575240f0c92a8d7",
+      "E6-S09": "d99944174cf0490a6489d7937857b6b41b0b89815dcf5686dd7735e677625fb3",
+      "E6-S10": "9c6bb62a22b06bc9dc2f155b23dede729431f19750fb082a9f48e1121f8aa48e",
+      "E6-S11": "c84b6df6afed4615ec80f07463d2d159fa498344fda1b3e81948bd4b2dc4c63b",
+      "E6-S12": "e76d8d0a313d657095d5076e82431eaac57551787a132088c809cd6d7ef8bcbf"
+    },
+    "mac_index_sha256": "403718ac45cb4f3b804cae79aa6cbd0eb195c1ad5e69a679b0f05d4178548e7a",
+    "pack_manifest_sha256": "e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be",
+    "scorer_sha256": "acacce396f27e0d7c8bf03d527b22272f2622376ed4a43ae6db0842353f87d08"
+  },
+  "seed_anchors_beyond_acquire_radius": [],
+  "ticks_sha256": "9c64a5b1033ea9ebf643f1d1898a5a6c971f77943d470a82e7a6f19bd24a7cda"
+}
