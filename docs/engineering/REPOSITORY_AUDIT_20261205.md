@@ -12,6 +12,8 @@
 | `docs/`、`report/`、`data/`、`local/` | 現行規格、決策與凍結資料分層。`report/paper`、`report/slides`、`report/tracker` 各有源文件及產物。`local/` 只核對報告所需的命名入口。 | 已遷移／刪除路徑依 [整理總帳](../index/CLEANUP_LEDGER.md) §6–§8 找最後提交；原始素材、GT 與本機證據由原始收據定位。 |
 | 開放 PR 快照 | 文件線對 30 個 PR 共核對 214 筆變動路徑，含 52 筆 Markdown。表內「候選」與「已合併」各按所引用的 PR 判讀。 | #954 維護導覽、總帳和 PROGRESS；#944 維護研究驗收與本清單。 [工作板 #93](https://github.com/Polalalabear/amidst/issues/93) |
 
+**驗收順序。** 先看[本輪修正驗收](#本輪修正驗收)，再按[逐檔清單](data/repository_audit_coverage.csv)的來源、閱讀區間與核讀行數查回固定版本。文件和程式維護候選仍依原分區。
+
 ## 文件線待修清單
 
 直接掃描 217 份內容與路徑、1,408 筆相對連結，另核對 15 份資料型收據的 Git metadata。首輪 155 筆缺路徑候選包含歷史入口、忽略的本機預覽，以及凍結文件。補查 17 份內容的 88 條連結皆命中。3 個 symlink 的正本均存在。下列十項為經理由和影響區分後可排工作的修改。 [缺路徑完整清單](https://github.com/Polalalabear/amidst/issues/967#issuecomment-7439004029) · [剩餘 32 個路徑的分類](https://github.com/Polalalabear/amidst/issues/967#issuecomment-7439019976)
@@ -64,13 +66,13 @@
 
 ## 固定版本的逐路徑覆蓋
 
-[逐路徑清單（CSV）](data/repository_audit_coverage.csv) 以 `ecf6caf1` 的 2,945 個 Git 檔案項為分母，同一路徑僅列一次。此輪尚在分批查核；CSV 是覆蓋進度，不能當成測試結果。工作區 LOCAL 另看[整理總帳](../index/CLEANUP_LEDGER.md)及 [#977 複核清單](https://github.com/Polalalabear/amidst/issues/977)。
+[逐路徑清單（CSV）](data/repository_audit_coverage.csv) 以 `ecf6caf1` 的 2,945 個 Git 檔案項為分母，同一路徑僅列一次。Git 路徑已列齊。CSV 的核讀層級、可查區間和行數反映本次交付時點。完整測試狀態另看各版本收據。工作區 LOCAL 另看[整理總帳](../index/CLEANUP_LEDGER.md)及 [#977 複核清單](https://github.com/Polalalabear/amidst/issues/977)。
 
 | 欄位 | 判讀方式 |
 |---|---|
-| `review_group` | 核讀分區。測試分為 Q1–Q5／評估（q）、unit／fixtures、整合八區（integration）、瀏覽器（browser）及其餘測試（coord）。此欄不授予分支寫入權。 |
+| `review_group` | 核讀分區。測試分為 Q1–Q5／評估（q）、unit／fixtures、整合八區（integration）、瀏覽器（browser）及其餘測試（coord）。另依各區分出前端、文件、設定、評估腳本與後端分批；此欄不授予分支寫入權。 |
 | `method`、`read_range` | `read_all` 是實讀完整內容；`read_partial` 僅所列區間；`identical_blob` 以相同內容核對；`structure_only` 查結構；`metadata` 僅允許層級的檔案資訊；`tree_only` 尚只有 Git 樹清冊。另列 notebook 原始碼、symlink 目標及雜湊比對。結構、雜湊和檔案枚舉不計作逐行閱讀。 |
-| `blob`、`bytes`、`scope_or_finding` | 固定來源、Git 檔案大小及該批核對註記。生成收據、凍結資料及 symlink 依原用途解讀，大小不代表可回收量。 |
+| `blob`、`bytes`、`scope_or_finding` | 固定來源、Git 檔案大小及該批核對註記。生成收據、凍結資料及 symlink 依原用途解讀，大小不代表可回收量。reported_lines_read 按實讀區間去重。notebook 只算各 cell 來源，其他僅結構或資訊檢查的行數留白。 |
 
 ### 測試與正式驗收的界線
 
@@ -90,3 +92,31 @@
 | 付費呼叫的共同上限 | `src/amidst/q1q5/api_budget.py:173–182、235–259、269–294` 的兩個獨立 guard 可共用同一本帳，但各自保留預算。合成零費用探針重現雙方都拿到保留額。 | 在共同帳本上原子保留與結算，以兩個實例同時請求驗總額。修正前，同一預算的付費工作循序執行。 | ApiGuard 維護者，2–4 小時。#976 處理帳本落點。沒有實際超支紀錄。 |
 | Event Viewer 的圖片快取 | `frontend/event-viewer/app.mjs:16–24` 的載入回呼重新用 URL 查快取。合成載入順序已重現舊錯誤寫入新項目，或項目已清除而報錯。 | 回呼只更新原項目，驗清除、同 URL 重建與反序完成。 | Event Viewer 維護者，0.5–1.5 小時。#963 已更新啟動方式與工作台靜態資源，此處另驗圖像生命週期。 |
 | E8 同名 checkpoint 匯入 | `scripts/evaluation/e8_score_run.py:72–95` 及其測試只驗相同副本。合成同名但內容不同的兩份輸入，互換先後即改變採用的答案。 | 同內容可去重。衝突時先驗 pack 指紋與合法替換規則，將選用來源寫入收據，雙向排序各測一次。 | E8 評估維護者，1.5–3 小時。沒有證據顯示封存批次含此類衝突。 |
+
+## 本輪修正驗收
+
+從下表打開同一提交的程式、回歸測試與操作文件。固定 main 的逐檔清單描述修正前的版本；候選的實際結果另引用 Draft 提交。正式部署與歷史成績維持各自收據。
+
+| 驗收項目 | 程式與回歸 | 對應文件與可驗收結果 |
+| --- | --- | --- |
+| 工作台切換錄製 | [工作台程式](https://github.com/Polalalabear/amidst/blob/9031c2ccc07c2b60bdf65eb290f8996fa146b074/frontend/workbench-v2/monitor-room-view.mjs) · [合成測試](https://github.com/Polalalabear/amidst/blob/9031c2ccc07c2b60bdf65eb290f8996fa146b074/frontend/workbench-v2/monitor-room-view.test.mjs) | [#963 候選操作文件](https://github.com/Polalalabear/amidst/blob/9031c2ccc07c2b60bdf65eb290f8996fa146b074/docs/operations/RECORDED_DEMO_UPGRADE_20261205.md)。在 A 取框與畫面呈現未完成時切到 B，同相機的舊成功與舊失敗都不能更改 B 的畫面狀態。 |
+| Event Viewer 同網址重載 | [圖片載入程式](https://github.com/Polalalabear/amidst/blob/9031c2ccc07c2b60bdf65eb290f8996fa146b074/frontend/event-viewer/app.mjs) · [快取與圖片回呼測試](https://github.com/Polalalabear/amidst/blob/9031c2ccc07c2b60bdf65eb290f8996fa146b074/frontend/event-viewer/app-cache.test.mjs) | 同一份候選操作文件。清空快取或重新建立圖片後，舊回應不改新項目、不造成例外或把新畫格標為缺失。[#980](https://github.com/Polalalabear/amidst/issues/980) 兩項合計新增 7 個先紅後綠案例，連相鄰測試 44 項通過。尚未在正式 8785 換版或走真人驗收。 |
+| 共用帳本的費用上限 | [兩實例及兩個獨立程序回歸](https://github.com/Polalalabear/amidst/blob/2ed6f255d95d9f3170867ccec8cc0f9162a42985/tests/q1q5/test_api_budget_shared.py) | [#976 操作限制與設計](https://github.com/Polalalabear/amidst/blob/2ed6f255d95d9f3170867ccec8cc0f9162a42985/docs/operations/PAID_API_G7_20261120.md)。86 項通過、6 項嚴格預期失敗。取消預期失敗標記後，六項皆重現同時送出的缺口。[#981](https://github.com/Polalalabear/amidst/issues/981) 的正式機制待審；共用額度暫時循序送出，真實費用 USD 0。 |
+| E6 資料完整性、E8 checkpoint 來源 | [離線命令](https://github.com/Polalalabear/amidst/blob/f9eb631fbb933bab179dcfc637b5013007ba6b56/scripts/evaluation/check_offline_scoring_inputs.py) · [回歸測試](https://github.com/Polalalabear/amidst/blob/f9eb631fbb933bab179dcfc637b5013007ba6b56/tests/evaluation/test_offline_scoring_inputs.py) | [#974 操作文件](https://github.com/Polalalabear/amidst/blob/f9eb631fbb933bab179dcfc637b5013007ba6b56/docs/operations/E8_REPRO_20261128.md)。[工作 #982](https://github.com/Polalalabear/amidst/issues/982) 的 35 項合成與相鄰測試通過。對 E6 分別核明確可見、不可見、離場、缺值與錯誤型別；對 E8 核兩份同名檔案是相同副本或內容衝突，正反順序均須得到相同診斷。歷史 E6 分母及 E8 版本替換規則留 Claude 審查。 |
+
+[工作板與分工](https://github.com/Polalalabear/amidst/issues/93) · [逐檔清單](data/repository_audit_coverage.csv) · [Claude 簡報入口](CLAUDE_SLIDES_START_HERE.md) · [清理候選與原則，暫停刪移](https://github.com/Polalalabear/amidst/issues/977)
+
+### 其他已定位項目
+
+下列項目保留在本冊，由原維護線決定後續，不改動展示候選與封存結果。按「區段／原因／驗法」追蹤，逐檔查閱位置和檢查深度見 CSV。
+
+| 區段與影響 | 依據與下一步 |
+| --- | --- |
+| 區域追蹤首播可能選錯起點 | `src/amidst/q1q5/core_query.py:1109–1124` 僅找區內最早時刻，而後交出全部同時刻的候選。合成 R1 只涵蓋 A，A、B 同時開始且 B 較長，通用路由首播 B。[區域起點契約 §3.1](https://github.com/Polalalabear/amidst/blob/ecf6caf1a52f155083cff40976adc8165e0126f1/docs/contracts/Q_CORE_SEARCH_TRACK_V1.md#L154)；Q1–Q3 維護者先釐清 F3 adapter 與通用路由的起點規則，再用同時刻及其後跨鏡兩案測試。另見 [#979](https://github.com/Polalalabear/amidst/issues/979) 的部分時窗修正。 |
+| Spotlight 模型輸出可能換掉已辨識地點 | `src/amidst/q1q5/nl_query_parse.py` 的合成解析可將 R101 換成另一個允許地點，負的相對秒數也可能變正。按使用者原句、已辨識條件與模型建議逐欄比對，兩個問題分測；[#962](https://github.com/Polalalabear/amidst/issues/962) 的介面處置另議。 |
+| LIVE Agent 所見候選與 D340 有落差 | `src/amidst/live_mode/{server,tracker,service_decider}.py` 的合成偵測器顯示部分低分或非紅藍候選在發問前已被濾除。先依規則與 Agent 模式分別列出收到的相機、候選編號與丟棄原因，再確認哪道門檻應適用。沒有使用真實人物或新模型。 |
+| N5 評估可能看見查詢之後才出現的參照框 | `scripts/evaluation/tracker_n6_appearance.py:127–136`、`tracker_n5_cloud.py:175–195、251–258`。合成查詢位於 tick 5，參照框來自 tick 10。以早於、同時、晚於參照框三案核對。現有封存配對有無此情形仍未知。 |
+| 舊 R004 跟對率的分子與分母可能不一致 | `src/amidst/evaluation/gt_scoring_r004.py:79–101` 允許短時間延續框記入 CORRECT，但分母僅計當下可見列。在兩列合成條件可得到 2/1。先對齊可見跟對與延續框要回答的問題，再查舊報表是否使用此 scorer。 |
+| 暖機延遲與缺少錯跟秒數 | `src/amidst/evaluation/e8_vega.py:694–708` 在未超過暖機輪數時會重用冷啟樣本。`scripts/evaluation/generate_unified_analysis.py:623` 將可用列中缺少的錯跟秒數畫為零。分別以全冷啟、部分暖機、明確零和缺值測統計及圖文一致性。 |
+| 合約檢查涵蓋程度 | `src/amidst/evaluation/q1q5_conformance.py:3242–3254、4338` 有逐筆檢查上限，也有缺必要環境而略過的檢查。看報告時核實際執行、略過與截斷筆數，另測只有略過檢查的退出狀態。 |
+| 舊 Colab 套件重用輸出資料夾 | `scripts/live_mode/build_adjudication_colab_pack.py:185–212` 可把原有輸出一起打包，`scripts/live_mode/colab_pack/verify_pack.py` 略過 RETURN。以全新合成資料夾驗是否拒絕未列入的舊檔；沒有查到或宣稱有真實資料外流。 |

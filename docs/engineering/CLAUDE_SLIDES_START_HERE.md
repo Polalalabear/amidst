@@ -2,6 +2,8 @@
 
 **先開 [12 分鐘逐頁修訂稿](ORAL_DEFENSE_REVISION_20261205.md)。** 照稿內 P01–P17 的舊頁對應、圖、台詞與 A1–A12 問答上版。正篇 610 秒含 90 秒 Demo，另留設備與轉場 90 秒、餘裕 20 秒，問答獨立 8 分鐘。逐頁文案與配速由 #944 維護，來源與驗收細節可查 [研究與驗收總入口](Q1Q5_RESEARCH_ACCEPTANCE_20261205.md)。 [簡報工作 #907](https://github.com/Polalalabear/amidst/issues/907) · [導覽 #975](https://github.com/Polalalabear/amidst/issues/975)
 
+**先核對目前能展示的修正。** [本輪修正驗收](REPOSITORY_AUDIT_20261205.md#本輪修正驗收)直接列出候選提交、程式、測試與操作文件。[逐檔 CSV](data/repository_audit_coverage.csv)用於查證閱讀範圍，[#977](https://github.com/Polalalabear/amidst/issues/977)保留待 Claude 確認的清理清單。正式 8785 pin 與歷史跑分維持既有來源。
+
 ## 依製作順序
 
 1. **取 #918 的原版型。** 從固定 `b567e1db` 讀 `report/slides/slides/amidst-oral/`。原版為 15 分鐘、23 頁正篇＋A1–A10。用 #935 看 12 分鐘版的四轉場與配速，用 #944 逐頁稿定稿。舊 README 中更早的頁數為歷史描述。 [#918 原始 JSON](https://github.com/Polalalabear/amidst/blob/b567e1db781ff46f3f150bd5941e3fffcb274489/report/slides/slides/amidst-oral/content.json) · [#918 版型](https://github.com/Polalalabear/amidst/blob/b567e1db781ff46f3f150bd5941e3fffcb274489/report/slides/slides/amidst-oral/index.tsx) · [#935 12 分鐘藍圖](https://github.com/Polalalabear/amidst/blob/eb6f2821117e800881f60c29bc58d346d0ad1282/docs/agents/ORAL_SLIDES_12MIN_BLUEPRINT_20261205.md)
@@ -32,3 +34,5 @@
 頁序、證據、來源、素材、建置或 QA 命令、Demo 版本或驗收狀態一旦改變，隨同一 PR 更新相應連結與最後覆核。未影響這些欄位的改動沿用現有入口。跨分支導覽連穩定頁，證據連固定提交。 [#954 總導覽與交付入口](https://github.com/Polalalabear/amidst/blob/ecc7d3de263fec4e426676c0e7e0652c173f1622/docs/README.md#交付與歷史)
 
 **最後覆核｜2026-12-05 22:16（台灣時間）** 核對 #970 的 CI 受測版本、#971 的展示入口、#972 的產物隔離與 #973 的目錄導覽。總導覽從固定 `ecc7d3de` 回連本穩定頁；簡報來源和兩個匯出命令沿用 #918。候選展示仍依原 gate 所屬提交與 #971 版本區分。#977 的 13 項清單待 Claude 逐項複核，本輪已退役 0 項，引用素材維持原版本。 [#974 CI 收據指引](https://github.com/Polalalabear/amidst/blob/69da28f478b469983fb1e4cf66b7e171873b183f/docs/engineering/README.md#ci-受測版本與離線覆蓋970) · [#976 產物根指引](https://github.com/Polalalabear/amidst/blob/6b0bc8fa78bbff05b8a3bacb3879a9b978a7e7f1/docs/operations/README.md#d171-本機配置) · [#954 整理總帳](https://github.com/Polalalabear/amidst/blob/ecc7d3de263fec4e426676c0e7e0652c173f1622/docs/index/CLEANUP_LEDGER.md) · [#977 待複核清單](https://github.com/Polalalabear/amidst/issues/977)
+
+**本輪修正覆核｜2026-12-05 22:51（台灣時間）** [#963](https://github.com/Polalalabear/amidst/pull/963) 的跨錄製與圖片回呼已做合成回歸。[#974](https://github.com/Polalalabear/amidst/pull/974) 可檢查 E6 缺值和 E8 重複輸入，既有分母與版本選擇不變。[#976](https://github.com/Polalalabear/amidst/pull/976) 的六個預期失敗代表並行預算仍待修。三個精確提交與驗收界線見[本輪修正驗收](REPOSITORY_AUDIT_20261205.md#本輪修正驗收)。
