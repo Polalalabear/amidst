@@ -6,6 +6,8 @@
 
 本輪先請 Claude 審 #980／#963，#981 的帳本和 #982 的評分規則可平行審查。各線也可平行做唯讀複核、零費用回歸準備及研究缺口整理。待審工作由原 owner 接續。新實作依 #93 查自己的 `owner:*` 與 `ready`，每條分支只交給一位寫入者。遇到審查或使用者核准門檻，先把收據與待決事項留在原工作 issue。
 
+要認領盤點內的個別缺口，查[未結案項目的優先順序](REPOSITORY_AUDIT_20261205.md#未結案項目的優先順序)所列的既有 Draft、待決事項和可直接驗證的候選。
+
 | 工作與責任 | 下一步與完成條件 |
 | --- | --- |
 | 預錄展示與畫面來源｜Demo 維護者、Claude 審查。[Draft #963](https://github.com/Polalalabear/amidst/pull/963) · [#980](https://github.com/Polalalabear/amidst/issues/980) | 以擬核准提交做無頭複驗。跨錄製同鏡頭的晚到回應、Event Viewer 同網址重建及來源 `frame_ref`／時鐘都要有收據。依 [8785 權威 pin](../operations/DEMO_8785_PIN.md#2-換-pin-流程)在同一候選重跑正式 gate，由使用者核准後依程序換 pin 並回填收據。先前提交的 gate 或合成回歸各自留存。 |
