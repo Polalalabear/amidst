@@ -25,6 +25,8 @@
 - **#963 隔離候選** 使用候選 runbook 的 B4-1 查詢及 E6-S03 研究入口，依指定 safe bundle、時鐘、`frame_ref` 和模型輸出 SHA 查回證據。正式 gate 24/24 與人工操作候選對應 `f8381a10`；#971 的入口修正屬 `8b07974c`，擬切換時以擬核准版本新跑正式 gate。研究回放採既有輸出；正式 pin、原始素材與服務由其維護者處理。 [候選 runbook](https://github.com/Polalalabear/amidst/blob/f8381a10b29126a69732560097c23c294e2bd85b/docs/operations/RECORDED_DEMO_UPGRADE_20261205.md) · [#971 入口修正](https://github.com/Polalalabear/amidst/blob/8b07974c1b77dd489b06f784c1e2619ac8598976/docs/operations/recorded-demo/README.md)
 - **A1、A12 真人與正式外推** 目前可引用離線候選片量與合成操作收據；真人節時、首正順位、漏查及真實場域仍待各自驗收。人物身分 `UNCONFIRMED`。 [#961 查找與人工計時](https://github.com/Polalalabear/amidst/blob/98074f1b266bcff563f425f3900d4b6b7c749c11/docs/evaluation/Q1Q3_SEARCH_EFFICIENCY_20261205.md)
 
+**驗收措辭補充。** 切換錄製時的影格來源，以及離線 E6 缺值能否列入盲區，已有合成案例可核對。引用原實驗沿用原分母，正式展示與新情境的證據邊界另見[盤點的驗收缺口](REPOSITORY_AUDIT_20261205.md#先看會影響驗收的缺口)。
+
 ## 維護這個入口
 
 頁序、證據、來源、素材、建置或 QA 命令、Demo 版本或驗收狀態一旦改變，隨同一 PR 更新相應連結與最後覆核。未影響這些欄位的改動沿用現有入口。跨分支導覽連穩定頁，證據連固定提交。 [#954 總導覽與交付入口](https://github.com/Polalalabear/amidst/blob/ecc7d3de263fec4e426676c0e7e0652c173f1622/docs/README.md#交付與歷史)
