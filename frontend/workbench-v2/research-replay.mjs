@@ -1,4 +1,5 @@
 const DECISION = {RULE_ONLY: '規則', N1_JOINT: '追蹤器聯合判斷', UNKNOWN: '未知'};
+const DISPLAY_STATE = {BOX: '有追蹤框', NO_BOX: '無追蹤框', NO_OUTPUT: '無追蹤輸出'};
 
 export function matchesTick(value, scope, tick) {
   return value.case_id === scope.case_id && value.clock_id === scope.clock_id
@@ -105,7 +106,10 @@ function mount(doc, scope, session) {
       const item = doc.createElement('li'), button = doc.createElement('button');
       button.type = 'button';
       button.dataset.eventTick = event.tick;
-      button.textContent = `${seconds(event.tick)} · ${scope.arms[event.key].label} · ${event.camera ?? '無輸出'}`;
+      button.dataset.arm = event.key;
+      const state = DISPLAY_STATE[event.kind] ?? (event.camera ? '' : DISPLAY_STATE.NO_OUTPUT);
+      const display = [event.camera, state].filter(Boolean).join(' · ');
+      button.textContent = `${seconds(event.tick)} · ${scope.arms[event.key].label} · ${display}`;
       button.addEventListener('click', () => selectTick(event.tick));
       item.append(button);
       list.append(item);

@@ -13,9 +13,20 @@ def test_tracks_retain_only_display_state_and_suppress_stale_boxes(monkeypatch):
     rows = replay.project([{**row, 'tick': 0}, {**row, 'tick': 1, 'tracking': {**tracking, 'lost_ticks': 1}}])
     assert rows == [{'camera': 'CAM_W1', 'state': 'TRACKING', 'box': [4, 2, 20, 30], 'decision': 'N1_JOINT'},
                     {'camera': None, 'state': 'TRACKING', 'box': None, 'decision': 'N1_JOINT'}]
-    assert replay.changes(rows) == [{'tick': 0, 'camera': 'CAM_W1'}, {'tick': 1, 'camera': None}]
+    assert replay.changes(rows) == [{'tick': 0, 'camera': 'CAM_W1', 'kind': 'BOX'},
+                                    {'tick': 1, 'camera': None, 'kind': 'NO_OUTPUT'}]
     with pytest.raises(ValueError, match='RESEARCH_OUTPUT_CLOCK'):
         replay.project([{**row, 'tick': 0}, {**row, 'tick': 0}])
+
+
+def test_same_camera_box_changes_are_evidence_entries():
+    row = {'camera': 'CAM_W1', 'box': [0, 0, 5, 5]}
+    without_box = {**row, 'box': None}
+    assert replay.changes([row, without_box, without_box, row]) == [
+        {'tick': 0, 'camera': 'CAM_W1', 'kind': 'BOX'},
+        {'tick': 1, 'camera': 'CAM_W1', 'kind': 'NO_BOX'},
+        {'tick': 3, 'camera': 'CAM_W1', 'kind': 'BOX'},
+    ]
 
 
 def test_frame_index_accepts_only_fixed_case_camera_and_grid(tmp_path, monkeypatch):
