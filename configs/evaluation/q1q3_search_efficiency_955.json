@@ -1,0 +1,23 @@
+{
+  "schema_version": "amidst.q1q3-search-efficiency-plan.v1",
+  "preregistration": "https://github.com/Polalalabear/amidst/issues/955#issuecomment-7438103015",
+  "safe_manifest_sha256": "0900d151e4e3360741f51d47f3d1a532db31e69818d1c8b1a325495a48bd413d",
+  "cases": [
+    {"id":"A1","run":"A4-1","text":"找人","kind":"search","class_label":"person","window_s":[0,50]},
+    {"id":"A2","run":"A4-1","text":"下午兩點 紅衣人","kind":"search","class_label":"person","color":"red","window_s":[0,1]},
+    {"id":"A3","run":"A4-1","text":"找紅衣的人 0:10 到 0:20","kind":"search","class_label":"person","color":"red","window_s":[10,20]},
+    {"id":"A4","run":"A4-1","text":"查找西入口","kind":"search","region_alias":"西入口","window_s":[0,50]},
+    {"id":"A5","run":"A4-1","text":"追蹤紅衣的人 0:15 到 0:30","kind":"track","class_label":"person","color":"red","window_s":[15,30]},
+    {"id":"B1","run":"B4-1","text":"找紅衣的人 14:10:00 到 14:10:10","kind":"search","class_label":"person","color":"red","window_s":[0,10]},
+    {"id":"B2","run":"B4-1","text":"找藍衣的人 0:20 到 0:30","kind":"search","class_label":"person","color":"blue","window_s":[20,30]},
+    {"id":"B3","run":"B4-1","text":"追蹤紅衣的人 14:10:00 到 14:10:10","kind":"track","class_label":"person","color":"red","window_s":[0,10]},
+    {"id":"B4","run":"B4-1","text":"14:10:20～14:10:35 追蹤紅衣的人","kind":"track","class_label":"person","color":"red","window_s":[20,35]},
+    {"id":"N1","run":"A4-1","text":"不要紅衣人","control":"NEGATION"},
+    {"id":"N2","run":"B4-1","text":"找紅或藍衣人","control":"AMBIGUITY"},
+    {"id":"N3","run":"A4-1","text":"14:00:00 到 14:00:05 找長頸鹿","control":"UNSUPPORTED_CLASS"},
+    {"id":"N4","run":"B4-1","text":"追蹤紅衣的人 從西入口 0:00 到 0:10","control":"UNSUPPORTED_TRACK_LOCATION"},
+    {"id":"N5","run":"B4-1","text":"14:00:00 到 14:00:05 找紅衣的人","control":"OUT_OF_RANGE"},
+    {"id":"N6","run":"A4-1","text":"找人 14:00:45 到 14:01:00","control":"TIME_SCOPE_PARTIAL"},
+    {"id":"N7","run":"B4-1","text":"找人 14:10:20 到 14:10:10","control":"REVERSED_WINDOW"}
+  ]
+}
