@@ -9,19 +9,22 @@ from pathlib import Path
 RO = Path(__file__).resolve().parents[2]; OUT = Path(sys.argv[1])
 sys.path.insert(0, str(RO / 'src')); sys.path.insert(0, str(RO / 'scripts/evaluation'))
 from amidst.paths import data_dir, evidence_dir
-E = evidence_dir()
 import e3_f4_run as frozen, e3_f4_score as F, e7_replay_run as R
 from amidst.evaluation.e7_replay import snapshot_table
 from amidst.live_mode.tracker import Projector, load_cameras
 
 LAT = 0.04
-CAM = data_dir() / 'live-assets-20261115/cameras.catalog.json'
+CAM = data_dir('live-assets-20261115/cameras.catalog.json')
 S = F.load_scorer(RO / 'src/amidst/evaluation/e3_scoring.py')
-raw = json.loads((E / 'e7-run-pertick-20261127/e7-outputs-pertick/e7-run-20261127/e7_raw_comparisons.json').read_text())
-reqs = [json.loads(x) for x in (E / 'e7-colab-pack-pertick-20261127/requests/e3_16_segments.jsonl').read_text().splitlines() if x.strip()]
+raw = json.loads(evidence_dir('e7-run-pertick-20261127/e7-outputs-pertick/e7-run-20261127/e7_raw_comparisons.json').read_text())
+reqs = [json.loads(x) for x in evidence_dir('e7-colab-pack-pertick-20261127/requests/e3_16_segments.jsonl').read_text().splitlines() if x.strip()]
 projector = Projector(load_cameras(str(CAM)))
-srcs = [(E / 'e3-652-20261122', E / 'f4-658-20261122/runs-final-9', E / 'e5-aol-20261124/runs-9'),
-        (E / 'e3-reappearances-20261122', E / 'f4-658-20261122/runs-final-665', E / 'e5-aol-20261124/runs-665')]
+srcs = [
+    (evidence_dir('e3-652-20261122'), evidence_dir('f4-658-20261122/runs-final-9'),
+     evidence_dir('e5-aol-20261124/runs-9')),
+    (evidence_dir('e3-reappearances-20261122'), evidence_dir('f4-658-20261122/runs-final-665'),
+     evidence_dir('e5-aol-20261124/runs-665')),
+]
 TAUS = (0.5, 0.6, 0.7, 0.8, 0.9)
 KEYS = ('wrong_camera_s', 'wrong_person_only_s', 'wrong_person_s', 'lost_s', 'false_lock_s')
 

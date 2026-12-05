@@ -27,11 +27,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / 'src'))
 sys.path.insert(0, str(REPO / 'scripts'))
-from amidst.paths import local_dir  # noqa: E402
+from amidst.paths import amidst_root, artifact_output_path, data_dir  # noqa: E402
 
-os.environ.setdefault('AMIDST_DEMO_HOME', str(local_dir() / 'data/demo-owned-v1'))
-# the shared ApiGuard ledger lives in the pinned folder's local/, not in the scratchpad clone
-os.environ.setdefault('AMIDST_API_USAGE_DIR', str(local_dir() / 'evidence/api-usage'))
+os.environ.setdefault('AMIDST_DEMO_HOME', str(data_dir('demo-owned-v1')))
 from amidst.evaluation import gt_scoring_r004 as sc  # noqa: E402
 from amidst.evaluation import vision_agent as va  # noqa: E402
 from amidst.q1q5 import api_budget as ab  # noqa: E402
@@ -42,8 +40,8 @@ from amidst.q1q5.openai_gateway import PRICES  # noqa: E402
 from amidst.q1q5.scene_graphs import load_scene_graphs  # noqa: E402
 
 DATE = os.environ.get('VISION_AGENT_DATE', '20261120')
-OUT = local_dir() / f'evidence/vision-agent-{DATE}'
-MEDIA = local_dir() / 'data/r004-cx7r-20261104-01a19f8b'
+OUT = artifact_output_path(f'vision-agent-{DATE}')
+MEDIA = data_dir('r004-cx7r-20261104-01a19f8b')
 API = {'terra': 'gpt-6.1-terra', 'sol': 'gpt-6.1-sol'}
 LABELS = {'ctrl-lcorr-s1-a4-5fps-v1-r004-d124-v1': 'A4-1', 'ctrl-lcorr-s1-b4-5fps-v1-r004-d124-v1': 'B4-1'}
 BUDGET_USD = 50.0
@@ -225,13 +223,24 @@ def ledger_spent(path):
     return spent
 
 
+def approved_usage_dir():
+    """Resolve the existing shared ledger before enabling a paid research run."""
+    explicit = os.environ.get('AMIDST_API_USAGE_DIR')
+    if explicit:
+        return Path(explicit)
+    if amidst_root() != REPO or (REPO / '.git/objects/info/alternates').is_file():
+        raise PermissionError('Set AMIDST_API_USAGE_DIR to the approved shared ApiGuard ledger')
+    return ab.default_usage_dir()
+
+
 def make_guard():
     base = ab.GuardConfig.from_env()
-    probe = ab.ApiGuard(dataclasses.replace(base, enabled=True))
+    usage_dir = approved_usage_dir()
+    probe = ab.ApiGuard(dataclasses.replace(base, enabled=True), usage_dir=usage_dir)
     existing = sum(r['est_cost_usd'] for r in probe._rows() if isinstance(r.get('est_cost_usd'), (int, float)) and r.get('outcome') != 'DENIED')
     cfg = dataclasses.replace(base, enabled=True, max_usd_total=existing + BUDGET_USD, max_usd_per_day=BUDGET_USD,
                               max_calls_per_day=6000, max_calls_per_min=120, max_usd_per_call=0.05, max_tokens_per_call=20000, prices=prices())
-    return ab.ApiGuard(cfg), probe.ledger_path
+    return ab.ApiGuard(cfg, usage_dir=usage_dir), probe.ledger_path
 
 
 def post(api_model, content, timeout_s=60):
