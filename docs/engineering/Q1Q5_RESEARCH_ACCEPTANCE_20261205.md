@@ -4,7 +4,7 @@
 
 口試維護者可使用 [12 分鐘逐頁修訂稿](ORAL_DEFENSE_REVISION_20261205.md)，其中有 #918 原頁對照、可直接套用的正篇與附錄，以及 E7／E8、起追和凍結輸入上界的答覆。
 
-接續修正、研究複核或正式驗收時，開啟 [Q1–Q5 驗收後續交接](Q1Q5_FOLLOW_UP.md)，按責任、前置決策與收據接工。
+接續修正、研究複核或正式驗收時，開啟 [Q1–Q5 驗收後續交接](Q1Q5_FOLLOW_UP.md)，按責任、前置決策與收據接工。 [12 月 6 日正式 8785 啟用與冒煙](https://github.com/Polalalabear/amidst/issues/991#issuecomment-7442244794)
 
 ## 12 月 5 日全日小結
 
@@ -23,7 +23,7 @@
 
 | 要核對的項目 | 現有結果與入口 | 可證明到哪裡 |
 | --- | --- | --- |
-| 1. 架構版本 | [資料流圖與落差表](Q1Q5_ARCHITECTURE_COVERAGE_20261205.md) · [8785 權威 pin](../operations/DEMO_8785_PIN.md) · [追蹤設計](../specs/TRACKING_ARCHITECTURE.md) | 8785 已核定的是預錄規則展示候選。8791 已有獨立 LIVE 實作，原實機 ENTRY/A-B 證據未通過全部關卡。N1、N3-L、DT、離線平滑依各自的程式與研究版本引用。 |
+| 1. 架構版本 | [資料流圖與落差表](Q1Q5_ARCHITECTURE_COVERAGE_20261205.md) · [D518 權威 pin](https://github.com/Polalalabear/amidst/blob/c9516b217f3bf5b69c91f9de2653434d69117b72/docs/operations/DEMO_8785_PIN.md#1-目前-pin) · [追蹤設計](../specs/TRACKING_ARCHITECTURE.md) | D518 已在正式 8785 啟用預錄規則 B1，並通過啟動後冒煙。8791 已有獨立 LIVE 實作，原實機 ENTRY/A-B 證據未通過全部關卡。N1、N3-L、DT、離線平滑依各自的程式與研究版本引用。 |
 | 2. 原始 Q1–Q5 | [逐題證據](../evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md#原始-q1q5-功能證據) · [第一版驗收計畫](../agents/Q1Q5_BASELINE_ACCEPTANCE_PLAN.md) | 舊規則 API 的 Q1 4/4、Q2 種子 3/3 及 Q3 原預期 14/20 有獨立分母。Q4 的 W1 單格結果、#826／#828 的紅衣回查和 Q5 事件證據各自對應。新版端到端題組、操作效益和 D79 正式窗仍須補齊。 |
 | 3. Agent × DT | [固定時序 2×2 #957](https://github.com/Polalalabear/amidst/pull/957) · [資料與圖](https://github.com/Polalalabear/amidst/tree/35fbc9169f83d3057f5eb3f720287d9cc6fa9373/report/tracker/data/agent-dt-factorial) | 固定追蹤器、OSNet-AIN、候選和 OpenAI N5 到達。τ＝0.2 雙開 76.44% 跟對／10.05% 全片錯鎖，τ＝0.5 為 68.48%／7.06%。兩項指標的交互作用區間均涵蓋零。[#965](https://github.com/Polalalabear/amidst/blob/14d88b3b68d8f74e36eb168513e257f1fba20ebe/docs/operations/TRACKER_COVERAGE_CEILING_20261205.md) 另拆 #951 校準＋DT 的 1,277 個未跟對格，其中 917 格已有正確觀測。 |
 | 4. 模型選擇 | [模型與同批比較](../evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md#模型輸入與時序) · [#951 真實 OpenAI](https://github.com/Polalalabear/amidst/pull/951) · [#956 Vega 退化](https://github.com/Polalalabear/amidst/pull/956) | 型號、硬體、題型、回覆覆蓋與延遲先對齊。單格、兩兩比對、巡檢和整段追蹤各有分母。工程上保持核定 B1，研究組須完成同條件對照與未見場景，既有 Qwen 歷史與新結果分開。 |
@@ -41,13 +41,13 @@
 | 共用索引 | [Draft #954](https://github.com/Polalalabear/amidst/pull/954) · [#953](https://github.com/Polalalabear/amidst/issues/953) | 任務板、研究入口及進度導覽批次維護。 |
 | 已交實驗 | [Vega DT #956](https://github.com/Polalalabear/amidst/pull/956) · [Agent × DT #957](https://github.com/Polalalabear/amidst/pull/957) · [換鏡 #958](https://github.com/Polalalabear/amidst/pull/958) | 各自保存可追溯資料、腳本與收據，後續只在原線處理審查修正。 |
 | 查找效率 | [#961 離線題組與計時工具](https://github.com/Polalalabear/amidst/pull/961) · [#955](https://github.com/Polalalabear/amidst/issues/955) | 同條件的 8 組離線查找皆為 PARTIAL。Q1 5 組合計 200.8／648.0 鏡頭秒，縮減 69.01%；Q2 3 組合計 99.8／320.0 鏡頭秒，縮減 68.81%。真人耗時、首個正確片段的順位及漏查率仍待量測。 |
-| 預錄展示候選與獨立新場景 | [#960 候選設計](https://github.com/Polalalabear/amidst/issues/960) · [#951 輸出](https://github.com/Polalalabear/amidst/pull/951) · [#845 追蹤設計](https://github.com/Polalalabear/amidst/issues/845) · [#897 發問排程預登](https://github.com/Polalalabear/amidst/issues/897) | #951 已提供 E6-S03 的研究逐格輸出。隔離候選 `f8381a10` 已通過 24/24 正式 gate。`9031c2cc` 已驗合成回歸，該提交的正式 gate 尚未重跑。正式 8785 換版依權威 pin 與使用者核准。獨立新合成場景需先封存、再配對驗證。 |
+| 預錄展示與獨立新場景 | [#991 正式啟用](https://github.com/Polalalabear/amidst/issues/991#issuecomment-7442244794) · [#990 隔離 gate](https://github.com/Polalalabear/amidst/issues/990#issuecomment-7441971393) · [#951 研究逐格輸出](https://github.com/Polalalabear/amidst/pull/951) · [#845 追蹤設計](https://github.com/Polalalabear/amidst/issues/845) · [#897 發問排程預登](https://github.com/Polalalabear/amidst/issues/897) | 12 月 6 日 D518 啟用後，正式 8785 的無頭瀏覽器套件 21/21（含 G1）。換版前的 24/24 正式 gate 及 14/14 附加檢查在隔離候選上執行。 #955 使用原固定候選。E6-S03 依 #951 讀取既有研究輸出，獨立新合成場景需先封存、再配對驗證。 |
 
 [全專案程式、目錄與文件盤點](REPOSITORY_AUDIT_20261205.md) 提供 #967 的工作分級、實作位置與驗證入口。
 
 ## 重現次序
 
-1. 確定要重現的產品 pin、已合併主線或特定研究 head，跟著該版本的入口。8785 用 [pin 文件及 gate](../operations/DEMO_8785_PIN.md)，Q1–Q3 歷史測試用 [#720 的重製命令](../evaluation/Q1Q3_FUNCTIONAL_20_20261124.md#檢索結果獨立列分母)，逐格 W1 用 [W1 的重現節](../evaluation/W1_FRAME_EVAL_20261120.md#7-重現)。
+1. 確定要重現的產品 pin、已合併主線或特定研究 head，跟著該版本的入口。8785 用 [pin 文件及 gate](https://github.com/Polalalabear/amidst/blob/main/docs/operations/DEMO_8785_PIN.md)，Q1–Q3 歷史測試用 [#720 的重製命令](../evaluation/Q1Q3_FUNCTIONAL_20_20261124.md#檢索結果獨立列分母)，逐格 W1 用 [W1 的重現節](../evaluation/W1_FRAME_EVAL_20261120.md#7-重現)。
 2. 逐一核對 source/run/clock／SHA-256 與需要的 LOCAL 鍵。凍結輸出後才載入 GT。先過 B1 逐段門禁，再沿 [#957](https://github.com/Polalalabear/amidst/pull/957) 或 [#958](https://github.com/Polalalabear/amidst/pull/958) 的收據重評；E3 重建檔／E6 原檔依來源標示。
 3. 研究報告優先回放已核對的答覆和到達時序；新的付費執行由其任務 dry-run、ApiGuard 與核准額處理。固定延遲、全段離線與 LIVE 因果輸出各自封存。 [G7](../operations/PAID_API_G7_20261120.md) · [錄影／即時設計](../specs/TRACKING_ARCHITECTURE.md#6-即時濾波與離線全局最佳化)
 4. 把「核對了文件或收據」、「跑過 focused tests」、「跑過同版本端到端」和「新資料／實機驗收」寫在不同欄位。本次整合為來源與結果盤點；仍須人工審查 PR。 [#944](https://github.com/Polalalabear/amidst/pull/944)
