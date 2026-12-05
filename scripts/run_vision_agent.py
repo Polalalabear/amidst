@@ -27,7 +27,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / 'src'))
 sys.path.insert(0, str(REPO / 'scripts'))
-from amidst.paths import amidst_root, artifact_output_path, data_dir  # noqa: E402
+from amidst.paths import artifact_output_path, data_dir  # noqa: E402
 
 os.environ.setdefault('AMIDST_DEMO_HOME', str(data_dir('demo-owned-v1')))
 from amidst.evaluation import gt_scoring_r004 as sc  # noqa: E402
@@ -223,19 +223,9 @@ def ledger_spent(path):
     return spent
 
 
-def approved_usage_dir():
-    """Resolve the existing shared ledger before enabling a paid research run."""
-    explicit = os.environ.get('AMIDST_API_USAGE_DIR')
-    if explicit:
-        return Path(explicit)
-    if amidst_root() != REPO or (REPO / '.git/objects/info/alternates').is_file():
-        raise PermissionError('Set AMIDST_API_USAGE_DIR to the approved shared ApiGuard ledger')
-    return ab.default_usage_dir()
-
-
 def make_guard():
     base = ab.GuardConfig.from_env()
-    usage_dir = approved_usage_dir()
+    usage_dir = ab.research_usage_dir()
     probe = ab.ApiGuard(dataclasses.replace(base, enabled=True), usage_dir=usage_dir)
     existing = sum(r['est_cost_usd'] for r in probe._rows() if isinstance(r.get('est_cost_usd'), (int, float)) and r.get('outcome') != 'DENIED')
     cfg = dataclasses.replace(base, enabled=True, max_usd_total=existing + BUDGET_USD, max_usd_per_day=BUDGET_USD,

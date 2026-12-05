@@ -37,6 +37,8 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
+from amidst import paths
+
 logger = logging.getLogger(__name__)
 REASONS = ('API_DISABLED', 'LEDGER_UNAVAILABLE', 'PRICE_UNKNOWN', 'PER_CALL_TOKEN_CAP', 'PER_CALL_COST_CAP', 'RATE_LIMIT', 'DAILY_CALL_CAP',
            'DAILY_COST_CAP', 'TOTAL_BUDGET')
@@ -48,6 +50,17 @@ NL_MAX_OUTPUT_TOKENS = 400   # sent to the provider and used in the guard's wors
 
 def default_usage_dir() -> Path:
     return Path(__file__).resolve().parents[3] / 'local' / 'evidence' / 'api-usage'
+
+
+def research_usage_dir() -> Path:
+    """Use the designated shared ledger before enabling a paid research run."""
+    explicit = os.environ.get('AMIDST_API_USAGE_DIR')
+    if explicit:
+        return Path(explicit)
+    checkout = paths.PACKAGE_ROOT
+    if paths.amidst_root() != checkout or (checkout / '.git/objects/info/alternates').is_file():
+        raise PermissionError('Set AMIDST_API_USAGE_DIR to the approved shared ApiGuard ledger')
+    return default_usage_dir()
 
 
 @dataclass(frozen=True)

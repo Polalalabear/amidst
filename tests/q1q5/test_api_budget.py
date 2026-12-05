@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from amidst import paths
 from amidst.q1q5 import api_budget as ab
 from amidst.q1q5 import nl_query_parse as nlp
 
@@ -362,23 +363,25 @@ def test_audio_price_table_is_dated_sourced_and_loads(tmp_path):
 
 
 def test_legacy_agent_requires_designated_shared_ledger_in_shared_checkout(tmp_path, monkeypatch):
-    monkeypatch.setenv("AMIDST_DEMO_HOME", str(tmp_path / "demo"))
+    monkeypatch.delenv("AMIDST_ROOT", raising=False)
     monkeypatch.delenv("AMIDST_API_USAGE_DIR", raising=False)
-    from scripts import run_vision_agent
-
-    monkeypatch.setattr(run_vision_agent, "REPO", tmp_path)
-    monkeypatch.setattr(run_vision_agent, "amidst_root", lambda: tmp_path)
+    monkeypatch.setattr(paths, "PACKAGE_ROOT", tmp_path)
     default = tmp_path / "local/evidence/api-usage"
-    monkeypatch.setattr(run_vision_agent.ab, "default_usage_dir", lambda: default)
-    assert run_vision_agent.approved_usage_dir() == default
+    monkeypatch.setattr(ab, "default_usage_dir", lambda: default)
+    assert ab.research_usage_dir() == default
 
+    monkeypatch.setenv("AMIDST_ROOT", str(tmp_path / "source"))
+    with pytest.raises(PermissionError, match="AMIDST_API_USAGE_DIR"):
+        ab.research_usage_dir()
+
+    monkeypatch.delenv("AMIDST_ROOT")
     alternates = tmp_path / ".git/objects/info/alternates"
     alternates.parent.mkdir(parents=True)
     alternates.touch()
     with pytest.raises(PermissionError, match="AMIDST_API_USAGE_DIR"):
-        run_vision_agent.approved_usage_dir()
+        ab.research_usage_dir()
 
     shared = tmp_path / "approved/api-usage"
     monkeypatch.setenv("AMIDST_API_USAGE_DIR", str(shared))
-    assert run_vision_agent.approved_usage_dir() == shared
+    assert ab.research_usage_dir() == shared
     assert not default.exists()

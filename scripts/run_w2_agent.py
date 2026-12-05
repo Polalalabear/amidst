@@ -199,7 +199,7 @@ def make_transport(guard, est_tokens=9000):
 
 def guard():
     base = ab.GuardConfig.from_env()
-    usage_dir = rv.approved_usage_dir()
+    usage_dir = ab.research_usage_dir()
     probe = ab.ApiGuard(dataclasses.replace(base, enabled=True), usage_dir=usage_dir)
     existing = sum(r['est_cost_usd'] for r in probe._rows() if isinstance(r.get('est_cost_usd'), (int, float)) and r.get('outcome') != 'DENIED')
     pr = {MODEL: {'input_usd_per_mtok': PRICES[MODEL][0], 'output_usd_per_mtok': PRICES[MODEL][1]}}
