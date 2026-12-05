@@ -72,3 +72,46 @@ def test_unpinned_helper_is_rejected_before_import(tmp_path):
     (tmp_path / (name + ".py")).write_text("raise RuntimeError")
     with pytest.raises(ValueError, match="hash mismatch"):
         run.pinned(tmp_path, name)
+
+
+def test_replay_export_uses_inference_path_only(tmp_path, monkeypatch):
+    arm = "calibrated-dt-tau0.2"
+    rows = [{"tick": 0, "decision_source": "N1_JOINT"}]
+
+    def replay(p, v, evidence, out, case_id):
+        assert case_id == "E6-S03"
+        return (
+            {arm: {case_id: rows}},
+            {arm: {"rows_sha256": {case_id: "rows-hash"}}},
+            {"clock": {
+                "id": "live-E6-S03-5hz-v1",
+                "tick_us": 200_000,
+                "case_inputs": {"rgb_index_sha256": "rgb-hash"},
+                "b1_rows_source_sha256": "b1-rows-hash",
+                "replay_observations_sha256": "observations-hash",
+            }},
+        )
+
+    monkeypatch.setattr(run, "replay", replay)
+    (tmp_path / "answers.jsonl").write_text("[]")
+    graph = tmp_path / "graph"
+    graph.write_bytes(b"{}")
+    n = SimpleNamespace(
+        PARAMS={"dt_s": 0.2}, B1_GRAPH=graph, PACK_MANIFEST_SHA="pack-hash",
+        dump_bytes=lambda value: json.dumps(value, sort_keys=True).encode(),
+    )
+    v = SimpleNamespace(
+        N=n, PAIRS_SHA="pairs-hash", REID_SHA="reid-hash", DT_GRAPH_SHA="dt-hash",
+        sha=lambda raw: "file-hash",
+    )
+    model = SimpleNamespace(MODEL="gpt-6.1-terra")
+    output = tmp_path / "replay.json"
+    payload = run.export_case(model, v, tmp_path, tmp_path, "E6-S03", output)
+    assert json.loads(output.read_bytes()) == payload
+    assert payload["tick_us"] == 200_000
+    assert payload["identity"] == "UNCONFIRMED"
+    assert payload["arms"][arm]["rows"] == rows
+    assert payload["arms"][arm]["rows_sha256"] == "rows-hash"
+    assert payload["arms"][arm]["parameters"] == dict(tau_show=0.2, dt_prior=True, lr_field="lr")
+    with pytest.raises(FileExistsError):
+        run.export_case(model, v, tmp_path, tmp_path, "E6-S03", output)

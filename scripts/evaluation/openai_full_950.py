@@ -133,7 +133,7 @@ def checked_answers(p, v, pairs, path):
     return answers, records
 
 
-def score(p, v, evidence, out):
+def replay(p, v, evidence, out, case_id=None):
     from collections import Counter
 
     v.ROOT, v.EVIDENCE = ROOT, evidence
@@ -145,7 +145,8 @@ def score(p, v, evidence, out):
         raise ValueError("unexpected E/K split")
     path = out / "answers.jsonl"
     answers, records = checked_answers(p, v, pairs, path)
-    inp = v.N.load(v.N.Pack(v.PACK))
+    pack = v.N.Pack(v.PACK)
+    inp = v.N.load(pack)
     families = sorted({m["family"] for m in inp["cases"].values()})
     if (len(families), len(inp["cases"]), sum(map(len, inp["ticks"].values()))) != (16, 28, 7058):
         raise ValueError("unexpected replay scope")
@@ -159,6 +160,24 @@ def score(p, v, evidence, out):
         raise ValueError("wrong Re-ID scores")
     graph = ROOT / "configs/q1q5/graphs/r004/camera_graph_v3_1.json"
     hops = v.camera_hops(json.loads(v.read_pinned(graph, v.DT_GRAPH_SHA)))
+    detail = dict(e=e, k=k, answers=answers, records=records, folds=folds, lrs=lrs)
+    if case_id is not None:
+        if case_id not in inp["cases"]:
+            raise ValueError(f"unknown replay case: {case_id}")
+        meta = inp["cases"][case_id]
+        b1_raw = pack.read(meta["b1_frozen"])
+        tick_us = json.loads(b1_raw)["tick_us"]
+        if tick_us != 200_000 or round(v.N.PARAMS["dt_s"] * 1_000_000) != tick_us:
+            raise ValueError("replay and source clocks disagree")
+        detail["clock"] = dict(
+            id=f"live-{case_id}-5hz-v1", tick_us=tick_us,
+            case_inputs=meta["inputs"],
+            b1_rows_source_sha256=v.sha(b1_raw),
+            replay_observations_sha256=v.sha(pack.read(meta["ticks"])),
+        )
+        for key in ("cases", "ticks", "b1"):
+            inp[key] = {case_id: inp[key][case_id]}
+
     rows, traces = {}, {}
     for kind, field, prior in (
         ("raw", "lr_raw", None),
@@ -175,6 +194,17 @@ def score(p, v, evidence, out):
                 rows_sha256={cid: v.sha(v.N.dump_bytes(r)) for cid, r in rows[name].items()},
             )
             print("replayed", name, flush=True)
+    return rows, traces, detail
+
+
+def score(p, v, evidence, out):
+    from collections import Counter
+
+    rows, traces, detail = replay(p, v, evidence, out)
+    e, k, answers, records, folds, lrs = (
+        detail[key] for key in ("e", "k", "answers", "records", "folds", "lrs")
+    )
+    path = out / "answers.jsonl"
     # Only the scorer opens evaluation labels, after all decisions are frozen.
     summary = v.score_main(rows, e, answers, lrs)
     splits = {}
@@ -205,17 +235,70 @@ def score(p, v, evidence, out):
     p.dump(out / "summary.json", summary)
 
 
+def export_case(p, v, evidence, out, case_id, output):
+    """Write a read-only inference-side handoff with the scorer kept outside this path."""
+    rows, traces, detail = replay(p, v, evidence, out, case_id)
+    clock = detail["clock"]
+    payload = {
+        "schema": "amidst.tracker-openai-full-950.replay.v1",
+        "case_id": case_id,
+        "clock_id": clock["id"],
+        "tick_us": clock["tick_us"],
+        "tick_s": v.N.PARAMS["dt_s"],
+        "tick_origin": "source_segment_start",
+        "identity": "UNCONFIRMED",
+        "latency_mode": "measured",
+        "timing_source": "recorded_api_response_on_offline_replay",
+        "model": p.MODEL,
+        "sources": {
+            "answers_sha256": v.sha((out / "answers.jsonl").read_bytes()),
+            "pairs_sha256": v.PAIRS_SHA,
+            "reid_sha256": v.REID_SHA,
+            "dt_graph_sha256": v.DT_GRAPH_SHA,
+            "b1_graph_sha256": v.sha(v.N.B1_GRAPH.read_bytes()),
+            "pack_manifest_sha256": v.N.PACK_MANIFEST_SHA,
+            "replay_script_sha256": v.sha(Path(__file__).read_bytes()),
+            "case_inputs": clock["case_inputs"],
+            "b1_rows_source_sha256": clock["b1_rows_source_sha256"],
+            "replay_observations_sha256": clock["replay_observations_sha256"],
+            "dependencies": PINS,
+        },
+        "arms": {
+            name: {
+                "parameters": {
+                    "tau_show": float(name.rsplit("tau", 1)[1]),
+                    "dt_prior": name.startswith("calibrated-dt"),
+                    "lr_field": "lr_raw" if name.startswith("raw") else "lr",
+                },
+                "rows": case_rows[case_id],
+                "rows_sha256": traces[name]["rows_sha256"][case_id],
+            }
+            for name, case_rows in rows.items()
+        },
+    }
+    with output.open("xb") as dst:
+        dst.write(v.N.dump_bytes(payload))
+    return payload
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("action", choices=["dry", "ask", "score"])
+    ap.add_argument("action", choices=["dry", "ask", "score", "export"])
     ap.add_argument("--deps", type=Path, required=True)
     ap.add_argument("--evidence", type=Path, required=True)
     ap.add_argument("--limit", type=int)
+    ap.add_argument("--case-id")
+    ap.add_argument("--output", type=Path)
     args = ap.parse_args()
+    if args.action == "export" and (args.case_id is None or args.output is None):
+        ap.error("export requires --case-id and --output")
+    if args.action != "export" and (args.case_id is not None or args.output is not None):
+        ap.error("--case-id and --output are for export only")
     p, v = [pinned(args.deps, name) for name in PINS]
     out = args.evidence / "openai-full-950"
     if args.action == "score":
         score(p, v, args.evidence, out)
+    elif args.action == "export":
+        export_case(p, v, args.evidence, out, args.case_id, args.output)
     else:
         collect(p, v, args.evidence, out, args.action == "ask", args.limit)
 
