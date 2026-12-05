@@ -3,6 +3,7 @@
 import pytest
 
 from scripts.verification.q1q3_score_timing_955 import (
+    CLOCK_PROOFS,
     LIMIT_MS,
     ORDERS,
     SAFE_SHA,
@@ -19,6 +20,7 @@ def record(group, participant, outcomes, commit="1" * 40):
     attempts = []
     for order, ((task, mode), outcome) in enumerate(zip(ORDERS[group], outcomes, strict=True), 1):
         run_id, window = TASKS[task]
+        clock_start, clock_sha = CLOCK_PROOFS[task]
         evidence = (
             {
                 "camera_id": "CAM_W1" if outcome == "correct" else "CAM_W2",
@@ -41,6 +43,16 @@ def record(group, participant, outcomes, commit="1" * 40):
                 if mode == "manual"
                 else 12_000,
                 "evidence": evidence,
+                "preflight": {
+                    "candidate_commit": commit,
+                    "run_id": run_id,
+                    "observed_run_id": run_id,
+                    "clock_id": f"clock:{run_id}",
+                    "clock_start": clock_start,
+                    "observed_clock_start": clock_start,
+                    "clock_sha256": clock_sha,
+                    "mode": "RULE_ONLY",
+                },
             }
         )
     return {
@@ -81,3 +93,13 @@ def test_results_from_another_product_commit_are_not_pooled():
     two = record("2", "2" * 16, ["not_found", "timeout"], commit="2" * 40)
     with pytest.raises(ValueError, match="MIXED_CANDIDATE_EDITIONS"):
         analyze([one, two], LABELS)
+
+
+def test_preflight_absent_or_wrong_run_is_technical_invalid():
+    one = record("1", "0" * 16, ["correct", "correct"])
+    one["attempts"][0]["preflight"]["observed_run_id"] = "B-05"
+    del one["attempts"][1]["preflight"]
+    result = analyze([one], LABELS)
+    rows = result["participants"]["0" * 16]["attempts"]
+    assert all(row["invalid_reason"] == "UNVERIFIED_RUN_SCOPE" for row in rows)
+    assert result["both_correct_pairs"] == result["valid_capped_pairs"] == 0
