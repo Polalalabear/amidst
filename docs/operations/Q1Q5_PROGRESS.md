@@ -1,7 +1,7 @@
 # Q1–Q5 進度導覽
 
-快照時間：2026-12-03（#898–#905 補列；#889 由「未完成」改為進行中；`main` `d3caf1df`）。資料來源：GitHub 上全部 PR 與 issue。
-本文涵蓋 **525 個 PR 與 380 個 issue，共 905 項**（編號 #1–#905 連續，無缺號），每項只列在一個主分類下。
+快照時間：2026-12-05（#953 批次，main `ecf6caf1`）。開放狀態依 GitHub 核對，審查與 CI 以各 PR 最新提交為準。
+本文涵蓋 **550 個 PR 與 404 個 issue，共 954 項**（#1–#954 連續，每項只列一個主分類）。
 維護方式（D91-4）：本文的列由協調者批次補列，一般 PR／issue 不必各自更新，2026-11-10 起主線改為 `main`（D200），PR 的 base 一律是 `main`；`mainline/q1q5` 凍結，staging 已不再使用。即時狀態仍以[任務板 #93](https://github.com/Polalalabear/amidst/issues/93)為準。
 
 ## 分類方式
@@ -22,24 +22,25 @@
 | [Q2 在畫面中找人](#q2-在畫面中找人) | 6 | 0 | 0 | 0 | 6 |
 | [Q3 理解使用者語意](#q3-理解使用者語意) | 22 | 0 | 0 | 0 | 22 |
 | [Q4 判斷畫面是否含目標](#q4-判斷畫面是否含目標) | 9 | 0 | 0 | 0 | 9 |
-| [Q5 決定是否切鏡](#q5-決定是否切鏡) | 20 | 0 | 0 | 0 | 20 |
+| [Q5 決定是否切鏡](#q5-決定是否切鏡) | 20 | 1 | 0 | 0 | 21 |
 | [共用：契約、規則、參數與一致性檢查](#共用契約規則參數與一致性檢查) | 44 | 0 | 0 | 0 | 44 |
 | [共用：r004 場景、資料、索引與儲存](#共用r004-場景資料索引與儲存) | 51 | 0 | 0 | 0 | 51 |
 | [共用：工作台、HTTP 與 Demo](#共用工作台http-與-demo) | 62 | 0 | 0 | 0 | 62 |
 | [Line 2 複雜場景](#line-2-複雜場景) | 50 | 0 | 0 | 0 | 50 |
-| [流程：任務板、交接與文件](#流程任務板交接與文件) | 148 | 10 | 0 | 0 | 158 |
-| [Agent：WP／DP4 與評估](#agentwpdp4-與評估) | 143 | 5 | 3 | 0 | 151 |
-| [即時模式（Live mode）](#即時模式live-mode) | 61 | 2 | 4 | 0 | 67 |
+| [流程：任務板、交接與文件](#流程任務板交接與文件) | 152 | 24 | 0 | 0 | 176 |
+| [Agent：WP／DP4 與評估](#agentwpdp4-與評估) | 147 | 29 | 1 | 0 | 177 |
+| [即時模式（Live mode）](#即時模式live-mode) | 61 | 4 | 4 | 0 | 69 |
 | [4 人場景、8 鏡頭與 N6 素材（#516）](#4-人場景8-鏡頭與-n6-素材516) | 16 | 0 | 0 | 0 | 16 |
-| [Demo 整合、前台 UI 與 8785 更新（#445）](#demo-整合前台-ui-與-8785-更新445) | 65 | 0 | 2 | 0 | 67 |
+| [Demo 整合、前台 UI 與 8785 更新（#445）](#demo-整合前台-ui-與-8785-更新445) | 65 | 2 | 2 | 0 | 69 |
 | [W 系列：D126 查找與追蹤核心](#w-系列d126-查找與追蹤核心) | 61 | 0 | 0 | 0 | 61 |
 | [大掃除、CI 與可攜性（#486）](#大掃除ci-與可攜性486) | 40 | 1 | 1 | 0 | 42 |
 | [暫停：跨鏡頭盲區 3D 重建線](#暫停跨鏡頭盲區-3d-重建線) | 38 | 0 | 0 | 0 | 38 |
 | [歷史：Office Demo 與 Phase 1／2](#歷史office-demo-與-phase-12) | 36 | 0 | 0 | 0 | 36 |
-| **合計** | **877** | **18** | **10** | **0** | **905** |
+| **合計** | **885** | **61** | **8** | **0** | **954** |
 
 ## 最近改動（2026-10-23 起）
 
+- 2026-12-05（#953）：補列 #906–#954，核對開放清單，移動已結案的 #854、#855、#880、#886、#887、#891、#894，更新 #884。最新審查與平行工作見 #93。
 - 2026-12-03（協調者寫入，D91-4，#889 第二批）：快照擴大到 #1–#905。新增 #898–#905（PR 7、issue 1）：#898／#901／#905 與 #900 列在「流程」，#902、#904（repo 整理第一批）列在「流程」，#899（P2 確認延續，`59c1dca1`）與 #903（P1＋P3，`5800c020`）列在「Agent：WP／DP4 與評估」。#889 由「未完成」移到「進行中」（第二批整理）。已刪文件的路徑對照見[清理帳本 §8](../index/CLEANUP_LEDGER.md)。
 - 2026-12-01（協調者寫入，D91-4，D485）：快照擴大到 #1–#897。新增 #874–#897（PR 11、issue 13）。#740、#861、#862、#872、#873、#882、#885、#890、#895、#896 依 GitHub 狀態移到「已完成」（#882 已完成關閉（#890），#890 已合併 `main`（`a60eb5ae`））；#888、#891 列「流程」進行中（報告資料夾，協調者裁定），#889 列「流程」未完成（延後）；#880、#886、#897 列「Agent」進行中（#886 本機實作 `claude/feat-tracker-p2`，#897 預登凍結 `c5b6b0bc…`），#884、#887 列「Agent」未完成（預登凍結，等寫入名額）。#870、#871、#845 仍開著，未動。`main` `a60eb5ae`。
 - 2026-12-01（協調者批次補列，D91-4，D465；PR #872 CI 修正）：快照擴大到 #1–#873。#865／#866 依 GitHub 狀態（已合併 `1911a307`）移到「已完成」；新增 #872（本 PR，進行中）與 #873（N5 實測 issue，進行中，列「Agent」）。只依 `gh` 重查這些項目的狀態。
@@ -207,6 +208,12 @@
 | [#218](https://github.com/Polalalabear/amidst/issues/218) | Issue | [Q2／Q5] 同鏡頭暫失後接不回：漏檢即暫失、回原鏡頭只比對凍結框（#216 審查發現） | Q2 | 已完成關閉（2026-11-08）；原備註：同鏡頭暫失後接不回；D90-1：暫失 ≥ 1.8 s 歸 Line 2；P1 逐格診斷 #262 已併入 staging；issue 仍開著，是否關閉待確認 |
 | [#222](https://github.com/Polalalabear/amidst/pull/222) | PR | CX-2／#160：Q5 拒絕空覆蓋得分，分列決策來源 | — | 已併入 staging（`0043097`），待審入主線 |
 | [#229](https://github.com/Polalalabear/amidst/pull/229) | PR | docs(q5): Q5 逐事件決策窗（D79 核定版） | — | 已合併主線（`f5168f6`，2026-10-26）；D79 核定的決策窗文件 |
+
+### 進行中（1）
+
+| 編號 | 類型 | 標題 | 也涉及 | 備註 |
+| --- | --- | --- | --- | --- |
+| [#952](https://github.com/Polalalabear/amidst/issues/952) | Issue | [Tracker T5] Q5 換鏡與重新取得事件評估（0 USD） | — | 進行中 |
 
 **其他分類中也涉及 Q5 的項目：**
 - 已完成：[#262](https://github.com/Polalalabear/amidst/pull/262)、[#105](https://github.com/Polalalabear/amidst/issues/105)、[#140](https://github.com/Polalalabear/amidst/pull/140)、[#174](https://github.com/Polalalabear/amidst/pull/174)、[#186](https://github.com/Polalalabear/amidst/issues/186)、[#230](https://github.com/Polalalabear/amidst/pull/230)、[#239](https://github.com/Polalalabear/amidst/pull/239)、[#86](https://github.com/Polalalabear/amidst/pull/86)、[#88](https://github.com/Polalalabear/amidst/issues/88)、[#92](https://github.com/Polalalabear/amidst/pull/92)、[#94](https://github.com/Polalalabear/amidst/issues/94)、[#95](https://github.com/Polalalabear/amidst/issues/95)、[#96](https://github.com/Polalalabear/amidst/issues/96)、[#98](https://github.com/Polalalabear/amidst/issues/98)、[#99](https://github.com/Polalalabear/amidst/issues/99)、[#125](https://github.com/Polalalabear/amidst/pull/125)、[#126](https://github.com/Polalalabear/amidst/pull/126)、[#127](https://github.com/Polalalabear/amidst/pull/127)、[#135](https://github.com/Polalalabear/amidst/pull/135)、[#142](https://github.com/Polalalabear/amidst/pull/142)、[#144](https://github.com/Polalalabear/amidst/issues/144)、[#145](https://github.com/Polalalabear/amidst/issues/145)、[#148](https://github.com/Polalalabear/amidst/pull/148)、[#161](https://github.com/Polalalabear/amidst/pull/161)、[#168](https://github.com/Polalalabear/amidst/pull/168)、[#170](https://github.com/Polalalabear/amidst/issues/170)、[#171](https://github.com/Polalalabear/amidst/pull/171)、[#178](https://github.com/Polalalabear/amidst/issues/178)、[#183](https://github.com/Polalalabear/amidst/issues/183)、[#219](https://github.com/Polalalabear/amidst/pull/219)、[#220](https://github.com/Polalalabear/amidst/pull/220)、[#237](https://github.com/Polalalabear/amidst/pull/237)、[#97](https://github.com/Polalalabear/amidst/issues/97)、[#115](https://github.com/Polalalabear/amidst/issues/115)、[#132](https://github.com/Polalalabear/amidst/pull/132)、[#187](https://github.com/Polalalabear/amidst/pull/187)、[#227](https://github.com/Polalalabear/amidst/pull/227)、[#235](https://github.com/Polalalabear/amidst/pull/235)、[#238](https://github.com/Polalalabear/amidst/pull/238)、[#253](https://github.com/Polalalabear/amidst/pull/253)、[#254](https://github.com/Polalalabear/amidst/pull/254)、[#256](https://github.com/Polalalabear/amidst/pull/256)、[#259](https://github.com/Polalalabear/amidst/pull/259)、[#275](https://github.com/Polalalabear/amidst/pull/275)、[#280](https://github.com/Polalalabear/amidst/issues/280)、[#281](https://github.com/Polalalabear/amidst/issues/281)、[#282](https://github.com/Polalalabear/amidst/issues/282)、[#294](https://github.com/Polalalabear/amidst/pull/294)、[#295](https://github.com/Polalalabear/amidst/pull/295)、[#298](https://github.com/Polalalabear/amidst/issues/298)、[#299](https://github.com/Polalalabear/amidst/issues/299)、[#301](https://github.com/Polalalabear/amidst/issues/301)、[#90](https://github.com/Polalalabear/amidst/pull/90)、[#121](https://github.com/Polalalabear/amidst/issues/121)、[#122](https://github.com/Polalalabear/amidst/issues/122)、[#124](https://github.com/Polalalabear/amidst/issues/124)、[#130](https://github.com/Polalalabear/amidst/issues/130)、[#177](https://github.com/Polalalabear/amidst/pull/177)、[#180](https://github.com/Polalalabear/amidst/pull/180)、[#181](https://github.com/Polalalabear/amidst/pull/181)、[#182](https://github.com/Polalalabear/amidst/pull/182)、[#192](https://github.com/Polalalabear/amidst/issues/192)、[#193](https://github.com/Polalalabear/amidst/pull/193)、[#194](https://github.com/Polalalabear/amidst/issues/194)、[#195](https://github.com/Polalalabear/amidst/pull/195)、[#200](https://github.com/Polalalabear/amidst/issues/200)、[#201](https://github.com/Polalalabear/amidst/pull/201)、[#206](https://github.com/Polalalabear/amidst/issues/206)、[#207](https://github.com/Polalalabear/amidst/pull/207)、[#208](https://github.com/Polalalabear/amidst/issues/208)、[#209](https://github.com/Polalalabear/amidst/pull/209)、[#210](https://github.com/Polalalabear/amidst/issues/210)、[#211](https://github.com/Polalalabear/amidst/pull/211)、[#216](https://github.com/Polalalabear/amidst/pull/216)、[#231](https://github.com/Polalalabear/amidst/pull/231)、[#233](https://github.com/Polalalabear/amidst/pull/233)、[#234](https://github.com/Polalalabear/amidst/pull/234)、[#242](https://github.com/Polalalabear/amidst/pull/242)、[#277](https://github.com/Polalalabear/amidst/pull/277)、[#300](https://github.com/Polalalabear/amidst/issues/300)、[#244](https://github.com/Polalalabear/amidst/issues/244)、[#245](https://github.com/Polalalabear/amidst/issues/245)、[#246](https://github.com/Polalalabear/amidst/issues/246)、[#248](https://github.com/Polalalabear/amidst/issues/248)、[#249](https://github.com/Polalalabear/amidst/issues/249)、[#251](https://github.com/Polalalabear/amidst/issues/251)、[#255](https://github.com/Polalalabear/amidst/pull/255)、[#258](https://github.com/Polalalabear/amidst/pull/258)、[#261](https://github.com/Polalalabear/amidst/pull/261)、[#266](https://github.com/Polalalabear/amidst/pull/266)、[#271](https://github.com/Polalalabear/amidst/pull/271)、[#272](https://github.com/Polalalabear/amidst/pull/272)、[#274](https://github.com/Polalalabear/amidst/pull/274)、[#287](https://github.com/Polalalabear/amidst/issues/287)、[#288](https://github.com/Polalalabear/amidst/issues/288)、[#289](https://github.com/Polalalabear/amidst/issues/289)、[#290](https://github.com/Polalalabear/amidst/issues/290)、[#293](https://github.com/Polalalabear/amidst/issues/293)、[#304](https://github.com/Polalalabear/amidst/issues/304)、[#214](https://github.com/Polalalabear/amidst/pull/214)、[#215](https://github.com/Polalalabear/amidst/pull/215)、[#228](https://github.com/Polalalabear/amidst/pull/228)、[#263](https://github.com/Polalalabear/amidst/issues/263)、[#270](https://github.com/Polalalabear/amidst/pull/270)、[#276](https://github.com/Polalalabear/amidst/pull/276)
@@ -449,7 +456,7 @@
 
 ## 流程：任務板、交接與文件
 
-### 已完成（148）
+### 已完成（152）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
@@ -601,21 +608,39 @@
 | [#902](https://github.com/Polalalabear/amidst/pull/902) | PR | docs(readme): README 重寫，標題改為 Agent AI驅動之智慧監控數位孿生系統（D502，#889） | — | 已合併 `main`（`50f697e4`） |
 | [#904](https://github.com/Polalalabear/amidst/pull/904) | PR | chore: repo 整理第一批——刪舊交接與舊稿、搬研究文件、啟動腳本收進 launchers/（#889，D504、D506） | — | 已合併 `main`（`10f2df26`） |
 | [#905](https://github.com/Polalalabear/amidst/pull/905) | PR | docs(agents): 協調者交接 2026-12-02b | — | 已合併 `main`（`d3caf1df`） |
+| [#854](https://github.com/Polalalabear/amidst/issues/854) | Issue | 2026-11-30 合併後文件內容同步 | — | 已完成關閉 |
+| [#855](https://github.com/Polalalabear/amidst/pull/855) | PR | docs: 2026-11-30 合併後文件內容同步（#854） | — | 已合併 `main` |
+| [#891](https://github.com/Polalalabear/amidst/pull/891) | PR | docs(report): report/tracker 骨架 v0.1（#888 第一階段） | — | 已合併 `main` |
+| [#908](https://github.com/Polalalabear/amidst/pull/908) | PR | chore: repo 整理第二批——刪 524 檔、濃縮 85 份來源、解耦與總帳（#889 第二批，D507–D509、D514） | — | 已合併 `main` |
 
-### 進行中（10）
+### 進行中（24）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
-| [#93](https://github.com/Polalalabear/amidst/issues/93) | Issue | Q1–Q5 任務板（從這裡開始） | Q1、Q2、Q3、Q4、Q5 | Q1–Q5 任務板；決策號見 #93 最新留言；工作清單在本文（2026-11-30 重寫，舊本文封存於留言 7259515516） |
+| [#93](https://github.com/Polalalabear/amidst/issues/93) | Issue | Q1–Q5 任務板（從這裡開始） | Q1、Q2、Q3、Q4、Q5 | 常駐工作板與決策紀錄 |
 | [#479](https://github.com/Polalalabear/amidst/issues/479) | Issue | B｜實驗紀錄與研究報告（LaTeX 紀錄、RQ1–RQ5、延遲、評估） | — | 進行中；issue 開著；owner:argon |
 | [#674](https://github.com/Polalalabear/amidst/issues/674) | Issue | 更新紀錄（append-only，所有更新的唯一紀錄） | — | append-only 更新紀錄 |
-| [#854](https://github.com/Polalalabear/amidst/issues/854) | Issue | 2026-11-30 合併後文件內容同步 | — | 進行中：PR #855 審查中；owner:claude |
-| [#855](https://github.com/Polalalabear/amidst/pull/855) | PR | docs: 2026-11-30 合併後文件內容同步（#854） | — | 進行中：base `main` |
 | [#870](https://github.com/Polalalabear/amidst/issues/870) | Issue | 海報圖 fig12：組別名稱的括號改成看得懂的說明 | — | 進行中：PR #871 待審，未合併 |
-| [#871](https://github.com/Polalalabear/amidst/pull/871) | PR | fix(report): 海報 fig12 組別名稱的括號改成白話說明（#870） | — | 進行中：base `main`，未合併 |
-| [#888](https://github.com/Polalalabear/amidst/issues/888) | Issue | N 系列實驗報告資料夾 report/tracker/：LaTeX＋PDF、版本化、數據集中（D477） | — | 進行中（協調者裁定：報告類，PR #891 Draft） |
-| [#891](https://github.com/Polalalabear/amidst/pull/891) | PR | docs(report): report/tracker 骨架 v0.1（#888 第一階段） | — | 進行中：Draft（協調者裁定：報告類） |
-| [#889](https://github.com/Polalalabear/amidst/issues/889) | Issue | 全專案文件整理：比照 #888 一主題一資料夾、描述性命名、版本化、編號對照表（D478） | — | 進行中：第一批 #904 已合併；第二批 `claude/feat-repo-cleanup-b`（D507–D509、D514），待使用者同意後開 PR |
+| [#871](https://github.com/Polalalabear/amidst/pull/871) | PR | fix(report): 海報 fig12 組別名稱的括號改成白話說明（#870） | — | 待原分支處理合併衝突 |
+| [#888](https://github.com/Polalalabear/amidst/issues/888) | Issue | N 系列實驗報告資料夾 report/tracker/：LaTeX＋PDF、版本化、數據集中（D477） | — | 報告更新見 #923 |
+| [#889](https://github.com/Polalalabear/amidst/issues/889) | Issue | 全專案文件整理：比照 #888 一主題一資料夾、描述性命名、版本化、編號對照表（D478） | — | 第二批 #908 已合併，後續見 issue |
+| [#907](https://github.com/Polalalabear/amidst/issues/907) | Issue | 新版簡報：口頭報告大綱（13 段）新增一份 open-slide 簡報（report/slides） | — | 進行中 |
+| [#913](https://github.com/Polalalabear/amidst/issues/913) | Issue | 兩天衝刺交接與暫緩項目紀錄（供 Claude 審查） | — | 進行中 |
+| [#915](https://github.com/Polalalabear/amidst/pull/915) | PR | docs(agents): 口試高頻 Q&A 備忘與兩天衝刺／暫緩項目交接清單（#913） | — | 進行中 |
+| [#918](https://github.com/Polalalabear/amidst/pull/918) | PR | feat(slides): #907 新版 15 分鐘口試簡報（23 頁主文含轉場＋A1–A10 附錄與最新 N 系列證據） | — | 進行中 |
+| [#921](https://github.com/Polalalabear/amidst/pull/921) | PR | docs(agents): D515 補記追蹤架構調整提案與 LIVE 8791 支線解耦盤點 | — | 進行中 |
+| [#923](https://github.com/Polalalabear/amidst/pull/923) | PR | docs(report): tracker_n_series v1.1 PDF 彙整（併入 #903/#906/#914/#916/#917/#920，Refs #888） | — | 進行中 |
+| [#933](https://github.com/Polalalabear/amidst/issues/933) | Issue | [Docs] 口試衝刺新增研究總整理（統一比較基準＋每項一句話說明） | — | 進行中 |
+| [#934](https://github.com/Polalalabear/amidst/issues/934) | Issue | [Slides] 12 分鐘口試簡報編排與內容調整規格（三種價值對應、過渡頁＋圖表結論優先，供 Claude 討論） | — | 進行中 |
+| [#935](https://github.com/Polalalabear/amidst/pull/935) | PR | docs(slides): 12 分鐘口試簡報重構規格與逐頁藍圖（供 Claude 討論，Refs #934） | — | 進行中 |
+| [#938](https://github.com/Polalalabear/amidst/pull/938) | PR | docs(eval): 2026-12-05 新增研究與工程優化總整理（統一比較基準＋每項一句話說明，Refs #933） | — | 進行中 |
+| [#942](https://github.com/Polalalabear/amidst/issues/942) | Issue | [Slides/Figures] 補齊 12 分鐘口試簡報 P12（掉框穩健性＋LOFO）與 P14（四模型延遲 vs AUC＋校準偏誤）精簡主圖（0 USD） | — | 進行中 |
+| [#943](https://github.com/Polalalabear/amidst/issues/943) | Issue | 口試研究結論：以百分比比較 B1 與 Integrated v2，對照原始 Q1–Q5 | — | 進行中 |
+| [#944](https://github.com/Polalalabear/amidst/pull/944) | PR | docs(eval): 用百分比回答追蹤可靠性，對照 B1、Agent、數位孿生與 Q1–Q5 (#943) | — | 進行中 |
+| [#945](https://github.com/Polalalabear/amidst/pull/945) | PR | feat(report): add 2 compact 12-min oral defense figures (#942) | — | 進行中 |
+| [#949](https://github.com/Polalalabear/amidst/issues/949) | Issue | 口試證據索引：T1 模型比較與 T4 原始 Q1–Q5 驗收 | — | 進行中 |
+| [#953](https://github.com/Polalalabear/amidst/issues/953) | Issue | 12/05 全部開放 PR 的 CI 核對、工作板及研究索引同步 | — | 進行中 |
+| [#954](https://github.com/Polalalabear/amidst/pull/954) | PR | docs(index): 12/05 工作板、研究入口與進度導覽批次同步 (#953) | — | 進行中 |
 
 ### 未完成（0）
 
@@ -624,7 +649,7 @@
 
 ## Agent：WP／DP4 與評估
 
-### 已完成（143）
+### 已完成（147）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
@@ -771,24 +796,50 @@
 | [#890](https://github.com/Polalalabear/amidst/pull/890) | PR | N3-L：等待雲端答案期間以本機 re-ID 當暫時證據（#882，疊在 #879 上） | — | 已合併 `main`（`a60eb5ae`） |
 | [#899](https://github.com/Polalalabear/amidst/pull/899) | PR | feat(eval): P2 確認延續——沿觀測軌跡延續答案（預登 D484；SAME_DIRECTION） | — | 已合併 `main`（`59c1dca1`） |
 | [#903](https://github.com/Polalalabear/amidst/pull/903) | PR | feat(tracker): P1＋P3 去重與答案延伸——閘門全過，P1／P13 判 HARMFUL、P3 無作用（#887） | — | 已合併 `main`（`5800c020`） |
+| [#880](https://github.com/Polalalabear/amidst/issues/880) | Issue | N3 顯示門檻 τ_show 掃描：取捨曲線＋留一家族選門檻（預先登記） | — | 已完成關閉 |
+| [#894](https://github.com/Polalalabear/amidst/pull/894) | PR | tracker N3：τ_show 掃描與留一家族選門檻（#880） | — | 已合併 `main` |
+| [#886](https://github.com/Polalalabear/amidst/issues/886) | Issue | P2 確認延續：答案在之後幾個 tick 保留部分 LR，提高 oracle-full 上限（預先登記） | — | 已完成關閉 |
+| [#887](https://github.com/Polalalabear/amidst/issues/887) | Issue | P1＋P3：同鏡頭重複框去重＋答案延伸到 3 m 內被拆開的觀測（預先登記） | — | 已完成關閉 |
 
-### 進行中（5）
+### 進行中（29）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
-| [#845](https://github.com/Polalalabear/amidst/issues/845) | Issue | 從零設計：追蹤器為主、Agent 為證據的架構與核心假設 N1–N6（設計文件） | — | 進行中：第 0 階段已合併（`b98434e6`，PR #846）；issue 保持開啟；D456 決定 N6 外觀與 N5 先做（進行中），N3／N1 在後；核心文件 `docs/specs/TRACKING_ARCHITECTURE.md`（PR #851 `02433ea1`），第 0 階段結果已併入（#854） |
-| [#880](https://github.com/Polalalabear/amidst/issues/880) | Issue | N3 顯示門檻 τ_show 掃描：取捨曲線＋留一家族選門檻（預先登記） | — | 進行中：PR #894 Draft；issue 開著 |
-| [#894](https://github.com/Polalalabear/amidst/pull/894) | PR | tracker N3：τ_show 掃描與留一家族選門檻（#880） | — | 進行中：Draft，`claude/feat-tracker-n3` |
-| [#897](https://github.com/Polalalabear/amidst/issues/897) | Issue | 提案 A：預取與價值導向發問（預先登記，0 USD） | — | 進行中：預登凍結 `c5b6b0bc…`（D493），實作等寫入名額 |
-| [#886](https://github.com/Polalalabear/amidst/issues/886) | Issue | P2 確認延續：答案在之後幾個 tick 保留部分 LR，提高 oracle-full 上限（預先登記） | — | 進行中：實作中，本機分支 `claude/feat-tracker-p2`（LOCAL 閘門執行中，未 push） |
+| [#845](https://github.com/Polalalabear/amidst/issues/845) | Issue | 從零設計：追蹤器為主、Agent 為證據的架構與核心假設 N1–N6（設計文件） | — | 追蹤研究進度見 #93、#948、#950 |
+| [#897](https://github.com/Polalalabear/amidst/issues/897) | Issue | 提案 A：預取與價值導向發問（預先登記，0 USD） | — | 提案 A，依 issue 追蹤預登與執行狀態 |
+| [#884](https://github.com/Polalalabear/amidst/issues/884) | Issue | 證據通道掃描：模擬答案品質 × 追蹤器的操作範圍圖（落地方向第一步，D475） | — | 進行中，見 #906 |
+| [#906](https://github.com/Polalalabear/amidst/pull/906) | PR | feat(tracker): #884 證據通道掃描——模擬答案品質×追蹤器操作範圍圖 | — | 進行中 |
+| [#910](https://github.com/Polalalabear/amidst/issues/910) | Issue | N 系列：AI Agent × 本機 Re-ID 獨立貢獻消融與 N3-L 失聯／覆寫分解（0 USD） | — | 進行中 |
+| [#911](https://github.com/Polalalabear/amidst/issues/911) | Issue | N 系列：N3-L 同覆蓋率帕累托前緣（τ 掃描）與本機 Re-ID 實測延遲重播（0 USD） | — | 進行中 |
+| [#912](https://github.com/Polalalabear/amidst/issues/912) | Issue | N 系列：N6 S3 歧義介入機制對照矩陣與劇本分層分析（0 USD） | — | 進行中 |
+| [#914](https://github.com/Polalalabear/amidst/pull/914) | PR | feat(tracker): #912 N6 S3 歧義介入 2×4 對照矩陣與劇本分層分析（0 USD） | — | 進行中 |
+| [#916](https://github.com/Polalalabear/amidst/pull/916) | PR | feat(tracker): #911 N3-L 同覆蓋率帕累托前緣（τ 掃描）與 Mac 本機 Re-ID 實測延遲重播（0 USD） | — | 進行中 |
+| [#917](https://github.com/Polalalabear/amidst/pull/917) | PR | feat(tracker): #910 AI Agent × 本機 Re-ID 獨立貢獻消融與 N3-L 覆寫分解（0 USD） | — | 進行中 |
+| [#920](https://github.com/Polalalabear/amidst/pull/920) | PR | feat(tracker): #910/#912 結論導向數據圖與首次鎖定後（Post-Acquisition）純評分切片（0 USD） | — | 進行中 |
+| [#922](https://github.com/Polalalabear/amidst/issues/922) | Issue | N 系列工程先導：修正 N6a 胸章 ROI 誤判與數位孿生軟先驗（連通＋步行速度）消融（0 USD） | — | 進行中 |
+| [#924](https://github.com/Polalalabear/amidst/issues/924) | Issue | [M4-a] 獨立受控擾動穩健性測試（光線／掉框／位置噪聲／截斷）與留一家族泛化驗證（0 USD） | — | 進行中 |
+| [#925](https://github.com/Polalalabear/amidst/issues/925) | Issue | [M3-a] Tracklet 層級單次發問與低分框保留（ByteTrack-style）離線原型（0 USD） | — | 進行中 |
+| [#926](https://github.com/Polalalabear/amidst/issues/926) | Issue | [Tracker] 非即時全段／固定延遲回溯平滑（Offline Backward / Fixed-Lag Smoothing）對照實驗（0 USD） | — | 進行中 |
+| [#928](https://github.com/Polalalabear/amidst/issues/928) | Issue | [Proposal B] 低延遲雲端 VLM 實測（ApiGuard）與既有 Colab VLM（Qwen2.5-VL／Vega／Laya）綜合對照 | — | 進行中 |
+| [#929](https://github.com/Polalalabear/amidst/pull/929) | PR | feat(eval): N6a 上胸徽章 ROI 修正 ＋ Digital Twin 軟先驗消融（0 USD，Refs #922） | — | 進行中 |
+| [#930](https://github.com/Polalalabear/amidst/pull/930) | PR | feat(eval): 非即時固定延遲與全段回溯平滑對照實驗（0 USD，Refs #926） | — | 進行中 |
+| [#932](https://github.com/Polalalabear/amidst/pull/932) | PR | feat(eval): Tracklet 單次發問證據延續與 ByteTrack 低分框審計（0 USD，Refs #925） | — | 進行中 |
+| [#936](https://github.com/Polalalabear/amidst/pull/936) | PR | feat(eval): 受控擾動穩健性測試與 16 家族 LOFO 泛化驗證（0 USD，Refs #924） | — | 進行中 |
+| [#937](https://github.com/Polalalabear/amidst/pull/937) | PR | feat(eval): Proposal B 低延遲雲端 VLM 實測（ApiGuard，USD 0.12）與 Colab VLM 綜合對照（Refs #928） | — | 進行中 |
+| [#939](https://github.com/Polalalabear/amidst/issues/939) | Issue | [Tracker] Integrated v2 合體對照實驗（DT軟先驗＋PropB低延遲＋固定延遲平滑）＋ 百分比與花費前後比較圖 ＋ 160對 Colab L4 看圖包（0 USD） | — | 進行中 |
+| [#940](https://github.com/Polalalabear/amidst/pull/940) | PR | feat(eval): Integrated v2 合體實測（DT+PropB+平滑）＋ 百分比與花費前後比較圖 ＋ 160對 Colab L4 看圖包（0 USD，Refs #939） | — | 進行中 |
+| [#941](https://github.com/Polalalabear/amidst/issues/941) | Issue | [Tracker] 0 USD 自監督校準開源 VLM（Vega-U 0.11 s ＋ Qwen2.5-VL 1.22 s）全量 28 段閉迴路實測 | — | 進行中 |
+| [#946](https://github.com/Polalalabear/amidst/pull/946) | PR | feat(eval): self-supervised K-set calibrated Vega-U 0.8B 28-segment closed-loop benchmark (#941) | — | 進行中 |
+| [#947](https://github.com/Polalalabear/amidst/issues/947) | Issue | [Tracker T3] Vega-U 自監督校準與 DT 退化診斷 | — | 進行中 |
+| [#948](https://github.com/Polalalabear/amidst/issues/948) | Issue | [Tracker T2] Agent × Digital Twin 同條件 2×2 消融與簡報圖 | — | 進行中 |
+| [#950](https://github.com/Polalalabear/amidst/issues/950) | Issue | OpenAI API 全量實答與校準追蹤對照（補足 Proposal B 延遲模擬） | — | 進行中 |
+| [#951](https://github.com/Polalalabear/amidst/pull/951) | PR | feat(eval): OpenAI 低延遲全量實答、家族校準與 DT 追蹤對照 (#950) | — | 進行中 |
 
-### 未完成（3）
+### 未完成（1）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
 | [#781](https://github.com/Polalalabear/amidst/issues/781) | Issue | E8 擴充：GPT 組（L0–L4，ApiGuard，Mac） | — | blocked（正式付費實跑依 D423 延後；#780 已依 D450 關閉）；owner:codex |
-| [#884](https://github.com/Polalalabear/amidst/issues/884) | Issue | 證據通道掃描：模擬答案品質 × 追蹤器的操作範圍圖（落地方向第一步，D475） | — | 未完成：預登凍結（#884 `55e54965…`），等寫入名額 |
-| [#887](https://github.com/Polalalabear/amidst/issues/887) | Issue | P1＋P3：同鏡頭重複框去重＋答案延伸到 3 m 內被拆開的觀測（預先登記） | — | 未完成：預登凍結（#887 `ec0e7d26…`），等寫入名額 |
 
 ## 即時模式（Live mode）
 
@@ -858,12 +909,14 @@
 | [#809](https://github.com/Polalalabear/amidst/pull/809) | PR | test: validate headless LIVE A/B and commit the handoff (#574) | — | 已合併 `main`（2026-11-29，`59078c79`） |
 | [#789](https://github.com/Polalalabear/amidst/issues/789) | Issue | LIVE R2 adaptive 重播在 D273 A4 tick 62 漏掃 CAM_ENTRY | — | 已完成關閉（2026-11-29，D442；完成處 #794 `52b80c82`） |
 
-### 進行中（2）
+### 進行中（4）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
 | [#566](https://github.com/Polalalabear/amidst/issues/566) | Issue | CX-L5 即時模式 A/B 雙畫面：選角色、B 選目標、人物不碰撞 | — | 子項 #568–#573 已完成關閉，#574 未完成；D376 暫停到 2026-11-25 後；owner:codex |
 | [#735](https://github.com/Polalalabear/amidst/issues/735) | Issue | FEAT-LIVE-FINISH：LIVE 追藍衣、Agent 預設啟動、UI/UX、前台 3D 與換 pin | — | FEAT-LIVE-FINISH：#817 `4e544b8c`、#826 `85bdf6ce`、#828 `0685b8c6` 已合併，當時 8785 換 pin `85bdf6ce`（D438），其後 D454 再換 pin，現值見 [DEMO_8785_PIN.md](DEMO_8785_PIN.md)；LIVE 藍衣、Agent 預設啟動延後（D423）；owner:codex |
+| [#927](https://github.com/Polalalabear/amidst/issues/927) | Issue | [LIVE] 8791 target_color 安全解耦合新模組（不改凍結檔、不動 8785 pin，Refs #676 #672） | — | 進行中 |
+| [#931](https://github.com/Polalalabear/amidst/pull/931) | PR | feat(live): 8791 target_color 安全解耦合新模組（不改凍結檔，Refs #927 #676 #672） | — | 進行中 |
 
 ### 未完成（4）
 
@@ -969,10 +1022,12 @@
 | [#852](https://github.com/Polalalabear/amidst/pull/852) | PR | docs(demo): 記錄 8785 pin f382d9ba，封存舊的換 pin 操作文件（#847） | — | 已合併 `main`（2026-11-29，`09a66ae2`）；D453、D454 |
 | [#867](https://github.com/Polalalabear/amidst/pull/867) | PR | docs(demo): 8785 pin 換到 a4888754（D464） | — | 已合併 `main`（`7590a323`）；D464 |
 
-### 進行中（0）
+### 進行中（2）
 
 | 編號 | 類型 | 標題 | 也涉及 | 備註 |
 | --- | --- | --- | --- | --- |
+| [#909](https://github.com/Polalalabear/amidst/issues/909) | Issue | 工作台：時間條播放位置落在「盲區」格，但畫面同時刻有框且顯示已鎖定 | — | 進行中 |
+| [#919](https://github.com/Polalalabear/amidst/pull/919) | PR | fix(workbench): #909 時間軸改以精確時間百分比定位，消除播放紅線與盲區格錯位 | — | 進行中 |
 
 ### 未完成（2）
 
