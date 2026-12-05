@@ -1676,14 +1676,42 @@
  },
  "schema": "amidst.tracker-evidence-sweep.v1",
  "surface_validity_R0_vs_N3": {
-  "N3_main_follow_rate": 0.5154,
-  "N3_oracle": 0.5385,
-  "N3_raw": 0.5105,
-  "R0_arrives_after_end_mean": 189.0,
-  "R0_follow_rate": 0.524404,
-  "R0_lost_s": 448.12,
-  "R0_wrong_plus_false_lock_s": 112.56,
   "diff_to_N3_main_pt": 0.9,
-  "exceeds_5pt": false
+  "prereg_warning_threshold_pt": 5,
+  "table": {
+   "N3 主組": {
+    "arrives_after_end": 178,
+    "arrives_after_end_share": 0.1295,
+    "asked_excluding_too_small": 1374,
+    "follow_rate": 0.5154,
+    "lost_s": 452.0,
+    "wrong_plus_false_lock_s": 116.2
+   },
+   "N3-oracle": {
+    "arrives_after_end": 174,
+    "arrives_after_end_share": 0.1213,
+    "asked_excluding_too_small": 1435,
+    "follow_rate": 0.5385,
+    "lost_s": 431.0,
+    "wrong_plus_false_lock_s": 127.4
+   },
+   "N3-raw": {
+    "arrives_after_end": 173,
+    "arrives_after_end_share": 0.1225,
+    "asked_excluding_too_small": 1412,
+    "follow_rate": 0.5105,
+    "lost_s": 463.2,
+    "wrong_plus_false_lock_s": 110.2
+   },
+   "模擬 R0（5 次重複平均）": {
+    "arrives_after_end": 189.0,
+    "arrives_after_end_share": 0.1342,
+    "asked_excluding_too_small": 1408.2,
+    "follow_rate": 0.524404,
+    "lost_s": 448.12,
+    "wrong_plus_false_lock_s": 112.56
+   }
+  },
+  "warning_triggered": false
  }
 }

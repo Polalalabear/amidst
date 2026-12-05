@@ -26,6 +26,7 @@ import argparse
 import hashlib
 import json
 import multiprocessing as mp
+import shutil
 import sys
 import time
 from collections import Counter
@@ -41,6 +42,7 @@ import tracker_n1 as N  # noqa: E402
 import tracker_n1_eval as N1E  # noqa: E402
 import tracker_n3 as N3  # noqa: E402
 import tracker_n3_eval as N3E  # noqa: E402
+import tracker_n6_appearance as A  # noqa: E402
 import tracker_n6_eval as E6  # noqa: E402
 import tracker_stage0 as T  # noqa: E402
 
@@ -106,6 +108,9 @@ SWEEP_PARAMS = {
 CKEY = ('C1_wrong_person_le_0.8_b1', 'C2_same_colour_lt_b1', 'C3_follow_rate_ge_b1_minus_2pt', 'C4_false_lock_le_b1',
         'C5_wrong_plus_false_lock_le_b1')
 COUNT_KEYS = ('correct', 'visible', 'wrong', 'same_color', 'ab_all_wrong', 'false_lock', 'lost')
+TAU_K = 0.2                        # P-1: #880's N3-LOFO chose tau = 0.2 in 16 of 16 folds (D515); K set = R0, S, perfect S, maps A and B
+MIN_FREE_GIB = 5.0                 # §7 stop 5
+RECORD_FIELDS = ('valid', 'lr', 'lr_raw', 'class', 'latencies_s', 'orders')   # what the tracker may receive (§2.1)
 QUEUE_ARRIVAL_CELLS = ('R0', 'S', 'R0-queue', 'S-queue')
 REF_SHARES = {'N1': 0.4220, 'N3': 0.5154, 'N3-0lat': 0.6083, 'N3-oracle': 0.5385, 'N3-oracle-full': 0.7572, 'B1': 0.7534}
 GATE_ORACLE_FULL = {'follow_rate': 0.7572, 'lost_s': 243.2, 'wrong_s': 21.4, 'false_lock_s': 17.2}
@@ -257,6 +262,15 @@ def channel_of(fits: dict, cell: dict, rep: int) -> E.Channel:
 
 
 # ------------------------------------------------------------------------------------------------ the simulated source (scoring side)
+def assert_record_clean(rec: dict) -> dict:
+    """The record handed to the tracker has exactly the whitelisted fields, class 'SIM' and numeric fields only (no label string; §2.1)."""
+    if set(rec) != set(RECORD_FIELDS) or rec['class'] != 'SIM' or not isinstance(rec['valid'], bool) or \
+            not all(isinstance(x, float) for x in rec['latencies_s']) or \
+            any(set(o) != {'valid', 'api_s'} or not isinstance(o['api_s'], float) for o in rec['orders']):
+        raise SystemExit(f'RECORD_NOT_WHITELISTED {sorted(rec)} {rec.get("class")}')
+    return rec
+
+
 class SimSource:
     """Same place and interface as ``tracker_n3_eval.OracleSource``: GT label -> bit y -> simulated answer. The record handed to the tracker
     carries exactly valid / lr / lr_raw / class ('SIM') / latencies_s / orders; no label string."""
@@ -270,7 +284,10 @@ class SimSource:
         rep = N3.representative(members, self.ticks[case_id][tick]['dets'])
         label = E6.label_of(self.S, self.gt[case_id].get(tick, {}), rep['camera_id'], rep['box'])
         rec, a = self.channel.answer_with_math(case_id, tick, '|'.join(members), 1 if label == 'T' else 0, label)
-        if rec is not None and self.keep_log:
+        if rec is None:
+            return None
+        assert_record_clean(rec)                                          # on the very path the tracker reads
+        if self.keep_log:
             self.log.append({'y': 1 if label == 'T' else 0, 'math': a, 'L': max(rec['latencies_s'])})
         return rec
 
@@ -324,9 +341,23 @@ def score_rows(W: dict, rows_by_case: dict) -> dict:
             'false_lock_composition': N1E.false_lock_composition(S, inp, rows_by_case, scored['classes'])}
 
 
-def replay_cell(W: dict, channel: E.Channel, spec: dict, keep_log: bool = True):
+def run_all_tau(inp: dict, source, spec: dict | None, tau: float) -> dict:
+    """``N3.run_all`` with the display threshold ``tau_show`` changed (the same construction as ``tracker_n3_tau.run_n3``; tau only changes what
+    is displayed, never the belief or the questions)."""
+    p = dict(N.PARAMS, tau_show=tau)
+    out = {}
+    for cid, meta in sorted(inp['cases'].items()):
+        rows, b1 = inp['ticks'][cid], inp['b1'][cid]
+        tr = N3.N3Tracker(cid, meta['cameras'], inp['graph'], N.first_acquire(b1), A.reference_of(b1), source, spec, p)
+        last = rows[-1]['tick'] if rows else -1
+        res = [tr.step3(r['tick'], r['cands'], r['dets'], last) for r in rows]
+        out[cid] = {'rows': [r for r, _ in res], 'beliefs': [b for _, b in res], 'log': tr.log}
+    return out
+
+
+def replay_cell(W: dict, channel: E.Channel, spec: dict, keep_log: bool = True, tau: float | None = None):
     src = SimSource(W['S'], W['gt_actors'], W['ticks'], channel, keep_log)
-    res = N3.run_all(W['n_inp'], src, spec)
+    res = N3.run_all(W['n_inp'], src, spec) if tau is None else run_all_tau(W['n_inp'], src, spec, tau)
     return res, src
 
 
@@ -334,23 +365,80 @@ def rows_sha(res: dict) -> str:
     return hashlib.sha256(N.dump_bytes({c: res[c]['rows'] for c in sorted(res)})).hexdigest()
 
 
-def replay_record(W: dict, cell: dict, rep: int, fits: dict) -> dict:
-    """One (cell, repetition): replay, structural gates (A2-A7, A10 = G4), scoring. The JSON written to LOCAL."""
+def binding_of(W: dict, fits_sha: str) -> dict:
+    """What every receipt is bound to: the replay-path code, the fit file, the approved GT list and the scorer."""
+    return {'code_sha256': {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in CODE_FILES}, 'fit_json_sha256': fits_sha,
+            'gt_list_sha256': W['inp']['gt_list_sha256'], 'scorer_sha256': T.F4.SCORER_SHA}
+
+
+def replay_record(W: dict, cell: dict, rep: int, fits: dict, tau: float | None = None, binding: dict | None = None,
+                  keep_res: bool = False) -> dict:
+    """One (cell, repetition): replay, structural gates (A2-A7, A10 = G4), scoring. The JSON written to LOCAL (the receipt)."""
     t0 = time.time()
     p = cell['params']
     spec = {'latency': p['latency']}
-    res, src = replay_cell(W, channel_of(fits, cell, rep), spec)
+    res, src = replay_cell(W, channel_of(fits, cell, rep), spec, tau=tau)
     t1 = time.time()
     gates = N3.format_gates(W['n_inp'], res)
     sc = score_rows(W, {c: res[c]['rows'] for c in sorted(res)})
     q = N3.query_counts(res)
-    rec = {'schema': SCHEMA, 'cell': cell['id'], 'rep': rep, 'params': p, 'rows_sha256': rows_sha(res), **sc,
+    rec = {'schema': SCHEMA, 'cell': cell['id'], 'rep': rep, 'tau': tau, 'params': p, 'binding': binding, 'rows_sha256': rows_sha(res), **sc,
            'questions': q, 'realised_quality': realised_quality(src.log),
            'A2_A7_format_failures': gates['A2_A7_format_failures'], 'A10_causal_failures': gates['A10_causal_failures'],
            'seconds': {'replay': round(t1 - t0, 2), 'score': round(time.time() - t1, 2)}}
-    if cell['id'] in WORLD_KEEP_QUERIES:
+    if cell['id'] in WORLD_KEEP_QUERIES and tau is None:
         rec['queries'] = {c: [[x['t_e'], x['members'], x['status'], x.get('t_a')] for x in res[c]['log']['queries']] for c in sorted(res)}
+    if keep_res:
+        rec['_full'] = {'res': {c: {k: res[c][k] for k in ('rows', 'beliefs', 'log')} for c in sorted(res)}, 'sim_log': src.log}
     return rec
+
+
+def g4_clean(rec: dict) -> bool:
+    return not rec['A2_A7_format_failures'] and not rec['A10_causal_failures']
+
+
+def g4_summary(recs: list[dict]) -> dict:
+    """G4 over a list of receipts: counts and the failing (cell, rep, tau)."""
+    bad = [(r['cell'], r['rep'], r.get('tau')) for r in recs if not g4_clean(r)]
+    return {'replays': len(recs), 'failures': len(bad), 'failing': bad}
+
+
+def full_output_bytes(rec: dict) -> bytes:
+    """G5: everything deterministic a replay produces (rows, beliefs, per-question logs, the generator's log, the whole scoring record)."""
+    full = rec['_full']
+    scoring = {k: v for k, v in rec.items() if k not in ('_full', 'seconds')}
+    return N.dump_bytes({'res': full['res'], 'sim_log': full['sim_log'], 'scoring': scoring})
+
+
+def g5_check(r1: dict, r2: dict) -> dict:
+    return {'identical_full_output': full_output_bytes(r1) == full_output_bytes(r2), 'g4_both_runs_clean': g4_clean(r1) and g4_clean(r2)}
+
+
+def g0_check(n_repro: int, n_cases: int, totals_equal: bool, f4_compared, n_rebuilt: int, b1_ticks_ok: bool, n1_ticks_ok: bool) -> list[str]:
+    """G0b-G0d (+ published-tick checks): the list of failed conditions."""
+    bad = []
+    if n_repro != n_cases:
+        bad.append('G0B_B1_NOT_REPRODUCED')
+    if not totals_equal:
+        bad.append('G0C_B1_TOTALS_DIFFER')
+    if f4_compared != n_rebuilt:
+        bad.append('G0D_E3_CASES_DIFFER')
+    if not b1_ticks_ok:
+        bad.append('B1_TICKS_NE_PUBLISHED')
+    if not n1_ticks_ok:
+        bad.append('N1_TICKS_NE_PUBLISHED')
+    return bad
+
+
+def g8_projection(planned: int, seconds_per_replay: float, workers: int, ladder_hours: float = 8.0) -> dict:
+    """G8 (§3.4): projected wall clock; the reduction ladder starts only above 8 h (executed by ``--max-reps-one-d`` after reporting)."""
+    hours = planned * seconds_per_replay / workers / 3600
+    return {'planned_replays': planned, 'seconds_per_replay_R0': seconds_per_replay, 'workers': workers,
+            'projected_wall_hours': round(hours, 2), 'ladder_needed': hours > ladder_hours}
+
+
+def disk_ok(path: Path, min_gib: float = MIN_FREE_GIB) -> bool:
+    return shutil.disk_usage(path).free / 2 ** 30 >= min_gib
 
 
 WORLD_KEEP_QUERIES: set = set()
@@ -431,6 +519,8 @@ def stage_gates(a) -> int:
     report = json.loads(T.read_pinned(a.f4_report, T.F4_REPORT_SHA, 'G0D_F4_REPORT_PIN_MISMATCH'))
     compared, bad = T.f4_case_differences(b1['per_case'], report)
     g['G0d_f4_rebuilt_cases_identical'] = compared if not bad and compared == len(W['rebuilt']) else None
+    g0_inputs = {'n_repro': g['G0b_b1_reproduced_cases'], 'n_cases': len(inp['cases']), 'totals_equal': g['G0c_b1_totals_equal_e8_r1'],
+                 'f4_compared': g['G0d_f4_rebuilt_cases_identical'], 'n_rebuilt': len(W['rebuilt'])}
     g['G0a_pack_files_verified'] = W['n_files']
     b1_counts = E6.error_counts(S, inp, inp['b1'], b1['classes'])
     entry_b = json.loads((ROOT / ENTRY_B_N3).read_bytes())
@@ -441,6 +531,7 @@ def stage_gates(a) -> int:
     n1_res = {c: {'rows': n1[c]['rows'], 'beliefs': n1[c]['beliefs'], 'log': {}} for c in n1}
     n1_sc = score_rows(W, {c: n1[c]['rows'] for c in sorted(n1)})
     g['G0_n1_ticks_equal_published_entry_b'] = n1_sc['total'] == entry_b['n1']['ticks']
+    g['G0_failed_conditions'] = g0_check(**g0_inputs, b1_ticks_ok=ok_b1, n1_ticks_ok=g['G0_n1_ticks_equal_published_entry_b'])
     _dump(a.local / 'n1_counts.json', {'per_case': n1_sc['per_case'], 'total': n1_sc['total']})
     # G1: perfect, coverage 1, latency 0 == N3-oracle-full (rows and beliefs byte for byte), scores equal the published numbers
     cfg = sim_config(grid, 'perfect_S')
@@ -457,35 +548,45 @@ def stage_gates(a) -> int:
     res_c0, _ = replay_cell(W, channel_of(fits, sim_config(grid, 'cov0'), 1), {'latency': 'measured'})
     d2 = rows_beliefs_equal(res_c0, n1_res)
     g['G2_coverage0_equals_n1'] = {'differing_cases': d2, 'passed': not d2}
-    # G4 + G5 + G8 on the five determinism cells (R0 rep 1 is also the timing run)
+    # G9: the display-threshold path at tau = 0.5 equals the default path (rows, beliefs); K-set replays use it with tau = 0.2
+    cfg = sim_config(grid, 'S')
+    r_def, _ = replay_cell(W, channel_of(fits, cfg, 1), {'latency': 'measured'})
+    r_tau, _ = replay_cell(W, channel_of(fits, cfg, 1), {'latency': 'measured'}, tau=0.5)
+    r_t2, _ = replay_cell(W, channel_of(fits, cfg, 1), {'latency': 'measured'}, tau=TAU_K)
+    g['G9_tau_path'] = {'tau0.5_equals_default': not rows_beliefs_equal(r_def, r_tau),
+                        'tau0.2_beliefs_equal_tau0.5': all(N.dump_bytes(r_t2[c]['beliefs']) == N.dump_bytes(r_def[c]['beliefs']) for c in r_def),
+                        'tau0.2_rows_differ': bool(rows_beliefs_equal(r_t2, r_def))}
+    # G4 + G5 + G8 on the five determinism cells (R0 rep 1 is also the timing run); G5 compares the complete deterministic output of
+    # two replays and applies G4 to both
     det_cells = ['R0', 'S', 'auc070_cov1_lat0', 'cov04_lat12', 'S_kappa05']
     g['G5_determinism'], g['G4_format_causal'], g['G8_timing'] = {}, {}, {}
     for name in det_cells:
         cfg = sim_config(grid, name)
         t0 = time.time()
-        r1 = replay_record(W, cfg, 1, fits)
+        r1 = replay_record(W, cfg, 1, fits, keep_res=True)
         dt1 = time.time() - t0
-        r2 = replay_record(W, cfg, 1, fits)
-        same = r1['rows_sha256'] == r2['rows_sha256'] and r1['per_case'] == r2['per_case'] and r1['questions'] == r2['questions']
-        g['G5_determinism'][name] = same
+        r2 = replay_record(W, cfg, 1, fits, keep_res=True)
+        g['G5_determinism'][name] = g5_check(r1, r2)
         g['G4_format_causal'][name] = {'A2_A7': r1['A2_A7_format_failures'], 'A10': r1['A10_causal_failures']}
         g['G8_timing'][name] = {'replay_plus_score_s': round(dt1, 1), **r1['seconds']}
+        r1.pop('_full')
         _dump(a.local / 'gate_cells' / f'{name}.rep1.json', r1)
-    n_replays = grid['counts']['replays']
+    plan_n = len(build_plan(feasible_cells(grid, fits), grid, a.local))
     per = g['G8_timing']['R0']['replay_plus_score_s']
-    g['G8_projection'] = {'planned_replays': n_replays, 'seconds_per_replay_R0': per, 'workers': 4,
-                          'projected_wall_hours_4_workers': round(n_replays * per / 4 / 3600, 2)}
+    g['G8_projection'] = g8_projection(plan_n, per, 4)
     g['G7_ledger'] = ledger_gate(ledger_before, ledger_rows(a.ledger))
+    g['G7_ledger_rows_at_gates'] = ledger_before
     g['gt_source'] = {'gt_source': W['gt_set'], 'gt_pinned_to_e8_r1': W['gt_set'] == 'original'}
     g['case_family'] = {c: m['family'] for c, m in inp['cases'].items()}
     g['scoring_binding'] = {'code_sha256': {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in CODE_FILES},
                             'frozen_sha256': {p: hashlib.sha256((ROOT / p).read_bytes()).hexdigest() for p in sorted(FROZEN)},
                             'fit_json_sha256': hashlib.sha256((a.out / 'fit.json').read_bytes()).hexdigest(),
                             'gt_list_sha256': inp['gt_list_sha256'], 'scorer_sha256': T.F4.SCORER_SHA}
-    g['passed'] = (g['G0b_b1_reproduced_cases'] == len(inp['cases']) and g['G0c_b1_totals_equal_e8_r1'] and g['G0d_f4_rebuilt_cases_identical']
-                   and ok_b1 and g['G0_n1_ticks_equal_published_entry_b'] and g['G1_oracle_full']['passed']
-                   and g['G2_coverage0_equals_n1']['passed'] and all(g['G5_determinism'].values())
-                   and not any(v['A2_A7'] or v['A10'] for v in g['G4_format_causal'].values()) and not g['G7_ledger'])
+    g9 = g['G9_tau_path']
+    g['passed'] = (not g['G0_failed_conditions'] and g['G1_oracle_full']['passed'] and g['G2_coverage0_equals_n1']['passed']
+                   and all(all(v.values()) for v in g['G5_determinism'].values())
+                   and not any(v['A2_A7'] or v['A10'] for v in g['G4_format_causal'].values()) and not g['G7_ledger']
+                   and g9['tau0.5_equals_default'] and g9['tau0.2_beliefs_equal_tau0.5'] and g9['tau0.2_rows_differ'])
     _dump(a.out / 'gates.json', g)
     print(json.dumps({k: g[k] for k in g if k not in ('case_family', 'scoring_binding')}, indent=1, sort_keys=True, ensure_ascii=False)[:5000])
     return 0 if g['passed'] else 2
@@ -500,33 +601,82 @@ _WORLD: dict = {}
 _FITS: dict = {}
 
 
-def _worker(task: tuple) -> dict:
-    cell, rep, path = task
-    path = Path(path)
-    if path.is_file():
-        return {'cell': cell['id'], 'rep': rep, 'skipped': True}
-    rec = replay_record(_WORLD['W'], cell, rep, _FITS)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix('.tmp')
-    tmp.write_text(json.dumps(rec, sort_keys=True, allow_nan=False) + '\n')
-    tmp.replace(path)
-    bad = bool(rec['A2_A7_format_failures'] or rec['A10_causal_failures'])
-    return {'cell': cell['id'], 'rep': rep, 'g4_failed': bad, 'seconds': rec['seconds']}
-
-
-def task_list(cells: dict, local: Path, max_reps_one_d: int | None = None) -> list[tuple]:
-    """Repetitions 1-3 of every cell first, then 4-5 of the 1-D cells, so the preregistered reduction ladder (5 -> 3) only drops the tail.
-    Queue points are never reduced (§3.4)."""
-    out = []
+def build_plan(cells: dict, grid: dict, local: Path, max_reps_one_d: int | None = None) -> list[dict]:
+    """The approved execution list: every (cell, repetition, tau) with its receipt path. Main sweep (tau 0.5): repetitions 1-3 of every cell first,
+    then 4-5 of the 1-D cells (so the preregistered reduction ladder 5 -> 3 only drops the tail; queue points are never reduced, §3.4). K set
+    (P-1, tau 0.2): R0, S, perfect S and every cell of maps A and B, repetitions 1-3."""
+    plan = []
     for stage in (range(1, 4), range(4, 6)):
         for cid, c in sorted(cells.items()):
             for rep in stage:
-                if rep > c['reps']:
+                if rep > c['reps'] or (max_reps_one_d is not None and c['kind'] == 'one_d' and rep > max_reps_one_d):
                     continue
-                if max_reps_one_d is not None and c['kind'] == 'one_d' and rep > max_reps_one_d:
-                    continue
-                out.append((c, rep, str(local / 'cells' / cid / f'rep{rep}.json')))
-    return out
+                plan.append({'cell': cid, 'rep': rep, 'tau': None, 'path': str(local / 'cells' / cid / f'rep{rep}.json')})
+    for cid in sorted(k_set_ids(grid)):
+        for rep in range(1, 4):
+            plan.append({'cell': cid, 'rep': rep, 'tau': TAU_K, 'path': str(local / f'cells_tau{TAU_K}' / cid / f'rep{rep}.json')})
+    return plan
+
+
+def k_set_ids(grid: dict) -> set:
+    ids = {c['id'] for c in grid['cells'].values() if any(t[0] in ('mapA', 'mapB') for t in c['tags'])}
+    return ids | {sim_config(grid, k)['id'] for k in ('R0', 'S', 'perfect_S')}
+
+
+def plan_sha(plan: list[dict]) -> str:
+    return hashlib.sha256(json.dumps([[x['cell'], x['rep'], x['tau']] for x in plan], sort_keys=True).encode()).hexdigest()
+
+
+def validate_receipt(rec: dict, item: dict, cell: dict, binding: dict) -> list[str]:
+    """A receipt is accepted only if it is exactly the planned one: cell, repetition, tau, parameters, code / fit / GT / scorer binding and a
+    clean G4. Anything else is a reason to stop (never to skip)."""
+    bad = []
+    if rec.get('schema') != SCHEMA:
+        bad.append('SCHEMA')
+    if (rec.get('cell'), rec.get('rep'), rec.get('tau')) != (item['cell'], item['rep'], item['tau']):
+        bad.append('IDENTITY')
+    if rec.get('params') != cell['params']:
+        bad.append('PARAMS')
+    if rec.get('binding') != binding:
+        bad.append('BINDING')
+    if not g4_clean(rec):
+        bad.append('G4')
+    return bad
+
+
+def earlier_g4_failures(local: Path) -> list[str]:
+    """Receipts a failed (G4) replay left behind; any of them stops the next sweep (they are never skipped)."""
+    return sorted(str(x) for x in Path(local).rglob('*.g4fail.json'))
+
+
+def verify_plan(plan: list[dict], cells: dict, binding: dict) -> dict:
+    """Read every planned receipt; returns {'missing': [...], 'invalid': {path: reasons}, 'valid': n, 'g4': summary}."""
+    missing, invalid, recs = [], {}, []
+    for it in plan:
+        p = Path(it['path'])
+        if not p.is_file():
+            missing.append(it['path'])
+            continue
+        rec = json.loads(p.read_bytes())
+        bad = validate_receipt(rec, it, cells[it['cell']], binding)
+        if bad:
+            invalid[it['path']] = bad
+        recs.append(rec)
+    return {'missing': missing, 'invalid': invalid, 'valid': len(recs) - len(invalid), 'g4': g4_summary(recs)}
+
+
+def _worker(task: tuple) -> dict:
+    item, cell = task
+    path = Path(item['path'])
+    rec = replay_record(_WORLD['W'], cell, item['rep'], _FITS, item['tau'], _WORLD['binding'])
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not g4_clean(rec):                                   # a failing replay never becomes a receipt the next run could skip
+        path.with_suffix('.g4fail.json').write_text(json.dumps(rec, sort_keys=True, allow_nan=False) + '\n')
+        return {'cell': cell['id'], 'rep': item['rep'], 'tau': item['tau'], 'g4_failed': True}
+    tmp = path.with_suffix('.tmp')
+    tmp.write_text(json.dumps(rec, sort_keys=True, allow_nan=False) + '\n')
+    tmp.replace(path)
+    return {'cell': cell['id'], 'rep': item['rep'], 'tau': item['tau'], 'g4_failed': False, 'seconds': rec['seconds']}
 
 
 def stage_sweep(a) -> int:
@@ -545,24 +695,54 @@ def stage_sweep(a) -> int:
     WORLD_KEEP_QUERIES.update({_cid({**sim_config(grid, k)['params']}) for k in ('R0', 'S')} |
                               {c['id'] for c in grid['cells'].values() if c['params']['latency'] == 'queue'})
     _WORLD['W'] = load_world(a)
+    binding = binding_of(_WORLD['W'], now['fit_json_sha256'])
+    if binding['gt_list_sha256'] != was['gt_list_sha256'] or binding['scorer_sha256'] != was['scorer_sha256']:
+        raise SystemExit('GATES_FOR_DIFFERENT_GT_OR_SCORER')
+    _WORLD['binding'] = binding
     _FITS.update(fits)
-    tasks = task_list(cells, a.local, a.max_reps_one_d)
-    todo = [t for t in tasks if not Path(t[2]).is_file()]
-    print(json.dumps({'cells': len(cells), 'tasks': len(tasks), 'todo': len(todo), 'workers': a.workers}), flush=True)
-    done, fails, t0 = 0, [], time.time()
+    plan = build_plan(cells, grid, a.local, a.max_reps_one_d)
+    fails = earlier_g4_failures(a.local)
+    if fails:
+        raise SystemExit(f'STOP_2_EARLIER_G4_FAILURE_RECEIPTS {fails[:3]}')
+    check = verify_plan([x for x in plan if Path(x['path']).is_file()], cells, binding)
+    if check['invalid']:
+        raise SystemExit(f'STOP_INVALID_RECEIPTS {dict(list(check["invalid"].items())[:3])}')
+    todo = [x for x in plan if not Path(x['path']).is_file()]
+    ledger_before = ledger_rows(a.ledger)
+    print(json.dumps({'cells': len(cells), 'plan': len(plan), 'todo': len(todo), 'workers': a.workers, 'ledger_rows': ledger_before}), flush=True)
+    done, failed, t0 = 0, [], time.time()
     ctx = mp.get_context('fork')
     with ctx.Pool(a.workers) as pool:
-        for r in pool.imap_unordered(_worker, todo, chunksize=1):
+        for r in pool.imap_unordered(_worker, [(x, cells[x['cell']]) for x in todo], chunksize=1):
             done += 1
             if r.get('g4_failed'):
-                fails.append(r)
+                failed.append(r)
                 print('STOP_2_G4_FAILED', r, flush=True)
                 pool.terminate()
+                break
+            if done % 10 == 0 and not disk_ok(a.local):
+                print('STOP_5_DISK_BELOW_5_GIB', flush=True)
+                pool.terminate()
+                failed.append({'disk': True})
                 break
             if done % 5 == 0 or done == len(todo):
                 el = time.time() - t0
                 print(f'{done}/{len(todo)} elapsed {el / 60:.1f} min eta {(el / done * (len(todo) - done)) / 60:.1f} min', flush=True)
-    return 2 if fails else 0
+    if failed:
+        return 2
+    final = verify_plan(plan, cells, binding)
+    ledger_after = ledger_rows(a.ledger)
+    summary = {'planned': len(plan), 'plan_sha256': plan_sha(plan), 'valid_receipts': final['valid'], 'missing': final['missing'],
+               'invalid': final['invalid'], 'G4': final['g4'], 'G7_ledger_rows_before_sweep': ledger_before, 'G7_ledger_rows_after_sweep': ledger_after,
+               'G7_ledger_rows_at_gates': gates.get('G7_ledger_rows_at_gates'),
+               'G7_failures': ledger_gate(ledger_before, ledger_after) + ledger_gate(gates.get('G7_ledger_rows_at_gates'), ledger_before),
+               'binding': binding}
+    summary['passed'] = (final['valid'] == len(plan) and not final['missing'] and not final['invalid'] and final['g4']['failures'] == 0
+                         and not summary['G7_failures'])
+    gates['sweep'] = summary
+    _dump(a.out / 'gates.json', gates)
+    print(json.dumps({k: v for k, v in summary.items() if k != 'binding'}, indent=1, default=str)[:2000])
+    return 0 if summary['passed'] else 2
 
 
 # ------------------------------------------------------------------------------------------------ criteria and aggregation (§4)
@@ -601,16 +781,17 @@ def intervals(S, families: dict, arm_cases: dict, b1_cases: dict, sp: dict = SWE
 
     def ci(stat):
         r = S.cluster_bootstrap(cl, stat, n, seed)
-        return None if r is None else [round(x, 4) for x in r]
+        return None if r is None else [float(x) for x in r]          # unrounded: decisions use these; reports round
 
     def rate(i, j):
         return lambda vs: (sum(x[i] for v in vs for x in v) / sum(x[j] for v in vs for x in v)) if sum(x[j] for v in vs for x in v) else None
 
     def secs(*idx, minus=()):
-        return lambda vs: T.seconds(sum(sum(x[i] for i in idx) - sum(x[i] for i in minus) for v in vs for x in v))
+        return lambda vs: sum(sum(x[i] for i in idx) - sum(x[i] for i in minus) for v in vs for x in v) * T.TICK_S
     return {'follow_rate': ci(rate(0, 1)), 'follow_rate_minus_b1': ci(lambda vs: rate(0, 1)(vs) - rate(4, 5)(vs)),
             'wrong_s': ci(secs(2)), 'false_lock_s': ci(secs(3)), 'wrong_plus_false_lock_s': ci(secs(2, 3)),
-            'wrong_plus_false_lock_minus_b1_s': ci(secs(2, 3, minus=(6, 7)))}
+            'wrong_plus_false_lock_minus_b1_s': ci(secs(2, 3, minus=(6, 7))),
+            'wrong_minus_b1_s': ci(secs(2, minus=(6,))), 'false_lock_minus_b1_s': ci(secs(3, minus=(7,)))}
 
 
 def classify(verdict: dict, ci: dict) -> dict:
@@ -638,11 +819,13 @@ def _dump(path: Path, doc) -> None:
 
 
 def read_reps(local: Path, cell: dict, n: int | None = None) -> list[dict]:
+    """Repetitions 1..n of a cell, all required (a missing one stops the report; nothing is filled in)."""
     out = []
     for rep in range(1, (n or cell['reps']) + 1):
-        p = local / 'cells' / cell['id'] / f'rep{rep}.json'
-        if p.is_file():
-            out.append(json.loads(p.read_bytes()))
+        p = local / 'cells' / cell['id'] / f'rep{rep}.json' if 'cells_tau' not in str(local) else local / cell['id'] / f'rep{rep}.json'
+        if not p.is_file():
+            raise SystemExit(f'RECEIPT_MISSING {p}')
+        out.append(json.loads(p.read_bytes()))
     return out
 
 

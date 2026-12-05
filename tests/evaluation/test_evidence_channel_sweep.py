@@ -549,3 +549,141 @@ def test_no_network_or_apiguard_import_and_ledger_unchanged(tmp_path):
     assert W.ledger_rows(led) == 2 and W.ledger_rows(tmp_path / 'none.jsonl') is None
     # counter: the checker reports an openai import
     assert banned_in('import openai\n') == ['import:openai']
+
+
+# ------------------------------------------------------------------------------------------------ #906 review: receipts, G4/G5/G7, rounding, whitelist
+def test_safe_decision_uses_unrounded_bootstrap_bound():
+    """+0.04 s must be unsafe: the old per-resample rounding to one decimal turned it into 0.0 s (safe)."""
+    fam = {f'c{i}': f'F{i}' for i in range(16)}
+    d = 0.0125                                                              # ticks per segment; 16 segments -> 0.2 ticks = 0.04 s
+    arm = {c: {'correct': 50, 'visible': 100, 'wrong': 5 + d, 'false_lock': 5, 'same_color': 0, 'ab_all_wrong': 0, 'lost': 0} for c in fam}
+    b1 = {c: {**v, 'wrong': 5} for c, v in arm.items()}
+    ci = W.intervals(S, fam, arm, b1)
+    lo, hi = ci['wrong_plus_false_lock_minus_b1_s']
+    assert 0 < hi < 0.05 and hi == pytest.approx(0.04)
+    ver = W.cell_verdict([totals(), totals()], B1)
+    assert W.classify(ver, ci)['safe_feasible'] is False
+    # counter: the same interval after the old rounding would have passed
+    assert round(hi, 1) <= 0
+    # and a genuinely negative bound is safe
+    assert W.classify(ver, {'wrong_plus_false_lock_minus_b1_s': [-1.0, -0.04]})['safe_feasible'] is True
+
+
+def test_sim_record_whitelist_is_applied_on_the_path_the_tracker_reads():
+    ch = channel(cov=1.0, p50=3.0)
+    src = W.SimSource(FakeScorer(), gt_actors(), TICKS, ch)
+    members = ('CAM_A:D1',)
+    assert src.lookup(CASE, 5, members)['class'] == 'SIM'
+    orig = ch.answer_with_math
+    for bad in ({'class': 'ORACLE_T'}, {'label': 'T'}):
+        def poisoned(*a, _bad=bad, **k):
+            rec, m = orig(*a, **k)
+            return {**rec, **_bad}, m
+        src2 = W.SimSource(FakeScorer(), gt_actors(), TICKS, ch)
+        src2.channel = type('Poison', (), {'answer_with_math': staticmethod(poisoned)})()
+        with pytest.raises(SystemExit):
+            src2.lookup(CASE, 5, members)
+    with pytest.raises(SystemExit):
+        W.assert_record_clean({'valid': True, 'lr': 1.0, 'lr_raw': 1.0, 'class': 'SIM', 'latencies_s': [1.0], 'orders': [], 'extra': 1})
+
+
+def _full_rec(belief=0.5, g4=True, log='a'):
+    return {'cell': 'x', 'rep': 1, 'tau': None, 'rows_sha256': 'h', 'per_case': {}, 'seconds': {'replay': 1.0},
+            'A2_A7_format_failures': {} if g4 else {'c': ['bad']}, 'A10_causal_failures': [],
+            '_full': {'res': {'c': {'rows': [1], 'beliefs': [belief], 'log': {'queries': [log]}}}, 'sim_log': [1]}}
+
+
+def test_g5_compares_the_complete_output_and_applies_g4_to_both():
+    assert W.g5_check(_full_rec(), _full_rec()) == {'identical_full_output': True, 'g4_both_runs_clean': True}
+    assert W.g5_check(_full_rec(), _full_rec(belief=0.6))['identical_full_output'] is False      # a belief the old check never saw
+    assert W.g5_check(_full_rec(), _full_rec(log='b'))['identical_full_output'] is False         # a per-question log
+    assert W.g5_check(_full_rec(), _full_rec(g4=False))['g4_both_runs_clean'] is False           # G4 on the second run
+    r = _full_rec()
+    r['seconds'] = {'replay': 99.0}
+    assert W.g5_check(_full_rec(), r)['identical_full_output'] is True                           # wall clock is not output
+
+
+def test_g0_g4_g8_g7_entry_counterexamples(tmp_path):
+    ok = dict(n_repro=28, n_cases=28, totals_equal=True, f4_compared=16, n_rebuilt=16, b1_ticks_ok=True, n1_ticks_ok=True)
+    assert W.g0_check(**ok) == []
+    assert W.g0_check(**{**ok, 'n_repro': 27}) == ['G0B_B1_NOT_REPRODUCED']
+    assert W.g0_check(**{**ok, 'totals_equal': False}) == ['G0C_B1_TOTALS_DIFFER']
+    assert W.g0_check(**{**ok, 'f4_compared': None}) == ['G0D_E3_CASES_DIFFER']
+    assert W.g0_check(**{**ok, 'b1_ticks_ok': False, 'n1_ticks_ok': False}) == ['B1_TICKS_NE_PUBLISHED', 'N1_TICKS_NE_PUBLISHED']
+    recs = [_full_rec(), _full_rec(g4=False)]
+    assert W.g4_summary(recs)['failures'] == 1 and W.g4_summary(recs[:1])['failures'] == 0
+    assert W.g8_projection(409, 100.0, 4)['ladder_needed'] is False
+    assert W.g8_projection(4000, 100.0, 4)['ladder_needed'] is True
+    assert W.disk_ok(tmp_path) is True and W.disk_ok(tmp_path, 10 ** 9) is False
+
+
+def test_queue_ignore_the_wait_pseudo_implementation_fails_the_two_call_check():
+    two = {'latencies_s': [0.0, 0.0], 'orders': [{'valid': True, 'api_s': 0.0}] * 2}
+
+    def passes(fn):
+        return fn(40, two, 0.0) == 45
+    assert passes(_frozen_arrival('queue'))
+    assert not passes(lambda t, a, f: t + math.ceil(round(max(a['latencies_s']) / 0.2, 9)))        # "ignore the waiting"
+    assert not passes(lambda t, a, f: _frozen_arrival('measured')(t, a))
+
+
+def _plan_fixture(tmp_path, bind):
+    grid = W.build_grid()
+    cells = W.feasible_cells(grid, {'fits': {}, 'infeasible': []})
+    cell = cells[W.sim_config(grid, 'S')['id']]
+    item = {'cell': cell['id'], 'rep': 2, 'tau': None, 'path': str(tmp_path / 'r.json')}
+    rec = {'schema': W.SCHEMA, 'cell': cell['id'], 'rep': 2, 'tau': None, 'params': cell['params'], 'binding': bind,
+           'A2_A7_format_failures': {}, 'A10_causal_failures': []}
+    return cells, cell, item, rec
+
+
+def test_receipt_validation_rejects_every_kind_of_mismatch(tmp_path):
+    bind = {'code_sha256': {'a': '1'}, 'fit_json_sha256': 'f', 'gt_list_sha256': 'g', 'scorer_sha256': 's'}
+    cells, cell, item, rec = _plan_fixture(tmp_path, bind)
+    assert W.validate_receipt(rec, item, cell, bind) == []
+    assert 'IDENTITY' in W.validate_receipt({**rec, 'rep': 1}, item, cell, bind)                      # rep 1 saved as rep 2
+    assert 'IDENTITY' in W.validate_receipt({**rec, 'tau': 0.2}, item, cell, bind)
+    assert 'PARAMS' in W.validate_receipt({**rec, 'params': {**cell['params'], 'coverage': 0.5}}, item, cell, bind)
+    for k in ('code_sha256', 'fit_json_sha256', 'gt_list_sha256', 'scorer_sha256'):
+        other = {**bind, k: 'x' if k != 'code_sha256' else {'a': '2'}}
+        assert 'BINDING' in W.validate_receipt(rec, item, cell, other)
+    assert 'G4' in W.validate_receipt({**rec, 'A10_causal_failures': ['x']}, item, cell, bind)
+
+
+def test_missing_or_failed_receipts_stop_the_plan_and_g4_fail_files_are_never_skipped(tmp_path):
+    bind = {'code_sha256': {}, 'fit_json_sha256': 'f', 'gt_list_sha256': 'g', 'scorer_sha256': 's'}
+    cells, cell, item, rec = _plan_fixture(tmp_path, bind)
+    assert W.verify_plan([item], cells, bind)['missing'] == [item['path']]
+    Path(item['path']).write_text(json.dumps({**rec, 'A10_causal_failures': ['x']}))
+    v = W.verify_plan([item], cells, bind)
+    assert v['invalid'] and v['g4']['failures'] == 1 and v['valid'] == 0
+    Path(item['path']).write_text(json.dumps(rec))
+    assert W.verify_plan([item], cells, bind)['valid'] == 1
+    assert W.earlier_g4_failures(tmp_path) == []
+    (tmp_path / 'r.g4fail.json').write_text('{}')
+    assert W.earlier_g4_failures(tmp_path) == [str(tmp_path / 'r.g4fail.json')]
+    with pytest.raises(SystemExit):
+        W.read_reps(tmp_path, {'id': 'nope', 'reps': 3})
+
+
+def test_worker_never_leaves_a_receipt_for_a_g4_failure(tmp_path, monkeypatch):
+    bad = {**_full_rec(g4=False), 'binding': {}}
+    monkeypatch.setattr(W, 'replay_record', lambda *a, **k: bad)
+    W._WORLD['W'], W._WORLD['binding'] = None, {}
+    item = {'cell': 'x', 'rep': 1, 'tau': None, 'path': str(tmp_path / 'c' / 'rep1.json')}
+    out = W._worker((item, {'id': 'x', 'params': {}}))
+    assert out['g4_failed'] and not Path(item['path']).exists() and (tmp_path / 'c' / 'rep1.g4fail.json').exists()
+    monkeypatch.setattr(W, 'replay_record', lambda *a, **k: {**_full_rec(), 'binding': {}})
+    assert not W._worker((item, {'id': 'x', 'params': {}}))['g4_failed'] and Path(item['path']).exists()
+
+
+def test_plan_has_main_sweep_and_the_tau_k_set():
+    grid = W.build_grid()
+    cells = W.feasible_cells(grid, {'fits': {}, 'infeasible': [{'auc': 0.93, 'ece': 0.2, 'consistency': 0.766}]})
+    plan = W.build_plan(cells, grid, Path('/x'))
+    main = [x for x in plan if x['tau'] is None]
+    k = [x for x in plan if x['tau'] == W.TAU_K]
+    assert len(main) == 409 and len(k) == 45 * 3 and len({x['path'] for x in plan}) == len(plan)
+    assert W.plan_sha(plan) == W.plan_sha(list(plan))
+    assert W.plan_sha(plan) != W.plan_sha(plan[:-1])                                                  # counter: a missing item changes the plan hash
+    assert {sim for sim in (W.sim_config(grid, k_)['id'] for k_ in ('R0', 'S', 'perfect_S'))} <= W.k_set_ids(grid)
