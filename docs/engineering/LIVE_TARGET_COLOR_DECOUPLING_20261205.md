@@ -79,7 +79,7 @@
 執行指令（於 scratchpad clone 內，使用專案 `.venv`，不改動既有檔案）：
 
 ```bash
-PYTHONPATH=src /Users/polalabear/amidst/.venv/bin/python -m pytest tests/live_mode/test_target_spec.py -q
+PYTHONPATH=src .venv/bin/python -m pytest tests/live_mode/test_target_spec.py -q
 git diff --check
 ```
 
