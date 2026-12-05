@@ -21,7 +21,8 @@
 | OpenAI 全量 | [Draft #951](https://github.com/Polalalabear/amidst/pull/951) · [#950](https://github.com/Polalalabear/amidst/issues/950) | 1,792 對真實回覆與實測時序，校準＋DT 於 τ＝0.2 的離線跟對 76.57%、全片錯鎖 11.28%。#940 另保留模擬情境。 |
 | 共用索引 | [Draft #954](https://github.com/Polalalabear/amidst/pull/954) · [#953](https://github.com/Polalalabear/amidst/issues/953) | 任務板、研究入口及進度導覽批次維護。 |
 | 已交實驗 | [Vega DT #956](https://github.com/Polalalabear/amidst/pull/956) · [Agent × DT #957](https://github.com/Polalalabear/amidst/pull/957) · [換鏡 #958](https://github.com/Polalalabear/amidst/pull/958) | 各自保存可追溯資料、腳本與收據，後續只在原線處理審查修正。 |
-| 查找效率與獨立新場景 | [#955 查找候選與漏查](https://github.com/Polalalabear/amidst/issues/955) · [#845 追蹤設計](https://github.com/Polalalabear/amidst/issues/845) · [#897 發問排程預登](https://github.com/Polalalabear/amidst/issues/897) | 查找效益需實際候選縮減、順位與漏查分母。新場景需先封存、再配對驗證。 |
+| 查找效率 | [#961 離線題組與計時工具](https://github.com/Polalalabear/amidst/pull/961) · [#955](https://github.com/Polalalabear/amidst/issues/955) | 同條件的 8 組離線查找皆為 PARTIAL。Q1 5 組合計 200.8／648.0 鏡頭秒，縮減 69.01%；Q2 3 組合計 99.8／320.0 鏡頭秒，縮減 68.81%。真人耗時、首個正確片段的順位及漏查率仍待量測。 |
+| 預錄展示候選與獨立新場景 | [#960 候選設計](https://github.com/Polalalabear/amidst/issues/960) · [#951 輸出](https://github.com/Polalalabear/amidst/pull/951) · [#845 追蹤設計](https://github.com/Polalalabear/amidst/issues/845) · [#897 發問排程預登](https://github.com/Polalalabear/amidst/issues/897) | #951 已提供 E6-S03 的研究逐格輸出，#960 的隔離候選端到端與正式 pin gate 待驗。獨立新場景需先封存、再配對驗證。 |
 
 ## 重現次序
 
