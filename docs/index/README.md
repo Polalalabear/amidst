@@ -13,6 +13,13 @@
 4. API 資料流由 [產品規格](../specs/Q1Q5_PRODUCT_SPEC.md) 定義。Q1 查鏡頭、Q2 找人、Q3 解析、Q4 在場證據、Q5 換鏡分別對應 `q1`／`q2`／`q3_parse`／`q4_evidence`／`q5`，工作台從 `q_core_track` 取得追蹤主視角。前端在 [workbench-v2](../../frontend/workbench-v2/)，測試在 [tests/q1q5](../../tests/q1q5/) 和 [real-e2e](../../tests/browser/ui-redesign/real-e2e.mjs)。
 5. E 系列的判定在 [實驗資料包](../../report/data/README.md)，N 系列在 [追蹤研究](../../report/tracker/)，D 系列與 #93、#889 的清理記錄在 [任務板](https://github.com/Polalalabear/amidst/issues/93) 及 [整理總帳](CLEANUP_LEDGER.md)。
 
+## 研究、驗收與目前工作
+
+- [進度導覽](../operations/Q1Q5_PROGRESS.md)按主題收錄 issue 和 PR。最新分工與 CI 快照見[工作板](https://github.com/Polalalabear/amidst/issues/93)，逐次交件見[更新紀錄](https://github.com/Polalalabear/amidst/issues/674)。核對合併前請開啟各 PR 的 Checks，確認最新提交。
+- [研究總整理](https://github.com/Polalalabear/amidst/pull/938)、[B1 百分比與 Q1–Q5](https://github.com/Polalalabear/amidst/pull/944)、[模型與驗收證據](https://github.com/Polalalabear/amidst/issues/949)說明評分分母和證據範圍。
+- 比較模型時分開閱讀[延遲縮放重播](https://github.com/Polalalabear/amidst/pull/940)、[開源模型校準](https://github.com/Polalalabear/amidst/issues/941)與[OpenAI 全量實答](https://github.com/Polalalabear/amidst/issues/950)。另見 [Agent 與空間先驗消融](https://github.com/Polalalabear/amidst/issues/948)、[Vega-U 診斷](https://github.com/Polalalabear/amidst/issues/947)及[換鏡事件評估](https://github.com/Polalalabear/amidst/issues/952)。
+- 口試材料包含[技術報告](https://github.com/Polalalabear/amidst/pull/923)、[問答](https://github.com/Polalalabear/amidst/pull/915)、[簡報](https://github.com/Polalalabear/amidst/pull/918)、[十二分鐘規格](https://github.com/Polalalabear/amidst/pull/935)與[圖表](https://github.com/Polalalabear/amidst/pull/945)。連結含進行中的工作，正式展示版本以本頁的 pin 文件為準。
+
 ## 歷史入口
 原檔：docs/index/README.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
 
