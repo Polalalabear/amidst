@@ -126,7 +126,7 @@ def display_changes(shown: dict) -> dict:
     return changes
 
 
-def score_window(event: Event, scored: dict, visible: dict, changes: dict, scorer) -> dict:
+def score_window(event: Event, scored: dict, visible: dict, changes: dict, scorer, *, return_camera=False) -> dict:
     anchor = event.anchor.tick
     window = range(anchor, event.end + 1)
     actions = [(k, *changes[k]) for k in window if k in changes]
@@ -167,6 +167,8 @@ def score_window(event: Event, scored: dict, visible: dict, changes: dict, score
         item.update(reacquire=verdict(restored is not None, unknown='GT_UNKNOWN' in classes.values(),
                                     otherwise='NOT_RECOVERED'),
                     reacquire_tick=restored, reacquire_box_tick=with_box)
+        if return_camera:
+            item['reappear_camera_tick'] = next(iter(hits), None)
     return item
 
 
@@ -209,7 +211,7 @@ def read_arm(path: Path, arm: str, pins: dict, baseline: dict) -> dict:
     return by_case
 
 
-def evaluate(evidence: Path) -> dict:
+def load_evaluation(evidence: Path) -> tuple:
     e8 = evidence / 'e8-pack-20261128'
     index = json.loads(stage0.read_pinned(e8 / 'mac_index.json', stage0.MAC_INDEX_SHA, 'E8_INDEX'))
     pack = stage0.PinnedPack(e8 / 'pack', stage0.PACK_MANIFEST_SHA)
@@ -228,26 +230,15 @@ def evaluate(evidence: Path) -> dict:
         if f4_matches != 16 or diff:
             raise ValueError('REBUILT_F4_B1_CASE_MISMATCH')
 
-    tau, reid = (json.loads((ROOT / path).read_bytes()) for path in (TAU_REPORT, REID_REPORT))
-    cache = evidence / 'tracker-n5-cloud-20261201' / 'r1'
-    if not tau['passed'] or tau['gt_read'] or reid['gt_read'] or tau['source_sha256'] != reid['source_sha256']:
-        raise ValueError('UPSTREAM_ARMS_PROVENANCE_MISMATCH')
-    for name, checksum in tau['source_sha256'].items():
-        stage0.read_pinned(cache / name, checksum, 'N5_CACHE_HASH')
-    reid_pins = reid['arms'][REID_ARM]
-    if not reid_pins['deterministic'] or any(reid_pins[k] for k in ('A2_A7_format_failures', 'A10_causal_failures', 'A14_failures')):
-        raise ValueError('N3_L_GATES_FAILED')
-    tau_path = evidence / 'tracker-n3-tau-20261201' / 'arms'
-    reid_path = evidence / 'tracker-n3-reid-20261201' / 'arms'
-    arms = {'B1': inp['b1']}
-    arms.update({arm: read_arm(tau_path, arm, tau['arms'][arm], inp['b1']) for arm in TAU_ARMS})
-    arms[REID_ARM] = read_arm(reid_path, REID_ARM, reid_pins['cases'], inp['b1'])
-
     catalogs = [json.loads(stage0.read_pinned(ROOT / 'configs/evaluation' / f'{name}.json', sha, 'CATALOG_PIN'))
                 for name, sha in CATALOGS.items()]
     anchors = frozen_anchors(index['decision_points'], catalogs[:2], catalogs[2])
     if sum(map(len, anchors.values())) != 64:
         raise ValueError('FROZEN_T5_ANCHOR_COUNT_MISMATCH')
+    return inp, scorer, anchors, index, gt_set, f4_matches
+
+
+def score_arms(inp: dict, scorer, anchors: dict, arms: dict, *, return_camera=False) -> tuple[list, dict]:
     events, arm_items, n_moves = [], defaultdict(list), Counter()
     for case, gt in sorted(inp['gt'].items()):
         visible, present = camera_sets(gt)
@@ -270,10 +261,30 @@ def evaluate(evidence: Path) -> dict:
             moves = display_changes({k: t.shown_camera for k, t in scored.items()})
             n_moves[arm] += len(moves)
             for event, entry in zip(case_events, entries, strict=True):
-                score = score_window(event, scored, visible, moves, scorer)
+                score = score_window(event, scored, visible, moves, scorer, return_camera=return_camera)
                 entry['arms'][arm] = score
                 arm_items[arm].append((event.anchor.tick, score))
         events.extend(entries)
+    return events, {arm: arm_summary(arm_items[arm], n_moves[arm]) for arm in arms}
+
+
+def evaluate(evidence: Path) -> dict:
+    inp, scorer, anchors, index, gt_set, f4_matches = load_evaluation(evidence)
+    tau, reid = (json.loads((ROOT / path).read_bytes()) for path in (TAU_REPORT, REID_REPORT))
+    cache = evidence / 'tracker-n5-cloud-20261201' / 'r1'
+    if not tau['passed'] or tau['gt_read'] or reid['gt_read'] or tau['source_sha256'] != reid['source_sha256']:
+        raise ValueError('UPSTREAM_ARMS_PROVENANCE_MISMATCH')
+    for name, checksum in tau['source_sha256'].items():
+        stage0.read_pinned(cache / name, checksum, 'N5_CACHE_HASH')
+    reid_pins = reid['arms'][REID_ARM]
+    if not reid_pins['deterministic'] or any(reid_pins[k] for k in ('A2_A7_format_failures', 'A10_causal_failures', 'A14_failures')):
+        raise ValueError('N3_L_GATES_FAILED')
+    tau_path = evidence / 'tracker-n3-tau-20261201' / 'arms'
+    reid_path = evidence / 'tracker-n3-reid-20261201' / 'arms'
+    arms = {'B1': inp['b1']}
+    arms.update({arm: read_arm(tau_path, arm, tau['arms'][arm], inp['b1']) for arm in TAU_ARMS})
+    arms[REID_ARM] = read_arm(reid_path, REID_ARM, reid_pins['cases'], inp['b1'])
+    events, arm_metrics = score_arms(inp, scorer, anchors, arms)
     return {
         'schema': 'amidst.tracker-q5-event-audit.v1', 'exploratory': True, 'identity': 'UNCONFIRMED',
         'tick_us': stage0.TICK_US, 'window_ticks_after_anchor_inclusive': WINDOW_TICKS,
@@ -288,7 +299,7 @@ def evaluate(evidence: Path) -> dict:
                    'scorer_sha256': stage0.F4.SCORER_SHA, 'frozen_catalogs': CATALOGS,
                    'tau_report_sha256': stage0.sha_file(ROOT / TAU_REPORT),
                    'n3_l_report_sha256': stage0.sha_file(ROOT / REID_REPORT), 'n5_cache_sha256': tau['source_sha256']},
-        'arms': {arm: arm_summary(arm_items[arm], n_moves[arm]) for arm in arms}, 'events': events,
+        'arms': arm_metrics, 'events': events,
     }
 
 
