@@ -47,3 +47,60 @@ test('admin subset narrows the tiles live', async () => {
   assert.deepEqual(all(host,n=>n.className.includes('mr-tile')).map(t=>t.dataset.camera),['B','D']);
   wall.destroy();
 });
+
+const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
+const flush=()=>new Promise(resolve=>setImmediate(resolve));
+for(const late of ['prepare-ready','prepare-error','clone-ready','clone-error']){
+  test('switching runs keeps late '+late+' out of the same camera on the new run',async t=>{
+    frames=[];
+    const a=deferred(),b=deferred(),cloneA=deferred(),made=[],freed=[],calls=[];
+    const token=id=>'/api/controlled_scene_media?token='+id.repeat(43);
+    t.mock.method(globalThis,'fetch',async url=>({ok:true,arrayBuffer:async()=>new TextEncoder().encode(url).buffer}));
+    const previous=globalThis.Image;
+    globalThis.Image=class {
+      naturalWidth=2; naturalHeight=2;
+      async decode(){}
+      cloneNode(){
+        const img=new El('img');img.src=this.src;
+        if(this.src===made[0]&&late.startsWith('clone'))img.decode=()=>cloneA.promise;
+        return img;
+      }
+    };
+    t.after(()=>{if(previous===undefined)delete globalThis.Image;else globalThis.Image=previous;});
+    t.mock.method(URL,'createObjectURL',()=>{const id='blob:fixture-'+made.length;made.push(id);return id;});
+    t.mock.method(URL,'revokeObjectURL',url=>{freed.push(url);});
+    const host=new El('div'),settings=createSettingsStore(memory()),cams=['CAM'],A={...run(cams),run_id:'A'},B={...run(cams),run_id:'B'};
+    const api={async frames(r,timestamp){
+      calls.push([r.run_id,timestamp]);
+      if(r===A)await a.promise;else await b.promise;
+      return {ok:true,data:{tiles:[{camera_id:'CAM',status:'READY',media_url:token(r.run_id)}]}};
+    }};
+    const select=(r,startUs)=>settings.set({playing:false,selection:{kind:'run',scene_id:'S',run_id:r.run_id},startUs});
+    select(A,100000);
+    const wall=mountMonitorRoom(host,{api,settings});t.after(()=>wall.destroy());
+    wall.setBootstrap({runs:[A,B]});await flush();await tick(0);
+    assert.deepEqual(calls,[['A',100000]]);
+    if(late.startsWith('clone')){a.resolve();await flush();assert.equal(made.length,1);}
+    select(B,250000);await flush();await tick(16);
+    assert.ok(calls.some(([id,stamp])=>id==='B'&&stamp===250000),'B starts while A remains pending');
+    if(late==='prepare-ready')a.resolve();
+    if(late==='prepare-error')a.reject(Error('old request'));
+    if(late==='clone-ready')cloneA.resolve();
+    if(late==='clone-error')cloneA.reject(Error('old decode'));
+    await flush();
+    const tile=all(host,n=>n.className==='mr-tile')[0],media=tile.children[1];
+    assert.equal(tile.dataset.status,'PENDING');
+    assert.equal(media.children.length,0);
+    assert.equal(wall.metrics().presented,0);
+    assert.equal(wall.clockState().tUs,0);
+    await tick(32);b.resolve();await flush();await tick(48);
+    assert.equal(tile.dataset.status,'READY');
+    assert.deepEqual(calls.filter(([r])=>r==='B')[0],['B',250000]);
+    assert.equal(media.children[0].dataset.sourceUs,'250000');
+    assert.equal(media.children[0].src,made.at(-1));
+    assert.match(media.dataset.stamp,/\+0\.25 s/);
+    assert.equal(wall.metrics().presented,1);
+    assert.equal(wall.clockState().tUs,250000);
+    if(late.startsWith('clone'))assert.deepEqual(freed,[made[0]],'release the old decoded image exactly once');
+  });
+}
