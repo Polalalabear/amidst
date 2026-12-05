@@ -40,7 +40,7 @@ Q1 依原回應的卡片、卡內片段順序讀取 OBSERVED 偵測片段。200 
 
 ## 離線重跑
 
-在本分支 checkout 使用既有專案 Python 與 Node。將 `SOURCE_ROOT` 設為 `local/data/r004-4actor-natural-walk-eightcam-20261114/bundle/safe`（若由 scratch checkout 執行，傳原資料根的實際路徑）。`OUT_A`、`OUT_B` 填獨立的新 evidence 路徑。
+在任務專用 checkout 切到固定的[評估提交 `98074f1b`](https://github.com/Polalalabear/amidst/commit/98074f1b266bcff563f425f3900d4b6b7c749c11)，再使用既有專案 Python 與 Node。重跑器會拒絕產品程式與 `ecf6caf1` 不同的 checkout，包含同分支後續的 #978／#979 修正。這兩個提交只用於離線重現；真人計時以後文固定的 Demo 候選為準。將 `SOURCE_ROOT` 設為 `local/data/r004-4actor-natural-walk-eightcam-20261114/bundle/safe`（若由 scratch checkout 執行，傳原資料根的實際路徑）。`OUT_A`、`OUT_B` 填獨立的新 evidence 路徑。
 
 ```sh
 "$PYTHON" -B scripts/verification/q1q3_search_efficiency.py --source-root "$SOURCE_ROOT" --out "$OUT_A"
