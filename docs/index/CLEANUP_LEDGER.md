@@ -29,6 +29,7 @@ D91 時期（2026-10-27）的封存是**原地加檔頭、不搬**，清單在 [
 
 | 日期 | 決策 | PR／commit | 動作 | 內容與證據 |
 | --- | --- | --- | --- | --- |
+| 2026-12-05 | [#973](https://github.com/Polalalabear/amidst/issues/973) | [#954](https://github.com/Polalalabear/amidst/pull/954) | 唯讀盤點＋導覽更新 | §3.8 記核定 checkout、四個工作副本與 LOCAL 分區的用途、依賴、可重建快取和待交接項；§4 記後續核對條件。文件首頁按系列連到既有導覽、CSV／JSON。此次未刪除、搬移或換 pin。 |
 | 2026-12-05 | 使用者指定同步 CI 與索引 | [#954](https://github.com/Polalalabear/amidst/pull/954) | 盤點＋更新 | 核對開放清單、修正進度導覽並連結研究入口。CI 依 PR 當前提交查核，快照放 #93。暫存 clone 優先沿用同一分支的乾淨副本及既有環境，核對遠端提交、未提交檔與唯一證據後再列為可回收。此次未刪除檔案、分支、凍結依賴或原始資產。 |
 | 2026-11-30 | 使用者 2026-11-30（#854） | [#854](https://github.com/Polalalabear/amidst/issues/854) 的 PR（`claude/docs-sync-20261130`） | 更新 | 當日合併（#846、#848、#850–#853）後的內文同步：追蹤架構三份文件併入第 0 階段結果；索引、`docs/README.md`、`Q1Q5_PROGRESS.md`、三份 E8 重現文件、`REPRODUCE_LINUX_MACOS.md`、`EXP_RUN_732_20261127.md`、`E8_GPT_PART1_DESIGN_20261128.md`、`report/paper/README.md` 的本機現況附註；`LOCAL_DELETION_RECORD_20261130.md` §3.5 加更正二（E3 14 段影格漏列，重產中）；追蹤架構兩個分岔改記為 D456 已決定；`report/data/build_data.py` 更正 `evidence_index.csv` 已刪或找不到的列（另加 E3 GT 重建檔一列）。沒有刪除或搬移任何檔案。核對時發現 `$AMIDST_ARTIFACTS/e8-run-20261128-r1/`（E8 r1 原匯出）與 `local/evidence/cx-e6-717-20261124/` 在本機找不到，兩者都不在 D448 刪除清單（無法重建；移除時間 `UNKNOWN`） |
 | 2026-11-30 | D453、D454 | [#847](https://github.com/Polalalabear/amidst/issues/847) 的收尾 PR（`claude/feat-demo-pin-tidy`） | 搬移＋更新 | 8785 換 pin 到 `f382d9ba`（D454，gate `local/evidence/gate-pin-20261130-f382d9ba/`，`RESULT.txt` SHA-256 `77c91874c30f34fae2e46e7affbdfb3ed50e7b6efe62a2b7771608897258ab52`）；舊 pin 檔備份 `local/demo-pin.85bdf6ce.bak.json`（SHA-256 `e9634938b1cdfe8d892aa3a6176afee2f2fe3b98f21aef291ea4cdc56c370617`）。再封存 2 份舊操作文件（沒有刪除）。上一次 gate `gate-pin-20261129-85bdf6ce` 保留 |
@@ -196,10 +197,40 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 ```
 
 
+### 3.8 2026-12-05 本機 checkout 與 LOCAL（#973）
+
+本機核定 checkout 為 `a4888754`，遠端 `main` 為 `ecf6caf1`。本機舊版文件隨核定版本使用，現行索引按遠端維護。邏輯大小及 inode 配置量都是查核快照，APFS 實際回收空間為 `UNKNOWN`。
+
+| 位置 | 核對結果與處置 |
+| --- | --- |
+| `local/README.md`、`local/.git` | README 將 `data/` 定為現行來源、`evidence/` 為被引用證據、`archive/` 為舊世代、`manifests/` 為逐檔雜湊。nested Git sentinel 可辨識，零 refs、無追蹤檔，保留並維持禁止清理共用 checkout 的規則。README 所寫 `configs/local_manifest_v1.json` 在核定 checkout 和遠端 main 都查不到。改由 [path map](../../configs/local_path_map_v1.json) 找歷史路徑、[重現資產清單](../../configs/reproduce/artifact_manifest_v1.json) 查登錄項目、[證據索引](../../report/data/evidence_index.csv) 查報告證據。三者各有範圍，全量本機清冊仍為 `UNKNOWN`。 |
+| `local/demo-pin.json` 與兩份備份 | 現行 `a4888754`，備份 `f382d9ba`、`85bdf6ce`，各 182 bytes。三份 commit 和各自 `RESULT.txt` 的本機定位已核對；權威 SHA 與置回流程見 [pin 手冊](../operations/DEMO_8785_PIN.md)。全部保留。54808 的 `f8381a10` 是 #955 隔離計時候選。 |
+| `local/data/` | 保留現行來源。R004 `safe_bundle` 有 manifest 和服務引用；2,056 個檔共 1,105,936,480 邏輯 bytes，其中 2,050 個 inode 在目錄外仍有硬連結。所有名稱都在本目錄內的 inode 配置量僅 839,680 B。 |
+| `local/evidence/` | 保留 gate、研究回放、真人計時／盲標與來源收據；兩個舊 gate 壓縮包約 140.80 MiB，旁邊的回執 SHA 與手冊一致，未驗封存內內容。E8 r1 原匯出與 E6 舊證據定位仍缺，沿用 §2。新暫存輸出用工作副本專用 `AMIDST_ARTIFACTS`，避免 shared clone 的預設落到共用證據。 |
+| `local/runtime/`、`.venv` | `live-main` 約 233.67 MiB inode 配置量；查核時 8791 無監聽，啟動器仍依賴它。主 checkout 的環境有程序開檔，也是 demo gate 複製依賴來源。保留兩者。 |
+| `local/archive/` | 保留可經 [path map](../../configs/local_path_map_v1.json) 追到的舊世代、唯一的本機差異及復原資料。E8 notebook patch 仍保存原本未提交的改動；逐件核對，勿整區當過期副本。 |
+| `local/manifests/` | D169 遷移前後兩組收據共 170 檔、59,609,077 邏輯 bytes。保留原歷史收據；僅對現存且已登錄項目查個別 SHA，整份歷史快照未驗重產。 |
+| 可重建快取 | 定向檢查的 `.pytest_cache` 與程式 `__pycache__` 共 709,412 邏輯 bytes、811,008 B inode 配置量。12-04 先前清過的兩個專案 uv 快取查核時仍不存在。候選僅限個別快取，待程序結束且使用者同意。 |
+
+| 工作副本（相對於 `local/evidence/`） | Inode 配置量 | 保留原因與處置條件 |
+| --- | ---: | --- |
+| `demo-research-candidate-20261205/clone` | 838.87 MiB | #963 的 `f8381a10` 已在遠端；54808 的程序 cwd、開檔與本機 QA 仍依賴此處。保留。 |
+| `ci-reproducibility-20261205/clone` | 158.21 MiB | 基線 `ecf6caf1` 已在 main，實作分支查無遠端 ref；本機有 5 個 tracked 變更、2 個未追蹤檔。交件前保留。 |
+| `tracker-t3-vega-dt-20261205/clone` | 160.42 MiB | tracked clean，精確 head 已在 Draft #956。clone 中 53 個 ignored 均為可重建快取；父層另有 3 份工作稿。待 owner 確認。 |
+| `tracker-t5-q5-events-20261205/clone` | 25.48 MiB | tracked clean，精確 head 已在 Draft #958。clone 中 4 個 ignored 均為 pytest 快取；父層另有工作稿和 JSON 收據。待 owner 確認。 |
+
+四者均借共用 Git object store。四者未見範圍外硬連結，七個定點 repo 未見反向 alternates；完整外部依賴仍為 `UNKNOWN`。T3、T5 查核當下無可見 cwd 或開檔。#955 另有活躍工作副本，保留至真人回收完成。
+
+**本機文件。** 權威手冊、tracked 歷史文件、工作稿和交接分開維護。E8 舊操作引用原本的匯出；現行導讀應標本機缺席、保留原結果與 hash。T3／T5 的草稿由各 owner 保留；定向範圍未確認真正 LOCAL-only 交接，仍為 `UNKNOWN`。Telemetry 的 LOCAL `USAGE.md` 與受版控說明相同，交付 manifest 和 bundle README 仍引用原件；以受版控說明作查閱入口。案例 README 與場景候選收據的同內容檔各有來源入口，保留原位。Baseline telemetry 與 protocol 的共用量測定義可在現行契約核對後交叉指向，兩邊的專屬步驟與收據仍保留。
+
 ## 4. 待辦（不屬於 §3 大整理、已經知道要做的）
 
 - D394 後續：引用已刪 `local/` 項目的文件，要標「已刪除（D394）」（D394 第 5 點）。還沒做，併進 §3.6 第 5 步一次處理。
 - `claude/docs-handoff-20261124` 的 `c37a0cc4`：決定是否補進合併文件（§3.3）。
+
+- #973：T3／T5 的 owner 先確認遠端已保存、父層工作稿及收據已定位、外部引用與下游 alternates 已核對。若可處置，由使用者決定是否只處理 clone 子目錄。CI 與現場候選保留。
+- #973：本機 owner 確認後更新 `local/README.md` 的失效清冊引用，指到 §3.8 的分區、path map、重現清單和證據索引。若發現真正 LOCAL-only 交接，只把可公開的操作說明交回原受版控文件。
+- #973：現行導讀補 E8 原匯出與 E6 缺席證據的可得性，保留原 hash；找到同來源且核對 SHA 後再更新可重建狀態。
 
 ## 5. 2026-11-29 清理與 LOCAL 變動（D441）
 
