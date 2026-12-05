@@ -89,6 +89,7 @@ def build_camera_map(*, scene_id, run_id, camera_graph, region_graph,
 - `api.RECORDING_TITLE_MAX_CHARS = 80`。`title` 必須是 1～80 字、去空白後非空、全部可列印（不含換行、tab、控制字元）；明寫 `null`、非字串都算不合法。不合法 → 建構時 409。其他多出的 pin 鍵仍拒絕。
 - bootstrap 的 `recordings[]` 每列加 `title`（無則 null）與 `title_source`（`RECORDING_INDEX`／`UNTITLED`）。其他欄位不變。
 - 標題**不寫進錄製檔**，不改 `file_sha256`、`content_sha256`，`q_recorded_response` 回放的 response 不含標題。`q_record_response` 不接受 `title`。
+- `q_recorded_response` 在相同 scene/run 已登錄時，依原錄製 schema 驗證來源。`q-core.search-response.v1`／`q-core.track-response.v1` 核對錄製的索引、參數及時鐘 SHA，以及回應所帶的非空圖 SHA。只查地點時，回應的索引 SHA 可為 null，錄製的索引綁定仍會核對。既有 `q-demo` 仍依其 scene revision 與來源 SHA 驗證。來源不符回 409，成功時回傳原 response。
 - 標題內容由設定者負責：只寫場景、run、操作類型與來源類別（例如「P1 工程場景・追蹤 A→B（SYNTHETIC）」），**不得寫劇本內容**（actor、t_X、預期答案）。
 - **run 標題**（UI-B #378 的後台紀錄目錄會讀 `runs[].title`）：`QRun` 加可選欄位 `title: str | None = None`（放在 dataclass 最後，既有建構不變），由 run 註冊設定帶入。驗證規則同錄製標題，不合法時 `QAPI` 建構 409。bootstrap 的 `runs[]` 每列加 `title`（無則 null）與 `title_source`（`RUN_REGISTRY`／`UNTITLED`）。run 標題不進任何 response、pin 或雜湊。
 - 前端（#378）在 `title` 為 null 時退回顯示 ID 並標「尚無可讀名稱」；這是既有行為，本節不改。

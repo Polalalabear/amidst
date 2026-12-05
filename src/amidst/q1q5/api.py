@@ -663,9 +663,19 @@ class QAPI:
             self._authorize(payload['session_ref'],bundle['scene_id'],authorize);self._verify_bundle(bundle)
             live=self.runs.get((bundle['scene_id'],bundle['run_id']))
             if live is not None:
-                scope=bundle['response']['resolved_scope'];b=live.bindings
-                check((_is_multi_run_clarification(bundle) and scope['scene_revision'] is None)
-                      or scope['scene_revision']==b.index.manifest['scene_revision'],'DataIntegrityError',409)
+                response = bundle['response']
+                scope = response['resolved_scope']
+                b = live.bindings
+                # _verify_bundle already checks the exact source bindings for core responses.
+                if response['schema_version'] not in (
+                    'q-core.search-response.v1', 'q-core.track-response.v1',
+                ):
+                    revision = scope['scene_revision']
+                    check(
+                        (_is_multi_run_clarification(bundle) and revision is None)
+                        or revision == b.index.manifest['scene_revision'],
+                        'DataIntegrityError', 409,
+                    )
                 pins={'detection_index_sha256':b.index_sha256,'parameter_set_sha256':b.parameter_sha256,
                     'clock_mapping_sha256':b.clock_sha256,'region_graph_sha256':b.region_graph_sha256,'camera_graph_sha256':b.camera_graph_sha256}
                 check(all(scope.get(key) is None or scope[key]==pin for key,pin in pins.items()),'DataIntegrityError',409)
