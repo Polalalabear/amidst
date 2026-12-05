@@ -98,10 +98,38 @@
 | `blob`、`bytes`、`scope_or_finding` | 固定來源、Git 檔案大小及該批核對註記。生成收據、凍結資料及 symlink 依原用途解讀，大小不代表可回收量。reported_lines_read 按實讀區間去重。notebook 只算各 cell 來源，其他僅結構或資訊檢查的行數留白。 |
 
 <!-- 967-coverage-snapshot -->
-本次登記固定 main 全部 **2,945 個路徑**，其中 1,720 個全文核讀、62 個只讀具名段落、5 份 notebook 核對 source cells。這三類合計 375,503 行，未包含 notebook 輸出。結構檢查 216、Git 或檔案資訊 911、結果雜湊 27、symlink 3、相同 blob 1。只有樹清冊、尚無進一步查驗的路徑為 **0**。每一類均可在 [CSV](data/repository_audit_coverage.csv) 依 method 篩選。同一路徑只計一次。
+2026-12-05 原快照登記固定 main 全部 **2,945 個路徑**，其中 1,720 個全文核讀、62 個只讀具名段落、5 份 notebook 核對 source cells。這三類合計 375,503 行，未包含 notebook 輸出。結構檢查 216、Git 或檔案資訊 911、結果雜湊 27、symlink 3、相同 blob 1。只有樹清冊、尚無進一步查驗的路徑為 **0**。同一路徑只計一次。 [12 月 5 日固定 CSV](https://github.com/Polalalabear/amidst/blob/4be17df4829680ee403777df22cf5fb6c3c4628f/docs/engineering/data/repository_audit_coverage.csv)
 
-清單 SHA-256 為 `f27d331c50084b0a734f86e53a59ce5a2c156ba82d175c1fafd0d936d1234e06`。
+原清單 SHA-256 為 `f27d331c50084b0a734f86e53a59ce5a2c156ba82d175c1fafd0d936d1234e06`。
 <!-- /967-coverage-snapshot -->
+
+### 2026-12-06 補讀原有部分與結構項目
+
+[#988](https://github.com/Polalalabear/amidst/issues/988) 續看原有 62 個部分核讀、216 個結構檢查，共 278 個路徑。固定來源仍是 `ecf6caf1a52f155083cff40976adc8165e0126f1`。先讀現行規格、契約、核驗與報告入口，再查歷史來源。補讀與原有實讀區間取聯集，結構掃描、相同 blob 比對與連結存在檢查不算實讀行數。CSV 的路徑、blob、bytes 和原核讀分區可回查。凍結成果、GT、原始素材與真人回件維持原邊界。
+
+<!-- 988-summary-start -->
+| 補讀分區 | 原路徑 | 全文 | 具名段落 | 結構 | 相同 blob | 去重新增實讀行 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 根目錄及文件 | 119 | 42 | 45 | 32 | 0 | 7,628 |
+| 設定、資料、腳本與測試 | 68 | 16 | 21 | 31 | 0 | 7,339 |
+| 報告及人工審查的程式、模板和公開作業說明 | 91 | 73 | 16 | 1 | 1 | 18,290 |
+| 合計 | 278 | 131 | 82 | 64 | 1 | 33,257 |
+
+更新後 [CSV](data/repository_audit_coverage.csv) 仍為 2,945 個唯一路徑，其中 1,851 個全文、82 個具名段落、64 個結構、911 個檔案資訊、27 個結果雜湊、5 個 notebook 來源、3 個 symlink 和 2 個同 blob。實讀累計 408,760 行。新清單 SHA-256 為 `ba1c2cd5ce19ad6e86034323a4a49258c6655961d79e0b2f90f7f41f853941db`。每列的 `scope_or_finding` 記補讀分區、查到的限制或原層級保留原因。
+<!-- 988-summary-end -->
+
+**入口連結。** 本輪對文件與根目錄的 115 份 Markdown 做一般相對連結目標檢查，838 筆中 714 筆存在於固定 Git 樹、124 筆不在該樹。這含歷史路徑，未逐一驗外部網站或所有 Markdown 錨點。現役入口優先處理下表，歷史檔按清理帳本找固定版本。
+
+| 已核事項 | 影響與可驗方式 |
+| --- | --- |
+| README 的雙語 N 系列狀態 | 固定 main `README.md:91,174` 對報告是否已合併說法相反。[#954 固定 README](https://github.com/Polalalabear/amidst/blob/ecc7d3de263fec4e426676c0e7e0652c173f1622/README.md) 雙語已改用 tracker 與文件導覽，仍走原 Draft 審查。 |
+| Workbench UI 提案與 D340 Agent | `DEMO_UI_SUPPORT_V1.md:39` 的提案寫 v3_1 僅在 #294，固定 main 已有兩張圖及 registry pins。WP1 Agent schema 的舊設計連結改由[固定歷史來源](https://github.com/Polalalabear/amidst/blob/46f0a71f611239d845e3e0e047e6b48b27f55fa1/docs/design/AGENT_DECISION_V1.md)查證。現行 LIVE fields L43 將 `reject_reason` 定為規則診斷，Agent 候選邊界用低分／非紅藍的合成觀測核對，與舊 WP1 規則各依其版本。 |
+| 研究及驗收的舊相對連結 | E3 預登的 F1 重算、E6 執行紀錄的錄製來源，分別可走[統一評分器重算](../evaluation/agent-versus-rules/README.md#f1-統一評分器重算)及[E6 12 段錄製](../evaluation/agent-versus-rules/README.md#e6-12-段錄製)。#720 原重現命令附的收據可從[固定歷史收據](https://github.com/Polalalabear/amidst/blob/64f7aae609ab6ba5966dc5d1fde2df8388c5cd12/docs/operations/DEMO_ZERO_COST_720_20261124.md)定位。正式模板與歷史輸出仍由原工作線維護。 |
+| LIVE A/B 的 HUD 歷史入口 | `LIVE_MODE_AB_V1.md:6` 的舊交接及 D210 的舊文件路徑已不在固定樹。HUD 原定義見[固定歷史交接](https://github.com/Polalalabear/amidst/blob/85b37f2f1f3eea64215b0a642978586460920ca8/docs/operations/LIVE_MODE_HANDOFF_20261116.md)，當時設計與[實機 A/B 證據](../operations/LIVE_AB_HANDOFF_20261118.md)分開。 |
+| LIVE 的靜態隔離範圍 | `configs/architecture/inference_import_rules_v1.json:4–9` 的靜態掃描包含 Q1–Q5 和 Workbench v2，LIVE 有另行測試。先以合成資料比對 LIVE 請求、工具回傳和 pipeline import 的覆蓋差異，目前證據是靜態掃描範圍。 |
+| 報表生成的引用核對 | `report/data/build_data.py:70–74,106–114` 用固定版本函式與記憶體內的合成 Markdown 重現兩種缺口：有引用片段時仍接受不相符數值，找列可能跨到下一標題。候選修法以明示數值核對及表格邊界做回歸，正式報表本輪未重產。 |
+| N3 零延遲組的報告摘要 | `report/tracker/latex/sections/overview.tex:24` 把 60.83% 放在完美答案列，同檔 L42 與 `n3.tex:35–39` 列為真實回答的零延遲組。交 [#923](https://github.com/Polalalabear/amidst/pull/923) 原報告維護者核對摘要與固定結果來源。 |
+| 歷史研究的分組及分母 | [P1／P3 結果](../evaluation/TRACKER_P1P3_RESULTS_20261201.md) L66 的涉目標錯併 635 次，分成刪掉目標 307 次、保留目標 328 次，引用 L93 時須分開說明。[P2 收據](../evaluation/TRACKER_P2_CONTINUATION_20261201.md) 依 §4 及 L303–306 的具名結果列 `oracle` 53.85%、`oracle-full` 75.72%，歷史凍結預登維持原件。 |
 
 ### 測試與正式驗收的界線
 
