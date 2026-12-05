@@ -31,7 +31,7 @@ A3 的起播與觀測片段起點都為 10.0 秒，回傳代表畫格為 10.4 �
 
 ## 重現
 
-`SOURCE_ROOT` 使用原本 `local/data/r004-4actor-natural-walk-eightcam-20261114/bundle/safe`。使用本分支的既有 Python 與 Node，兩個輸出名稱須為新檔。程序覆核產品程式 baseline 和輸入來源 SHA，使用既有凍結偵測索引，模型呼叫及費用均為 0。
+`SOURCE_ROOT` 使用原本 `local/data/r004-4actor-natural-walk-eightcam-20261114/bundle/safe`。依 [#955 的固定評估提交](Q1Q3_SEARCH_EFFICIENCY_20261205.md#離線重跑)重現，使用既有 Python 與 Node，兩個輸出名稱須為新檔。程序覆核產品程式 baseline 和輸入來源 SHA，使用既有凍結偵測索引，模型呼叫及費用均為 0。
 
 ```sh
 "$PYTHON" -B scripts/verification/q1q3_spotlight_regression_962.py --source-root "$SOURCE_ROOT" --out "$OUT_A"
