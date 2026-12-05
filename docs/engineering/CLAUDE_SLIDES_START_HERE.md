@@ -27,6 +27,6 @@
 
 ## 維護這個入口
 
-頁序、證據、來源、素材、建置或 QA 命令、Demo 版本或驗收狀態一旦改變，隨同一 PR 更新相應連結與最後覆核。未影響這些欄位的改動沿用現有入口。跨分支導覽連穩定頁，證據連固定提交。全批收齊後在下方補覆核與 #954 總導覽的固定提交。 [#954 總導覽 PR](https://github.com/Polalalabear/amidst/pull/954)
+頁序、證據、來源、素材、建置或 QA 命令、Demo 版本或驗收狀態一旦改變，隨同一 PR 更新相應連結與最後覆核。未影響這些欄位的改動沿用現有入口。跨分支導覽連穩定頁，證據連固定提交。 [#954 總導覽與交付入口](https://github.com/Polalalabear/amidst/blob/ecc7d3de263fec4e426676c0e7e0652c173f1622/docs/README.md#交付與歷史)
 
-**最後覆核** 2026-12-05 初稿，依 #918、#935、#944 逐頁稿及固定資料製作。本輪各 PR 完成後另核對實際提交與驗收狀態。
+**最後覆核｜2026-12-05 22:16（台灣時間）** 核對 #970 的 CI 受測版本、#971 的展示入口、#972 的產物隔離與 #973 的目錄導覽。總導覽從固定 `ecc7d3de` 回連本穩定頁；簡報來源和兩個匯出命令沿用 #918。候選展示仍依原 gate 所屬提交與 #971 版本區分。#977 的 13 項清單待 Claude 逐項複核，本輪已退役 0 項，引用素材維持原版本。 [#974 CI 收據指引](https://github.com/Polalalabear/amidst/blob/69da28f478b469983fb1e4cf66b7e171873b183f/docs/engineering/README.md#ci-受測版本與離線覆蓋970) · [#976 產物根指引](https://github.com/Polalalabear/amidst/blob/6b0bc8fa78bbff05b8a3bacb3879a9b978a7e7f1/docs/operations/README.md#d171-本機配置) · [#954 整理總帳](https://github.com/Polalalabear/amidst/blob/ecc7d3de263fec4e426676c0e7e0652c173f1622/docs/index/CLEANUP_LEDGER.md) · [#977 待複核清單](https://github.com/Polalalabear/amidst/issues/977)
