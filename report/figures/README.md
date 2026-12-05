@@ -20,3 +20,14 @@
    ```sh
    python report/figures/build_figures.py --input report/figures/e6_formal_input.json --out-dir report/figures
    ```
+
+## 12 分鐘口試簡報
+
+使用下列指令重建兩張 16:9 主圖的 SVG 與 PNG。圖表使用已記錄的指標，重建費用為 USD 0。
+
+```sh
+PYTHONPATH=src /Users/polalabear/amidst/.venv/bin/python scripts/report/build_oral_12min_figures.py
+```
+
+- P12 `fig_robustness_lofo_compact` 採用掉框與留一家族盲測表中的跟對率和錯誤秒數。全片分母來自整合實驗摘要的 `denominators_s.total_s`。 [PR #936](https://github.com/Polalalabear/amidst/pull/936/files) · [PR #940](https://github.com/Polalalabear/amidst/pull/940/files)
+- P14 `fig_vlm_4way_calibration` 採用 160 對同題對照表的延遲、AUC 和每百對費用。OpenAI 的非目標 SAME 誤判使用 `overconf_nonT_same_rate`，Colab 使用 `nonT_same_false_pos_rate`。 [PR #940](https://github.com/Polalalabear/amidst/pull/940/files)
