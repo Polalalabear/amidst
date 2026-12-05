@@ -1,5 +1,7 @@
 # 8785 預錄展示
 
+正式 8785 預設走 B1，依 [現行 pin 與啟動入口](../DEMO_8785_PIN.md#1-目前-pin) 核對。[#955](https://github.com/Polalalabear/amidst/issues/955) 的固定候選使用 54808，研究重播操作及隔離收據見 [候選 runbook](../RECORDED_DEMO_UPGRADE_20261205.md)。
+
 ## 紅衣展示與驗收
 原檔：docs/operations/DEMO_SCRIPT_ACCEPTANCE_V1.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
 
