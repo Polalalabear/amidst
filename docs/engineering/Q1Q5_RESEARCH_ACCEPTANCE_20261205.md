@@ -26,6 +26,8 @@
 | 查找效率 | [#961 離線題組與計時工具](https://github.com/Polalalabear/amidst/pull/961) · [#955](https://github.com/Polalalabear/amidst/issues/955) | 同條件的 8 組離線查找皆為 PARTIAL。Q1 5 組合計 200.8／648.0 鏡頭秒，縮減 69.01%；Q2 3 組合計 99.8／320.0 鏡頭秒，縮減 68.81%。真人耗時、首個正確片段的順位及漏查率仍待量測。 |
 | 預錄展示候選與獨立新場景 | [#960 候選設計](https://github.com/Polalalabear/amidst/issues/960) · [#951 輸出](https://github.com/Polalalabear/amidst/pull/951) · [#845 追蹤設計](https://github.com/Polalalabear/amidst/issues/845) · [#897 發問排程預登](https://github.com/Polalalabear/amidst/issues/897) | #951 已提供 E6-S03 的研究逐格輸出，#960 的隔離候選端到端與正式 pin gate 待驗。獨立新場景需先封存、再配對驗證。 |
 
+[全專案程式、目錄與文件盤點](REPOSITORY_AUDIT_20261205.md) 提供 #967 的工作分級、實作位置與驗證入口。
+
 ## 重現次序
 
 1. 確定要重現的產品 pin、已合併主線或特定研究 head，跟著該版本的入口。8785 用 [pin 文件及 gate](../operations/DEMO_8785_PIN.md)，Q1–Q3 歷史測試用 [#720 的重製命令](../evaluation/Q1Q3_FUNCTIONAL_20_20261124.md#檢索結果獨立列分母)，逐格 W1 用 [W1 的重現節](../evaluation/W1_FRAME_EVAL_20261120.md#7-重現)。
