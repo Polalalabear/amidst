@@ -6,7 +6,7 @@ import pytest
 
 from amidst.live_mode.tracker import Projector
 from amidst.q1q5.core_query import execute_core_track, CoreRequestError
-from amidst.q1q5.cross_camera_demo import Observation, Track
+from amidst.q1q5.cross_camera_demo import Observation
 from amidst.q1q5.service_core_track import core_track, projected_handoff_gate
 from amidst.q1q5.service_agent_track import ServiceTrackDecider
 from test_core_query_regressions import bound_run, track_request
@@ -191,87 +191,11 @@ def test_indoor_handoff_uses_projection_sensitivity_and_observation_gap():
 
     assert gate(source, room, 'ROOM') is None
     assert gate(source, far, 'BRANCH') == 'CROSS_CAMERA_DISPLACEMENT_EXCEEDED'
-    assert gate(source, far_after_gap, None) == 'CROSS_CAMERA_TIME_EXTENSION_WITHOUT_EXIT'
+    assert gate(source, far_after_gap, None) is None
     assert gate(source, clipped, 'ROOM') == 'CROSS_CAMERA_PROJECTION_UNKNOWN'
     assert gate(source, outside, 'EXIT') == 'CROSS_CAMERA_DISPLACEMENT_EXCEEDED'
     assert gate(source, outside, None) == 'CROSS_CAMERA_EDGE_UNAVAILABLE'
 
-
-
-def test_indoor_handoff_requires_exit_evidence_only_for_the_time_extension(monkeypatch):
-    # The projection displacement is 8 m, with no vertical sensitivity in
-    # this fixture. The existing 2.5 m/s speed allowance reaches 10 m at 4 s.
-    monkeypatch.setattr(Projector, 'ground', lambda self, camera, *args: (0, 0) if camera == 'A' else (8, 0))
-    catalog = {'cameras': [
-        {'camera_id': cid, 'width': 100, 'height': 100, 'fx': 100, 'fy': 100,
-         'cx': 50, 'cy': 50,
-         'camera_to_world': [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 1], [0, 0, 0, 1]]}
-        for cid in ('A', 'B')
-    ]}
-    graph = {'cameras': [
-        {'camera_id': 'A', 'covered_regions': [], 'exit_zones': [
-            {'exit_zone_id': 'A1', 'roi_polygon_px': [[50, 45], [60, 45], [60, 55], [50, 55]]},
-            {'exit_zone_id': 'A2', 'roi_polygon_px': [[10, 10], [20, 10], [20, 20], [10, 20]]},
-        ]},
-        {'camera_id': 'B', 'covered_regions': [], 'exit_zones': [
-            # Exit IDs are camera-local. The last camera's A1 would otherwise
-            # shadow the matching polygon on the source camera.
-            {'exit_zone_id': 'A1', 'roi_polygon_px': [[5, 5], [9, 5], [9, 9], [5, 9]]},
-        ]},
-    ], 'transitions': [
-        {'transition_id': 'MATCHING', 'from_camera_id': 'A', 'via_exit_zone_ids': ['A1']},
-        {'transition_id': 'OTHER', 'from_camera_id': 'A', 'via_exit_zone_ids': ['A2']},
-    ]}
-    observations = {cid: (None, {'bbox_xyxy_px': [45, 25, 55, 50]}) for cid in ('A', 'B')}
-    origin = Observation('A', 0, 'A', .7, frozenset({'red'}))
-    early = Observation('B', 200_000, 'B', .7, frozenset({'red'}))
-    late = Observation('B', 4_000_000, 'B', .7, frozenset({'red'}))
-
-    inclusive = projected_handoff_gate(catalog, graph, observations)
-    assert inclusive(origin, early, 'MATCHING') == 'CROSS_CAMERA_DISPLACEMENT_EXCEEDED'
-    assert inclusive(origin, late, 'MATCHING') is None
-    assert inclusive(origin, late, 'OTHER') == 'CROSS_CAMERA_TIME_EXTENSION_WITHOUT_EXIT'
-    assert inclusive(origin, late, None) == 'CROSS_CAMERA_TIME_EXTENSION_WITHOUT_EXIT'
-    exclusive = projected_handoff_gate(catalog, graph, observations, exit_boundary_inclusive=False)
-    assert exclusive(origin, late, 'MATCHING') == 'CROSS_CAMERA_TIME_EXTENSION_WITHOUT_EXIT'
-
-
-def test_indoor_handoff_waits_for_a_conflicting_concurrent_source_observation(monkeypatch):
-    # The candidate lies within the normal 4 m gate but cannot have reached
-    # the projected position of the other track within the elapsed time.
-    def ground(self, camera, u, v, width, height):
-        return (u + v - 50) / 10, v / 10
-
-    monkeypatch.setattr(Projector, 'ground', ground)
-    catalog = {'cameras': [
-        {'camera_id': cid, 'width': 100, 'height': 100, 'fx': 100, 'fy': 100, 'cx': 50, 'cy': 50,
-         'camera_to_world': [[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 1], [0, 0, 0, 1]]}
-        for cid in ('A', 'B')
-    ]}
-    graph = {'cameras': [{'camera_id': cid, 'covered_regions': []} for cid in ('A', 'B')]}
-    observations = {}
-    red = frozenset({'red'})
-
-    def sample(camera, stamp, observation_id, u, colors=red):
-        observations[observation_id] = (None, {'bbox_xyxy_px': [u - 5, 25, u + 5, 50]})
-        return Observation(camera, stamp, observation_id, .7, colors)
-
-    origin = sample('A', 0, 'origin', 10)
-    candidate = sample('B', 400_000, 'candidate', 40)
-    alternative = sample('A', 400_000, 'alternative', 39)
-    future = sample('A', 600_000, 'future', 39)
-    different_colour = sample('A', 400_000, 'different', 39, frozenset({'blue'}))
-    reachable_candidate = sample('B', 400_000, 'reachable', 19)
-    close_alternative = sample('A', 400_000, 'close-alternative', 19)
-
-    def gate_with(alternative):
-        return projected_handoff_gate(
-            catalog, graph, observations, local_tracks=[Track('A', 'alt', (alternative,))])
-
-    assert gate_with(alternative)(origin, candidate, 'EDGE') == 'CROSS_CAMERA_CONFLICTING_CONCURRENT_OBSERVATION'
-    assert gate_with(future)(origin, candidate, 'EDGE') is None
-    assert gate_with(different_colour)(origin, candidate, 'EDGE') is None
-    assert gate_with(close_alternative)(origin, reachable_candidate, 'EDGE') is None
 
 
 def test_indoor_handoff_rejects_when_upward_perturbation_reaches_horizon():
@@ -315,5 +239,3 @@ def test_core_track_reports_indoor_handoff_parameters_in_provenance():
     assert handoff['calibration_sha256'] == calibration_sha256
     assert handoff['indoor_footpoint_height_fraction'] == 0.03
     assert handoff['indoor_gap_allowance_m_s'] == 2.5
-    assert handoff['indoor_gap_extension_requires_exit_observation'] is True
-    assert handoff['indoor_conflicting_concurrent_observation_blocks_handoff'] is True

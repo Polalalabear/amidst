@@ -52,10 +52,6 @@ body.ui-admin{margin:0}
 /* header */
 .ui-top{display:flex;align-items:center;justify-content:space-between;padding:14px 32px;border-bottom:1px solid var(--line);flex:0 0 auto}
 .ui-top-left,.ui-top-right{display:flex;align-items:center;gap:16px}
-/* Reserve room for the source selector when the desktop toolbar includes research replay. */
-.ui-top-right:has(>a[href="research-replay.html"]){gap:8px}
-.ui-top-right:has(>a[href="research-replay.html"]) #ui-run-select{min-width:104px}
-.ui-top-right:has(>a[href="research-replay.html"]) .ui-minibar{width:48px}
 .ui-burger{cursor:pointer;width:40px;height:40px;border-radius:10px;border:1px solid var(--line-strong);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .ui-burger:hover{background:var(--surface-2)}.ui-burger span{width:16px;height:2px;background:var(--text);border-radius:1px}
 .ui-brand{all:unset;cursor:pointer;font-family:var(--serif);font-size:24px}
@@ -112,12 +108,7 @@ body.ui-admin{margin:0}
 .ui-track{display:flex;gap:24px;align-items:flex-start}
 .ui-track-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:14px}
 .ui-track-aside{flex:0 0 420px;display:flex;flex-direction:column;gap:16px}
-.ui-track-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.ui-track-head>.ui-mono{flex:none}
-.ui-track-heading{display:flex;align-items:baseline;min-width:0}
-.ui-track-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ui-track-heading>.ui-info{flex:none}
-.ui-tags{display:flex;gap:8px;flex-wrap:wrap}
+.ui-track-head{display:flex;justify-content:space-between;align-items:baseline}.ui-tags{display:flex;gap:8px;flex-wrap:wrap}
 .ui-stagebox{position:relative;height:520px;flex:0 0 auto;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .ui-stage-empty{position:absolute;color:var(--dim);font-size:14px;text-align:center;padding:24px}
 .ui-stamp{position:absolute;left:16px;top:14px;font-size:12px;background:rgba(20,20,19,.7);padding:4px 8px;border-radius:6px}

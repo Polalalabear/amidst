@@ -4,7 +4,6 @@
 import {createFrameBuffer} from './q-playback.mjs';
 import {formatSource} from './q-time.mjs';
 import {setStamp} from './cam-stamp.mjs';
-import {sourceBindingOf} from './q-api.mjs';
 import {gridFor,wallCameras,resolveRun,frameIntervalUs,durationUs,stampFor,advanceClock,tileEntries,skippedFrames,normalizeSettings} from './monitor-room-model.mjs';
 
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -17,9 +16,9 @@ export function mountMonitorRoom(host,{api,settings,controls=true}){
   const grid=el('div',undefined,'mr-grid'),note=el('p','','note mr-note'),stats=el('details',undefined,'mr-stats'),statsPre=el('pre');
   stats.append(el('summary','播放量測'),statsPre);host.classList.add('monitor-room');host.replaceChildren(head,grid,note,stats);
 
-  let buffer=null,selectionVersion=0;
+  const buffer=createFrameBuffer(api,{maxBytes:MAX_BYTES});
   let bootstrap=null,run=null,cameras=[],tiles=new Map(),frames=new Map(),visible=true,dead=false,raf=null;
-  let tUs=0,last=null,restart=-1,inflight=null,lastStamp=null,wrapped=false,activeSel='',presentedAt=null;
+  let tUs=0,last=null,restart=-1,inflight=false,lastStamp=null,wrapped=false,activeSel='',presentedAt=null;
   const scopes=new Map(),metrics={cameras:0,presented:0,skipped:0,max_raf_gap_ms:0,raf_samples:0,started_ms:null,present_ms:[]};
 
   const current=()=>normalizeSettings(settings.get());
@@ -27,7 +26,7 @@ export function mountMonitorRoom(host,{api,settings,controls=true}){
     const wall=metrics.started_ms===null?0:(performance.now()-metrics.started_ms)/1000;
     statsPre.textContent=JSON.stringify({cameras:metrics.cameras,presented_ticks:metrics.presented,skipped_frames:metrics.skipped,
       effective_tick_hz:wall>0?Math.round(metrics.presented/wall*10)/10:null,raf_hz:wall>0?Math.round(metrics.raf_samples/wall*10)/10:null,
-      max_raf_gap_ms:Math.round(metrics.max_raf_gap_ms),median_present_ms:median(metrics.present_ms),buffer:buffer?.stats??null},null,2);
+      max_raf_gap_ms:Math.round(metrics.max_raf_gap_ms),median_present_ms:median(metrics.present_ms),buffer:buffer.stats},null,2);
   }
   const median=a=>a.length?[...a].sort((x,y)=>x-y)[a.length>>1]:null;
 
@@ -45,65 +44,40 @@ export function mountMonitorRoom(host,{api,settings,controls=true}){
     for(const e of tileEntries(cameras,frames)){const t=tiles.get(e.camera_id);if(!t)continue;t.tile.dataset.status=e.status;t.state.textContent=e.status==='READY'?formatSource(lastStamp??0):e.status==='MISSING'?'MISSING':'…';}
   }
 
-  function ensureScope(sel){
-    if(sel?.kind!=='recording')return null;
-    const id=sel.recording_id;
-    if(!scopes.has(id))scopes.set(id,api.replay(id).then(result=>{
-      const scope=result.ok?result.data?.resolved_scope:null;
-      // The sealed response stays readable; the source video plays only when the recording pins it to one run.
-      // Without those pins a same-named scene/run is never assumed: no scope, so no frame request.
-      const binding=result.ok?result.sourceBinding??sourceBindingOf(scope):null;
-      if(binding&&!binding.playable)return {scene_id:null,run_id:null,unbound:binding.missing};
-      return {scene_id:scope?.scene_id??null,run_id:scope?.run_ids?.[0]??null};
-    }));
-    return scopes.get(id);
+  async function ensureScope(sel){
+    if(sel?.kind!=='recording'||scopes.has(sel.recording_id))return;
+    scopes.set(sel.recording_id,null);const result=await api.replay(sel.recording_id);
+    const scope=result.ok?result.data?.resolved_scope:null;
+    scopes.set(sel.recording_id,scope?{scene_id:scope.scene_id,run_id:scope.run_ids?.[0]}:{scene_id:null,run_id:null});
   }
   async function select(){
     const s=current(),key=JSON.stringify([s.selection,s.cameras]);
     if(key===activeSel)return;activeSel=key;
-    const version=++selectionVersion;
-    inflight=null;buffer?.destroy();buffer=null;run=null;cameras=[];buildTiles();seek(s);
-    meta.textContent='載入中';note.textContent='';clock.textContent='';
-    const scope=await ensureScope(s.selection);if(dead||version!==selectionVersion)return;
-    run=resolveRun(bootstrap,s.selection,()=>scope);cameras=wallCameras(run,s.cameras);
-    if(run)buffer=createFrameBuffer(api,{maxBytes:MAX_BYTES});
-    buildTiles();seek(current());
-    if(!run){meta.textContent=bootstrap?'UNKNOWN · 沒有可播放的來源':'載入中';note.textContent=s.selection?.kind==='recording'&&scope?.scene_id===null?(scope.unbound?.length?`UNKNOWN · 這筆錄製缺少來源綁定（${scope.unbound.join('、')}），不播放來源影片；封存回應仍可回查。`:'UNKNOWN · 這筆錄製回應沒有可對應的來源影片。'):'';return;}
+    await ensureScope(s.selection);if(dead||key!==activeSel)return;
+    run=resolveRun(bootstrap,s.selection,id=>scopes.get(id)??null);cameras=wallCameras(run,s.cameras);
+    buildTiles();lastStamp=null;presentedAt=null;seek(s);
+    if(!run){meta.textContent=bootstrap?'UNKNOWN · 沒有可播放的來源':'載入中';note.textContent=s.selection?.kind==='recording'&&scopes.get(s.selection.recording_id)?.scene_id===null?'UNKNOWN · 這筆錄製回應沒有可對應的來源影片。':'';return;}
     meta.textContent=`${cameras.length} 台鏡頭 · ${run.source_kind??'UNKNOWN'} · ${run.scene_id}`;
     note.textContent=cameras.length<(run.camera_ids?.length??0)?`顯示 ${cameras.length} / ${run.camera_ids.length} 台（後台已篩選或超過上限 8 台）。`:'';
   }
-  function seek(s){inflight=null;tUs=Math.min(s.startUs,Math.max(0,durationUs(run)-1));lastStamp=null;presentedAt=null;wrapped=false;}
+  function seek(s){tUs=Math.min(s.startUs,Math.max(0,durationUs(run)-1));lastStamp=null;presentedAt=null;wrapped=false;}
 
   async function show(stamp){
-    const request={},source=run,ids=cameras,sourceBuffer=buffer,began=performance.now();
-    inflight=request;
-    const active=()=>inflight===request&&!dead&&visible;
-    let result;
+    inflight=true;const began=performance.now();
     try{
-      result=await sourceBuffer.prepare(source,stamp,ids);
-      if(!active())return;
-      const images=await Promise.all(ids.map(async camera=>{
-        const frame=result.get(camera);
-        if(frame?.status!=='READY')return null;
-        const img=frame.image.image.cloneNode();img.alt=`${camera} · ${formatSource(stamp)}`;img.dataset.sourceUs=String(stamp);
-        try{await img.decode();return img;}catch{return null;}
-      }));
-      if(!active())return;
-      ids.forEach((camera,i)=>{
-        const t=tiles.get(camera),img=images[i];frames.set(camera,img?'READY':'MISSING');
-        if(img){t.media.replaceChildren(img);setStamp(t.media,camera,stamp,{clock:source.clock_mapping??null});}
-        else{t.media.textContent='MISSING · 沒有可用的 RGB';setStamp(t.media,camera,null);}
-      });
-      const interval=frameIntervalUs(source,ids);
-      metrics.skipped+=skippedFrames(presentedAt,stamp,interval,{wrapped});wrapped=false;presentedAt=stamp;lastStamp=stamp;metrics.presented++;metrics.present_ms.push(performance.now()-began);
+      const result=await buffer.prepare(run,stamp,cameras);
+      if(dead||!visible){result.release();return;}
+      for(const camera of cameras){const t=tiles.get(camera),frame=result.get(camera);
+        frames.set(camera,frame?.status==='READY'?'READY':frame?.status??'MISSING');
+        if(frame?.status==='READY'){const img=frame.image.image.cloneNode();img.alt=`${camera} · ${formatSource(stamp)}`;img.dataset.sourceUs=String(stamp);try{await img.decode();}catch{}t.media.replaceChildren(img);setStamp(t.media,camera,stamp);}
+        else{t.media.textContent=`MISSING · 沒有可用的 RGB`;setStamp(t.media,camera,null);}}
+      result.release();
+      metrics.skipped+=skippedFrames(presentedAt,stamp,frameIntervalUs(run,cameras),{wrapped});wrapped=false;presentedAt=stamp;lastStamp=stamp;metrics.presented++;metrics.present_ms.push(performance.now()-began);
       if(metrics.present_ms.length>200)metrics.present_ms.shift();paintStatus();
-      for(let k=1;k<=PREFETCH;k++){const t=stamp+interval*k;if(t<durationUs(source))sourceBuffer.prefetch(source,t,ids).catch(()=>{});}
-    }catch{
-      if(active()){
-        for(const camera of ids){frames.set(camera,'MISSING');const media=tiles.get(camera).media;media.textContent='MISSING · 沒有可用的 RGB';setStamp(media,camera,null);}
-        paintStatus();
-      }
-    }finally{result?.release();if(inflight===request)inflight=null;}
+      const interval=frameIntervalUs(run,cameras);
+      for(let k=1;k<=PREFETCH;k++){const t=stamp+interval*k;if(t<durationUs(run))buffer.prefetch(run,t,cameras).catch(()=>{});}
+    }catch{ for(const camera of cameras)frames.set(camera,'MISSING');paintStatus(); }
+    finally{inflight=false;}
   }
 
   function frame(now){
@@ -131,11 +105,11 @@ export function mountMonitorRoom(host,{api,settings,controls=true}){
   return {
     setBootstrap(b){bootstrap=b;activeSel='';select();},
     // UI-A hides the wall while searching: hidden = no clock, no requests, memory kept until destroy().
-    setVisible(v){visible=!!v;host.hidden=!visible;if(visible)last=null;else inflight=null;},
+    setVisible(v){visible=!!v;host.hidden=!visible;if(visible)last=null;},
     isVisible:()=>visible,
     clockState:()=>({tUs:lastStamp??0,durationUs:durationUs(run),playing:current().playing}),
     metrics:()=>({...metrics,cameras:cameras.length,tiles:[...tiles.keys()]}),
     report,
-    destroy(){dead=true;cancelAnimationFrame(raf);unsub();buffer?.destroy();host.replaceChildren();host.classList.remove('monitor-room');},
+    destroy(){dead=true;cancelAnimationFrame(raf);unsub();buffer.destroy();host.replaceChildren();host.classList.remove('monitor-room');},
   };
 }

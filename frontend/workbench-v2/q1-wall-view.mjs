@@ -18,7 +18,7 @@ export function mount({store,slots,api,execute,playback}) {
     }};img.onload=draw;if(img.complete&&img.naturalWidth)draw();img.onerror=()=>{if(version===generation)failStamp(container,result.camera_id,'MISSING · RGB 載入失敗');};
   }
   // Every hit camera on the page plays on the shared clock in place; a camera outside its own matched range freezes on its nearest legal frame.
-  async function liveSegment(s,version){const selected=s.selection;if(selected?.kind!=='Q1_SEGMENT'||!liveCells.size||!s.activeRun)return;
+  async function liveSegment(s,version){const selected=s.selection;if(selected?.kind!=='Q1_SEGMENT'||!liveCells.size)return;
     const interval=id=>s.activeRun.sampling.per_camera.find(x=>x.camera_id===id).source_frame_interval_us;
     const stamps=wallStamps([...liveCells.values()].map(x=>x.result),s.tUs,interval),key=JSON.stringify(stamps);
     if(liveTitle)liveTitle.textContent=`${selected.camera_id?`${selected.camera_id} 片段`:'全部命中鏡頭'} · ${formatSource(s.tUs)}${s.tUs>=selected.range_us[1]?' · 播放結束 · 最後合法影格':''}`;
@@ -38,8 +38,8 @@ export function mount({store,slots,api,execute,playback}) {
     const head=el('p',m.message,'q1-message');wrap.append(head);if(!response)return;
     const count=el('p',`本回應 ${m.returned}／總數 ${m.total} · ${m.ranking}`,'q1-count');wrap.append(count);
     const hits=m.tiles.filter(Boolean);const group=el('section',undefined,'q1-match');wrap.append(group);
-    const bar=el('div',undefined,'q1-wallbar');const playAll=el('button','同步播放全部命中鏡頭');playAll.disabled=!hits.length||s.loading||!s.activeRun;
-    playAll.onclick=()=>{const selection=wallSelection(hits);if(!selection)return;store.dispatch({type:'PAUSE'});store.dispatch({type:'SELECT',selection});store.dispatch({type:'SET_T_US',tUs:selection.range_us[0]});store.dispatch({type:'PLAY'});};bar.append(playAll);if(!s.activeRun&&hits.length)bar.append(el('span','UNKNOWN · 這筆回應沒有可播放的來源影片（缺來源綁定）；封存內容仍可查看。','note q1-unbound'));
+    const bar=el('div',undefined,'q1-wallbar');const playAll=el('button','同步播放全部命中鏡頭');playAll.disabled=!hits.length||s.loading;
+    playAll.onclick=()=>{const selection=wallSelection(hits);if(!selection)return;store.dispatch({type:'PAUSE'});store.dispatch({type:'SELECT',selection});store.dispatch({type:'SET_T_US',tUs:selection.range_us[0]});store.dispatch({type:'PLAY'});};bar.append(playAll);
     if(selected){liveTitle=el('strong',`${selected.camera_id?`${selected.camera_id} 片段`:'全部命中鏡頭'} · ${formatSource(s.tUs)}`,'q1-live-title');const close=el('button','停止並回到代表畫面');close.onclick=()=>{store.dispatch({type:'PAUSE'});store.dispatch({type:'SELECT',selection:null});};bar.append(liveTitle,close);}
     wrap.append(bar);
     const title=el('div',undefined,'q1-section-head');title.append(el('strong','相符'));
@@ -53,7 +53,7 @@ export function mount({store,slots,api,execute,playback}) {
       card.append(el('p',coverageText(result.coverage),'q1-coverage'));
       const list=el('div',undefined,'q1-segments');card.append(list);
       for(const seg of result.matched_segments){const row=el('div',undefined,'q1-segment');row.append(el('span',`OBS [${formatSource(seg.range_us[0])}, ${formatSource(seg.range_us[1])}) · ${seg.matched_frames}/${seg.evaluated_frames}`));
-        const play=el('button','播放此片段');play.disabled=!s.activeRun;play.onclick=()=>{store.dispatch({type:'PAUSE'});const selection=segmentSelection(result,seg);store.dispatch({type:'SELECT',selection});store.dispatch({type:'SET_T_US',tUs:seg.range_us[0]});store.dispatch({type:'PLAY'});};row.append(play);
+        const play=el('button','播放此片段');play.onclick=()=>{store.dispatch({type:'PAUSE'});const selection=segmentSelection(result,seg);store.dispatch({type:'SELECT',selection});store.dispatch({type:'SET_T_US',tUs:seg.range_us[0]});store.dispatch({type:'PLAY'});};row.append(play);
         const ids=seg.representative.observation_ids;
         for(const id of ids){const seed=el('button',ids.length===1?'設為 Q2 起點':`Q2 起點 ${id}`);seed.onclick=()=>{try{execute(seedRequest(response,result,seg,s.activeRun,api.getSession(),s.switchMode,id));}catch(e){head.textContent=`無法執行 · ${e.message}`;}};row.append(seed);}list.append(row);
       }

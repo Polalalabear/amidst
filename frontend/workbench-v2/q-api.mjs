@@ -41,18 +41,6 @@ export function buildQ3(run,session,text,parserMode='RULE_ONLY') {
   const q={schema_version:'q-demo.q3-parse-request.v1',session_ref:session,text,locale:'zh-TW',context:{scene_id:run.scene_id,run_ids:[run.run_id],clock_mapping_sha256:run.clock_mapping?.content_sha256??null},parser_mode:parserMode};checkRequest('q3',q);return q;
 }
 
-// Archived-response lookup and source playback are separate questions: the sealed response is always readable, but the source video
-// plays only when the recording names the pins that bind it to one run. A missing pin means UNKNOWN, never a same-named run.
-export const PLAYBACK_PINS=Object.freeze(['detection_index_sha256','parameter_set_sha256','clock_mapping_sha256']);
-export function sourceBindingOf(scope){
-  const missing=PLAYBACK_PINS.filter(field=>scope?.[field]==null);
-  return Object.freeze({playable:missing.length===0&&Boolean(scope?.scene_id)&&Array.isArray(scope?.run_ids)&&scope.run_ids.length===1,missing:Object.freeze(missing)});
-}
-// The run a replayed recording may play: null unless its pins bind it to exactly one bootstrap run (never a same-named run).
-export function playableRunFor(bootstrap,scope,binding=sourceBindingOf(scope)){
-  if(!binding?.playable)return null;
-  return bootstrap?.runs?.find(r=>r.scene_id===scope.scene_id&&r.run_id===scope.run_ids?.[0])??null;
-}
 export function createQApi({fetchImpl=globalThis.fetch,source='SERVER',fixtureBase='/workbench-v2/fixtures/',role='research'}={}) {
   need(['SERVER',FIXTURE_ORIGIN].includes(source),'SOURCE_INVALID');
   const epoch=createEpoch(),packs=new Map(),requests=[];let origin=source,session=null,bootstrapData=null,activeJob=null;
@@ -263,7 +251,7 @@ export function createQApi({fetchImpl=globalThis.fetch,source='SERVER',fixtureBa
     }catch(error){return apiError(error.message);}
   }
   async function replay(recording_id) {
-    try{need(source!==FIXTURE_ORIGIN&&['LIVE','RECORDED'].includes(origin)&&bootstrapData?.recordings.some(x=>x.recording_id===recording_id),'RECORDED_ONLY');const text=await raw('/api/q_recorded_response',{session_ref:session,recording_id});const value=parseRaw(text);const kind=responseKind(value);const checked=await validateQResponse(kind,text);if(!checked.ok)return checked;const scope=checked.data.resolved_scope,run=bootstrapData?.runs.find(r=>r.scene_id===scope.scene_id&&scope.run_ids?.includes(r.run_id));if(run){need(scope.scene_revision===run.scene_revision,'REPLAY_SOURCE_BINDING');for(const [field,pin] of Object.entries({detection_index_sha256:run.detection_index_sha256,parameter_set_sha256:run.parameter_set_sha256,clock_mapping_sha256:run.clock_mapping?.content_sha256??null,region_graph_sha256:run.region_graph_sha256,camera_graph_sha256:run.camera_graph_sha256}))if(scope[field]!=null)need(scope[field]===pin,'REPLAY_SOURCE_BINDING');}return {...checked,sourceBinding:sourceBindingOf(scope)};}
+    try{need(source!==FIXTURE_ORIGIN&&['LIVE','RECORDED'].includes(origin)&&bootstrapData?.recordings.some(x=>x.recording_id===recording_id),'RECORDED_ONLY');const text=await raw('/api/q_recorded_response',{session_ref:session,recording_id});const value=parseRaw(text);const kind=responseKind(value);const checked=await validateQResponse(kind,text);if(!checked.ok)return checked;const scope=checked.data.resolved_scope,run=bootstrapData?.runs.find(r=>r.scene_id===scope.scene_id&&scope.run_ids?.includes(r.run_id));if(run){need(scope.scene_revision===run.scene_revision,'REPLAY_SOURCE_BINDING');for(const [field,pin] of Object.entries({detection_index_sha256:run.detection_index_sha256,parameter_set_sha256:run.parameter_set_sha256,clock_mapping_sha256:run.clock_mapping?.content_sha256??null,region_graph_sha256:run.region_graph_sha256,camera_graph_sha256:run.camera_graph_sha256}))if(scope[field]!=null)need(scope[field]===pin,'REPLAY_SOURCE_BINDING');}return checked;}
     catch(error){return apiError(error.message);}
   }
   async function frames(run,timestamp_us,camera_ids) {

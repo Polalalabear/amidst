@@ -3,7 +3,7 @@
 import {createStore,initialState} from './store.mjs';
 import {agentSwitchView} from './agent-switch-model.mjs';
 import {mountQShell,loadRailPref} from './shell-view.mjs';
-import {createQApi,FIXTURE_ORIGIN,playableRunFor} from './q-api.mjs';
+import {createQApi,FIXTURE_ORIGIN} from './q-api.mjs';
 import {responseKind,contentHash} from './q-validate.mjs';
 import {advanceUs,stepUs,formatSource,displayClock,virtualTime,DECLARED_TAG} from './q-time.mjs';
 import {setStampClock} from './cam-stamp.mjs';
@@ -228,7 +228,7 @@ export async function bootstrap(root=document,{api:providedApi=null,url=root.bas
   handlers.recording=async id=>{const requestToken=++requestGeneration;api.invalidate();const result=await api.replay(id);if(destroyed||requestToken!==requestGeneration)return;if(!result.ok){store.dispatch({type:'Q_ERROR',error:result.error});return;}
     const kind=responseKind(result.data);
     const recording=store.getState().bootstrap?.recordings.find(x=>x.recording_id===id);
-    const run=playableRunFor(store.getState().bootstrap,result.data.resolved_scope,result.sourceBinding);
+    const run=store.getState().bootstrap?.runs.find(r=>r.scene_id===result.data.resolved_scope.scene_id&&r.run_id===result.data.resolved_scope.run_ids?.[0]);
     store.dispatch({type:'SET_Q_RUN',run:run??null});store.dispatch({type:'Q_RESPONSE',kind,data:result.data,source_origin:'RECORDED',source_kind:recording?.source_kind,recorded_at:recording?.recorded_at??null});if(['RULE_ONLY','AGENT_SEQUENTIAL'].includes(recording?.switch_mode)&&(recording.switch_mode==='RULE_ONLY'||run?.agent_available))store.dispatch({type:'SET_SWITCH_MODE',value:recording.switch_mode});if(kind==='q2')await loadArtifacts(result.data);const toResult=recordedResultAction(store.getState());if(toResult)phase.dispatch(toResult);};
   const manualButton=$('#q-manual-apply');if(manualButton)manualButton.onclick=async()=>{const result=await api.manualSeed(api.activeJob?.(),$('#q-manual-seed').value,{restartAgent:$('#q-manual-restart').checked});$('#q-manual-result').textContent=result.ok?'已排入手動改選；session 累計不歸零。':`未套用：${result.error?.code??'UNKNOWN'}`;};
   handlers.stop=async()=>{const stopped=await api.stopSession();if(!stopped.ok){store.dispatch({type:'Q_ERROR',error:stopped.error});return;}requestGeneration++;store.dispatch({type:'PAUSE'});store.dispatch({type:'Q_ERROR',error:{code:'USER_STOPPED',message:'追查已停止；模型是否已停止運算未知。'}});};
@@ -266,11 +266,6 @@ export async function bootstrap(root=document,{api:providedApi=null,url=root.bas
   context.legacy={speedNote:()=>$('#q-speed-note')?.textContent??'',transport:$('.transport'),transportHome:$('#q-main-view')?.parentElement,stopControl:$('#q-stop'),manualControls:$('#q-manual-controls'),wallSlot:$('#monitor-room-slot'),q1Slot:$('#q1-slot'),q2Slot:$('#q2-slot')};
   const ui=v1?mountUi({...context,root,url,synthetic:source===FIXTURE_ORIGIN,mediaResolver:createBoundMediaResolver({store,api}),storage:globalThis.localStorage??null}):null;if(ui)views.push(ui);
   const [loaded,session]=await Promise.all([api.bootstrap(),api.createSession()]);
-  if(loaded.ok&&loaded.data.research_replay?.case_id==='E6-S03'){
-    const link=root.createElement('a');link.href='research-replay.html';link.textContent='研究重播';
-    link.className=v1?'ui-pill-link':'ibtn';
-    (v1?uiRoot.querySelector('.ui-top-right'):$('.topbar'))?.append(link);
-  }
   if(!loaded.ok||!session.ok)store.dispatch({type:'Q_ERROR',error:loaded.error??session.error});
   else{if(loaded.data.demo_integration===true)eventMenu.destroy();store.dispatch({type:'SET_Q_BOOTSTRAP',data:loaded.data});monitorRoom?.setBootstrap(loaded.data);if(loaded.data.runs.length){const wanted=config.searchParams.get('run');const found=loaded.data.runs.findIndex(r=>r.run_id===wanted||r.title?.startsWith(wanted+' ·'));handlers.run(found<0?0:found);}
     const requestedRecording=config.searchParams.get('recording');
