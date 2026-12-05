@@ -24,5 +24,5 @@
 ## 交付與歷史
 
 1. 書面、簡報、海報與影片見[交付規格](specs/report-delivery/README.md)；報告數字對應[資料來源](../report/data/number_sources.csv)，本機證據對應[證據索引](../report/data/evidence_index.csv)。
-2. 簡報從 [Claude 簡報起點（#944）](https://github.com/Polalalabear/amidst/blob/83df4e7010c8b1f3cee6cfaf1a435801c52036c4/docs/engineering/CLAUDE_SLIDES_START_HERE.md) 查版本、圖表和證據。該檔併入主線後，從此頁使用專案相對路徑 `engineering/CLAUDE_SLIDES_START_HERE.md`。
+2. 簡報從 [Claude 簡報起點（#944）](https://github.com/Polalalabear/amidst/blob/codex/feat-research-baseline-943/docs/engineering/CLAUDE_SLIDES_START_HERE.md) 查版本、圖表和證據。該檔併入主線後，從此頁使用專案相對路徑 `engineering/CLAUDE_SLIDES_START_HERE.md`。
 3. 現行工作見[進度導覽](operations/Q1Q5_PROGRESS.md)與[任務板 #93](https://github.com/Polalalabear/amidst/issues/93)。[整理總帳](index/CLEANUP_LEDGER.md)的舊盤點按記錄日期解讀，已搬移或退役的原路徑由 §8 查最後提交。
