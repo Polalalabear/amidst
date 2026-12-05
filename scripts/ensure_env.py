@@ -1,13 +1,9 @@
 #!/usr/bin/env python3
 """Cross-platform environment self-check CLI for Amidst Q1-Q5 demo.
 
-Verifies:
-- Python version >= 3.12 (the pyproject.toml minimum)
-- Node.js availability (node --version)
-- Git availability (git --version)
-- Free disk space >= min_free_gib (default 8.0 GiB per D118)
-- Required Python packages (numpy, pydantic, networkx, shapely, PIL, pytest)
-- Required repository directories (src/amidst/q1q5, frontend/workbench-v2, configs/q1q5)
+Checks the project Python constraint, pinned Node.js version, Git, disk space,
+and dependencies for the selected profile. It does not install dependencies,
+launch Chromium or load model weights.
 
 Exits 0 if all required checks pass, non-zero if any required check fails.
 """
@@ -16,11 +12,29 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
-from pathlib import Path
+import os
 import shutil
 import subprocess
 import sys
-from typing import Any, Sequence
+import tomllib
+from collections.abc import Sequence
+from pathlib import Path
+from typing import Any
+
+REPO = Path(__file__).resolve().parents[1]
+
+PROFILE_MODULES: dict[str, tuple[str, ...]] = {
+    "core": (),
+    "product": ("imageio_ffmpeg",),
+    "browser": (),
+    "live": ("torch", "torchvision"),
+    "n6": ("onnxruntime",),
+}
+
+PROFILE_PACKAGE_FILES = {
+    "product": "frontend/product/node_modules/three/package.json",
+    "live": "frontend/live-mode/node_modules/three/package.json",
+}
 
 REQUIRED_PACKAGES: tuple[str, ...] = (
     "numpy",
@@ -38,38 +52,50 @@ REQUIRED_DIRS: tuple[str, ...] = (
 )
 
 
-def check_python() -> dict[str, Any]:
-    ver_str = f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
-    passed = sys.version_info >= (3, 12)
-    return {
-        "version": ver_str,
-        "required": ">=3.12",
-        "passed": passed,
-    }
-
-
-def check_node() -> dict[str, Any]:
-    node_bin = shutil.which("node")
-    if not node_bin:
-        return {"available": False, "version": None, "passed": False}
+def check_python(repo: Path = REPO) -> dict[str, Any]:
+    version = sys.version_info
+    actual = f"{version.major}.{version.minor}.{version.micro}"
+    suffixes = {"alpha": "a", "beta": "b", "candidate": "rc"}
+    if version.releaselevel in suffixes:
+        actual += f"{suffixes[version.releaselevel]}{version.serial}"
+    result = {"version": actual, "required": None, "passed": False}
     try:
+        with (repo / "pyproject.toml").open("rb") as f:
+            required = tomllib.load(f)["project"]["requires-python"]
+        result["required"] = required
+        # packaging is part of the locked core environment. A bare Python still
+        # gets a structured failure and the rest of the dependency receipt.
+        from packaging.specifiers import SpecifierSet
+
+        result["passed"] = SpecifierSet(required).contains(actual)
+    except (ImportError, OSError, ValueError, KeyError, TypeError) as exc:
+        result["error"] = str(exc)
+    return result
+
+
+def check_node(repo: Path = REPO) -> dict[str, Any]:
+    result = {"available": False, "version": None, "required": None, "passed": False}
+    try:
+        required = (repo / ".node-version").read_text(encoding="utf-8").strip().removeprefix("v")
+        result["required"] = required
+        node_bin = shutil.which("node")
+        if node_bin is None:
+            return result
         proc = subprocess.run(
-            ["node", "--version"],
-            capture_output=True,
-            text=True,
-            timeout=5,
-            check=False,
+            [node_bin, "--version"], capture_output=True, text=True, timeout=5, check=False
         )
-        if proc.returncode == 0:
-            return {"available": True, "version": proc.stdout.strip(), "passed": True}
-        return {
-            "available": False,
-            "version": None,
-            "passed": False,
-            "error": proc.stderr.strip(),
-        }
-    except Exception as exc:  # pragma: no cover
-        return {"available": False, "version": None, "passed": False, "error": str(exc)}
+        if proc.returncode != 0:
+            result["error"] = proc.stderr.strip()
+            return result
+        actual = proc.stdout.strip()
+        result.update(
+            available=True,
+            version=actual,
+            passed=bool(required) and actual.removeprefix("v") == required,
+        )
+    except (OSError, UnicodeError, subprocess.TimeoutExpired) as exc:
+        result["error"] = str(exc)
+    return result
 
 
 def check_git() -> dict[str, Any]:
@@ -151,15 +177,74 @@ def check_directories(
     return {"directories": results, "passed": all_passed}
 
 
+def check_browser(repo: Path) -> dict[str, Any]:
+    result: dict[str, Any] = {"playwright": None, "chromium": None, "passed": False}
+    try:
+        module_override = os.environ.get("PLAYWRIGHT_CORE_MODULE")
+        if module_override:
+            module = Path(module_override)
+        else:
+            config_path = repo / "configs/demo_integration_local.json"
+            config = json.loads(config_path.read_text(encoding="utf-8"))
+            module = repo / config["node"]["playwright_module"]
+        result["playwright"] = str(module)
+        if not module.is_file():
+            result["error"] = "Playwright module missing"
+            return result
+        chromium = os.environ.get("CHROME_EXECUTABLE")
+        if not chromium:
+            proc = subprocess.run(
+                [
+                    "node", "--input-type=module", "-e",
+                    "import {pathToFileURL} from 'node:url'; "
+                    "const {chromium} = await import(pathToFileURL(process.argv[1]).href); "
+                    "console.log(chromium.executablePath());",
+                    str(module),
+                ],
+                capture_output=True, text=True, timeout=5, check=False,
+            )
+            if proc.returncode != 0:
+                result["error"] = proc.stderr.strip()
+                return result
+            chromium = proc.stdout.strip()
+        result["chromium"] = chromium
+        result["passed"] = (
+            bool(chromium) and Path(chromium).is_file() and os.access(chromium, os.X_OK)
+        )
+        if not result["passed"]:
+            result["error"] = "Chromium executable missing or not executable"
+    except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as exc:
+        result["error"] = str(exc)
+    return result
+
+
+def module_available(name: str) -> bool:
+    try:
+        return importlib.util.find_spec(name) is not None
+    except (ImportError, AttributeError, ValueError):
+        return False
+
+
+def check_profile(repo: Path, profile: str) -> dict[str, Any]:
+    modules = {name: module_available(name) for name in PROFILE_MODULES[profile]}
+    package_file = PROFILE_PACKAGE_FILES.get(profile)
+    files = {package_file: (repo / package_file).is_file()} if package_file else {}
+    browser = check_browser(repo) if profile == "browser" else None
+    browser_passed = browser is None or browser["passed"]
+    passed = all(modules.values()) and all(files.values()) and browser_passed
+    return {"modules": modules, "files": files, "browser": browser, "passed": passed}
+
+
 def run_env_checks(
-    repo: Path | str = Path.cwd(),
+    repo: Path | str = ".",
     min_free_gib: float = 8.0,
     required_packages: Sequence[str] = REQUIRED_PACKAGES,
     required_dirs: Sequence[str] = REQUIRED_DIRS,
+    profile: str = "core",
 ) -> dict[str, Any]:
     repo_path = Path(repo).resolve()
-    py_info = check_python()
-    node_info = check_node()
+    py_info = check_python(repo_path)
+    node_info = check_node(repo_path)
     git_info = check_git()
     disk_info = check_disk(repo_path, min_free_gib=min_free_gib)
 
@@ -172,6 +257,7 @@ def run_env_checks(
             pkgs_passed = False
 
     dir_info = check_directories(repo_path, required_dirs=required_dirs)
+    profile_info = check_profile(repo_path, profile)
 
     all_passed = (
         py_info["passed"]
@@ -180,10 +266,13 @@ def run_env_checks(
         and disk_info["passed"]
         and pkgs_passed
         and dir_info["passed"]
+        and profile_info["passed"]
     )
 
     return {
         "status": "PASS" if all_passed else "FAIL",
+        "profile": profile,
+        "profile_dependencies": profile_info,
         "python": py_info,
         "node": node_info,
         "git": git_info,
@@ -216,28 +305,41 @@ def main(argv: Sequence[str] | None = None) -> int:
         action="store_true",
         help="Output deterministic JSON receipt to stdout",
     )
+    parser.add_argument("--profile", choices=PROFILE_MODULES, default="core",
+                        help="Environment profile to check (default: core)")
     args = parser.parse_args(argv)
 
-    receipt = run_env_checks(repo=args.repo, min_free_gib=args.min_free_gib)
+    receipt = run_env_checks(repo=args.repo, min_free_gib=args.min_free_gib, profile=args.profile)
     json_output = json.dumps(receipt, indent=2, sort_keys=True)
 
     if args.json:
         print(json_output)
     else:
-        print(f"Amidst Environment Self-Check: {receipt['status']}")
+        print(f"Amidst Environment Self-Check ({args.profile}): {receipt['status']}")
         print(f"  Python: {receipt['python']['version']} (passed: {receipt['python']['passed']})")
-        print(f"  Node:   {receipt['node']['version']} (available: {receipt['node']['available']})")
+        print(f"  Python required: {receipt['python']['required']}")
+        print(f"  Node:   {receipt['node']['version']} (required: {receipt['node']['required']}, "
+              f"passed: {receipt['node']['passed']})")
         print(f"  Git:    {receipt['git']['version']} (available: {receipt['git']['available']})")
-        print(
-            f"  Disk:   {receipt['disk']['free_gib']} GiB free (target: >= {receipt['disk']['min_required_gib']} GiB, passed: {receipt['disk']['passed']})"
-        )
+        disk = receipt["disk"]
+        print(f"  Disk:   {disk['free_gib']} GiB free "
+              f"(target: >= {disk['min_required_gib']} GiB, passed: {disk['passed']})")
         print("  Packages:")
         for pkg, details in receipt["packages"].items():
-            state = "installed (" + str(details.get("version")) + ")" if details["installed"] else "MISSING"
+            state = f"installed ({details['version']})" if details["installed"] else "MISSING"
             print(f"    - {pkg:10s}: {state}")
         print("  Directories:")
         for d, exists in receipt["directories"].items():
             print(f"    - {d:25s}: {'found' if exists else 'MISSING'}")
+
+        details = receipt["profile_dependencies"]
+        for dependency, found in (details["modules"] | details["files"]).items():
+            print(f"    - {dependency}: {'found' if found else 'MISSING'}")
+        if details["browser"] is not None:
+            browser = details["browser"]
+            print(f"  Chromium: {browser['chromium']} (passed: {browser['passed']})")
+            if browser.get("error"):
+                print(f"    - {browser['error']}")
 
     return 0 if receipt["status"] == "PASS" else 1
 

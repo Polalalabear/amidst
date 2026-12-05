@@ -14,6 +14,10 @@ concurrency:
   group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+env:
+  PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+  PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+
 jobs:
   checks:
     runs-on: ubuntu-latest
@@ -21,12 +25,21 @@ jobs:
     env:
       # Pinned architecture-guard base for pushes; pull requests use the PR base SHA.
       PUSH_GUARD_BASE: 46835218c600d99b8c973e52f62e8dd95e79ff15
-      PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-      CHECKED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      PUSH_BEFORE_SHA: ${{ github.event.before }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0   # the guard needs merge-base history
+
+      - name: Record actual checkout
+        shell: bash
+        run: bash scripts/ci_checkout_receipt.sh
+
+      - name: Advise on documentation updates
+        if: github.event_name == 'pull_request'
+        continue-on-error: true
+        shell: bash
+        run: python3 scripts/ci_doc_sync.py "$PR_BASE_SHA" "$PR_HEAD_SHA" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - uses: astral-sh/setup-uv@v5
 
@@ -40,7 +53,17 @@ jobs:
       - name: Install live-mode Node deps (three; lockfile, no scripts)
         run: npm ci --prefix frontend/live-mode --ignore-scripts --no-audit --no-fund
 
+      - name: Select focused offline checks
+        id: focused
+        shell: bash
+        run: |
+          BASE="${PR_BASE_SHA:-${PUSH_BEFORE_SHA:-0000000000000000000000000000000000000000}}"
+          bash scripts/ci_focused_scope.sh "$BASE" "$CHECKOUT_SHA" "$RUNNER_TEMP/ci_changed_paths"
+
       - name: Run checks
+        env:
+          CHECK_WORKBENCH: ${{ steps.focused.outputs.workbench }}
+          CHECK_PRODUCT: ${{ steps.focused.outputs.product }}
         shell: bash
         run: |
           set +e
@@ -64,6 +87,21 @@ jobs:
           .venv/bin/pytest tests/q1q5 tests/evaluation tests/operations tests/unit/test_paths.py tests/live_mode "${DESEL[@]}" -rfs --tb=short > "$OUT/pytest.log" 2>&1
           p=$?; [ $p -ne 0 ] && fail=1
 
+          WSGI=SKIPPED
+          PRODUCT=SKIPPED
+          if [ "$CHECK_WORKBENCH" = true ]; then
+            AMIDST_REQUIRE_IMPL=1 .venv/bin/pytest -o addopts= tests/workbench/test_controlled_scene_service.py \
+              tests/boundary/test_provenance_guards.py -q -rfs --tb=short > "$OUT/pytest_boundary.log" 2>&1
+            if [ $? -eq 0 ]; then WSGI=PASS; else WSGI=FAIL; fail=1; fi
+          fi
+          if [ "$CHECK_PRODUCT" = true ]; then
+            .venv/bin/pytest -o addopts= tests/product/test_timeline.py -q -rfs --tb=short > "$OUT/pytest_product.log" 2>&1
+            product_py=$?
+            AMIDST_REQUIRE_IMPL=1 node --test frontend/product/timeline.test.mjs > "$OUT/node_product.log" 2>&1
+            product_node=$?
+            if [ "$product_py" -eq 0 ] && [ "$product_node" -eq 0 ]; then PRODUCT=PASS; else PRODUCT=FAIL; fail=1; fi
+          fi
+
           git diff --check "$BASE"...HEAD > "$OUT/diffcheck.log" 2>&1
           d=$?; [ $d -ne 0 ] && fail=1
 
@@ -78,6 +116,9 @@ jobs:
           nl_fail=$(grep -E '^ℹ fail ' "$OUT/node_live.log" | awk '{print $3}')
           nl_skip=$(grep -E '^ℹ skipped ' "$OUT/node_live.log" | awk '{print $3}')
           py_line=$(tail -n 1 "$OUT/pytest.log")
+          boundary_line=$(tail -n 1 "$OUT/pytest_boundary.log" 2>/dev/null)
+          product_py_line=$(tail -n 1 "$OUT/pytest_product.log" 2>/dev/null)
+          product_node_line=$(awk '/^ℹ (pass|fail|skipped) / {printf "%s %s / ", $2, $3}' "$OUT/node_product.log" 2>/dev/null)
           guard_status=$(.venv/bin/python -c 'import json,sys; r=json.load(open(sys.argv[1])); print(r["status"], {k: v["status"] for k, v in r["checks"].items()})' "$OUT/guard.log" 2>/dev/null || echo UNKNOWN)
           [ $g -eq 0 ] && G=PASS || G=FAIL
           [ $n -eq 0 ] && N=PASS || N=FAIL
@@ -86,7 +127,7 @@ jobs:
           [ $d -eq 0 ] && D=PASS || D=FAIL
 
           {
-            echo "## CI result for \`$CHECKED_SHA\`"
+            echo "## CI checks for checkout \`$CHECKOUT_SHA\`"
             echo
             echo "Guard base: \`$BASE\`"
             echo
@@ -96,10 +137,14 @@ jobs:
             echo "| node --test (workbench-v2, event-viewer) | $N | pass ${node_pass:-?} / fail ${node_fail:-?} / skipped ${node_skip:-?} |"
             echo "| node --test (frontend/live-mode) | $NL | pass ${nl_pass:-?} / fail ${nl_fail:-?} / skipped ${nl_skip:-?} |"
             echo "| pytest tests/q1q5 tests/evaluation tests/operations tests/unit/test_paths.py tests/live_mode | $P | $py_line |"
+            echo "| WSGI + provenance boundary (offline) | $WSGI | ${boundary_line:-Outside changed-path scope} |"
+            echo "| product timeline Python + Node (offline) | $PRODUCT | ${product_py_line:-Outside changed-path scope} ${product_node_line% / } |"
             echo "| git diff --check | $D | exit $d |"
             echo "| LOCAL path + SHA refs (warning only) | WARN-ONLY | $(tail -n 1 "$OUT/localrefs.log") |"
             echo
             echo "**真實資料測試在 CI 上不跑，需在本機跑。** CI 沒有 \`AMIDST_DEMO_HOME\`，需要真實資料的測試會自動 skip（見下方 skip 清單）；綠燈不代表驗收通過。"
+            echo
+            echo "瀏覽器與 LOCAL 資料驗收依各自的執行入口，這兩組選測使用合成資料且不啟動瀏覽器。"
             echo
             echo "pytest 在 ubuntu 上排除 ${#DESEL[@]} 個參數（$(( ${#DESEL[@]} / 2 )) 個需 macOS 工具或對時間敏感的測試，清單：\`.github/ci-linux-deselect.txt\`），這些需在本機 Mac 跑。"
             echo
@@ -111,7 +156,12 @@ jobs:
             echo "</details>"
           } >> "$GITHUB_STEP_SUMMARY"
 
-          for f in guard node node_live pytest diffcheck localrefs; do echo "::group::$f"; tail -n 60 "$OUT/$f.log"; echo "::endgroup::"; done
+          for f in guard node node_live pytest pytest_boundary pytest_product node_product diffcheck localrefs; do
+            [ -f "$OUT/$f.log" ] || continue
+            echo "::group::$f"
+            tail -n 60 "$OUT/$f.log"
+            echo "::endgroup::"
+          done
           grep -E '^FAILED' "$OUT/pytest.log" | head -60
           exit $fail
 
@@ -125,11 +175,14 @@ jobs:
         os: [ubuntu-latest, macos-latest]
     env:
       PUSH_GUARD_BASE: 46835218c600d99b8c973e52f62e8dd95e79ff15
-      PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+
+      - name: Record actual checkout
+        shell: bash
+        run: bash scripts/ci_checkout_receipt.sh
 
       - uses: astral-sh/setup-uv@v5
 
