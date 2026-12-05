@@ -6,8 +6,8 @@
 
 | 產物 | LOCAL 路徑 | 大小 | SHA-256 | 可重產 |
 | --- | --- | ---: | --- | --- |
-| 160 張合成裁切包 | `local/evidence/tracker-propb-colab-pack-20261205/propb_160_colab_pack.zip` | 1,996,664 B | `e05fb428d2fe483bb6d63aae037722f98ee5a05f8d52203791befb36465a1009` | 可（本腳本） |
-| Colab L4 一鍵 Notebook | `local/evidence/tracker-propb-colab-pack-20261205/colab_run_qwen_vega_160.ipynb` | 7,261 B | `ff0b108489f721e5910b21c5f5b658de533c15ff8709ffef90ff80e1584978ab` | 可（本腳本） |
+| 160 張合成裁切包 | `local/evidence/tracker-propb-colab-pack-20261205/propb_160_colab_pack.zip` | 1,996,664 B | `5bd4254a593dec7f95b0afc755ce415972e2c9ae6f0de1319d017db56ff715e8` | 可（本腳本） |
+| Colab L4 一鍵 Notebook | `local/evidence/tracker-propb-colab-pack-20261205/colab_run_qwen_vega_160.ipynb` | 8,129 B | `dec7bb6db87146e566eeacb2df6e42ea6324442da41c869e71bb2bcdec322f30` | 可（本腳本） |
 
 ## 2. 使用方式（Colab L4）
 
