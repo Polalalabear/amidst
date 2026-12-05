@@ -41,7 +41,7 @@
 | #940 Integrated v2 online，τ＝0.2 | 79.03%／9.63% | N5 快取、0.2645× 延遲縮放和 DT；USD 0.74 是推估。與固定延遲平滑另列。 [#940](https://github.com/Polalalabear/amidst/pull/940) |
 | #957 OpenAI＋DT 固定排程，τ＝0.2 | 76.44%／10.05% | 跟對與全片錯鎖的交互作用區間均含零。隨信念重選詢問的 #929 屬另一估計。 [#957](https://github.com/Polalalabear/amidst/pull/957) |
 | #951 OpenAI 全量實答，τ＝0.2 裸接／校準／校準＋DT | 73.58%／13.32%；76.06%／12.72%；76.57%／11.28% | 以逐對實測時間回放。校準及校準＋DT 通過研究 C1–C5。τ＝0.5 的三組分別為 62.83%／9.15%、66.64%／9.00%、68.77%／8.59%，均為 `PARTIAL`。 [#951 固定資料](https://github.com/Polalalabear/amidst/blob/b740f506fb193aa53119eb19dd5daabb58f38652/report/tracker/data/openai-full-950/summary.json) |
-| Vega-U 0.8B，同批校準／校準＋DT，τ＝0.2 | 78.97%／12.64%；74.24%／11.75% | 兩組沿用同一批 Vega 實答；模型品質、實際延遲及 DT 實作差異需要受控重播才能分解。 [#946](https://github.com/Polalalabear/amidst/pull/946) · [#956](https://github.com/Polalalabear/amidst/pull/956) |
+| Vega-U 0.8B，同批校準／校準＋DT，τ＝0.2 | 78.97%／12.64%；74.24%／11.75% | 兩組沿用同一批 Vega 實答。#951 的 OpenAI 與 Vega 共用追蹤器和 DT 實作。候選 LR、答覆到達時序與重新發問後信念及 DT anchor 的路徑是待驗機制；可固定候選並交叉互換 LR 與到達時序做受控重播。 [#946](https://github.com/Polalalabear/amidst/pull/946) · [#956](https://github.com/Polalalabear/amidst/pull/956) |
 
 #951 用相同凍結 E/K、觀測、追蹤器與 DT 參數，兩模型各用自己的回覆及實測到達。τ＝0.2 校準＋DT 的 OpenAI 比 Vega 跟對多 2.33 pp（家族配對 95% CI −3.29 至 +9.82 pp），全片錯鎖差 −0.47 pp（−8.95 至 +6.57 pp）。兩者的區間均涵蓋零。OpenAI 單次 E 集 AUC T/A 0.8610、T/B 0.8467，Vega 為 0.6739、0.7780；這是單對排序結果。 [#951 固定報告](https://github.com/Polalalabear/amidst/blob/b740f506fb193aa53119eb19dd5daabb58f38652/docs/engineering/OPENAI_FULL_950.md)
 
