@@ -64,12 +64,15 @@ def project(rows):
 
 
 def changes(rows):
-    previous = None
+    previous = (None, 'NO_OUTPUT')
     events = []
     for tick, row in enumerate(rows):
-        if row['camera'] != previous:
-            events.append({'tick': tick, 'camera': row['camera']})
-        previous = row['camera']
+        camera = row['camera']
+        kind = 'NO_OUTPUT' if camera is None else 'NO_BOX' if row['box'] is None else 'BOX'
+        current = (camera, kind)
+        if current != previous:
+            events.append({'tick': tick, 'camera': camera, 'kind': kind})
+        previous = current
     return events
 
 

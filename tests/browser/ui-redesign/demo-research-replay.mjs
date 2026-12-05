@@ -45,6 +45,14 @@ try {
     await page.locator(`#baseline[data-tick="${tick}"],#comparison[data-tick="${tick}"]`).count() === 2);
   record('evidence exposes pinned source and frame digests',
     (await page.locator('#receipt').textContent()).includes(boot.research_replay.rgb_index_sha256));
+  for (const [tick, camera] of [[72, 'CAM_R101_IN'], [115, 'CAM_W2']]) {
+    const button = page.locator(`#events button[data-arm="b1"][data-event-tick="${tick}"]`);
+    record(`B1 frame ${tick} journals same-camera box loss`, (await button.textContent()).includes(`${camera} · 無追蹤框`));
+    await button.click();
+    await page.locator(`#baseline[data-tick="${tick}"] img`).waitFor({state: 'visible'});
+    record(`B1 frame ${tick} plays source RGB without drawing a box`,
+      !(await page.locator('#baseline .box').isVisible()) && (await page.locator('#baseline .camera').textContent()) === camera);
+  }
   await page.locator('#tick').evaluate(input => {
     input.value = '5';
     input.dispatchEvent(new Event('input', {bubbles: true}));
