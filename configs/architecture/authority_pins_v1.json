@@ -1064,6 +1064,14 @@
       "sha256": "0abad5f91848bca9325f7197fc71fc3db9dc5b044a8ae25e05a9d24e23633854",
       "status": "現行；補列 #898–#905、#889 改進行中（#889 第二批、D514）；登記不等於核准",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "PROGRESS-953",
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "ref": "codex/feat-index-953@c65c1a1177cb9883860b978a87a838c67313c708",
+      "sha256": "aab9f72a15fd027267af0f609e333c9fba81c80ecb81b8ecaa1aa931cb03b903",
+      "status": "12/05 進度導覽快照（#1–#957）；精確版本登記",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/953"
     }
   ],
   "authorized_changes": [
@@ -1850,6 +1858,13 @@
       "requires_commit": "dabc7237f721bf5a03eb979ace84c6e92b489a22",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "repo 整理第二批（#889、D507–D509、D514；合併待使用者在對話同意）：補列 #898–#905、#889 改進行中。只改文件敘述，規則不變"
+    },
+    {
+      "path": "docs/operations/Q1Q5_PROGRESS.md",
+      "sha256": "aab9f72a15fd027267af0f609e333c9fba81c80ecb81b8ecaa1aa931cb03b903",
+      "requires_commit": "c65c1a1177cb9883860b978a87a838c67313c708",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/953",
+      "reason": "使用者在對話授權本次精確版本登記（#953）。12/05 進度導覽 #1–#957 和狀態核對。"
     }
   ]
 }
