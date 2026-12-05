@@ -29,9 +29,9 @@
   \subsection{實驗結果}#4}
 \ctexset{section={format=\bfseries\fontsize{14}{20}\selectfont}, subsection={format=\bfseries\fontsize{12}{18}\selectfont}}
 
-\title{追蹤器主架構實驗報告（N 系列）\\[4pt]\large 版本 v1.0}
+\title{追蹤器主架構實驗報告（N 系列）\\[4pt]\large 版本 v1.1}
 \author{Amidst 專案}
-\date{2026 年 12 月 1 日}
+\date{2026 年 12 月 5 日}
 
 \begin{document}
 \maketitle
@@ -46,7 +46,7 @@
 
 \textbf{讀這份報告前請知道三件事。}（1）所有實驗都是探索性分析，使用同一批 28 段模擬劇本，沒有多重比較校正，不能當成對真實影像的證據。（2）判定一律照預先登記的措辭；本報告不調整任何判定，也不把「部分通過」寫成「改善」。（3）身分一律是\code{UNCONFIRMED}（未確認），實體可通行性是\code{UNKNOWN}（未知）。
 
-\textbf{本版（v1.0）內容。}總覽與客觀分析一章，加上九個已合併的實驗：第 0 階段錯誤拆解、最小追蹤器骨架、外觀訊號與模擬兩兩比較、雲端看圖模型兩兩比對、看圖答案閉迴路、本機外觀暫時證據、失聯來源分解、顯示門檻掃描、答案延續。\textbf{每個實驗的「實驗結果」開頭先用五句以內講完結論，再寫詳細說明。}數據已搬到 \code{report/tracker/data/<實驗>/}，各資料夾的 \code{MANIFEST.md} 列出檔案與 SHA-256。
+\textbf{本版（v1.1）內容。}在 v1.0 九個實驗之上，更新「總覽與客觀分析」（更正瓶頸歸因），並新增第 11 節彙整 P1＋P3（\#903）、證據通道掃描含 $\tau=0.2$ K 集（\#906）、AI Agent $\times$ 本機 Re-ID 消融（\#917）、N3-L 帕累托前緣與 Mac M3 實測延遲（\#916）、N6 S3 2$\times$4 矩陣（\#914）與首次鎖定後純評分切片（\#920）。\textbf{每個實驗的「實驗結果」開頭先用五句以內講完結論，再寫詳細說明。}數據置於 \code{report/tracker/data/<實驗>/}。
 
 \input{sections/overview}
 
@@ -93,5 +93,6 @@ GT 來源 & E6 12 段為原檔；E3 16 段為決定性重建檔（\code{gt\_pinn
 \input{sections/lost}
 \input{sections/tau}
 \input{sections/p2}
+\input{sections/sprint_20261205}
 
 \end{document}

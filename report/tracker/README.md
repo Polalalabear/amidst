@@ -6,7 +6,8 @@
 
 | 版本 | 日期 | 內容 | PDF |
 | --- | --- | --- | --- |
-| **v1.0** | 2026-12-01 | 新增「總覽與客觀分析」一章；每個實驗的結果開頭先放五句以內的結論；加入看圖答案閉迴路、本機外觀暫時證據、失聯來源分解三節；加入顯示門檻掃描與答案延續；數據已搬入 `data/` | [`pdf/tracker_n_series_v1.0.pdf`](pdf/tracker_n_series_v1.0.pdf) |
+| **v1.1** | 2026-12-05 | 更正總覽瓶頸歸因（延遲×品質×門檻）；新增第 11 節彙整 P1＋P3（#903）、證據通道掃描含 τ=0.2 K 集（#906）、Agent×Re-ID 消融（#917）、N3-L 帕累托與 Mac M3 實測延遲（#916）、N6 S3 矩陣（#914）與首次鎖定後切片（#920） | [`pdf/tracker_n_series_v1.1.pdf`](pdf/tracker_n_series_v1.1.pdf) |
+| v1.0 | 2026-12-01 | 新增「總覽與客觀分析」一章；每個實驗的結果開頭先放五句以內的結論；加入看圖答案閉迴路、本機外觀暫時證據、失聯來源分解三節；加入顯示門檻掃描與答案延續；數據已搬入 `data/` | [`pdf/tracker_n_series_v1.0.pdf`](pdf/tracker_n_series_v1.0.pdf) |
 | v0.1（骨架） | 2026-12-01 | 第 0 階段、最小追蹤器骨架、外觀訊號與模擬兩兩比較、雲端看圖模型兩兩比對；其餘四個實驗只有標題 | [`pdf/tracker_n_series_v0.1.pdf`](pdf/tracker_n_series_v0.1.pdf) |
 
 各版改了什麼、對應的 commit，見 [`CHANGELOG.md`](CHANGELOG.md)。版本標記只用一個 git tag `tracker-report`，每出新版就移到新版的 commit（push 與移動 tag 之前先問使用者）；舊版 PDF 保留在 `pdf/`。
