@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>合成錄影盲標</title>
+<style>
+  body { font: 1rem/1.55 system-ui, sans-serif; max-width: 62rem; margin: 1rem auto; padding: 0 1rem; color: #18262c; }
+  img { max-width: 100%; display: block; max-height: 62vh; width: auto; background: #eaf0f1; }
+  button, input { font: inherit; padding: .35rem .65rem; margin: .2rem .3rem .2rem 0; }
+  section { padding: .75rem; margin-block: .6rem; background: #f1f5f6; border-radius: .5rem; }
+  :focus-visible { outline: .18rem solid #00658a; outline-offset: .12rem; }
+  [hidden] { display: none !important; }
+</style>
+<h1>合成錄影盲標</h1>
+<p>判斷目前畫格是否看得見穿紅色上衣的人。看不清楚時選「無法判定」。請獨立作答，避免先看另一名標註者或查找結果。</p>
+<section id="label-controls" hidden>
+  <p id="progress"></p>
+  <p id="frame-key"></p>
+  <button id="previous">上一格</button><button id="next">下一格</button>
+  <button id="next-blank">跳到首個未標格</button>
+  <p id="status" role="status"></p>
+  <img id="frame" alt="本次要判讀的合成錄影畫格">
+  <div id="decisions">
+    <button data-label="POSITIVE" disabled>1 有紅衣人</button>
+    <button data-label="NEGATIVE" disabled>2 沒有紅衣人</button>
+    <button data-label="UNKNOWN" disabled>3 無法判定</button>
+    <button data-label="MISSING" disabled>4 畫格缺失</button>
+  </div>
+  <button id="export">下載標註備份</button>
+  <label>載入自己的備份 <input id="resume" type="file" accept="application/json,.json"></label>
+</section>
+<p id="load-status" role="status">正在核對凍結清冊。</p>
+<script src="q1q3_label_955.js"></script>

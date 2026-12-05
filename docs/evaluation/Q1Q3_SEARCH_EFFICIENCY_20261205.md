@@ -60,11 +60,30 @@ cmp "$OUT_A/source-trace.json" "$OUT_B/source-trace.json"
 
 工具是 [本機計時頁](../../scripts/verification/q1q3_timing_955.html)。已完成合成輸入的無頭瀏覽器走查，涵蓋候選設定、起算、提交證據、找不到及匿名下載。實際節省秒數、百分比和正確率為 `UNKNOWN`。依 #960 的銜接決定，人工條件用獨立候選即時查找，涵蓋工作台送出與回覆時間；先期提案的封存候選回放只用於離線機械評估。
 
-1. 主持人先確認 [#960](https://github.com/Polalalabear/amidst/issues/960) 的獨立 loopback 候選、完整 40 位 commit、上述兩個 run ID、時鐘、鏡頭與 safe manifest SHA。用關閉模型的規則模式。兩個操作條件使用相同候選、電腦、工作台、錄影與取樣。計時頁接受候選 base URL，固定使用 `/workbench-v2/`，禁止選正式 8785。SHA 由主持人核對，計時頁只檢查格式。
+### 候選與入口
+
+[#960 候選 Draft #963](https://github.com/Polalalabear/amidst/pull/963) 的人工作業版本為 `a1b6259dedecc1ea84d4c0f331419bf2ae1adfd4`。依[候選 runbook](https://github.com/Polalalabear/amidst/blob/a1b6259dedecc1ea84d4c0f331419bf2ae1adfd4/docs/operations/RECORDED_DEMO_UPGRADE_20261205.md) 啟動獨立 loopback 工作台。已有候選進程時沿用其埠；目前交付查核使用 56070。以進程 checkout 的 HEAD 和 `GET /api/q_bootstrap` 查核版本及來源。查核當下兩段均使用 8 台鏡頭，8CAM 為 READY，預設 `RULE_ONLY`，兩段皆無 Agent。
+
+| 任務 | 工作台 run 及固定 query | 問句牆鐘／來源時窗 | Bootstrap 時鐘 content SHA-256 |
+|---|---|---|---|
+| A3 | `/workbench-v2/?run=r004-4actor-natural-walk-eightcam-20261114-a4-1&screen=case1` | 14:00:10–14:00:20／[10,20) 秒 | `07a589ed9a69e30eaa66d6c186297421d5ac48db8e38ed2546f929b3223271f0` |
+| B1 | `/workbench-v2/?run=r004-4actor-natural-walk-eightcam-20261114-b4-1&screen=case1` | 14:10:00–14:10:10／[0,10) 秒 | `a79da1574a82472fcfb6ad875a78cedabddb1f1396ecfdb77bcc99296c8ca846` |
+
+以相同 safe manifest 啟動 #955 本機助手。它只在 127.0.0.1 監聽，輸出 `/timing` 與 `/label` 兩個可開啟的位址。來源影格先經釘選清冊定位，顯示時再驗 SHA。研究重播 E6-S03 入口與素材不進本次計時或標註。
+
+```sh
+"$PYTHON" -B scripts/verification/q1q3_timing_local_955.py --source-root "$SOURCE_ROOT" --port 0
+```
+
+### 主持人與參與者
+
+1. 主持人提供同一台電腦與瀏覽器、候選 loopback 位址與上表完整 Git SHA，讓兩組使用相同工作台、錄影和取樣。計時頁可貼候選 base URL 或上述任一完整入口，按分派自動切到各題固定 run。先點「開啟本題的候選 Workbench」，確認 run 與畫面已就緒，再點「開始並顯示題目」。SHA 與 bootstrap 由主持人核對。
 2. 用未計分的另一個時窗教操作與來源時碼轉換。B4 的「找紅衣的人 14:10:00 到 14:10:10」是正式就緒檢查範例；主持人可用它確認候選，正式受測人員的練習請改用本研究時窗以外的錄影區間。工作台在各題前回到相同初始畫面。
 3. 交錯分派組別 1–4。每人一個手動和一個輔助條件，各做一個不同事件。A3 為 A4-1-8CAM [10,20)，B1 為 B4-1-8CAM [0,10)，兩者都是 8 鏡頭、紅衣人、10 秒。四人一組輪次作可行性試跑，正式試驗另外收錄。每人只見一次同一事件，兩題結束前不回報正誤。
 4. 手動只使用「查看」按固定鏡頭順序逐鏡瀏覽。輔助用 Spotlight 送出題目，再透過結果跳到來源畫面。兩組限制在當題時間窗。主持人記錄超窗、媒體載入中斷或未依組別操作為技術無效。計時頁限制可提交時碼；外部 Workbench 瀏覽時窗由主持人監督。計時自按開始顯題至首次提交證據、提交找不到，或 120 秒截止。切換兩視窗、送查詢及證據輸入屬正常操作時間。
-5. 逐人本機下載匿名 JSON。以另外鎖定、盲於組別的答簿評分。收據只記鏡頭與來源時碼；主持人可由凍結清冊回查證據畫格。作業誤判、找不到、超時和技術無效分別計數。未備獨立答簿的場次只作流程走查。
+5. 每人完成兩題後下載 `q1q3-timing-*.json`。兩題合計至多 4 分鐘，連教學與設定預留每人約 8–10 分鐘，最小平衡輪次四位受測者。已做過正式題的技術走查者不列入該輪。
+6. 另由兩位標註者分開開啟 `/label`，用各自的瀏覽器設定檔獨立標記 800 格。逐格選「有紅衣人／沒有紅衣人／無法判定／畫格缺失」，可按 1–4、返回或分次下載備份。看不出上衣顏色時保留無法判定。以每格 3–6 秒估算，每人約 40–80 分鐘，可分段完成。避免先看計時紀錄、系統排序或另一人的標註。請各自交回 `q1q3-blind-*.json`；重開可載入自己的備份。
+7. 主持人把匿名原檔交回同一工作聊天，或存入指定 LOCAL evidence 路徑並回報相對路徑。需有四份計時 JSON 與兩份獨立標註 JSON，無須提供姓名、原影片或截圖。先在盲於組別的情況下裁決標註差異，再固定下列格式的評分答案簿與 SHA。沒有答簿的場次只作流程走查。
 
 答簿採 `amidst.q1q3-human-reference.v1`。根欄位為 `schema_version`、`safe_manifest_sha256`、`tasks`。`tasks` 必須有 A3 與 B1，各填 `run_id`、`window_us`、核准後才設為 true 的 `independent_review_complete`，以及由 `camera_id` 和 `range_us` 組成的 `positive_ranges`。時段為 200 ms 半開格。答簿只供評分，受測時不提供。
 
