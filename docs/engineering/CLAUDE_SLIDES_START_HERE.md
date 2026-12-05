@@ -4,6 +4,8 @@
 
 **先核對目前能展示的修正。** [本輪修正驗收](REPOSITORY_AUDIT_20261205.md#本輪修正驗收)直接列出候選提交、程式、測試與操作文件。[逐檔 CSV](data/repository_audit_coverage.csv)用於查證閱讀範圍，[#977](https://github.com/Polalalabear/amidst/issues/977)保留待 Claude 確認的清理清單。正式 8785 pin 與歷史跑分維持既有來源。
 
+要接續功能修正、正式複驗或研究缺口，從 [Q1–Q5 驗收後續交接](Q1Q5_FOLLOW_UP.md)查接工順序、責任與完成條件。
+
 ## 依製作順序
 
 1. **取 #918 的原版型。** 從固定 `b567e1db` 讀 `report/slides/slides/amidst-oral/`。原版為 15 分鐘、23 頁正篇＋A1–A10。用 #935 看 12 分鐘版的四轉場與配速，用 #944 逐頁稿定稿。舊 README 中更早的頁數為歷史描述。 [#918 原始 JSON](https://github.com/Polalalabear/amidst/blob/b567e1db781ff46f3f150bd5941e3fffcb274489/report/slides/slides/amidst-oral/content.json) · [#918 版型](https://github.com/Polalalabear/amidst/blob/b567e1db781ff46f3f150bd5941e3fffcb274489/report/slides/slides/amidst-oral/index.tsx) · [#935 12 分鐘藍圖](https://github.com/Polalalabear/amidst/blob/eb6f2821117e800881f60c29bc58d346d0ad1282/docs/agents/ORAL_SLIDES_12MIN_BLUEPRINT_20261205.md)
