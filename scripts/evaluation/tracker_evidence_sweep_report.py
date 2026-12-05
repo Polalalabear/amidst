@@ -21,8 +21,9 @@ def evaluate(W, S, cell: dict, reps: list[dict], families: dict, b1: dict, n1_ca
     mean_cases = W.mean_cases(per_case)
     b1_total = W.totals_of(b1['per_case'])
     verdict = W.cell_verdict(rep_totals, b1_total)
-    ci = W.intervals(S, families, mean_cases, b1['per_case'])
-    cls = W.classify(verdict, ci)
+    ci_raw = W.intervals(S, families, mean_cases, b1['per_case'])          # unrounded: the decision uses these
+    cls = W.classify(verdict, ci_raw)
+    ci = {k: None if v is None else [round(x, 4) for x in v] for k, v in ci_raw.items()}
     n = len(reps)
     mean_t = {k: sum(t[k] for t in rep_totals) / n for k in W.COUNT_KEYS}
     follow = [t['correct'] / t['visible'] for t in rep_totals]
@@ -50,7 +51,8 @@ def evaluate(W, S, cell: dict, reps: list[dict], families: dict, b1: dict, n1_ca
         'follow_rate_repeats': {'min': round(min(follow), 6), 'max': round(max(follow), 6),
                                 'std': round(statistics.pstdev(follow), 6) if n > 1 else 0.0, 'values': [round(x, 6) for x in follow]},
         'wrong_plus_false_lock_s': round(sum(errs) / n * 0.2, 2),
-        'wrong_plus_false_lock_repeats_s': {'min': round(min(errs) * 0.2, 1), 'max': round(max(errs) * 0.2, 1)},
+        'wrong_plus_false_lock_repeats_s': {'min': round(min(errs) * 0.2, 1), 'max': round(max(errs) * 0.2, 1),
+                                            'std': round(statistics.pstdev(errs) * 0.2, 3) if n > 1 else 0.0},
         'seconds': {k: round(mean_t[k] * 0.2, 2) for k in ('wrong', 'same_color', 'false_lock', 'lost')},
         'tick_means': {k: round(v, 3) for k, v in mean_t.items()},
         'classes_mean': {k: round(v, 2) for k, v in sorted(classes.items())},
@@ -111,20 +113,45 @@ def main(a, W) -> int:
     b1 = json.loads((a.local / 'b1_counts.json').read_bytes())
     n1 = json.loads((a.local / 'n1_counts.json').read_bytes())
     sp = W.SWEEP_PARAMS
+    sweep = gates.get('sweep') or {}
+    if not sweep.get('passed'):
+        raise SystemExit('SWEEP_NOT_PASSED_OR_NOT_RECORDED')
+    plan = W.build_plan(cells, grid, a.local)
+    if W.plan_sha(plan) != sweep['plan_sha256']:
+        raise SystemExit('PLAN_DIFFERS_FROM_THE_ONE_SWEPT')
+    check = W.verify_plan(plan, cells, sweep['binding'])
+    if check['missing'] or check['invalid'] or check['g4']['failures'] or check['valid'] != len(plan):
+        raise SystemExit(f'STOP_RECEIPTS_INCOMPLETE_OR_INVALID missing={check["missing"][:3]} invalid={dict(list(check["invalid"].items())[:3])}')
     records, map_view, missing = {}, {}, []
     for cid, c in sorted(cells.items()):
         reps = W.read_reps(a.local, c)
-        if len(reps) < min(c['reps'], 3):
-            missing.append({'cell': cid, 'have': len(reps), 'planned': c['reps']})
-            continue
-        for r in reps:
-            if r['A2_A7_format_failures'] or r['A10_causal_failures']:
-                raise SystemExit(f'STOP_2_G4_FAILED {cid} rep{r["rep"]}')
+        assert [r['rep'] for r in reps] == list(range(1, c['reps'] + 1))
         records[cid] = {**evaluate(W, S, c, reps, families, b1, n1['per_case']), 'repeats_planned': c['reps']}
         if c['kind'] != 'map_only' and len(reps) > 3 and c['in_maps']:
             map_view[cid] = evaluate(W, S, c, reps[:3], families, b1, None)
+    # K set (P-1, tau 0.2): same cells, repetitions 1-3, own table; the main verdicts and figures stay at tau 0.5
+    tau_records = {}
+    for cid in sorted(W.k_set_ids(grid)):
+        reps = W.read_reps(a.local / f'cells_tau{W.TAU_K}', {'id': cid, 'reps': 3})
+        assert [r['rep'] for r in reps] == [1, 2, 3] and all(r['tau'] == W.TAU_K for r in reps)
+        tau_records[cid] = evaluate(W, S, cells[cid], reps, families, b1, None)
+    tau_table = []
+    for cid, t in sorted(tau_records.items()):
+        m = map_view.get(cid) or records[cid]
+        tau_table.append({'cell': cid, 'params': t['params'], 'follow_rate_tau0.5': m['follow_rate'], 'follow_rate_tau0.2': t['follow_rate'],
+                          'delta_pt': round((t['follow_rate'] - m['follow_rate']) * 100, 2),
+                          'verdict_tau0.5': m['verdict']['mean']['verdict'], 'verdict_tau0.2': t['verdict']['mean']['verdict'],
+                          'feasible_tau0.5': m['feasible'], 'feasible_tau0.2': t['feasible'], 'safe_tau0.2': t['safe_feasible'],
+                          'criteria_tau0.2': t['criteria_mean'], 'wrong_plus_false_lock_s_tau0.5': m['wrong_plus_false_lock_s'],
+                          'wrong_plus_false_lock_s_tau0.2': t['wrong_plus_false_lock_s'], 'lost_s_tau0.5': m['seconds']['lost'],
+                          'lost_s_tau0.2': t['seconds']['lost']})
+    W._dump(a.out / 'cells_tau0.2.json', {'schema': W.SCHEMA, 'disclaimer': DISCLAIMER, 'tau': W.TAU_K,
+                                          'note': 'K set (prereg §5 P-1, D515): added after the freeze, listed beside the tau 0.5 main group, never replacing it',
+                                          'cells': {k: tau_records[k] for k in sorted(tau_records)}, 'comparison': tau_table})
     ordered = {cid: records[cid] for cid in sorted(records)}
     W._dump(a.out / 'cells.json', {'schema': W.SCHEMA, 'disclaimer': DISCLAIMER, 'grid_counts': grid['counts'], 'missing': missing,
+                                   'receipts': {'planned': len(plan), 'plan_sha256': sweep['plan_sha256'], 'G4': sweep['G4'],
+                                                'G7_ledger_rows_before_after': [sweep['G7_ledger_rows_before_sweep'], sweep['G7_ledger_rows_after_sweep']]},
                                    'infeasible_fits': fits['infeasible'], 'cells': ordered,
                                    'map_view_first_3_repeats': {k: {x: v[x] for x in ('follow_rate', 'feasible', 'safe_feasible', 'verdict')}
                                                                  for k, v in map_view.items()}})
@@ -162,11 +189,25 @@ def main(a, W) -> int:
     summary['queue_points'] = queue_comparison(W, a.local, grid, records, base_ids, queue_ids)
     r0 = records.get(base_ids['R0'])
     if r0:
-        summary['surface_validity_R0_vs_N3'] = {'R0_follow_rate': r0['follow_rate'], 'N3_main_follow_rate': 0.5154, 'N3_raw': 0.5105,
-                                               'N3_oracle': 0.5385, 'diff_to_N3_main_pt': round((r0['follow_rate'] - 0.5154) * 100, 2),
-                                               'exceeds_5pt': abs(r0['follow_rate'] - 0.5154) > 0.05,
-                                               'R0_lost_s': r0['seconds']['lost'], 'R0_wrong_plus_false_lock_s': r0['wrong_plus_false_lock_s'],
-                                               'R0_arrives_after_end_mean': r0['questions_mean']['status'].get('ARRIVES_AFTER_END', 0)}
+        entry_b = json.loads((W.ROOT / W.ENTRY_B_N3).read_bytes())
+        ref = {'N3 主組': entry_b['main']['N3'], 'N3-raw': entry_b['description_only']['N3-raw'], 'N3-oracle': entry_b['oracle_reference']['N3-oracle']}
+        qs = {'N3 主組': 'N3', 'N3-raw': 'N3-raw', 'N3-oracle': 'N3-oracle'}
+        table = {}
+        for name, doc in ref.items():
+            st = entry_b['questions'][qs[name]]
+            asked = st['questions_excluding_too_small']
+            table[name] = {'follow_rate': doc['totals']['follow_rate'], 'wrong_plus_false_lock_s': doc['seconds']['wrong_plus_false_lock_s'],
+                           'lost_s': doc['seconds']['lost_s'], 'asked_excluding_too_small': asked,
+                           'arrives_after_end': st['status'].get('ARRIVES_AFTER_END', 0),
+                           'arrives_after_end_share': round(st['status'].get('ARRIVES_AFTER_END', 0) / asked, 4) if asked else None}
+        asked0 = r0['questions_mean']['asked_excluding_too_small']
+        table['模擬 R0（5 次重複平均）'] = {'follow_rate': r0['follow_rate'], 'wrong_plus_false_lock_s': r0['wrong_plus_false_lock_s'],
+                                       'lost_s': r0['seconds']['lost'], 'asked_excluding_too_small': asked0,
+                                       'arrives_after_end': r0['questions_mean']['status'].get('ARRIVES_AFTER_END', 0),
+                                       'arrives_after_end_share': round(r0['questions_mean']['status'].get('ARRIVES_AFTER_END', 0) / asked0, 4)}
+        diff = (r0['follow_rate'] - 0.5154) * 100
+        summary['surface_validity_R0_vs_N3'] = {'table': table, 'diff_to_N3_main_pt': round(diff, 2), 'prereg_warning_threshold_pt': 5,
+                                               'warning_triggered': abs(diff) > 5}
     W._dump(a.out / 'summary.json', summary)
     from tracker_evidence_sweep_figures import make_figures
     make_figures(a.out / 'figures', summary, ordered)

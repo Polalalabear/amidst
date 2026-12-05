@@ -70,9 +70,13 @@
    },
    "id": "a0.6_e0.016_c0.766_k0.0_v0.803_p8.1_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -140.28,
+     -9.0
+    ],
     "false_lock_s": [
-     1.7,
-     125.8
+     1.72,
+     125.76
     ],
     "follow_rate": [
      0.3424,
@@ -82,17 +86,21 @@
      -0.4003,
      -0.2565
     ],
+    "wrong_minus_b1_s": [
+     -24.8,
+     19.48
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -133.9,
-     -8.9
+     -133.88,
+     -8.92
     ],
     "wrong_plus_false_lock_s": [
-     19.1,
-     412.5
+     19.12,
+     412.48
     ],
     "wrong_s": [
-     16.1,
-     282.3
+     16.12,
+     282.28
     ]
    },
    "params": {
@@ -185,7 +193,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 203.2,
-    "min": 164.0
+    "min": 164.0,
+    "std": 12.414
    },
    "wrong_plus_false_lock_s": 183.6
   },
@@ -263,9 +272,13 @@
    },
    "id": "a0.6_e0.016_c0.766_k0.0_v1.0_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -136.96,
+     -5.12
+    ],
     "false_lock_s": [
-     4.9,
-     132.1
+     4.88,
+     132.08
     ],
     "follow_rate": [
      0.423,
@@ -275,12 +288,16 @@
      -0.3326,
      -0.1913
     ],
+    "wrong_minus_b1_s": [
+     -39.96,
+     22.04
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -163.9,
-     9.1
+     -163.88,
+     9.12
     ],
     "wrong_plus_false_lock_s": [
-     33.5,
+     33.48,
      385.0
     ],
     "wrong_s": [
@@ -375,7 +392,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 190.6,
-    "min": 166.6
+    "min": 166.6,
+    "std": 9.261
    },
    "wrong_plus_false_lock_s": 181.84
   },
@@ -451,9 +469,13 @@
    },
    "id": "a0.7_e0.016_c0.766_k0.0_v0.2_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -159.6,
+     -9.3333
+    ],
     "false_lock_s": [
-     1.1,
-     108.5
+     1.1333,
+     108.5333
     ],
     "follow_rate": [
      0.3762,
@@ -463,17 +485,21 @@
      -0.364,
      -0.2387
     ],
+    "wrong_minus_b1_s": [
+     -53.4,
+     4.6667
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -200.3,
+     -200.3333,
      -9.4
     ],
     "wrong_plus_false_lock_s": [
-     19.7,
-     346.9
+     19.7333,
+     346.9333
     ],
     "wrong_s": [
      17.8,
-     234.5
+     234.4667
     ]
    },
    "params": {
@@ -564,7 +590,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 192.2,
-    "min": 136.6
+    "min": 136.6,
+    "std": 25.886
    },
    "wrong_plus_false_lock_s": 155.6
   },
@@ -640,9 +667,13 @@
    },
    "id": "a0.7_e0.016_c0.766_k0.0_v0.4_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -153.2,
+     -8.6
+    ],
     "false_lock_s": [
-     1.9,
-     111.3
+     1.8667,
+     111.3333
     ],
     "follow_rate": [
      0.3751,
@@ -652,16 +683,20 @@
      -0.3611,
      -0.2227
     ],
+    "wrong_minus_b1_s": [
+     -42.2,
+     30.6
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -169.1,
+     -169.1333,
      0.2
     ],
     "wrong_plus_false_lock_s": [
      21.8,
-     369.5
+     369.4667
     ],
     "wrong_s": [
-     18.5,
+     18.5333,
      258.0
     ]
    },
@@ -753,7 +788,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 194.2,
-    "min": 150.4
+    "min": 150.4,
+    "std": 17.895
    },
    "wrong_plus_false_lock_s": 172.8
   },
@@ -829,8 +865,12 @@
    },
    "id": "a0.7_e0.016_c0.766_k0.0_v0.6_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -143.1333,
+     -7.9333
+    ],
     "false_lock_s": [
-     2.7,
+     2.6667,
      120.6
     ],
     "follow_rate": [
@@ -841,17 +881,21 @@
      -0.3071,
      -0.1876
     ],
+    "wrong_minus_b1_s": [
+     -31.2667,
+     26.6667
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
      -150.0,
      -0.0
     ],
     "wrong_plus_false_lock_s": [
-     20.5,
+     20.4667,
      392.4
     ],
     "wrong_s": [
-     16.7,
-     271.9
+     16.7333,
+     271.8667
     ]
    },
    "params": {
@@ -942,7 +986,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 201.6,
-    "min": 156.0
+    "min": 156.0,
+    "std": 18.67
    },
    "wrong_plus_false_lock_s": 179.8
   },
@@ -1018,9 +1063,13 @@
    },
    "id": "a0.7_e0.016_c0.766_k0.0_v0.803_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -155.8667,
+     -7.0
+    ],
     "false_lock_s": [
-     3.5,
-     118.1
+     3.4667,
+     118.0667
     ],
     "follow_rate": [
      0.4548,
@@ -1030,17 +1079,21 @@
      -0.2885,
      -0.1585
     ],
+    "wrong_minus_b1_s": [
+     -57.6,
+     26.2
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -191.1,
-     5.3
+     -191.1333,
+     5.2667
     ],
     "wrong_plus_false_lock_s": [
-     21.7,
+     21.6667,
      358.2
     ],
     "wrong_s": [
      15.6,
-     241.1
+     241.1333
     ]
    },
    "params": {
@@ -1131,7 +1184,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 184.2,
-    "min": 150.6
+    "min": 150.6,
+    "std": 13.887
    },
    "wrong_plus_false_lock_s": 165.87
   },
@@ -1209,9 +1263,13 @@
    },
    "id": "a0.7_e0.016_c0.766_k0.0_v0.803_p8.1_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -141.32,
+     -8.92
+    ],
     "false_lock_s": [
-     1.6,
-     124.0
+     1.64,
+     124.04
     ],
     "follow_rate": [
      0.3857,
@@ -1221,17 +1279,21 @@
      -0.3549,
      -0.2166
     ],
+    "wrong_minus_b1_s": [
+     -56.24,
+     -4.4
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -189.8,
+     -189.84,
      -16.0
     ],
     "wrong_plus_false_lock_s": [
      13.4,
-     357.8
+     357.76
     ],
     "wrong_s": [
-     10.2,
-     230.5
+     10.16,
+     230.52
     ]
    },
    "params": {
@@ -1324,7 +1386,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 186.4,
-    "min": 125.8
+    "min": 125.8,
+    "std": 25.551
    },
    "wrong_plus_false_lock_s": 155.76
   },
@@ -1402,9 +1465,13 @@
    },
    "id": "a0.7_e0.016_c0.766_k0.0_v1.0_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -133.44,
+     -5.44
+    ],
     "false_lock_s": [
-     4.4,
-     131.8
+     4.44,
+     131.76
     ],
     "follow_rate": [
      0.4877,
@@ -1414,13 +1481,17 @@
      -0.2722,
      -0.1408
     ],
+    "wrong_minus_b1_s": [
+     -83.52,
+     6.08
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -196.5,
-     -6.9
+     -196.48,
+     -6.88
     ],
     "wrong_plus_false_lock_s": [
      23.4,
-     331.0
+     331.04
     ],
     "wrong_s": [
      14.2,
@@ -1528,7 +1599,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 179.8,
-    "min": 141.0
+    "min": 141.0,
+    "std": 13.288
    },
    "wrong_plus_false_lock_s": 158.08
   },
@@ -1604,6 +1676,10 @@
    },
    "id": "a0.7_e0.016_c0.766_k0.0_v1.0_p12.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -151.3333,
+     -9.0
+    ],
     "false_lock_s": [
      1.4,
      112.8
@@ -1616,17 +1692,21 @@
      -0.3792,
      -0.2324
     ],
+    "wrong_minus_b1_s": [
+     -95.3333,
+     2.5333
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -224.5,
+     -224.4667,
      -15.0
     ],
     "wrong_plus_false_lock_s": [
-     11.7,
+     11.6667,
      309.2
     ],
     "wrong_s": [
-     9.3,
-     191.1
+     9.3333,
+     191.0667
     ]
    },
    "params": {
@@ -1718,7 +1798,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 159.0,
-    "min": 120.2
+    "min": 120.2,
+    "std": 15.931
    },
    "wrong_plus_false_lock_s": 140.8
   },
@@ -1794,9 +1875,13 @@
    },
    "id": "a0.7_e0.016_c0.766_k0.0_v1.0_p2.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -147.0,
+     -8.2667
+    ],
     "false_lock_s": [
      2.4,
-     119.1
+     119.1333
     ],
     "follow_rate": [
      0.4431,
@@ -1806,17 +1891,21 @@
      -0.3164,
      -0.1753
     ],
+    "wrong_minus_b1_s": [
+     -94.4,
+     14.1333
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -222.7,
-     -2.9
+     -222.6667,
+     -2.8667
     ],
     "wrong_plus_false_lock_s": [
-     18.1,
-     307.5
+     18.0667,
+     307.5333
     ],
     "wrong_s": [
-     13.1,
-     199.1
+     13.0667,
+     199.1333
     ]
    },
    "params": {
@@ -1907,7 +1996,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 162.6,
-    "min": 130.8
+    "min": 130.8,
+    "std": 13.064
    },
    "wrong_plus_false_lock_s": 147.73
   },
@@ -1983,8 +2073,12 @@
    },
    "id": "a0.7_e0.016_c0.766_k0.0_v1.0_p4.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -148.4,
+     -8.8
+    ],
     "false_lock_s": [
-     1.9,
+     1.9333,
      117.6
     ],
     "follow_rate": [
@@ -1995,17 +2089,21 @@
      -0.3403,
      -0.1949
     ],
+    "wrong_minus_b1_s": [
+     -71.0667,
+     16.0667
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -202.1,
-     -3.3
+     -202.1333,
+     -3.2667
     ],
     "wrong_plus_false_lock_s": [
-     18.5,
-     329.9
+     18.4667,
+     329.8667
     ],
     "wrong_s": [
      14.2,
-     222.5
+     222.4667
     ]
    },
    "params": {
@@ -2096,7 +2194,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 190.2,
-    "min": 135.2
+    "min": 135.2,
+    "std": 24.054
    },
    "wrong_plus_false_lock_s": 156.6
   },
@@ -2172,6 +2271,10 @@
    },
    "id": "a0.7_e0.016_c0.766_k0.0_v1.0_p8.1_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -149.4,
+     -8.8667
+    ],
     "false_lock_s": [
      1.6,
      114.0
@@ -2184,17 +2287,21 @@
      -0.3606,
      -0.2095
     ],
+    "wrong_minus_b1_s": [
+     -99.8667,
+     5.2
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -234.5,
-     -8.7
+     -234.5333,
+     -8.6667
     ],
     "wrong_plus_false_lock_s": [
-     14.1,
-     301.3
+     14.0667,
+     301.2667
     ],
     "wrong_s": [
-     10.9,
-     189.7
+     10.9333,
+     189.6667
     ]
    },
    "params": {
@@ -2286,7 +2393,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 170.2,
-    "min": 121.2
+    "min": 121.2,
+    "std": 21.463
    },
    "wrong_plus_false_lock_s": 140.2
   },
@@ -2360,9 +2468,13 @@
    },
    "id": "a0.85_e0.016_c0.766_k0.0_v0.803_p8.1_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -153.48,
+     -8.8
+    ],
     "false_lock_s": [
-     1.8,
-     118.3
+     1.76,
+     118.32
     ],
     "follow_rate": [
      0.411,
@@ -2372,17 +2484,21 @@
      -0.3433,
      -0.1896
     ],
+    "wrong_minus_b1_s": [
+     -83.96,
+     -10.52
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -233.7,
+     -233.68,
      -20.6
     ],
     "wrong_plus_false_lock_s": [
-     13.1,
-     314.5
+     13.08,
+     314.48
     ],
     "wrong_s": [
-     10.3,
-     198.0
+     10.28,
+     197.96
     ]
    },
    "params": {
@@ -2475,7 +2591,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 155.4,
-    "min": 99.2
+    "min": 99.2,
+    "std": 20.021
    },
    "wrong_plus_false_lock_s": 136.04
   },
@@ -2549,9 +2666,13 @@
    },
    "id": "a0.85_e0.016_c0.766_k0.0_v1.0_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -179.0,
+     -5.64
+    ],
     "false_lock_s": [
-     4.2,
-     88.5
+     4.24,
+     88.52
     ],
     "follow_rate": [
      0.564,
@@ -2561,17 +2682,21 @@
      -0.1951,
      -0.0547
     ],
+    "wrong_minus_b1_s": [
+     -161.48,
+     -14.56
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -322.0,
+     -321.96,
      -23.2
     ],
     "wrong_plus_false_lock_s": [
-     14.4,
-     204.5
+     14.36,
+     204.52
     ],
     "wrong_s": [
-     8.6,
-     114.3
+     8.56,
+     114.28
     ]
    },
    "params": {
@@ -2661,7 +2786,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 110.4,
-    "min": 80.2
+    "min": 80.2,
+    "std": 12.927
    },
    "wrong_plus_false_lock_s": 94.4
   },
@@ -2733,9 +2859,13 @@
    },
    "id": "a0.8_e0.016_c0.766_k0.0_v0.2_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -152.5333,
+     -9.2667
+    ],
     "false_lock_s": [
      1.2,
-     112.9
+     112.8667
     ],
     "follow_rate": [
      0.4124,
@@ -2745,16 +2875,20 @@
      -0.335,
      -0.2123
     ],
+    "wrong_minus_b1_s": [
+     -66.7333,
+     0.4667
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -200.3,
+     -200.3333,
      -14.2
     ],
     "wrong_plus_false_lock_s": [
-     16.5,
-     337.5
+     16.4667,
+     337.4667
     ],
     "wrong_s": [
-     14.7,
+     14.6667,
      219.2
     ]
    },
@@ -2846,7 +2980,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 175.4,
-    "min": 137.8
+    "min": 137.8,
+    "std": 17.062
    },
    "wrong_plus_false_lock_s": 151.33
   },
@@ -2918,6 +3053,10 @@
    },
    "id": "a0.8_e0.016_c0.766_k0.0_v0.4_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -167.7333,
+     -8.6
+    ],
     "false_lock_s": [
      2.0,
      105.8
@@ -2930,17 +3069,21 @@
      -0.3171,
      -0.1893
     ],
+    "wrong_minus_b1_s": [
+     -78.0667,
+     -0.7333
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -236.3,
-     -11.9
+     -236.2667,
+     -11.8667
     ],
     "wrong_plus_false_lock_s": [
-     13.7,
-     316.1
+     13.7333,
+     316.0667
     ],
     "wrong_s": [
      10.2,
-     208.9
+     208.8667
     ]
    },
    "params": {
@@ -3031,7 +3174,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 166.4,
-    "min": 111.4
+    "min": 111.4,
+    "std": 22.454
    },
    "wrong_plus_false_lock_s": 138.8
   },
@@ -3103,8 +3247,12 @@
    },
    "id": "a0.8_e0.016_c0.766_k0.0_v0.6_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -162.8667,
+     -7.9333
+    ],
     "false_lock_s": [
-     2.7,
+     2.6667,
      113.0
     ],
     "follow_rate": [
@@ -3115,16 +3263,20 @@
      -0.2774,
      -0.1554
     ],
+    "wrong_minus_b1_s": [
+     -66.1333,
+     -2.2
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -224.3,
-     -13.1
+     -224.3333,
+     -13.0667
     ],
     "wrong_plus_false_lock_s": [
-     14.5,
+     14.5333,
      335.0
     ],
     "wrong_s": [
-     10.1,
+     10.0667,
      220.0
     ]
    },
@@ -3216,7 +3368,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 189.0,
-    "min": 104.8
+    "min": 104.8,
+    "std": 34.452
    },
    "wrong_plus_false_lock_s": 145.27
   },
@@ -3292,9 +3445,13 @@
    },
    "id": "a0.8_e0.016_c0.766_k0.0_v0.803_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -145.0667,
+     -5.8667
+    ],
     "false_lock_s": [
-     4.3,
-     118.7
+     4.2667,
+     118.7333
     ],
     "follow_rate": [
      0.522,
@@ -3304,16 +3461,20 @@
      -0.2404,
      -0.1052
     ],
+    "wrong_minus_b1_s": [
+     -106.7333,
+     -7.7333
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
      -231.4,
-     -18.9
+     -18.8667
     ],
     "wrong_plus_false_lock_s": [
      16.4,
-     293.1
+     293.0667
     ],
     "wrong_s": [
-     10.3,
+     10.3333,
      175.2
     ]
    },
@@ -3405,7 +3566,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 148.6,
-    "min": 121.4
+    "min": 121.4,
+    "std": 11.137
    },
    "wrong_plus_false_lock_s": 134.4
   },
@@ -3479,9 +3641,13 @@
    },
    "id": "a0.8_e0.016_c0.766_k0.0_v0.803_p8.1_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -149.56,
+     -8.92
+    ],
     "false_lock_s": [
      1.6,
-     116.1
+     116.12
     ],
     "follow_rate": [
      0.4102,
@@ -3491,8 +3657,12 @@
      -0.3535,
      -0.2002
     ],
+    "wrong_minus_b1_s": [
+     -79.8,
+     -6.48
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -219.0,
+     -219.04,
      -17.2
     ],
     "wrong_plus_false_lock_s": [
@@ -3500,8 +3670,8 @@
      321.2
     ],
     "wrong_s": [
-     12.3,
-     202.2
+     12.28,
+     202.24
     ]
    },
    "params": {
@@ -3594,7 +3764,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 170.2,
-    "min": 95.8
+    "min": 95.8,
+    "std": 26.215
    },
    "wrong_plus_false_lock_s": 142.04
   },
@@ -3672,9 +3843,13 @@
    },
    "id": "a0.8_e0.016_c0.766_k0.0_v1.0_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -159.44,
+     -5.92
+    ],
     "false_lock_s": [
-     4.8,
-     104.9
+     4.76,
+     104.88
     ],
     "follow_rate": [
      0.537,
@@ -3684,17 +3859,21 @@
      -0.2214,
      -0.0862
     ],
+    "wrong_minus_b1_s": [
+     -146.16,
+     -13.28
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
      -288.2,
-     -23.4
+     -23.36
     ],
     "wrong_plus_false_lock_s": [
-     14.7,
+     14.68,
      237.8
     ],
     "wrong_s": [
      8.8,
-     132.9
+     132.92
     ]
    },
    "params": {
@@ -3798,7 +3977,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 117.0,
-    "min": 94.4
+    "min": 94.4,
+    "std": 8.122
    },
    "wrong_plus_false_lock_s": 109.84
   },
@@ -3870,9 +4050,13 @@
    },
    "id": "a0.8_e0.016_c0.766_k0.0_v1.0_p12.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -146.5333,
+     -9.2
+    ],
     "false_lock_s": [
      1.2,
-     117.7
+     117.7333
     ],
     "follow_rate": [
      0.4046,
@@ -3882,12 +4066,16 @@
      -0.3636,
      -0.2069
     ],
+    "wrong_minus_b1_s": [
+     -94.8,
+     -3.8667
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
      -222.4,
-     -17.3
+     -17.3333
     ],
     "wrong_plus_false_lock_s": [
-     12.5,
+     12.4667,
      310.4
     ],
     "wrong_s": [
@@ -3984,7 +4172,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 151.0,
-    "min": 127.0
+    "min": 127.0,
+    "std": 9.899
    },
    "wrong_plus_false_lock_s": 140.0
   },
@@ -4060,8 +4249,12 @@
    },
    "id": "a0.8_e0.016_c0.766_k0.0_v1.0_p2.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -152.7333,
+     -8.5333
+    ],
     "false_lock_s": [
-     2.1,
+     2.1333,
      112.6
     ],
     "follow_rate": [
@@ -4072,17 +4265,21 @@
      -0.2857,
      -0.133
     ],
+    "wrong_minus_b1_s": [
+     -122.1333,
+     -6.7333
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -262.5,
-     -18.5
+     -262.4667,
+     -18.4667
     ],
     "wrong_plus_false_lock_s": [
-     13.9,
+     13.9333,
      270.8
     ],
     "wrong_s": [
-     10.7,
-     158.9
+     10.7333,
+     158.8667
     ]
    },
    "params": {
@@ -4173,7 +4370,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 144.8,
-    "min": 107.6
+    "min": 107.6,
+    "std": 15.253
    },
    "wrong_plus_false_lock_s": 125.2
   },
@@ -4249,9 +4447,13 @@
    },
    "id": "a0.8_e0.016_c0.766_k0.0_v1.0_p4.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -156.1333,
+     -8.8667
+    ],
     "false_lock_s": [
-     1.7,
-     107.5
+     1.7333,
+     107.5333
     ],
     "follow_rate": [
      0.4588,
@@ -4261,17 +4463,21 @@
      -0.3062,
      -0.1528
     ],
+    "wrong_minus_b1_s": [
+     -112.0667,
+     -7.2
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -249.3,
-     -19.7
+     -249.3333,
+     -19.7333
     ],
     "wrong_plus_false_lock_s": [
-     15.3,
-     272.1
+     15.2667,
+     272.1333
     ],
     "wrong_s": [
      12.2,
-     168.5
+     168.4667
     ]
    },
    "params": {
@@ -4362,7 +4568,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 139.6,
-    "min": 104.8
+    "min": 104.8,
+    "std": 15.786
    },
    "wrong_plus_false_lock_s": 127.07
   },
@@ -4434,8 +4641,12 @@
    },
    "id": "a0.8_e0.016_c0.766_k0.0_v1.0_p8.1_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -150.4667,
+     -8.9333
+    ],
     "false_lock_s": [
-     1.5,
+     1.5333,
      114.4
     ],
     "follow_rate": [
@@ -4446,6 +4657,10 @@
      -0.3418,
      -0.18
     ],
+    "wrong_minus_b1_s": [
+     -111.0667,
+     -7.1333
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
      -247.2,
      -17.2
@@ -4455,8 +4670,8 @@
      289.4
     ],
     "wrong_s": [
-     11.3,
-     171.5
+     11.3333,
+     171.5333
     ]
    },
    "params": {
@@ -4548,7 +4763,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 154.6,
-    "min": 105.2
+    "min": 105.2,
+    "std": 20.172
    },
    "wrong_plus_false_lock_s": 129.6
   },
@@ -4622,9 +4838,13 @@
    },
    "id": "a0.93_e0.016_c0.55_k0.0_v1.0_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -195.56,
+     -8.04
+    ],
     "false_lock_s": [
-     2.3,
-     68.6
+     2.32,
+     68.56
     ],
     "follow_rate": [
      0.5804,
@@ -4634,17 +4854,21 @@
      -0.1833,
      -0.0241
     ],
+    "wrong_minus_b1_s": [
+     -191.2,
+     -16.64
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -373.4,
-     -27.6
+     -373.36,
+     -27.56
     ],
     "wrong_plus_false_lock_s": [
      10.6,
-     155.6
+     155.56
     ],
     "wrong_s": [
-     7.2,
-     87.2
+     7.16,
+     87.24
     ]
    },
    "params": {
@@ -4734,7 +4958,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 89.2,
-    "min": 53.0
+    "min": 53.0,
+    "std": 11.822
    },
    "wrong_plus_false_lock_s": 70.84
   },
@@ -4812,8 +5037,12 @@
    },
    "id": "a0.93_e0.016_c0.65_k0.0_v1.0_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -201.84,
+     -7.32
+    ],
     "false_lock_s": [
-     3.1,
+     3.12,
      64.0
     ],
     "follow_rate": [
@@ -4824,17 +5053,21 @@
      -0.1717,
      -0.0019
     ],
+    "wrong_minus_b1_s": [
+     -204.76,
+     -16.92
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -390.9,
-     -26.8
+     -390.92,
+     -26.76
     ],
     "wrong_plus_false_lock_s": [
-     11.5,
-     133.9
+     11.48,
+     133.88
     ],
     "wrong_s": [
-     7.0,
-     70.6
+     7.04,
+     70.64
     ]
    },
    "params": {
@@ -4924,7 +5157,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 73.4,
-    "min": 57.4
+    "min": 57.4,
+    "std": 5.896
    },
    "wrong_plus_false_lock_s": 63.88
   },
@@ -4998,6 +5232,10 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.0_p8.1_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -172.4,
+     -9.4
+    ],
     "false_lock_s": [
      1.0,
      91.4
@@ -5009,6 +5247,10 @@
     "follow_rate_minus_b1": [
      -0.4204,
      -0.2723
+    ],
+    "wrong_minus_b1_s": [
+     -101.2,
+     25.0
     ],
     "wrong_plus_false_lock_minus_b1_s": [
      -237.2,
@@ -5106,7 +5348,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 138.6,
-    "min": 138.6
+    "min": 138.6,
+    "std": 0.0
    },
    "wrong_plus_false_lock_s": 138.6
   },
@@ -5184,9 +5427,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.2_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -175.96,
+     -8.96
+    ],
     "false_lock_s": [
-     1.5,
-     88.3
+     1.48,
+     88.32
     ],
     "follow_rate": [
      0.4481,
@@ -5196,17 +5443,21 @@
      -0.3007,
      -0.1824
     ],
+    "wrong_minus_b1_s": [
+     -111.0,
+     -7.92
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -266.3,
-     -21.0
+     -266.32,
+     -21.04
     ],
     "wrong_plus_false_lock_s": [
-     13.3,
+     13.32,
      256.2
     ],
     "wrong_s": [
-     10.9,
-     170.9
+     10.88,
+     170.88
     ]
    },
    "params": {
@@ -5311,7 +5562,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 152.4,
-    "min": 87.8
+    "min": 87.8,
+    "std": 20.95
    },
    "wrong_plus_false_lock_s": 118.92
   },
@@ -5387,9 +5639,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.2_p12.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -165.8667,
+     -9.0667
+    ],
     "false_lock_s": [
-     1.3,
-     108.3
+     1.3333,
+     108.2667
     ],
     "follow_rate": [
      0.3745,
@@ -5399,17 +5655,21 @@
      -0.3776,
      -0.2425
     ],
+    "wrong_minus_b1_s": [
+     -90.8,
+     -0.4667
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -246.9,
+     -246.8667,
      -12.6
     ],
     "wrong_plus_false_lock_s": [
-     7.9,
-     305.7
+     7.9333,
+     305.7333
     ],
     "wrong_s": [
      5.4,
-     197.7
+     197.7333
     ]
    },
    "params": {
@@ -5502,7 +5762,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 145.0,
-    "min": 124.0
+    "min": 124.0,
+    "std": 8.595
    },
    "wrong_plus_false_lock_s": 134.07
   },
@@ -5574,9 +5835,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.2_p2.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -178.3333,
+     -8.8667
+    ],
     "false_lock_s": [
-     1.5,
-     85.9
+     1.5333,
+     85.9333
     ],
     "follow_rate": [
      0.4286,
@@ -5586,13 +5851,17 @@
      -0.3278,
      -0.2009
     ],
+    "wrong_minus_b1_s": [
+     -119.2667,
+     -6.0
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -272.7,
-     -19.1
+     -272.7333,
+     -19.1333
     ],
     "wrong_plus_false_lock_s": [
-     14.5,
-     249.5
+     14.4667,
+     249.5333
     ],
     "wrong_s": [
      12.4,
@@ -5688,7 +5957,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 132.4,
-    "min": 95.6
+    "min": 95.6,
+    "std": 15.746
    },
    "wrong_plus_false_lock_s": 117.33
   },
@@ -5760,6 +6030,10 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.2_p4.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -169.0,
+     -9.0
+    ],
     "false_lock_s": [
      1.4,
      95.0
@@ -5772,17 +6046,21 @@
      -0.342,
      -0.2134
     ],
+    "wrong_minus_b1_s": [
+     -109.6,
+     -4.1333
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -255.1,
+     -255.0667,
      -17.4
     ],
     "wrong_plus_false_lock_s": [
-     13.7,
+     13.6667,
      268.4
     ],
     "wrong_s": [
-     11.7,
-     174.1
+     11.7333,
+     174.0667
     ]
    },
    "params": {
@@ -5874,7 +6152,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 141.6,
-    "min": 103.0
+    "min": 103.0,
+    "std": 16.462
    },
    "wrong_plus_false_lock_s": 125.67
   },
@@ -5952,9 +6231,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.2_p8.1_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -155.16,
+     -9.12
+    ],
     "false_lock_s": [
-     1.3,
-     113.0
+     1.28,
+     112.96
     ],
     "follow_rate": [
      0.3794,
@@ -5964,17 +6247,21 @@
      -0.3687,
      -0.2357
     ],
+    "wrong_minus_b1_s": [
+     -76.76,
+     -0.64
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -206.8,
-     -17.6
+     -206.76,
+     -17.64
     ],
     "wrong_plus_false_lock_s": [
-     11.4,
-     329.0
+     11.44,
+     329.04
     ],
     "wrong_s": [
-     9.6,
-     209.7
+     9.56,
+     209.68
     ]
    },
    "params": {
@@ -6074,7 +6361,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 180.2,
-    "min": 121.2
+    "min": 121.2,
+    "std": 20.02
    },
    "wrong_plus_false_lock_s": 146.36
   },
@@ -6148,8 +6436,12 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.4_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -181.92,
+     -8.76
+    ],
     "false_lock_s": [
-     1.6,
+     1.64,
      83.0
     ],
     "follow_rate": [
@@ -6160,17 +6452,21 @@
      -0.249,
      -0.1303
     ],
+    "wrong_minus_b1_s": [
+     -143.0,
+     -13.68
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -304.8,
-     -27.0
+     -304.84,
+     -26.96
     ],
     "wrong_plus_false_lock_s": [
-     10.7,
-     217.0
+     10.72,
+     216.96
     ],
     "wrong_s": [
-     8.0,
-     134.7
+     8.04,
+     134.68
     ]
    },
    "params": {
@@ -6275,7 +6571,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 119.4,
-    "min": 56.8
+    "min": 56.8,
+    "std": 22.283
    },
    "wrong_plus_false_lock_s": 99.0
   },
@@ -6351,8 +6648,12 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.4_p12.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -160.9333,
+     -9.1333
+    ],
     "false_lock_s": [
-     1.3,
+     1.2667,
      103.6
     ],
     "follow_rate": [
@@ -6363,17 +6664,21 @@
      -0.3773,
      -0.2317
     ],
+    "wrong_minus_b1_s": [
+     -75.4667,
+     7.0
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -212.9,
-     -13.5
+     -212.9333,
+     -13.4667
     ],
     "wrong_plus_false_lock_s": [
      10.2,
-     326.1
+     326.0667
     ],
     "wrong_s": [
      8.2,
-     213.5
+     213.4667
     ]
    },
    "params": {
@@ -6466,7 +6771,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 166.4,
-    "min": 123.8
+    "min": 123.8,
+    "std": 17.438
    },
    "wrong_plus_false_lock_s": 146.0
   },
@@ -6538,9 +6844,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.4_p2.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -171.4,
+     -8.1333
+    ],
     "false_lock_s": [
-     2.7,
-     92.3
+     2.6667,
+     92.3333
     ],
     "follow_rate": [
      0.4605,
@@ -6550,17 +6860,21 @@
      -0.3041,
      -0.1707
     ],
+    "wrong_minus_b1_s": [
+     -140.8667,
+     -10.3333
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -293.1,
+     -293.0667,
      -22.2
     ],
     "wrong_plus_false_lock_s": [
-     13.7,
-     232.9
+     13.7333,
+     232.8667
     ],
     "wrong_s": [
-     10.3,
-     141.5
+     10.2667,
+     141.4667
     ]
    },
    "params": {
@@ -6652,7 +6966,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 138.4,
-    "min": 68.2
+    "min": 68.2,
+    "std": 29.378
    },
    "wrong_plus_false_lock_s": 107.87
   },
@@ -6724,8 +7039,12 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.4_p4.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -166.2667,
+     -8.2
+    ],
     "false_lock_s": [
-     2.5,
+     2.5333,
      97.4
     ],
     "follow_rate": [
@@ -6736,16 +7055,20 @@
      -0.3284,
      -0.1889
     ],
+    "wrong_minus_b1_s": [
+     -130.0,
+     -6.4
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -279.1,
-     -16.5
+     -279.0667,
+     -16.4667
     ],
     "wrong_plus_false_lock_s": [
-     16.1,
-     244.9
+     16.1333,
+     244.8667
     ],
     "wrong_s": [
-     12.7,
+     12.7333,
      151.0
     ]
    },
@@ -6838,7 +7161,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 150.4,
-    "min": 67.2
+    "min": 67.2,
+    "std": 35.861
    },
    "wrong_plus_false_lock_s": 116.93
   },
@@ -6916,9 +7240,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.4_p8.1_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -165.24,
+     -9.04
+    ],
     "false_lock_s": [
-     1.4,
-     98.8
+     1.36,
+     98.76
     ],
     "follow_rate": [
      0.3989,
@@ -6927,6 +7255,10 @@
     "follow_rate_minus_b1": [
      -0.3511,
      -0.2069
+    ],
+    "wrong_minus_b1_s": [
+     -94.48,
+     -6.52
     ],
     "wrong_plus_false_lock_minus_b1_s": [
      -249.2,
@@ -6937,8 +7269,8 @@
      290.6
     ],
     "wrong_s": [
-     10.2,
-     188.8
+     10.24,
+     188.84
     ]
    },
    "params": {
@@ -7038,7 +7370,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 164.6,
-    "min": 107.6
+    "min": 107.6,
+    "std": 19.219
    },
    "wrong_plus_false_lock_s": 129.28
   },
@@ -7112,8 +7445,12 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.5_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -190.12,
+     -8.24
+    ],
     "false_lock_s": [
-     2.0,
+     2.04,
      74.4
     ],
     "follow_rate": [
@@ -7124,17 +7461,21 @@
      -0.2296,
      -0.121
     ],
+    "wrong_minus_b1_s": [
+     -153.12,
+     -15.44
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -325.6,
-     -28.5
+     -325.56,
+     -28.48
     ],
     "wrong_plus_false_lock_s": [
-     10.5,
-     198.0
+     10.52,
+     198.04
     ],
     "wrong_s": [
-     7.2,
-     124.3
+     7.16,
+     124.32
     ]
    },
    "params": {
@@ -7225,7 +7566,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 115.0,
-    "min": 78.8
+    "min": 78.8,
+    "std": 13.32
    },
    "wrong_plus_false_lock_s": 89.16
   },
@@ -7303,9 +7645,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.5_p8.1_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -175.36,
+     -9.04
+    ],
     "false_lock_s": [
-     1.4,
-     90.1
+     1.44,
+     90.12
     ],
     "follow_rate": [
      0.4055,
@@ -7315,17 +7661,21 @@
      -0.3377,
      -0.2002
     ],
+    "wrong_minus_b1_s": [
+     -106.12,
+     -7.16
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -275.3,
-     -17.2
+     -275.32,
+     -17.24
     ],
     "wrong_plus_false_lock_s": [
-     12.9,
-     268.1
+     12.92,
+     268.12
     ],
     "wrong_s": [
-     10.8,
-     177.0
+     10.76,
+     176.96
     ]
    },
    "params": {
@@ -7418,7 +7768,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 148.4,
-    "min": 91.2
+    "min": 91.2,
+    "std": 19.509
    },
    "wrong_plus_false_lock_s": 118.92
   },
@@ -7492,9 +7843,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.6_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -192.56,
+     -7.8
+    ],
     "false_lock_s": [
-     2.5,
-     71.5
+     2.48,
+     71.48
     ],
     "follow_rate": [
      0.545,
@@ -7504,17 +7859,21 @@
      -0.2035,
      -0.087
     ],
+    "wrong_minus_b1_s": [
+     -158.64,
+     -16.28
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
      -334.8,
-     -27.2
+     -27.16
     ],
     "wrong_plus_false_lock_s": [
-     10.9,
-     190.3
+     10.92,
+     190.32
     ],
     "wrong_s": [
      7.0,
-     118.6
+     118.64
     ]
    },
    "params": {
@@ -7619,7 +7978,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 108.0,
-    "min": 72.0
+    "min": 72.0,
+    "std": 12.194
    },
    "wrong_plus_false_lock_s": 86.0
   },
@@ -7695,9 +8055,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.6_p12.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -163.2667,
+     -9.0667
+    ],
     "false_lock_s": [
-     1.3,
-     104.5
+     1.3333,
+     104.4667
     ],
     "follow_rate": [
      0.3948,
@@ -7707,17 +8071,21 @@
      -0.3617,
      -0.2212
     ],
+    "wrong_minus_b1_s": [
+     -72.8667,
+     -2.4667
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
      -217.6,
      -16.4
     ],
     "wrong_plus_false_lock_s": [
-     12.3,
-     324.5
+     12.2667,
+     324.4667
     ],
     "wrong_s": [
      10.2,
-     212.9
+     212.9333
     ]
    },
    "params": {
@@ -7810,7 +8178,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 174.4,
-    "min": 116.4
+    "min": 116.4,
+    "std": 23.962
    },
    "wrong_plus_false_lock_s": 142.8
   },
@@ -7882,9 +8251,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.6_p2.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -185.1333,
+     -8.4
+    ],
     "false_lock_s": [
-     2.1,
-     84.1
+     2.0667,
+     84.1333
     ],
     "follow_rate": [
      0.479,
@@ -7894,13 +8267,17 @@
      -0.2738,
      -0.1435
     ],
+    "wrong_minus_b1_s": [
+     -137.8,
+     -15.6667
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
      -314.8,
      -25.8
     ],
     "wrong_plus_false_lock_s": [
-     11.5,
-     224.7
+     11.5333,
+     224.6667
     ],
     "wrong_s": [
      8.2,
@@ -7996,7 +8373,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 115.8,
-    "min": 75.2
+    "min": 75.2,
+    "std": 16.735
    },
    "wrong_plus_false_lock_s": 97.13
   },
@@ -8068,9 +8446,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.6_p4.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -180.4,
+     -8.9333
+    ],
     "false_lock_s": [
-     1.5,
-     88.7
+     1.5333,
+     88.6667
     ],
     "follow_rate": [
      0.4444,
@@ -8080,17 +8462,21 @@
      -0.3057,
      -0.1691
     ],
+    "wrong_minus_b1_s": [
+     -123.4667,
+     -12.9333
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -296.3,
-     -22.9
+     -296.2667,
+     -22.9333
     ],
     "wrong_plus_false_lock_s": [
-     12.3,
-     244.9
+     12.3333,
+     244.9333
     ],
     "wrong_s": [
-     10.3,
-     156.7
+     10.3333,
+     156.7333
     ]
    },
    "params": {
@@ -8182,7 +8568,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 128.2,
-    "min": 81.0
+    "min": 81.0,
+    "std": 19.425
    },
    "wrong_plus_false_lock_s": 106.33
   },
@@ -8256,9 +8643,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.6_p8.1_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -169.84,
+     -9.08
+    ],
     "false_lock_s": [
      1.4,
-     94.1
+     94.12
     ],
     "follow_rate": [
      0.4148,
@@ -8268,17 +8659,21 @@
      -0.3395,
      -0.1986
     ],
+    "wrong_minus_b1_s": [
+     -103.08,
+     -7.92
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
      -263.0,
-     -18.2
+     -18.24
     ],
     "wrong_plus_false_lock_s": [
-     13.6,
+     13.64,
      276.2
     ],
     "wrong_s": [
-     11.4,
-     179.4
+     11.44,
+     179.36
     ]
    },
    "params": {
@@ -8378,7 +8773,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 143.6,
-    "min": 92.4
+    "min": 92.4,
+    "std": 19.154
    },
    "wrong_plus_false_lock_s": 122.88
   },
@@ -8452,9 +8848,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.7_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -201.44,
+     -7.56
+    ],
     "false_lock_s": [
-     2.9,
-     68.0
+     2.88,
+     68.04
     ],
     "follow_rate": [
      0.5531,
@@ -8464,17 +8864,21 @@
      -0.1982,
      -0.0732
     ],
+    "wrong_minus_b1_s": [
+     -178.6,
+     -17.24
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -366.8,
-     -28.2
+     -366.84,
+     -28.16
     ],
     "wrong_plus_false_lock_s": [
-     10.3,
+     10.28,
      165.8
     ],
     "wrong_s": [
-     6.0,
-     99.4
+     6.04,
+     99.44
     ]
    },
    "params": {
@@ -8565,7 +8969,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 105.4,
-    "min": 57.8
+    "min": 57.8,
+    "std": 16.757
    },
    "wrong_plus_false_lock_s": 74.2
   },
@@ -8639,9 +9044,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.7_p8.1_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -171.56,
+     -8.8
+    ],
     "false_lock_s": [
-     1.7,
-     92.5
+     1.72,
+     92.52
     ],
     "follow_rate": [
      0.4224,
@@ -8651,16 +9060,20 @@
      -0.3359,
      -0.182
     ],
+    "wrong_minus_b1_s": [
+     -128.12,
+     -6.44
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -287.5,
-     -16.2
+     -287.52,
+     -16.16
     ],
     "wrong_plus_false_lock_s": [
-     14.3,
-     247.0
+     14.28,
+     247.04
     ],
     "wrong_s": [
-     11.4,
+     11.44,
      154.6
     ]
    },
@@ -8754,7 +9167,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 129.6,
-    "min": 82.4
+    "min": 82.4,
+    "std": 16.504
    },
    "wrong_plus_false_lock_s": 113.36
   },
@@ -8832,9 +9246,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.803_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -193.8,
+     -6.76
+    ],
     "false_lock_s": [
      3.4,
-     70.0
+     69.96
     ],
     "follow_rate": [
      0.5695,
@@ -8844,17 +9262,21 @@
      -0.1906,
      -0.0459
     ],
+    "wrong_minus_b1_s": [
+     -187.52,
+     -16.72
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
      -364.0,
-     -25.7
+     -25.72
     ],
     "wrong_plus_false_lock_s": [
      12.2,
-     158.7
+     158.68
     ],
     "wrong_s": [
      7.0,
-     88.7
+     88.72
     ]
    },
    "params": {
@@ -8964,7 +9386,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 85.8,
-    "min": 66.6
+    "min": 66.6,
+    "std": 6.802
    },
    "wrong_plus_false_lock_s": 74.36
   },
@@ -9042,9 +9465,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.803_p1.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -187.12,
+     -7.36
+    ],
     "false_lock_s": [
      2.4,
-     78.4
+     78.36
     ],
     "follow_rate": [
      0.5274,
@@ -9054,17 +9481,21 @@
      -0.2343,
      -0.0828
     ],
+    "wrong_minus_b1_s": [
+     -174.64,
+     -17.04
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -345.6,
-     -27.2
+     -345.64,
+     -27.24
     ],
     "wrong_plus_false_lock_s": [
      10.6,
-     177.7
+     177.72
     ],
     "wrong_s": [
-     6.3,
-     102.5
+     6.32,
+     102.52
     ]
    },
    "params": {
@@ -9156,7 +9587,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 93.0,
-    "min": 67.0
+    "min": 67.0,
+    "std": 8.746
    },
    "wrong_plus_false_lock_s": 81.76
   },
@@ -9234,8 +9666,12 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.803_p12.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -162.56,
+     -9.0
+    ],
     "false_lock_s": [
-     1.6,
+     1.56,
      101.0
     ],
     "follow_rate": [
@@ -9246,17 +9682,21 @@
      -0.3536,
      -0.1995
     ],
+    "wrong_minus_b1_s": [
+     -100.92,
+     -7.4
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
      -249.4,
      -19.2
     ],
     "wrong_plus_false_lock_s": [
-     13.1,
-     281.0
+     13.08,
+     281.04
     ],
     "wrong_s": [
      10.6,
-     180.6
+     180.64
     ]
    },
    "params": {
@@ -9356,7 +9796,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 152.0,
-    "min": 106.4
+    "min": 106.4,
+    "std": 15.362
    },
    "wrong_plus_false_lock_s": 127.88
   },
@@ -9430,8 +9871,12 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.803_p16.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -158.08,
+     -9.0
+    ],
     "false_lock_s": [
-     1.5,
+     1.52,
      107.2
     ],
     "follow_rate": [
@@ -9442,6 +9887,10 @@
      -0.3692,
      -0.2243
     ],
+    "wrong_minus_b1_s": [
+     -92.4,
+     -8.44
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
      -237.2,
      -19.2
@@ -9451,8 +9900,8 @@
      305.0
     ],
     "wrong_s": [
-     7.5,
-     190.3
+     7.48,
+     190.32
     ]
    },
    "params": {
@@ -9545,7 +9994,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 158.4,
-    "min": 107.8
+    "min": 107.8,
+    "std": 19.652
    },
    "wrong_plus_false_lock_s": 132.72
   },
@@ -9619,9 +10069,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.803_p2.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -187.24,
+     -8.2
+    ],
     "false_lock_s": [
-     1.8,
-     78.4
+     1.76,
+     78.44
     ],
     "follow_rate": [
      0.5092,
@@ -9631,16 +10085,20 @@
      -0.2545,
      -0.1004
     ],
+    "wrong_minus_b1_s": [
+     -170.32,
+     -15.84
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
      -342.0,
      -26.6
     ],
     "wrong_plus_false_lock_s": [
-     11.3,
-     181.3
+     11.32,
+     181.28
     ],
     "wrong_s": [
-     7.9,
+     7.88,
      106.6
     ]
    },
@@ -9740,7 +10198,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 98.4,
-    "min": 70.6
+    "min": 70.6,
+    "std": 10.394
    },
    "wrong_plus_false_lock_s": 83.72
   },
@@ -9814,9 +10273,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.803_p4.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -182.44,
+     -8.64
+    ],
     "false_lock_s": [
-     1.8,
-     83.5
+     1.76,
+     83.48
     ],
     "follow_rate": [
      0.4777,
@@ -9826,17 +10289,21 @@
      -0.2867,
      -0.1315
     ],
+    "wrong_minus_b1_s": [
+     -156.36,
+     -14.16
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -323.4,
+     -323.44,
      -24.4
     ],
     "wrong_plus_false_lock_s": [
-     12.1,
-     197.6
+     12.12,
+     197.56
     ],
     "wrong_s": [
-     9.2,
-     122.1
+     9.24,
+     122.12
     ]
    },
    "params": {
@@ -9935,7 +10402,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 109.2,
-    "min": 78.2
+    "min": 78.2,
+    "std": 10.847
    },
    "wrong_plus_false_lock_s": 92.0
   },
@@ -10009,9 +10477,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.803_p8.1_r1.0_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -162.76,
+     -9.04
+    ],
     "false_lock_s": [
-     1.4,
-     101.9
+     1.36,
+     101.88
     ],
     "follow_rate": [
      0.4216,
@@ -10021,17 +10493,21 @@
      -0.3403,
      -0.1687
     ],
+    "wrong_minus_b1_s": [
+     -130.88,
+     -11.08
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
      -277.6,
-     -21.7
+     -21.72
     ],
     "wrong_plus_false_lock_s": [
-     10.6,
-     248.2
+     10.56,
+     248.24
     ],
     "wrong_s": [
-     8.4,
-     149.6
+     8.36,
+     149.56
     ]
    },
    "params": {
@@ -10123,7 +10599,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 119.6,
-    "min": 99.8
+    "min": 99.8,
+    "std": 7.043
    },
    "wrong_plus_false_lock_s": 113.6
   },
@@ -10197,8 +10674,12 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.803_p8.1_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -165.72,
+     -8.84
+    ],
     "false_lock_s": [
-     1.7,
+     1.72,
      98.6
     ],
     "follow_rate": [
@@ -10209,17 +10690,21 @@
      -0.3297,
      -0.1611
     ],
+    "wrong_minus_b1_s": [
+     -127.56,
+     -10.92
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -282.2,
-     -21.8
+     -282.24,
+     -21.76
     ],
     "wrong_plus_false_lock_s": [
-     13.6,
-     250.9
+     13.64,
+     250.92
     ],
     "wrong_s": [
      10.6,
-     152.2
+     152.16
     ]
    },
    "params": {
@@ -10329,7 +10814,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 133.8,
-    "min": 84.0
+    "min": 84.0,
+    "std": 16.592
    },
    "wrong_plus_false_lock_s": 112.56
   },
@@ -10403,9 +10889,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.803_p8.1_r2.1235_queue",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -179.84,
+     -9.28
+    ],
     "false_lock_s": [
-     1.1,
-     84.4
+     1.12,
+     84.36
     ],
     "follow_rate": [
      0.3789,
@@ -10415,17 +10905,21 @@
      -0.376,
      -0.2367
     ],
+    "wrong_minus_b1_s": [
+     -118.24,
+     2.4
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -279.1,
-     -13.4
+     -279.08,
+     -13.44
     ],
     "wrong_plus_false_lock_s": [
-     7.3,
-     251.9
+     7.28,
+     251.88
     ],
     "wrong_s": [
      5.0,
-     172.1
+     172.08
     ]
    },
    "params": {
@@ -10518,7 +11012,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 142.6,
-    "min": 108.6
+    "min": 108.6,
+    "std": 12.271
    },
    "wrong_plus_false_lock_s": 118.72
   },
@@ -10592,9 +11087,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.803_p8.1_r4.0_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -163.8,
+     -8.84
+    ],
     "false_lock_s": [
-     1.8,
-     100.3
+     1.76,
+     100.28
     ],
     "follow_rate": [
      0.4384,
@@ -10604,17 +11103,21 @@
      -0.3156,
      -0.1618
     ],
+    "wrong_minus_b1_s": [
+     -132.52,
+     -13.0
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -289.1,
-     -23.3
+     -289.12,
+     -23.32
     ],
     "wrong_plus_false_lock_s": [
-     13.3,
-     241.1
+     13.32,
+     241.12
     ],
     "wrong_s": [
-     10.3,
-     146.5
+     10.32,
+     146.52
     ]
    },
    "params": {
@@ -10707,7 +11210,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 142.4,
-    "min": 84.2
+    "min": 84.2,
+    "std": 18.842
    },
    "wrong_plus_false_lock_s": 108.72
   },
@@ -10781,8 +11285,12 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.9_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -190.64,
+     -6.44
+    ],
     "false_lock_s": [
-     4.0,
+     3.96,
      73.2
     ],
     "follow_rate": [
@@ -10793,17 +11301,21 @@
      -0.1727,
      -0.0273
     ],
+    "wrong_minus_b1_s": [
+     -188.8,
+     -17.2
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -362.8,
-     -26.1
+     -362.84,
+     -26.12
     ],
     "wrong_plus_false_lock_s": [
-     11.8,
+     11.84,
      159.2
     ],
     "wrong_s": [
-     6.5,
-     87.3
+     6.52,
+     87.28
     ]
    },
    "params": {
@@ -10894,7 +11406,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 90.4,
-    "min": 63.2
+    "min": 63.2,
+    "std": 10.161
    },
    "wrong_plus_false_lock_s": 74.88
   },
@@ -10968,6 +11481,10 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v0.9_p8.1_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -163.12,
+     -8.88
+    ],
     "false_lock_s": [
      1.6,
      100.6
@@ -10980,17 +11497,21 @@
      -0.3306,
      -0.162
     ],
+    "wrong_minus_b1_s": [
+     -117.2,
+     -10.56
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -271.1,
-     -21.9
+     -271.08,
+     -21.88
     ],
     "wrong_plus_false_lock_s": [
-     13.7,
-     262.0
+     13.72,
+     262.04
     ],
     "wrong_s": [
-     10.9,
-     162.6
+     10.88,
+     162.64
     ]
    },
    "params": {
@@ -11083,7 +11604,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 136.6,
-    "min": 96.0
+    "min": 96.0,
+    "std": 14.004
    },
    "wrong_plus_false_lock_s": 117.32
   },
@@ -11161,9 +11683,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v1.0_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -197.04,
+     -6.72
+    ],
     "false_lock_s": [
-     3.8,
-     69.0
+     3.76,
+     69.04
     ],
     "follow_rate": [
      0.591,
@@ -11173,17 +11699,21 @@
      -0.1702,
      -0.0132
     ],
+    "wrong_minus_b1_s": [
+     -191.16,
+     -16.88
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -372.2,
-     -25.9
+     -372.24,
+     -25.92
     ],
     "wrong_plus_false_lock_s": [
-     12.2,
-     152.8
+     12.24,
+     152.76
     ],
     "wrong_s": [
-     6.9,
-     85.9
+     6.88,
+     85.92
     ]
    },
    "params": {
@@ -11319,7 +11849,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 90.8,
-    "min": 61.8
+    "min": 61.8,
+    "std": 10.585
    },
    "wrong_plus_false_lock_s": 71.6
   },
@@ -11393,9 +11924,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v1.0_p0.0_r2.1235_queue",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -180.2,
+     -8.04
+    ],
     "false_lock_s": [
-     1.5,
-     87.5
+     1.52,
+     87.52
     ],
     "follow_rate": [
      0.4207,
@@ -11405,17 +11940,21 @@
      -0.3453,
      -0.1946
     ],
+    "wrong_minus_b1_s": [
+     -120.56,
+     -0.96
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -280.8,
-     -12.5
+     -280.84,
+     -12.52
     ],
     "wrong_plus_false_lock_s": [
-     10.0,
-     254.2
+     10.04,
+     254.16
     ],
     "wrong_s": [
-     6.0,
-     169.0
+     5.96,
+     169.04
     ]
    },
    "params": {
@@ -11507,7 +12046,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 129.4,
-    "min": 111.6
+    "min": 111.6,
+    "std": 6.507
    },
    "wrong_plus_false_lock_s": 117.64
   },
@@ -11581,6 +12121,10 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v1.0_p1.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -189.6,
+     -6.88
+    ],
     "false_lock_s": [
      3.0,
      75.2
@@ -11593,17 +12137,21 @@
      -0.2248,
      -0.0577
     ],
+    "wrong_minus_b1_s": [
+     -183.12,
+     -17.12
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -357.0,
+     -356.96,
      -27.4
     ],
     "wrong_plus_false_lock_s": [
-     10.6,
-     166.5
+     10.56,
+     166.48
     ],
     "wrong_s": [
-     5.9,
-     92.2
+     5.92,
+     92.16
     ]
    },
    "params": {
@@ -11694,7 +12242,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 106.6,
-    "min": 58.6
+    "min": 58.6,
+    "std": 16.878
    },
    "wrong_plus_false_lock_s": 76.8
   },
@@ -11772,9 +12321,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v1.0_p12.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -157.32,
+     -9.0
+    ],
     "false_lock_s": [
      1.4,
-     108.4
+     108.44
     ],
     "follow_rate": [
      0.416,
@@ -11784,17 +12337,21 @@
      -0.3485,
      -0.1868
     ],
+    "wrong_minus_b1_s": [
+     -114.36,
+     -9.48
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
      -254.8,
      -22.0
     ],
     "wrong_plus_false_lock_s": [
-     12.5,
-     278.5
+     12.52,
+     278.48
     ],
     "wrong_s": [
-     10.4,
-     166.5
+     10.36,
+     166.52
     ]
    },
    "params": {
@@ -11900,7 +12457,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 141.8,
-    "min": 102.2
+    "min": 102.2,
+    "std": 14.392
    },
    "wrong_plus_false_lock_s": 124.2
   },
@@ -11978,9 +12536,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v1.0_p16.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -157.36,
+     -9.0
+    ],
     "false_lock_s": [
      1.4,
-     110.5
+     110.48
     ],
     "follow_rate": [
      0.4016,
@@ -11990,17 +12552,21 @@
      -0.3622,
      -0.2092
     ],
+    "wrong_minus_b1_s": [
+     -112.08,
+     -11.28
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -252.3,
-     -22.7
+     -252.28,
+     -22.68
     ],
     "wrong_plus_false_lock_s": [
-     10.8,
-     283.5
+     10.84,
+     283.48
     ],
     "wrong_s": [
-     8.3,
-     168.8
+     8.32,
+     168.84
     ]
    },
    "params": {
@@ -12092,7 +12658,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 138.4,
-    "min": 110.4
+    "min": 110.4,
+    "std": 10.269
    },
    "wrong_plus_false_lock_s": 124.6
   },
@@ -12166,9 +12733,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v1.0_p2.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -191.08,
+     -7.92
+    ],
     "false_lock_s": [
-     2.0,
-     72.8
+     2.04,
+     72.84
     ],
     "follow_rate": [
      0.5201,
@@ -12178,17 +12749,21 @@
      -0.2426,
      -0.0794
     ],
+    "wrong_minus_b1_s": [
+     -175.24,
+     -16.16
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -351.7,
-     -26.0
+     -351.72,
+     -26.04
     ],
     "wrong_plus_false_lock_s": [
-     11.0,
-     174.0
+     10.96,
+     174.04
     ],
     "wrong_s": [
-     7.6,
-     102.5
+     7.56,
+     102.48
     ]
    },
    "params": {
@@ -12293,7 +12868,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 96.4,
-    "min": 67.0
+    "min": 67.0,
+    "std": 10.736
    },
    "wrong_plus_false_lock_s": 79.48
   },
@@ -12367,9 +12943,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v1.0_p4.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -178.44,
+     -8.68
+    ],
     "false_lock_s": [
-     1.4,
-     87.7
+     1.36,
+     87.68
     ],
     "follow_rate": [
      0.4827,
@@ -12379,17 +12959,21 @@
      -0.2863,
      -0.1137
     ],
+    "wrong_minus_b1_s": [
+     -153.8,
+     -12.84
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -318.2,
-     -23.8
+     -318.16,
+     -23.76
     ],
     "wrong_plus_false_lock_s": [
-     12.6,
-     207.7
+     12.64,
+     207.72
     ],
     "wrong_s": [
-     10.2,
-     122.5
+     10.16,
+     122.52
     ]
    },
    "params": {
@@ -12494,7 +13078,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 110.4,
-    "min": 89.2
+    "min": 89.2,
+    "std": 7.367
    },
    "wrong_plus_false_lock_s": 96.2
   },
@@ -12568,9 +13153,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.0_v1.0_p8.1_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -164.76,
+     -9.24
+    ],
     "false_lock_s": [
-     1.3,
-     99.7
+     1.32,
+     99.68
     ],
     "follow_rate": [
      0.4404,
@@ -12580,17 +13169,21 @@
      -0.3308,
      -0.1575
     ],
+    "wrong_minus_b1_s": [
+     -132.8,
+     -10.36
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -287.4,
-     -21.3
+     -287.44,
+     -21.32
     ],
     "wrong_plus_false_lock_s": [
-     13.5,
-     242.7
+     13.52,
+     242.72
     ],
     "wrong_s": [
-     11.6,
-     146.1
+     11.56,
+     146.08
     ]
    },
    "params": {
@@ -12701,7 +13294,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 132.4,
-    "min": 96.4
+    "min": 96.4,
+    "std": 13.888
    },
    "wrong_plus_false_lock_s": 110.68
   },
@@ -12775,9 +13369,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.25_v1.0_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -191.0,
+     -6.8
+    ],
     "false_lock_s": [
      3.4,
-     73.2
+     73.16
     ],
     "follow_rate": [
      0.5913,
@@ -12787,17 +13385,21 @@
      -0.1703,
      -0.0153
     ],
+    "wrong_minus_b1_s": [
+     -184.44,
+     -15.16
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -359.5,
-     -24.5
+     -359.52,
+     -24.48
     ],
     "wrong_plus_false_lock_s": [
-     12.5,
-     165.0
+     12.48,
+     164.96
     ],
     "wrong_s": [
-     8.1,
-     91.3
+     8.12,
+     91.32
     ]
    },
    "params": {
@@ -12887,7 +13489,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 86.0,
-    "min": 70.2
+    "min": 70.2,
+    "std": 5.339
    },
    "wrong_plus_false_lock_s": 77.32
   },
@@ -12961,9 +13564,13 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.5_v1.0_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -180.8,
+     -7.32
+    ],
     "false_lock_s": [
-     2.9,
-     83.2
+     2.88,
+     83.24
     ],
     "follow_rate": [
      0.5897,
@@ -12973,17 +13580,21 @@
      -0.1692,
      -0.037
     ],
+    "wrong_minus_b1_s": [
+     -149.8,
+     -14.08
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -315.7,
-     -23.9
+     -315.72,
+     -23.92
     ],
     "wrong_plus_false_lock_s": [
-     13.0,
-     209.4
+     13.04,
+     209.44
     ],
     "wrong_s": [
-     9.1,
-     127.4
+     9.12,
+     127.36
     ]
    },
    "params": {
@@ -13073,7 +13684,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 114.8,
-    "min": 75.2
+    "min": 75.2,
+    "std": 13.627
    },
    "wrong_plus_false_lock_s": 95.84
   },
@@ -13147,6 +13759,10 @@
    },
    "id": "a0.93_e0.016_c0.766_k0.75_v1.0_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -179.96,
+     -7.4
+    ],
     "false_lock_s": [
      2.8,
      83.2
@@ -13159,17 +13775,21 @@
      -0.1788,
      -0.0575
     ],
+    "wrong_minus_b1_s": [
+     -155.08,
+     -13.36
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -318.6,
+     -318.64,
      -23.4
     ],
     "wrong_plus_false_lock_s": [
-     13.0,
-     203.9
+     13.04,
+     203.88
     ],
     "wrong_s": [
      9.4,
-     121.4
+     121.36
     ]
    },
    "params": {
@@ -13259,7 +13879,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 132.0,
-    "min": 61.6
+    "min": 61.6,
+    "std": 22.696
    },
    "wrong_plus_false_lock_s": 95.72
   },
@@ -13337,8 +13958,12 @@
    },
    "id": "a0.93_e0.016_c0.95_k0.0_v1.0_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -198.96,
+     -6.96
+    ],
     "false_lock_s": [
-     3.1,
+     3.08,
      69.0
     ],
     "follow_rate": [
@@ -13349,16 +13974,20 @@
      -0.1752,
      -0.0077
     ],
+    "wrong_minus_b1_s": [
+     -188.56,
+     -15.64
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -369.7,
-     -25.3
+     -369.72,
+     -25.28
     ],
     "wrong_plus_false_lock_s": [
-     12.5,
-     155.1
+     12.48,
+     155.12
     ],
     "wrong_s": [
-     7.7,
+     7.68,
      87.0
     ]
    },
@@ -13449,7 +14078,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 81.0,
-    "min": 60.8
+    "min": 60.8,
+    "std": 7.327
    },
    "wrong_plus_false_lock_s": 72.64
   },
@@ -13527,9 +14157,13 @@
    },
    "id": "a0.93_e0.016_c0.9_k0.0_v1.0_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -199.76,
+     -6.88
+    ],
     "false_lock_s": [
-     3.4,
-     68.7
+     3.36,
+     68.68
     ],
     "follow_rate": [
      0.5949,
@@ -13539,17 +14173,21 @@
      -0.1716,
      -0.0139
     ],
+    "wrong_minus_b1_s": [
+     -189.56,
+     -16.04
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -371.6,
+     -371.64,
      -25.0
     ],
     "wrong_plus_false_lock_s": [
-     12.5,
-     153.9
+     12.52,
+     153.92
     ],
     "wrong_s": [
-     7.4,
-     85.8
+     7.44,
+     85.84
     ]
    },
    "params": {
@@ -13639,7 +14277,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 78.6,
-    "min": 63.2
+    "min": 63.2,
+    "std": 5.999
    },
    "wrong_plus_false_lock_s": 72.12
   },
@@ -13717,9 +14356,13 @@
    },
    "id": "a0.93_e0.016_c1.0_k0.0_v1.0_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -191.4,
+     -7.08
+    ],
     "false_lock_s": [
-     3.0,
-     76.4
+     3.04,
+     76.44
     ],
     "follow_rate": [
      0.593,
@@ -13729,17 +14372,21 @@
      -0.1751,
      -0.0026
     ],
+    "wrong_minus_b1_s": [
+     -183.92,
+     -15.56
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -359.5,
-     -25.6
+     -359.52,
+     -25.56
     ],
     "wrong_plus_false_lock_s": [
-     12.1,
-     165.6
+     12.08,
+     165.64
     ],
     "wrong_s": [
-     7.6,
-     92.8
+     7.56,
+     92.84
     ]
    },
    "params": {
@@ -13829,7 +14476,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 108.4,
-    "min": 59.4
+    "min": 59.4,
+    "std": 16.861
    },
    "wrong_plus_false_lock_s": 76.96
   },
@@ -13907,9 +14555,13 @@
    },
    "id": "a0.93_e0.05_c0.766_k0.0_v1.0_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -205.24,
+     -6.72
+    ],
     "false_lock_s": [
-     3.7,
-     61.9
+     3.68,
+     61.92
     ],
     "follow_rate": [
      0.5978,
@@ -13919,16 +14571,20 @@
      -0.1627,
      -0.0025
     ],
+    "wrong_minus_b1_s": [
+     -197.56,
+     -16.72
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -383.1,
-     -25.1
+     -383.12,
+     -25.08
     ],
     "wrong_plus_false_lock_s": [
      12.6,
-     139.1
+     139.08
     ],
     "wrong_s": [
-     7.0,
+     7.04,
      78.6
     ]
    },
@@ -14019,7 +14675,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 74.2,
-    "min": 57.4
+    "min": 57.4,
+    "std": 6.34
    },
    "wrong_plus_false_lock_s": 66.52
   },
@@ -14097,9 +14754,13 @@
    },
    "id": "a0.93_e0.0_c0.766_k0.0_v1.0_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -206.6,
+     -6.76
+    ],
     "false_lock_s": [
-     3.5,
-     58.3
+     3.48,
+     58.32
     ],
     "follow_rate": [
      0.5923,
@@ -14109,16 +14770,20 @@
      -0.1747,
      -0.0033
     ],
+    "wrong_minus_b1_s": [
+     -205.72,
+     -16.72
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -393.5,
-     -26.1
+     -393.52,
+     -26.12
     ],
     "wrong_plus_false_lock_s": [
-     12.1,
+     12.12,
      128.0
     ],
     "wrong_s": [
-     7.0,
+     7.04,
      70.6
     ]
    },
@@ -14209,7 +14874,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 70.2,
-    "min": 55.8
+    "min": 55.8,
+    "std": 4.728
    },
    "wrong_plus_false_lock_s": 62.04
   },
@@ -14283,9 +14949,13 @@
    },
    "id": "a0.93_e0.1_c0.766_k0.0_v1.0_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -193.32,
+     -6.48
+    ],
     "false_lock_s": [
-     3.8,
-     71.4
+     3.76,
+     71.36
     ],
     "follow_rate": [
      0.6012,
@@ -14295,17 +14965,21 @@
      -0.1583,
      0.009
     ],
+    "wrong_minus_b1_s": [
+     -194.56,
+     -15.44
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -373.7,
-     -24.5
+     -373.68,
+     -24.52
     ],
     "wrong_plus_false_lock_s": [
-     12.7,
-     155.8
+     12.68,
+     155.84
     ],
     "wrong_s": [
      7.6,
-     84.2
+     84.24
     ]
    },
    "params": {
@@ -14395,7 +15069,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 95.8,
-    "min": 45.2
+    "min": 45.2,
+    "std": 16.264
    },
    "wrong_plus_false_lock_s": 73.48
   },
@@ -14469,9 +15144,13 @@
    },
    "id": "a0.96_e0.016_c0.766_k0.0_v0.803_p8.1_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -165.64,
+     -8.76
+    ],
     "false_lock_s": [
-     1.7,
-     99.1
+     1.72,
+     99.12
     ],
     "follow_rate": [
      0.4419,
@@ -14481,17 +15160,21 @@
      -0.321,
      -0.1572
     ],
+    "wrong_minus_b1_s": [
+     -152.72,
+     -13.36
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -304.5,
-     -23.2
+     -304.48,
+     -23.24
     ],
     "wrong_plus_false_lock_s": [
-     12.2,
-     216.5
+     12.24,
+     216.48
     ],
     "wrong_s": [
-     9.7,
-     125.4
+     9.72,
+     125.36
     ]
    },
    "params": {
@@ -14584,7 +15267,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 108.6,
-    "min": 86.6
+    "min": 86.6,
+    "std": 7.561
    },
    "wrong_plus_false_lock_s": 100.76
   },
@@ -14658,9 +15342,13 @@
    },
    "id": "a0.96_e0.016_c0.766_k0.0_v1.0_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -202.24,
+     -7.2
+    ],
     "false_lock_s": [
      3.2,
-     63.2
+     63.16
     ],
     "follow_rate": [
      0.6061,
@@ -14670,17 +15358,21 @@
      -0.1594,
      0.0222
     ],
+    "wrong_minus_b1_s": [
+     -204.52,
+     -16.72
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
      -390.6,
-     -26.1
+     -26.08
     ],
     "wrong_plus_false_lock_s": [
-     11.7,
-     134.6
+     11.72,
+     134.56
     ],
     "wrong_s": [
-     6.9,
-     72.2
+     6.88,
+     72.24
     ]
    },
    "params": {
@@ -14770,7 +15462,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 79.8,
-    "min": 33.2
+    "min": 33.2,
+    "std": 16.047
    },
    "wrong_plus_false_lock_s": 63.48
   },
@@ -14844,9 +15537,13 @@
    },
    "id": "a0.98_e0.016_c0.766_k0.0_v0.803_p8.1_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -166.16,
+     -8.84
+    ],
     "false_lock_s": [
-     1.6,
-     98.5
+     1.64,
+     98.48
     ],
     "follow_rate": [
      0.4413,
@@ -14856,17 +15553,21 @@
      -0.3203,
      -0.1533
     ],
+    "wrong_minus_b1_s": [
+     -142.2,
+     -12.0
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -293.6,
+     -293.56,
      -22.4
     ],
     "wrong_plus_false_lock_s": [
      12.6,
-     228.7
+     228.68
     ],
     "wrong_s": [
-     10.2,
-     136.5
+     10.24,
+     136.52
     ]
    },
    "params": {
@@ -14959,7 +15660,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 120.4,
-    "min": 96.2
+    "min": 96.2,
+    "std": 8.835
    },
    "wrong_plus_false_lock_s": 106.56
   },
@@ -15033,9 +15735,13 @@
    },
    "id": "a0.98_e0.016_c0.766_k0.0_v1.0_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -201.4,
+     -7.52
+    ],
     "false_lock_s": [
-     2.7,
-     62.6
+     2.68,
+     62.64
     ],
     "follow_rate": [
      0.613,
@@ -15045,16 +15751,20 @@
      -0.147,
      0.0335
     ],
+    "wrong_minus_b1_s": [
+     -213.96,
+     -15.72
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -397.2,
-     -25.6
+     -397.16,
+     -25.56
     ],
     "wrong_plus_false_lock_s": [
-     11.2,
-     125.7
+     11.16,
+     125.72
     ],
     "wrong_s": [
-     6.7,
+     6.68,
      64.0
     ]
    },
@@ -15145,7 +15855,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 85.8,
-    "min": 35.4
+    "min": 35.4,
+    "std": 17.19
    },
    "wrong_plus_false_lock_s": 60.4
   },
@@ -15221,9 +15932,13 @@
    },
    "id": "a0.9_e0.016_c0.766_k0.0_v0.2_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -166.0667,
+     -8.9333
+    ],
     "false_lock_s": [
-     1.5,
-     100.1
+     1.5333,
+     100.0667
     ],
     "follow_rate": [
      0.4489,
@@ -15233,17 +15948,21 @@
      -0.3193,
      -0.1819
     ],
+    "wrong_minus_b1_s": [
+     -135.8667,
+     -6.8
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -284.1,
-     -20.9
+     -284.0667,
+     -20.9333
     ],
     "wrong_plus_false_lock_s": [
      15.0,
-     248.7
+     248.6667
     ],
     "wrong_s": [
-     12.9,
-     150.1
+     12.8667,
+     150.0667
     ]
    },
    "params": {
@@ -15334,7 +16053,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 134.6,
-    "min": 97.6
+    "min": 97.6,
+    "std": 15.195
    },
    "wrong_plus_false_lock_s": 114.93
   },
@@ -15410,9 +16130,13 @@
    },
    "id": "a0.9_e0.016_c0.766_k0.0_v0.4_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -177.6,
+     -8.5333
+    ],
     "false_lock_s": [
      2.0,
-     94.5
+     94.5333
     ],
     "follow_rate": [
      0.4795,
@@ -15422,17 +16146,21 @@
      -0.2685,
      -0.1482
     ],
+    "wrong_minus_b1_s": [
+     -138.2,
+     -7.6667
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -297.7,
+     -297.7333,
      -19.8
     ],
     "wrong_plus_false_lock_s": [
-     16.3,
-     236.7
+     16.3333,
+     236.7333
     ],
     "wrong_s": [
-     12.9,
-     141.1
+     12.9333,
+     141.1333
     ]
    },
    "params": {
@@ -15523,7 +16251,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 124.4,
-    "min": 87.0
+    "min": 87.0,
+    "std": 15.651
    },
    "wrong_plus_false_lock_s": 108.13
   },
@@ -15595,9 +16324,13 @@
    },
    "id": "a0.9_e0.016_c0.766_k0.0_v0.6_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -185.1333,
+     -8.3333
+    ],
     "false_lock_s": [
-     2.3,
-     91.1
+     2.3333,
+     91.1333
     ],
     "follow_rate": [
      0.5451,
@@ -15607,16 +16340,20 @@
      -0.1982,
      -0.09
     ],
+    "wrong_minus_b1_s": [
+     -135.8,
+     -17.4
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -308.5,
-     -29.5
+     -308.5333,
+     -29.4667
     ],
     "wrong_plus_false_lock_s": [
-     8.9,
+     8.9333,
      230.0
     ],
     "wrong_s": [
-     5.9,
+     5.9333,
      139.8
     ]
    },
@@ -15708,7 +16445,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 118.6,
-    "min": 74.4
+    "min": 74.4,
+    "std": 18.052
    },
    "wrong_plus_false_lock_s": 96.87
   },
@@ -15780,6 +16518,10 @@
    },
    "id": "a0.9_e0.016_c0.766_k0.0_v0.803_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -189.2667,
+     -6.6
+    ],
     "false_lock_s": [
      3.8,
      75.2
@@ -15792,13 +16534,17 @@
      -0.186,
      -0.0586
     ],
+    "wrong_minus_b1_s": [
+     -186.5333,
+     -16.3333
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -358.7,
-     -26.1
+     -358.6667,
+     -26.0667
     ],
     "wrong_plus_false_lock_s": [
-     10.7,
-     165.3
+     10.7333,
+     165.3333
     ],
     "wrong_s": [
      6.2,
@@ -15893,7 +16639,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 85.8,
-    "min": 70.2
+    "min": 70.2,
+    "std": 6.545
    },
    "wrong_plus_false_lock_s": 76.93
   },
@@ -15971,8 +16718,12 @@
    },
    "id": "a0.9_e0.016_c0.766_k0.0_v0.803_p8.1_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -162.0,
+     -8.8
+    ],
     "false_lock_s": [
-     1.8,
+     1.76,
      102.6
     ],
     "follow_rate": [
@@ -15983,16 +16734,20 @@
      -0.3308,
      -0.1735
     ],
+    "wrong_minus_b1_s": [
+     -115.16,
+     -11.68
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
      -268.8,
-     -21.8
+     -21.84
     ],
     "wrong_plus_false_lock_s": [
-     12.8,
+     12.84,
      265.6
     ],
     "wrong_s": [
-     10.0,
+     10.04,
      163.8
     ]
    },
@@ -16086,7 +16841,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 135.6,
-    "min": 101.6
+    "min": 101.6,
+    "std": 13.414
    },
    "wrong_plus_false_lock_s": 117.56
   },
@@ -16164,9 +16920,13 @@
    },
    "id": "a0.9_e0.016_c0.766_k0.0_v1.0_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -205.96,
+     -6.4
+    ],
     "false_lock_s": [
-     3.8,
-     58.3
+     3.76,
+     58.32
     ],
     "follow_rate": [
      0.5811,
@@ -16176,17 +16936,21 @@
      -0.1848,
      -0.0175
     ],
+    "wrong_minus_b1_s": [
+     -204.52,
+     -16.28
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -393.4,
-     -25.5
+     -393.36,
+     -25.48
     ],
     "wrong_plus_false_lock_s": [
-     12.5,
-     130.7
+     12.48,
+     130.68
     ],
     "wrong_s": [
-     7.5,
-     72.2
+     7.52,
+     72.24
     ]
    },
    "params": {
@@ -16290,7 +17054,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 74.0,
-    "min": 47.6
+    "min": 47.6,
+    "std": 8.903
    },
    "wrong_plus_false_lock_s": 62.92
   },
@@ -16366,9 +17131,13 @@
    },
    "id": "a0.9_e0.016_c0.766_k0.0_v1.0_p12.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -169.7333,
+     -9.0
+    ],
     "false_lock_s": [
      1.4,
-     94.5
+     94.5333
     ],
     "follow_rate": [
      0.4091,
@@ -16378,17 +17147,21 @@
      -0.357,
      -0.1869
     ],
+    "wrong_minus_b1_s": [
+     -131.0,
+     -10.6
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -283.9,
+     -283.8667,
      -22.2
     ],
     "wrong_plus_false_lock_s": [
-     11.7,
-     241.7
+     11.7333,
+     241.7333
     ],
     "wrong_s": [
-     9.7,
-     148.7
+     9.6667,
+     148.7333
     ]
    },
    "params": {
@@ -16480,7 +17253,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 116.2,
-    "min": 101.2
+    "min": 101.2,
+    "std": 6.65
    },
    "wrong_plus_false_lock_s": 110.53
   },
@@ -16552,9 +17326,13 @@
    },
    "id": "a0.9_e0.016_c0.766_k0.0_v1.0_p2.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -185.5333,
+     -8.6
+    ],
     "false_lock_s": [
-     1.9,
-     78.9
+     1.8667,
+     78.9333
     ],
     "follow_rate": [
      0.5184,
@@ -16564,13 +17342,17 @@
      -0.2506,
      -0.0928
     ],
+    "wrong_minus_b1_s": [
+     -173.2,
+     -16.1333
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -342.9,
-     -26.7
+     -342.8667,
+     -26.7333
     ],
     "wrong_plus_false_lock_s": [
      10.0,
-     178.5
+     178.5333
     ],
     "wrong_s": [
      7.2,
@@ -16665,7 +17447,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 108.6,
-    "min": 62.6
+    "min": 62.6,
+    "std": 19.232
    },
    "wrong_plus_false_lock_s": 82.67
   },
@@ -16737,9 +17520,13 @@
    },
    "id": "a0.9_e0.016_c0.766_k0.0_v1.0_p4.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -169.4,
+     -8.8
+    ],
     "false_lock_s": [
-     1.7,
-     96.1
+     1.6667,
+     96.0667
     ],
     "follow_rate": [
      0.4751,
@@ -16749,17 +17536,21 @@
      -0.2992,
      -0.1283
     ],
+    "wrong_minus_b1_s": [
+     -146.3333,
+     -11.8
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
      -301.0,
-     -23.5
+     -23.4667
     ],
     "wrong_plus_false_lock_s": [
      12.8,
      223.6
     ],
     "wrong_s": [
-     10.1,
-     129.9
+     10.1333,
+     129.9333
     ]
    },
    "params": {
@@ -16850,7 +17641,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 124.4,
-    "min": 89.2
+    "min": 89.2,
+    "std": 15.095
    },
    "wrong_plus_false_lock_s": 103.53
   },
@@ -16922,9 +17714,13 @@
    },
    "id": "a0.9_e0.016_c0.766_k0.0_v1.0_p8.1_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -155.8,
+     -9.0
+    ],
     "false_lock_s": [
-     1.5,
-     108.3
+     1.4667,
+     108.2667
     ],
     "follow_rate": [
      0.4303,
@@ -16934,17 +17730,21 @@
      -0.3421,
      -0.1504
     ],
+    "wrong_minus_b1_s": [
+     -135.6,
+     -10.1333
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -281.9,
-     -20.9
+     -281.9333,
+     -20.9333
     ],
     "wrong_plus_false_lock_s": [
-     13.5,
-     251.9
+     13.4667,
+     251.9333
     ],
     "wrong_s": [
-     11.5,
-     143.7
+     11.4667,
+     143.6667
     ]
    },
    "params": {
@@ -17036,7 +17836,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 127.2,
-    "min": 92.2
+    "min": 92.2,
+    "std": 15.217
    },
    "wrong_plus_false_lock_s": 113.4
   },
@@ -17108,8 +17909,12 @@
    },
    "id": "a1.0_e0.016_c0.766_k0.0_v0.2_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -192.2,
+     -8.8
+    ],
     "false_lock_s": [
-     1.7,
+     1.6667,
      72.8
     ],
     "follow_rate": [
@@ -17120,17 +17925,21 @@
      -0.2526,
      -0.1476
     ],
+    "wrong_minus_b1_s": [
+     -145.5333,
+     -15.2
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -329.5,
-     -25.7
+     -329.5333,
+     -25.7333
     ],
     "wrong_plus_false_lock_s": [
-     11.1,
+     11.1333,
      203.0
     ],
     "wrong_s": [
-     8.1,
-     133.5
+     8.1333,
+     133.4667
     ]
    },
    "params": {
@@ -17221,7 +18030,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 118.2,
-    "min": 59.4
+    "min": 59.4,
+    "std": 24.14
    },
    "wrong_plus_false_lock_s": 90.6
   },
@@ -17293,9 +18103,13 @@
    },
    "id": "a1.0_e0.016_c0.766_k0.0_v0.4_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -194.0,
+     -9.0667
+    ],
     "false_lock_s": [
-     1.3,
-     72.5
+     1.3333,
+     72.5333
     ],
     "follow_rate": [
      0.5513,
@@ -17305,17 +18119,21 @@
      -0.2133,
      -0.0708
     ],
+    "wrong_minus_b1_s": [
+     -192.8,
+     -15.6
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
      -372.8,
-     -26.3
+     -26.2667
     ],
     "wrong_plus_false_lock_s": [
      9.6,
-     154.9
+     154.9333
     ],
     "wrong_s": [
-     7.5,
-     84.5
+     7.5333,
+     84.5333
     ]
    },
    "params": {
@@ -17406,7 +18224,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 75.2,
-    "min": 70.0
+    "min": 70.0,
+    "std": 2.175
    },
    "wrong_plus_false_lock_s": 72.27
   },
@@ -17478,6 +18297,10 @@
    },
    "id": "a1.0_e0.016_c0.766_k0.0_v0.6_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -211.8667,
+     -8.6
+    ],
     "false_lock_s": [
      1.8,
      54.0
@@ -17490,17 +18313,21 @@
      -0.1815,
      -0.0217
     ],
+    "wrong_minus_b1_s": [
+     -215.3333,
+     -16.9333
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
      -407.8,
-     -27.5
+     -27.5333
     ],
     "wrong_plus_false_lock_s": [
-     9.7,
+     9.7333,
      112.2
     ],
     "wrong_s": [
-     6.7,
-     61.3
+     6.7333,
+     61.2667
     ]
    },
    "params": {
@@ -17591,7 +18418,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 65.8,
-    "min": 44.8
+    "min": 44.8,
+    "std": 8.642
    },
    "wrong_plus_false_lock_s": 54.53
   },
@@ -17667,9 +18495,13 @@
    },
    "id": "a1.0_e0.016_c0.766_k0.0_v0.803_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -213.3333,
+     -7.4667
+    ],
     "false_lock_s": [
-     2.1,
-     52.9
+     2.1333,
+     52.8667
     ],
     "follow_rate": [
      0.6043,
@@ -17679,17 +18511,21 @@
      -0.1566,
      0.0136
     ],
+    "wrong_minus_b1_s": [
+     -233.0,
+     -17.1333
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
      -432.6,
-     -27.9
+     -27.8667
     ],
     "wrong_plus_false_lock_s": [
      10.2,
-     99.9
+     99.9333
     ],
     "wrong_s": [
-     6.1,
-     47.9
+     6.1333,
+     47.9333
     ]
    },
    "params": {
@@ -17780,7 +18616,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 54.8,
-    "min": 43.4
+    "min": 43.4,
+    "std": 5.155
    },
    "wrong_plus_false_lock_s": 47.53
   },
@@ -17858,8 +18695,12 @@
    },
    "id": "a1.0_e0.016_c0.766_k0.0_v0.803_p8.1_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -154.92,
+     -8.76
+    ],
     "false_lock_s": [
-     1.7,
+     1.72,
      108.8
     ],
     "follow_rate": [
@@ -17870,17 +18711,21 @@
      -0.323,
      -0.1448
     ],
+    "wrong_minus_b1_s": [
+     -134.28,
+     -11.8
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -276.3,
-     -22.4
+     -276.32,
+     -22.44
     ],
     "wrong_plus_false_lock_s": [
-     12.8,
-     254.6
+     12.76,
+     254.56
     ],
     "wrong_s": [
-     9.3,
-     144.8
+     9.32,
+     144.84
     ]
    },
    "params": {
@@ -17973,7 +18818,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 128.6,
-    "min": 101.6
+    "min": 101.6,
+    "std": 11.63
    },
    "wrong_plus_false_lock_s": 113.96
   },
@@ -18051,6 +18897,10 @@
    },
    "id": "a1.0_e0.016_c0.766_k0.0_v1.0_p0.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -228.2,
+     -7.4
+    ],
     "false_lock_s": [
      2.2,
      36.8
@@ -18062,6 +18912,10 @@
     "follow_rate_minus_b1": [
      -0.125,
      0.0848
+    ],
+    "wrong_minus_b1_s": [
+     -240.6,
+     -17.6
     ],
     "wrong_plus_false_lock_minus_b1_s": [
      -452.8,
@@ -18177,7 +19031,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 38.6,
-    "min": 38.6
+    "min": 38.6,
+    "std": 0.0
    },
    "wrong_plus_false_lock_s": 38.6
   },
@@ -18253,9 +19108,13 @@
    },
    "id": "a1.0_e0.016_c0.766_k0.0_v1.0_p12.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -140.1333,
+     -9.2667
+    ],
     "false_lock_s": [
-     1.1,
-     122.7
+     1.1333,
+     122.6667
     ],
     "follow_rate": [
      0.4403,
@@ -18265,17 +19124,21 @@
      -0.3365,
      -0.1578
     ],
+    "wrong_minus_b1_s": [
+     -126.2667,
+     -12.8667
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -254.5,
-     -25.5
+     -254.4667,
+     -25.4667
     ],
     "wrong_plus_false_lock_s": [
-     9.7,
+     9.7333,
      275.0
     ],
     "wrong_s": [
      7.8,
-     153.9
+     153.8667
     ]
    },
    "params": {
@@ -18367,7 +19230,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 130.4,
-    "min": 103.4
+    "min": 103.4,
+    "std": 12.635
    },
    "wrong_plus_false_lock_s": 121.27
   },
@@ -18443,9 +19307,13 @@
    },
    "id": "a1.0_e0.016_c0.766_k0.0_v1.0_p2.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -214.2,
+     -7.0667
+    ],
     "false_lock_s": [
-     2.5,
-     51.5
+     2.4667,
+     51.4667
     ],
     "follow_rate": [
      0.5477,
@@ -18455,13 +19323,17 @@
      -0.2289,
      -0.0098
     ],
+    "wrong_minus_b1_s": [
+     -227.0667,
+     -17.0667
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
      -428.0,
      -28.2
     ],
     "wrong_plus_false_lock_s": [
-     10.5,
-     106.9
+     10.5333,
+     106.8667
     ],
     "wrong_s": [
      6.2,
@@ -18556,7 +19428,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 55.6,
-    "min": 45.6
+    "min": 45.6,
+    "std": 4.087
    },
    "wrong_plus_false_lock_s": 50.47
   },
@@ -18628,8 +19501,12 @@
    },
    "id": "a1.0_e0.016_c0.766_k0.0_v1.0_p4.0_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -198.5333,
+     -8.4
+    ],
     "false_lock_s": [
-     1.5,
+     1.4667,
      69.0
     ],
     "follow_rate": [
@@ -18640,17 +19517,21 @@
      -0.2666,
      -0.0645
     ],
+    "wrong_minus_b1_s": [
+     -206.2667,
+     -15.7333
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -394.9,
-     -25.5
+     -394.9333,
+     -25.5333
     ],
     "wrong_plus_false_lock_s": [
-     10.7,
-     140.1
+     10.6667,
+     140.1333
     ],
     "wrong_s": [
-     7.7,
-     72.5
+     7.7333,
+     72.5333
     ]
    },
    "params": {
@@ -18741,7 +19622,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 66.8,
-    "min": 63.8
+    "min": 63.8,
+    "std": 1.268
    },
    "wrong_plus_false_lock_s": 65.53
   },
@@ -18817,9 +19699,13 @@
    },
    "id": "a1.0_e0.016_c0.766_k0.0_v1.0_p8.1_r2.1235_measured",
    "intervals_family_bootstrap": {
+    "false_lock_minus_b1_s": [
+     -162.0,
+     -8.7333
+    ],
     "false_lock_s": [
-     1.5,
-     101.9
+     1.4667,
+     101.9333
     ],
     "follow_rate": [
      0.4605,
@@ -18829,13 +19715,17 @@
      -0.3162,
      -0.1204
     ],
+    "wrong_minus_b1_s": [
+     -153.7333,
+     -12.1333
+    ],
     "wrong_plus_false_lock_minus_b1_s": [
-     -299.1,
-     -22.7
+     -299.1333,
+     -22.6667
     ],
     "wrong_plus_false_lock_s": [
-     12.7,
-     222.1
+     12.7333,
+     222.0667
     ],
     "wrong_s": [
      10.0,
@@ -18931,7 +19821,8 @@
    },
    "wrong_plus_false_lock_repeats_s": {
     "max": 133.0,
-    "min": 80.2
+    "min": 80.2,
+    "std": 22.025
    },
    "wrong_plus_false_lock_s": 103.4
   }
@@ -19417,5 +20308,18 @@
   }
  },
  "missing": [],
+ "receipts": {
+  "G4": {
+   "failing": [],
+   "failures": 0,
+   "replays": 544
+  },
+  "G7_ledger_rows_before_after": [
+   12736,
+   12736
+  ],
+  "plan_sha256": "f0e4140ebd81e89679e3396e3361e147cc4856dd46ea1c5c849e4a94242cfca7",
+  "planned": 544
+ },
  "schema": "amidst.tracker-evidence-sweep.v1"
 }

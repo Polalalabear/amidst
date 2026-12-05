@@ -27,12 +27,13 @@ def make_figures(out: Path, summary: dict, cells: dict) -> list[str]:
     import matplotlib.pyplot as plt
     from matplotlib.patches import Rectangle
     _fonts(plt)
+    plt.rcParams['svg.hashsalt'] = 'evidence-sweep-884'          # fixed salt and no date: the SVG text is reproducible given the same matplotlib and fonts
     out.mkdir(parents=True, exist_ok=True)
     files = []
 
     def save(fig, name):
         for ext in ('png', 'svg'):
-            fig.savefig(out / f'{name}.{ext}', dpi=150, bbox_inches='tight')
+            fig.savefig(out / f'{name}.{ext}', dpi=150, bbox_inches='tight', metadata={'Date': None} if ext == 'svg' else {'Software': None})
             files.append(f'{name}.{ext}')
         plt.close(fig)
 

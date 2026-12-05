@@ -1,5 +1,6 @@
 {
  "G0_b1_ticks_equal_published_entry_b": true,
+ "G0_failed_conditions": [],
  "G0_n1_ticks_equal_published_entry_b": true,
  "G0a_pack_files_verified": 2872,
  "G0b_b1_reproduced_cases": 28,
@@ -44,45 +45,67 @@
   }
  },
  "G5_determinism": {
-  "R0": true,
-  "S": true,
-  "S_kappa05": true,
-  "auc070_cov1_lat0": true,
-  "cov04_lat12": true
+  "R0": {
+   "g4_both_runs_clean": true,
+   "identical_full_output": true
+  },
+  "S": {
+   "g4_both_runs_clean": true,
+   "identical_full_output": true
+  },
+  "S_kappa05": {
+   "g4_both_runs_clean": true,
+   "identical_full_output": true
+  },
+  "auc070_cov1_lat0": {
+   "g4_both_runs_clean": true,
+   "identical_full_output": true
+  },
+  "cov04_lat12": {
+   "g4_both_runs_clean": true,
+   "identical_full_output": true
+  }
  },
  "G7_ledger": [],
+ "G7_ledger_rows_at_gates": 12736,
  "G8_projection": {
-  "planned_replays": 414,
-  "projected_wall_hours_4_workers": 2.87,
-  "seconds_per_replay_R0": 99.8,
+  "ladder_needed": false,
+  "planned_replays": 544,
+  "projected_wall_hours": 4.17,
+  "seconds_per_replay_R0": 110.3,
   "workers": 4
  },
  "G8_timing": {
   "R0": {
-   "replay": 99.61,
-   "replay_plus_score_s": 99.8,
-   "score": 0.21
+   "replay": 110.1,
+   "replay_plus_score_s": 110.3,
+   "score": 0.23
   },
   "S": {
-   "replay": 16.79,
-   "replay_plus_score_s": 17.0,
+   "replay": 17.88,
+   "replay_plus_score_s": 18.1,
    "score": 0.22
   },
   "S_kappa05": {
-   "replay": 16.8,
-   "replay_plus_score_s": 17.0,
-   "score": 0.21
+   "replay": 16.65,
+   "replay_plus_score_s": 16.9,
+   "score": 0.23
   },
   "auc070_cov1_lat0": {
-   "replay": 16.08,
-   "replay_plus_score_s": 16.3,
+   "replay": 16.23,
+   "replay_plus_score_s": 16.4,
    "score": 0.2
   },
   "cov04_lat12": {
-   "replay": 72.98,
-   "replay_plus_score_s": 73.2,
-   "score": 0.19
+   "replay": 73.91,
+   "replay_plus_score_s": 74.1,
+   "score": 0.22
   }
+ },
+ "G9_tau_path": {
+  "tau0.2_beliefs_equal_tau0.5": true,
+  "tau0.2_rows_differ": true,
+  "tau0.5_equals_default": true
  },
  "case_family": {
   "E3-A1": "E3-A",
@@ -126,7 +149,7 @@
  "scoring_binding": {
   "code_sha256": {
    "scripts/evaluation/evidence_channel_sim.py": "e1a2504ae7cf5cb99a209701644baa687c16173feea15cbf94ca90bc5a5cd737",
-   "scripts/evaluation/tracker_evidence_sweep.py": "b34f58819f2988c2ab1956269fb1506e7924018dd7f2921bff9e6ac230c89bc7"
+   "scripts/evaluation/tracker_evidence_sweep.py": "edc5ec1bc95b68b7693a545827803474ef86c07c72f1aa48c65ce76e11f0b470"
   },
   "fit_json_sha256": "70a24efc1eeb1817ca6db115b90af8d5af7c6136ee521677070ebaeb81fbe6ef",
   "frozen_sha256": {
@@ -141,5 +164,31 @@
   },
   "gt_list_sha256": "d29f30614cbf9c65d424715fce03ede8d892c3517b0df65bffc505104d1bfb69",
   "scorer_sha256": "acacce396f27e0d7c8bf03d527b22272f2622376ed4a43ae6db0842353f87d08"
+ },
+ "sweep": {
+  "G4": {
+   "failing": [],
+   "failures": 0,
+   "replays": 544
+  },
+  "G7_failures": [],
+  "G7_ledger_rows_after_sweep": 12736,
+  "G7_ledger_rows_at_gates": 12736,
+  "G7_ledger_rows_before_sweep": 12736,
+  "binding": {
+   "code_sha256": {
+    "scripts/evaluation/evidence_channel_sim.py": "e1a2504ae7cf5cb99a209701644baa687c16173feea15cbf94ca90bc5a5cd737",
+    "scripts/evaluation/tracker_evidence_sweep.py": "edc5ec1bc95b68b7693a545827803474ef86c07c72f1aa48c65ce76e11f0b470"
+   },
+   "fit_json_sha256": "70a24efc1eeb1817ca6db115b90af8d5af7c6136ee521677070ebaeb81fbe6ef",
+   "gt_list_sha256": "d29f30614cbf9c65d424715fce03ede8d892c3517b0df65bffc505104d1bfb69",
+   "scorer_sha256": "acacce396f27e0d7c8bf03d527b22272f2622376ed4a43ae6db0842353f87d08"
+  },
+  "invalid": {},
+  "missing": [],
+  "passed": true,
+  "plan_sha256": "f0e4140ebd81e89679e3396e3361e147cc4856dd46ea1c5c849e4a94242cfca7",
+  "planned": 544,
+  "valid_receipts": 544
  }
 }
