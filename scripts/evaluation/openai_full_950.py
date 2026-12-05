@@ -80,7 +80,9 @@ def collect(p, v, evidence, out, send, limit):
     if estimate["would_exceed"] or spent + estimate["est_total_usd"] > cap:
         raise ValueError("budget precheck failed")
     if send:
-        from amidst.q1q5.agent_providers import default_http_transport  # noqa: F401
+        schema = ROOT / "docs/contracts/schemas/q-core.agent-decision.v1.schema.json"
+        if not json.loads(schema.read_bytes())["$defs"]["response"]:
+            raise ValueError("missing response contract")
 
         stop = p.N5.SendGate()
         reader = p.openai_reader(guard, retries=0, stop=stop)
