@@ -18,10 +18,18 @@ function load(runKey, camera, index) {
   if (!cache.has(url)) {
     // 用 load 事件而非 decode()：隱藏分頁中 decode() 可能永不結束。
     const img = new Image();
-    const done = new Promise((resolve) => { img.onload = () => resolve(true); img.onerror = () => resolve(false); });
+    const entry = { img, ok: null, done: null };
+    entry.done = new Promise(resolve => {
+      const settle = ok => {
+        entry.ok = ok;
+        img.onload = img.onerror = null;
+        resolve(ok);
+      };
+      img.onload = () => settle(true);
+      img.onerror = () => settle(false);
+    });
+    cache.set(url, entry);
     img.src = url;
-    cache.set(url, { img, done, ok: null });
-    cache.get(url).done.then((ok) => { cache.get(url).ok = ok; });
   }
   return cache.get(url);
 }
@@ -135,11 +143,9 @@ function selectCamera(cam) {
 
 function safeStorage() { try { return window.localStorage; } catch { return null; } }
 
-function setCameraStatus(cam, loaded) {
-  const fig = $(`fig-${cam}`);
-  if (!fig) return;
+function setCameraStatus(fig, miss, loaded) {
   fig.dataset.status = cameraStatus(loaded);
-  $(`miss-${cam}`).hidden = loaded !== false;
+  miss.hidden = loaded !== false;
 }
 
 function buildGrid(run) {
@@ -153,10 +159,10 @@ function buildGrid(run) {
     const img = document.createElement('img');
     img.id = `img-${cam}`;
     img.alt = cam;
-    img.addEventListener('load', () => setCameraStatus(cam, true));
-    img.addEventListener('error', () => setCameraStatus(cam, false));
     const miss = document.createElement('div');
     miss.id = `miss-${cam}`; miss.className = 'missing'; miss.hidden = true; miss.textContent = MISSING_TEXT;
+    img.addEventListener('load', () => setCameraStatus(fig, miss, true));
+    img.addEventListener('error', () => setCameraStatus(fig, miss, false));
     const cap = document.createElement('figcaption');
     cap.id = `cap-${cam}`;
     setCap(cap, stampParts(cam, null, run.fps, run.clock));

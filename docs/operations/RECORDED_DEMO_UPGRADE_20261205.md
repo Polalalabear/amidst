@@ -103,3 +103,16 @@ B4-1-8CAM 的來源時間 28.8 s 顯示 `CAM_R101_IN`、目標框和 `ON_CAMERA`
 | `timeline-919-final/` | 3、504,001 | `timeline.json` `67e02a5689cfd3cfe815bad5c7a8389086a68842baaa99e6483acde178114c90` |
 | `recorded-query-followups/` | 7、1,416,226 | `browser-checks.json` `512ec9bd95c3177e6dc3c68c7b8197cdf5f32a834d0a09292349ad28486d794f` |
 | `recorded-full-flow/` | 57、27,733,792 | `full-flow-receipt.json` `ac74eea059b363910b485edeeddb7f9e989631605b6a42d0951132fccc284387` |
+
+### 切換錄製時的畫面來源（#980）
+
+監控牆切換錄製時立即清掉舊畫格。新錄製可以在前一筆請求仍未完成時開始取幀。同名鏡頭只有本次錄製的圖片解碼完成才會標為 `READY`。晚到的取幀成功、取幀失敗、圖片解碼成功或解碼失敗均不得改變新牆的狀態、來源時間或播放計數。已取得的畫格在請求結束時釋放。Event Viewer 的預載結果只更新當時建立的快取項目，畫面圖片的回呼只更新同一個圖格。
+
+用合成鏡頭 `CAM` 先請求錄製 A 的 100,000 µs，再切到錄製 B 的 250,000 µs。測試控制舊請求完成順序，檢查 B 先保留 `PENDING`、之後顯示 B 的圖片與 0.25 s 標籤，並核對舊圖片的物件 URL 僅釋放一次。Event Viewer 則重建同 URL、清空快取與替換同鏡頭圖格，檢查舊回呼無法提前換格、影響新狀態或拋出例外。
+
+```sh
+node --test frontend/workbench-v2/monitor-room-{view,model}.test.mjs \
+  frontend/event-viewer/{app-cache,grid,viewer}.test.mjs
+```
+
+七項新增案例均已先重現再修正，含既有回歸共 44 項通過。本次未跑正式 8785 gate、瀏覽器真人流程或計時。前述正式 gate 的收據仍只屬其原始提交。
