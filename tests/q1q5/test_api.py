@@ -3,6 +3,7 @@ import io
 import json
 from copy import deepcopy
 from dataclasses import replace
+from datetime import datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -149,6 +150,73 @@ def test_recording_is_outside_repo_append_only_and_replays_original_response_und
     assert played==r and sha(path.read_bytes())==pin['file_sha256'] and path.read_bytes()==before
     d=replay.call('q2_artifact',{'session_ref':OTHER,'response_ref':r['session_id'],'kind':'links','ref':r['links_ref']},authorize)
     assert d['file_sha256']==r['links_sha256']
+
+
+@pytest.mark.parametrize(('kind', 'checked_bindings'), [
+    ('search', ('clock_sha256', 'camera_graph_sha256')),
+    ('location', ('clock_sha256', 'camera_graph_sha256')),
+    ('track', ('clock_sha256',)),
+])
+def test_core_recording_replays_with_or_without_its_registered_run(
+    tmp_path, kind, checked_bindings,
+):
+    api, run = api_fixture(tmp_path)
+    request = {
+        'scene_id': run.catalog['scene_id'],
+        'run_id': run.catalog['run_id'],
+        'session_ref': TOKEN,
+        'region_ids': [],
+        'feature': {'class_label': 'person', 'color_label': None},
+    }
+    clock = run.bindings.clock.document
+    if kind == 'track':
+        response = api.call('q_core_track', request | {
+            'schema_version': 'q-core.track-request.v1',
+            'time': None,
+            'playback_now_us': clock['source_duration_us'],
+        }, authorize)
+    else:
+        origin = datetime.fromisoformat(clock['wall_origin'])
+        end = origin + timedelta(microseconds=clock['source_duration_us'] - clock['t0_us'])
+        if kind == 'location':
+            region = run.bindings.graphs.region['regions'][0]['region_id']
+            request.update(region_ids=[region], feature=None)
+        response = api.call('q_core_search', request | {
+            'schema_version': 'q-core.search-request.v1',
+            'time': {
+                'kind': 'WALL',
+                'timezone': clock['timezone'],
+                'wall_range': [origin.isoformat(), end.isoformat()],
+            },
+        }, authorize)
+
+    assert 'scene_revision' not in response['resolved_scope']
+    if kind == 'location':
+        assert response['resolved_scope']['detection_index_sha256'] is None
+    receipt = api.call('q_record_response', {
+        'session_ref': TOKEN,
+        'response_ref': response['output_sha256'],
+    }, authorize)
+    pin = {key: receipt[key] for key in ('recording_id', 'file', 'file_sha256')}
+    path = tmp_path / pin['file']
+    recorded_bytes = path.read_bytes()
+    playback = {'session_ref': OTHER, 'recording_id': pin['recording_id']}
+    options = {
+        'max_responses': 128,
+        'max_media_refs': 4096,
+        'recording_store': api.recording_store,
+        'recordings': [pin],
+    }
+
+    for runs in ([], [run]):
+        assert QAPI(runs, **options).call('q_recorded_response', playback, authorize) == response
+    assert path.read_bytes() == recorded_bytes
+
+    for field in checked_bindings:
+        different = replace(run, bindings=replace(run.bindings, **{field: '0' * 64}))
+        with pytest.raises(APIError) as exc:
+            QAPI([different], **options).call('q_recorded_response', playback, authorize)
+        assert (exc.value.code, exc.value.status) == ('DataIntegrityError', 409)
 
 
 def test_recording_refuses_tampered_bytes_or_self_hash_even_with_new_file_pin(tmp_path):

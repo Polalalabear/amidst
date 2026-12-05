@@ -43,6 +43,8 @@
 | session 不符、跨 scene／run | 403 | `FORBIDDEN_DATA_SCOPE` |
 | run 未設定 | 503 | `Q_RUN_NOT_CONFIGURED` |
 
+核心查找及追蹤的錄製、回放與來源核對見 [Demo UI 支援介面 §3](DEMO_UI_SUPPORT_V1.md#3-b-錄製索引的人類可讀標題)。
+
 ## 2. case1 查找（`q_core_search`）
 
 ### 2.1 請求
