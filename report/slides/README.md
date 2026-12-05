@@ -11,7 +11,7 @@
 | `slides/amidst-q1q5/assets/deck.css` | 兩個版本共用的樣式 |
 | `slides/amidst-q1q5/assets/*.svg` | 從 `report/figures/` 複製的圖（由 `build_print.py` 同步，不要手改） |
 | `build_print.py` | 同步圖檔、由 `content.json` 產生 `slides_print.html`、匯出 PDF |
-| `slides_print.html` | 執行 `build_print.py` 時生成 |
+| `slides_print.html` | 產生檔，不要手改 |
 | `amidst_q1q5_slides.pdf` | 16:9 PDF（可直接分享） |
 
 ## 頁序
@@ -24,7 +24,7 @@
 
 ## 重產 PDF
 
-先重產圖（見 [`../figures/README.md`](../figures/README.md)），再執行：
+先重產圖（見 [`../figures/FIGURES.md`](../figures/FIGURES.md)），再執行：
 
 ```bash
 python3 report/slides/build_print.py --pdf
@@ -34,8 +34,6 @@ python3 report/slides/build_print.py --pdf
 
 ## open-slide 即時簡報
 
-`npm run dev` 與 `npm run build` 都會先從 `report/figures/` 同步所需 SVG。可單獨執行 `python3 build_print.py --sync-assets-only` 更新圖檔。
-
 ```bash
 cd report/slides && npm install && npm run dev
 ```
@@ -43,3 +41,17 @@ cd report/slides && npm install && npm run dev
 `open-slide` 指令由 `@open-slide/core` 提供，2.0.0 只有 `dev`、`build`、`preview`、`sync:skills`，沒有匯出子指令；PDF 一律用 `build_print.py`。
 
 目前驗證範圍：寫法依 2.0.0 發佈檔的型別與文件（`notes` 陣列、`SlideTransition`、`Steps`／`Step`、`./assets/` 引用），**尚未安裝套件實跑**。
+
+## 口頭報告簡報（`slides/amidst-oral/`，40 頁）
+
+使用者 2026-12-03 確認的口頭報告大綱（[#907](https://github.com/Polalalabear/amidst/issues/907)）。沿用 `amidst-q1q5` 的設計：`assets/deck.css` 以 `@import` 引入舊簡報樣式，只加上本簡報需要的版型（卡片內條列、數字頁加一句話結論、總結矩陣表、影片佔位頁）；`content.json` 是唯一文字來源，每頁講者備註都寫了數字的來源檔；舊簡報不變。
+
+頁序：1 封面 → 2 大綱 → 3–4 動機與問題 → 5–6 難點與模型的任務 → 7–12 規則、系統與 Demo → 13–16 追蹤（非即時、即時、兩者對照、問題解析）→ 17–34 三個研究（研究一單格、研究二整段、單格與整段對比與問答、研究三世界座標追蹤器）→ 35–38 總結 → 39 限制與未來工作 → 40 謝謝。畫面上不放 PR／issue 編號、port、代號；這些只放講者備註。
+
+```bash
+python3 report/slides/build_print.py --deck amidst-oral --pdf   # → slides_print_amidst_oral.html、amidst_oral_slides.pdf
+```
+
+不加 `--deck` 時仍是舊簡報（輸出檔名不變）。工作台截圖由舊簡報的 `assets/` 複製；圖由 `report/figures/` 同步。封面與最後一頁的姓名、學校、系所、指導教授留空，改 `content.json` 第 1、20 頁的 `meta`。Demo 影片 `amidst_demo_3min.mp4` 是 LOCAL 檔（不進 git），第 9 頁只放佔位與檔名。`index.tsx`（open-slide 版）與舊簡報同樣尚未安裝套件實跑。
+
+可編輯版（Canva、Keynote、PowerPoint）：`python3 report/slides/build_pptx.py --deck amidst-oral` 由同一份 `content.json` 產生 `amidst_oral_slides.pptx`（需 `pip install python-pptx`）。文字、卡片、表格都是原生元件，圖與截圖是圖片，講者備註寫進備註欄，每頁有淡入換頁動畫。Canva 匯入 PPTX 時可能不保留換頁動畫，需在 Canva 內重設。
