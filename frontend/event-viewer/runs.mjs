@@ -1,5 +1,5 @@
 // 預期的 safe 結構，取自 r004 交付收據（#394，固定於 9394b602）。
-// safe 區沒有 manifest／clock，故以此表為唯一預期；與磁碟不符即 UNAVAILABLE。
+// 舊 CX-7 safe 區以此表為預期結構；8CAM 另驗 safe bundle 的 run manifests。
 export const FPS = 5;
 export const FRAME_WIDTH = 960;
 export const FRAME_HEIGHT = 540;
@@ -26,7 +26,7 @@ export const RUNS = Object.freeze([
     clock: declaredClock({ clock_id: 'clock:r004:b4:declared-demo:v1', mapping_kind: 'DECLARED_DEMO_CLOCK', timezone: 'Asia/Taipei', wall_origin: '2026-11-01T14:10:00+08:00', t0_us: 0, rate: 1 }),
     cameras: Object.freeze(['CAM_W1', 'CAM_W2', 'CAM_BRANCH', 'CAM_R101_IN', 'CAM_WIDE']),
   }),
-  // ---- #529 八鏡頭 4 人自然步態 run（D214）。素材在 AMIDST_ARTIFACTS 的 data/<EIGHTCAM_DATA_DIR>/bundle/safe（--root-8cam 指向其 bundle/safe），
+  // ---- #529 八鏡頭 4 人自然步態 run（D214）。--root-8cam 指向 local/data/<EIGHTCAM_DATA_DIR>/bundle/safe。
   // 影格取自 safe bundle（已移除 PNG 文字／EXIF）。manifest 與其 SHA-256 取自 docs/operations/R004_V2_4ACTOR_BUNDLE_MANIFEST.json；
   // 每格的 SHA-256 以 runs/<A4-1|B4-1>.json 逐格比對。清單內全部相對於 root，不含絕對路徑。
   Object.freeze({

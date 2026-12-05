@@ -1,5 +1,7 @@
 # 8785 預錄展示
 
+正式 8785 預設走 B1，依 [現行 pin 與啟動入口](../DEMO_8785_PIN.md#1-目前-pin) 核對。[#955](https://github.com/Polalalabear/amidst/issues/955) 的固定候選使用 54808，研究重播操作及隔離收據見 [候選 runbook](../RECORDED_DEMO_UPGRADE_20261205.md)。
+
 ## 紅衣展示與驗收
 原檔：docs/operations/DEMO_SCRIPT_ACCEPTANCE_V1.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
 
@@ -56,3 +58,9 @@
 
 2. 使用預設錄製路徑，核對回應標為 `RECORDED`。
 3. 單獨 P1 播放讀鎖定 manifest，回放驗證的模型呼叫為 0；正式 8785 另依 [pin](../DEMO_8785_PIN.md) 啟用。
+
+## 工程工作台 WSGI 入口
+
+- `python -m amidst.workbench` 使用已驗證場景 catalog。Office 模式由 `scripts/office_demo_backend.py serve` 提供；`scripts/serve_q1q5_linked_workbench.py` 從核對過的合成來源開啟審核模式。
+- 三個入口從同一份[靜態檔清單](../../../src/amidst/workbench/controlled_scene_static.py)提供 `/workbench-v2/`、首頁連出的後台與必要的程式、樣式和合成顯示 fixture。來源、會話與媒體仍由各入口的後端驗證。正式預錄展示依 [8785 pin](../DEMO_8785_PIN.md)。
+- 更新共用頁面的相依檔時，同步清單並跑 `tests/workbench/test_controlled_scene_service.py`。測試以合成後端走 WSGI，從實際首頁遞迴核對資源、類型及拒絕未公開檔案。
