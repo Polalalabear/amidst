@@ -28,4 +28,4 @@
 原檔：docs/operations/E8B_VISPATROL_REPRO_20261129.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
 
 5. OpenAI 102/119、Qwen-VL 46/119 為同三段、1 Hz 的離線評分。端到端 p95 分別為跨硬體估計 5.23 s、Colab L4 實測 2.20 s。
-6. 各次評分與來源 SHA 在 [e8_vega_results.json](../../../report/data/e8_vega_results.json)（`r2`／`e8b`）。評分入口為 `scripts/evaluation/e8_vega_score_run.py`。D448 已刪原 E8b 執行及評分包；重評需先取回符合雜湊的來源和 GT，重建 GT 需另標來源。
+6. 各次評分與來源 SHA 在 [e8_vega_results.json](../../../report/data/e8_vega_results.json)（`r2`／`e8b`）。r2 評分入口為 `scripts/evaluation/e8_vega_score_run.py`；E8b 重評用 `scripts/evaluation/e8b_vispatrol_score.py --model <OAI|QWEN> --run <回傳 zip> --pack <e8-vega pack> --e8-pack <e8 pack> --mac-index <mac_index.json>`（產 P1、Holm 與 `E8B_RESULTS.json`）。D448 已刪原 E8b 執行及評分包；重評需先取回符合雜湊的來源和 GT，重建 GT 需另標來源。
