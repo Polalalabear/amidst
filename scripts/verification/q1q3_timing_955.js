@@ -2,6 +2,7 @@
 
 const STEP = 200_000;
 const LIMIT_MS = 120_000;
+const PROTECTED_PORTS = new Set(["8785", "8791", "8795", "8796"]);
 const CAMERAS = [
   "CAM_BRANCH", "CAM_ENTRY", "CAM_EXT_CAR", "CAM_EXT_CLEAR",
   "CAM_R101_IN", "CAM_W1", "CAM_W2", "CAM_WIDE",
@@ -24,11 +25,21 @@ const ORDERS = {
   "4": [["B1", "assisted"], ["A3", "manual"]],
 };
 
+function taskEntryPath(task) {
+  const query = new URLSearchParams({run: task.run_id, screen: "case1"});
+  return `/workbench-v2/?${query}`;
+}
+
 function workbenchUrl(value) {
   const url = new URL(value);
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  const params = url.searchParams;
+  const taskEntry = ["/workbench-v2", "/workbench-v2/"].includes(url.pathname) &&
+    params.size === 2 && params.get("screen") === "case1" &&
+    Object.values(TASKS).some(task => task.run_id === params.get("run"));
   if (!local || !["http:", "https:"].includes(url.protocol) || !url.port ||
-      url.port === "8785" || url.username || url.password || url.search || url.hash ||
+      PROTECTED_PORTS.has(url.port) || url.username || url.password || url.hash ||
+      (url.search && !taskEntry) ||
       !["/", "/workbench-v2", "/workbench-v2/"].includes(url.pathname)) {
     throw new Error("請輸入獨立 loopback 候選位址與埠號，避免使用正式 Demo 埠。");
   }
@@ -76,7 +87,7 @@ function newRecord(meta, now) {
       }
       const row = {
         task_id: taskId, condition: mode, order: attempts.length + 1,
-        run_id: task.run_id, window_us: task.window_us,
+        run_id: task.run_id, window_us: task.window_us, workbench_entry: taskEntryPath(task),
         elapsed_ms: Math.round(Math.min(LIMIT_MS, elapsed)),
         outcome, evidence: outcome === "evidence" ? evidence : null,
       };
@@ -98,14 +109,23 @@ function mount(doc) {
   const byId = id => doc.getElementById(id);
   const status = byId("status");
   let record;
+  let candidateUrl;
   let timer;
+  const supplied = new URLSearchParams(location.search);
+  byId("base").value = supplied.get("candidate") ?? "";
+  byId("commit").value = supplied.get("commit") ?? "";
   for (const camera of CAMERAS) byId("camera").add(new Option(camera, camera));
 
   function progress() {
     byId("active").hidden = true;
     byId("ready").hidden = !record.current();
     byId("finish").hidden = Boolean(record.current());
-    if (record.current()) byId("next").textContent = `準備第 ${record.report().attempts.length + 1} 題。`;
+    if (record.current()) {
+      const [id] = record.current();
+      const task = TASKS[id];
+      byId("workbench").href = new URL(taskEntryPath(task), candidateUrl).href;
+      byId("next").textContent = `準備第 ${record.report().attempts.length + 1} 題（${task.label}）。`;
+    }
   }
 
   byId("configure").addEventListener("submit", event => {
@@ -121,7 +141,7 @@ function mount(doc) {
         participant_id: participantId, group: byId("group").value,
         workbench_url: url, candidate_commit: commit,
       }, () => performance.now());
-      byId("workbench").href = url;
+      candidateUrl = url;
       byId("setup").hidden = true;
       status.textContent = "";
       progress();
@@ -190,4 +210,4 @@ function mount(doc) {
 }
 
 if (typeof document !== "undefined") mount(document);
-if (typeof module !== "undefined") module.exports = {evidencePoint, newRecord, TASKS, workbenchUrl};
+if (typeof module !== "undefined") module.exports = {evidencePoint, newRecord, TASKS, taskEntryPath, workbenchUrl};

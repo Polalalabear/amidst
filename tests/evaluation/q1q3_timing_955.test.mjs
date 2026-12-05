@@ -46,6 +46,24 @@ test('a backgrounded timer applies the cap when the operator returns', () => {
 test('candidate can use another loopback port but never the production entry', () => {
   assert.equal(timing.workbenchUrl('http://127.0.0.1:33107'),
     'http://127.0.0.1:33107/workbench-v2/');
-  assert.throws(() => timing.workbenchUrl('http://localhost:8785/workbench-v2/'));
+  for (const port of [8785, 8791, 8795, 8796]) {
+    assert.throws(() => timing.workbenchUrl(`http://localhost:${port}/workbench-v2/`));
+  }
   assert.throws(() => timing.workbenchUrl('https://example.com:8080/workbench-v2/'));
+});
+
+test('accepts the fixed #960 entry and binds every attempt to its own run', () => {
+  const base = 'http://127.0.0.1:33107';
+  const b4 = '/workbench-v2/?run=r004-4actor-natural-walk-eightcam-20261114-b4-1&screen=case1';
+  assert.equal(timing.workbenchUrl(base + b4), base + '/workbench-v2/');
+  assert.equal(timing.taskEntryPath(timing.TASKS.B1), b4);
+  assert.throws(() => timing.workbenchUrl(base + b4.replace('case1', 'case2')));
+  assert.throws(() => timing.workbenchUrl(base + b4 + '&screen=case1'));
+  assert.throws(() => timing.workbenchUrl(base + b4.replace('b4-1', 'unlisted')));
+  assert.throws(() => timing.workbenchUrl(base + '/workbench-v2/research-replay.html'));
+  const record = timing.newRecord({group: '1'}, () => 0);
+  record.start();
+  assert.match(record.finish('not_found').workbench_entry, /run=.*-a4-1&screen=case1$/);
+  record.start();
+  assert.equal(record.finish('not_found').workbench_entry, b4);
 });
