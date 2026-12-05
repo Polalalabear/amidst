@@ -179,9 +179,17 @@ def test_fixed_lag_causality_no_future_leakage():
 
 
 def test_gt_isolation_and_determinism():
-    # Importing tracker_offline_smoothing must not pull in scoring/GT modules at module level
+    # Importing tracker_offline_smoothing must not pull in scoring/GT modules at module level (AST check, order-independent)
+    import ast
+    tree = ast.parse((ROOT / 'scripts/evaluation/tracker_offline_smoothing.py').read_text('utf-8'))
+    top_imports = set()
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            top_imports.update(a.name.split('.')[0] for a in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            top_imports.add(node.module.split('.')[0])
     for forbidden in ('tracker_stage0', 'tracker_n1_eval', 'tracker_n6_eval', 'e3_scoring'):
-        assert forbidden not in sys.modules, f'Forbidden scoring module imported at load time: {forbidden}'
+        assert forbidden not in top_imports, f'Forbidden scoring module imported at load time: {forbidden}'
 
     tick_rows, cams, graph, b1_rows = _make_synthetic_case(n_ticks=12)
     src = _DictSource({
