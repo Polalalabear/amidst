@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Aggregate vision-agent answer tables, scores and oracle into tables.md + two figures (repo venv: matplotlib).
 
-Reads ``local/evidence/vision-agent-<date>/{answers_*.json,scores.json,oracle.json}`` (run ``run_vision_agent.py oracle`` and
-``score`` first). Writes ``tables.md``, ``fig_summary.png``, ``fig_timeline.png`` next to them and, with --docs DIR, copies the
-figures there. Prices: openai_gateway.PRICES (USD per Mtok)."""
+Reads a vision-agent run from the output root or existing LOCAL evidence (run the
+oracle and score commands first). Writes tables and figures to the output root.
+With --docs DIR, copies the summary figure there. Prices: openai_gateway.PRICES (USD per Mtok)."""
 import argparse
 import json
 import statistics
@@ -12,10 +12,10 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / 'src'))
-from amidst.paths import local_dir  # noqa: E402
+from amidst.paths import artifact_output_path, evidence_dir  # noqa: E402
 from amidst.q1q5.openai_gateway import PRICES  # noqa: E402
 
-OUT = local_dir() / 'evidence/vision-agent-20261120'
+RUN_NAME = 'vision-agent-20261120'
 API = {'terra': 'gpt-6.1-terra', 'sol': 'gpt-6.1-sol'}
 EVENTS = ('A4-1', 'B4-1')
 MODES = ('offline', 'realtime')
@@ -37,8 +37,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--docs')
     args = ap.parse_args()
-    scores = json.loads((OUT / 'scores.json').read_text())
-    oracle = json.loads((OUT / 'oracle.json').read_text())
+    output = artifact_output_path(RUN_NAME)
+    scores_path = output / 'scores.json'
+    if not scores_path.is_file():
+        scores_path = evidence_dir(f'{RUN_NAME}/scores.json')
+    source = scores_path.parent
+    scores = json.loads(scores_path.read_text())
+    oracle = json.loads((source / 'oracle.json').read_text())
     md = []
     keys = [k for k in NAMES if k in scores]
     fields = [('follow_rate', '跟對率'), ('lost_s_while_visible', '失聯秒'), ('wrong_total_s', '錯人+盲區誤鎖秒'),
@@ -79,7 +84,7 @@ def main():
     for k in keys:
         model = k.replace('info_', '').split('_')[0]
         calls = []
-        for f in sorted(OUT.glob(f'{"info_" if k.startswith("info_") else ""}answers_{k.replace("info_", "")}_k*.json')):
+        for f in sorted(source.glob(f'{"info_" if k.startswith("info_") else ""}answers_{k.replace("info_", "")}_k*.json')):
             calls += json.loads(f.read_text())['answers']
         ok = [c for c in calls if c.get('answer')]
         absent = [c for c in ok if not c['answer']['present']]
@@ -92,7 +97,7 @@ def main():
         md.append(f'| {NAMES[k]} | {len(calls)} | {len(ok)} | {len(absent)} | {len(bad)} | {pct(lat, .5)}／{pct(lat, .95)} | '
                   f'{round(mean(pt) or 0)}／{round(mean(ct) or 0)} | {cost:.4f} |')
     md.append(f'\n估計總花費（token × PRICES）：USD {total:.4f}')
-    rec = json.loads((OUT / 'recognition.json').read_text())
+    rec = json.loads((source / 'recognition.json').read_text())
     md.append('\n### 辨識對照（每個觸發 tick；GT 只在評分端）：看圖 Agent vs RT-DETR＋規則顯示\n')
     md.append('| 事件 | 組 | 範圍 | 評分 tick | Agent TP/FP/FN | Agent P／R | 規則 TP/FP/FN | 規則 P／R | Agent對規則錯 | 規則對Agent錯 | 兩者皆對 |')
     md.append('|---|---|---|---:|---|---|---|---|---:|---:|---:|')
@@ -113,7 +118,8 @@ def main():
                           f'{mean([r.get("cmp/" + scope, {}).get("agent_right_rule_wrong", 0) for r in runs]) if scope in ("all", "gap", "verify") else ""} | '
                           f'{mean([r.get("cmp/" + scope, {}).get("rule_right_agent_wrong", 0) for r in runs]) if scope in ("all", "gap", "verify") else ""} | '
                           f'{mean([r.get("cmp/" + scope, {}).get("both_right", 0) for r in runs]) if scope in ("all", "gap", "verify") else ""} |')
-    (OUT / 'tables.md').write_text('\n'.join(md))
+    output.mkdir(parents=True, exist_ok=True)
+    (output / 'tables.md').write_text('\n'.join(md))
     print('\n'.join(md))
     try:
         import matplotlib
@@ -143,13 +149,13 @@ def main():
                 for x, y in zip(range(len(xs)), ys):
                     ax.text(x, y, f'{y:.1f}', ha='center', va='bottom', fontsize=7)
         fig.tight_layout()
-        fig.savefig(OUT / 'fig_summary.png', dpi=100)
+        fig.savefig(output / 'fig_summary.png', dpi=100)
         print('figure ok')
     except Exception as exc:  # noqa: BLE001
         print('figure skipped:', exc)
-    if args.docs and (OUT / 'fig_summary.png').exists():
+    if args.docs and (output / 'fig_summary.png').exists():
         Path(args.docs).mkdir(parents=True, exist_ok=True)
-        (Path(args.docs) / 'fig_summary.png').write_bytes((OUT / 'fig_summary.png').read_bytes())
+        (Path(args.docs) / 'fig_summary.png').write_bytes((output / 'fig_summary.png').read_bytes())
 
 
 if __name__ == '__main__':

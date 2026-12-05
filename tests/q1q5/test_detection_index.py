@@ -1,16 +1,21 @@
 """SYNTHETIC PNGs and detector outputs, never a fallback for real RGB."""
+import dataclasses
 import hashlib
+import importlib.util
 import io
 import json
+from pathlib import Path
 from types import SimpleNamespace
 
 from PIL import Image
 import pytest
 
+from amidst import paths
 from amidst.q1q5.detection_index import (
     IndexIntegrityError, OfficialRTDetrR18, build_detection_index, content_hash, write_index,
 )
 from amidst.q1q5.hsv_color import HSVConfig
+from amidst.workbench import controlled_scene_rgb_data
 
 
 def color_config():
@@ -141,15 +146,18 @@ def test_official_adapter_refuses_missing_source_pins_before_loading_model(tmp_p
         OfficialRTDetrR18(tmp_path, tmp_path / "unused.pth", source_hashes={}, seed=0, threads=1)
 
 
-@pytest.mark.parametrize("permit", [False, True])
-def test_cli_stops_before_asset_or_model_loading_without_approved_parameters(tmp_path, permit):
-    import importlib.util
-    from pathlib import Path
+def load_cli():
     spec = importlib.util.spec_from_file_location(
         "index_cli", Path(__file__).resolve().parents[2] / "scripts/build_q1q5_detection_index.py",
     )
     cli = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(cli)
+    return cli
+
+
+@pytest.mark.parametrize("permit", [False, True])
+def test_cli_stops_before_asset_or_model_loading_without_approved_parameters(tmp_path, permit):
+    cli = load_cli()
     raw = json.dumps({"parameter_set": {"approval": {"status": "PROPOSED"}}}).encode()
     config = tmp_path / "config.json"
     config.write_bytes(raw)
@@ -162,3 +170,45 @@ def test_cli_stops_before_asset_or_model_loading_without_approved_parameters(tmp
     with pytest.raises(SystemExit) as error:
         cli.main(args)
     assert error.value.code == 2 and not (tmp_path / "output").exists()
+
+
+def test_cli_writes_synthetic_index_to_checkout_evidence(tmp_path, monkeypatch):
+    cli = load_cli()
+    run = safe_run()
+    detector = Detector()
+    run_id = run.manifest["run_id"]
+    monkeypatch.setattr(paths, "PACKAGE_ROOT", tmp_path)
+    monkeypatch.delenv("AMIDST_ARTIFACTS", raising=False)
+    monkeypatch.setattr(cli, "require_free_space", lambda _: None)
+    monkeypatch.setattr(cli, "OfficialRTDetrR18", lambda *args, **kwargs: detector)
+    monkeypatch.setattr(controlled_scene_rgb_data, "registrations",
+                        lambda _: [SimpleNamespace(run_id=run_id)])
+    monkeypatch.setattr(controlled_scene_rgb_data, "load_rgb_playback", lambda _: run)
+    parameters = {
+        "approval": {"status": "APPROVED"},
+        "parameters": [
+            {"name": key, "value": value, "status": "APPROVED"}
+            for key, value in {
+                "stride_samples": 1,
+                "index_grid_origin_frame": 0,
+                "index_score_floor": 0.3,
+                "hsv_config": dataclasses.asdict(color_config()),
+            }.items()
+        ],
+    }
+    parameters["content_sha256"] = content_hash(parameters, ("content_sha256", "parameter_set_id"))
+    config = tmp_path / "config.json"
+    config.write_text(json.dumps({
+        "parameter_set": parameters, "source_hashes": {}, "seed": 0, "threads": 1,
+    }))
+    output = tmp_path / "local/evidence/index"
+
+    assert cli.main([
+        "--repo", str(tmp_path), "--config", str(config), "--config-sha256",
+        hashlib.sha256(config.read_bytes()).hexdigest(), "--run-id", run_id,
+        "--weights", str(tmp_path / "synthetic.pth"), "--model-source", str(tmp_path / "unused"),
+        "--output", str(output), "--permit-real-rgb",
+    ]) == 0
+    manifest = json.loads((output / "detection_index.json").read_text())
+    assert manifest["run_id"] == run_id
+    assert detector.calls == 4

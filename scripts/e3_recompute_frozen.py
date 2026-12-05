@@ -19,13 +19,12 @@ sys.path.insert(0, str(REPO / 'scripts'))
 from amidst.evaluation import e3_scoring as e3  # noqa: E402
 from amidst.evaluation import gt_scoring_r004 as sc  # noqa: E402
 from amidst.evaluation import vision_agent as va  # noqa: E402
-from amidst.paths import local_dir  # noqa: E402
+from amidst.paths import artifact_output_path, evidence_dir  # noqa: E402
 
-EV = local_dir() / 'evidence'
-D325 = EV / 'eval-recorded-llm-20261118'
-PILOT = EV / 'vision-agent-20261120'
-W1 = EV / 'w1-frame-eval-20261120'
-W2 = EV / 'w2-active-agent-20261120'
+D325 = evidence_dir('eval-recorded-llm-20261118/raw').parent
+PILOT = evidence_dir('vision-agent-20261120/scores.json').parent
+W1 = evidence_dir('w1-frame-eval-20261120/frames_all_labels.json').parent
+W2 = evidence_dir('w2-active-agent-20261120/scores.json').parent
 SIZE = (960, 540)       # every r004 camera (camera_catalog.json)
 TICK = va.TICK
 
@@ -334,7 +333,7 @@ def load():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--out', type=Path, default=EV / 'e3-scorer-20261122')
+    ap.add_argument('--out', type=Path, default=artifact_output_path('e3-scorer-20261122'))
     ap.add_argument('--skip-w1', action='store_true')
     args = ap.parse_args()
     for p in (D325, PILOT, W1, W2):

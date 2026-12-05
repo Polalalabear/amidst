@@ -30,7 +30,7 @@ sys.path.insert(0, str(REPO / 'scripts'))
 import run_vision_agent as rv  # noqa: E402  (events, frame paths, guard helpers)
 from amidst.evaluation import gt_scoring_r004 as sc  # noqa: E402
 from amidst.evaluation import vision_agent as va  # noqa: E402
-from amidst.paths import local_dir  # noqa: E402
+from amidst.paths import artifact_output_path  # noqa: E402
 from amidst.q1q5 import agent_service as ag  # noqa: E402
 from amidst.q1q5 import api_budget as ab  # noqa: E402
 from amidst.q1q5 import scene_context as sx  # noqa: E402
@@ -38,7 +38,7 @@ from amidst.q1q5.agent_providers import default_http_transport  # noqa: E402
 from amidst.q1q5.openai_gateway import PRICES  # noqa: E402
 
 DATE = os.environ.get('W2_AGENT_DATE', '20261120')
-OUT = local_dir() / f'evidence/w2-active-agent-{DATE}'
+OUT = artifact_output_path(f'w2-active-agent-{DATE}')
 MODEL = 'gpt-6.1-terra'
 RESPONSES_URL = 'https://api.openai.com/v1/responses'
 CALLER = 'w2_agent'
@@ -199,12 +199,13 @@ def make_transport(guard, est_tokens=9000):
 
 def guard():
     base = ab.GuardConfig.from_env()
-    probe = ab.ApiGuard(dataclasses.replace(base, enabled=True))
+    usage_dir = ab.research_usage_dir()
+    probe = ab.ApiGuard(dataclasses.replace(base, enabled=True), usage_dir=usage_dir)
     existing = sum(r['est_cost_usd'] for r in probe._rows() if isinstance(r.get('est_cost_usd'), (int, float)) and r.get('outcome') != 'DENIED')
     pr = {MODEL: {'input_usd_per_mtok': PRICES[MODEL][0], 'output_usd_per_mtok': PRICES[MODEL][1]}}
     cfg = dataclasses.replace(base, enabled=True, max_usd_total=existing + BUDGET_USD, max_usd_per_day=BUDGET_USD + 40, max_calls_per_day=30000,
                               max_calls_per_min=120, max_usd_per_call=0.08, max_tokens_per_call=40000, prices=pr)
-    return ab.ApiGuard(cfg), probe.ledger_path
+    return ab.ApiGuard(cfg, usage_dir=usage_dir), probe.ledger_path
 
 
 def spent(path):

@@ -2,8 +2,8 @@
 
 One folder holds the repo and, under the git-ignored ``local/``, every non-git item:
 ``local/data`` (current), ``local/evidence`` (cited), ``local/archive`` (old generations).
-The root is the repository root, overridable with ``AMIDST_ROOT``. Nothing here reads a
-marker file or looks up the home directory for a default.
+Input paths start at ``AMIDST_ROOT`` or the code checkout. Outputs start at the
+code checkout unless the operator sets ``AMIDST_ARTIFACTS``.
 """
 from __future__ import annotations
 
@@ -53,28 +53,37 @@ def amidst_root() -> Path:
     return PACKAGE_ROOT
 
 
-def local_dir() -> Path:
-    """``<root>/local``; a shared clone without its own ``local/`` uses its source's."""
+def local_input_path(relative: str | PurePath) -> Path:
+    """Find an existing LOCAL input, with the shared clone source as a read fallback."""
+    part = Path(relative)
+    if part.anchor or '..' in part.parts:
+        raise ValueError('LOCAL_INPUT_MUST_BE_RELATIVE')
     root = amidst_root()
-    own = root / 'local'
-    if own.is_dir():
-        return own.resolve()
+    own = (root / 'local').resolve() / part
+    if own.exists():
+        return own
     source = _alternates_source(root)
-    if source is not None and (source / 'local').is_dir():
-        return (source / 'local').resolve()
-    return own.resolve()
+    if source is not None:
+        shared = (source / 'local').resolve() / part
+        if shared.exists():
+            return shared
+    return own
 
 
-def data_dir() -> Path:
-    return local_dir() / 'data'
+def local_dir() -> Path:
+    return local_input_path('.')
 
 
-def evidence_dir() -> Path:
-    return local_dir() / 'evidence'
+def data_dir(relative: str = '.') -> Path:
+    return local_input_path(Path('data') / relative)
 
 
-def archive_dir() -> Path:
-    return local_dir() / 'archive'
+def evidence_dir(relative: str = '.') -> Path:
+    return local_input_path(Path('evidence') / relative)
+
+
+def archive_dir(relative: str = '.') -> Path:
+    return local_input_path(Path('archive') / relative)
 
 
 def demo_owned_root(config_value: str | None = None) -> Path:
@@ -107,14 +116,30 @@ def office_canonical_root() -> Path | None:
     env = os.environ.get('OFFICE_ASSETS_REPO')
     if env:
         return Path(env).expanduser().resolve()
-    candidate = archive_dir() / 'office-canonical'
+    candidate = archive_dir('office-canonical')
     return candidate if candidate.is_dir() else None
 
 
 def artifacts_output_root() -> Path:
-    """Where new artifacts may be written: ``AMIDST_ARTIFACTS``, else ``local/evidence``."""
+    """Use the explicit output override or this code checkout's ``local/evidence``."""
     env = os.environ.get('AMIDST_ARTIFACTS')
-    return Path(env).expanduser().resolve() if env else evidence_dir()
+    if env:
+        return Path(env).expanduser().resolve()
+    output = PACKAGE_ROOT / 'local/evidence'
+    if output.resolve() != output:
+        raise ValueError('Artifact output root is a symlink; set AMIDST_ARTIFACTS explicitly')
+    return output
+
+
+def artifact_output_path(relative: str) -> Path:
+    """A canonical output location below the approved artifact root."""
+    part = Path(relative)
+    if part.anchor or not part.parts or '..' in part.parts:
+        raise ValueError('ARTIFACT_OUTPUT_MUST_BE_RELATIVE')
+    output = artifacts_output_root() / part
+    if output.resolve() != output:
+        raise ValueError('Artifact output path is a symlink; use a canonical output path')
+    return output
 
 
 def locate_artifact(name: str) -> Path:
@@ -122,7 +147,8 @@ def locate_artifact(name: str) -> Path:
     part = PurePosixPath(name)
     if part.is_absolute() or not part.parts or '..' in part.parts:
         raise ValueError('ARTIFACT_NAME_MUST_BE_RELATIVE')
-    found = [local_dir() / area / part for area in SEARCH_AREAS if (local_dir() / area / part).exists()]
+    candidates = [local_input_path(PurePosixPath(area) / part) for area in SEARCH_AREAS]
+    found = [candidate for candidate in candidates if candidate.exists()]
     if not found:
         raise ArtifactNotFound(f'ARTIFACT_NOT_FOUND: {name} (searched local/{{data,evidence,archive}})')
     if len(found) > 1:

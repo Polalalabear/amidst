@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path, PurePosixPath
 from urllib.parse import parse_qs, urlsplit
 
-from amidst.paths import amidst_root, local_dir
+from amidst.paths import amidst_root, data_dir, local_input_path
 from amidst.q1q5.api import QAPI, APIError, RecordingStore, from_environment
 from amidst.q1q5.dynamic_rgb import load_dynamic_rgb
 from amidst.q1q5.graphs import load_graphs
@@ -45,15 +45,21 @@ SCENE3D_ASSET_FILES=('scene.glb','cameras.three.json')
 def scene3d_assets_root():
     """N6 assets for the workbench 3D view: AMIDST_SCENE3D_ASSETS, else local/data/live-assets-20261115 (git-ignored)."""
     env=os.environ.get('AMIDST_SCENE3D_ASSETS')
-    root=Path(env).expanduser().resolve() if env else local_dir()/'data/live-assets-20261115'
+    root=Path(env).expanduser().resolve() if env else data_dir('live-assets-20261115')
     return root if root.is_dir() else None
 
 
 def scene3d_three_root():
     """three.js 0.186.1 package folder: AMIDST_THREE_ROOT, else the live-mode node_modules copy (local, not in git)."""
     env=os.environ.get('AMIDST_THREE_ROOT')
-    for c in ([Path(env).expanduser()] if env else [REPO/'frontend/live-mode/node_modules/three',local_dir()/'runtime/live-main/frontend/live-mode/node_modules/three']):
-        if (c/'build/three.module.js').is_file():return c.resolve()
+    module_path = 'frontend/live-mode/node_modules/three/build/three.module.js'
+    if env:
+        candidates = (Path(env).expanduser() / 'build/three.module.js',)
+    else:
+        candidates = (REPO / module_path, local_input_path(f'runtime/live-main/{module_path}'))
+    for module in candidates:
+        if module.is_file():
+            return module.parents[1].resolve()
     return None
 
 
