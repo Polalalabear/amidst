@@ -481,4 +481,3 @@ def test_adapter_projected_true_set_spec_and_errors():
     bad_adapter = ColorDecoupledTrackerAdapter(object(), spec="red")
     with pytest.raises(TypeError, match="TRACKER_INTERFACE_UNSUPPORTED"):
         bad_adapter.update(1, {}, (960, 540), 0.5)
-
