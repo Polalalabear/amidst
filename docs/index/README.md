@@ -3,7 +3,7 @@
 ## 執行入口
 原檔：docs/index/DEMO_INDEX.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
 
-1. 8785 的正式 pin 綁定資料和版本。當前 pin 使用根目錄的 `start_445_demo.command`，遷移後的 checkout 使用 `launchers/start_445_demo.command`。兩者啟動 `scripts/serve_demo_integration.py`，`/workbench-v2/` 讀 `GET /api/q_bootstrap`。 [正式 pin](../operations/DEMO_8785_PIN.md)
+1. 8785 的正式 pin 綁定資料和版本，依核定 checkout 選啟動指令。啟動器執行 `scripts/serve_demo_integration.py`，`/workbench-v2/` 讀 `GET /api/q_bootstrap`。 [現行 pin 與啟動入口](../operations/DEMO_8785_PIN.md#1-目前-pin)
 2. 8791 展示延後，已有規則 A／B 操作、`/track/start`／`/track/candidates`／`/track/reselect`／`/track/pick` 等介面。 [A/B 收據](../operations/LIVE_AB_HANDOFF_20261118.md)
 3. Gateway 經 `state/agent-gateway/` 檔案佇列，由 `launchers/start_agent_gateway.command` 啟動，不佔獨立 HTTP 埠。
 
