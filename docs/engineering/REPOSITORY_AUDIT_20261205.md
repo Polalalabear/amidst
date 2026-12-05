@@ -12,7 +12,7 @@
 | `docs/`、`report/`、`data/`、`local/` | 現行規格、決策與凍結資料分層。`report/paper`、`report/slides`、`report/tracker` 各有源文件及產物。`local/` 只核對報告所需的命名入口。 | 已遷移／刪除路徑依 [整理總帳](../index/CLEANUP_LEDGER.md) §6–§8 找最後提交；原始素材、GT 與本機證據由原始收據定位。 |
 | 開放 PR 快照 | 文件線對 30 個 PR 共核對 214 筆變動路徑，含 52 筆 Markdown。表內「候選」與「已合併」各按所引用的 PR 判讀。 | #954 維護導覽、總帳和 PROGRESS；#944 維護研究驗收與本清單。 [工作板 #93](https://github.com/Polalalabear/amidst/issues/93) |
 
-**驗收順序。** 本冊依遠端 main 原況、Draft 修正與本機展示三個版本分開查。先看[本輪修正驗收](#本輪修正驗收)，再按[逐檔清單](data/repository_audit_coverage.csv)的來源、閱讀區間與核讀行數查回固定版本。文件和程式維護候選仍依原分區。
+**驗收順序。** 本冊依遠端 main 原況、Draft 修正與本機展示三個版本分開查。從[未結案項目的優先順序](#未結案項目的優先順序)選工作，再查[本輪修正驗收](#本輪修正驗收)和[逐檔清單](data/repository_audit_coverage.csv)的固定提交、核讀區間與行數。
 
 ## 文件線待修清單
 
@@ -58,9 +58,30 @@
 
 **固定 main 與 Draft 的差異。** D01、D03、D09 的 Event Viewer 部分及 C01 由 [#963](https://github.com/Polalalabear/amidst/pull/963) 納入候選。C02、C04 及 C05 的部分離線覆蓋見 [#974](https://github.com/Polalalabear/amidst/pull/974)。C03 與 C06 的候選見 [#976](https://github.com/Polalalabear/amidst/pull/976)。C05 中的核心查找已有 clean-clone 測試設定 AMIDST_REQUIRE_IMPL=1 並執行 test_core_search_track_t.py；LAN／LOCAL 路線及需真人的部分另驗。其他條目仍以表內列出的具名路徑與提交為準。
 
-## 工作順序
+## 未結案項目的優先順序
 
-程式線先對齊 C03 共用輸出責任、C02 CI 的查驗提交及 C01 三個 WSGI 入口的維護範圍。C01 確定目標後才安排 C05。文件線可同步做 D01 版本指引、D03 可用範例及 D04 研究標註。D02 涉及雙語規則與核准權威，須先完成決策對照。D08–D10 與既有現行導覽一起驗證，保留凍結收據來源。
+先保住展示畫面的來源、共用費用上限與評分口徑，再安排可獨立驗證的修正。可直接修的候選，按 [#93](https://github.com/Polalalabear/amidst/issues/93) 核對 owner、`ready` 及分支寫入責任。已有 Draft 就由原工作線續接，未有獨立 issue 的候選先由 #93 確認範圍。相鄰 PR 用來釐清既有修正的邊界。各項驗法與估時沿用[文件線](#文件線待修清單)、[程式線](#程式與工具待修清單)與[後續定位](#其他已定位項目)。
+
+| 順序 | 待誰、下一步 | 原工作與可驗收結果 |
+| --- | --- | --- |
+| 1 · 預錄展示與畫面來源 | **Draft 已修，待 Claude 審。** 先複驗 #980 的工作台跨錄製晚到影格、Event Viewer 同網址重建。D01、D03、D09 的 Event Viewer 半項及 C01 同線審。 | [#980](https://github.com/Polalalabear/amidst/issues/980) · [#971](https://github.com/Polalalabear/amidst/issues/971) → [Draft #963](https://github.com/Polalalabear/amidst/pull/963)。按[本輪修正驗收](#本輪修正驗收)核對候選來源；若擬換版，以該提交重跑正式 gate，交使用者核准後依權威 pin 程序執行。 |
+| 2 · 共用帳本與工作區 | **#981 待 Claude 審設計，#972 已交隔離候選。** 可與 1、3 並行。 | [#981](https://github.com/Polalalabear/amidst/issues/981) · [#972](https://github.com/Polalalabear/amidst/issues/972) → [Draft #976](https://github.com/Polalalabear/amidst/pull/976)。先定保留、結算與中斷後的差額，後跑兩程序零費用回歸。C03、C06 有候選，實機 launchd 載入另驗。 |
+| 3 · 離線評分、環境及 CI | **#982 待 Claude 定口徑、#970 已交候選。** E6 分母與 E8 替換規則先審，再核既有輸入，若要複評另存版本。 | [#982](https://github.com/Polalalabear/amidst/issues/982) · [#970](https://github.com/Polalalabear/amidst/issues/970) → [Draft #974](https://github.com/Polalalabear/amidst/pull/974)。C02、C04、C05 的受測提交與離線範圍看原收據。完整瀏覽器與 Windows／LIVE／N6 真實環境另驗。 |
+| 4 · 查找行為與真人計時 | **#978／#979 已修待審，#962 待 Claude 討論互動決策，#955 待真人。** 可先備固定候選、題組及盲標，評分用四份匿名計時與兩份盲標。 | [#978](https://github.com/Polalalabear/amidst/issues/978) · [#979](https://github.com/Polalalabear/amidst/issues/979) · [#962](https://github.com/Polalalabear/amidst/issues/962) · [#955](https://github.com/Polalalabear/amidst/issues/955) → [Draft #961](https://github.com/Polalalabear/amidst/pull/961)。真人沿用固定 `f8381a10`，各自回報用時、首正順位、漏查率與分母。合成錄影候選減量已有收據，真實場域另驗。 |
+| 5 · 可直接修的現行缺口 | **按下表排期。** 現行使用者或驗收工具可被誤導的項目優先，後處理導覽和歷史 runner。 | 有原工作或相鄰 PR 時先比對差異。未查到專票的項目仍是 #967 候選，驗法留在原分區。 |
+| 6 · 清理 | **#977 待 Claude 逐項複核，刪移暫停。** 工具完整性可按下表獨立修。 | [#977](https://github.com/Polalalabear/amidst/issues/977) · [#973](https://github.com/Polalalabear/amidst/issues/973) → [Draft #954](https://github.com/Polalalabear/amidst/pull/954)。13 項待複核、0 項刪移。由 Claude 回填依賴與處置建議，待使用者決定是否執行。 |
+
+### 可直接修與需先決定的候選
+
+| 優先／範圍 | 可做的工作與分工 | 已有入口 |
+| --- | --- | --- |
+| P1 · 通用區域首播 | **可直接補 A／B 同起點的合成回歸。** 先確認區域涵蓋的 A 應起播。若須調整 F3 adapter 的設計，交原 owner 對齊契約。 | #967 候選。[#979](https://github.com/Polalalabear/amidst/issues/979)／[Draft #961](https://github.com/Polalalabear/amidst/pull/961) 已修相鄰的部分時窗。 |
+| P1 · Spotlight 解析與 LIVE Agent | **待 Claude 與原 owner 對齊行為。** 決定提示／確認及明確地點的保留規則，負秒數分開驗。LIVE 核對 D340 的低分／非紅藍候選在發問前的入選邊界。 | [#962](https://github.com/Polalalabear/amidst/issues/962)／[Draft #961](https://github.com/Polalalabear/amidst/pull/961) 有離線證據。[#675](https://github.com/Polalalabear/amidst/issues/675) 的 LIVE Agent 上線仍擋住；[#927](https://github.com/Polalalabear/amidst/issues/927)／[PR #931](https://github.com/Polalalabear/amidst/pull/931) 範圍為 `target_color` 解耦。 |
+| P1 · 現行規格與雙語權威 | **待 Claude／文件 owner 對齊。** D02 雙語權責、D04 規格狀態及 schema v1／v2 表先核對契約、實作與核准紀錄。 | [#623](https://github.com/Polalalabear/amidst/pull/623) 是既有接線，[#944](https://github.com/Polalalabear/amidst/pull/944) 有研究證據，各處措辭仍是 #967 候選。 |
+| P2 · 工具正確性 | **可直接加合成回歸。** Measurement B 解碼拒絕、Q1 fixture 代表觀測、舊 Q1–Q3 零檢索分母、合約檢查略過與截斷、Q4 回件缺欄、ledger 零命中及 inventory 截斷／封存保護。E6 凍結與中斷續跑先做最小合成案例。`qa_demo_update.py:71–76` 預檢取第一個 `--port`，服務採最後值，以合成 argv 核對兩端的有效值。 | #967 候選。清理工具測試獨立於 [#977](https://github.com/Polalalabear/amidst/issues/977) 的處置。 |
+| P2 · 研究因果範圍與分母 | **先確認口徑，再隔離重驗。** N5 參照框時序、R004 分母、LIVE 召回缺鍵、舊 LIVE／E7／E8 完整性、暖機與錯跟缺值、WP5 全拒或全備援的有效分母。依原收據查歷史採用情形。 | [#982](https://github.com/Polalalabear/amidst/issues/982)／[Draft #974](https://github.com/Polalalabear/amidst/pull/974) 覆蓋明列的 E6 缺值與 E8 同名診斷，其餘是 #967 候選。 |
+| P2 · 導覽、權威架構與紙本 | **可修現行或非權威導覽；權威措辭和重產由原維護線處理。** D05 架構說法待對照。D07 三處舊指向仍待維護者核對。D08、四個工程連結及 E8 主組導覽可沿固定提交修復。D01 的舊 pin 導覽見第 1 項。 | [#954](https://github.com/Polalalabear/amidst/pull/954) 涵蓋 D05 README、D06 紙本 README、D10 總帳讀法。[#983](https://github.com/Polalalabear/amidst/issues/983) 提供現行接工入口；D06 重產須走紙本線，[#923](https://github.com/Polalalabear/amidst/pull/923) 是 tracker 報告。 |
+| P3 · 顯示重複與歷史工具 | **隨功能改動或重啟時處理。** C07 時鐘格式、D09 Vega 註解的凍結依賴、舊 Colab 套件重用輸出與 RETURN。舊 W1 補填須綁樣本、W2 乾跑須驗 arm，舊 Blender 需比對非連續 GAP，yyin 需驗未完成 CSV 回存。 | [#919](https://github.com/Polalalabear/amidst/pull/919) 已交播放定位候選，C07 格式化仍開放。D09 的 Event Viewer 半項見第 1 項。歷史工具先用合成輸入驗證。 |
 
 ## 查驗程度
 
