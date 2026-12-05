@@ -266,6 +266,11 @@ export async function bootstrap(root=document,{api:providedApi=null,url=root.bas
   context.legacy={speedNote:()=>$('#q-speed-note')?.textContent??'',transport:$('.transport'),transportHome:$('#q-main-view')?.parentElement,stopControl:$('#q-stop'),manualControls:$('#q-manual-controls'),wallSlot:$('#monitor-room-slot'),q1Slot:$('#q1-slot'),q2Slot:$('#q2-slot')};
   const ui=v1?mountUi({...context,root,url,synthetic:source===FIXTURE_ORIGIN,mediaResolver:createBoundMediaResolver({store,api}),storage:globalThis.localStorage??null}):null;if(ui)views.push(ui);
   const [loaded,session]=await Promise.all([api.bootstrap(),api.createSession()]);
+  if(loaded.ok&&loaded.data.research_replay?.case_id==='E6-S03'){
+    const link=root.createElement('a');link.href='research-replay.html';link.textContent='研究重播';
+    link.className=v1?'ui-pill-link':'ibtn';
+    (v1?uiRoot.querySelector('.ui-top-right'):$('.topbar'))?.append(link);
+  }
   if(!loaded.ok||!session.ok)store.dispatch({type:'Q_ERROR',error:loaded.error??session.error});
   else{if(loaded.data.demo_integration===true)eventMenu.destroy();store.dispatch({type:'SET_Q_BOOTSTRAP',data:loaded.data});monitorRoom?.setBootstrap(loaded.data);if(loaded.data.runs.length){const wanted=config.searchParams.get('run');const found=loaded.data.runs.findIndex(r=>r.run_id===wanted||r.title?.startsWith(wanted+' ·'));handlers.run(found<0?0:found);}
     const requestedRecording=config.searchParams.get('recording');
