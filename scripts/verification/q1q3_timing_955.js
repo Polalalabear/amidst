@@ -43,6 +43,7 @@ function workbenchUrl(value) {
       !["/", "/workbench-v2", "/workbench-v2/"].includes(url.pathname)) {
     throw new Error("請輸入獨立 loopback 候選位址與埠號，避免使用正式 Demo 埠。");
   }
+  url.hostname = "127.0.0.1";
   return new URL("/workbench-v2/", url).href;
 }
 
@@ -60,11 +61,13 @@ function newRecord(meta, now) {
   if (!order) throw new Error("INVALID_GROUP");
   const attempts = [];
   let started = null;
+  let checkedScope = null;
   return {
     current: () => order[attempts.length] ?? null,
     running: () => started !== null,
-    start() {
+    start(scope = null) {
       if (started !== null || !this.current()) return false;
+      checkedScope = scope;
       started = now();
       return true;
     },
@@ -88,6 +91,7 @@ function newRecord(meta, now) {
       const row = {
         task_id: taskId, condition: mode, order: attempts.length + 1,
         run_id: task.run_id, window_us: task.window_us, workbench_entry: taskEntryPath(task),
+        preflight: checkedScope,
         elapsed_ms: Math.round(Math.min(LIMIT_MS, elapsed)),
         outcome, evidence: outcome === "evidence" ? evidence : null,
       };
@@ -121,6 +125,7 @@ function mount(doc) {
     byId("ready").hidden = !record.current();
     byId("finish").hidden = Boolean(record.current());
     if (record.current()) {
+      byId("preflight").reset();
       const [id] = record.current();
       const task = TASKS[id];
       byId("workbench").href = new URL(taskEntryPath(task), candidateUrl).href;
@@ -169,10 +174,36 @@ function mount(doc) {
     if (remain === 0) stop("timeout");
   }
 
-  byId("start").addEventListener("click", () => {
+  byId("preflight").addEventListener("submit", async event => {
+    event.preventDefault();
     const [id, mode] = record.current();
     const task = TASKS[id];
-    if (!record.start()) return;
+    const selected = byId("observed-run").value;
+    const observedClock = byId("observed-clock").value.trim();
+    if (selected !== id) {
+      status.textContent = "工作台目前選的錄影與本題不符，請重新開啟本題入口再核對。";
+      return;
+    }
+    byId("start").disabled = true;
+    let scope;
+    try {
+      const response = await fetch(`/preflight/${id}`, {cache: "no-store"});
+      if (!response.ok) throw new Error("助手無法驗證候選版本或錄影時鐘。");
+      scope = await response.json();
+      if (new URL(candidateUrl).origin !== scope.candidate_origin ||
+          record.report().candidate_commit !== scope.candidate_commit ||
+          scope.run_id !== task.run_id || observedClock !== scope.clock_start) {
+        throw new Error("候選位址、版本或工作台錄影起點不符。");
+      }
+      scope.observed_run_id = TASKS[selected].run_id;
+      scope.observed_clock_start = observedClock;
+    } catch (error) {
+      status.textContent = error.message;
+      return;
+    } finally {
+      byId("start").disabled = false;
+    }
+    if (!record.start(scope)) return;
     byId("ready").hidden = true;
     byId("active").hidden = false;
     byId("source").value = "";

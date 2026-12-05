@@ -56,6 +56,7 @@ test('accepts the fixed #960 entry and binds every attempt to its own run', () =
   const base = 'http://127.0.0.1:33107';
   const b4 = '/workbench-v2/?run=r004-4actor-natural-walk-eightcam-20261114-b4-1&screen=case1';
   assert.equal(timing.workbenchUrl(base + b4), base + '/workbench-v2/');
+  assert.equal(timing.workbenchUrl('http://localhost:33107' + b4), base + '/workbench-v2/');
   assert.equal(timing.taskEntryPath(timing.TASKS.B1), b4);
   assert.throws(() => timing.workbenchUrl(base + b4.replace('case1', 'case2')));
   assert.throws(() => timing.workbenchUrl(base + b4 + '&screen=case1'));

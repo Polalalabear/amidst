@@ -5,6 +5,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
+import subprocess
+from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -12,6 +15,18 @@ from urllib.parse import urlsplit
 from q1q3_score_timing_955 import CAMERAS, SAFE_SHA, STEP_US, TASKS
 
 HERE = Path(__file__).resolve().parent
+TIMING_RUNTIME_PATHS = (
+    "frontend/workbench-v2",
+    ":(exclude)frontend/workbench-v2/research-replay.*",
+    "src",
+    "configs/q1q5",
+    "scripts/qa_demo_update.py",
+    "scripts/serve_demo_integration.py",
+    "scripts/demo_dependency_config.py",
+    "scripts/demo_eightcam.py",
+    "scripts/demo_estimate.py",
+    "scripts/run_cross_camera_demo.py",
+)
 FILES = {
     "/": ("q1q3_timing_955.html", "text/html; charset=utf-8"),
     "/timing": ("q1q3_timing_955.html", "text/html; charset=utf-8"),
@@ -63,7 +78,79 @@ def load_grid(root):
     return grid
 
 
-def handler_for(root, grid):
+def candidate_clocks(root):
+    manifest = json.loads(pinned(root / "SAFE_MANIFEST.json", SAFE_SHA))
+    clocks = {}
+    for task, label in (("A3", "A4-1"), ("B1", "B4-1")):
+        relative = f"clocks/{label}.json"
+        clocks[task] = json.loads(pinned(root / relative, manifest["files"][relative]))
+    return clocks
+
+
+def verify_candidate(port, expected_commit, frozen_clock):
+    listeners = subprocess.check_output(
+        ["lsof", "-nP", "-t", f"-iTCP:{port}", "-sTCP:LISTEN"], text=True, timeout=4
+    ).split()
+    if len(set(listeners)) != 1 or not listeners[0].isdigit():
+        raise ValueError("CANDIDATE_LISTENER_NOT_UNIQUE")
+    cwd_records = subprocess.check_output(
+        ["lsof", "-a", "-p", listeners[0], "-d", "cwd", "-Fn"], text=True, timeout=4
+    ).splitlines()
+    (working_tree,) = [line[1:] for line in cwd_records if line.startswith("n")]
+    commit = subprocess.check_output(
+        ["git", "-C", working_tree, "rev-parse", "HEAD"], text=True, timeout=4
+    ).strip()
+    tracked_changes = subprocess.check_output(
+        [
+            "git",
+            "-C",
+            working_tree,
+            "status",
+            "--porcelain",
+            "--untracked-files=no",
+            "--",
+            *TIMING_RUNTIME_PATHS,
+        ],
+        text=True,
+        timeout=4,
+    )
+    if commit != expected_commit or tracked_changes:
+        raise ValueError("CANDIDATE_CHECKOUT_MISMATCH")
+
+    connection = HTTPConnection("127.0.0.1", port, timeout=4)
+    try:
+        connection.request("GET", "/api/q_bootstrap")
+        response = connection.getresponse()
+        if response.status != 200:
+            raise ValueError("CANDIDATE_BOOTSTRAP_UNAVAILABLE")
+        bootstrap = json.loads(response.read(4_000_000))
+    finally:
+        connection.close()
+    (run,) = [row for row in bootstrap["runs"] if row["run_id"] == frozen_clock["run_id"]]
+    clock = run["clock_mapping"]
+    if (
+        bootstrap.get("default_switch_mode") != "RULE_ONLY"
+        or bootstrap.get("eightcam", {}).get("status") != "READY"
+        or run.get("agent_available") is not False
+        or set(run["camera_ids"]) != CAMERAS
+        or any(
+            clock.get(key) != frozen_clock[key]
+            for key in ("clock_id", "content_sha256", "wall_origin", "source_duration_us")
+        )
+    ):
+        raise ValueError("CANDIDATE_SOURCE_MISMATCH")
+    return {
+        "candidate_origin": f"http://127.0.0.1:{port}",
+        "candidate_commit": commit,
+        "run_id": run["run_id"],
+        "clock_id": clock["clock_id"],
+        "clock_sha256": clock["content_sha256"],
+        "clock_start": clock["wall_origin"][11:19],
+        "mode": bootstrap["default_switch_mode"],
+    }
+
+
+def handler_for(root, grid, clocks, candidate_port, candidate_commit):
     catalog = json.dumps({"safe_manifest_sha256": SAFE_SHA, "frames": grid}).encode()
 
     class Handler(BaseHTTPRequestHandler):
@@ -90,10 +177,23 @@ def handler_for(root, grid):
                 self.send_bytes((HERE / name).read_bytes(), mime)
             elif path == "/catalog":
                 self.send_bytes(catalog, "application/json")
+            elif path.startswith("/preflight/"):
+                self.preflight(path.removeprefix("/preflight/"))
             elif path.startswith("/frames/"):
                 self.frame(path.removeprefix("/frames/"))
             else:
                 self.send_error(404)
+
+        def preflight(self, task):
+            if task not in clocks:
+                self.send_error(404)
+                return
+            try:
+                result = verify_candidate(candidate_port, candidate_commit, clocks[task])
+            except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+                self.send_error(409, "Pinned candidate or run not verified")
+                return
+            self.send_bytes(json.dumps(result).encode(), "application/json")
 
         def frame(self, number):
             if not number.isascii() or not number.isdigit() or len(number) > 3:
@@ -128,12 +228,28 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source-root", type=Path, required=True)
     parser.add_argument("--port", type=int, default=0)
+    parser.add_argument("--candidate-port", type=int, required=True)
+    parser.add_argument("--candidate-commit", required=True)
     args = parser.parse_args()
-    if not 0 <= args.port <= 65535 or args.port in {8785, 8791, 8795, 8796, 56070}:
-        parser.error("choose an unused independent loopback port")
+    protected_ports = {8785, 8791, 8795, 8796}
+    if (
+        not 1 <= args.candidate_port <= 65535
+        or args.candidate_port in protected_ports
+        or re.fullmatch("[0-9a-f]{40}", args.candidate_commit) is None
+        or not 0 <= args.port <= 65535
+        or args.port in protected_ports | {args.candidate_port}
+    ):
+        parser.error("choose distinct, unprotected loopback ports and a full candidate commit")
     root = args.source_root.resolve(strict=True)
     with ThreadingHTTPServer(
-        ("127.0.0.1", args.port), handler_for(root, load_grid(root))
+        ("127.0.0.1", args.port),
+        handler_for(
+            root,
+            load_grid(root),
+            candidate_clocks(root),
+            args.candidate_port,
+            args.candidate_commit,
+        ),
     ) as server:
         print(f"http://127.0.0.1:{server.server_port}/timing", flush=True)
         print(f"http://127.0.0.1:{server.server_port}/label", flush=True)

@@ -35,7 +35,20 @@
 <section id="ready" hidden>
   <p><a id="workbench" target="amidst-workbench" rel="noopener">在另一視窗開啟本題的候選 Workbench</a>。請先核對錄影並等工作台就緒，再開始計時。不必輸入姓名。</p>
   <p id="next"></p>
-  <button id="start">開始並顯示題目</button>
+  <form id="preflight">
+    <label>主持人確認工作台實際顯示的錄影
+      <select id="observed-run" required>
+        <option value="">選擇目前畫面所選錄影</option>
+        <option value="A3">A4-1-8CAM</option>
+        <option value="B1">B4-1-8CAM</option>
+        <option value="OTHER">B-05／其他錄影</option>
+      </select>
+    </label>
+    <label>工作台實際錄影起點（牆鐘）
+      <input id="observed-clock" placeholder="HH:MM:SS" pattern="[0-9]{2}:[0-9]{2}:[0-9]{2}" required>
+    </label>
+    <button id="start">核對、開始並顯示題目</button>
+  </form>
 </section>
 <section id="active" hidden>
   <h2 id="prompt"></h2>

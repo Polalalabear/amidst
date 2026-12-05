@@ -27,6 +27,10 @@ TASKS = {
     "A3": ("r004-4actor-natural-walk-eightcam-20261114-a4-1", [10_000_000, 20_000_000]),
     "B1": ("r004-4actor-natural-walk-eightcam-20261114-b4-1", [0, 10_000_000]),
 }
+CLOCK_PROOFS = {
+    "A3": ("14:00:00", "07a589ed9a69e30eaa66d6c186297421d5ac48db8e38ed2546f929b3223271f0"),
+    "B1": ("14:10:00", "a79da1574a82472fcfb6ad875a78cedabddb1f1396ecfdb77bcc99296c8ca846"),
+}
 ORDERS = {
     "1": [("A3", "manual"), ("B1", "assisted")],
     "2": [("A3", "assisted"), ("B1", "manual")],
@@ -77,7 +81,26 @@ def references(document):
     return result
 
 
-def score_attempt(row, labels):
+def verified_scope(row, commit):
+    scope = row.get("preflight")
+    if not isinstance(scope, dict):
+        return False
+    run_id = TASKS[row["task_id"]][0]
+    clock_start, clock_sha = CLOCK_PROOFS[row["task_id"]]
+    expected = {
+        "candidate_commit": commit,
+        "run_id": run_id,
+        "observed_run_id": run_id,
+        "clock_id": f"clock:{run_id}",
+        "clock_start": clock_start,
+        "observed_clock_start": clock_start,
+        "clock_sha256": clock_sha,
+        "mode": "RULE_ONLY",
+    }
+    return all(scope.get(key) == value for key, value in expected.items())
+
+
+def score_attempt(row, labels, commit):
     extent = TASKS[row["task_id"]]
     time, outcome, evidence = row["elapsed_ms"], row["outcome"], row["evidence"]
     require(
@@ -92,6 +115,8 @@ def score_attempt(row, labels):
         and (outcome != "timeout" or time == LIMIT_MS),
         "INVALID_ATTEMPT_OUTCOME",
     )
+    if not verified_scope(row, commit):
+        return dict(row, judged_outcome="technical_invalid", invalid_reason="UNVERIFIED_RUN_SCOPE")
     if evidence is not None:
         stamp, camera = evidence["source_time_us"], evidence["camera_id"]
         require(camera in CAMERAS and in_window(stamp, extent[1]), "INVALID_ATTEMPT_EVIDENCE")
@@ -172,7 +197,7 @@ def analyze(records, labels):
             and [row["order"] for row in attempts] == [1, 2],
             "INVALID_ATTEMPT_ORDER",
         )
-        judged = [score_attempt(row, labels[row["task_id"]]) for row in attempts]
+        judged = [score_attempt(row, labels[row["task_id"]], commit) for row in attempts]
         participants[user] = {"group": group, "attempts": judged, **person_comparison(judged)}
         cohorts[group] += 1
 
