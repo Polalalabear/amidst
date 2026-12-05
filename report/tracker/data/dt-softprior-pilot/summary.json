@@ -1,0 +1,2296 @@
+{
+  "badge": {
+    "all_crops_badge_prevalence": {
+      "fixed": {
+        "A": {
+          "detected": 49,
+          "missing": 5967,
+          "rate_all_boxes": 0.004896,
+          "total": 10008
+        },
+        "B": {
+          "detected": 13,
+          "missing": 2821,
+          "rate_all_boxes": 0.002388,
+          "total": 5444
+        },
+        "C": {
+          "detected": 26,
+          "missing": 6340,
+          "rate_all_boxes": 0.003102,
+          "total": 8381
+        },
+        "NONE": {
+          "detected": 12,
+          "missing": 2492,
+          "rate_all_boxes": 0.003959,
+          "total": 3031
+        },
+        "T": {
+          "detected": 496,
+          "missing": 6281,
+          "rate_all_boxes": 0.039374,
+          "total": 12597
+        }
+      },
+      "orig": {
+        "A": {
+          "detected": 2510,
+          "missing": 5657,
+          "rate_all_boxes": 0.250799,
+          "total": 10008
+        },
+        "B": {
+          "detected": 71,
+          "missing": 2667,
+          "rate_all_boxes": 0.013042,
+          "total": 5444
+        },
+        "C": {
+          "detected": 292,
+          "missing": 5489,
+          "rate_all_boxes": 0.034841,
+          "total": 8381
+        },
+        "NONE": {
+          "detected": 35,
+          "missing": 2266,
+          "rate_all_boxes": 0.011547,
+          "total": 3031
+        },
+        "T": {
+          "detected": 639,
+          "missing": 6119,
+          "rate_all_boxes": 0.050726,
+          "total": 12597
+        }
+      }
+    },
+    "all_crops_recomputed": 39461,
+    "asks": 632,
+    "asks_by_trigger": {
+      "AMBIGUOUS": 268,
+      "LOST": 287,
+      "SWITCH": 77
+    },
+    "closed_loop": {
+      "B1+N6a+N6b_fixed": {
+        "answers": {
+          "KEEP": 303,
+          "NOT_VISIBLE": 129,
+          "SELECT": 102
+        },
+        "applied": {
+          "KEEP": 303,
+          "NOT_VISIBLE": 129,
+          "SELECT": 102
+        },
+        "asks": {
+          "AMBIGUOUS": 302,
+          "LOST": 166,
+          "SWITCH": 66
+        },
+        "metrics": {
+          "blind_fl_s": 187.2,
+          "follow_rate": 0.8453,
+          "lost_s": 81.8,
+          "wrong_camera_s": 63.4,
+          "wrong_person_s": 86.8,
+          "wrong_plus_blind_fl_s": 274.0
+        }
+      },
+      "B1+N6a+N6b_orig": {
+        "answers": {
+          "KEEP": 303,
+          "NOT_VISIBLE": 126,
+          "SELECT": 112
+        },
+        "applied": {
+          "KEEP": 303,
+          "NOT_VISIBLE": 126,
+          "SELECT": 112
+        },
+        "asks": {
+          "AMBIGUOUS": 303,
+          "LOST": 168,
+          "SWITCH": 70
+        },
+        "metrics": {
+          "blind_fl_s": 190.0,
+          "follow_rate": 0.8367,
+          "lost_s": 81.6,
+          "wrong_camera_s": 69.6,
+          "wrong_person_s": 96.4,
+          "wrong_plus_blind_fl_s": 286.4
+        }
+      },
+      "B1+N6a_fixed": {
+        "answers": {
+          "KEEP": 289,
+          "NOT_VISIBLE": 121,
+          "SELECT": 130
+        },
+        "applied": {
+          "KEEP": 289,
+          "NOT_VISIBLE": 121,
+          "SELECT": 130
+        },
+        "asks": {
+          "AMBIGUOUS": 292,
+          "LOST": 186,
+          "SWITCH": 62
+        },
+        "metrics": {
+          "blind_fl_s": 177.8,
+          "follow_rate": 0.7668,
+          "lost_s": 76.0,
+          "wrong_camera_s": 132.8,
+          "wrong_person_s": 178.2,
+          "wrong_plus_blind_fl_s": 356.0
+        }
+      },
+      "B1+N6a_orig": {
+        "answers": {
+          "KEEP": 289,
+          "NOT_VISIBLE": 109,
+          "SELECT": 146
+        },
+        "applied": {
+          "KEEP": 289,
+          "NOT_VISIBLE": 109,
+          "SELECT": 146
+        },
+        "asks": {
+          "AMBIGUOUS": 287,
+          "LOST": 172,
+          "SWITCH": 85
+        },
+        "metrics": {
+          "blind_fl_s": 189.8,
+          "follow_rate": 0.7204,
+          "lost_s": 72.2,
+          "wrong_camera_s": 172.8,
+          "wrong_person_s": 232.6,
+          "wrong_plus_blind_fl_s": 422.4
+        }
+      }
+    },
+    "single_point": {
+      "N6a+N6b_fixed": {
+        "auc_T_vs_A": 0.67949,
+        "auc_T_vs_A_ci95_family_bootstrap": [
+          0.6129,
+          0.7389
+        ],
+        "auc_T_vs_B": 0.709403,
+        "auc_T_vs_B_ci95_family_bootstrap": [
+          0.6621,
+          0.764
+        ],
+        "auc_T_vs_C": 0.981801,
+        "crops": {
+          "A": 842,
+          "B": 452,
+          "C": 746,
+          "NONE": 343,
+          "T": 983
+        },
+        "top1": {
+          "asks": 379,
+          "correct": 349,
+          "rate": 0.920844
+        },
+        "within_ask_T_vs_A": {
+          "pairs": 1622,
+          "win_rate": 0.672626
+        },
+        "within_ask_T_vs_B": {
+          "pairs": 964,
+          "win_rate": 0.688797
+        },
+        "within_ask_T_vs_C": {
+          "pairs": 1121,
+          "win_rate": 0.986619
+        }
+      },
+      "N6a+N6b_orig": {
+        "auc_T_vs_A": 0.632543,
+        "auc_T_vs_A_ci95_family_bootstrap": [
+          0.5752,
+          0.6785
+        ],
+        "auc_T_vs_B": 0.70934,
+        "auc_T_vs_B_ci95_family_bootstrap": [
+          0.6627,
+          0.7628
+        ],
+        "auc_T_vs_C": 0.981657,
+        "crops": {
+          "A": 842,
+          "B": 452,
+          "C": 746,
+          "NONE": 343,
+          "T": 983
+        },
+        "top1": {
+          "asks": 379,
+          "correct": 346,
+          "rate": 0.912929
+        },
+        "within_ask_T_vs_A": {
+          "pairs": 1622,
+          "win_rate": 0.622072
+        },
+        "within_ask_T_vs_B": {
+          "pairs": 964,
+          "win_rate": 0.695021
+        },
+        "within_ask_T_vs_C": {
+          "pairs": 1121,
+          "win_rate": 0.986619
+        }
+      },
+      "N6a_fixed": {
+        "auc_T_vs_A": 0.658694,
+        "auc_T_vs_A_ci95_family_bootstrap": [
+          0.6074,
+          0.744
+        ],
+        "auc_T_vs_B": 0.529503,
+        "auc_T_vs_B_ci95_family_bootstrap": [
+          0.4975,
+          0.6485
+        ],
+        "auc_T_vs_C": 0.956565,
+        "crops": {
+          "A": 842,
+          "B": 452,
+          "C": 746,
+          "NONE": 343,
+          "T": 983
+        },
+        "top1": {
+          "asks": 379,
+          "correct": 283,
+          "rate": 0.746702
+        },
+        "within_ask_T_vs_A": {
+          "pairs": 1622,
+          "win_rate": 0.630395
+        },
+        "within_ask_T_vs_B": {
+          "pairs": 964,
+          "win_rate": 0.532676
+        },
+        "within_ask_T_vs_C": {
+          "pairs": 1121,
+          "win_rate": 0.954951
+        }
+      },
+      "N6a_orig": {
+        "auc_T_vs_A": 0.542208,
+        "auc_T_vs_A_ci95_family_bootstrap": [
+          0.5018,
+          0.6128
+        ],
+        "auc_T_vs_B": 0.537067,
+        "auc_T_vs_B_ci95_family_bootstrap": [
+          0.5061,
+          0.6496
+        ],
+        "auc_T_vs_C": 0.95682,
+        "crops": {
+          "A": 842,
+          "B": 452,
+          "C": 746,
+          "NONE": 343,
+          "T": 983
+        },
+        "top1": {
+          "asks": 379,
+          "correct": 257,
+          "rate": 0.6781
+        },
+        "within_ask_T_vs_A": {
+          "pairs": 1622,
+          "win_rate": 0.494143
+        },
+        "within_ask_T_vs_B": {
+          "pairs": 964,
+          "win_rate": 0.5389
+        },
+        "within_ask_T_vs_C": {
+          "pairs": 1121,
+          "win_rate": 0.957627
+        }
+      },
+      "badge_fixed": {
+        "auc_T_vs_A": 0.508055,
+        "auc_T_vs_A_ci95_family_bootstrap": [
+          0.4775,
+          0.5343
+        ],
+        "auc_T_vs_B": 0.508258,
+        "auc_T_vs_B_ci95_family_bootstrap": [
+          0.4526,
+          0.5653
+        ],
+        "auc_T_vs_C": 0.429732,
+        "crops": {
+          "A": 842,
+          "B": 452,
+          "C": 746,
+          "NONE": 343,
+          "T": 983
+        },
+        "top1": {
+          "asks": 379,
+          "correct": 225,
+          "rate": 0.593668
+        },
+        "within_ask_T_vs_A": {
+          "pairs": 1622,
+          "win_rate": 0.516646
+        },
+        "within_ask_T_vs_B": {
+          "pairs": 964,
+          "win_rate": 0.44917
+        },
+        "within_ask_T_vs_C": {
+          "pairs": 1121,
+          "win_rate": 0.480375
+        }
+      },
+      "badge_orig": {
+        "auc_T_vs_A": 0.336559,
+        "auc_T_vs_A_ci95_family_bootstrap": [
+          0.2819,
+          0.3597
+        ],
+        "auc_T_vs_B": 0.520852,
+        "auc_T_vs_B_ci95_family_bootstrap": [
+          0.4365,
+          0.6021
+        ],
+        "auc_T_vs_C": 0.46117,
+        "crops": {
+          "A": 842,
+          "B": 452,
+          "C": 746,
+          "NONE": 343,
+          "T": 983
+        },
+        "top1": {
+          "asks": 379,
+          "correct": 163,
+          "rate": 0.430079
+        },
+        "within_ask_T_vs_A": {
+          "pairs": 1622,
+          "win_rate": 0.331689
+        },
+        "within_ask_T_vs_B": {
+          "pairs": 964,
+          "win_rate": 0.473548
+        },
+        "within_ask_T_vs_C": {
+          "pairs": 1121,
+          "win_rate": 0.510259
+        }
+      }
+    }
+  },
+  "badge_roi_height_fraction": [
+    0.18,
+    0.32
+  ],
+  "baseline_matching_case_row_hashes": {
+    "N1": 28,
+    "N3-L": 28
+  },
+  "bootstrap": {
+    "cluster": "family",
+    "level": 0.95,
+    "replicates": 2000,
+    "seed": 660
+  },
+  "cost_usd": 0,
+  "dt_comparisons": {
+    "N1+DT_softprior": {
+      "baseline": "N1",
+      "delta": {
+        "blind_fl_s": 15.8,
+        "follow_rate": 0.0112,
+        "lost_s": -54.4,
+        "wrong_camera_s": 23.2,
+        "wrong_person_s": 42.2,
+        "wrong_plus_blind_fl_s": 58.0
+      },
+      "paired_ci95_family_bootstrap": {
+        "blind_fl_s": [
+          -0.4,
+          40.8
+        ],
+        "follow_rate": [
+          -0.106526,
+          0.158463
+        ],
+        "lost_s": [
+          -181.8,
+          20.2
+        ],
+        "wrong_camera_s": [
+          -17.6,
+          84.0
+        ],
+        "wrong_person_s": [
+          -23.4,
+          142.6
+        ],
+        "wrong_plus_blind_fl_s": [
+          -1.2,
+          164.4
+        ]
+      }
+    },
+    "N1+DT_softprior-tau0.2": {
+      "baseline": "N1-tau0.2",
+      "delta": {
+        "blind_fl_s": 12.2,
+        "follow_rate": -0.0384,
+        "lost_s": 13.8,
+        "wrong_camera_s": 26.8,
+        "wrong_person_s": 28.0,
+        "wrong_plus_blind_fl_s": 40.2
+      },
+      "paired_ci95_family_bootstrap": {
+        "blind_fl_s": [
+          -1.8,
+          36.2
+        ],
+        "follow_rate": [
+          -0.177076,
+          0.131986
+        ],
+        "lost_s": [
+          -113.2,
+          122.4
+        ],
+        "wrong_camera_s": [
+          -15.4,
+          98.6
+        ],
+        "wrong_person_s": [
+          -48.0,
+          138.6
+        ],
+        "wrong_plus_blind_fl_s": [
+          -18.8,
+          141.8
+        ]
+      }
+    },
+    "N3-L+DT_softprior": {
+      "baseline": "N3-L",
+      "delta": {
+        "blind_fl_s": -14.8,
+        "follow_rate": 0.0391,
+        "lost_s": -41.8,
+        "wrong_camera_s": 3.2,
+        "wrong_person_s": -0.8,
+        "wrong_plus_blind_fl_s": -15.6
+      },
+      "paired_ci95_family_bootstrap": {
+        "blind_fl_s": [
+          -48.0,
+          4.2
+        ],
+        "follow_rate": [
+          -0.017776,
+          0.063666
+        ],
+        "lost_s": [
+          -108.6,
+          5.2
+        ],
+        "wrong_camera_s": [
+          -26.0,
+          34.0
+        ],
+        "wrong_person_s": [
+          -44.8,
+          38.4
+        ],
+        "wrong_plus_blind_fl_s": [
+          -91.6,
+          40.4
+        ]
+      }
+    },
+    "N3-L+DT_softprior-tau0.2": {
+      "baseline": "N3-L-tau0.2",
+      "delta": {
+        "blind_fl_s": -23.8,
+        "follow_rate": 0.0283,
+        "lost_s": -15.4,
+        "wrong_camera_s": -5.0,
+        "wrong_person_s": -15.4,
+        "wrong_plus_blind_fl_s": -39.2
+      },
+      "paired_ci95_family_bootstrap": {
+        "blind_fl_s": [
+          -63.6,
+          -0.4
+        ],
+        "follow_rate": [
+          -0.0497,
+          0.064744
+        ],
+        "lost_s": [
+          -65.2,
+          22.6
+        ],
+        "wrong_camera_s": [
+          -48.0,
+          31.4
+        ],
+        "wrong_person_s": [
+          -79.2,
+          32.2
+        ],
+        "wrong_plus_blind_fl_s": [
+          -142.4,
+          26.6
+        ]
+      }
+    }
+  },
+  "dt_prior": {
+    "anchor_min_p": 0.5,
+    "disconnected_weight": 0.25,
+    "escape_floor": 0.05,
+    "excess_decay_m": 1.0,
+    "extra_hop_weight": 0.5,
+    "max_speed_mps": 2.5,
+    "minimum_pair_ratio_bound": 9.639421543213258e-09,
+    "position_tolerance_m": 1.5
+  },
+  "evaluation_only": true,
+  "exploratory": true,
+  "families": [
+    "E3-A",
+    "E3-B",
+    "E3-C",
+    "E3-D",
+    "E6-F01",
+    "E6-F02",
+    "E6-F03",
+    "E6-F04",
+    "E6-F05",
+    "E6-F06",
+    "E6-F07",
+    "E6-F08",
+    "E6-F09",
+    "E6-F10",
+    "E6-F11",
+    "E6-F12"
+  ],
+  "gt_list_sha256": "d29f30614cbf9c65d424715fce03ede8d892c3517b0df65bffc505104d1bfb69",
+  "gt_pinned_to_e8_r1": false,
+  "gt_read_in_inference": false,
+  "gt_sha256_by_case": {
+    "E3-A1": "df26e4509f91d7360fcb605caa3c172748fcef0af1d505778f61610bcbfb2648",
+    "E3-A2": "1469cf2634b0460a206b6bdacd98dc4ea2bc521342dcd8431e112ff20187cbf5",
+    "E3-A3": "d39772c3d54ad417b5d3f03b73a385340d27dd87f131241a3a7245dc128df462",
+    "E3-B1": "297a5ee08c6706777d0d107f1d4b7320c9f6951111f62cf4d1c6f027b30bc0dc",
+    "E3-B2": "d9424c5949dd650ffcfdc700a05dcb6ba69cd7a3fcdc53479d9a2bf9e7865518",
+    "E3-B3": "1f7c7ff4d5edf849c263bba6bf33b99625b6a792b8aa3d0ea5df6bd3dc01822a",
+    "E3-B4": "4588ace4904a5215b36836a2416b1d597e155e19789ed00047185a5e54fe6144",
+    "E3-B5": "0f98aaa382fe078cb3d0d1eb0c97d509c7480ea4ed2f79b69cc4fcd9cdac31eb",
+    "E3-C1": "a26d854a69bf6fe130f9bd208597e04a03318f19241e8373f9769be56dc6d79f",
+    "E3-C2": "95e31eef20638f5e3d54d9a0b88acf5986594b45349a9628c7e63b865c54af80",
+    "E3-C3": "ed87876fcaf5d0a556047fe93e8af66e3f19694d4888d3e653e4a0bf7f72d236",
+    "E3-C4": "94f9bddbefb5fecb34c83b9f99ba249d3628f7acc9ab917f2c9d21342be058fc",
+    "E3-C5": "592335e3a6e35f73da4ed0bb1a57e62d5ee86e3c7bbdb97edfffd3a6c9eaeb00",
+    "E3-C6": "3fa8ebcffa7d223bb26aa838723b15a35bb49e469762f07ea8efbcbcb91cb9ca",
+    "E3-D1": "8d360ed9054e9b1d8ca725c261b1b1f02c77097155060bdc891eee93e085a476",
+    "E3-D2": "e23841289acb689636267e3424f04b44a10062405b1acca5032f28527d550add",
+    "E6-S01": "5954c60276fba6e68f8e4db9a6fd18c6bc21912ecbddc6a7cb7dd6b10616a0e5",
+    "E6-S02": "450e4aea1fa0173a3289d1ded5e0c3b2e5fab2264a45a12fddcf87ae41699b07",
+    "E6-S03": "a9576a4435910e4e2eeb10bb6b729c56c08f79f50bedb560ae62640f84aab1ed",
+    "E6-S04": "46dc73133fadcf613b92b01325e11fc5a0693e88a6a18b57aeccad640a266057",
+    "E6-S05": "ce73b4ca91032d205081495f166c0c6974b7d51947f7c0b01511172435956ffc",
+    "E6-S06": "59144a7bb042921899b7942a392fd9fedfbb244ef7554407af9e9bef839fb924",
+    "E6-S07": "91abcdab1c81412749df1d4e08405f08054fce7f2ec4d72fa031b4b20c8b1ba6",
+    "E6-S08": "e5a434c7f31cbd44804566394431facb99428589f966c5673575240f0c92a8d7",
+    "E6-S09": "d99944174cf0490a6489d7937857b6b41b0b89815dcf5686dd7735e677625fb3",
+    "E6-S10": "9c6bb62a22b06bc9dc2f155b23dede729431f19750fb082a9f48e1121f8aa48e",
+    "E6-S11": "c84b6df6afed4615ec80f07463d2d159fa498344fda1b3e81948bd4b2dc4c63b",
+    "E6-S12": "e76d8d0a313d657095d5076e82431eaac57551787a132088c809cd6d7ef8bcbf"
+  },
+  "gt_source": "rebuilt",
+  "gt_source_by_case": {
+    "E3-A1": "rebuilt",
+    "E3-A2": "rebuilt",
+    "E3-A3": "rebuilt",
+    "E3-B1": "rebuilt",
+    "E3-B2": "rebuilt",
+    "E3-B3": "rebuilt",
+    "E3-B4": "rebuilt",
+    "E3-B5": "rebuilt",
+    "E3-C1": "rebuilt",
+    "E3-C2": "rebuilt",
+    "E3-C3": "rebuilt",
+    "E3-C4": "rebuilt",
+    "E3-C5": "rebuilt",
+    "E3-C6": "rebuilt",
+    "E3-D1": "rebuilt",
+    "E3-D2": "rebuilt",
+    "E6-S01": "original",
+    "E6-S02": "original",
+    "E6-S03": "original",
+    "E6-S04": "original",
+    "E6-S05": "original",
+    "E6-S06": "original",
+    "E6-S07": "original",
+    "E6-S08": "original",
+    "E6-S09": "original",
+    "E6-S10": "original",
+    "E6-S11": "original",
+    "E6-S12": "original"
+  },
+  "identity": "UNCONFIRMED",
+  "inputs_sha256": {
+    "configs/evaluation/e3_live_cases_v1.json": "930e85fec4362315d11cea86886f9d84ce6a5b0cee10dc3e7802c6db4b99c50d",
+    "configs/evaluation/e3_reappearances_v1.json": "850a232d4aca832b87262ee32ea8497ae0e6be82c9ac8ea2d5dba6177236fe49",
+    "configs/evaluation/e6_scenarios_frozen_v1.json": "5bab27666bddcf4c4e089f8e442d19d263540e3ff158ca17ad8565c6e601b338",
+    "configs/q1q5/graphs/r004/camera_graph_v3.json": "9896be113bf6e2b5f2d9344f1227484674fda2c2bb983d32a70d8ffcc4adfc7e",
+    "configs/q1q5/graphs/r004/camera_graph_v3_1.json": "e250413a0d0a2aeb61bd98bb1763236b1e39127f919cee1ee3ca3bd906b78409",
+    "local/evidence/e3-frames-rebuilt-20261130/MANIFEST.json": "906a0ed1bba30dc2623dbf38169dbf3acba76effaeb4e9b0c73bf55ae5db2938",
+    "local/evidence/e3-frames-rebuilt-20261130/SHA256SUMS": "44ae45c9d3fd84a7c1c58868ae145816ea674ca078e28129ee16750b005a64a6",
+    "local/evidence/e3-gt-rebuilt-20261130/SHA256SUMS": "e608060e8e3f944337ab86b9990c839a5d09ec62e25eb113a978043f15e83385",
+    "local/evidence/e6-formal-20261127/MANIFEST.sha256": "e929713224851394bca1adaea0008eb0076169f9b8265528a79131c3eda44efc",
+    "local/evidence/e8-pack-20261128/mac_index.json": "403718ac45cb4f3b804cae79aa6cbd0eb195c1ad5e69a679b0f05d4178548e7a",
+    "local/evidence/e8-pack-20261128/pack/MANIFEST.sha256": "e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be",
+    "local/evidence/e8-vega-pack-20261129/pack/MANIFEST.sha256": "fa87372c950d1cb9a45b49abea15bf4a98dbd4f4df7a376ac5cd49bf3df6503f",
+    "local/evidence/f4-658-20261122/report.json": "90edd70194db3fc9127286a5a8aadb8774588ad42feba11b1bc731049b31825c",
+    "local/evidence/tracker-n5-cloud-20261201/r1/answers.jsonl": "b863bc9b1a7fc2a7101969eee4dbf352ab18eedf9c6024d79beb690cc29316c3",
+    "local/evidence/tracker-n5-cloud-20261201/r1/apply.json": "cec1a3b19b20e260ef3efadb729993a8e18edb9d01d074727863bdb14bbbf247",
+    "local/evidence/tracker-n5-cloud-20261201/r1/pairs.json": "f8efd93e5d8c3a9582696343d656f42e90aa9766e8773fbeeb23b6907d6db048",
+    "local/evidence/tracker-n6-20261130/scores.json": "2d3bf1a61f91364ee21c3425024b3266d3655783e40e8e2b0124535cc977920d",
+    "report/tracker/data/n1/entry_a.json": "fbca7091c1f5594b88283e286c78c5847fdbe9b947700c42479e07611ccbf2cb",
+    "report/tracker/data/n1/entry_b.json": "8463f180d9f869287a716c5f621b911063178a2c9325dcf08b8bce65195b9a03",
+    "report/tracker/data/n3-l/arms_report.json": "2f855a8fc9dea8e73ae22134e9fb86d14bb89a14c7d5e86a8e31115762138b13",
+    "report/tracker/data/n3-l/entry_b.json": "8a705d56f8dbb523bb393946a453b717d42c9c8bd3c7653a9eee56484d7f89f6",
+    "report/tracker/data/n6/closed_loop.json": "610f7414dc0f0909504ded8b82e68edced886b7e1c9dd7c5885576a214c74459",
+    "report/tracker/data/n6/frames.json": "b2db54b2d258c63a6ff157d1ce7d83ad58cf780c9987c00a64763a3c1ebb3b2e",
+    "report/tracker/data/n6/single_point.json": "03d8905d3e6377f1fb46854c48130b2aa47022623b9640f919e15b48d789bf39",
+    "scripts/evaluation/e3_f4_run.py": "b98106b52de887c8a1b27cabe72c46c02ba562df39312b6263b467167c1ec680",
+    "scripts/evaluation/e3_f4_score.py": "ad8007b35fb0e6749d890991f8209ffee8754aa06b7177347c4922c984e3bd50",
+    "scripts/evaluation/e3_gt_rebuild.mjs": "c163b770332e4e5f1253a859f70010d9ddd7c0ea2cd75e2a15cacb46ca05ec3b",
+    "scripts/evaluation/tracker_dt_softprior_pilot.py": "8f206fa6108c1376c06c36b7c932a809eb95dfa3944dca27a13931cd981fa0f2",
+    "scripts/evaluation/tracker_n1.py": "9f07a26dc65540cfc8ec401fd3f6f0f3d40b41af6e76e31ece20025e5fa6165c",
+    "scripts/evaluation/tracker_n3.py": "580171df7f0308fcf3fbb224f1fe6fddb54fec852aafbc76fe34fc53fb8bdf1c",
+    "scripts/evaluation/tracker_n3_reid.py": "f45c18ab2050f2534b7280ee9d78e0f274daeb5e1e2ec34b1bac30f85d0fb833",
+    "scripts/evaluation/tracker_n6_appearance.py": "37bdf9f88fb8393ae55a652d4ab17b0ee6ffa4d15372dd4f67f4220bd5f64998",
+    "scripts/evaluation/tracker_n6_eval.py": "3d9ecc2a9a71247b8f8fcdfbde90fc6b3c2a4a78cec553eed73ed95ced736006",
+    "scripts/evaluation/tracker_n6_frames.py": "111fee08035c0a0b20087f8e32a0f92645bfbe70248cdf440df2490e72229162",
+    "scripts/evaluation/tracker_n6_scores.py": "1b40cb121600985be7cff8bb179eda028c8a58997e18328669996baf89979f5c",
+    "scripts/evaluation/tracker_stage0.py": "edbd6c3487e6eaeff76fbd23707c69311be3e2e41e9fb8f8ad823cfc0536b022",
+    "src/amidst/evaluation/e8_handoff.py": "2385ab423d576e2a3663ac515259a8adfe32f2d57aabb5da81f87044d0266e84",
+    "src/amidst/evaluation/e8_requests.py": "c5ee559dbd82f0e63cbaab03a8445825b283796f2e56f11fb80c2b8f819ad828",
+    "src/amidst/live_mode/color.py": "9a05abff5d98faf8db7a298a368388e854126ea4f7ef5623567f49217d9496e2",
+    "src/amidst/live_mode/server.py": "782f0291940de11ae0f4fbce4ce0366febf2a94d2912e081ac953113dd67b30e",
+    "src/amidst/live_mode/tracker.py": "6e06b122f7d078380baa1c260aeca556fdf52f20a5fd49081b63bab890b75ae0"
+  },
+  "issue": 922,
+  "paid_api_calls": 0,
+  "segments": 28,
+  "ticks": 7058,
+  "tracking_arms": {
+    "N1": {
+      "case_rows_sha256": {
+        "E3-A1": "2deb55a0390e855442a11726416e50eee6fc2b1481daf4f6cee69af1a6f93c7b",
+        "E3-A2": "1dade2d651cc7c0a19f9f5e8f523bfbde844f3c4bf84a4982ed838bff2ce23e1",
+        "E3-A3": "f88674cb531cbbc466cfd693c3596e9496cf420159fc040ae5d8968638a00b71",
+        "E3-B1": "0a320e1ccf7015dc11b39d6cb46aa8ceeff99219cfa727ca708aa6a7453478d9",
+        "E3-B2": "ea31c3fa798d5541db36e514800af44c217d0e587604945e296b6fae076b5c77",
+        "E3-B3": "641430cdc1ee34c5dc020c82cbbfb50d337d7ab44c2659ddda5af280f269937e",
+        "E3-B4": "f66a39a0f013deb52371d7864bd83f495c844f062ec895318abd2a25edd70255",
+        "E3-B5": "631beb670a268e59c532cdacb18a82541c85df19311429cc51e93f611b7beb79",
+        "E3-C1": "012ba3f030f4b14df85c1fc01c29fd4f6648e77471bbe5deb04cc75cba4bf300",
+        "E3-C2": "7caea5c6534559af554f5aaafcb29ddc0e15f94e7aeff5ec8b3e9e8c2c64c02d",
+        "E3-C3": "47e1641a41f7c72a95c7fd07e2e46592cc2887ea94468939e752581f7dfe7be1",
+        "E3-C4": "65101998a042467594639f12f0f5195089d24b86290512acdcae3917755db0d3",
+        "E3-C5": "09498f68ceb5b9a3a0a009f5a2af111cc843b743485c63538ecf05f0bf0f5f02",
+        "E3-C6": "70bd64ced508a3b762e96a803bddaa69bdabc0e5d3df945b601bc2d32f639017",
+        "E3-D1": "8488f6be6df96f4fdbba175f0204197335a6278c1ac9827b671d8a325f32313c",
+        "E3-D2": "102c574eded490420cdf79e42a5889dc79a4a00fa34f38e97089bebacc77ea2b",
+        "E6-S01": "87ceea17449ce287da644046c1b88510a055c1c9f348dbdae3927134f243c31e",
+        "E6-S02": "c10c36db4107f8ff9e119ee23a384caaba6d7a5578fe3de138821845d16830fe",
+        "E6-S03": "15f276bdfebcc656173f4aac499c85756ccda340b4b40c37255127c72d08d1db",
+        "E6-S04": "f649e6d09b5449bcb8ece1974f0541702e0ebc609d0bc1dcd2246b25b2e20519",
+        "E6-S05": "b0a2454540423321cb95f15951edba609f66a4fc832cef574624a4d3b585ad27",
+        "E6-S06": "ea299cd8836855046473e57fe138b83843c53101e85e3259c5f172b21974235a",
+        "E6-S07": "494feb4c9f8a3b67789f94a22cab3f54ce8dcabfe8a7ff23044c58ce830dd3fb",
+        "E6-S08": "f4d502345f4b423d64f91edf217ebcc8720f7ea16098cb7912f6168f2c6cf72d",
+        "E6-S09": "f2881a2e5d27c4fa5659606bb531c19d23767c09102e2dba7c4c84910dbe9b3d",
+        "E6-S10": "12b071bd28d9774d0f0b767f12561e842ae3d00f0a86730675c3a248b20a6da3",
+        "E6-S11": "9d26615ef5135926f26b1bd74e3c0b3579c9f9bdb10ba5e079cc122babcb4923",
+        "E6-S12": "934082511ae57c549d513396e9fb04d00157dcdf2c7e6ae671bdb881424a0981"
+      },
+      "ci95_family_bootstrap": {
+        "blind_fl_s": [
+          1.0,
+          91.4
+        ],
+        "follow_rate": [
+          0.350316,
+          0.489317
+        ],
+        "lost_s": [
+          240.8,
+          910.8
+        ],
+        "wrong_camera_s": [
+          5.6,
+          151.2
+        ],
+        "wrong_person_s": [
+          5.6,
+          211.2
+        ],
+        "wrong_plus_blind_fl_s": [
+          7.8,
+          295.6
+        ]
+      },
+      "correct_ticks": 2300,
+      "family_counts": {
+        "E3-A": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 256,
+          "lost_ticks": 248,
+          "visible_ticks": 602,
+          "wrong_camera_ticks": 87,
+          "wrong_person_ticks": 98
+        },
+        "E3-B": {
+          "blind_fl_ticks": 68,
+          "correct_ticks": 627,
+          "lost_ticks": 541,
+          "visible_ticks": 1363,
+          "wrong_camera_ticks": 105,
+          "wrong_person_ticks": 195
+        },
+        "E3-C": {
+          "blind_fl_ticks": 120,
+          "correct_ticks": 690,
+          "lost_ticks": 881,
+          "visible_ticks": 1756,
+          "wrong_camera_ticks": 154,
+          "wrong_person_ticks": 185
+        },
+        "E3-D": {
+          "blind_fl_ticks": 1,
+          "correct_ticks": 226,
+          "lost_ticks": 171,
+          "visible_ticks": 407,
+          "wrong_camera_ticks": 10,
+          "wrong_person_ticks": 10
+        },
+        "E6-F01": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 24,
+          "lost_ticks": 104,
+          "visible_ticks": 133,
+          "wrong_camera_ticks": 5,
+          "wrong_person_ticks": 5
+        },
+        "E6-F02": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 17,
+          "lost_ticks": 109,
+          "visible_ticks": 130,
+          "wrong_camera_ticks": 4,
+          "wrong_person_ticks": 4
+        },
+        "E6-F03": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 4,
+          "lost_ticks": 105,
+          "visible_ticks": 109,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F04": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 0,
+          "lost_ticks": 128,
+          "visible_ticks": 128,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F05": {
+          "blind_fl_ticks": 2,
+          "correct_ticks": 117,
+          "lost_ticks": 16,
+          "visible_ticks": 133,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F06": {
+          "blind_fl_ticks": 1,
+          "correct_ticks": 62,
+          "lost_ticks": 57,
+          "visible_ticks": 119,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F07": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 0,
+          "lost_ticks": 115,
+          "visible_ticks": 115,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F08": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 56,
+          "lost_ticks": 40,
+          "visible_ticks": 96,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F09": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 43,
+          "lost_ticks": 48,
+          "visible_ticks": 92,
+          "wrong_camera_ticks": 1,
+          "wrong_person_ticks": 1
+        },
+        "E6-F10": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 46,
+          "lost_ticks": 66,
+          "visible_ticks": 112,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F11": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 60,
+          "lost_ticks": 1,
+          "visible_ticks": 61,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F12": {
+          "blind_fl_ticks": 3,
+          "correct_ticks": 72,
+          "lost_ticks": 22,
+          "visible_ticks": 94,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        }
+      },
+      "metrics": {
+        "blind_fl_s": 39.0,
+        "follow_rate": 0.422,
+        "lost_s": 530.4,
+        "wrong_camera_s": 73.2,
+        "wrong_person_s": 99.6,
+        "wrong_plus_blind_fl_s": 138.6
+      },
+      "visible_ticks": 5450
+    },
+    "N1+DT_softprior": {
+      "case_rows_sha256": {
+        "E3-A1": "931e5d599bdb35a87468b7857d987e9e0123b33966723d73c2c8affc1ec85047",
+        "E3-A2": "7dcca5db92fd866afeb24365028b48265ebc79c07f65fdfa568cdc1a35cca723",
+        "E3-A3": "afca7c471658b6bdd6c84ecdb9ce139421cabd0d3c7d8e15d00f7e35b455fedb",
+        "E3-B1": "8825b237254e200a99b5a7d96627f8f31dc0733e2b958a051130e7ba48e35e0f",
+        "E3-B2": "af2ae396d3dfa2d4e4b8925cd175e94533467f0cac0195aa8d7da8e0ced4ba1f",
+        "E3-B3": "f8a450fc0459b87db4b793dd6cc34a908707b4fd75f88f9c3f7e208b07a5b48c",
+        "E3-B4": "6ff0bc56b42038d4a69188b6504a8383b7adc7e351c59ecf08cfe86cee19a172",
+        "E3-B5": "e835bfd6b29394eba4c9ddbab7db2c405f2dad4333acd10420eb43bb5fca8f84",
+        "E3-C1": "628d6bca465e6ecf8f5738338daf4edf5c530ab6d598e5cd820c7847bfb0cc88",
+        "E3-C2": "84832306fe1b74260720bbe2bf627fbc117687c854968e95755b1ebc297eb806",
+        "E3-C3": "14114180f3bf219875d783482bca7d54748a98a516a6bdaa40ef0276b82013dd",
+        "E3-C4": "e6ca9cf2983effbc978e1cb44c693d47f4bc430c76329f919a05c4206876e117",
+        "E3-C5": "f7264d58cf4eff766844a85b5e0328f957dc43821a52fd5964ebe80a4b51d43e",
+        "E3-C6": "b081b26cbd6524a3860a36f37b9d6cc0f57a1f9a0711ae9e9c462ead191ac6d1",
+        "E3-D1": "827beef66eae221df5ea4a9933540498880f80a45b53a0b0d999ffc42b5287e6",
+        "E3-D2": "080e226aa2ec42d3d80270245badff7a1a38370cc73d0c1786144bdec8d1dfd4",
+        "E6-S01": "5f8b72b6fd376c223ffa04637660557b8acf9a420bbb2f2f57a8aa7e91e22c99",
+        "E6-S02": "d56724388edffa8539bccc73acdd526393a3ef3ca95d2c08f5b9594f0e08b032",
+        "E6-S03": "4957ecd103401720ad3aa88516b7f07440bb20f7ef6da2f6d7aaf1cdc3031dda",
+        "E6-S04": "f649e6d09b5449bcb8ece1974f0541702e0ebc609d0bc1dcd2246b25b2e20519",
+        "E6-S05": "ea93550cb6622cd797c3ccd12889d9e9e360dc97ba19c78724c1475ca93cdba7",
+        "E6-S06": "1e4fc5e2e72e9ce98e21eef7e26736d291a2a31e4de16ec7fc3219cef21206ad",
+        "E6-S07": "494feb4c9f8a3b67789f94a22cab3f54ce8dcabfe8a7ff23044c58ce830dd3fb",
+        "E6-S08": "bb2e08072cf7474f8685885b015a5c6b1cfccbd0879355f30815281bc5dbc9d8",
+        "E6-S09": "fbea0180fdf6b62f9db46a989d9800d81b6815d7efdb9391f8673068babf7cc9",
+        "E6-S10": "232bfb4992820c59fe5803f1c9ea690425f42cf8f27f5a8236bd1c6d31075baa",
+        "E6-S11": "924dd911b1f466d292d40f0d1db9abcd62c8252852f1ca640e43ad35c37d0461",
+        "E6-S12": "e7017e38ad78afd425a72d542d5ebb276d459398a7c3458efa855d2056450e9b"
+      },
+      "ci95_family_bootstrap": {
+        "blind_fl_s": [
+          0.8,
+          131.4
+        ],
+        "follow_rate": [
+          0.275818,
+          0.611868
+        ],
+        "lost_s": [
+          234.8,
+          832.8
+        ],
+        "wrong_camera_s": [
+          11.6,
+          218.8
+        ],
+        "wrong_person_s": [
+          15.6,
+          320.2
+        ],
+        "wrong_plus_blind_fl_s": [
+          17.2,
+          450.6
+        ]
+      },
+      "correct_ticks": 2361,
+      "family_counts": {
+        "E3-A": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 291,
+          "lost_ticks": 220,
+          "visible_ticks": 602,
+          "wrong_camera_ticks": 71,
+          "wrong_person_ticks": 91
+        },
+        "E3-B": {
+          "blind_fl_ticks": 117,
+          "correct_ticks": 967,
+          "lost_ticks": 248,
+          "visible_ticks": 1363,
+          "wrong_camera_ticks": 79,
+          "wrong_person_ticks": 148
+        },
+        "E3-C": {
+          "blind_fl_ticks": 151,
+          "correct_ticks": 439,
+          "lost_ticks": 901,
+          "visible_ticks": 1756,
+          "wrong_camera_ticks": 293,
+          "wrong_person_ticks": 416
+        },
+        "E3-D": {
+          "blind_fl_ticks": 1,
+          "correct_ticks": 203,
+          "lost_ticks": 184,
+          "visible_ticks": 407,
+          "wrong_camera_ticks": 5,
+          "wrong_person_ticks": 20
+        },
+        "E6-F01": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 24,
+          "lost_ticks": 104,
+          "visible_ticks": 133,
+          "wrong_camera_ticks": 5,
+          "wrong_person_ticks": 5
+        },
+        "E6-F02": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 17,
+          "lost_ticks": 109,
+          "visible_ticks": 130,
+          "wrong_camera_ticks": 4,
+          "wrong_person_ticks": 4
+        },
+        "E6-F03": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 4,
+          "lost_ticks": 81,
+          "visible_ticks": 109,
+          "wrong_camera_ticks": 24,
+          "wrong_person_ticks": 24
+        },
+        "E6-F04": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 0,
+          "lost_ticks": 128,
+          "visible_ticks": 128,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F05": {
+          "blind_fl_ticks": 1,
+          "correct_ticks": 117,
+          "lost_ticks": 16,
+          "visible_ticks": 133,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F06": {
+          "blind_fl_ticks": 1,
+          "correct_ticks": 36,
+          "lost_ticks": 83,
+          "visible_ticks": 119,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F07": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 0,
+          "lost_ticks": 115,
+          "visible_ticks": 115,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F08": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 41,
+          "lost_ticks": 55,
+          "visible_ticks": 96,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F09": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 42,
+          "lost_ticks": 49,
+          "visible_ticks": 92,
+          "wrong_camera_ticks": 1,
+          "wrong_person_ticks": 1
+        },
+        "E6-F10": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 48,
+          "lost_ticks": 64,
+          "visible_ticks": 112,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F11": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 60,
+          "lost_ticks": 1,
+          "visible_ticks": 61,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F12": {
+          "blind_fl_ticks": 3,
+          "correct_ticks": 72,
+          "lost_ticks": 22,
+          "visible_ticks": 94,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        }
+      },
+      "metrics": {
+        "blind_fl_s": 54.8,
+        "follow_rate": 0.4332,
+        "lost_s": 476.0,
+        "wrong_camera_s": 96.4,
+        "wrong_person_s": 141.8,
+        "wrong_plus_blind_fl_s": 196.6
+      },
+      "visible_ticks": 5450
+    },
+    "N1+DT_softprior-tau0.2": {
+      "case_rows_sha256": {
+        "E3-A1": "6e2415e86bef977b1ce5747926d7db5aeb6c46f39ead5ed3d6c9b727131c00ca",
+        "E3-A2": "0c52d79288d47dc7b2fbf7acce8253521ecfd9ddb9df866e7ab353407808af7b",
+        "E3-A3": "4b8324d6c5e0aa50001ef3f9800f16bd1961abbfa3047fc8e042ba9e50e5c377",
+        "E3-B1": "6424756b2b99dc94fc93410fd7061f0db487f8cecf68855ccabf4f3f4a35b2a0",
+        "E3-B2": "93430da021be56d64382dfd7a7e466e8b84a43b9601672e2e3435b256518aa6d",
+        "E3-B3": "24ed8e3d56d45f91d85a5d36ebc807363f32c81a8c746b1e044d5977313948cc",
+        "E3-B4": "fc57cb907244cb8709ef5f9268a16b6c5fef2843c1de7bddfa35a2d1a94a3288",
+        "E3-B5": "e3a1e357876e1dd4a946cb3e781728fd44770ae11913723c09d2ff5b7ce206eb",
+        "E3-C1": "9b9de1d159f19eb6bc0b63267a5406d3dec1a5288472c8d93571a7bc83cd28a0",
+        "E3-C2": "12c705b27b814c32f85e03d6856d195f22ba3af70f5067a628fe5314de1336bf",
+        "E3-C3": "993b2a6e3f36df3211d56bf74339db4e43b534d9257f0fb1e65dc78f779b2106",
+        "E3-C4": "b6419684605845da492c91eeba5994d3933ecaac645bcc85bab6fe90d6364467",
+        "E3-C5": "c35732b1faeb8285d27a1127e444bc7c8ca8a77fdc5a03715ec7c1f43fedea08",
+        "E3-C6": "1de8677cad97a9f521314ba4e09ebed223bf21a82e270e5fcb11bf585613adf3",
+        "E3-D1": "445a9fe29b4aa0041cb55338e5902176159f29a0a70092f9b3c32fad4ac8eb9f",
+        "E3-D2": "ef1adb34735440f1f9c9c065a2f65fc38396d19de902b123de79bf65f59abd14",
+        "E6-S01": "effe4a981836c5efb573b560ddce29af328fd4807e198f23c8e19ff545cbc013",
+        "E6-S02": "61b048d0bd1bcb5f769066bdaa9fc8d821e13ce325a282376d5b856ad81dc605",
+        "E6-S03": "2e86a92da444fbd048b684fa9e7758eeac8f5aad2aaa7f99aaa4363d080098ed",
+        "E6-S04": "f649e6d09b5449bcb8ece1974f0541702e0ebc609d0bc1dcd2246b25b2e20519",
+        "E6-S05": "1ed5cdcd42e64134579b0ab1b2057a1c2a5508b84dce88eaaa8d33e6f969db34",
+        "E6-S06": "764136bd3fb72a17ca4db35ba21c24b9407237cd3f0760e454fec09c13862775",
+        "E6-S07": "494feb4c9f8a3b67789f94a22cab3f54ce8dcabfe8a7ff23044c58ce830dd3fb",
+        "E6-S08": "c33c750fd4e134c87faf1280f927369764652a319effefd79cbc5ad1a0b71fab",
+        "E6-S09": "2e381084ec16f75f0176db6f956cea11ee1e748453e3aa340a8665557f6d5bde",
+        "E6-S10": "4301114a479f517fd250c654059b68c80ba8a309f1549f8d38e22250c087d332",
+        "E6-S11": "2ab437548c8c87e9a712cd90a0fd6ee5d2cac48939948d8359f6fb98023975a0",
+        "E6-S12": "ffc3d00bc449eb3b1336c2cc8b5f6fa9fd93bc47e4ad380b94a658439024536a"
+      },
+      "ci95_family_bootstrap": {
+        "blind_fl_s": [
+          8.4,
+          197.4
+        ],
+        "follow_rate": [
+          0.402526,
+          0.724064
+        ],
+        "lost_s": [
+          108.6,
+          547.0
+        ],
+        "wrong_camera_s": [
+          24.8,
+          300.4
+        ],
+        "wrong_person_s": [
+          36.6,
+          435.0
+        ],
+        "wrong_plus_blind_fl_s": [
+          49.2,
+          625.0
+        ]
+      },
+      "correct_ticks": 2985,
+      "family_counts": {
+        "E3-A": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 322,
+          "lost_ticks": 162,
+          "visible_ticks": 602,
+          "wrong_camera_ticks": 81,
+          "wrong_person_ticks": 118
+        },
+        "E3-B": {
+          "blind_fl_ticks": 175,
+          "correct_ticks": 1022,
+          "lost_ticks": 137,
+          "visible_ticks": 1363,
+          "wrong_camera_ticks": 114,
+          "wrong_person_ticks": 204
+        },
+        "E3-C": {
+          "blind_fl_ticks": 208,
+          "correct_ticks": 592,
+          "lost_ticks": 622,
+          "visible_ticks": 1756,
+          "wrong_camera_ticks": 379,
+          "wrong_person_ticks": 542
+        },
+        "E3-D": {
+          "blind_fl_ticks": 32,
+          "correct_ticks": 235,
+          "lost_ticks": 135,
+          "visible_ticks": 407,
+          "wrong_camera_ticks": 16,
+          "wrong_person_ticks": 37
+        },
+        "E6-F01": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 123,
+          "lost_ticks": 2,
+          "visible_ticks": 133,
+          "wrong_camera_ticks": 8,
+          "wrong_person_ticks": 8
+        },
+        "E6-F02": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 80,
+          "lost_ticks": 39,
+          "visible_ticks": 130,
+          "wrong_camera_ticks": 10,
+          "wrong_person_ticks": 11
+        },
+        "E6-F03": {
+          "blind_fl_ticks": 18,
+          "correct_ticks": 21,
+          "lost_ticks": 2,
+          "visible_ticks": 109,
+          "wrong_camera_ticks": 86,
+          "wrong_person_ticks": 86
+        },
+        "E6-F04": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 0,
+          "lost_ticks": 128,
+          "visible_ticks": 128,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F05": {
+          "blind_fl_ticks": 6,
+          "correct_ticks": 132,
+          "lost_ticks": 1,
+          "visible_ticks": 133,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F06": {
+          "blind_fl_ticks": 1,
+          "correct_ticks": 89,
+          "lost_ticks": 30,
+          "visible_ticks": 119,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F07": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 0,
+          "lost_ticks": 115,
+          "visible_ticks": 115,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F08": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 44,
+          "lost_ticks": 52,
+          "visible_ticks": 96,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F09": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 89,
+          "lost_ticks": 2,
+          "visible_ticks": 92,
+          "wrong_camera_ticks": 1,
+          "wrong_person_ticks": 1
+        },
+        "E6-F10": {
+          "blind_fl_ticks": 1,
+          "correct_ticks": 103,
+          "lost_ticks": 9,
+          "visible_ticks": 112,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F11": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 61,
+          "lost_ticks": 0,
+          "visible_ticks": 61,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F12": {
+          "blind_fl_ticks": 4,
+          "correct_ticks": 72,
+          "lost_ticks": 22,
+          "visible_ticks": 94,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        }
+      },
+      "metrics": {
+        "blind_fl_s": 89.0,
+        "follow_rate": 0.5477,
+        "lost_s": 291.6,
+        "wrong_camera_s": 139.0,
+        "wrong_person_s": 201.4,
+        "wrong_plus_blind_fl_s": 290.4
+      },
+      "visible_ticks": 5450
+    },
+    "N1-tau0.2": {
+      "case_rows_sha256": {
+        "E3-A1": "733229327eb6ad1b6fccc356b43e399a1651894be0806d7fc6b6e95da38eeaa7",
+        "E3-A2": "3e62e6ddd22d8c9904346e300f84babe114444839cfe98b7f4f565e69f3c5f4f",
+        "E3-A3": "404f46165dc5eb397d89335eec0847ec94a0d80994566cba7eda6d3fa0b76e34",
+        "E3-B1": "2a25ca447eebca0bc26e30e62434a63b96dc83da0adaf8e08dcbc9b539a73c44",
+        "E3-B2": "d5f3dc8cee19ed122acdbe4df3d372ec06f654b554d377e2509753a87c8247ed",
+        "E3-B3": "0a1d49a8dc91a9d8b5b4c3376df29dc3f780b22946e91fe7d4e4702d57c34533",
+        "E3-B4": "b0f2f25ecf002449e9479d21f6bed636ff24193b6e3dcafad2f77912fcda6c5b",
+        "E3-B5": "720e8b3b4a0a050cd705967309991bed21739fbd1f61e97cadbfae9f0004bd36",
+        "E3-C1": "ad832d15cd3a14176a5c0c3249db264a8fbc5441cab0d112e8f63a6c396ae7ba",
+        "E3-C2": "c6dbd5f57496663aae45263974e9252422b6cd3cbbd2c42264ec26285fab0135",
+        "E3-C3": "6149d75690c26b840ea9da41f1197d38f521c71cdf34f90233b628589faf78f4",
+        "E3-C4": "1a98bd815d7727df300c0a37941916cb659eb355465af6b228be1476426ddd6c",
+        "E3-C5": "f690d35889206eccbc7e71893863558ea10b9bfa71fd737115d44bd5d7089521",
+        "E3-C6": "affdd3329f2a7993973090f97847bf768d38c626b6a6d153604644ac72af6f16",
+        "E3-D1": "9f6e4e1dfb41a72cbcc4c097bd8760a007a80c02c0d872571dda719fd3c63484",
+        "E3-D2": "273c6832121ecad6293764c35f11cd9b2c51981557b91d65ac06d9a4f0a58bfa",
+        "E6-S01": "2138767de83a12c14a45f803407d8fb0b194a34edbd37019e4c79e0ce56ad465",
+        "E6-S02": "f1a41196b3b5c967859537ca66d69674f17967e81d70a9b07a37d55dffa3e3e0",
+        "E6-S03": "2e86a92da444fbd048b684fa9e7758eeac8f5aad2aaa7f99aaa4363d080098ed",
+        "E6-S04": "f649e6d09b5449bcb8ece1974f0541702e0ebc609d0bc1dcd2246b25b2e20519",
+        "E6-S05": "b6577faac08a2e76ff94287d40e1bff33e9c06c532eaef51d06420a40747a929",
+        "E6-S06": "e8d6178355844871af562235e9da5f0d3d1f8b111348f6d7c2c32e0f583c1817",
+        "E6-S07": "494feb4c9f8a3b67789f94a22cab3f54ce8dcabfe8a7ff23044c58ce830dd3fb",
+        "E6-S08": "02e08025afd9bdbce35e010817d8f61ada72a1d5ee431fc4fef43701ba119f90",
+        "E6-S09": "3f96d1801b87e5e9c3625afc1ce30b05d87f71750e8f7bbe2889b47e73fccab6",
+        "E6-S10": "de8c92ba4975e7875d39ae91513d8bbe2422895351529cef120e6f0cb9a0053c",
+        "E6-S11": "5809781ce06655d0e62c58c724116f70c88e6ec7dd1496905a149a11f4009830",
+        "E6-S12": "84c6689de3680bb8b0c0e6c89e35b4579ca2016eaa23b1b3cec36f0344a31743"
+      },
+      "ci95_family_bootstrap": {
+        "blind_fl_s": [
+          9.0,
+          168.6
+        ],
+        "follow_rate": [
+          0.520652,
+          0.690389
+        ],
+        "lost_s": [
+          102.2,
+          485.8
+        ],
+        "wrong_camera_s": [
+          27.6,
+          215.8
+        ],
+        "wrong_person_s": [
+          37.8,
+          335.8
+        ],
+        "wrong_plus_blind_fl_s": [
+          51.4,
+          500.2
+        ]
+      },
+      "correct_ticks": 3194,
+      "family_counts": {
+        "E3-A": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 325,
+          "lost_ticks": 141,
+          "visible_ticks": 602,
+          "wrong_camera_ticks": 95,
+          "wrong_person_ticks": 136
+        },
+        "E3-B": {
+          "blind_fl_ticks": 118,
+          "correct_ticks": 724,
+          "lost_ticks": 355,
+          "visible_ticks": 1363,
+          "wrong_camera_ticks": 135,
+          "wrong_person_ticks": 284
+        },
+        "E3-C": {
+          "blind_fl_ticks": 202,
+          "correct_ticks": 1018,
+          "lost_ticks": 433,
+          "visible_ticks": 1756,
+          "wrong_camera_ticks": 210,
+          "wrong_person_ticks": 305
+        },
+        "E3-D": {
+          "blind_fl_ticks": 29,
+          "correct_ticks": 274,
+          "lost_ticks": 97,
+          "visible_ticks": 407,
+          "wrong_camera_ticks": 16,
+          "wrong_person_ticks": 36
+        },
+        "E6-F01": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 123,
+          "lost_ticks": 2,
+          "visible_ticks": 133,
+          "wrong_camera_ticks": 8,
+          "wrong_person_ticks": 8
+        },
+        "E6-F02": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 80,
+          "lost_ticks": 39,
+          "visible_ticks": 130,
+          "wrong_camera_ticks": 10,
+          "wrong_person_ticks": 11
+        },
+        "E6-F03": {
+          "blind_fl_ticks": 18,
+          "correct_ticks": 21,
+          "lost_ticks": 2,
+          "visible_ticks": 109,
+          "wrong_camera_ticks": 86,
+          "wrong_person_ticks": 86
+        },
+        "E6-F04": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 0,
+          "lost_ticks": 128,
+          "visible_ticks": 128,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F05": {
+          "blind_fl_ticks": 11,
+          "correct_ticks": 132,
+          "lost_ticks": 1,
+          "visible_ticks": 133,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F06": {
+          "blind_fl_ticks": 1,
+          "correct_ticks": 115,
+          "lost_ticks": 4,
+          "visible_ticks": 119,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F07": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 0,
+          "lost_ticks": 115,
+          "visible_ticks": 115,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F08": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 59,
+          "lost_ticks": 37,
+          "visible_ticks": 96,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F09": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 89,
+          "lost_ticks": 2,
+          "visible_ticks": 92,
+          "wrong_camera_ticks": 1,
+          "wrong_person_ticks": 1
+        },
+        "E6-F10": {
+          "blind_fl_ticks": 1,
+          "correct_ticks": 101,
+          "lost_ticks": 11,
+          "visible_ticks": 112,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F11": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 61,
+          "lost_ticks": 0,
+          "visible_ticks": 61,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F12": {
+          "blind_fl_ticks": 4,
+          "correct_ticks": 72,
+          "lost_ticks": 22,
+          "visible_ticks": 94,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        }
+      },
+      "metrics": {
+        "blind_fl_s": 76.8,
+        "follow_rate": 0.5861,
+        "lost_s": 277.8,
+        "wrong_camera_s": 112.2,
+        "wrong_person_s": 173.4,
+        "wrong_plus_blind_fl_s": 250.2
+      },
+      "visible_ticks": 5450
+    },
+    "N3-L": {
+      "case_rows_sha256": {
+        "E3-A1": "4789338d0a96707c59f27dab868041e181f15c84d0e6a26490da382d67693632",
+        "E3-A2": "4ce31a89c36d9ba239dadb39c9033b929b167677570040b795f835f62e63b927",
+        "E3-A3": "1a4a52bf29d29b0d7e7e649fd682b8141c0493bd7d9cced96981672ec3813871",
+        "E3-B1": "9e88bb7e69a70a2f0ee60790b3f931b182bdbacfd28ad18120146ca420f30caa",
+        "E3-B2": "eea6d85ec602b08e6e3a6de6337c5e5fe0ccd08ee03d1e5328344090164daea9",
+        "E3-B3": "97ce5bd4d94939f78d5d020203f1de6bd69efdb6c8e29ad396d931d2a980a160",
+        "E3-B4": "96bf33e802f5fb1386ff2cb5220e5a7fbf9aba40c7292dea77fc938838ee7986",
+        "E3-B5": "0bc9d598eb2d4ce2cc5eb175594a8e341a7328ead3de6ab3a0c9cad7770e4cd5",
+        "E3-C1": "927bd7922ea024f345b83e5e2b3c19eacf85c28d840471687f22cdaf4f816259",
+        "E3-C2": "514cdf79fe7bbeaf77d402b1d50747694b37236592198ba38293c986751f550f",
+        "E3-C3": "ea9adf90790e62525d4918a763ecabdc2620a10364f74db0176aff6bdfe6fabf",
+        "E3-C4": "1aa8eb06cd278523cc62fe339ba134c0b225eb7fccb2e3f8589b253fd8024cb4",
+        "E3-C5": "5c3b70b21f2a593fc4da47435a42175982b6a0d8c50f27dd52e2a273bae97168",
+        "E3-C6": "34df02d10605d6617fc855000414f307e96f57b1434d299cdb0297ba9a849f26",
+        "E3-D1": "5b489093d61183a8b0727f5b7f9a6650bf46e8f0280488cc6ca1931cc32f8188",
+        "E3-D2": "e1d6cb6a16b677bd15aeb86f97cb781f76e971fbc62ac9413e9055e11e5db4bb",
+        "E6-S01": "e7a830a6aa9c8b38a34a68f6b458cc64549b5babf5da58da2c68c7062fc17310",
+        "E6-S02": "cd9cb73e94d3f031d46f60daab1b8974d39b48725333b01b37239699f350b520",
+        "E6-S03": "62928bbae1913989d61176424fd38d3341af54219ed297cf393181e41de615fe",
+        "E6-S04": "f649e6d09b5449bcb8ece1974f0541702e0ebc609d0bc1dcd2246b25b2e20519",
+        "E6-S05": "0dceb2df0261bbbfcd8550baeb0a83de7ab45f9715e5eae342ab9c0fd6b07255",
+        "E6-S06": "993f84bd5f7ff6cff0bf23ea31e8d2acf44907f42da6c5e5b0f62118f3c81d0c",
+        "E6-S07": "494feb4c9f8a3b67789f94a22cab3f54ce8dcabfe8a7ff23044c58ce830dd3fb",
+        "E6-S08": "63d513a9ee5d837f87c069df51e7a04b47631b22474a94ce41550dff2d0a9119",
+        "E6-S09": "98a5c7b9188cdc367a48066c80a942351f3b2592a33b54d623dee6777551608c",
+        "E6-S10": "cb1d01fad289e472a51ca1babe508a3ebf28c1b0ec4d1c37f6f27ea9ce0d432d",
+        "E6-S11": "9efc5b11cba8fa60da98c262d1ad93a6fd3f760428b2f5514ce06bfa60b25525",
+        "E6-S12": "9229a578b25a2fb3bf3fde1d72e5a6f77ab392b15b63a1805a0c9bb53c8d12d1"
+      },
+      "ci95_family_bootstrap": {
+        "blind_fl_s": [
+          1.8,
+          95.4
+        ],
+        "follow_rate": [
+          0.574981,
+          0.742061
+        ],
+        "lost_s": [
+          137.2,
+          474.2
+        ],
+        "wrong_camera_s": [
+          8.2,
+          77.0
+        ],
+        "wrong_person_s": [
+          11.2,
+          125.4
+        ],
+        "wrong_plus_blind_fl_s": [
+          14.4,
+          219.6
+        ]
+      },
+      "correct_ticks": 3712,
+      "family_counts": {
+        "E3-A": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 439,
+          "lost_ticks": 144,
+          "visible_ticks": 602,
+          "wrong_camera_ticks": 14,
+          "wrong_person_ticks": 19
+        },
+        "E3-B": {
+          "blind_fl_ticks": 58,
+          "correct_ticks": 1017,
+          "lost_ticks": 282,
+          "visible_ticks": 1363,
+          "wrong_camera_ticks": 40,
+          "wrong_person_ticks": 64
+        },
+        "E3-C": {
+          "blind_fl_ticks": 132,
+          "correct_ticks": 1185,
+          "lost_ticks": 416,
+          "visible_ticks": 1756,
+          "wrong_camera_ticks": 92,
+          "wrong_person_ticks": 155
+        },
+        "E3-D": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 317,
+          "lost_ticks": 83,
+          "visible_ticks": 407,
+          "wrong_camera_ticks": 6,
+          "wrong_person_ticks": 7
+        },
+        "E6-F01": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 100,
+          "lost_ticks": 31,
+          "visible_ticks": 133,
+          "wrong_camera_ticks": 2,
+          "wrong_person_ticks": 2
+        },
+        "E6-F02": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 26,
+          "lost_ticks": 98,
+          "visible_ticks": 130,
+          "wrong_camera_ticks": 6,
+          "wrong_person_ticks": 6
+        },
+        "E6-F03": {
+          "blind_fl_ticks": 1,
+          "correct_ticks": 37,
+          "lost_ticks": 52,
+          "visible_ticks": 109,
+          "wrong_camera_ticks": 20,
+          "wrong_person_ticks": 20
+        },
+        "E6-F04": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 0,
+          "lost_ticks": 128,
+          "visible_ticks": 128,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F05": {
+          "blind_fl_ticks": 6,
+          "correct_ticks": 104,
+          "lost_ticks": 15,
+          "visible_ticks": 133,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 14
+        },
+        "E6-F06": {
+          "blind_fl_ticks": 1,
+          "correct_ticks": 114,
+          "lost_ticks": 5,
+          "visible_ticks": 119,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F07": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 0,
+          "lost_ticks": 115,
+          "visible_ticks": 115,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F08": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 84,
+          "lost_ticks": 12,
+          "visible_ticks": 96,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F09": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 77,
+          "lost_ticks": 14,
+          "visible_ticks": 92,
+          "wrong_camera_ticks": 1,
+          "wrong_person_ticks": 1
+        },
+        "E6-F10": {
+          "blind_fl_ticks": 1,
+          "correct_ticks": 73,
+          "lost_ticks": 36,
+          "visible_ticks": 112,
+          "wrong_camera_ticks": 3,
+          "wrong_person_ticks": 3
+        },
+        "E6-F11": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 61,
+          "lost_ticks": 0,
+          "visible_ticks": 61,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F12": {
+          "blind_fl_ticks": 4,
+          "correct_ticks": 78,
+          "lost_ticks": 16,
+          "visible_ticks": 94,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        }
+      },
+      "metrics": {
+        "blind_fl_s": 40.6,
+        "follow_rate": 0.6811,
+        "lost_s": 289.4,
+        "wrong_camera_s": 36.8,
+        "wrong_person_s": 58.2,
+        "wrong_plus_blind_fl_s": 98.8
+      },
+      "visible_ticks": 5450
+    },
+    "N3-L+DT_softprior": {
+      "case_rows_sha256": {
+        "E3-A1": "8c06cdb997ede1e7535a3bed91f55487165285abb69d39388d2586ddd10e3a2c",
+        "E3-A2": "0ad4aa651d88110a5a44be2e8d57ab8050f79325ce3abc0ea90f3cfa5927986c",
+        "E3-A3": "287e0534879284df7342574f53ef8a69587361b6fb40e198e15c1e76391648d3",
+        "E3-B1": "f089d6501e0280587b6184e52f9f1a24535e9cf86cef9e039ed7264f97dba9e0",
+        "E3-B2": "8fb38c2c5532f7249a8b98a1adb7f2b3e5147d47bb0a86ded62fee585fc42716",
+        "E3-B3": "1c0c6e97df501af0b39b5498fcc504ca1afb1d58b3ecdcf9aea39887e3a2929d",
+        "E3-B4": "d88b0cc5efc6119b8b0e0c14b1595120f3bdaa225b23ee308638ef62faf4b670",
+        "E3-B5": "13ed25363bdcf53269160c41fcb5f970c07b3c8a7fada54c528b76bd27a91ce8",
+        "E3-C1": "6fdfdf77d2602dd2003420aa0c95b77ee487144dc97e57e9ad5581311fadcabd",
+        "E3-C2": "a943f46d3724c14262d6e3c8da54463b17122b9ab6b487c79e0d511d317b0bc3",
+        "E3-C3": "8f0503dedf09f10fcd50f7ee294aa7d4f83fd8479ca196ff4c3f6a89325991b8",
+        "E3-C4": "1e660d4bc7efac50452d0f38d861cb0660c9e4f9665b6d26af69c62e26a384f7",
+        "E3-C5": "580a0f6e406b0a4d242fd7e1117540a1549415eb637c09bda3f57b69668b2062",
+        "E3-C6": "1bf2bc444b6bbba9892609ccf6fbcc0b920eeef98a5a01ec30785c3e63776ccc",
+        "E3-D1": "48ec7e1efbb9bf60f8458295a7d8013388714eb256b56d323f0b902079e9e00f",
+        "E3-D2": "ed4c7d49c6ddf9c066430b89a501239aaf71565a4a33bb6d1bba842e5a1becea",
+        "E6-S01": "017e7575f290799b66a7281e118fb75d40c6ae54b0a2ba9f64acc56313cf45c1",
+        "E6-S02": "0281c1430585098b9010cbce6be3fad4b2964c1c40917e9921e85341b3c672e8",
+        "E6-S03": "99a14148a95bc418040f568c03238b569704207a67a2cbd485b56bb6a6e5c142",
+        "E6-S04": "f649e6d09b5449bcb8ece1974f0541702e0ebc609d0bc1dcd2246b25b2e20519",
+        "E6-S05": "42e960e2992beeeef820861f82c0f5f6057e1a13d07fdaa8c33c89ce4497c946",
+        "E6-S06": "f83a330ef6d533dd11265cf60dab0cbbf72e32d8ce41f09c1e2964f7abc0b7cf",
+        "E6-S07": "494feb4c9f8a3b67789f94a22cab3f54ce8dcabfe8a7ff23044c58ce830dd3fb",
+        "E6-S08": "881ccccda99a9aadb1fd134ddcbc8ed8d2a29b479e7c2247873066a2b557a51e",
+        "E6-S09": "d985be252bc53bd8913b787f8447391b9358a0c9ce926330d692a6aac6355272",
+        "E6-S10": "f822b1459a219ed470d24ec6ae1e0429edac6d340ab732082d7e98add9d7802b",
+        "E6-S11": "e5047e4724fa7de75763c126616451b6a4b638ddffd1f0c7c3f2ddf575ea877f",
+        "E6-S12": "9397d32faa847225e412ddc08b0b026c2873449975bc3b0f26b2179c908af44d"
+      },
+      "ci95_family_bootstrap": {
+        "blind_fl_s": [
+          1.8,
+          61.0
+        ],
+        "follow_rate": [
+          0.579031,
+          0.781368
+        ],
+        "lost_s": [
+          127.4,
+          391.4
+        ],
+        "wrong_camera_s": [
+          9.6,
+          77.4
+        ],
+        "wrong_person_s": [
+          14.8,
+          108.0
+        ],
+        "wrong_plus_blind_fl_s": [
+          18.2,
+          164.8
+        ]
+      },
+      "correct_ticks": 3925,
+      "family_counts": {
+        "E3-A": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 434,
+          "lost_ticks": 97,
+          "visible_ticks": 602,
+          "wrong_camera_ticks": 66,
+          "wrong_person_ticks": 71
+        },
+        "E3-B": {
+          "blind_fl_ticks": 66,
+          "correct_ticks": 1124,
+          "lost_ticks": 146,
+          "visible_ticks": 1363,
+          "wrong_camera_ticks": 56,
+          "wrong_person_ticks": 93
+        },
+        "E3-C": {
+          "blind_fl_ticks": 52,
+          "correct_ticks": 1318,
+          "lost_ticks": 367,
+          "visible_ticks": 1756,
+          "wrong_camera_ticks": 44,
+          "wrong_person_ticks": 71
+        },
+        "E3-D": {
+          "blind_fl_ticks": 1,
+          "correct_ticks": 290,
+          "lost_ticks": 112,
+          "visible_ticks": 407,
+          "wrong_camera_ticks": 4,
+          "wrong_person_ticks": 5
+        },
+        "E6-F01": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 101,
+          "lost_ticks": 30,
+          "visible_ticks": 133,
+          "wrong_camera_ticks": 2,
+          "wrong_person_ticks": 2
+        },
+        "E6-F02": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 26,
+          "lost_ticks": 98,
+          "visible_ticks": 130,
+          "wrong_camera_ticks": 6,
+          "wrong_person_ticks": 6
+        },
+        "E6-F03": {
+          "blind_fl_ticks": 1,
+          "correct_ticks": 37,
+          "lost_ticks": 51,
+          "visible_ticks": 109,
+          "wrong_camera_ticks": 21,
+          "wrong_person_ticks": 21
+        },
+        "E6-F04": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 0,
+          "lost_ticks": 128,
+          "visible_ticks": 128,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F05": {
+          "blind_fl_ticks": 3,
+          "correct_ticks": 99,
+          "lost_ticks": 17,
+          "visible_ticks": 133,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 17
+        },
+        "E6-F06": {
+          "blind_fl_ticks": 1,
+          "correct_ticks": 114,
+          "lost_ticks": 5,
+          "visible_ticks": 119,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F07": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 0,
+          "lost_ticks": 115,
+          "visible_ticks": 115,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F08": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 84,
+          "lost_ticks": 12,
+          "visible_ticks": 96,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F09": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 75,
+          "lost_ticks": 16,
+          "visible_ticks": 92,
+          "wrong_camera_ticks": 1,
+          "wrong_person_ticks": 1
+        },
+        "E6-F10": {
+          "blind_fl_ticks": 1,
+          "correct_ticks": 84,
+          "lost_ticks": 28,
+          "visible_ticks": 112,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F11": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 61,
+          "lost_ticks": 0,
+          "visible_ticks": 61,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F12": {
+          "blind_fl_ticks": 4,
+          "correct_ticks": 78,
+          "lost_ticks": 16,
+          "visible_ticks": 94,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        }
+      },
+      "metrics": {
+        "blind_fl_s": 25.8,
+        "follow_rate": 0.7202,
+        "lost_s": 247.6,
+        "wrong_camera_s": 40.0,
+        "wrong_person_s": 57.4,
+        "wrong_plus_blind_fl_s": 83.2
+      },
+      "visible_ticks": 5450
+    },
+    "N3-L+DT_softprior-tau0.2": {
+      "case_rows_sha256": {
+        "E3-A1": "473a54f15d52b867fd087a971f0ed115f783706f1b1d85953fd555c76b04de1f",
+        "E3-A2": "f18f97207f03d54ba7e4fe7d6480fdd196854964db8706cc6938ce19b146c0cb",
+        "E3-A3": "36de7dfe581358faa6296540a912991fca2d4834d944300ed0f2b537860f5d65",
+        "E3-B1": "63104de8d109d9f2ce13a4fd8bb78e65638d1d32bb41c5a542141b96a89bf860",
+        "E3-B2": "9a3a712b9c3c926a2541a5017d411c050d5f8f6b1e0bf0f33fbcd57d62a02f79",
+        "E3-B3": "0462468be66be336495b0290c613ebcf7a31ac693b192fa495e05401af977384",
+        "E3-B4": "7c2698e746954702eedbe44c948585e05dd54b4aaaa13161bd513ec2aacc9f27",
+        "E3-B5": "aea8ac6c8264158ecc12d73986871ef6d696d89a30d1a4fc9a8221446c4d7ad9",
+        "E3-C1": "23aced3c85a8296ac17993b72758b85b2c9759f68cdd949cef40cc0de35727ff",
+        "E3-C2": "27f88b8327b230631934ab8ec68130b7a37713d75dfe32eb9c951e1501780722",
+        "E3-C3": "d2201d63e9739b49b13a55bd973bea966320649efe9c012e967f6659902fdee7",
+        "E3-C4": "0230a7f6d7843fc27a0ee1a4f1cb4207cab68583d5962d9e0f1f6d9d1df85888",
+        "E3-C5": "8bd42d141a1610d2644ab6608dbb3337f8f1fdecc17ff005b522bbaf7b58b919",
+        "E3-C6": "1484b2728277b74f3135c9d5184341ea954efceb4d6a84eb3f42ce1ac38c4710",
+        "E3-D1": "277c749bfa2bd18822b9aa0add2c3070cd5ab27db731564d2a47073ef30ce02b",
+        "E3-D2": "15f3fd9633d4af88ef75349f9c018a2e42c4a2d3c3605c7e05b23e65c61e1e52",
+        "E6-S01": "f6bb984e5768f6dc541af4e771d9ea8843ec4e4989923cfbdbdd1aed72a42166",
+        "E6-S02": "8c2009b815b0616487ea4982743ecf7933dcd0933f47148f4d5e1aabdd8c4626",
+        "E6-S03": "5f3ea062425b1463b91dfa4b2ec95d0a3567dd838d26cc270cddb30d390a9f19",
+        "E6-S04": "f649e6d09b5449bcb8ece1974f0541702e0ebc609d0bc1dcd2246b25b2e20519",
+        "E6-S05": "719c9eb15285ef1173b574d8b57e77206d94f0f24e5165cbdfd9b3daf49075e4",
+        "E6-S06": "b796d438f39e243399645b9d8467234d697fa03598d45c6454a50e0d1afd627a",
+        "E6-S07": "494feb4c9f8a3b67789f94a22cab3f54ce8dcabfe8a7ff23044c58ce830dd3fb",
+        "E6-S08": "2f12344778bff514b287a47ebbaa4bae4e2012d2cf9bc34bb95a764b0cd8278d",
+        "E6-S09": "ca111c694c6c43459bb3e0ac15aa244b94d01488ba65356f6ad78ba4b8c0ce92",
+        "E6-S10": "0a84cef3c2d5f32d09296040db0f124e74774ebfc1a3a270c80dee66167c5db5",
+        "E6-S11": "e5047e4724fa7de75763c126616451b6a4b638ddffd1f0c7c3f2ddf575ea877f",
+        "E6-S12": "4db0eca2ca02ff2221a3cf5207fa1f08fad20c30c20c102426a16c4f14e25b29"
+      },
+      "ci95_family_bootstrap": {
+        "blind_fl_s": [
+          5.0,
+          96.4
+        ],
+        "follow_rate": [
+          0.659222,
+          0.849576
+        ],
+        "lost_s": [
+          70.0,
+          228.6
+        ],
+        "wrong_camera_s": [
+          15.4,
+          99.6
+        ],
+        "wrong_person_s": [
+          24.6,
+          139.0
+        ],
+        "wrong_plus_blind_fl_s": [
+          32.6,
+          227.4
+        ]
+      },
+      "correct_ticks": 4343,
+      "family_counts": {
+        "E3-A": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 484,
+          "lost_ticks": 25,
+          "visible_ticks": 602,
+          "wrong_camera_ticks": 80,
+          "wrong_person_ticks": 93
+        },
+        "E3-B": {
+          "blind_fl_ticks": 97,
+          "correct_ticks": 1170,
+          "lost_ticks": 83,
+          "visible_ticks": 1363,
+          "wrong_camera_ticks": 70,
+          "wrong_person_ticks": 110
+        },
+        "E3-C": {
+          "blind_fl_ticks": 86,
+          "correct_ticks": 1503,
+          "lost_ticks": 168,
+          "visible_ticks": 1756,
+          "wrong_camera_ticks": 48,
+          "wrong_person_ticks": 85
+        },
+        "E3-D": {
+          "blind_fl_ticks": 7,
+          "correct_ticks": 306,
+          "lost_ticks": 90,
+          "visible_ticks": 407,
+          "wrong_camera_ticks": 9,
+          "wrong_person_ticks": 11
+        },
+        "E6-F01": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 130,
+          "lost_ticks": 2,
+          "visible_ticks": 133,
+          "wrong_camera_ticks": 1,
+          "wrong_person_ticks": 1
+        },
+        "E6-F02": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 54,
+          "lost_ticks": 61,
+          "visible_ticks": 130,
+          "wrong_camera_ticks": 12,
+          "wrong_person_ticks": 15
+        },
+        "E6-F03": {
+          "blind_fl_ticks": 12,
+          "correct_ticks": 49,
+          "lost_ticks": 18,
+          "visible_ticks": 109,
+          "wrong_camera_ticks": 42,
+          "wrong_person_ticks": 42
+        },
+        "E6-F04": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 0,
+          "lost_ticks": 128,
+          "visible_ticks": 128,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F05": {
+          "blind_fl_ticks": 6,
+          "correct_ticks": 106,
+          "lost_ticks": 3,
+          "visible_ticks": 133,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 24
+        },
+        "E6-F06": {
+          "blind_fl_ticks": 1,
+          "correct_ticks": 115,
+          "lost_ticks": 4,
+          "visible_ticks": 119,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F07": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 0,
+          "lost_ticks": 115,
+          "visible_ticks": 115,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F08": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 92,
+          "lost_ticks": 4,
+          "visible_ticks": 96,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F09": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 89,
+          "lost_ticks": 2,
+          "visible_ticks": 92,
+          "wrong_camera_ticks": 1,
+          "wrong_person_ticks": 1
+        },
+        "E6-F10": {
+          "blind_fl_ticks": 1,
+          "correct_ticks": 100,
+          "lost_ticks": 11,
+          "visible_ticks": 112,
+          "wrong_camera_ticks": 1,
+          "wrong_person_ticks": 1
+        },
+        "E6-F11": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 61,
+          "lost_ticks": 0,
+          "visible_ticks": 61,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F12": {
+          "blind_fl_ticks": 4,
+          "correct_ticks": 84,
+          "lost_ticks": 10,
+          "visible_ticks": 94,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        }
+      },
+      "metrics": {
+        "blind_fl_s": 42.8,
+        "follow_rate": 0.7969,
+        "lost_s": 144.8,
+        "wrong_camera_s": 52.8,
+        "wrong_person_s": 76.6,
+        "wrong_plus_blind_fl_s": 119.4
+      },
+      "visible_ticks": 5450
+    },
+    "N3-L-tau0.2": {
+      "case_rows_sha256": {
+        "E3-A1": "f989d0ce6fb42cd865fcd3afe0cbe31424c11650d2e6a41e421e5df1ad56375b",
+        "E3-A2": "94c113a57f5ee4a022660b8884fb047c03fe01a1b16fd8430eba1af867c1a565",
+        "E3-A3": "36de7dfe581358faa6296540a912991fca2d4834d944300ed0f2b537860f5d65",
+        "E3-B1": "cae0fb3709aafb608608c4cff7892515b36f0cd17da3633ae1dc3574b295da3c",
+        "E3-B2": "7879fc812d195dc8ada36426ec03491cacb30947a374e53ebed94b5af6b692aa",
+        "E3-B3": "d3f7aad4900019875997b719503ceb059dfdd8539b3cf9894dd34b2924d14bf5",
+        "E3-B4": "b5244e7efcaa2332c0ed062b88feb311971d7d59e897c28862e3e7170dce07f6",
+        "E3-B5": "079b572d54c0242159d60b670ee1e1e872211bdb5820ce8b72d9767a6c7551f0",
+        "E3-C1": "2890368fbc2a278d6f1733e942f8ddc822daa36ac18a7df6a313068f0a3d2651",
+        "E3-C2": "27f88b8327b230631934ab8ec68130b7a37713d75dfe32eb9c951e1501780722",
+        "E3-C3": "e236da16623f301f70490f30d47e4abbc377b0420e2641d6e50192d1d2b510d5",
+        "E3-C4": "636803cae4767cc0dd58c42caa1840df6302c4e8d411cfc7bba163c01b2653c0",
+        "E3-C5": "24aa158ea588661895bec7224d4a253dee535fa3f1380e129eef46cad4e15dad",
+        "E3-C6": "1b56013295f23d1c58e83e431310db1cd3994c8925a4b1c01c7ea310e87cbe5d",
+        "E3-D1": "7539c6cb9f427d535134a2e661587497f0fdcc1ffc618a3f2c8a47a574c03534",
+        "E3-D2": "a2fab6c9baf28fc52fc468d29081f33ae64ca1f71d9e889d608df2ba21176a60",
+        "E6-S01": "bf6e461f914404da8159ad5c16178a886af318b125099dc0e803617b9a625a80",
+        "E6-S02": "f8b79b7938badf1a0240ff22926eee309c529c8522263a7b622d6410c9c41d2e",
+        "E6-S03": "3c7f34bf6cb2c7cbf3d57affac1cb56af36b5f3e18c55335b9ac53bc28f94df6",
+        "E6-S04": "f649e6d09b5449bcb8ece1974f0541702e0ebc609d0bc1dcd2246b25b2e20519",
+        "E6-S05": "b2765c33a81c1b5a8c275e86903ee60ead3ccc3cc918f3f77de6852a469b5740",
+        "E6-S06": "840dc15c3e0bd7b9383698062dba01fc0e6b5417157e7035ff3f25ba49f5cc07",
+        "E6-S07": "494feb4c9f8a3b67789f94a22cab3f54ce8dcabfe8a7ff23044c58ce830dd3fb",
+        "E6-S08": "2d50712e8b64fb876ec1f4de6174c99f8df606b96ac603b67e222f15a3f12a4f",
+        "E6-S09": "ea376319f23e6f795e089b20382d757cac0b20c78af1e01a37f90b897623a8b7",
+        "E6-S10": "48b39a705aa952905a03ef59c8f980a531db56708e9a8c8346b9c042e2d4ce2a",
+        "E6-S11": "9efc5b11cba8fa60da98c262d1ad93a6fd3f760428b2f5514ce06bfa60b25525",
+        "E6-S12": "26bffadc2c942cefb0648cc83e89875c7dc26942cc9fe7d9cfe89eaf02d1f5ac"
+      },
+      "ci95_family_bootstrap": {
+        "blind_fl_s": [
+          6.4,
+          148.4
+        ],
+        "follow_rate": [
+          0.663277,
+          0.832339
+        ],
+        "lost_s": [
+          72.6,
+          260.6
+        ],
+        "wrong_camera_s": [
+          13.6,
+          115.6
+        ],
+        "wrong_person_s": [
+          19.4,
+          189.0
+        ],
+        "wrong_plus_blind_fl_s": [
+          26.6,
+          336.2
+        ]
+      },
+      "correct_ticks": 4189,
+      "family_counts": {
+        "E3-A": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 535,
+          "lost_ticks": 30,
+          "visible_ticks": 602,
+          "wrong_camera_ticks": 29,
+          "wrong_person_ticks": 37
+        },
+        "E3-B": {
+          "blind_fl_ticks": 109,
+          "correct_ticks": 1066,
+          "lost_ticks": 183,
+          "visible_ticks": 1363,
+          "wrong_camera_ticks": 63,
+          "wrong_person_ticks": 114
+        },
+        "E3-C": {
+          "blind_fl_ticks": 184,
+          "correct_ticks": 1365,
+          "lost_ticks": 174,
+          "visible_ticks": 1756,
+          "wrong_camera_ticks": 130,
+          "wrong_person_ticks": 217
+        },
+        "E3-D": {
+          "blind_fl_ticks": 8,
+          "correct_ticks": 356,
+          "lost_ticks": 41,
+          "visible_ticks": 407,
+          "wrong_camera_ticks": 7,
+          "wrong_person_ticks": 10
+        },
+        "E6-F01": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 130,
+          "lost_ticks": 2,
+          "visible_ticks": 133,
+          "wrong_camera_ticks": 1,
+          "wrong_person_ticks": 1
+        },
+        "E6-F02": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 53,
+          "lost_ticks": 62,
+          "visible_ticks": 130,
+          "wrong_camera_ticks": 12,
+          "wrong_person_ticks": 15
+        },
+        "E6-F03": {
+          "blind_fl_ticks": 12,
+          "correct_ticks": 49,
+          "lost_ticks": 18,
+          "visible_ticks": 109,
+          "wrong_camera_ticks": 42,
+          "wrong_person_ticks": 42
+        },
+        "E6-F04": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 0,
+          "lost_ticks": 128,
+          "visible_ticks": 128,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F05": {
+          "blind_fl_ticks": 14,
+          "correct_ticks": 111,
+          "lost_ticks": 3,
+          "visible_ticks": 133,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 19
+        },
+        "E6-F06": {
+          "blind_fl_ticks": 1,
+          "correct_ticks": 115,
+          "lost_ticks": 4,
+          "visible_ticks": 119,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F07": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 0,
+          "lost_ticks": 115,
+          "visible_ticks": 115,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F08": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 92,
+          "lost_ticks": 4,
+          "visible_ticks": 96,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F09": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 89,
+          "lost_ticks": 2,
+          "visible_ticks": 92,
+          "wrong_camera_ticks": 1,
+          "wrong_person_ticks": 1
+        },
+        "E6-F10": {
+          "blind_fl_ticks": 1,
+          "correct_ticks": 83,
+          "lost_ticks": 25,
+          "visible_ticks": 112,
+          "wrong_camera_ticks": 4,
+          "wrong_person_ticks": 4
+        },
+        "E6-F11": {
+          "blind_fl_ticks": 0,
+          "correct_ticks": 61,
+          "lost_ticks": 0,
+          "visible_ticks": 61,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        },
+        "E6-F12": {
+          "blind_fl_ticks": 4,
+          "correct_ticks": 84,
+          "lost_ticks": 10,
+          "visible_ticks": 94,
+          "wrong_camera_ticks": 0,
+          "wrong_person_ticks": 0
+        }
+      },
+      "metrics": {
+        "blind_fl_s": 66.6,
+        "follow_rate": 0.7686,
+        "lost_s": 160.2,
+        "wrong_camera_s": 57.8,
+        "wrong_person_s": 92.0,
+        "wrong_plus_blind_fl_s": 158.6
+      },
+      "visible_ticks": 5450
+    }
+  }
+}
