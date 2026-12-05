@@ -244,7 +244,13 @@ export function cameraTimeline(singleView, { startUs = 0, asOfUs = 0, currentUs 
   const span = Math.max(1, asOfUs - startUs);
   const list = (Array.isArray(singleView) ? singleView : []).filter(s => Array.isArray(s.range_us) && s.range_us[1] > s.range_us[0])
     .slice().sort((x, y) => x.range_us[0] - y.range_us[0]);
-  const seg = (kind, cameraId, a, b, current) => ({ kind, cameraId, startUs: a, endUs: b, flex: Math.max(0.0001, (b - a) / span), current });
+  const seg = (kind, cameraId, a, b, current) => ({
+    kind, cameraId, startUs: a, endUs: b,
+    flex: Math.max(0.0001, (b - a) / span),
+    left: Math.max(0, (a - startUs) / span),
+    width: Math.max(0, (b - a) / span),
+    current,
+  });
   const segments = [];
   let cursor = startUs;
   for (const s of list) {
