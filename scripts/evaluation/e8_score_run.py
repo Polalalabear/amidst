@@ -69,6 +69,13 @@ def rerun_hint(missing: list[dict]) -> str:
             'then Run All (finished groups resume from checkpoints) and score the new e8-run zip.')
 
 
+def iter_checkpoint_files(run: Path):
+    """Yield a run's checkpoints in the scorer's existing discovery order."""
+    for directory in (run / 'checkpoints', *sorted(run.glob('*/checkpoints'))):
+        if directory.is_dir():
+            yield from sorted(directory.glob('*.json'))
+
+
 def load_checkpoints(runs) -> tuple[list[dict], dict[str, dict]]:
     """-> (part-1 records, {group: part-2 result}) from one or more run folders (each round's zip, or one merged folder).
 
@@ -78,10 +85,8 @@ def load_checkpoints(runs) -> tuple[list[dict], dict[str, dict]]:
     runs = [Path(r) for r in (runs if isinstance(runs, (list, tuple)) else [runs])]
     files = {}
     for run in runs:
-        dirs = [p for p in [run / 'checkpoints', *sorted(run.glob('*/checkpoints'))] if p.is_dir()]
-        for d in dirs:
-            for f in sorted(d.glob('*.json')):
-                files[f.name] = f
+        for f in iter_checkpoint_files(run):
+            files[f.name] = f
     if not files:
         raise SystemExit(f'NO_CHECKPOINTS in {[str(r) for r in runs]}')
     recs, part2 = [], {}
