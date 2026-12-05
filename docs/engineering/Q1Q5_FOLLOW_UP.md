@@ -10,7 +10,7 @@
 
 | 工作與責任 | 下一步與完成條件 |
 | --- | --- |
-| 預錄展示與畫面來源｜Demo 維護者、Claude 審查。[Draft #963](https://github.com/Polalalabear/amidst/pull/963) · [#980](https://github.com/Polalalabear/amidst/issues/980) | 以擬核准提交做無頭複驗。跨錄製同鏡頭的晚到回應、Event Viewer 同網址重建及來源 `frame_ref`／時鐘都要有收據。依 [8785 權威 pin](../operations/DEMO_8785_PIN.md#2-換-pin-流程)在同一候選重跑正式 gate，由使用者核准後依程序換 pin 並回填收據。先前提交的 gate 或合成回歸各自留存。 |
+| 預錄展示與畫面來源｜Demo 維護者、Claude 審查。[Draft #963](https://github.com/Polalalabear/amidst/pull/963) · [#980](https://github.com/Polalalabear/amidst/issues/980) | D518 已完成正式啟用與冒煙，收據見 [#991](https://github.com/Polalalabear/amidst/issues/991#issuecomment-7442244794)。 審查時核對 [#990 隔離驗收](https://github.com/Polalalabear/amidst/issues/990#issuecomment-7441971393) 的跨錄製晚到影格、Event Viewer 同網址重建及來源 `frame_ref`／時鐘。 未來換版仍依 [8785 權威 pin](https://github.com/Polalalabear/amidst/blob/main/docs/operations/DEMO_8785_PIN.md#2-換-pin-流程)在同一候選跑 gate，經使用者核准後換 pin 並記啟動後冒煙。 #955 使用原固定計時候選。 |
 | ApiGuard 共用帳本｜帳本維護者、Claude 先審設計。[Draft #976](https://github.com/Polalalabear/amidst/pull/976) · [#981](https://github.com/Polalalabear/amidst/issues/981) | 先確認原子保留、結算與中斷回收的責任。審查後用獨立程序、共用帳本與假 transport 重跑，原本六項預期失敗改為通過。驗證共用總額受限，只有證實未送出或取得結算依據才回收差額，狀態不明時保留上界。正式機制完成前，共用額度依 G7 手冊循序送出。 |
 | E6 分母與 E8 同名輸入｜評估維護者、Claude 先審規則。[Draft #974](https://github.com/Polalalabear/amidst/pull/974) · [#982](https://github.com/Polalalabear/amidst/issues/982) | 先決定 E6 的缺值／離場口徑和 E8 的合法替換條件，再用合成缺值、相同副本、衝突副本及反序輸入驗證。若需查既有結果，以唯讀差異收據列來源 SHA、分母與影響，任何複評另存版本。歷史輸入與結果維持原件。 |
 | Q1–Q3 真人計時｜#955 評估維護者、主持人與兩位獨立標註者。[Draft #961](https://github.com/Polalalabear/amidst/pull/961) · [#955](https://github.com/Polalalabear/amidst/issues/955) | 依 #961 的評估文件核對固定隔離候選、候選提交與各題錄製，收齊四份匿名計時和兩份盲標 JSON 後凍結答案簿。交付首正順位、漏查率、用時、分母與技術無效件。完成只涵蓋既有合成錄影的真人操作，真實場域另驗。 |
