@@ -132,7 +132,7 @@
 ```
 
 - `status` 封閉清單：`READY`（有命中）、`NO_MATCH`（完整評估、無命中）、`PARTIAL`（時間只部分涵蓋、圖或參數未核准、索引有缺；`reasons` 說明，沿用 Q1 的 reason 名稱與排序）、`OUT_OF_RANGE`（時間不在 run 內）、`UNKNOWN`（缺索引、缺時鐘等，`reasons` 說明）。地點-only 查詢不需要索引，不因缺索引變 UNKNOWN。
-- `hits[].camera_id` 必須在 camera graph 裡；`wall_range` 由宣告時鐘從 `source_range_us` 換算，UI 標「展示時鐘」。
+- `hits[].camera_id` 必須在 camera graph 裡。各命中的 `wall_range` 由宣告時鐘從該筆 `source_range_us` 換算，UI 標「展示時鐘」。只查地點且錄影僅覆蓋部分時窗時，命中填可用交集，`resolved_time.wall_range` 保留原查詢牆鐘。
 - `output_sha256 = canonical_hash(response, exclude=('output_sha256','stats'))`。
 
 ## 3. case2 追蹤（`q_core_track`）

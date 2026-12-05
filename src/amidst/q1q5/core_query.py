@@ -696,12 +696,13 @@ def execute_core_search(
                 'basis': info['basis'],
             })
     elif loc_result is not None:
+        hit_wall_range = [clock_mapping.source_to_wall(us) for us in src_range]
         for cid in sorted(loc_result['hits']):
             hits.append({
                 'camera_id': cid,
                 'target_observed': False,
                 'source_range_us': src_range,
-                'wall_range': list(norm_req['time']['wall_range']),
+                'wall_range': list(hit_wall_range),
                 'segments': [],
                 'basis': loc_result['hits'][cid],
             })
