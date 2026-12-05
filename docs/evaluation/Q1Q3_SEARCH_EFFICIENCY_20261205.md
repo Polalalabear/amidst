@@ -62,7 +62,7 @@ cmp "$OUT_A/source-trace.json" "$OUT_B/source-trace.json"
 
 ### 候選與入口
 
-[#960 候選 Draft #963](https://github.com/Polalalabear/amidst/pull/963) 的人工作業版本為 `a1b6259dedecc1ea84d4c0f331419bf2ae1adfd4`。依[候選 runbook](https://github.com/Polalalabear/amidst/blob/a1b6259dedecc1ea84d4c0f331419bf2ae1adfd4/docs/operations/RECORDED_DEMO_UPGRADE_20261205.md) 啟動獨立 loopback 工作台。已有候選進程時沿用其埠；目前交付查核使用 56070。每題起算前，本機助手以進程 checkout 的 HEAD、計時所用正式程式路徑的工作樹狀態及 `GET /api/q_bootstrap` 查核版本與來源。E6 研究重播的測試及介面修改不在計時路徑內。查核當下兩段均使用 8 台鏡頭，8CAM 為 READY，預設 `RULE_ONLY`，兩段皆無 Agent。
+[#960 候選 Draft #963](https://github.com/Polalalabear/amidst/pull/963) 的本輪人工作業版本為 `f8381a10b29126a69732560097c23c294e2bd85b`。依[候選 runbook](https://github.com/Polalalabear/amidst/blob/f8381a10b29126a69732560097c23c294e2bd85b/docs/operations/RECORDED_DEMO_UPGRADE_20261205.md) 啟動獨立 loopback 工作台。已有候選進程時沿用其埠；目前查核使用 54808。舊版 56070 已有的作業紀錄保留為另一候選版本，由評分工具分開處理。每題起算前，本機助手以進程 checkout 的 HEAD、計時所用正式程式路徑的工作樹狀態及 `GET /api/q_bootstrap` 查核版本與來源。E6 研究重播的測試及介面修改不在計時路徑內。查核當下兩段均使用 8 台鏡頭，8CAM 為 READY，預設 `RULE_ONLY`，兩段皆無 Agent。
 
 | 任務 | 工作台 run 及固定 query | 問句牆鐘／來源時窗 | Bootstrap 時鐘 content SHA-256 |
 |---|---|---|---|
