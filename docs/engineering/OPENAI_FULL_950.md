@@ -21,7 +21,7 @@ OpenAI 共有 **1,792/1,792 對有效回答**。同批 28 段、`tau=0.2` 的校
 | 歷史 OpenAI N5，high detail／雙順序 | 1,403 | 7.761／17.037 | 8.392／16.480 | USD 4.707397 |
 | Vega-U 0.8B，Colab Tesla T4 | 1,403 | 0.140／0.160 | 未列 | USD 0 API |
 
-有效回答成本的分母為全量 E＋K 題庫。OpenAI 新作答 USD 0.934484，先導沿用 USD 0.091105，合計 USD 1.025589。本次新增 ApiGuard 帳本為 USD 0.939650，含三筆缺 schema 在送出前失敗紀錄的 USD 0.005166 保守占額。這三筆不進有效回答集合。最後一份乾跑從 163 個既有 ID 起算，剩 1,629 對估 USD 3.095100，單組上限 USD 5，守門累計上限 USD 90。
+有效回答成本的分母為全量 E＋K 題庫。OpenAI 新作答 USD 0.934484，先導沿用 USD 0.091105，合計 USD 1.025589。本次新增 ApiGuard 帳本為 USD 0.939650，含三筆缺 schema 在送出前失敗紀錄的 USD 0.005166 保守占額。這三筆不進有效回答集合。初次嘗試的封存回覆檔留有兩筆 schema 失敗，第三筆保守占額見帳本。最後一份乾跑從 163 個既有 ID 起算，剩 1,629 對估 USD 3.095100，單組上限 USD 5，守門累計上限 USD 90。
 
 本次守門沿用的累計起點是 USD 58.2455899，加本組帳本為 USD 59.1852399。協調者核對舊 N5 原跑／重評共用同一筆 USD 4.707397，按已知重複項扣除後的累計是 USD 54.4778429，另扣本次送出前保守占額是 USD 54.4726769。帳本累計是專案內以權限守門記錄核算的值。歷史全量 N5 數字見 [重評收據](../../report/tracker/data/n5/rescore_review878/eval.json)。Vega 計時見 [#946 固定摘要](https://github.com/Polalalabear/amidst/blob/629533e14ea02f96d82ddfad4094d6a725020808/report/tracker/data/calibrated-open-vlm-vega-u/summary.json)。
 
@@ -82,35 +82,48 @@ T 為目標，A 與 B 為干擾者。評分端標記候選框，其中 T 859、A
 
 ## 重現
 
-在包含本 PR 的獨立 clone 執行。需專案 Python 環境、完整 docs/contracts 和下述 LOCAL 輸入。用 gh 從兩份固定提交取得依賴，程式先核對檔案雜湊。即使來源 PR 後續更新也使用以下版本。
+在包含本 PR 的獨立 clone 執行。需專案 Python 環境與下列 LOCAL 輸入。依賴與歷史摘要從固定提交取回並核對 SHA-256。`score` 自既有回覆重播六組，再由組裝器用這次的逐段評分、固定歷史比較、原始帳本與 [截止快照](../../report/tracker/data/openai-full-950/budget-snapshot.json) 計算完整彙整。組裝完成才將結果與 Git 中的彙整逐位元核對，預期 SHA-256 為 `56599c39df9bf7afb55e4fc6328a2e3f42cddb074b333760d8c784ad0f71294f`。
 
 ```sh
 set -eu
 export PYTHONPATH=src
 E="${AMIDST_ARTIFACTS:-$HOME/amidst/local/evidence}"
 D="$E/openai-full-950-deps"
+R="$(mktemp -d "$E/openai-full-950-repro.XXXXXX")"
 mkdir -p "$D"
-get_helper() {
+get_pin() {
+  if [ -e "$D/$3" ]; then
+    return
+  fi
   gh api -H 'Accept: application/vnd.github.raw+json' \
-    "repos/Polalalabear/amidst/contents/scripts/evaluation/$1.py?ref=$2" > "$D/$1.py"
+    "repos/Polalalabear/amidst/contents/$1?ref=$2" > "$R/$3"
+  mv "$R/$3" "$D/$3"
 }
-get_helper tracker_propb_lowlat_vlm 7df2325f2e326f680029a749d1f53da625205f6f
-get_helper tracker_calibrated_open_vlm 629533e14ea02f96d82ddfad4094d6a725020808
+get_pin scripts/evaluation/tracker_propb_lowlat_vlm.py 7df2325f2e326f680029a749d1f53da625205f6f tracker_propb_lowlat_vlm.py
+get_pin scripts/evaluation/tracker_calibrated_open_vlm.py 629533e14ea02f96d82ddfad4094d6a725020808 tracker_calibrated_open_vlm.py
+get_pin report/tracker/data/calibrated-open-vlm-vega-u/summary.json 629533e14ea02f96d82ddfad4094d6a725020808 vega-summary.json
+get_pin report/tracker/data/dt-softprior-pilot/summary.json 3c7c5d19bdb1851d87f58bbabb615a1c03c51224 n5-dt-summary.json
 run() { python scripts/evaluation/openai_full_950.py "$@" --deps "$D" --evidence "$E"; }
 python -m pytest -q tests/evaluation/test_openai_full_950.py
-# 已有完整 LOCAL 回覆時只需離線評分
-run score
-# #960 需要同段推論端逐 tick 與來源時鐘
-run export --case-id E6-S03 --output "$E/openai-full-950/E6-S03-replay-v1.json"
+run score --output "$R/score.json"
+python scripts/evaluation/openai_full_950_summary.py --deps "$D" --evidence "$E" \
+  --score "$R/score.json" --output "$R/summary.json" --verify-published
+run export --case-id E6-S03 --output "$R/E6-S03-replay.json"
 ```
 
-若缺回覆，先核對本次用途的授權與累計帳本，執行 `run dry`。這會建立輸出目錄、驗證可重用答案並寫入估算。僅在預算內執行 `run ask --limit 3` 檢查服務，再執行 `run ask` 補剩餘 ID。兩者均重新乾跑，透過 ApiGuard 逐筆記錄，禁止並行啟動第二份收集器。已有 ID 會跳過，包括失敗記錄。缺題或來源不符時評分停止。新呼叫的回答與延遲可能改變，逐位重現需要原始快取。
+帳本快照先由 D413 對帳收據取出基準金額及時間，將證據清單中至 2026-12-05 12:21:36 UTC 的歷史列納入守門起點。本組帳本另截到同日 12:42:03 UTC。程式只計算已登錄的來源及區間，跳過之後追加的列，並核對區間內容雜湊。兩份 N5 帳本的區間內容一致才扣掉其一，仍保留正式守門採用的未去重值。
+
+### 未來另行獲准的收集
+
+確認本次用途及金額另有授權後，用新的 `--run-id` 明確區隔，例如 `run dry --run-id next01`。以相同 ID 執行 `run ask --run-id next01 --limit 3`。程式依凍結題庫順序選出前三個新配對，已知先導 ID 與標成沿用的回答都排除。健康檢查逐筆執行。三筆都有 VALID 才能以 `run ask --run-id next01` 執行其餘 ID。每次發送前仍重跑估算、由 ApiGuard 記帳，同一 evidence 根目錄的 #950 收集互斥。
+
+若中斷而已記錄的健康回答均有效，用同一 ID 重跑 `ask --limit 3` 可接續缺少的健康配對，完成後重跑該指令只報已通過。只要任一健康配對記錄為錯誤，該批次保留原 `answers.jsonl` 與 `ledger/usage.jsonl`，健康和批次指令都停止。修復問題並重新取得額度授權後，以另一個 `--run-id` 重新乾跑與做健康檢查，前次帳本照樣納入累計。既有成功回覆、失敗回覆、乾跑與帳本保存在各自原目錄。
 
 輸入根目錄為 LOCAL evidence。使用 tracker-n5-cloud-20261201/r1 的 pairs.json、tracker-propb-20261205 的試跑回答與原裁切來源、tracker-n6-20261130 的 Re-ID 分數、e8-pack-20261128 的 pack 和 mac_index.json、tracker-n3-reid-20261201 的凍結輸出、e3-gt-rebuilt-20261130、e6-formal-20261127 與 f4-658-20261122 的評分資料。來源 pin 沿用上述兩份程式。缺少 LOCAL 輸入時不能僅由 GitHub 重新評分。
 
 
 ### E6-S03 推論端匯出
 
-`export` 從固定輸入及同一批回答重播單一片段，在評分前匯出。每組 150 筆（tick 0–149），時鐘 `live-E6-S03-5hz-v1`、每 tick 200,000 微秒，身分 `UNCONFIRMED`。保留合成 RGB index、來源記錄、輸入觀測、追蹤程式與模型回覆雜湊。六組 canonical row digest 均與全量 `score` 的 `traces[arm].rows_sha256["E6-S03"]` 相同。既有輸出檔以唯讀方式留存，重現時用一個新檔名。
+`export` 從固定輸入及同一批回答重播單一片段，在評分前匯出。每組 150 筆（tick 0–149），時鐘 `live-E6-S03-5hz-v1`、每 tick 200,000 微秒，身分 `UNCONFIRMED`。保留合成 RGB index、來源記錄、輸入觀測、追蹤程式與模型回覆雜湊。六組 canonical row digest 均與全量 `score` 的 `traces[arm].rows_sha256["E6-S03"]` 相同。既有輸出檔以唯讀方式留存。重現輸出會記下執行時的腳本 SHA，整檔可能隨修訂改變。逐組 canonical rows SHA、來源時鐘及影格索引雜湊供跨版本對照。
 
 `schema` 為 `amidst.tracker-openai-full-950.replay.v1`。要逐列驗證，可使用 N1 的 `dump_bytes(rows)`（JSON sort keys，分隔符 `(',', ':')`，禁止 NaN）計算 SHA-256。供 #960 使用的 JSON、各組 digest 與來源時鐘見 [清單](../../report/tracker/data/openai-full-950/MANIFEST.md)。
