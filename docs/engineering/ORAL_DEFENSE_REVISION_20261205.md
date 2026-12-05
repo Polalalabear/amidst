@@ -76,6 +76,7 @@
 
 - 舊 P19 改成 #965 的三段堆疊帶。P12 同一 OpenAI 組，τ＝0.2，5,450 個可見格中跟對 4,173 格（76.57%）。以其餘 **1,277 個未跟對格** 為堆疊分母。標「未起追 246」「起追後缺正確框或觀測 114」「起追後已有正確觀測 917（71.81%）」。展開最後一段為失聯 480、錯鏡 308、錯人 129。用 `fig_tracker_coverage_ceiling.svg` 各組剖面改成單組放大，硬上限與理想工作點放 A6。舊 P16 S3 移 A5。
 - 台詞「同一組的 1,277 個未跟對格裡，246 格還沒起追，114 格在起追後缺正確觀測。剩下 917 格已有正確候選，其中最大類是沒顯示，佔 480 格。這讓我們把後續測試聚焦在候選怎麼取捨。即使逐格看到有正確候選，也還要驗證實際能找回多少，以及會增加多少誤鎖。」 [#965 逐格分解](https://github.com/Polalalabear/amidst/blob/14d88b3b68d8f74e36eb168513e257f1fba20ebe/docs/operations/TRACKER_COVERAGE_CEILING_20261205.md) · [上游圖](https://github.com/Polalalabear/amidst/blob/14d88b3b68d8f74e36eb168513e257f1fba20ebe/report/figures/fig_tracker_coverage_ceiling.svg)
+- **12 月 6 日補充。** 圖上維持 1,277 格三段分母。若 A6 或講者備註要展開 917 格，按第一個可驗的決策差異標 480 格最高分未達顯示門檻、375 格正確觀測排輸、62 格勝出觀測內選錯成員（57 錯鏡、5 錯人）。這是同批凍結回放的定位。新政策的淨效益及模型、投影或 DT 的獨立成因仍待對照。 [#989 固定診斷](https://github.com/Polalalabear/amidst/blob/dda3c8f328514338691aa59dd971dc8f92695975/docs/operations/TRACKER_DECISION_DIAGNOSIS_989.md)
 
 ### P14 · 10 秒 · 07:55｜價值三｜證據到得多快，系統能等多久？
 

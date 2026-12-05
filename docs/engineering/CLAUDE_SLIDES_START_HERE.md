@@ -2,6 +2,8 @@
 
 **先看[本日優先上版頁](ORAL_DEFENSE_REVISION_20261205.md#本日優先上版頁)與[12 月 5 日全日小結](Q1Q5_RESEARCH_ACCEPTANCE_20261205.md#12-月-5-日全日小結)。** 照 [12 分鐘逐頁修訂稿](ORAL_DEFENSE_REVISION_20261205.md) 的 P01–P17 與 A1–A12 上版。正篇 610 秒含 90 秒 Demo，另留設備與轉場 90 秒、餘裕 20 秒，問答獨立 8 分鐘。優先核對 P03／P15 分母與 B1→OpenAI 的兩項指標、P06／A1 的候選量與真人口徑，以及 P12–P13 的事件和逐格分解。 [簡報工作 #907](https://github.com/Polalalabear/amidst/issues/907) · [導覽 #975](https://github.com/Polalalabear/amidst/issues/975)
 
+#986 另有一份 12 分鐘 v3 口試提案，待審核，可供 Claude 比對。 [#987 的固定提案](https://github.com/Polalalabear/amidst/blob/f56503cdd8cb0bc38c2f51fbd2a0736972417ac6/docs/agents/ORAL_SLIDES_V3_REVISION_PROPOSAL_20261205.md)
+
 **先核對目前能展示的修正。** [本輪修正驗收](REPOSITORY_AUDIT_20261205.md#本輪修正驗收)直接列出候選提交、程式、測試與操作文件。[逐檔 CSV](data/repository_audit_coverage.csv)用於查證閱讀範圍，[#977](https://github.com/Polalalabear/amidst/issues/977)保留待 Claude 確認的清理清單。正式 8785 pin 與歷史跑分維持既有來源。
 
 要接續功能修正、正式複驗或研究缺口，從 [Q1–Q5 驗收後續交接](Q1Q5_FOLLOW_UP.md)查接工順序、責任與完成條件。
@@ -38,3 +40,5 @@
 **目錄與清理覆核｜2026-12-05 22:16（台灣時間）** 核對 #970 的 CI 受測版本、#971 的展示入口、#972 的產物隔離與 #973 的目錄導覽。總導覽從固定 `ecc7d3de` 回連本穩定頁；簡報來源和兩個匯出命令沿用 #918。候選展示仍依原 gate 所屬提交與 #971 版本區分。#977 的 13 項清單待 Claude 逐項複核，本輪已退役 0 項，引用素材維持原版本。 [#974 CI 收據指引](https://github.com/Polalalabear/amidst/blob/69da28f478b469983fb1e4cf66b7e171873b183f/docs/engineering/README.md#ci-受測版本與離線覆蓋970) · [#976 產物根指引](https://github.com/Polalalabear/amidst/blob/6b0bc8fa78bbff05b8a3bacb3879a9b978a7e7f1/docs/operations/README.md#d171-本機配置) · [#954 整理總帳](https://github.com/Polalalabear/amidst/blob/ecc7d3de263fec4e426676c0e7e0652c173f1622/docs/index/CLEANUP_LEDGER.md) · [#977 待複核清單](https://github.com/Polalalabear/amidst/issues/977)
 
 **最後覆核｜資料截至 2026-12-05 23:24（台灣時間）** 全日交付與上版優先頁已對齊。#963 的 gate 24/24 屬 `f8381a10`，#980 的合成修正屬 `9031c2cc`。#974 已交離線診斷，評分規則待審。#976 已交共用帳本回歸，並行保留設計待審。上版有影響時依[文件同步與交接](Q1Q5_FOLLOW_UP.md#改動後同步文件)記主責檔案與收據。 [#984 PR 檢查摘要](https://github.com/Polalalabear/amidst/issues/984) · [#977 暫停清理](https://github.com/Polalalabear/amidst/issues/977) · [本輪修正驗收](REPOSITORY_AUDIT_20261205.md#本輪修正驗收)
+
+**12 月 6 日 P13 補充。** 正篇保持 #965 的 1,277 格三段圖。若需在 A6 解釋已有正確觀測的 917 格，再加 #989 的 480／375／62 診斷與固定來源。這是原回放的分層，候選修法待獨立驗證。 [#989 固定診斷](https://github.com/Polalalabear/amidst/blob/dda3c8f328514338691aa59dd971dc8f92695975/docs/operations/TRACKER_DECISION_DIAGNOSIS_989.md)

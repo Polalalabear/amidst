@@ -30,6 +30,8 @@
 | 5. 換鏡與重新取得 | [#958 錨點評分](https://github.com/Polalalabear/amidst/pull/958) · [D79 決策窗](../evaluation/Q5_DECISION_WINDOW_D79.md) · [#826](https://github.com/Polalalabear/amidst/pull/826) | #958 的 32 個換鏡及 53 個重新取得屬 E3/E6 探索性觀察窗，包含正確鏡頭、相符切鏡、多切與重取得。[#966](https://github.com/Polalalabear/amidst/blob/f191d7351019f817ba0af2c96310dd83dcf781d4/docs/operations/TRACKER_Q5_SEED_AND_OPENAI_20261205.md) 的 OpenAI 校準＋DT 為 32/53 重取得與 8/32 相符換鏡，B1 為 24/53、11/32。 [#968](https://github.com/Polalalabear/amidst/blob/7eb45b37ffbfd1863a90b3ad7d12bff2a1f00e5b/docs/operations/TRACKER_Q5_DISPLAY_CONFIRMATION_20261205.md) 九個顯示確認組均未過五項事前判準。r004 正式 D79 與 LIVE A/B 各需收據。 |
 | 6. 重現 | [重現次序](#重現次序) · [#954 索引](https://github.com/Polalalabear/amidst/pull/954) · [E8 獨立核對](../operations/E8_R1_INDEPENDENT_20261129.md) | 請求輸入、凍結回覆、時鐘、baseline 輸出、評分版與 manifest 各有來源。CI 的 clean-clone 重現與本機完整影像、活服務、模型再呼叫是不同驗收。D448 清理後的歷史缺檔按原頁紀錄查回。 |
 
+**12 月 6 日追蹤診斷補充。** 固定 #951 的 OpenAI 校準＋DT 組中，#965 原有的 917 個「已有正確觀測但未跟對」格，依第一個可驗的決策差異分成顯示門檻 480、觀測排名 375、勝出觀測內選錯成員 62。#989 另把診斷的完整追溯檔 SHA 納入交接核對。原凍結結果、1,277 格分母及盲區誤鎖分開引用，候選修法仍需獨立驗證。 [#989 診斷](https://github.com/Polalalabear/amidst/blob/dda3c8f328514338691aa59dd971dc8f92695975/docs/operations/TRACKER_DECISION_DIAGNOSIS_989.md) · [固定聚合收據](https://github.com/Polalalabear/amidst/blob/dda3c8f328514338691aa59dd971dc8f92695975/report/tracker/data/decision-diagnosis-989/summary.json)
+
 ## 本輪分支與入口
 
 | 交付 | 入口 | 維護邊界 |
