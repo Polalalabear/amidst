@@ -171,7 +171,7 @@ def load_dynamic_dt(evidence, pins):
     return results
 
 
-def load_low_latency_openai(evidence, pins):
+def load_openai_modules(pins):
     path = pins / "openai_full_950.py"
     ablation.pinned_bytes(path, PINS[path.name])
     spec = importlib.util.spec_from_file_location("audit_openai_full_950", path)
@@ -179,6 +179,11 @@ def load_low_latency_openai(evidence, pins):
     spec.loader.exec_module(module)
     module.ROOT = ROOT
     proposal, calibrated = (module.pinned(pins, name) for name in module.PINS)
+    return module, proposal, calibrated
+
+
+def load_low_latency_openai(evidence, pins):
+    module, proposal, calibrated = load_openai_modules(pins)
     out = evidence / OPENAI_SOURCE
     expected = json.loads(ablation.pinned_bytes(out / "summary.json", OPENAI_SCORE_SHA))
     ablation.pinned_bytes(out / "answers.jsonl", expected["answers_sha256"])
