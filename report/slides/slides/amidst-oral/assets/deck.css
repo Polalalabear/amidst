@@ -1,0 +1,81 @@
+/* Oral-presentation deck: the base design (colours, type, layouts) is the amidst-q1q5 deck's; this file adds
+   only the layouts and tweaks the oral deck needs. Shared by index.tsx and build_print.py. */
+@import "../../amidst-q1q5/assets/deck.css";
+
+/* cards whose body is a bullet list */
+.am-card ul { list-style: none; }
+.am-card li { position: relative; font-size: 32px; line-height: 1.6; padding-left: 34px; margin-top: 14px; color: var(--ink-2); }
+.am-card li:first-child { margin-top: 0; }
+.am-card li::before { content: ""; position: absolute; left: 4px; top: 0.66em; width: 13px; height: 13px;
+  border-radius: 50%; background: var(--tone, var(--rule)); }
+.am-card.am-compact { min-height: 0; }
+
+/* stat grid followed by a one-sentence conclusion */
+.am-body:has(.am-callout) .am-stat { min-height: 0; padding: 22px 32px 24px; }
+.am-body:has(.am-callout) .am-value { font-size: 68px; }
+.am-body:has(.am-callout) .am-label { font-size: 29px; }
+.am-body:has(.am-callout) .am-detail { font-size: 28px; line-height: 1.5; margin-top: 8px; }
+.am-body:has(.am-callout) .am-grid { gap: 24px; }
+.am-body:has(.am-callout) .am-callout { margin-top: 26px; font-size: 32px; }
+
+/* summary matrix */
+.am-matrix { border-collapse: collapse; width: 100%; background: #fff; }
+.am-matrix th, .am-matrix td { text-align: left; vertical-align: middle; border: 1px solid var(--line); padding: 16px 24px; }
+.am-matrix thead th { font-size: 26px; font-weight: 600; background: var(--navy); color: #fff; border-color: var(--navy); }
+.am-matrix tbody th { font-size: 29px; font-weight: 600; color: var(--navy); width: 360px; }
+.am-matrix td { font-size: 27px; line-height: 1.45; color: var(--ink-2); }
+.am-matrix td:last-child { width: 330px; text-align: center; }
+.am-tag { display: inline-block; font-size: 25px; font-weight: 600; color: #fff; padding: 6px 18px; border-radius: 999px;
+  background: var(--tone, var(--rule)); white-space: nowrap; }
+
+/* demo-video placeholder */
+.am-video { display: flex; gap: 44px; align-items: center; }
+.am-video-slot { flex: 0 0 1040px; height: 585px; background: #0e1626; border-radius: 16px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; color: #cfe0f8; border: 3px dashed #4a6aa0; }
+.am-play { width: 150px; height: 150px; border-radius: 50%; background: var(--rule); color: #fff; font-size: 70px;
+  display: flex; align-items: center; justify-content: center; padding-left: 10px; }
+.am-video-name { font-size: 34px; margin-top: 30px; }
+.am-video-hint { font-size: 24px; color: #8fa6cc; margin-top: 10px; }
+.am-fields { flex: 1; }
+.am-field { background: #fff; border: 1px solid var(--line); border-left: 10px solid var(--rule); border-radius: 12px;
+  padding: 16px 26px; margin-top: 18px; }
+.am-field:first-child { margin-top: 0; }
+.am-field-key { font-size: 23px; color: var(--muted); }
+.am-field-value { font-size: 29px; line-height: 1.45; color: var(--ink); margin-top: 4px; word-break: break-all; }
+
+/* plain 3-column matrix (model pros and cons) */
+.am-matrix.am-plain td:last-child { width: auto; text-align: left; }
+.am-matrix.am-plain tbody th { width: 300px; }
+.am-matrix.am-plain td { font-size: 30px; line-height: 1.5; }
+.am-matrix.am-plain tbody th { font-size: 32px; }
+.am-matrix.am-plain th, .am-matrix.am-plain td { padding: 22px 26px; }
+
+/* cover and closing pages follow the middle pages' light style */
+.am-cover { background: var(--ground); color: var(--ink); padding: 56px 80px 40px; }
+.am-cover .am-kicker { color: var(--rule); font-size: 26px; }
+.am-cover .am-title { color: var(--navy); font-size: 80px; margin-top: 4px; }
+.am-cover .am-subtitle { color: var(--ink-2); font-size: 36px; margin-top: 10px; }
+.am-cover .am-meta { color: var(--muted); font-size: 28px; margin-bottom: 30px; }
+.am-cover .am-foot { color: var(--muted); border-top-color: var(--line); margin-top: 0; }
+
+/* result pages: conclusion first (large), supporting findings, data last (small) */
+.am-result { display: flex; flex-direction: column; }
+.am-headline { font-size: 48px; line-height: 1.4; font-weight: 600; color: var(--navy); padding-left: 26px;
+  border-left: 10px solid var(--rule); }
+.am-findings { list-style: none; margin-top: 26px; }
+.am-findings li { position: relative; font-size: 31px; line-height: 1.5; color: var(--ink); padding-left: 36px; margin-top: 12px; }
+.am-findings li::before { content: ""; position: absolute; left: 6px; top: 0.62em; width: 14px; height: 14px; border-radius: 50%; background: var(--rule); }
+.am-data-title { font-size: 22px; font-weight: 600; color: var(--muted); letter-spacing: 2px; margin-top: 26px; padding-top: 12px;
+  border-top: 1px solid var(--line); }
+.am-minis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 10px; }
+.am-mini { background: #fff; border: 1px solid var(--line); border-top: 6px solid var(--tone, var(--rule)); border-radius: 12px; padding: 12px 18px 14px; }
+.am-mini-value { font-size: 36px; line-height: 1.2; font-weight: 600; color: var(--navy); }
+.am-mini-label { font-size: 21px; line-height: 1.35; font-weight: 600; margin-top: 4px; }
+.am-mini-detail { font-size: 20px; line-height: 1.45; color: var(--ink-2); margin-top: 6px; }
+
+/* question-and-answer pages */
+.am-qas { display: flex; flex-direction: column; gap: 20px; }
+.am-qa { display: flex; align-items: center; gap: 36px; background: #fff; border: 1px solid var(--line);
+  border-left: 12px solid var(--tone, var(--rule)); border-radius: 14px; padding: 22px 36px; }
+.am-q { flex: 0 0 520px; font-size: 36px; line-height: 1.4; font-weight: 600; color: var(--navy); }
+.am-a { flex: 1; font-size: 31px; line-height: 1.55; color: var(--ink-2); }
