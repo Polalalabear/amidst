@@ -1,0 +1,115 @@
+{
+  "arms": {
+    "B1": {
+      "delta_follow_pp": 3.56,
+      "full_28": {
+        "blind_false_lock_s": 117.2,
+        "cases_included": 28,
+        "follow_rate": 0.753394,
+        "lost_s": 138.4,
+        "visible_s": 1090.0,
+        "visible_ticks": 5450,
+        "wrong_camera_s": 84.4,
+        "wrong_person_s": 130.2,
+        "wrong_plus_blind_fl_s": 247.4
+      },
+      "post_acq_26": {
+        "blind_false_lock_s": 117.2,
+        "cases_included": 26,
+        "follow_rate": 0.789008,
+        "lost_s": 89.2,
+        "visible_s": 1040.8,
+        "visible_ticks": 5204,
+        "wrong_camera_s": 84.4,
+        "wrong_person_s": 130.2,
+        "wrong_plus_blind_fl_s": 247.4
+      }
+    },
+    "N3": {
+      "delta_follow_pp": 2.44,
+      "full_28": {
+        "blind_false_lock_s": 40.0,
+        "cases_included": 28,
+        "follow_rate": 0.515413,
+        "lost_s": 452.0,
+        "visible_s": 1090.0,
+        "visible_ticks": 5450,
+        "wrong_camera_s": 55.2,
+        "wrong_person_s": 76.2,
+        "wrong_plus_blind_fl_s": 116.2
+      },
+      "post_acq_26": {
+        "blind_false_lock_s": 40.0,
+        "cases_included": 26,
+        "follow_rate": 0.539777,
+        "lost_s": 402.8,
+        "visible_s": 1040.8,
+        "visible_ticks": 5204,
+        "wrong_camera_s": 55.2,
+        "wrong_person_s": 76.2,
+        "wrong_plus_blind_fl_s": 116.2
+      }
+    },
+    "N3-0lat": {
+      "delta_follow_pp": 2.88,
+      "full_28": {
+        "blind_false_lock_s": 50.0,
+        "cases_included": 28,
+        "follow_rate": 0.608257,
+        "lost_s": 333.0,
+        "visible_s": 1090.0,
+        "visible_ticks": 5450,
+        "wrong_camera_s": 69.0,
+        "wrong_person_s": 94.0,
+        "wrong_plus_blind_fl_s": 144.0
+      },
+      "post_acq_26": {
+        "blind_false_lock_s": 50.0,
+        "cases_included": 26,
+        "follow_rate": 0.63701,
+        "lost_s": 283.8,
+        "visible_s": 1040.8,
+        "visible_ticks": 5204,
+        "wrong_camera_s": 69.0,
+        "wrong_person_s": 94.0,
+        "wrong_plus_blind_fl_s": 144.0
+      }
+    },
+    "N3-L": {
+      "delta_follow_pp": 3.22,
+      "full_28": {
+        "blind_false_lock_s": 40.6,
+        "cases_included": 28,
+        "follow_rate": 0.681101,
+        "lost_s": 289.4,
+        "visible_s": 1090.0,
+        "visible_ticks": 5450,
+        "wrong_camera_s": 36.8,
+        "wrong_person_s": 58.2,
+        "wrong_plus_blind_fl_s": 98.8
+      },
+      "post_acq_26": {
+        "blind_false_lock_s": 40.6,
+        "cases_included": 26,
+        "follow_rate": 0.713297,
+        "lost_s": 240.2,
+        "visible_s": 1040.8,
+        "visible_ticks": 5204,
+        "wrong_camera_s": 36.8,
+        "wrong_person_s": 58.2,
+        "wrong_plus_blind_fl_s": 98.8
+      }
+    }
+  },
+  "disclaimer": "Exploratory scoring-side slice on same 28 segments (rebuilt E3 GT); 0 USD; does not replace pre-registered full-segment primary metrics.",
+  "pre_acq_share_of_total_visible_pct": 4.51,
+  "pre_acq_visible_s": 49.2,
+  "pre_acq_visible_ticks": 246,
+  "schema": "amidst.post-acq-slice.v1",
+  "seeded_cases": 26,
+  "total_cases": 28,
+  "unseeded_cases": [
+    "E6-S04",
+    "E6-S07"
+  ]
+}
