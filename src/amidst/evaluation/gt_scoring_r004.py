@@ -6,9 +6,9 @@ inference, ranking, prompts or frame selection."""
 import json,math,glob
 from pathlib import Path
 
-from amidst.paths import local_dir
+from amidst.paths import data_dir
 
-D = local_dir() / 'data'
+D = data_dir()
 CAT=json.load(open(D/'r004-cx7r-20261104-01a19f8b/bundle/safe_bundle/provenance/camera_catalog.json'))
 CAMS={c['camera_id']:c for c in CAT['cameras']}
 GTDIR={'A4-1':D/'r004-cx7r-20261104-01a19f8b/A4-1/gt_private/frame_journal.jsonl','B4-1':D/'r004-cx7r-20261104-01a19f8b/B4-1/gt_private/frame_journal.jsonl'}

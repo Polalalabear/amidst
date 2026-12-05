@@ -170,8 +170,15 @@ def main(argv=None):
     args = parser.parse_args(argv)
     repo, output = Path(args.repo).resolve(), Path(args.output).absolute()
     allowed = artifacts_output_root()
-    if output.resolve() != output or not output.is_relative_to(allowed) or output.is_relative_to(repo):
-        parser.error("Output must be canonical and under the artifacts output root (AMIDST_ARTIFACTS, default local/evidence), outside repo")
+    if (
+        output.resolve() != output
+        or not output.is_relative_to(allowed)
+        or (output.is_relative_to(repo) and not output.is_relative_to(repo / "local/evidence"))
+    ):
+        parser.error(
+            "Output must be canonical and under the artifacts output root (AMIDST_ARTIFACTS); "
+            "within the input repo, only local/evidence is allowed"
+        )
     if output.exists():
         parser.error("Output exists; refusing to overwrite")
     try:
