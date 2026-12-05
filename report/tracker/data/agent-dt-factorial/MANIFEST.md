@@ -29,6 +29,6 @@
 
 - E8 pack 的上述 manifest 覆蓋 2,872 個檔案（85,167,041 B，不含 manifest）。
 - GT 計分端讀取下列兩組，逐一核對凍結來源，合併清單摘要使用排序後的 `CASE SHA256\n`。
-  - `local/evidence/e3-gt-rebuilt-20261130/gt-boxes` 中 16 個指定 sidecar，共 4,547,351 B。沿用核准的 E3 重建流程。
-  - `local/evidence/e6-formal-20261127/gt-boxes` 中 12 個指定 sidecar，共 742,022 B。沿用 E6 原凍結 sidecar。
+  - `local/evidence/e3-gt-rebuilt-20261130/gt-boxes` 中 16 個指定 sidecar，共 4,547,351 B。沿用核准的 E3 重建流程。 該組清單 SHA-256 `23ee6871a5cb29a0732ae6449d6c3fa56d5be72b2006afe8764daec4e77e64c6`。
+  - `local/evidence/e6-formal-20261127/gt-boxes` 中 12 個指定 sidecar，共 742,022 B。沿用 E6 原凍結 sidecar。 該組清單 SHA-256 `fcc9f59fd952a7dfbf99d14eaea87bdd4b0e9dc35f94bf92cd664a066b7efdfb`。
 - 28 份 GT sidecar 排序合併 SHA-256 `d29f30614cbf9c65d424715fce03ede8d892c3517b0df65bffc505104d1bfb69`。
