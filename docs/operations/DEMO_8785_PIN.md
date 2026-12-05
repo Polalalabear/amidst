@@ -1,6 +1,6 @@
 # 8785 demo pin（唯一持續更新的紀錄）
 
-> 現行文件（[#849](https://github.com/Polalalabear/amidst/issues/849)）。每次換 pin 只改本檔的 §1 和 §4，**不再新增逐次收據文件**；其他文件要提到「目前 pin」時連到這裡，不寫 SHA。機器上的實際值以 `local/demo-pin.json`（git 不追蹤）為準；它和本檔不一致時，以該檔為準並修本檔。啟動入口與資料來源見 [DEMO_INDEX.md](../index/DEMO_INDEX.md)。2026-11-30 以前的逐次收據在 [`docs/archive/operations/`](../archive/ARCHIVE_20261027.md#9-2026-11-30-搬移8785-pin-收據849)。
+> 現行文件（[#849](https://github.com/Polalalabear/amidst/issues/849)）。每次換 pin 只改本檔的 §1 和 §4，**不再新增逐次收據文件**；其他文件要提到「目前 pin」時連到這裡，不寫 SHA。機器上的實際值以 `local/demo-pin.json`（git 不追蹤）為準；它和本檔不一致時，以該檔為準並修本檔。啟動入口與資料來源見[程式碼與文件索引](../index/README.md)及[預錄展示](recorded-demo/README.md)。2026-11-30 以前的逐次收據依[整理總帳](../index/CLEANUP_LEDGER.md) §8 的舊路徑查回。
 
 ## 1. 目前 pin
 
@@ -137,15 +137,23 @@ cd ~/amidst && env -u AMIDST_ROOT python3 scripts/demo_pin.py approve --approved
 
 ### 2.4 重啟與驗證
 
-在一個終端機分頁**前景**執行（背景啟動曾收到結束訊號停止；關掉分頁 8785 就停）：
+**啟動腳本位置（D506）：** 以 `~/amidst` 的核定 checkout 選指令。§1 的現行 pin 仍用根目錄的腳本。換 pin 到已將腳本搬進 `launchers/` 的 commit 之後，才用第二條。
+
+在一個終端機分頁**前景**執行（背景啟動曾收到結束訊號停止；關掉分頁 8785 就停）。先在該分頁設定 §2.1 使用的同一個 `DEMO_HOME`。
+
+腳本在根目錄：
 
 ```bash
-cd ~/amidst && env -u AMIDST_ROOT -u AMIDST_RECORDED_AGENT -u AMIDST_DEMO_ALLOW_UNPINNED AMIDST_DEMO_HOME="$HOME/amidst/local/data/demo-owned-v1" ./launchers/start_445_demo.command --port 8785
+cd ~/amidst && env -u AMIDST_ROOT -u AMIDST_RECORDED_AGENT -u AMIDST_DEMO_ALLOW_UNPINNED AMIDST_DEMO_HOME="${DEMO_HOME:?請先設定 §2.1 的 DEMO_HOME}" ./start_445_demo.command --port 8785
 ```
 
-**啟動腳本位置（D506）：** 啟動腳本已搬到 `launchers/`。現行 pin `a4888754` 的 `~/amidst` 還是舊結構，實際要跑根目錄的 `./start_445_demo.command`；換 pin 到含 `launchers/` 的 commit 之後才改用上面的 `./launchers/start_445_demo.command`。
+腳本在 `launchers/`：
 
-啟動指令明寫 `AMIDST_DEMO_HOME`，避免沿用 shell 裡別的值（§2.1 的 `DEMO_HOME` 若不是預設值，這裡也要改成同一個）。啟動約需一到數分鐘。另一個分頁確認兩者都回 200（本機 shell 有代理，要加 `--noproxy '*'`）：
+```bash
+cd ~/amidst && env -u AMIDST_ROOT -u AMIDST_RECORDED_AGENT -u AMIDST_DEMO_ALLOW_UNPINNED AMIDST_DEMO_HOME="${DEMO_HOME:?請先設定 §2.1 的 DEMO_HOME}" ./launchers/start_445_demo.command --port 8785
+```
+
+啟動約需一到數分鐘。另一個分頁確認兩者都回 200（本機 shell 有代理，要加 `--noproxy '*'`）：
 
 ```bash
 curl --noproxy '*' -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8785/workbench-v2/
