@@ -11,7 +11,7 @@
 | Vega-U 追蹤模組 `tracker_calibrated_open_vlm.py` | `629533e14ea02f96d82ddfad4094d6a725020808` | Vega-U 固定摘要的 `code_sha256` |
 | OpenAI DT 既有摘要 | `3c7c5d19bdb1851d87f58bbabb615a1c03c51224` | `7df33b10fa43ed1792abb218005d1cc9437dff2272756c73c71247782994bc38` |
 | OpenAI DT 追蹤模組 `tracker_dt_softprior_pilot.py` | `3c7c5d19bdb1851d87f58bbabb615a1c03c51224` | OpenAI DT 固定摘要的 `inputs_sha256` |
-| 本次可重建輸出 `summary.json` | 本 PR | `37f2b67a602b3e141e0c443eef3ccbdda1ed9a207192714bdfe09327aec398e9` |
+| 本次可重建輸出 `summary.json` | `e83f3028031e6189fd3efe7cafbd62e8446805bc` | `37f2b67a602b3e141e0c443eef3ccbdda1ed9a207192714bdfe09327aec398e9` |
 
 上列五個輸入檔按[手冊的相對路徑](../../../../docs/operations/TRACKER_VEGA_DT_DIAGNOSIS_20261205.md#重現)備妥，再用 `--pins` 指定目錄。兩案固定程式、鏡頭圖與評分端雜湊都寫在來源摘要或本次 `summary.json`。逐段輸出在記錄後驗前逐列重播，評分端另行打開 GT 並對齊 tick。
 
@@ -30,3 +30,7 @@
 | `local/evidence/f4-658-20261122/report.json` | 1 檔／275,769 B | `90edd70194db3fc9127286a5a8aadb8774588ad42feba11b1bc731049b31825c` | F4 凍結 B1 評分對照 |
 
 實際使用的 28 檔 GT 逐段雜湊清單 SHA-256 為 `d29f30614cbf9c65d424715fce03ede8d892c3517b0df65bffc505104d1bfb69`，由評分端固定。相關原始來源與重建方法見主線的 [N5](../../../../docs/evaluation/TRACKER_N5_CLOUD_20261201.md) 及 [N3-L 證據](../../../../docs/evaluation/TRACKER_N3_REID_20261201.md)。
+
+## 驗證紀錄
+
+2026-12-07 由 Codex 於提交 `e83f3028031e6189fd3efe7cafbd62e8446805bc` 實際執行手冊所載離線命令，使用上列五個固定輸入與凍結證據完成重現。全部 140 筆案例列雜湊皆通過，完成 28 個案例評分與 5 個診斷案例；整份重建的 `summary.json` 與上列 SHA-256 完全相符，未執行推論，費用 USD 0。
