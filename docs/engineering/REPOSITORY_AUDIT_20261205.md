@@ -2,6 +2,8 @@
 
 2026-12-05，依 [#967](https://github.com/Polalalabear/amidst/issues/967) 盤點 GitHub `main` `ecf6caf1a52f155083cff40976adc8165e0126f1`、開放 PR 及本機標準入口。改法與替換句供後續負責者審核。估時為單一工作項的工程操作與驗證範圍，審查及素材等待另計。P1 優先處理會讓讀者跑錯版本或目標的項目，P2 依相依關係安排，P3 與同檔工作一併評估。 [文件線發現](https://github.com/Polalalabear/amidst/issues/967#issuecomment-7439004029) · [文件線補查](https://github.com/Polalalabear/amidst/issues/967#issuecomment-7439019976)
 
+**12 月 6 日清理進度。** 下文的待複核與零刪移是盤點當時的紀錄。D521 已處理 11 項 LOCAL，2 個 Git 路徑由 [#994](https://github.com/Polalalabear/amidst/pull/994) 處理。見[實際收據](https://github.com/Polalalabear/amidst/issues/977#issuecomment-7449750251)。後續回件與副本整理依 [#995](https://github.com/Polalalabear/amidst/issues/995)，不回寫當時的逐檔盤點分母。
+
 ## 盤點版本與目錄
 
 | 入口 | 核對範圍 | 維護位置 |
