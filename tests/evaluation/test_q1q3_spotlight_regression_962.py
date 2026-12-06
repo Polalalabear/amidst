@@ -156,5 +156,9 @@ def test_frozen_spotlight_regressions():
     assert cases["X10"]["executed_intent"]["region_ids"] == []
     assert cases["X10"]["typed_comparison"]["request"]["region_ids"] == ["R101"]
     assert cases["X10"]["difference_natural_minus_typed"]["ranked_result_count"] == 7
-    assert cases["X10"]["difference_natural_minus_typed"]["playback_start_us"] == -6_400_000
+    # The historical receipt at 98074f1b predates the eligible first-camera
+    # rule (#1001). Check both clocks so a common shift cannot pass unnoticed.
+    assert cases["X10"]["response"]["playback_start_us"] == 200_000
+    assert cases["X10"]["typed_comparison"]["result"]["playback_start_us"] == 11_800_000
+    assert cases["X10"]["difference_natural_minus_typed"]["playback_start_us"] == -11_600_000
     assert cases["X10"]["difference_natural_minus_typed"]["candidate_camera_us"] == 2_400_000
