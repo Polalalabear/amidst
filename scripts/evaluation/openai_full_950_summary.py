@@ -18,6 +18,7 @@ N5_COMMIT = "3c7c5d19bdb1851d87f58bbabb615a1c03c51224"
 VEGA_SUMMARY_SHA = "30b196f05cf27186a16e664462742915f2401d1f3f309fd1e666d0131bc48aed"
 N5_SUMMARY_SHA = "7df33b10fa43ed1792abb218005d1cc9437dff2272756c73c71247782994bc38"
 N5_RESCORE_SHA = "8358b5811c938467c2593bf31c9a4f81a83309232f594de7e6757bb67ce9821d"
+PUBLISHED_SUMMARY_SHA = "56599c39df9bf7afb55e4fc6328a2e3f42cddb074b333760d8c784ad0f71294f"
 DECIMAL_ZERO = Decimal(0)
 
 
@@ -247,20 +248,34 @@ def assemble(v, deps, evidence, scored):
     }
 
 
-def main():
+def verify_published(v, raw, published_path=None):
+    path = REPORT / "summary.json" if published_path is None else Path(published_path)
+    published = path.read_bytes()
+    published_sha = v.sha(published)
+    computed_sha = v.sha(raw)
+    require(
+        published_sha == PUBLISHED_SUMMARY_SHA,
+        f"published summary SHA-256 mismatch (expected {PUBLISHED_SUMMARY_SHA}, got {published_sha})",
+    )
+    require(
+        computed_sha == PUBLISHED_SUMMARY_SHA and raw == published,
+        f"assembled summary does not match the published bytes (computed SHA-256 {computed_sha})",
+    )
+
+
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--deps", type=Path, required=True)
     ap.add_argument("--evidence", type=Path, required=True)
     ap.add_argument("--score", type=Path, required=True)
     ap.add_argument("--output", type=Path, required=True)
     ap.add_argument("--verify-published", action="store_true")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     v = pinned(args.deps, "tracker_calibrated_open_vlm")
     doc = assemble(v, args.deps, args.evidence, args.score)
     raw = (json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n").encode()
     if args.verify_published:
-        require(raw == (REPORT / "summary.json").read_bytes(),
-                f"assembled summary does not match the published bytes (computed SHA-256 {v.sha(raw)})")
+        verify_published(v, raw)
     with args.output.open("xb") as dst:
         dst.write(raw)
     print(f"SHA-256 {v.sha(raw)}")
