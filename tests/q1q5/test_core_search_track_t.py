@@ -437,6 +437,33 @@ def test_search_route_location_only_is_data_driven_over_every_region():
             assert hit['wall_range'][0].endswith('+08:00')
 
 
+@pytest.mark.parametrize('position', ['before', 'after', 'outside'])
+def test_search_location_only_binds_hit_wall_time_to_recorded_interval(position):
+    api, run = manual_api()
+    clock = run.bindings.clock
+    end = clock.duration_us
+    requested_source = {
+        'before': [-1_000_000, end],
+        'after': [0, end + 1_000_000],
+        'outside': [end + 1_000_000, end + 2_000_000],
+    }[position]
+    requested_wall = [clock.source_to_wall(us) for us in requested_source]
+    time = {'kind': 'WALL', 'timezone': clock.document['timezone'], 'wall_range': requested_wall}
+
+    answer = core_search(api, run, feature=None, region_ids=run_regions(run), time=time)
+
+    assert answer['resolved_time']['wall_range'] == requested_wall
+    if position == 'outside':
+        assert answer['status'] == 'OUT_OF_RANGE' and answer['hits'] == []
+        return
+    assert answer['status'] == 'PARTIAL' and 'TIME_SCOPE_PARTIAL' in answer['reasons']
+    assert answer['hits']
+    for hit in answer['hits']:
+        assert hit['source_range_us'] == [0, end]
+        assert hit['wall_range'] == [clock.source_to_wall(0), clock.source_to_wall(end)]
+        assert hit['target_observed'] is False
+
+
 def test_search_route_feature_only_matches_existing_q1_index():
     require_route('q_core_search', SEARCH_CODE)
     api, run = manual_api()

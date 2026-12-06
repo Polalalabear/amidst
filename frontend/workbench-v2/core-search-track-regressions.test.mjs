@@ -39,3 +39,17 @@ test('overlapping sightings on the current camera keep it selected while visible
     {kind:'ON_CAMERA',camera_id:'SYN_B',range_us:[10,20],evidence_state:'OBSERVED'},
   ]);
 });
+
+test('regional playback starts in an eligible camera and can switch outside the region', () => {
+  const sightings = [
+    {camera_id:'A',range_us:[0,200_000]},
+    {camera_id:'B',range_us:[0,600_000]},
+  ];
+  const observed = (camera_id, range_us) => ({kind:'ON_CAMERA',camera_id,range_us,evidence_state:'OBSERVED'});
+  assert.deepEqual(singleViewSequence(sightings, {asOfUs:600_000}), [observed('B', [0,600_000])]);
+  assert.deepEqual(singleViewSequence(sightings, {asOfUs:600_000,startCameraIds:['A']}), [
+    observed('A', [0,200_000]), observed('B', [200_000,600_000]),
+  ]);
+  assert.deepEqual(singleViewSequence(sightings, {asOfUs:600_000,startCameraIds:[]}), []);
+  assert.deepEqual(singleViewSequence(sightings, {asOfUs:600_000,startCameraIds:['UNKNOWN']}), []);
+});
