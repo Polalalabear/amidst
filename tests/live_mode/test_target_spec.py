@@ -312,19 +312,235 @@ def test_default_red_parity_with_relock_enabled():
     )
     img_size = (960, 540)
     seq = [
-        (1, 0.5, {"CAM_A": [_det([460, 200, 500, 270], color="red", score=0.9, red_ratio=0.6, blue_ratio=0.0)]}),
-        (2, 1.0, {"CAM_A": [], "CAM_B": []}),
-        # Far red candidate outside gate_m=3.0 -> triggers NEEDS_CONFIRM
-        (3, 1.5, {"CAM_A": [], "CAM_B": [_det([460, 200, 500, 270], color="red", score=0.9, red_ratio=0.6, blue_ratio=0.0)]}),
+        (
+            1,
+            0.5,
+            {
+                "CAM_A": [
+                    _det([460, 200, 500, 270], color="red", score=0.9, red_ratio=0.6, blue_ratio=0.0),
+                    _det([120, 200, 160, 270], color="blue", score=0.95, red_ratio=0.0, blue_ratio=0.7),
+                    _det([220, 200, 260, 270], color="none", score=0.85, red_ratio=0.05, blue_ratio=0.05),
+                ],
+                "CAM_B": [
+                    _det([460, 200, 500, 270], color="blue", score=0.92, red_ratio=0.0, blue_ratio=0.65),
+                ],
+            },
+        ),
+        (
+            2,
+            1.0,
+            {
+                "CAM_A": [
+                    _det([460, 200, 500, 270], color="blue", score=0.93, red_ratio=0.0, blue_ratio=0.68),
+                ],
+                "CAM_B": [
+                    _det([460, 200, 500, 270], color="none", score=0.88, red_ratio=0.04, blue_ratio=0.04),
+                ],
+            },
+        ),
+        # Far red candidate outside gate_m=3.0 alongside blue/none distractors -> triggers NEEDS_CONFIRM
+        (
+            3,
+            1.5,
+            {
+                "CAM_A": [
+                    _det([460, 200, 500, 270], color="none", score=0.91),
+                ],
+                "CAM_B": [
+                    _det([460, 200, 500, 270], color="red", score=0.9, red_ratio=0.6, blue_ratio=0.0),
+                    _det([300, 200, 340, 270], color="blue", score=0.96, red_ratio=0.0, blue_ratio=0.72),
+                    _det([560, 200, 600, 270], color="none", score=0.89),
+                ],
+            },
+        ),
     ]
     for tick, t_s, dets in seq:
-        assert adapter.update(tick, copy.deepcopy(dets), img_size, t_s) == raw_tracker.update(
+        adapter_in = copy.deepcopy(dets)
+        assert adapter.update(tick, adapter_in, img_size, t_s) == raw_tracker.update(
             tick, copy.deepcopy(dets), img_size, t_s
         )
+        assert adapter_in == dets
     assert adapter.state == "NEEDS_CONFIRM"
     cand_id = raw_tracker.confirm_options
     first_id = next(iter(cand_id))
     assert adapter.confirm(first_id, 3, 1.5, by="user") == raw_tracker.confirm(first_id, 3, 1.5, by="user")
+
+
+def test_blue_selection_omitted_spec_parity_with_frozen_tracker():
+    proj = _make_projector()
+    raw_tracker = Tracker(proj, hold_ticks=2, gate_m=3.0, lost_after=3, target_color="blue")
+    wrapped_inner = Tracker(proj, hold_ticks=2, gate_m=3.0, lost_after=3, target_color="blue")
+    # Omitting spec (spec=None) derives single-color "blue" from tracker.target_color
+    adapter = ColorDecoupledTrackerAdapter(wrapped_inner)
+    assert adapter.spec == parse_target_color_spec("blue")
+    assert adapter.spec.single_color == "blue"
+
+    img_size = (960, 540)
+    frames = [
+        # Tick 1: red/none distractors must not be bridged to blue; blue on CAM_A acquires
+        (
+            1,
+            0.5,
+            {
+                "CAM_A": [
+                    _det([100, 200, 140, 270], color="red", score=0.98, red_ratio=0.70),
+                    _det([460, 200, 500, 270], color="blue", score=0.90, blue_ratio=0.58),
+                    _det([200, 200, 240, 270], color="none", score=0.82, blue_ratio=0.05),
+                    _det([float("nan"), 0, 10, 10], color="blue", score=0.99),
+                ],
+                "CAM_B": [],
+            },
+        ),
+        # Tick 2: blue visible on both cameras
+        (
+            2,
+            1.0,
+            {
+                "CAM_A": [_det([620, 200, 660, 270], color="blue", score=0.88, blue_ratio=0.52)],
+                "CAM_B": [_det([220, 200, 260, 270], color="blue", score=0.86, blue_ratio=0.50)],
+            },
+        ),
+        # Tick 3: only red on CAM_A, blue on CAM_B (gap=1 < hold_ticks=2)
+        (
+            3,
+            1.5,
+            {
+                "CAM_A": [_det([620, 200, 660, 270], color="red", score=0.95, red_ratio=0.65)],
+                "CAM_B": [_det([300, 180, 360, 270], color="blue", score=0.91, blue_ratio=0.54)],
+            },
+        ),
+        # Tick 4: blue only on CAM_B (gap=2 >= hold_ticks -> SWITCH to CAM_B)
+        (
+            4,
+            2.0,
+            {
+                "CAM_A": [],
+                "CAM_B": [_det([340, 180, 400, 270], color="blue", score=0.93, blue_ratio=0.55)],
+            },
+        ),
+        # Ticks 5-7: red/none distractors only -> TARGET_OUT_OF_VIEW then LOST
+        (5, 2.5, {"CAM_A": [], "CAM_B": [_det([340, 180, 400, 270], color="red", score=0.96, red_ratio=0.70)]}),
+        (6, 3.0, {"CAM_A": [], "CAM_B": [_det([340, 180, 400, 270], color="none", score=0.90)]}),
+        (7, 3.5, {"CAM_A": [], "CAM_B": []}),
+        # Tick 8: blue returns near last est -> REACQUIRE
+        (
+            8,
+            4.0,
+            {
+                "CAM_A": [],
+                "CAM_B": [_det([350, 180, 410, 270], color="blue", score=0.94, blue_ratio=0.60)],
+            },
+        ),
+    ]
+
+    for tick, t_s, dets in frames:
+        raw_in = copy.deepcopy(dets)
+        adapter_in = copy.deepcopy(dets)
+        res_raw = raw_tracker.update(tick, raw_in, img_size, t_s)
+        res_adapter = adapter.update(tick, adapter_in, img_size, t_s)
+        assert res_adapter == res_raw
+        assert adapter_in == dets
+        assert adapter.state == raw_tracker.state
+        assert adapter.active == raw_tracker.active
+        assert adapter.est == raw_tracker.est
+        assert adapter.lost == raw_tracker.lost
+    assert adapter.state == "TRACKING"
+    assert adapter.active == "CAM_B"
+
+
+def test_omitted_spec_derivation_safety_and_explicit_override():
+    proj = _make_projector()
+
+    class _StubTracker:
+        def __init__(self, target_color):
+            self.target_color = target_color
+
+    # Missing or unsafe/wildcard target_color falls back safely to default_red()
+    assert ColorDecoupledTrackerAdapter(object()).spec == TargetColorSpec.default_red()
+    for bad_color in [None, "", "   ", "any", "*", "ALL", "red,blue", "blue,", "dark blue", 123, True, ["blue"]]:
+        stub_adapter = ColorDecoupledTrackerAdapter(_StubTracker(bad_color))
+        assert stub_adapter.spec == TargetColorSpec.default_red()
+        assert stub_adapter.set_spec(None) == TargetColorSpec.default_red()
+
+    # Valid single color token on custom tracker is normalized and derived
+    assert ColorDecoupledTrackerAdapter(_StubTracker("green")).spec == parse_target_color_spec("green")
+    assert ColorDecoupledTrackerAdapter(_StubTracker("  Blue  ")).spec == parse_target_color_spec("blue")
+
+    # set_spec(None) restores tracker's derived color on a blue Tracker
+    blue_adapter = ColorDecoupledTrackerAdapter(Tracker(proj, target_color="blue"))
+    assert blue_adapter.spec == parse_target_color_spec("blue")
+    assert blue_adapter.set_spec("any") == TargetColorSpec.any()
+    assert blue_adapter.set_spec(None) == parse_target_color_spec("blue")
+
+    # Explicit spec=default_red() around a blue Tracker preserves explicit behavior
+    explicit = ColorDecoupledTrackerAdapter(
+        Tracker(proj, target_color="blue"),
+        spec=TargetColorSpec.default_red(),
+    )
+    assert explicit.spec == TargetColorSpec.default_red()
+    prepared = explicit.prepare_detections(
+        {
+            "CAM_A": [
+                _det([460, 200, 500, 270], color="red", score=0.9),
+                _det([100, 200, 140, 270], color="blue", score=0.95),
+            ]
+        },
+        (960, 540),
+    )
+    assert len(prepared["CAM_A"]) == 1
+    assert prepared["CAM_A"][0]["color"] == "blue"
+    assert prepared["CAM_A"][0]["source_color"] == "red"
+
+
+def test_bridge_color_rewrite_and_source_color_with_relock():
+    proj = _make_projector()
+    cfg = RelockConfig()
+    inner = Tracker(proj, gate_m=3.0, lost_after=2, target_color="red", relock=cfg)
+    adapter = ColorDecoupledTrackerAdapter(inner, spec=TargetColorSpec.any())
+    img_size = (960, 540)
+
+    # prepare_detections records source_color only when rewriting mismatched/missing color
+    raw_dets = {
+        "CAM_A": [
+            _det([460, 200, 500, 270], color="red", score=0.9),
+            _det([520, 200, 560, 270], color="blue", score=0.88),
+            _det([580, 200, 620, 270], color=None, score=0.85),
+        ]
+    }
+    snap = copy.deepcopy(raw_dets)
+    prepared = adapter.prepare_detections(raw_dets, img_size)
+    assert raw_dets == snap
+    assert prepared["CAM_A"][0]["color"] == "red"
+    assert "source_color" not in prepared["CAM_A"][0]
+    assert prepared["CAM_A"][1]["color"] == "red"
+    assert prepared["CAM_A"][1]["source_color"] == "blue"
+    assert prepared["CAM_A"][2]["color"] == "red"
+    assert prepared["CAM_A"][2]["source_color"] is None
+
+    # Under any_color + relock, bridged candidates appear as inner tracker.target_color ("red")
+    r1 = adapter.update(
+        1,
+        {"CAM_A": [_det([460, 200, 500, 270], color="red", score=0.9, red_ratio=0.6, blue_ratio=0.0)]},
+        img_size,
+        0.5,
+    )
+    assert r1["state"] == "TRACKING"
+    adapter.update(2, {"CAM_A": [], "CAM_B": []}, img_size, 1.0)
+    far_blue = {
+        "CAM_A": [],
+        "CAM_B": [_det([460, 200, 500, 270], color="blue", score=0.9, red_ratio=0.6, blue_ratio=0.0)],
+    }
+    far_snap = copy.deepcopy(far_blue)
+    r3 = adapter.update(3, far_blue, img_size, 1.5)
+    assert far_blue == far_snap
+    assert r3["state"] == "NEEDS_CONFIRM"
+    assert len(r3["confirm_candidates"]) == 1
+    cand_id = r3["confirm_candidates"][0]["cand_id"]
+    candidate, public = inner.confirm_options[cand_id]
+    assert candidate.members[0][1]["color"] == "red"
+    assert candidate.members[0][1]["source_color"] == "blue"
+    if "color" in public:
+        assert public["color"] == "red"
 
 
 # ---------------------------------------------------------------------------
