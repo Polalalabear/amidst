@@ -1,4 +1,6 @@
+import json
 from pathlib import Path, PurePosixPath, PureWindowsPath
+from runpy import run_module
 
 import pytest
 
@@ -39,6 +41,38 @@ def test_local_dir_falls_back_to_shared_clone_source(tmp_path, monkeypatch):
     assert paths.local_dir() == (clone / 'local').resolve()
 
 
+def test_r004_scorer_resolves_named_run_and_indexes_in_shared_clone(tmp_path, monkeypatch):
+    source, clone = tmp_path / 'src', tmp_path / 'clone'
+    (clone / 'local/data').mkdir(parents=True)
+    (clone / '.git/objects/info').mkdir(parents=True)
+    (clone / '.git/objects/info/alternates').write_text(str(source / '.git/objects') + '\n')
+    monkeypatch.setenv('AMIDST_ROOT', str(clone))
+
+    run = source / 'local/data/r004-cx7r-20261104-01a19f8b'
+    catalog = run / 'bundle/safe_bundle/provenance/camera_catalog.json'
+    catalog.parent.mkdir(parents=True)
+    catalog.write_text(json.dumps({'cameras': [{'camera_id': 'CAM_SYNTHETIC'}]}))
+    own_index = clone / 'local/data/demo-owned-v1/data/indexes/A4-1'
+    own_index.mkdir(parents=True)
+    (own_index / 'detection_index.json').write_text(json.dumps({'records_ref': 'synthetic.jsonl'}))
+    (own_index / 'synthetic.jsonl').write_text(json.dumps({
+        'camera_id': 'CAM_SYNTHETIC', 'timestamp_us': 0,
+        'detections': [{'observation_id': 'synthetic', 'bbox_xyxy_px': [0, 0, 1, 1],
+                        'class_label': 'person', 'score': 0.5}],
+    }) + '\n')
+    shared_index = source / 'local/data/demo-owned-v1/data/indexes/B4-1'
+    shared_index.mkdir(parents=True)
+
+    scorer = run_module('amidst.evaluation.gt_scoring_r004')
+    assert scorer['CATALOG_PATH'] == catalog
+    assert set(scorer['CAMS']) == {'CAM_SYNTHETIC'}
+    assert scorer['GTDIR']['A4-1'] == run / 'A4-1/gt_private/frame_journal.jsonl'
+    assert scorer['GTDIR']['B4-1'] == run / 'B4-1/gt_private/frame_journal.jsonl'
+    assert scorer['index_dir']('A4-1') == own_index
+    assert scorer['index_dir']('B4-1') == shared_index
+    assert scorer['load_index']('A4-1') == {'synthetic': ('CAM_SYNTHETIC', 0, [0, 0, 1, 1], 'person', 0.5)}
+
+
 def test_owned_root_order_and_clear_error(tmp_path, monkeypatch):
     monkeypatch.setenv('AMIDST_ROOT', str(tmp_path))
     with pytest.raises(ValueError, match='OWNED_ROOT_NOT_FOUND.*AMIDST_DEMO_HOME'):
@@ -63,10 +97,82 @@ def test_owned_root_keeps_symlink_visible_for_canonical_check(tmp_path, monkeypa
 
 
 def test_artifacts_output_root(tmp_path, monkeypatch):
-    monkeypatch.setenv('AMIDST_ROOT', str(tmp_path))
-    assert paths.artifacts_output_root() == tmp_path.resolve() / 'local/evidence'
+    monkeypatch.setattr(paths, 'PACKAGE_ROOT', tmp_path)
+    assert paths.artifacts_output_root() == tmp_path / 'local/evidence'
     monkeypatch.setenv('AMIDST_ARTIFACTS', str(tmp_path / 'out'))
-    assert paths.artifacts_output_root() == (tmp_path / 'out').resolve()
+    assert paths.artifacts_output_root() == tmp_path / 'out'
+
+
+@pytest.mark.parametrize('with_own_local', [False, True])
+def test_shared_clone_keeps_input_fallback_after_default_write(tmp_path, monkeypatch, with_own_local):
+    source, clone = tmp_path / 'source', tmp_path / 'clone'
+    monkeypatch.setattr(paths, 'PACKAGE_ROOT', clone)
+    alternates = clone / '.git/objects/info/alternates'
+    alternates.parent.mkdir(parents=True)
+    alternates.write_text(str(source / '.git/objects') + '\n')
+    model = source / 'local/data/model.json'
+    receipt = source / 'local/evidence/frozen.json'
+    for path in (model, receipt):
+        path.parent.mkdir(parents=True)
+        path.write_text('source')
+    if with_own_local:
+        own_area = clone / 'local/evidence'
+        own_area.mkdir(parents=True)
+        (own_area / 'owned.json').write_text('own')
+        assert paths.locate_artifact('owned.json') == own_area / 'owned.json'
+
+    output = paths.artifacts_output_root()
+    assert output == clone / 'local/evidence'
+    assert paths.data_dir('model.json') == model
+    assert paths.locate_artifact('frozen.json') == receipt
+    output.mkdir(parents=True, exist_ok=True)
+    (output / 'new.json').write_text('new')
+    assert paths.data_dir('model.json') == model
+    assert paths.evidence_dir('frozen.json') == receipt
+    assert paths.locate_artifact('frozen.json') == receipt
+    assert paths.locate_artifact('new.json') == output / 'new.json'
+    assert not (source / 'local/evidence/new.json').exists()
+    (output / 'frozen.json').write_text('shadow')
+    assert paths.locate_artifact('frozen.json') == output / 'frozen.json'
+    assert receipt.read_text() == 'source'
+
+
+def test_explicit_input_root_and_write_override_are_independent(tmp_path, monkeypatch):
+    source, clone = tmp_path / 'source', tmp_path / 'clone'
+    monkeypatch.setattr(paths, 'PACKAGE_ROOT', clone)
+    monkeypatch.setenv('AMIDST_ROOT', str(source))
+    assert paths.data_dir() == source / 'local/data'
+    assert paths.artifacts_output_root() == clone / 'local/evidence'
+    monkeypatch.setenv('AMIDST_ARTIFACTS', str(source / 'local/evidence'))
+    assert paths.artifacts_output_root() == source / 'local/evidence'
+    assert paths.data_dir() == source / 'local/data'
+
+
+def test_default_write_refuses_symlink_to_source(tmp_path, monkeypatch):
+    source, clone = tmp_path / 'source', tmp_path / 'clone'
+    monkeypatch.setattr(paths, 'PACKAGE_ROOT', clone)
+    shared = source / 'local/evidence'
+    shared.mkdir(parents=True)
+    (clone / 'local').mkdir(parents=True)
+    link = clone / 'local/evidence'
+    link.symlink_to(shared, target_is_directory=True)
+    with pytest.raises(ValueError, match='set AMIDST_ARTIFACTS explicitly'):
+        paths.artifacts_output_root()
+    monkeypatch.setenv('AMIDST_ARTIFACTS', str(link))
+    assert paths.artifacts_output_root() == shared
+
+
+def test_named_output_refuses_paths_aliasing_source(tmp_path, monkeypatch):
+    monkeypatch.setattr(paths, 'PACKAGE_ROOT', tmp_path)
+    root = paths.artifacts_output_root()
+    root.mkdir(parents=True)
+    source = tmp_path / 'source'
+    source.mkdir()
+    (root / 'alias').symlink_to(source, target_is_directory=True)
+    for name in ('alias/report.json', '../report.json'):
+        with pytest.raises(ValueError):
+            paths.artifact_output_path(name)
+    assert paths.artifact_output_path('reports/new.json') == root / 'reports/new.json'
 
 
 def test_locate_artifact_unique_missing_ambiguous(tmp_path, monkeypatch):
