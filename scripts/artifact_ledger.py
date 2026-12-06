@@ -4,7 +4,7 @@
 Subcommands
   validate  structural check of the ledger (no file system access to entries)
   compute   fill size / file count / SHA-256 for entries (streaming, read-only)
-  verify    recompute and compare selected entries (exit 1 on mismatch, invalid selection, or zero comparisons)
+  verify    compare selected file entries (exit 1 for errors, missing entries without --skip-missing, or zero comparisons)
 
 Manifest SHA-256 of a directory = sha256 over the lines "<file sha256>  <relative posix path>\n",
 sorted by relative path. Symlinks hash the text "symlink:<target>". Directories named in
@@ -259,32 +259,42 @@ def verify(entries, selection, workers, home, skip_missing):
             return 1
         entries = [entry for entry in entries if entry['id'] in requested]
 
-    checked = skipped = mismatches = 0
+    checked = skipped = failures = 0
     for entry in entries:
         entry_id = entry['id']
-        comp = compute_entry(entry, workers, home=home)
-        if comp['size_bytes'] is None and skip_missing:
-            print(f'SKIPPED {entry_id}')
+        h = entry['hash']
+        if h.get('policy') == 'git_head':
+            print(f'SKIPPED {entry_id}: git_head policy')
             skipped += 1
             continue
+
+        comp = compute_entry(entry, workers, home=home)
+        size, files = comp['size_bytes'], comp['file_count']
+        if size is None:
+            if skip_missing:
+                print(f'SKIPPED {entry_id}: source path missing')
+                skipped += 1
+            else:
+                print(f'MISSING {entry_id}: source path missing')
+                failures += 1
+            continue
+
         checked += 1
-        h = entry['hash']
         want = h.get('sha256') or h.get('manifest_sha256')
         got = comp['hash'].get('sha256') or comp['hash'].get('manifest_sha256')
-        if comp['size_bytes'] != entry['size_bytes'] or comp['file_count'] != entry['file_count'] or \
-                (want and got != want):
-            mismatches += 1
-            print(f"MISMATCH {entry_id}: size {entry['size_bytes']}->{comp['size_bytes']} "
-                  f"files {entry['file_count']}->{comp['file_count']} sha {want}->{got}")
+        if size != entry['size_bytes'] or files != entry['file_count'] or (want and got != want):
+            failures += 1
+            print(f"MISMATCH {entry_id}: size {entry['size_bytes']}->{size} "
+                  f"files {entry['file_count']}->{files} sha {want}->{got}")
         else:
-            print(f"VERIFIED {entry_id}: sha256={got or 'not-computed'}")
+            print(f"VERIFIED {entry_id}: sha256={got or 'not-computed'} size={size} files={files}")
 
     counts = f'checked={checked} skipped={skipped}'
+    if failures:
+        print(f'FAIL {failures} {counts}')
+        return 1
     if not checked:
         print(f'FAIL no entries verified ({counts})')
-        return 1
-    if mismatches:
-        print(f'FAIL {mismatches} {counts}')
         return 1
     print(f'PASS {counts}')
     return 0
@@ -305,7 +315,7 @@ def main(argv=None):
             p.add_argument('--no-hash', action='store_true', help='sizes and file counts only')
             p.add_argument('--only-missing', action='store_true', help='skip entries already complete')
         if name == 'verify':
-            p.add_argument('--skip-missing', action='store_true')
+            p.add_argument('--skip-missing', action='store_true', help='list missing entries as skipped')
     args = ap.parse_args(argv)
     ledger = load(args.ledger)
     if args.cmd == 'validate':
