@@ -200,6 +200,7 @@ def sum_families(by_fam: dict[str, dict[str, int]], fams: list[str]) -> dict[str
 
 
 def passes_c1_c5(arm: dict[str, int], b1: dict[str, int]) -> bool:
+    # The historical receipt keeps this key for C1, C3, C4 and C5. C2 is not evaluated here.
     if not b1['visible'] or not b1['wrong']:
         return False
     c1 = arm['wrong'] <= Fraction(4, 5) * b1['wrong']
@@ -273,17 +274,17 @@ def render_doc(summary: dict, summary_sha: str) -> str:
     gap_pp = round((lofo_agg['follow_rate'] - t02['follow_rate']) * 100, 2)
 
     lines = [
-        '# #924（M4-a）受控擾動穩健性與留一家族泛化驗證（2026-12-05，0 USD）',
+        '# #924（M4-a）受控擾動與留一家族門檻評估（2026-12-05，0 USD）',
         '',
         '> 範圍與聲明：全部為 0 USD 離線探索性實驗（同一批 28 段合成影像、E3 GT 為重建檔 `gt_pinned_to_e8_r1: false`、無多重比較校正）；身分一律 `UNCONFIRMED`，實體可通行性 `UNKNOWN`。GT 嚴格僅在評分端使用，不改動任何 SHA 鎖定腳本與 8785 demo。',
         '',
         '## 結論（五句）',
         '',
         f"1. **凍結基線精確重現**：無擾動下 B1（{b1c['follow_rate']*100:.2f}%／錯人＋盲區誤鎖 {b1c['wrong_plus_blind_fl_s']:.1f} s）與 N3-L `tau=0.5`（{t05['follow_rate']*100:.2f}%／{t05['wrong_plus_blind_fl_s']:.1f} s）與凍結報告完全一致。",
-        f"2. **留一家族（LOFO）門檻泛化成立**：每折僅用其餘 15 個家族選取 `tau`、在未見過之第 16 家族盲測，彙整跟對率達 **{lofo_agg['follow_rate']*100:.2f}%**、錯人＋盲區誤鎖 **{lofo_agg['wrong_plus_blind_fl_s']:.1f} s**（與樣本內最佳 `tau=0.2` 的 {t02['follow_rate']*100:.2f}% 僅差 **{gap_pp:+.2f} pp**），未見嚴重門檻過擬合。",
-        f"3. **偵測掉框與定位噪聲下 N3-L 錯誤優勢穩健**：在 10%/20% 掉框與 ±0.5 m 世界座標抖動下，N3-L（`tau=0.5` 與 `tau=0.2`）的錯人＋盲區誤鎖仍大幅低於 B1（B1 維持 230–255 s，N3-L `tau=0.2` 僅 149–162 s、`tau=0.5` 僅 90–102 s）。",
-        f"4. **延遲加倍與本機 Re-ID 噪聲的退化幅度可控**：雲端延遲加倍（`cloud_delay_2x`）與本機 Re-ID 加噪（`sigma=0.35`）使 N3-L 跟對率小幅滑落但未引發盲區誤鎖失控，顯示互斥＋`not_visible` 結構約束提供安全護欄。",
-        '5. **限制**：受控擾動仍建立在同批 28 段合成場景上，能檢驗演算法抗噪與門檻泛化，但不能取代未來真實攝影機或全新未見場景之外部驗證。',
+        f"2. **同批合成資料的留一家族（LOFO）評估**。每折用其餘 15 個家族的分數選 `tau`，再對留出的家族計分。16 折彙整跟對 **{lofo_agg['follow_rate']*100:.2f}%**、錯人＋盲區誤鎖 **{lofo_agg['wrong_plus_blind_fl_s']:.1f} s**。同批固定 `tau=0.2` 為 **{t02['follow_rate']*100:.2f}%**／**{t02['wrong_plus_blind_fl_s']:.1f} s**。",
+        '3. **掉框與定位抖動**。在本批 10%／20% 掉框和 ±0.5 m 定位抖動下，N3-L 兩個門檻的錯人＋盲區誤鎖均低於對應的 B1。受控掉框對 B1 和 N3-L 使用相同遮罩。',
+        '4. **雲端延遲加倍與本機 Re-ID 加噪**。延遲加倍時兩個門檻的跟對率均下降。固定種子的 Re-ID 加噪結果中，兩個門檻的跟對點估計都高於無擾動組。',
+        '5. **證據範圍**。六個條件（含無擾動）皆沿用同批 28 段。LOFO 只留出門檻選取所用的家族，獨立新場景和真實攝影機仍待驗證。',
         '',
         '## 1. 受控擾動穩健性對照表（28 段，固定 seed=924，不重調參數）',
         '',
@@ -302,17 +303,19 @@ def render_doc(summary: dict, summary_sha: str) -> str:
 
     lines.extend([
         '',
-        '## 2. 留一家族（LOFO）門檻選取泛化驗證（16 家族）',
+        '## 2. 留一家族（LOFO）門檻評估（同批 16 家族）',
         '',
-        '| 方法 | 跟對率 | 錯人 s | 盲區誤鎖 s | 錯人＋盲區誤鎖 s | 失聯 s | C1–C5 |',
+        '| 方法 | 跟對率 | 錯人 s | 盲區誤鎖 s | 錯人＋盲區誤鎖 s | 失聯 s | 離線門檻 |',
         '| --- | ---: | ---: | ---: | ---: | ---: | --- |',
         f"| B1 規則基準 | {b1c['follow_rate']*100:.2f}% | {b1c['wrong_person_s']:.1f} | {b1c['blind_fl_s']:.1f} | {b1c['wrong_plus_blind_fl_s']:.1f} | {b1c['lost_s']:.1f} | 基準 |",
-        f"| N3-L 固定 `tau=0.5`（預登） | {t05['follow_rate']*100:.2f}% | {t05['wrong_person_s']:.1f} | {t05['blind_fl_s']:.1f} | {t05['wrong_plus_blind_fl_s']:.1f} | {t05['lost_s']:.1f} | PARTIAL |",
-        f"| N3-L 樣本內 `tau=0.2`（參照） | {t02['follow_rate']*100:.2f}% | {t02['wrong_person_s']:.1f} | {t02['blind_fl_s']:.1f} | {t02['wrong_plus_blind_fl_s']:.1f} | {t02['lost_s']:.1f} | EFFECTIVE |",
-        f"| **N3-L LOFO 留一家族盲測** | **{lofo_agg['follow_rate']*100:.2f}%** | **{lofo_agg['wrong_person_s']:.1f}** | **{lofo_agg['blind_fl_s']:.1f}** | **{lofo_agg['wrong_plus_blind_fl_s']:.1f}** | **{lofo_agg['lost_s']:.1f}** | **{'EFFECTIVE' if lofo_agg['passes_c1_c5_vs_b1'] else 'PARTIAL'}** |",
+        f"| N3-L 固定 `tau=0.5`（預登） | {t05['follow_rate']*100:.2f}% | {t05['wrong_person_s']:.1f} | {t05['blind_fl_s']:.1f} | {t05['wrong_plus_blind_fl_s']:.1f} | {t05['lost_s']:.1f} | 固定參照 |",
+        f"| N3-L 樣本內 `tau=0.2`（參照） | {t02['follow_rate']*100:.2f}% | {t02['wrong_person_s']:.1f} | {t02['blind_fl_s']:.1f} | {t02['wrong_plus_blind_fl_s']:.1f} | {t02['lost_s']:.1f} | 固定參照 |",
+        f"| **N3-L LOFO 留出家族** | **{lofo_agg['follow_rate']*100:.2f}%** | **{lofo_agg['wrong_person_s']:.1f}** | **{lofo_agg['blind_fl_s']:.1f}** | **{lofo_agg['wrong_plus_blind_fl_s']:.1f}** | **{lofo_agg['lost_s']:.1f}** | **{'4 項點估計通過' if lofo_agg['passes_c1_c5_vs_b1'] else '部分通過'}** |",
         '',
         f"- 16 折選中 `tau` 分布：`{json.dumps(lofo['chosen_tau_histogram'], ensure_ascii=False)}`",
-        f"- 樣本外 vs 樣本內跟對率落差：`{gap_pp:+.2f} pp`",
+        f"- LOFO 與同批固定 τ＝0.2 的跟對率差：`{gap_pp:+.2f} pp`",
+        '',
+        '> 本次門檻程式只比對 C1、C3、C4、C5。C2（同色混淆）未評分。JSON 的歷史欄名 `passes_c1_c5_vs_b1` 以及折內標記 `C1_C5_pass` 指上述四項。',
         '',
         '## 3. 產物與雜湊',
         '',
