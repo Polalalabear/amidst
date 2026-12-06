@@ -1,0 +1,3024 @@
+{
+  "cases": 28,
+  "event_summaries": {
+    "B1": {
+      "camera_changes_outside_event_windows": 96,
+      "camera_changes_total": 120,
+      "camera_delay": {
+        "median_s": 0.0,
+        "n": 21
+      },
+      "camera_hits": 21,
+      "extra_moves_in_switch_windows": 6,
+      "reacquire_box_delay": {
+        "median_s": 0.0,
+        "n": 24
+      },
+      "reacquire_delay": {
+        "median_s": 0.0,
+        "n": 24
+      },
+      "reacquire_status": {
+        "HIT": 24,
+        "NOT_RECOVERED": 29
+      },
+      "switch_delay": {
+        "median_s": 0.2,
+        "n": 11
+      },
+      "switch_status": {
+        "ALREADY_AT_DESTINATION": 8,
+        "HIT": 11,
+        "MISSED": 13
+      },
+      "switch_windows_with_extra_moves": 6
+    },
+    "B1/confirm-2": {
+      "camera_changes_outside_event_windows": 89,
+      "camera_changes_total": 118,
+      "camera_delay": {
+        "median_s": 0.2,
+        "n": 21
+      },
+      "camera_hits": 21,
+      "extra_moves_in_switch_windows": 6,
+      "reacquire_box_delay": {
+        "median_s": 0.1,
+        "n": 24
+      },
+      "reacquire_delay": {
+        "median_s": 0.1,
+        "n": 24
+      },
+      "reacquire_status": {
+        "HIT": 24,
+        "NOT_RECOVERED": 29
+      },
+      "switch_delay": {
+        "median_s": 0.3,
+        "n": 16
+      },
+      "switch_status": {
+        "ALREADY_AT_DESTINATION": 3,
+        "HIT": 16,
+        "MISSED": 13
+      },
+      "switch_windows_with_extra_moves": 6
+    },
+    "B1/confirm-2-gap-2": {
+      "camera_changes_outside_event_windows": 97,
+      "camera_changes_total": 120,
+      "camera_delay": {
+        "median_s": 0.2,
+        "n": 21
+      },
+      "camera_hits": 21,
+      "extra_moves_in_switch_windows": 6,
+      "reacquire_box_delay": {
+        "median_s": 0.0,
+        "n": 24
+      },
+      "reacquire_delay": {
+        "median_s": 0.0,
+        "n": 24
+      },
+      "reacquire_status": {
+        "HIT": 24,
+        "NOT_RECOVERED": 29
+      },
+      "switch_delay": {
+        "median_s": 0.2,
+        "n": 13
+      },
+      "switch_status": {
+        "ALREADY_AT_DESTINATION": 6,
+        "HIT": 13,
+        "MISSED": 13
+      },
+      "switch_windows_with_extra_moves": 6
+    },
+    "B1/confirm-3": {
+      "camera_changes_outside_event_windows": 83,
+      "camera_changes_total": 111,
+      "camera_delay": {
+        "median_s": 0.4,
+        "n": 20
+      },
+      "camera_hits": 20,
+      "extra_moves_in_switch_windows": 6,
+      "reacquire_box_delay": {
+        "median_s": 0.2,
+        "n": 24
+      },
+      "reacquire_delay": {
+        "median_s": 0.2,
+        "n": 24
+      },
+      "reacquire_status": {
+        "HIT": 24,
+        "NOT_RECOVERED": 29
+      },
+      "switch_delay": {
+        "median_s": 0.4,
+        "n": 14
+      },
+      "switch_status": {
+        "ALREADY_AT_DESTINATION": 3,
+        "HIT": 14,
+        "MISSED": 15
+      },
+      "switch_windows_with_extra_moves": 6
+    },
+    "OpenAI-calibrated-dt-tau0.2": {
+      "camera_changes_outside_event_windows": 212,
+      "camera_changes_total": 264,
+      "camera_delay": {
+        "median_s": 0.0,
+        "n": 26
+      },
+      "camera_hits": 26,
+      "extra_moves_in_switch_windows": 25,
+      "reacquire_box_delay": {
+        "median_s": 0.0,
+        "n": 32
+      },
+      "reacquire_delay": {
+        "median_s": 0.0,
+        "n": 32
+      },
+      "reacquire_status": {
+        "HIT": 32,
+        "NOT_RECOVERED": 21
+      },
+      "switch_delay": {
+        "median_s": 0.0,
+        "n": 8
+      },
+      "switch_status": {
+        "ALREADY_AT_DESTINATION": 9,
+        "HIT": 8,
+        "MISSED": 15
+      },
+      "switch_windows_with_extra_moves": 18
+    },
+    "OpenAI-calibrated-dt-tau0.2/confirm-2": {
+      "camera_changes_outside_event_windows": 143,
+      "camera_changes_total": 188,
+      "camera_delay": {
+        "median_s": 0.2,
+        "n": 25
+      },
+      "camera_hits": 25,
+      "extra_moves_in_switch_windows": 15,
+      "reacquire_box_delay": {
+        "median_s": 0.2,
+        "n": 30
+      },
+      "reacquire_delay": {
+        "median_s": 0.2,
+        "n": 30
+      },
+      "reacquire_status": {
+        "HIT": 30,
+        "NOT_RECOVERED": 23
+      },
+      "switch_delay": {
+        "median_s": 0.2,
+        "n": 13
+      },
+      "switch_status": {
+        "ALREADY_AT_DESTINATION": 5,
+        "HIT": 13,
+        "MISSED": 14
+      },
+      "switch_windows_with_extra_moves": 14
+    },
+    "OpenAI-calibrated-dt-tau0.2/confirm-2-gap-2": {
+      "camera_changes_outside_event_windows": 168,
+      "camera_changes_total": 213,
+      "camera_delay": {
+        "median_s": 0.1,
+        "n": 26
+      },
+      "camera_hits": 26,
+      "extra_moves_in_switch_windows": 19,
+      "reacquire_box_delay": {
+        "median_s": 0.0,
+        "n": 32
+      },
+      "reacquire_delay": {
+        "median_s": 0.0,
+        "n": 32
+      },
+      "reacquire_status": {
+        "HIT": 32,
+        "NOT_RECOVERED": 21
+      },
+      "switch_delay": {
+        "median_s": 0.2,
+        "n": 9
+      },
+      "switch_status": {
+        "ALREADY_AT_DESTINATION": 9,
+        "HIT": 9,
+        "MISSED": 14
+      },
+      "switch_windows_with_extra_moves": 17
+    },
+    "OpenAI-calibrated-dt-tau0.2/confirm-3": {
+      "camera_changes_outside_event_windows": 127,
+      "camera_changes_total": 171,
+      "camera_delay": {
+        "median_s": 0.4,
+        "n": 23
+      },
+      "camera_hits": 23,
+      "extra_moves_in_switch_windows": 11,
+      "reacquire_box_delay": {
+        "median_s": 0.2,
+        "n": 29
+      },
+      "reacquire_delay": {
+        "median_s": 0.2,
+        "n": 29
+      },
+      "reacquire_status": {
+        "HIT": 29,
+        "NOT_RECOVERED": 24
+      },
+      "switch_delay": {
+        "median_s": 0.4,
+        "n": 15
+      },
+      "switch_status": {
+        "ALREADY_AT_DESTINATION": 4,
+        "HIT": 15,
+        "MISSED": 13
+      },
+      "switch_windows_with_extra_moves": 10
+    },
+    "OpenAI-calibrated-tau0.2": {
+      "camera_changes_outside_event_windows": 227,
+      "camera_changes_total": 282,
+      "camera_delay": {
+        "median_s": 0.0,
+        "n": 26
+      },
+      "camera_hits": 26,
+      "extra_moves_in_switch_windows": 19,
+      "reacquire_box_delay": {
+        "median_s": 0.0,
+        "n": 34
+      },
+      "reacquire_delay": {
+        "median_s": 0.0,
+        "n": 34
+      },
+      "reacquire_status": {
+        "HIT": 34,
+        "NOT_RECOVERED": 19
+      },
+      "switch_delay": {
+        "median_s": 0.0,
+        "n": 8
+      },
+      "switch_status": {
+        "ALREADY_AT_DESTINATION": 10,
+        "HIT": 8,
+        "MISSED": 14
+      },
+      "switch_windows_with_extra_moves": 15
+    },
+    "OpenAI-calibrated-tau0.2/confirm-2": {
+      "camera_changes_outside_event_windows": 151,
+      "camera_changes_total": 199,
+      "camera_delay": {
+        "median_s": 0.2,
+        "n": 26
+      },
+      "camera_hits": 26,
+      "extra_moves_in_switch_windows": 17,
+      "reacquire_box_delay": {
+        "median_s": 0.2,
+        "n": 33
+      },
+      "reacquire_delay": {
+        "median_s": 0.2,
+        "n": 33
+      },
+      "reacquire_status": {
+        "HIT": 33,
+        "NOT_RECOVERED": 20
+      },
+      "switch_delay": {
+        "median_s": 0.2,
+        "n": 12
+      },
+      "switch_status": {
+        "ALREADY_AT_DESTINATION": 5,
+        "HIT": 12,
+        "MISSED": 15
+      },
+      "switch_windows_with_extra_moves": 14
+    },
+    "OpenAI-calibrated-tau0.2/confirm-2-gap-2": {
+      "camera_changes_outside_event_windows": 176,
+      "camera_changes_total": 223,
+      "camera_delay": {
+        "median_s": 0.2,
+        "n": 26
+      },
+      "camera_hits": 26,
+      "extra_moves_in_switch_windows": 16,
+      "reacquire_box_delay": {
+        "median_s": 0.0,
+        "n": 33
+      },
+      "reacquire_delay": {
+        "median_s": 0.0,
+        "n": 33
+      },
+      "reacquire_status": {
+        "HIT": 33,
+        "NOT_RECOVERED": 20
+      },
+      "switch_delay": {
+        "median_s": 0.2,
+        "n": 8
+      },
+      "switch_status": {
+        "ALREADY_AT_DESTINATION": 10,
+        "HIT": 8,
+        "MISSED": 14
+      },
+      "switch_windows_with_extra_moves": 14
+    },
+    "OpenAI-calibrated-tau0.2/confirm-3": {
+      "camera_changes_outside_event_windows": 138,
+      "camera_changes_total": 182,
+      "camera_delay": {
+        "median_s": 0.4,
+        "n": 22
+      },
+      "camera_hits": 22,
+      "extra_moves_in_switch_windows": 12,
+      "reacquire_box_delay": {
+        "median_s": 0.4,
+        "n": 31
+      },
+      "reacquire_delay": {
+        "median_s": 0.4,
+        "n": 31
+      },
+      "reacquire_status": {
+        "HIT": 31,
+        "NOT_RECOVERED": 22
+      },
+      "switch_delay": {
+        "median_s": 0.4,
+        "n": 13
+      },
+      "switch_status": {
+        "ALREADY_AT_DESTINATION": 3,
+        "HIT": 13,
+        "MISSED": 16
+      },
+      "switch_windows_with_extra_moves": 11
+    }
+  },
+  "exploratory": true,
+  "identity": "UNCONFIRMED",
+  "inputs": {
+    "e8_manifest_sha256": "e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be",
+    "f4_b1_cases_matched": 16,
+    "frozen_catalogs": {
+      "e3_live_cases_v1": "930e85fec4362315d11cea86886f9d84ce6a5b0cee10dc3e7802c6db4b99c50d",
+      "e3_reappearances_v1": "850a232d4aca832b87262ee32ea8497ae0e6be82c9ac8ea2d5dba6177236fe49",
+      "e6_scenarios_frozen_v1": "5bab27666bddcf4c4e089f8e442d19d263540e3ff158ca17ad8565c6e601b338"
+    },
+    "gt_list_sha256": "d29f30614cbf9c65d424715fce03ede8d892c3517b0df65bffc505104d1bfb69",
+    "gt_set": "rebuilt",
+    "mac_index_sha256": "403718ac45cb4f3b804cae79aa6cbd0eb195c1ad5e69a679b0f05d4178548e7a",
+    "openai_replay_sha256": "44c9c2dad7cf758781acb40ecaa174718cfe54d58e2670b7ef16c65abdaa1bb7",
+    "openai_score_sha256": "1747c909e31f258c13b587f50b3afd82dc51eca0cb509244e7bb37af2426f0a6",
+    "scorer_sha256": "acacce396f27e0d7c8bf03d527b22272f2622376ed4a43ae6db0842353f87d08"
+  },
+  "outcomes": {
+    "B1/confirm-2": {
+      "baseline": "B1",
+      "display": {
+        "confirmed_changes": 118,
+        "gap_bypasses": 0,
+        "suppressed_ticks": 120
+      },
+      "event_changes": {
+        "E3-C2|t138": {
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            138
+          ]
+        },
+        "E3-C3|t147": {
+          "camera_tick": [
+            148,
+            149
+          ],
+          "reacquire_tick": [
+            148,
+            149
+          ]
+        },
+        "E3-C3|t213": {
+          "camera_tick": [
+            214,
+            215
+          ],
+          "reacquire_tick": [
+            214,
+            215
+          ],
+          "switch_tick": [
+            214,
+            215
+          ]
+        },
+        "E3-C4|t192": {
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            192
+          ]
+        },
+        "E3-C4|t252": {
+          "camera_tick": [
+            256,
+            257
+          ],
+          "extra_moves": [
+            1,
+            0
+          ],
+          "reacquire_tick": [
+            256,
+            257
+          ],
+          "switch": [
+            "MISSED",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            257
+          ]
+        },
+        "E3-C5|t182": {
+          "camera_tick": [
+            182,
+            183
+          ],
+          "reacquire_tick": [
+            182,
+            183
+          ],
+          "switch_tick": [
+            182,
+            183
+          ]
+        },
+        "E3-C6|t152": {
+          "extra_moves": [
+            0,
+            1
+          ],
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "MISSED"
+          ]
+        },
+        "E3-C6|t218": {
+          "camera_tick": [
+            219,
+            220
+          ],
+          "reacquire_tick": [
+            219,
+            220
+          ],
+          "switch_tick": [
+            219,
+            220
+          ]
+        },
+        "E6-S01|t128": {
+          "camera_tick": [
+            129,
+            130
+          ],
+          "switch_tick": [
+            129,
+            130
+          ]
+        },
+        "E6-S02|t35": {
+          "camera_tick": [
+            35,
+            36
+          ],
+          "switch_tick": [
+            35,
+            36
+          ]
+        },
+        "E6-S08|t38": {
+          "camera_tick": [
+            38,
+            39
+          ],
+          "reacquire_tick": [
+            38,
+            39
+          ],
+          "switch_tick": [
+            38,
+            39
+          ]
+        },
+        "E6-S08|t61": {
+          "camera_tick": [
+            61,
+            62
+          ],
+          "switch_tick": [
+            61,
+            62
+          ]
+        },
+        "E6-S09|t107": {
+          "camera_tick": [
+            109,
+            110
+          ],
+          "reacquire_tick": [
+            109,
+            110
+          ],
+          "switch_tick": [
+            109,
+            110
+          ]
+        },
+        "E6-S09|t65": {
+          "camera_tick": [
+            66,
+            67
+          ],
+          "switch_tick": [
+            66,
+            67
+          ]
+        },
+        "E6-S10|t42": {
+          "camera_tick": [
+            43,
+            44
+          ],
+          "switch_tick": [
+            43,
+            44
+          ]
+        },
+        "E6-S11|t61": {
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            61
+          ]
+        },
+        "E6-S12|t136": {
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            136
+          ]
+        },
+        "E6-S12|t55": {
+          "camera_tick": [
+            58,
+            59
+          ],
+          "switch_tick": [
+            58,
+            59
+          ]
+        }
+      },
+      "gates": {
+        "fewer_extra_moves": false,
+        "follow_drop_at_most_2pp": true,
+        "kept_matched_switches": true,
+        "kept_reacquisitions": true,
+        "no_more_wrong_locks": true
+      },
+      "meets_all": false,
+      "pairing": {
+        "destination": {
+          "baseline_only": 0,
+          "both": 21,
+          "neither": 11,
+          "new_only": 0
+        },
+        "reacquire": {
+          "baseline_only": 0,
+          "both": 24,
+          "neither": 29,
+          "new_only": 0
+        },
+        "switch": {
+          "baseline_only": 0,
+          "both": 11,
+          "neither": 16,
+          "new_only": 5
+        }
+      }
+    },
+    "B1/confirm-2-gap-2": {
+      "baseline": "B1",
+      "display": {
+        "confirmed_changes": 120,
+        "gap_bypasses": 26,
+        "suppressed_ticks": 94
+      },
+      "event_changes": {
+        "E3-C2|t138": {
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            138
+          ]
+        },
+        "E3-C3|t147": {
+          "camera_tick": [
+            148,
+            149
+          ],
+          "reacquire_tick": [
+            148,
+            149
+          ]
+        },
+        "E6-S01|t128": {
+          "camera_tick": [
+            129,
+            130
+          ],
+          "switch_tick": [
+            129,
+            130
+          ]
+        },
+        "E6-S02|t35": {
+          "camera_tick": [
+            35,
+            36
+          ],
+          "switch_tick": [
+            35,
+            36
+          ]
+        },
+        "E6-S08|t61": {
+          "camera_tick": [
+            61,
+            62
+          ],
+          "switch_tick": [
+            61,
+            62
+          ]
+        },
+        "E6-S09|t65": {
+          "camera_tick": [
+            66,
+            67
+          ],
+          "switch_tick": [
+            66,
+            67
+          ]
+        },
+        "E6-S10|t42": {
+          "camera_tick": [
+            43,
+            44
+          ],
+          "switch_tick": [
+            43,
+            44
+          ]
+        },
+        "E6-S11|t61": {
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            61
+          ]
+        },
+        "E6-S12|t55": {
+          "camera_tick": [
+            58,
+            59
+          ],
+          "switch_tick": [
+            58,
+            59
+          ]
+        }
+      },
+      "gates": {
+        "fewer_extra_moves": false,
+        "follow_drop_at_most_2pp": true,
+        "kept_matched_switches": true,
+        "kept_reacquisitions": true,
+        "no_more_wrong_locks": true
+      },
+      "meets_all": false,
+      "pairing": {
+        "destination": {
+          "baseline_only": 0,
+          "both": 21,
+          "neither": 11,
+          "new_only": 0
+        },
+        "reacquire": {
+          "baseline_only": 0,
+          "both": 24,
+          "neither": 29,
+          "new_only": 0
+        },
+        "switch": {
+          "baseline_only": 0,
+          "both": 11,
+          "neither": 19,
+          "new_only": 2
+        }
+      }
+    },
+    "B1/confirm-3": {
+      "baseline": "B1",
+      "display": {
+        "confirmed_changes": 111,
+        "gap_bypasses": 0,
+        "suppressed_ticks": 258
+      },
+      "event_changes": {
+        "E3-C2|t138": {
+          "camera_tick": [
+            138,
+            139
+          ],
+          "reacquire_tick": [
+            138,
+            139
+          ],
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            139
+          ]
+        },
+        "E3-C3|t147": {
+          "camera_tick": [
+            148,
+            150
+          ],
+          "reacquire_tick": [
+            148,
+            150
+          ]
+        },
+        "E3-C3|t213": {
+          "camera_tick": [
+            214,
+            219
+          ],
+          "reacquire_tick": [
+            214,
+            219
+          ],
+          "switch_tick": [
+            214,
+            219
+          ]
+        },
+        "E3-C4|t192": {
+          "camera_tick": [
+            192,
+            193
+          ],
+          "reacquire_tick": [
+            192,
+            193
+          ],
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            193
+          ]
+        },
+        "E3-C4|t252": {
+          "camera_tick": [
+            256,
+            258
+          ],
+          "extra_moves": [
+            1,
+            0
+          ],
+          "reacquire_tick": [
+            256,
+            258
+          ],
+          "switch": [
+            "MISSED",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            258
+          ]
+        },
+        "E3-C5|t182": {
+          "camera_tick": [
+            182,
+            184
+          ],
+          "reacquire_tick": [
+            182,
+            184
+          ],
+          "switch_tick": [
+            182,
+            184
+          ]
+        },
+        "E3-C6|t152": {
+          "camera_tick": [
+            152,
+            153
+          ],
+          "extra_moves": [
+            0,
+            1
+          ],
+          "reacquire_tick": [
+            152,
+            153
+          ],
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "MISSED"
+          ]
+        },
+        "E3-C6|t218": {
+          "camera_tick": [
+            219,
+            224
+          ],
+          "reacquire_tick": [
+            219,
+            224
+          ],
+          "switch_tick": [
+            219,
+            224
+          ]
+        },
+        "E3-D1|t167": {
+          "reacquire_tick": [
+            167,
+            168
+          ]
+        },
+        "E6-S01|t128": {
+          "camera_tick": [
+            129,
+            131
+          ],
+          "switch_tick": [
+            129,
+            131
+          ]
+        },
+        "E6-S02|t35": {
+          "camera_tick": [
+            35,
+            37
+          ],
+          "switch_tick": [
+            35,
+            37
+          ]
+        },
+        "E6-S06|t88": {
+          "extra_moves": [
+            1,
+            0
+          ]
+        },
+        "E6-S08|t38": {
+          "camera_tick": [
+            38,
+            40
+          ],
+          "reacquire_tick": [
+            38,
+            40
+          ],
+          "switch_tick": [
+            38,
+            40
+          ]
+        },
+        "E6-S08|t61": {
+          "camera_tick": [
+            61,
+            63
+          ],
+          "switch_tick": [
+            61,
+            63
+          ]
+        },
+        "E6-S09|t107": {
+          "camera_tick": [
+            109,
+            111
+          ],
+          "extra_moves": [
+            0,
+            1
+          ],
+          "reacquire_tick": [
+            109,
+            111
+          ],
+          "switch": [
+            "HIT",
+            "MISSED"
+          ],
+          "switch_tick": [
+            109,
+            null
+          ]
+        },
+        "E6-S09|t65": {
+          "camera_tick": [
+            66,
+            null
+          ],
+          "switch": [
+            "HIT",
+            "MISSED"
+          ],
+          "switch_tick": [
+            66,
+            null
+          ]
+        },
+        "E6-S10|t42": {
+          "camera_tick": [
+            43,
+            45
+          ],
+          "switch_tick": [
+            43,
+            45
+          ]
+        },
+        "E6-S11|t61": {
+          "camera_tick": [
+            61,
+            62
+          ],
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            62
+          ]
+        },
+        "E6-S12|t136": {
+          "camera_tick": [
+            136,
+            137
+          ],
+          "reacquire_tick": [
+            136,
+            137
+          ],
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            137
+          ]
+        },
+        "E6-S12|t55": {
+          "camera_tick": [
+            58,
+            60
+          ],
+          "switch_tick": [
+            58,
+            60
+          ]
+        }
+      },
+      "gates": {
+        "fewer_extra_moves": false,
+        "follow_drop_at_most_2pp": false,
+        "kept_matched_switches": true,
+        "kept_reacquisitions": true,
+        "no_more_wrong_locks": true
+      },
+      "meets_all": false,
+      "pairing": {
+        "destination": {
+          "baseline_only": 1,
+          "both": 20,
+          "neither": 11,
+          "new_only": 0
+        },
+        "reacquire": {
+          "baseline_only": 0,
+          "both": 24,
+          "neither": 29,
+          "new_only": 0
+        },
+        "switch": {
+          "baseline_only": 2,
+          "both": 9,
+          "neither": 16,
+          "new_only": 5
+        }
+      }
+    },
+    "OpenAI-calibrated-dt-tau0.2/confirm-2": {
+      "baseline": "OpenAI-calibrated-dt-tau0.2",
+      "display": {
+        "confirmed_changes": 188,
+        "gap_bypasses": 0,
+        "suppressed_ticks": 263
+      },
+      "event_changes": {
+        "E3-B3|t357": {
+          "reacquire_tick": [
+            357,
+            358
+          ]
+        },
+        "E3-B4|t402": {
+          "reacquire_tick": [
+            405,
+            409
+          ]
+        },
+        "E3-B4|t466": {
+          "reacquire_tick": [
+            474,
+            475
+          ]
+        },
+        "E3-C1|t178": {
+          "camera_tick": [
+            178,
+            179
+          ],
+          "reacquire_tick": [
+            178,
+            179
+          ],
+          "switch_tick": [
+            178,
+            179
+          ]
+        },
+        "E3-C3|t213": {
+          "camera_tick": [
+            214,
+            225
+          ],
+          "reacquire": [
+            "HIT",
+            "NOT_RECOVERED"
+          ],
+          "reacquire_tick": [
+            214,
+            null
+          ]
+        },
+        "E3-C3|t377": {
+          "camera_tick": [
+            386,
+            389
+          ],
+          "reacquire_tick": [
+            386,
+            389
+          ]
+        },
+        "E3-C4|t192": {
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            192
+          ]
+        },
+        "E3-C4|t252": {
+          "camera_tick": [
+            253,
+            254
+          ],
+          "extra_moves": [
+            1,
+            0
+          ],
+          "reacquire_tick": [
+            253,
+            254
+          ],
+          "switch": [
+            "MISSED",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            254
+          ]
+        },
+        "E3-C4|t306": {
+          "camera_tick": [
+            310,
+            null
+          ],
+          "extra_moves": [
+            3,
+            0
+          ],
+          "reacquire": [
+            "HIT",
+            "NOT_RECOVERED"
+          ],
+          "reacquire_tick": [
+            310,
+            null
+          ]
+        },
+        "E3-C4|t367": {
+          "camera_tick": [
+            367,
+            368
+          ],
+          "reacquire_tick": [
+            367,
+            368
+          ]
+        },
+        "E3-C4|t420": {
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            420
+          ]
+        },
+        "E3-C6|t152": {
+          "camera_tick": [
+            152,
+            153
+          ],
+          "reacquire_tick": [
+            152,
+            153
+          ]
+        },
+        "E3-C6|t218": {
+          "camera_tick": [
+            220,
+            223
+          ],
+          "extra_moves": [
+            1,
+            0
+          ],
+          "reacquire_tick": [
+            220,
+            223
+          ],
+          "switch": [
+            "MISSED",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            223
+          ]
+        },
+        "E3-C6|t267": {
+          "extra_moves": [
+            2,
+            1
+          ]
+        },
+        "E3-C6|t382": {
+          "camera_tick": [
+            391,
+            394
+          ],
+          "reacquire_tick": [
+            391,
+            394
+          ]
+        },
+        "E3-D2|t166": {
+          "extra_moves": [
+            3,
+            1
+          ],
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "MISSED"
+          ]
+        },
+        "E6-S01|t128": {
+          "camera_tick": [
+            128,
+            129
+          ],
+          "switch_tick": [
+            128,
+            129
+          ]
+        },
+        "E6-S02|t35": {
+          "camera_tick": [
+            37,
+            38
+          ],
+          "extra_moves": [
+            2,
+            1
+          ],
+          "switch_tick": [
+            37,
+            38
+          ]
+        },
+        "E6-S03|t125": {
+          "camera_tick": [
+            125,
+            126
+          ]
+        },
+        "E6-S08|t38": {
+          "camera_tick": [
+            38,
+            39
+          ],
+          "reacquire_tick": [
+            38,
+            39
+          ],
+          "switch_tick": [
+            38,
+            39
+          ]
+        },
+        "E6-S08|t61": {
+          "camera_tick": [
+            66,
+            67
+          ],
+          "switch_tick": [
+            66,
+            67
+          ]
+        },
+        "E6-S09|t107": {
+          "camera_tick": [
+            109,
+            110
+          ],
+          "reacquire_tick": [
+            109,
+            110
+          ],
+          "switch_tick": [
+            109,
+            110
+          ]
+        },
+        "E6-S09|t65": {
+          "camera_tick": [
+            65,
+            66
+          ],
+          "switch_tick": [
+            65,
+            66
+          ]
+        },
+        "E6-S10|t42": {
+          "camera_tick": [
+            42,
+            43
+          ],
+          "switch_tick": [
+            42,
+            43
+          ]
+        },
+        "E6-S10|t60": {
+          "extra_moves": [
+            1,
+            0
+          ]
+        },
+        "E6-S12|t136": {
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            136
+          ]
+        },
+        "E6-S12|t36": {
+          "reacquire_tick": [
+            36,
+            37
+          ]
+        }
+      },
+      "gates": {
+        "fewer_extra_moves": true,
+        "follow_drop_at_most_2pp": false,
+        "kept_matched_switches": true,
+        "kept_reacquisitions": false,
+        "no_more_wrong_locks": true
+      },
+      "meets_all": false,
+      "pairing": {
+        "destination": {
+          "baseline_only": 1,
+          "both": 25,
+          "neither": 6,
+          "new_only": 0
+        },
+        "reacquire": {
+          "baseline_only": 2,
+          "both": 30,
+          "neither": 21,
+          "new_only": 0
+        },
+        "switch": {
+          "baseline_only": 0,
+          "both": 8,
+          "neither": 19,
+          "new_only": 5
+        }
+      }
+    },
+    "OpenAI-calibrated-dt-tau0.2/confirm-2-gap-2": {
+      "baseline": "OpenAI-calibrated-dt-tau0.2",
+      "display": {
+        "confirmed_changes": 213,
+        "gap_bypasses": 61,
+        "suppressed_ticks": 193
+      },
+      "event_changes": {
+        "E3-B1|t167": {
+          "reacquire_tick": [
+            167,
+            168
+          ]
+        },
+        "E3-B4|t466": {
+          "reacquire_tick": [
+            474,
+            475
+          ]
+        },
+        "E3-C3|t377": {
+          "camera_tick": [
+            386,
+            389
+          ],
+          "reacquire_tick": [
+            386,
+            389
+          ]
+        },
+        "E3-C4|t306": {
+          "extra_moves": [
+            3,
+            2
+          ],
+          "switch": [
+            "MISSED",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            310
+          ]
+        },
+        "E3-C6|t267": {
+          "extra_moves": [
+            2,
+            1
+          ]
+        },
+        "E3-C6|t382": {
+          "camera_tick": [
+            391,
+            394
+          ],
+          "reacquire_tick": [
+            391,
+            394
+          ]
+        },
+        "E3-D2|t166": {
+          "extra_moves": [
+            3,
+            1
+          ]
+        },
+        "E6-S01|t128": {
+          "camera_tick": [
+            128,
+            129
+          ],
+          "switch_tick": [
+            128,
+            129
+          ]
+        },
+        "E6-S02|t35": {
+          "camera_tick": [
+            37,
+            38
+          ],
+          "extra_moves": [
+            2,
+            1
+          ],
+          "switch_tick": [
+            37,
+            38
+          ]
+        },
+        "E6-S03|t125": {
+          "camera_tick": [
+            125,
+            126
+          ]
+        },
+        "E6-S09|t65": {
+          "camera_tick": [
+            65,
+            66
+          ],
+          "switch_tick": [
+            65,
+            66
+          ]
+        },
+        "E6-S10|t42": {
+          "camera_tick": [
+            42,
+            43
+          ],
+          "switch_tick": [
+            42,
+            43
+          ]
+        },
+        "E6-S10|t60": {
+          "extra_moves": [
+            1,
+            0
+          ]
+        }
+      },
+      "gates": {
+        "fewer_extra_moves": true,
+        "follow_drop_at_most_2pp": false,
+        "kept_matched_switches": true,
+        "kept_reacquisitions": true,
+        "no_more_wrong_locks": true
+      },
+      "meets_all": false,
+      "pairing": {
+        "destination": {
+          "baseline_only": 0,
+          "both": 26,
+          "neither": 6,
+          "new_only": 0
+        },
+        "reacquire": {
+          "baseline_only": 0,
+          "both": 32,
+          "neither": 21,
+          "new_only": 0
+        },
+        "switch": {
+          "baseline_only": 0,
+          "both": 8,
+          "neither": 23,
+          "new_only": 1
+        }
+      }
+    },
+    "OpenAI-calibrated-dt-tau0.2/confirm-3": {
+      "baseline": "OpenAI-calibrated-dt-tau0.2",
+      "display": {
+        "confirmed_changes": 171,
+        "gap_bypasses": 0,
+        "suppressed_ticks": 474
+      },
+      "event_changes": {
+        "E3-B1|t211": {
+          "reacquire_tick": [
+            211,
+            212
+          ]
+        },
+        "E3-B3|t357": {
+          "reacquire_tick": [
+            357,
+            359
+          ]
+        },
+        "E3-B4|t402": {
+          "reacquire_tick": [
+            405,
+            410
+          ]
+        },
+        "E3-B4|t466": {
+          "reacquire_tick": [
+            474,
+            476
+          ]
+        },
+        "E3-C1|t178": {
+          "camera_tick": [
+            178,
+            180
+          ],
+          "reacquire_tick": [
+            178,
+            180
+          ],
+          "switch_tick": [
+            178,
+            180
+          ]
+        },
+        "E3-C2|t138": {
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            138
+          ]
+        },
+        "E3-C3|t213": {
+          "camera_tick": [
+            214,
+            226
+          ],
+          "reacquire": [
+            "HIT",
+            "NOT_RECOVERED"
+          ],
+          "reacquire_tick": [
+            214,
+            null
+          ]
+        },
+        "E3-C3|t377": {
+          "camera_tick": [
+            386,
+            390
+          ],
+          "reacquire_tick": [
+            386,
+            390
+          ]
+        },
+        "E3-C4|t192": {
+          "camera_tick": [
+            192,
+            193
+          ],
+          "reacquire_tick": [
+            192,
+            193
+          ],
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            193
+          ]
+        },
+        "E3-C4|t252": {
+          "camera_tick": [
+            253,
+            258
+          ],
+          "extra_moves": [
+            1,
+            0
+          ],
+          "reacquire_tick": [
+            253,
+            258
+          ],
+          "switch": [
+            "MISSED",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            258
+          ]
+        },
+        "E3-C4|t306": {
+          "camera_tick": [
+            310,
+            null
+          ],
+          "extra_moves": [
+            3,
+            0
+          ],
+          "reacquire": [
+            "HIT",
+            "NOT_RECOVERED"
+          ],
+          "reacquire_tick": [
+            310,
+            null
+          ]
+        },
+        "E3-C4|t367": {
+          "extra_moves": [
+            1,
+            0
+          ],
+          "switch": [
+            "MISSED",
+            "ALREADY_AT_DESTINATION"
+          ]
+        },
+        "E3-C4|t420": {
+          "camera_tick": [
+            420,
+            421
+          ],
+          "reacquire_tick": [
+            420,
+            421
+          ],
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            421
+          ]
+        },
+        "E3-C6|t152": {
+          "camera_tick": [
+            152,
+            154
+          ],
+          "extra_moves": [
+            1,
+            0
+          ],
+          "reacquire_tick": [
+            152,
+            154
+          ],
+          "switch": [
+            "MISSED",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            154
+          ]
+        },
+        "E3-C6|t218": {
+          "camera_tick": [
+            220,
+            224
+          ],
+          "extra_moves": [
+            1,
+            0
+          ],
+          "reacquire_tick": [
+            220,
+            224
+          ],
+          "switch": [
+            "MISSED",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            224
+          ]
+        },
+        "E3-C6|t267": {
+          "extra_moves": [
+            2,
+            1
+          ]
+        },
+        "E3-C6|t382": {
+          "camera_tick": [
+            391,
+            395
+          ],
+          "reacquire_tick": [
+            391,
+            395
+          ]
+        },
+        "E3-D2|t166": {
+          "camera_tick": [
+            166,
+            167
+          ],
+          "extra_moves": [
+            3,
+            0
+          ],
+          "reacquire_tick": [
+            166,
+            167
+          ],
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            167
+          ]
+        },
+        "E6-S01|t128": {
+          "camera_tick": [
+            128,
+            130
+          ],
+          "switch_tick": [
+            128,
+            130
+          ]
+        },
+        "E6-S02|t35": {
+          "camera_tick": [
+            37,
+            39
+          ],
+          "extra_moves": [
+            2,
+            1
+          ],
+          "switch_tick": [
+            37,
+            39
+          ]
+        },
+        "E6-S03|t125": {
+          "camera_tick": [
+            125,
+            127
+          ]
+        },
+        "E6-S06|t88": {
+          "extra_moves": [
+            1,
+            0
+          ]
+        },
+        "E6-S08|t105": {
+          "reacquire_tick": [
+            105,
+            107
+          ]
+        },
+        "E6-S08|t38": {
+          "camera_tick": [
+            38,
+            40
+          ],
+          "reacquire_tick": [
+            38,
+            40
+          ],
+          "switch_tick": [
+            38,
+            40
+          ]
+        },
+        "E6-S08|t61": {
+          "camera_tick": [
+            66,
+            null
+          ],
+          "switch": [
+            "HIT",
+            "MISSED"
+          ],
+          "switch_tick": [
+            66,
+            null
+          ]
+        },
+        "E6-S09|t107": {
+          "camera_tick": [
+            109,
+            111
+          ],
+          "reacquire_tick": [
+            109,
+            111
+          ],
+          "switch_tick": [
+            109,
+            111
+          ]
+        },
+        "E6-S09|t65": {
+          "camera_tick": [
+            65,
+            67
+          ],
+          "switch_tick": [
+            65,
+            67
+          ]
+        },
+        "E6-S10|t42": {
+          "camera_tick": [
+            42,
+            44
+          ],
+          "switch_tick": [
+            42,
+            44
+          ]
+        },
+        "E6-S10|t60": {
+          "extra_moves": [
+            1,
+            0
+          ]
+        },
+        "E6-S11|t61": {
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            61
+          ]
+        },
+        "E6-S12|t136": {
+          "camera_tick": [
+            136,
+            null
+          ],
+          "reacquire": [
+            "HIT",
+            "NOT_RECOVERED"
+          ],
+          "reacquire_tick": [
+            136,
+            null
+          ],
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "MISSED"
+          ]
+        },
+        "E6-S12|t36": {
+          "reacquire_tick": [
+            36,
+            38
+          ]
+        }
+      },
+      "gates": {
+        "fewer_extra_moves": true,
+        "follow_drop_at_most_2pp": false,
+        "kept_matched_switches": true,
+        "kept_reacquisitions": false,
+        "no_more_wrong_locks": true
+      },
+      "meets_all": false,
+      "pairing": {
+        "destination": {
+          "baseline_only": 3,
+          "both": 23,
+          "neither": 6,
+          "new_only": 0
+        },
+        "reacquire": {
+          "baseline_only": 3,
+          "both": 29,
+          "neither": 21,
+          "new_only": 0
+        },
+        "switch": {
+          "baseline_only": 1,
+          "both": 7,
+          "neither": 16,
+          "new_only": 8
+        }
+      }
+    },
+    "OpenAI-calibrated-tau0.2/confirm-2": {
+      "baseline": "OpenAI-calibrated-tau0.2",
+      "display": {
+        "confirmed_changes": 199,
+        "gap_bypasses": 0,
+        "suppressed_ticks": 270
+      },
+      "event_changes": {
+        "E3-B3|t407": {
+          "reacquire_tick": [
+            407,
+            408
+          ]
+        },
+        "E3-B4|t466": {
+          "reacquire_tick": [
+            466,
+            467
+          ]
+        },
+        "E3-C1|t178": {
+          "camera_tick": [
+            178,
+            179
+          ],
+          "reacquire_tick": [
+            178,
+            179
+          ],
+          "switch_tick": [
+            178,
+            179
+          ]
+        },
+        "E3-C3|t147": {
+          "camera_tick": [
+            150,
+            151
+          ],
+          "extra_moves": [
+            2,
+            3
+          ],
+          "reacquire": [
+            "HIT",
+            "NOT_RECOVERED"
+          ],
+          "reacquire_tick": [
+            150,
+            null
+          ]
+        },
+        "E3-C3|t213": {
+          "camera_tick": [
+            214,
+            215
+          ],
+          "extra_moves": [
+            1,
+            0
+          ],
+          "reacquire_tick": [
+            214,
+            215
+          ],
+          "switch": [
+            "MISSED",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            215
+          ]
+        },
+        "E3-C3|t262": {
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            262
+          ]
+        },
+        "E3-C3|t377": {
+          "camera_tick": [
+            391,
+            392
+          ],
+          "reacquire_tick": [
+            391,
+            392
+          ]
+        },
+        "E3-C4|t252": {
+          "camera_tick": [
+            255,
+            256
+          ]
+        },
+        "E3-C4|t306": {
+          "extra_moves": [
+            0,
+            1
+          ]
+        },
+        "E3-C4|t420": {
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "MISSED"
+          ]
+        },
+        "E3-C6|t152": {
+          "camera_tick": [
+            164,
+            165
+          ],
+          "reacquire_tick": [
+            164,
+            165
+          ]
+        },
+        "E3-C6|t218": {
+          "camera_tick": [
+            220,
+            223
+          ],
+          "reacquire_tick": [
+            220,
+            223
+          ]
+        },
+        "E3-C6|t267": {
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            267
+          ]
+        },
+        "E3-C6|t382": {
+          "camera_tick": [
+            394,
+            395
+          ],
+          "reacquire_tick": [
+            394,
+            395
+          ]
+        },
+        "E3-D2|t166": {
+          "extra_moves": [
+            2,
+            1
+          ],
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "MISSED"
+          ]
+        },
+        "E6-S01|t128": {
+          "camera_tick": [
+            128,
+            129
+          ],
+          "switch_tick": [
+            128,
+            129
+          ]
+        },
+        "E6-S02|t35": {
+          "camera_tick": [
+            37,
+            38
+          ],
+          "extra_moves": [
+            2,
+            1
+          ],
+          "switch_tick": [
+            37,
+            38
+          ]
+        },
+        "E6-S03|t125": {
+          "camera_tick": [
+            125,
+            126
+          ]
+        },
+        "E6-S08|t38": {
+          "camera_tick": [
+            38,
+            39
+          ],
+          "reacquire_tick": [
+            38,
+            39
+          ],
+          "switch_tick": [
+            38,
+            39
+          ]
+        },
+        "E6-S08|t61": {
+          "camera_tick": [
+            66,
+            67
+          ],
+          "switch_tick": [
+            66,
+            67
+          ]
+        },
+        "E6-S09|t107": {
+          "camera_tick": [
+            109,
+            110
+          ],
+          "reacquire_tick": [
+            109,
+            110
+          ],
+          "switch_tick": [
+            109,
+            110
+          ]
+        },
+        "E6-S09|t65": {
+          "camera_tick": [
+            65,
+            66
+          ],
+          "switch_tick": [
+            65,
+            66
+          ]
+        },
+        "E6-S10|t42": {
+          "camera_tick": [
+            42,
+            43
+          ],
+          "switch_tick": [
+            42,
+            43
+          ]
+        },
+        "E6-S10|t60": {
+          "extra_moves": [
+            1,
+            0
+          ]
+        },
+        "E6-S12|t136": {
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            136
+          ]
+        },
+        "E6-S12|t36": {
+          "reacquire_tick": [
+            36,
+            37
+          ]
+        }
+      },
+      "gates": {
+        "fewer_extra_moves": true,
+        "follow_drop_at_most_2pp": false,
+        "kept_matched_switches": true,
+        "kept_reacquisitions": false,
+        "no_more_wrong_locks": true
+      },
+      "meets_all": false,
+      "pairing": {
+        "destination": {
+          "baseline_only": 0,
+          "both": 26,
+          "neither": 6,
+          "new_only": 0
+        },
+        "reacquire": {
+          "baseline_only": 1,
+          "both": 33,
+          "neither": 19,
+          "new_only": 0
+        },
+        "switch": {
+          "baseline_only": 0,
+          "both": 8,
+          "neither": 20,
+          "new_only": 4
+        }
+      }
+    },
+    "OpenAI-calibrated-tau0.2/confirm-2-gap-2": {
+      "baseline": "OpenAI-calibrated-tau0.2",
+      "display": {
+        "confirmed_changes": 223,
+        "gap_bypasses": 62,
+        "suppressed_ticks": 201
+      },
+      "event_changes": {
+        "E3-B1|t167": {
+          "reacquire_tick": [
+            167,
+            168
+          ]
+        },
+        "E3-B3|t407": {
+          "reacquire_tick": [
+            407,
+            408
+          ]
+        },
+        "E3-B4|t466": {
+          "reacquire_tick": [
+            466,
+            467
+          ]
+        },
+        "E3-C3|t147": {
+          "camera_tick": [
+            150,
+            151
+          ],
+          "reacquire": [
+            "HIT",
+            "NOT_RECOVERED"
+          ],
+          "reacquire_tick": [
+            150,
+            null
+          ]
+        },
+        "E3-C3|t377": {
+          "camera_tick": [
+            391,
+            392
+          ],
+          "reacquire_tick": [
+            391,
+            392
+          ]
+        },
+        "E3-C4|t252": {
+          "camera_tick": [
+            255,
+            256
+          ]
+        },
+        "E3-C4|t306": {
+          "extra_moves": [
+            0,
+            1
+          ]
+        },
+        "E3-C6|t152": {
+          "camera_tick": [
+            164,
+            165
+          ],
+          "reacquire_tick": [
+            164,
+            165
+          ]
+        },
+        "E3-C6|t382": {
+          "camera_tick": [
+            394,
+            395
+          ],
+          "reacquire_tick": [
+            394,
+            395
+          ]
+        },
+        "E3-D2|t166": {
+          "extra_moves": [
+            2,
+            0
+          ]
+        },
+        "E6-S01|t128": {
+          "camera_tick": [
+            128,
+            129
+          ],
+          "switch_tick": [
+            128,
+            129
+          ]
+        },
+        "E6-S02|t35": {
+          "camera_tick": [
+            37,
+            38
+          ],
+          "extra_moves": [
+            2,
+            1
+          ],
+          "switch_tick": [
+            37,
+            38
+          ]
+        },
+        "E6-S03|t125": {
+          "camera_tick": [
+            125,
+            126
+          ]
+        },
+        "E6-S09|t65": {
+          "camera_tick": [
+            65,
+            66
+          ],
+          "switch_tick": [
+            65,
+            66
+          ]
+        },
+        "E6-S10|t42": {
+          "camera_tick": [
+            42,
+            43
+          ],
+          "switch_tick": [
+            42,
+            43
+          ]
+        },
+        "E6-S10|t60": {
+          "extra_moves": [
+            1,
+            0
+          ]
+        }
+      },
+      "gates": {
+        "fewer_extra_moves": true,
+        "follow_drop_at_most_2pp": false,
+        "kept_matched_switches": true,
+        "kept_reacquisitions": false,
+        "no_more_wrong_locks": true
+      },
+      "meets_all": false,
+      "pairing": {
+        "destination": {
+          "baseline_only": 0,
+          "both": 26,
+          "neither": 6,
+          "new_only": 0
+        },
+        "reacquire": {
+          "baseline_only": 1,
+          "both": 33,
+          "neither": 19,
+          "new_only": 0
+        },
+        "switch": {
+          "baseline_only": 0,
+          "both": 8,
+          "neither": 24,
+          "new_only": 0
+        }
+      }
+    },
+    "OpenAI-calibrated-tau0.2/confirm-3": {
+      "baseline": "OpenAI-calibrated-tau0.2",
+      "display": {
+        "confirmed_changes": 182,
+        "gap_bypasses": 0,
+        "suppressed_ticks": 484
+      },
+      "event_changes": {
+        "E3-B1|t211": {
+          "reacquire_tick": [
+            211,
+            212
+          ]
+        },
+        "E3-B3|t407": {
+          "reacquire_tick": [
+            407,
+            409
+          ]
+        },
+        "E3-B4|t402": {
+          "reacquire_tick": [
+            405,
+            410
+          ]
+        },
+        "E3-B4|t466": {
+          "reacquire_tick": [
+            466,
+            468
+          ]
+        },
+        "E3-C1|t178": {
+          "camera_tick": [
+            178,
+            180
+          ],
+          "reacquire_tick": [
+            178,
+            180
+          ],
+          "switch_tick": [
+            178,
+            180
+          ]
+        },
+        "E3-C2|t138": {
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            138
+          ]
+        },
+        "E3-C3|t147": {
+          "camera_tick": [
+            150,
+            null
+          ],
+          "extra_moves": [
+            2,
+            1
+          ],
+          "reacquire": [
+            "HIT",
+            "NOT_RECOVERED"
+          ],
+          "reacquire_tick": [
+            150,
+            null
+          ]
+        },
+        "E3-C3|t213": {
+          "camera_tick": [
+            214,
+            219
+          ],
+          "extra_moves": [
+            1,
+            0
+          ],
+          "reacquire_tick": [
+            214,
+            219
+          ],
+          "switch": [
+            "MISSED",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            219
+          ]
+        },
+        "E3-C3|t262": {
+          "camera_tick": [
+            262,
+            263
+          ],
+          "reacquire_tick": [
+            262,
+            263
+          ],
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            263
+          ]
+        },
+        "E3-C3|t377": {
+          "camera_tick": [
+            391,
+            null
+          ],
+          "extra_moves": [
+            1,
+            0
+          ],
+          "reacquire": [
+            "HIT",
+            "NOT_RECOVERED"
+          ],
+          "reacquire_tick": [
+            391,
+            null
+          ]
+        },
+        "E3-C4|t252": {
+          "camera_tick": [
+            255,
+            257
+          ]
+        },
+        "E3-C4|t306": {
+          "extra_moves": [
+            0,
+            1
+          ]
+        },
+        "E3-C4|t420": {
+          "camera_tick": [
+            420,
+            421
+          ],
+          "reacquire_tick": [
+            420,
+            421
+          ],
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "MISSED"
+          ]
+        },
+        "E3-C6|t152": {
+          "camera_tick": [
+            164,
+            166
+          ],
+          "reacquire_tick": [
+            164,
+            166
+          ]
+        },
+        "E3-C6|t218": {
+          "camera_tick": [
+            220,
+            224
+          ],
+          "reacquire_tick": [
+            220,
+            224
+          ]
+        },
+        "E3-C6|t267": {
+          "camera_tick": [
+            267,
+            268
+          ],
+          "reacquire_tick": [
+            267,
+            268
+          ],
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            268
+          ]
+        },
+        "E3-C6|t382": {
+          "camera_tick": [
+            394,
+            396
+          ],
+          "reacquire_tick": [
+            394,
+            396
+          ]
+        },
+        "E3-D2|t166": {
+          "camera_tick": [
+            166,
+            167
+          ],
+          "extra_moves": [
+            2,
+            0
+          ],
+          "reacquire_tick": [
+            166,
+            167
+          ],
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            167
+          ]
+        },
+        "E6-S01|t128": {
+          "camera_tick": [
+            128,
+            130
+          ],
+          "switch_tick": [
+            128,
+            130
+          ]
+        },
+        "E6-S02|t35": {
+          "camera_tick": [
+            37,
+            39
+          ],
+          "extra_moves": [
+            2,
+            1
+          ],
+          "switch_tick": [
+            37,
+            39
+          ]
+        },
+        "E6-S03|t125": {
+          "camera_tick": [
+            125,
+            127
+          ]
+        },
+        "E6-S06|t88": {
+          "extra_moves": [
+            1,
+            0
+          ]
+        },
+        "E6-S08|t105": {
+          "reacquire_tick": [
+            105,
+            107
+          ]
+        },
+        "E6-S08|t38": {
+          "camera_tick": [
+            38,
+            40
+          ],
+          "reacquire_tick": [
+            38,
+            40
+          ],
+          "switch_tick": [
+            38,
+            40
+          ]
+        },
+        "E6-S08|t61": {
+          "camera_tick": [
+            66,
+            null
+          ],
+          "switch": [
+            "HIT",
+            "MISSED"
+          ],
+          "switch_tick": [
+            66,
+            null
+          ]
+        },
+        "E6-S09|t107": {
+          "camera_tick": [
+            109,
+            111
+          ],
+          "reacquire_tick": [
+            109,
+            111
+          ],
+          "switch_tick": [
+            109,
+            111
+          ]
+        },
+        "E6-S09|t65": {
+          "camera_tick": [
+            65,
+            67
+          ],
+          "switch_tick": [
+            65,
+            67
+          ]
+        },
+        "E6-S10|t42": {
+          "camera_tick": [
+            42,
+            44
+          ],
+          "switch_tick": [
+            42,
+            44
+          ]
+        },
+        "E6-S10|t60": {
+          "extra_moves": [
+            1,
+            0
+          ]
+        },
+        "E6-S11|t61": {
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "HIT"
+          ],
+          "switch_tick": [
+            null,
+            61
+          ]
+        },
+        "E6-S12|t136": {
+          "camera_tick": [
+            136,
+            null
+          ],
+          "reacquire": [
+            "HIT",
+            "NOT_RECOVERED"
+          ],
+          "reacquire_tick": [
+            136,
+            null
+          ],
+          "switch": [
+            "ALREADY_AT_DESTINATION",
+            "MISSED"
+          ]
+        },
+        "E6-S12|t36": {
+          "reacquire_tick": [
+            36,
+            38
+          ]
+        }
+      },
+      "gates": {
+        "fewer_extra_moves": true,
+        "follow_drop_at_most_2pp": false,
+        "kept_matched_switches": true,
+        "kept_reacquisitions": false,
+        "no_more_wrong_locks": true
+      },
+      "meets_all": false,
+      "pairing": {
+        "destination": {
+          "baseline_only": 4,
+          "both": 22,
+          "neither": 6,
+          "new_only": 0
+        },
+        "reacquire": {
+          "baseline_only": 3,
+          "both": 31,
+          "neither": 19,
+          "new_only": 0
+        },
+        "switch": {
+          "baseline_only": 1,
+          "both": 7,
+          "neither": 18,
+          "new_only": 6
+        }
+      }
+    }
+  },
+  "policies": {
+    "confirm-2": {
+      "consecutive_ticks": 2,
+      "raw_empty_gap_bypass_ticks": null
+    },
+    "confirm-2-gap-2": {
+      "consecutive_ticks": 2,
+      "raw_empty_gap_bypass_ticks": 2
+    },
+    "confirm-3": {
+      "consecutive_ticks": 3,
+      "raw_empty_gap_bypass_ticks": null
+    }
+  },
+  "schema": "amidst.tracker-q5-display-confirmation.v1",
+  "scope": {
+    "anchors": 64,
+    "reappearances": 53,
+    "switch_required": 32
+  },
+  "tick_us": 200000,
+  "ticks_per_arm": 7058,
+  "tracking": {
+    "B1": {
+      "blind_false_lock_ticks": 586,
+      "correct_ticks": 4106,
+      "known_ticks": 7058,
+      "lost_ticks": 692,
+      "visible_ticks": 5450,
+      "whole_wrong_lock_ticks": 1237,
+      "wrong_camera_ticks": 422,
+      "wrong_person_or_camera_ticks": 651
+    },
+    "B1/confirm-2": {
+      "blind_false_lock_ticks": 564,
+      "correct_ticks": 4029,
+      "known_ticks": 7058,
+      "lost_ticks": 790,
+      "visible_ticks": 5450,
+      "whole_wrong_lock_ticks": 1194,
+      "wrong_camera_ticks": 404,
+      "wrong_person_or_camera_ticks": 630
+    },
+    "B1/confirm-2-gap-2": {
+      "blind_false_lock_ticks": 578,
+      "correct_ticks": 4039,
+      "known_ticks": 7058,
+      "lost_ticks": 778,
+      "visible_ticks": 5450,
+      "whole_wrong_lock_ticks": 1210,
+      "wrong_camera_ticks": 406,
+      "wrong_person_or_camera_ticks": 632
+    },
+    "B1/confirm-3": {
+      "blind_false_lock_ticks": 549,
+      "correct_ticks": 3928,
+      "known_ticks": 7058,
+      "lost_ticks": 913,
+      "visible_ticks": 5450,
+      "whole_wrong_lock_ticks": 1157,
+      "wrong_camera_ticks": 386,
+      "wrong_person_or_camera_ticks": 608
+    },
+    "OpenAI-calibrated-dt-tau0.2": {
+      "blind_false_lock_ticks": 325,
+      "correct_ticks": 4173,
+      "known_ticks": 7058,
+      "lost_ticks": 806,
+      "visible_ticks": 5450,
+      "whole_wrong_lock_ticks": 796,
+      "wrong_camera_ticks": 339,
+      "wrong_person_or_camera_ticks": 471
+    },
+    "OpenAI-calibrated-dt-tau0.2/confirm-2": {
+      "blind_false_lock_ticks": 271,
+      "correct_ticks": 4004,
+      "known_ticks": 7058,
+      "lost_ticks": 1015,
+      "visible_ticks": 5450,
+      "whole_wrong_lock_ticks": 702,
+      "wrong_camera_ticks": 307,
+      "wrong_person_or_camera_ticks": 431
+    },
+    "OpenAI-calibrated-dt-tau0.2/confirm-2-gap-2": {
+      "blind_false_lock_ticks": 306,
+      "correct_ticks": 4028,
+      "known_ticks": 7058,
+      "lost_ticks": 980,
+      "visible_ticks": 5450,
+      "whole_wrong_lock_ticks": 748,
+      "wrong_camera_ticks": 312,
+      "wrong_person_or_camera_ticks": 442
+    },
+    "OpenAI-calibrated-dt-tau0.2/confirm-3": {
+      "blind_false_lock_ticks": 249,
+      "correct_ticks": 3846,
+      "known_ticks": 7058,
+      "lost_ticks": 1204,
+      "visible_ticks": 5450,
+      "whole_wrong_lock_ticks": 649,
+      "wrong_camera_ticks": 285,
+      "wrong_person_or_camera_ticks": 400
+    },
+    "OpenAI-calibrated-tau0.2": {
+      "blind_false_lock_ticks": 399,
+      "correct_ticks": 4145,
+      "known_ticks": 7058,
+      "lost_ticks": 806,
+      "visible_ticks": 5450,
+      "whole_wrong_lock_ticks": 898,
+      "wrong_camera_ticks": 339,
+      "wrong_person_or_camera_ticks": 499
+    },
+    "OpenAI-calibrated-tau0.2/confirm-2": {
+      "blind_false_lock_ticks": 339,
+      "correct_ticks": 3985,
+      "known_ticks": 7058,
+      "lost_ticks": 1016,
+      "visible_ticks": 5450,
+      "whole_wrong_lock_ticks": 788,
+      "wrong_camera_ticks": 302,
+      "wrong_person_or_camera_ticks": 449
+    },
+    "OpenAI-calibrated-tau0.2/confirm-2-gap-2": {
+      "blind_false_lock_ticks": 378,
+      "correct_ticks": 4001,
+      "known_ticks": 7058,
+      "lost_ticks": 986,
+      "visible_ticks": 5450,
+      "whole_wrong_lock_ticks": 841,
+      "wrong_camera_ticks": 310,
+      "wrong_person_or_camera_ticks": 463
+    },
+    "OpenAI-calibrated-tau0.2/confirm-3": {
+      "blind_false_lock_ticks": 314,
+      "correct_ticks": 3834,
+      "known_ticks": 7058,
+      "lost_ticks": 1205,
+      "visible_ticks": 5450,
+      "whole_wrong_lock_ticks": 725,
+      "wrong_camera_ticks": 271,
+      "wrong_person_or_camera_ticks": 411
+    }
+  }
+}
