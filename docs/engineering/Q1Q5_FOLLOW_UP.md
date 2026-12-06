@@ -2,6 +2,26 @@
 
 先從 [#93 任務板](https://github.com/Polalalabear/amidst/issues/93) 查 `owner:*`、認領狀態與審查門檻，再對照工作 issue 的實際產出、Draft PR 的當前提交和該提交的 CI／驗收收據。做簡報從 [Claude 簡報製作入口](CLAUDE_SLIDES_START_HERE.md) 開始。查證結論與分母用 [研究與驗收總入口](Q1Q5_RESEARCH_ACCEPTANCE_20261205.md)。
 
+## 12 月 6 日後如何合入 main
+
+建議現在整理工單與審查順序。第一批在 Claude 核完受審提交、當時的 main 組合通過檢查、使用者明確同意後即可合入。無須等簡報、真人計時或全部研究案。若正在錄 P06，維持 D522 到錄製及試播完成，再另議換版。每次合入只用 merge commit，由使用者操作。下表是建議順序，實際決定看 [#93](https://github.com/Polalalabear/amidst/issues/93) 與各案最新留言。
+
+| 批次 | PR | 先核什麼 |
+|---|---|---|
+| 正式展示來源 | [#919](https://github.com/Polalalabear/amidst/pull/919) → [#963](https://github.com/Polalalabear/amidst/pull/963) | 先收較小的時間軸修正，再驗預錄整合。兩案同改工作台 JS、CSS。每合一案都重新核下一案的差異、祖先與 CI。[#909](https://github.com/Polalalabear/amidst/issues/909) 隨 [#919](https://github.com/Polalalabear/amidst/pull/919) 核結案，[#998](https://github.com/Polalalabear/amidst/issues/998) 與 [#999](https://github.com/Polalalabear/amidst/issues/999) 分別核正式收據及預演。 |
+| 工程與索引 | [#954](https://github.com/Polalalabear/amidst/pull/954)、[#974](https://github.com/Polalalabear/amidst/pull/974)、[#976](https://github.com/Polalalabear/amidst/pull/976)、[#961](https://github.com/Polalalabear/amidst/pull/961) | 可獨立審。[#954](https://github.com/Polalalabear/amidst/pull/954) 與 [#963](https://github.com/Polalalabear/amidst/pull/963) 同改索引，[#974](https://github.com/Polalalabear/amidst/pull/974) 同改服務入口，[#961](https://github.com/Polalalabear/amidst/pull/961) 同改 API。核登記、隔離埠及區域首播回歸。[#976](https://github.com/Polalalabear/amidst/pull/976) 只收已驗的隔離範圍。保留真人 [#955](https://github.com/Polalalabear/amidst/issues/955)、共帳 [#981](https://github.com/Polalalabear/amidst/issues/981)、歷史評分 [#982](https://github.com/Polalalabear/amidst/issues/982)。 |
+| 先審簡報引用 | [#946](https://github.com/Polalalabear/amidst/pull/946)、[#951](https://github.com/Polalalabear/amidst/pull/951)、[#957](https://github.com/Polalalabear/amidst/pull/957)、[#958](https://github.com/Polalalabear/amidst/pull/958)、[#930](https://github.com/Polalalabear/amidst/pull/930)、[#917](https://github.com/Polalalabear/amidst/pull/917) | 核固定資料、分母、延遲與事件判準。各案獨立通過即可排入，引用記受審提交。 |
+| 其餘研究與設計 | [#906](https://github.com/Polalalabear/amidst/pull/906)、[#914](https://github.com/Polalalabear/amidst/pull/914)、[#916](https://github.com/Polalalabear/amidst/pull/916)、[#920](https://github.com/Polalalabear/amidst/pull/920)、[#921](https://github.com/Polalalabear/amidst/pull/921)、[#929](https://github.com/Polalalabear/amidst/pull/929)、[#931](https://github.com/Polalalabear/amidst/pull/931)、[#932](https://github.com/Polalalabear/amidst/pull/932)、[#936](https://github.com/Polalalabear/amidst/pull/936)、[#937](https://github.com/Polalalabear/amidst/pull/937)、[#940](https://github.com/Polalalabear/amidst/pull/940)、[#956](https://github.com/Polalalabear/amidst/pull/956) | 依相依順序收方法、結果、衍生圖表。[#906](https://github.com/Polalalabear/amidst/pull/906) 交原審查者，[#931](https://github.com/Polalalabear/amidst/pull/931) 只驗離線模組。 |
+| 交付與提案 | [#923](https://github.com/Polalalabear/amidst/pull/923)、[#944](https://github.com/Polalalabear/amidst/pull/944)、[#915](https://github.com/Polalalabear/amidst/pull/915)、[#918](https://github.com/Polalalabear/amidst/pull/918)、[#935](https://github.com/Polalalabear/amidst/pull/935)、[#938](https://github.com/Polalalabear/amidst/pull/938)、[#945](https://github.com/Polalalabear/amidst/pull/945)、[#987](https://github.com/Polalalabear/amidst/pull/987) | 紙本與入口跟進受審來源。Claude 核 v7 採用內容。已吸收的提案列替代位置、提交與仍須保留的素材，經確認再結案。 |
+| 暫緩 | [#871](https://github.com/Polalalabear/amidst/pull/871) | 海報有衝突，重啟時再處理。 |
+
+### 合入、換版與結案分開驗
+
+- [隔離預演 [#999](https://github.com/Polalalabear/amidst/issues/999)](https://github.com/Polalalabear/amidst/issues/999) 的兩個順序得到相同檔案樹。[預演文件](https://github.com/Polalalabear/amidst/blob/491cfc2d9cf69f12a10c1cf5bd995ff700f35b72/docs/operations/D522_INTEGRATION_PREVIEW_20261206.md)固定在 #963 的 `b18bdc7b`。加入文件後以 `491cfc2d` 重驗，兩個順序仍一致，與正式樹差 17 個路徑。正式 `db0daddc` 只以 [#963](https://github.com/Polalalabear/amidst/pull/963) 的 `fa1ba71b` 為父，[#919](https://github.com/Polalalabear/amidst/pull/919) 的差異已套用。兩案進遠端後仍要驗祖先，不能據此直接快轉本機。保留正式樹，另在隔離副本以實際合入結果重驗。若要沿用現有 checkout，可另審以正式提交、實際 main 依序為雙親的部署候選，確認樹與實際 main 相同、兩邊均為祖先且物件完整，再另請核准。換 pin 依[正式流程](https://github.com/Polalalabear/amidst/pull/963)，候選重跑隔離驗收，啟用後另記冒煙。歷史 24/24、18/18、21/21 只適用 D522。
+- 每批前查 PR head、base、Draft、審查留言、必要檢查及自動關聯工單。每批後核合併提交、實際納入檔案及仍缺的驗收。已完成才結案，更新 [#93](https://github.com/Polalalabear/amidst/pull/93)、[#674](https://github.com/Polalalabear/amidst/pull/674) 和進度導覽。保留未完項目的負責人、條件和來源。原表及固定收據依當時版本閱讀。
+- 12 月 6 日 盤點有 44 條遠端分支。33 條有開放 PR，保留到逐案結案。另保留 main、凍結的 mainline/q1q5 和五條 archive。兩條 Claude handoff 已在 main 歷史內，`claude/feat-handoff-20261206` 落後 8 筆、`claude/feat-handoff-20261206b` 落後 1 筆，先問持有人。相對 `db83db91`，`claude/feat-e4`、`claude/feat-e8` 尚有 3、2 筆獨有提交，保留查證。未啟用合入後自動刪分支。
+- 每批結案後才列可刪候選。再查分支尖端、祖先、未交內容、活躍寫入及收據引用。記下保留位置，由使用者決定並執行刪除。工作副本、硬連結與研究原件依[清理總帳 §3.10](https://github.com/Polalalabear/amidst/pull/954)另核，這輪沒有刪移授權。
+
 ## 接工順序與完成條件
 
 **新對話先讀。** [逐案負責人、進度與預計產出](https://github.com/Polalalabear/amidst/issues/995#issuecomment-7450297364)按交付線整理，認領以 #93 和各 issue 最新留言為準。D522 已完成正式冒煙。保持正式服務及 #955 原狀。先核 Claude 的簡報與審查進度，補研究引用和驗收缺口，再安排主線整合及清理。#961／#962 由原對話等審查。分支一次一位寫入，變更後同步問題、PR、原冊、索引和簡報入口。未獲另行授權，不合併、刪移、換 pin 或開付費實驗。
