@@ -30,7 +30,7 @@ D91 時期（2026-10-27）的封存是**原地加檔頭、不搬**，清單在 [
 
 | 日期 | 決策 | PR／commit | 動作 | 內容與證據 |
 | --- | --- | --- | --- | --- |
-| 2026-12-06 | [#995](https://github.com/Polalalabear/amidst/issues/995) | [#954](https://github.com/Polalalabear/amidst/pull/954)、[#944](https://github.com/Polalalabear/amidst/pull/944) | 盤點＋回件入口校正 | Qwen 成功、失敗兩件各自保留，WP5 舊 ZIP 備份。§3.9 記實際路徑、SHA-256 和新候選，這次盤點與預覽刪除 0 項。D521 由 [#994 §9](https://github.com/Polalalabear/amidst/blob/005f44bcfda714291a5e0f1f100d295f08a71fdd/docs/index/CLEANUP_LEDGER.md#9-2026-12-06-d521-刪除977) 記錄，11 個 LOCAL 已核對不在原位，兩個 Git 路徑以 #994 的變更為準。 |
+| 2026-12-06 | [#995](https://github.com/Polalalabear/amidst/issues/995) | [#954](https://github.com/Polalalabear/amidst/pull/954)、[#944](https://github.com/Polalalabear/amidst/pull/944) | 盤點＋回件入口校正 | Qwen 成功、失敗兩件各自保留，WP5 舊 ZIP 備份。§3.9 記實際路徑、SHA-256 和新候選，預覽後使用者已清掉 8 個副本與 3 個工作目錄。D521 由 [#994 §9](https://github.com/Polalalabear/amidst/blob/005f44bcfda714291a5e0f1f100d295f08a71fdd/docs/index/CLEANUP_LEDGER.md#9-2026-12-06-d521-刪除977) 記錄，11 個 LOCAL 已核對不在原位，兩個 Git 路徑以 #994 的變更為準。 |
 | 2026-12-05 | [#973](https://github.com/Polalalabear/amidst/issues/973) | [#954](https://github.com/Polalalabear/amidst/pull/954) | 唯讀盤點＋導覽更新 | §3.8 記核定 checkout、四個工作副本與 LOCAL 分區的用途、依賴、可重建快取和待交接項；§4 記後續核對條件。文件首頁按系列連到既有導覽、CSV／JSON。此次未刪除、搬移或換 pin。 |
 | 2026-12-05 | 使用者指定同步 CI 與索引 | [#954](https://github.com/Polalalabear/amidst/pull/954) | 盤點＋更新 | 核對開放清單、修正進度導覽並連結研究入口。CI 依 PR 當前提交查核，快照放 #93。暫存 clone 優先沿用同一分支的乾淨副本及既有環境，核對遠端提交、未提交檔與唯一證據後再列為可回收。此次未刪除檔案、分支、凍結依賴或原始資產。 |
 | 2026-11-30 | 使用者 2026-11-30（#854） | [#854](https://github.com/Polalalabear/amidst/issues/854) 的 PR（`claude/docs-sync-20261130`） | 更新 | 當日合併（#846、#848、#850–#853）後的內文同步：追蹤架構三份文件併入第 0 階段結果；索引、`docs/README.md`、`Q1Q5_PROGRESS.md`、三份 E8 重現文件、`REPRODUCE_LINUX_MACOS.md`、`EXP_RUN_732_20261127.md`、`E8_GPT_PART1_DESIGN_20261128.md`、`report/paper/README.md` 的本機現況附註；`LOCAL_DELETION_RECORD_20261130.md` §3.5 加更正二（E3 14 段影格漏列，重產中）；追蹤架構兩個分岔改記為 D456 已決定；`report/data/build_data.py` 更正 `evidence_index.csv` 已刪或找不到的列（另加 E3 GT 重建檔一列）。沒有刪除或搬移任何檔案。核對時發現 `$AMIDST_ARTIFACTS/e8-run-20261128-r1/`（E8 r1 原匯出）與 `local/evidence/cx-e6-717-20261124/` 在本機找不到，兩者都不在 D448 刪除清單（無法重建；移除時間 `UNKNOWN`） |
@@ -227,7 +227,9 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 
 ### 3.9 2026-12-06 本機退役與回件核對（#995）
 
-§3.8 和 §4.1 是 12-05 快照。D521 由 [#994](https://github.com/Polalalabear/amidst/pull/994) 執行。已在本機核對當批 11 個 LOCAL 路徑均不存在，兩個 T3／T5 父目錄和 `openai-951-rows.json` 仍在。以下是另一批待使用者執行的候選。
+§3.8 和 §4.1 是 12-05 快照。D521 由 [#994](https://github.com/Polalalabear/amidst/pull/994) 執行。已在本機核對當批 11 個 LOCAL 路徑均不存在，兩個 T3／T5 父目錄和 `openai-951-rows.json` 仍在。[#994 已合併](https://github.com/Polalalabear/amidst/commit/265c20f289d13cdbb30fa738e512f1d4e62cc459)。依 [協調者交接 §2.4](https://github.com/Polalalabear/amidst/pull/996)，D521 是協調者經授權代為執行，整合總帳時同步更正 main §9 的執行者。
+
+**本批已結案。** 使用者回報已清理。逐路徑核對下表 8 個副本（下載 5、診斷 3）及 3 個工作目錄均已離開原位，8 組保留檔 SHA-256 全部相符。僅計列出的 clone 子目錄，父目錄內的證據仍保留。未量測實際回收空間。與 D521 分批記帳。
 
 | 可處理的副本 | 保留的位置（每項 1 檔） | 副本 bytes | 兩份共用 SHA-256 |
 | --- | --- | ---: | --- |
@@ -254,15 +256,7 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 | A4/B4 `local/evidence/a4-b4-20261206/` 的證據 | 保留畫面、輸出、baseline、追蹤補丁、評分與收據。審查版的 `layout/review-head/source-receipt.json` 為 1 檔、1,552 B，SHA-256 `930724a246ce45ae15d30a5fdbddaa40921b4cab11a175d1dd4550499cb405da`。只含暫存程式和 QA registry 的 `layout/base`、`layout/final-integrated/runtime`、`layout/review-head/runtime` 分別配置約 20,320、20,328、20,360 KiB，確定 review 完成後才評估退役。測試可用 `9031c2cc` 加原補丁，以及 `a74ca415`、`0f3044eb` 重建對應程式。三處 `.venv` 是至共用環境的符號連結。另保留仍含比較用修改的 `tracker/source`（20,728 KiB）。正式 8785、#955 真人計時副本及安全來源不在操作範圍。 |
 | 160／1,792 題輸入 | Colab notebook 仍按原檔名讀 ZIP。保留 `local/evidence/tracker-propb-colab-pack-20261205/propb_160_colab_pack.zip`（1,996,664 B，`5bd4254a593dec7f95b0afc755ce415972e2c9ae6f0de1319d017db56ff715e8`）及 `local/evidence/tracker-open-vlm-full-20261205/full_ek_colab_pack.zip`（22,259,122 B，`ea04da6f443efeff19e03404bdfdb58cbc4342a11b60b592e01e4d9c8e51ffa6`）。各 ZIP 的 161／1,793 個成員與工作目錄逐檔 SHA 相同。解開的 `images/` 和 manifest 仍供本機重現與閱覽，待研究 owner 確認替代流程再處理。 |
 
-從專案根目錄執行下列預覽。LOCAL `local/evidence/cleanup-995/retire.py` 為 1 檔、9,819 B，SHA-256 `5d14e9ecd4cb2cc699bf95cc808a2f8b8cbc4ce40322bec1c13718593be1ec85`。各範圍獨立，只在使用者為指定範圍加上 `--apply` 時處理。若雜湊、目錄清冊、Git 狀態、遠端提交或當下的依賴核對有差異，預覽會停止。
-
-```sh
-RETIRE=local/evidence/cleanup-995/retire.py
-"$RETIRE"
-"$RETIRE" --scope ci
-"$RETIRE" --scope diagnosis
-"$RETIRE" --scope index
-```
+本批工具 LOCAL `local/evidence/cleanup-995/retire.py`（1 檔，9,819 B，SHA-256 `5d14e9ecd4cb2cc699bf95cc808a2f8b8cbc4ce40322bec1c13718593be1ec85`）綁定清理前清冊，僅留作紀錄，勿再執行。後續只審上表兩類與 Phase 1 第二批。先查實際讀取者、重建方式、唯一副本和固定引用，列出保留位置並取得使用者逐批授權，再記實際動作。原始素材、GT、封存回答、人工回件及正式環境維持原位。
 
 ## 4. 待辦（不屬於 §3 大整理、已經知道要做的）
 
