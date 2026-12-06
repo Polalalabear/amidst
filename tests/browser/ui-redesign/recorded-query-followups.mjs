@@ -107,7 +107,7 @@ try {
   waiting = response('q_core_search');
   await page.locator('#nl-spot-results [data-kind=search]').click();
   const miss = await (await waiting).json();
-  await page.waitForFunction(()=>document.querySelector('#nl-spot-status')?.textContent.includes('目前查無此資料'));
+  await page.waitForFunction(()=>document.querySelector('#nl-spot-status')?.textContent.includes('沒有符合條件的結果'));
   must(miss.hits.length===0,'in-range search with no matching feature returns no hits');
   must(await page.locator('#nl-spot-input').inputValue()===noMatch &&
     await page.locator('#nl-spot-input').evaluate(input=>document.activeElement===input),
@@ -125,7 +125,7 @@ try {
   const outside = await (await waiting).json();
   await page.waitForFunction(()=>document.querySelector('#nl-spot-status')?.textContent.includes('查詢 14:00:00'));
   must(outside.error_code==='OUT_OF_RANGE' && sentSearch===0 &&
-    (await page.locator('#nl-spot-status').textContent()).includes('目前查無此資料'),
+    (await page.locator('#nl-spot-status').textContent()).includes('此段錄影沒有涵蓋查詢時間'),
   'out-of-range time in the current event notifies without running the search');
   must(await page.locator('#nl-spot-input').evaluate(input=>document.activeElement===input),
     'out-of-range keeps focus in search');

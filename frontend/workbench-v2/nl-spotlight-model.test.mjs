@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {chipsFromParse, planFromParse, createSpotlight, PARSER_MODES, spotlightPlaybackStart, UNRECOGNIZED_LABEL} from './nl-spotlight-model.mjs';
+import {checkSpotlightQuery, chipsFromParse, planFromParse, createSpotlight, PARSER_MODES, sameSpotlightConditions, spotlightPlaybackStart, UNRECOGNIZED_LABEL} from './nl-spotlight-model.mjs';
 import {loadSettings, normalizeSettings, DEFAULT_SETTINGS} from './ui-model.mjs';
 
 const run = {supported_classes: {class_labels: ['person', 'car'], aliases: {人: 'person', 車: 'car'}, color_vocabulary: {labels: ['red', 'blue']}},
@@ -63,6 +63,30 @@ test('plan: no action cue means search, in every tab; colour alone means person;
 test('plan: no time keeps times untouched; unrecognized goes into notes', () => {
   const p = planFromParse(parse({time: null, unrecognized: ['x']}), run);
   assert.equal(p.start, null); assert.equal(p.end, null); assert.ok(p.notes.some(n => n.startsWith('未辨識')));
+});
+
+test('the submitted query must represent the full set of conditions', () => {
+  for (const [input, kind, error] of [
+    [parse({unrecognized: ['不要']}), 'search', 'UNRECOGNIZED_CONDITION'],
+    [parse({time: null, unrecognized: ['0:10']}), 'search', 'UNRECOGNIZED_CONDITION'],
+    [parse({target: ['person', 'red', 'blue']}), 'search', 'AMBIGUOUS_TARGET'],
+    [parse({target: ['person', 'car']}), 'search', 'AMBIGUOUS_TARGET'],
+    [parse({target: ['car', 'red']}), 'search', 'COLOR_REQUIRES_PERSON'],
+    [parse({location: ['UNKNOWN']}), 'search', 'UNRECOGNIZED_CONDITION'],
+    [parse(), 'track', 'TRACK_LOCATION_UNSUPPORTED'],
+    [parse({target: ['car'], location: []}), 'track', 'TRACK_CLASS_UNSUPPORTED'],
+  ]) assert.throws(() => checkSpotlightQuery(input, run, kind), {message: error});
+  for (const target of [['person', 'red'], ['person', 'blue'], []]) {
+    assert.doesNotThrow(() => checkSpotlightQuery(parse({target}), run, 'search'));
+  }
+});
+
+test('the optional model cannot change action, place, clothing colour or time', () => {
+  const rules = parse();
+  assert.ok(sameSpotlightConditions(rules, parse({target: ['red', 'person']})));
+  for (const changed of [
+    parse({action: '查找'}), parse({location: []}), parse({target: ['person', 'blue']}), parse({time: null}),
+  ]) assert.equal(sameSpotlightConditions(rules, changed), false);
 });
 
 test('controller: open / toggle / close and Esc-style reset', () => {
