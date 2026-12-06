@@ -67,8 +67,15 @@ failures never break a parse. Tests use fake clients or recordings; no real API 
 ## 6. Front end
 
 The Spotlight bar (⌘K / magnifier, centered, blurred backdrop, Esc closes) shows the parsed fields as chips while typing (debounced, RULES
-locally via the same endpoint) and 「未辨識」 chips for `unrecognized`. Enter fills the existing query window (action → 查找/追蹤 window, location, class,
-colour, start/end) and submits the selected query. Spotlight displays uncovered intervals through a status notification and offers the available intersection for partial coverage. The final mode comes only from the admin setting (`nlParser`); the Spotlight box neither shows nor switches it (#863), while previews use RULES. Settings key `nlParser`: `RULES` (default) | `API` | `LOCAL`.
+locally via the same endpoint) and 「未辨識」 chips for `unrecognized`. Enter and result-row clicks validate the selected query before filling
+the existing query window and submitting. Search supports a catalogued location and at most one class and one clothing colour. Clothing
+colour applies to people. Tracking through Spotlight supports people and cannot keep a location constraint. Unrecognized terms, including
+incomplete or reversed elapsed times, keep the original sentence open for editing and prevent submission.
+
+Spotlight reports an uncovered interval separately from a completed search with zero matches. An explicit retry for partial coverage uses
+the available intersection and still checks the other conditions before submitting. The final mode comes only from the admin setting
+(`nlParser`: `RULES` (default) | `API` | `LOCAL`). Spotlight checks the rules result for the same sentence and recording before using an
+optional model. A model answer must preserve the action, location, target and time from that result.
 
 ## Paid-API guard (shared spend guard)
 
