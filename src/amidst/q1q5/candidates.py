@@ -19,6 +19,10 @@ def point_in_exit_zone(point, poly, inclusive):
     return inside
 
 
+# The frozen #629 diagnostic imports the original name.
+_inside = point_in_exit_zone
+
+
 def transition_candidates(graphs: GraphBundle, *, from_camera_id, last_bbox_xyxy_px,
                           session_id, top_k, window_us, exit_boundary_inclusive, allowed_camera_ids=None):
     """Caller supplies approved exit rule/parameters and source-bound time window.
