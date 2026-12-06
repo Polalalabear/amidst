@@ -168,25 +168,46 @@ def score_candidate(selection, labels, scorer):
     return scorer.classify(scored[0]) if scored else 'GT_UNKNOWN'
 
 
-def paired(events, arm, base):
-    def match(event, name, metric):
-        row = event['arms'][name]
+def paired(events, arm, base, *, require_complete=True):
+    """Pair jointly scorable events. Fixed-batch comparisons require complete pairs."""
+    def match(row, metric):
         if metric == 'destination':
-            return row.get('camera_tick') is not None
-        return row[metric] == 'HIT'
+            if row.get('camera_tick') is not None:
+                return True
+            return False if row['switch'] == 'MISSED' else None
+        status = row[metric]
+        if status == 'HIT':
+            return True
+        if status in {'MISSED', 'ALREADY_AT_DESTINATION', 'NOT_RECOVERED'}:
+            return False
+        return None
 
     out = {}
+    undetermined = {}
     for metric in ('destination', 'switch', 'reacquire'):
-        counts = {'new_only': 0, 'baseline_only': 0, 'both': 0, 'neither': 0}
+        counts = {'new_only': 0, 'baseline_only': 0, 'both': 0, 'neither': 0, 'undetermined': 0}
         for event in events:
             applicable = event['kind'] == 'reappear' if metric == 'reacquire' else event['switch_required']
-            if event['unknown'] or not applicable:
+            if not applicable:
                 continue
-            new, old = match(event, arm, metric), match(event, base, metric)
+            if event['unknown']:
+                counts['undetermined'] += 1
+                continue
+            new = match(event['arms'][arm], metric)
+            old = match(event['arms'][base], metric)
+            if new is None or old is None:
+                counts['undetermined'] += 1
+                continue
             key = {(True, True): 'both', (True, False): 'new_only',
                    (False, True): 'baseline_only', (False, False): 'neither'}[new, old]
             counts[key] += 1
+        if require_complete:
+            count = counts.pop('undetermined')
+            if count:
+                undetermined[metric] = count
         out[metric] = counts
+    if undetermined:
+        raise ValueError(f'FROZEN_T5_UNDETERMINED_PAIRS {arm} vs {base}: {undetermined}')
     return out
 
 
