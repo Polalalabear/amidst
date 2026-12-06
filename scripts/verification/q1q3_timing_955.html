@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>合成錄影查找計時</title>
+<style>
+  body { font: 1rem/1.55 system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; color: #17242a; }
+  section { padding: 1rem; margin-block: 1rem; background: #f1f5f6; border-radius: .5rem; }
+  label { display: block; margin-block: .6rem; }
+  input, select, button { font: inherit; padding: .3rem .55rem; }
+  input { width: min(90%, 32rem); }
+  input[type=number] { width: 8rem; }
+  button { margin: .4rem .4rem .4rem 0; }
+  a { color: #13516b; }
+  #remaining { font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: .18rem solid #00658a; outline-offset: .12rem; }
+  [hidden] { display: none !important; }
+</style>
+<h1>合成錄影查找計時</h1>
+<p>根據題目在 Amidst 提交一個可用來核對紅衣人物的鏡頭與來源時碼。每題限時 120 秒。完成兩題前不顯示正誤。</p>
+<section id="setup">
+  <form id="configure">
+    <label>獨立 Workbench 位址 <input id="base" type="url" placeholder="http://127.0.0.1:埠號/workbench-v2/" required></label>
+    <label>候選完整 Git SHA <input id="commit" pattern="[0-9a-f]{40}" autocomplete="off" required></label>
+    <label>分派組別
+      <select id="group">
+        <option value="1">第 1 組</option><option value="2">第 2 組</option>
+        <option value="3">第 3 組</option><option value="4">第 4 組</option>
+      </select>
+    </label>
+    <button>確認並準備</button>
+  </form>
+</section>
+<p id="status" role="status"></p>
+<section id="ready" hidden>
+  <p><a id="workbench" target="amidst-workbench" rel="noopener">在另一視窗開啟本題的候選 Workbench</a>。請先核對錄影並等工作台就緒，再開始計時。不必輸入姓名。</p>
+  <p id="next"></p>
+  <form id="preflight">
+    <label>主持人確認工作台實際顯示的錄影
+      <select id="observed-run" required>
+        <option value="">選擇目前畫面所選錄影</option>
+        <option value="A3">A4-1-8CAM</option>
+        <option value="B1">B4-1-8CAM</option>
+        <option value="OTHER">B-05／其他錄影</option>
+      </select>
+    </label>
+    <label>工作台實際錄影起點（牆鐘）
+      <input id="observed-clock" placeholder="HH:MM:SS" pattern="[0-9]{2}:[0-9]{2}:[0-9]{2}" required>
+    </label>
+    <button id="start">核對、開始並顯示題目</button>
+  </form>
+</section>
+<section id="active" hidden>
+  <h2 id="prompt"></h2>
+  <p id="rule"></p>
+  <p>剩餘 <output id="remaining"></output> 秒</p>
+  <form id="evidence">
+    <label>鏡頭 <select id="camera" required></select></label>
+    <label>錄影起點後秒數 <input id="source" type="number" step="0.2" required></label>
+    <button>提交這個畫面</button>
+  </form>
+  <button id="miss">提交找不到</button>
+  <button id="interrupt">標記技術中斷</button>
+</section>
+<section id="finish" hidden>
+  <p>已完成兩題。下載匿名紀錄並交給主持人。</p>
+  <button id="download">下載本機 JSON</button>
+</section>
+<script src="q1q3_timing_955.js"></script>

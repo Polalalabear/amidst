@@ -153,6 +153,55 @@
       "status": "LOCAL_PATH_MAP_ONLY"
     },
     {
+      "value": "amidst.q1q3-human-reference.v1",
+      "source_paths": [
+        "scripts/verification/q1q3_score_timing_955.py"
+      ],
+      "issue_ref": "#955",
+      "status": "ENGINEERING_EVALUATION_ONLY"
+    },
+    {
+      "value": "amidst.q1q3-human-timing-score.v1",
+      "source_paths": [
+        "scripts/verification/q1q3_score_timing_955.py"
+      ],
+      "issue_ref": "#955",
+      "status": "ENGINEERING_EVALUATION_ONLY"
+    },
+    {
+      "value": "amidst.q1q3-human-timing.v1",
+      "source_paths": [
+        "scripts/verification/q1q3_timing_955.js",
+        "scripts/verification/q1q3_score_timing_955.py"
+      ],
+      "issue_ref": "#955",
+      "status": "ENGINEERING_EVALUATION_ONLY"
+    },
+    {
+      "value": "amidst.q1q3-search-efficiency-plan.v1",
+      "source_paths": [
+        "configs/evaluation/q1q3_search_efficiency_955.json"
+      ],
+      "issue_ref": "#955",
+      "status": "ENGINEERING_EVALUATION_ONLY"
+    },
+    {
+      "value": "amidst.q1q3-search-efficiency-source-trace.v1",
+      "source_paths": [
+        "scripts/verification/q1q3_search_efficiency.py"
+      ],
+      "issue_ref": "#955",
+      "status": "ENGINEERING_EVALUATION_ONLY"
+    },
+    {
+      "value": "amidst.q1q3-search-efficiency-summary.v1",
+      "source_paths": [
+        "scripts/verification/q1q3_search_efficiency.py"
+      ],
+      "issue_ref": "#955",
+      "status": "ENGINEERING_EVALUATION_ONLY"
+    },
+    {
       "value": "architectural-scale-v1",
       "source_paths": [
         "configs/architectural_scale_school_v3.json"
