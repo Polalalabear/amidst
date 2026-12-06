@@ -6,13 +6,15 @@
 
 | 項目 | 值 |
 | --- | --- |
-| commit | `9031c2ccc07c2b60bdf65eb290f8996fa146b074` |
-| 核准 | Polalalabear，2026-12-06，[D518](https://github.com/Polalalabear/amidst/issues/93#issuecomment-7442143473)。正式啟用見 [#991](https://github.com/Polalalabear/amidst/issues/991) |
+| commit | `db0daddc0e99482c8d85e30554bc7a1e74ad02df` |
+| 核准 | Polalalabear，2026-12-06，[D522](https://github.com/Polalalabear/amidst/issues/93#issuecomment-7452835233)。正式啟用與冒煙見 [#998](https://github.com/Polalalabear/amidst/issues/998#issuecomment-7452892399) |
+| 組合來源 | #963 `fa1ba71b` 與 #919 `9fe92c8d` 的固定組合。請在正式 checkout 之外備有兩份 PR 及共同基準的完整歷史和物件，按[固定 JSON](https://github.com/Polalalabear/amidst/blob/0510e13109e27b3accdb4e9f7cd0391a28e5a0b7/docs/engineering/data/demo_composition.json)及[原冊流程](https://github.com/Polalalabear/amidst/blob/0510e13109e27b3accdb4e9f7cd0391a28e5a0b7/docs/engineering/REPOSITORY_AUDIT_20261205.md#工具列與時間軸組合驗收)核對 tree、重建精確組合，再將該 commit 交正式快轉。 |
 | 正式啟動 | `launchers/start_445_demo.command --port 8785`，預設 B1（`RULE_ONLY`） |
-| gate（LOCAL） | `local/evidence/gate-963-9031c2cc-20261206/RESULT.txt`，SHA-256 `0e20b8fa1e3a5dc65d286cbc2b94d11936155bb1ecb82fa58c0b00ceb29913d6`。同版隔離 gate 24/24、附加檢查 14/14，見 [#990](https://github.com/Polalalabear/amidst/issues/990#issuecomment-7441971393) |
-| gate 資料夾 | 326 檔／109,771,502 bytes，`SHA256SUMS` SHA-256 `f9bcea874c9f75c22624ff7d0d9f58d50a1aaf78c0e0aef65905a241473e1149` |
-| 正式啟動與 G1（LOCAL） | `local/evidence/demo-8785-9031c2cc-20261206/production-g1.json`，1 檔／1,165 bytes，SHA-256 `7c7b6d1d2bf387d4b42e5e791cfdc6c72ec336d9e3502637d93e73d42851bb70`。工作台及 bootstrap 均 HTTP 200，六個 run、8CAM `READY`。無頭瀏覽器在 A4-1 看見查詢控制，B4-1-8CAM 紅衣查詢在來源 0–10 s 命中 3 筆，以原始觀測起追，2.4 s 在同一來源時鐘由 `CAM_W2` 切到 `CAM_W1`。冒煙收據及檢查方式見 [#991 G1 紀錄](https://github.com/Polalalabear/amidst/issues/991#issuecomment-7442244794)，即時收據會隨運行環境變動 |
-| 正式 Red B1（LOCAL） | `local/evidence/demo-8785-9031c2cc-20261206/red-b1-production/receipt.json`，1 檔／8,694 bytes，SHA-256 `7ed56fa5988103c98fea9808c707521f9887d5c70caebc48cd965c9a90c2fe33`。21/21 通過，8 次規則請求均為 HTTP 200，瀏覽器錯誤 0，見 [#991](https://github.com/Polalalabear/amidst/issues/991) |
+| gate（LOCAL） | `local/evidence/gate-963-db0daddc-20261206/RESULT.txt`，1 檔／2,811 bytes，SHA-256 `f2594bccdd43b4a3815cbc24bf16dc6d95134f130635bb14002f6faa3516f33b`。同版標準驗收 24/24、附加 18/18，見[隔離驗收](https://github.com/Polalalabear/amidst/issues/960#issuecomment-7452037396)。 |
+| gate 資料夾 | 374 檔／122,927,075 bytes，`SHA256SUMS` SHA-256 `3404b33fecd92f27bad4361d274ace344cb76486659c2ef31390009cf238559f`，封存校驗 373/373。 |
+| 正式啟動與 G1（LOCAL） | pin check 通過。工作台與 bootstrap 各 HTTP 200，六個 run、8CAM `READY`，預設 `RULE_ONLY`。 `local/evidence/deploy-db0daddc-20261206/smoke/smoke-summary.json`，1 檔／10,261 bytes，SHA-256 `34de982397156b835816f8eef4405ffaf75789d9d9156c3d36f08d5b58ab85ab`。G1 的 B4-1-8CAM 紅衣查詢在來源 0–10 秒命中 3 筆，2.4 秒在同一來源時鐘由 `CAM_W2` 切到 `CAM_W1`。 |
+| 正式 Red B1（LOCAL） | `local/evidence/deploy-db0daddc-20261206/smoke/red-b1-production/receipt.json`，1 檔／8,658 bytes，SHA-256 `ce63f1de1c88a19611221b439900b9ca7545fb653f6fd9cfa6ab26f67d2f520d`。21/21 通過，8 次規則請求均為 HTTP 200，瀏覽器錯誤 0，見 [#998](https://github.com/Polalalabear/amidst/issues/998#issuecomment-7452892399)。 |
+| 正式冒煙資料夾 | `local/evidence/deploy-db0daddc-20261206/smoke/`，34 檔／6,585,001 bytes，`SHA256SUMS` SHA-256 `208d2e8aeddf1084a49b0d515940bf94d3bb669604729fc65522dc79383ef013`。正式 A4／B4 的樣點、來源與時鐘在彙總收據。 |
 
 在 `~/amidst` 唯讀核對本機實際值：
 
@@ -184,6 +186,7 @@ gate 通過不代表驗收通過。腳本不驗：以目標 commit 從 `~/amidst
 
 | 日期 | pin commit | 決策 | 核准 | gate 資料夾（`local/evidence/`） | `RESULT.txt` SHA-256 | 備註 |
 | --- | --- | --- | --- | --- | --- | --- |
+| 2026-12-06 | `db0daddc0e99482c8d85e30554bc7a1e74ad02df` | [D522](https://github.com/Polalalabear/amidst/issues/93#issuecomment-7452835233) | Polalalabear | `gate-963-db0daddc-20261206` | `f2594bccdd43b4a3815cbc24bf16dc6d95134f130635bb14002f6faa3516f33b` | 由 `9031c2cc` 快轉到固定組合。[#998](https://github.com/Polalalabear/amidst/issues/998) 正式啟用、G1 通過及 Red B1 21/21，預設 B1。 |
 | 2026-12-06 | `9031c2ccc07c2b60bdf65eb290f8996fa146b074` | [D518](https://github.com/Polalalabear/amidst/issues/93#issuecomment-7442143473) | Polalalabear | `gate-963-9031c2cc-20261206` | `0e20b8fa1e3a5dc65d286cbc2b94d11936155bb1ecb82fa58c0b00ceb29913d6` | 由 `a4888754` 換到。[#990](https://github.com/Polalalabear/amidst/issues/990#issuecomment-7441971393) 同版隔離驗收通過，[#991 G1 紀錄](https://github.com/Polalalabear/amidst/issues/991#issuecomment-7442244794) 正式啟動與 G1 通過，預設 B1 |
 | 2026-11-30 | `a488875436bfa1aeee38148e8ae778710c74aee6` | D464 | Polalalabear | `gate-pin-20261130-a4888754` | `a467eb94b0139ac7e0fd5480900de1d912138a8ee96aa9df84f22f68746d8d41` | 由 `f382d9ba` 換到，內容為 #864（首頁 WebGL shader、按鈕放大、搜尋框移除解析方式）；gate 全 PASS；無頭驗證 `data-shader=on`、無解析方式下拉、console 無錯誤 |
 | 2026-11-30 | `f382d9ba2778c136af5966605609b352ee44c939` | D454（授權 D449） | Polalalabear | `gate-pin-20261130-f382d9ba` | `77c91874c30f34fae2e46e7affbdfb3ed50e7b6efe62a2b7771608897258ab52` | 前一個 pin。第一次用 `demo_gate.py` 產生的 gate（#849、#847） |
