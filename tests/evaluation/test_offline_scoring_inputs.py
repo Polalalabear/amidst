@@ -67,7 +67,7 @@ def checkpoint(root, filename, answer):
     return path
 
 
-def test_e8_reversed_inputs_flag_conflicts_and_preserve_legacy_last_wins(tmp_path, capsys):
+def test_e8_reversed_inputs_flag_conflicts_and_scorer_refuses_them(tmp_path, capsys):
     r1, r2 = tmp_path / 'r1', tmp_path / 'r2'
     named = 'test__L2_p0.json'
     copies = 'copy__L2_p0.json'
@@ -75,14 +75,15 @@ def test_e8_reversed_inputs_flag_conflicts_and_preserve_legacy_last_wins(tmp_pat
              checkpoint(r1, copies, 'test-hidden-answer'), checkpoint(r2 / 'export', copies, 'test-hidden-answer')]
     before = [path.read_bytes() for path in paths]
     reports = []
-    for roots, last in (([r1, r2], 'K2'), ([r2, r1], 'K1')):
+    for roots in ([r1, r2], [r2, r1]):
         assert audit.main(['e8', '--run', *map(str, roots)]) == 1
         raw = capsys.readouterr().out
         assert 'test-hidden-answer' not in raw and str(tmp_path) not in raw
         report = json.loads(raw)
         assert report['status'] == 'REVIEW_REQUIRED' and report['files_hashed'] == 4
         reports.append({item['name']: (item['kind'], {s['sha256'] for s in item['sources']}) for item in report['duplicates']})
-        assert (E8.load_checkpoints(roots)[0][-1]['answer']) == last
+        with pytest.raises(SystemExit, match='CONFLICTING_BYTES test__L2_p0.json'):
+            E8.load_checkpoints(roots)
     assert reports[0] == reports[1]
     assert reports[0][named][0] == 'CONFLICTING_BYTES' and len(reports[0][named][1]) == 2
     assert reports[0][copies][0] == 'IDENTICAL_BYTES' and len(reports[0][copies][1]) == 1
@@ -101,3 +102,45 @@ def test_e8_identical_copies_pass_and_a_nondirectory_is_flagged(tmp_path, capsys
     archive.write_bytes(b'NO ZIP OPEN')
     assert audit.main([*args, str(archive)]) == 1
     assert json.loads(capsys.readouterr().out)['errors'] == [{'root': 3, 'code': 'RUN_DIRECTORY_REQUIRED'}]
+
+
+def test_e8_scorer_still_accepts_identical_copies(tmp_path):
+    for root in [tmp_path / 'r1', tmp_path / 'r2' / 'export']:
+        checkpoint(root, 'copy__L2_p0.json', 'SYN')
+    recs, part2 = E8.load_checkpoints([tmp_path / 'r1', tmp_path / 'r2'])
+    assert recs == [{'answer': 'SYN'}] and part2 == {}
+
+
+def test_e6_contradictory_present_and_visible_is_review_required(tmp_path, capsys):
+    actor = {'id': 'SYN', 'present': False, 'gt_visible': ['SYN_CAM']}
+    data = json.dumps({'ticks': [{'tick': t, 'actors': [actor]} for t in range(15)]}).encode()
+    gt = tmp_path / 'synthetic.json'
+    gt.write_bytes(data)
+    assert audit.main(['e6', '--gt', str(gt), '--gt-sha256', hashlib.sha256(data).hexdigest(),
+                       '--start-tick', '0', '--target', 'SYN']) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report['status'] == 'REVIEW_REQUIRED'
+    assert {f['code'] for f in report['windows'][0]['findings']} == {'CONTRADICTORY_PRESENT_GT_VISIBLE'}
+
+
+def _formal(tmp_path, actors_by_tick):
+    data = json.dumps({'actor_id': 'SYN', 'ticks': [{'tick': t, 'actors': [a]} for t, a in enumerate(actors_by_tick)]}).encode()
+    (tmp_path / 'gt.json').write_bytes(data)
+    return {'formal_cases': [{'case_id': 'C1', 'family_id': 'F', 'gt_path': 'gt.json', 'gt_sha256': hashlib.sha256(data).hexdigest(),
+                              'actual_decision_points': [{'dp_id': 'D1', 'tick': 0, 'type': 'X', 'gt_regime': 'VISIBLE'}]}]}
+
+
+def test_e6_verdict_refuses_to_score_when_a_frozen_window_tick_loses_gt_visible(tmp_path):
+    import e6_verdict_run as V
+    full = [{'id': 'SYN', 'present': True, 'gt_visible': ['SYN_CAM']} for _ in range(15)]
+    missing = [dict(a) for a in full]
+    del missing[7]['gt_visible']
+    # complete input passes the gate (then stops at the missing runs, i.e. the pre-existing behaviour)
+    with pytest.raises(SystemExit, match='RUNS_MISSING'):
+        V.score(_formal(tmp_path, full), tmp_path, [], None, None, ['B1'])
+    with pytest.raises(SystemExit, match=r'REVIEW_REQUIRED C1.*"D1": \["MISSING_GT_VISIBLE"\]'):
+        V.score(_formal(tmp_path, missing), tmp_path, [], None, None, ['B1'])
+    absent = [dict(a) for a in full]
+    del absent[7]['present']
+    with pytest.raises(SystemExit, match='MISSING_PRESENT'):
+        V.score(_formal(tmp_path, absent), tmp_path, [], None, None, ['B1'])
