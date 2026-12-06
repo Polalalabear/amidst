@@ -595,7 +595,7 @@ export function mountUi(ctx) {
     const seedLabel = resp.manual_seed?.applied ? '手動選取目標' : AUTO_SEED_LABEL;
     const head = el('div', undefined, 'ui-track-head'), title = el('h2', undefined, 'ui-h2 ui-track-title'); trackParts.title = title;
     const heading = el('div', undefined, 'ui-track-heading');
-    const pendingHelp = info('規則等到只剩一人才自動選；可在多畫面點人物框指定', '自動鎖定說明');
+    const pendingHelp = info('只有一條符合條件的候選軌跡時會自動開始追蹤。可在多畫面點人物框指定目標。', '自動鎖定說明');
     pendingHelp.hidden = true;
     trackParts.pendingHelp = pendingHelp;
     heading.append(title, pendingHelp);
@@ -717,7 +717,7 @@ export function mountUi(ctx) {
     const locked = kindNow === 'ON_CAMERA';
     // Before the first lock the rule waits for a moment with exactly one person (AMBIGUOUS_FIRST_SEED); say so.
     const seen = new Set((resp.sightings ?? []).filter(sight => sight.range_us[0] <= t && t < sight.range_us[1]).map(sight => sight.track_ref));
-    const pendingText = seen.size > 1 ? `畫面中有 ${seen.size} 人，尚未鎖定`
+    const pendingText = seen.size > 1 ? `尚未鎖定 · ${seen.size} 條候選軌跡`
       : seen.size ? '已偵測到人物，尚未鎖定' : '尚未鎖定';
     const titleText = `${trackParts.klass} · ${locked ? '已鎖定' : kindNow === 'GAP' ? (sp.cam ? '追蹤中斷 · 播放 ' + cameraName(sp.cam) : '追蹤中斷') : kindNow === 'LOST' ? `已跟丟${sp.last ? ` · 最後出現在 ${cameraName(sp.last)} 鏡頭` : ''}` : kindNow === 'PENDING' ? pendingText : (presentOn() ? '狀態未明' : view.statusText)}`;
     if (trackParts.title.textContent !== titleText) {
