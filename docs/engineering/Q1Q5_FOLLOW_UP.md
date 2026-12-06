@@ -4,7 +4,7 @@
 
 ## 接工順序與完成條件
 
-換版前查[隔離驗收](REPOSITORY_AUDIT_20261205.md#本輪修正驗收)與[換版流程](https://github.com/Polalalabear/amidst/blob/da0133e5201dd60cf4cf15273995e352155865b3/docs/operations/DEMO_8785_PIN.md#2-換-pin-流程)。收據限同一提交，停機前預檢須至少還有一小時有效且磁碟至少 8 GiB。換提交或超時就重跑。取得使用者核准才切換，換後重驗並核對字幕。#955 維持原環境。
+先看[組合驗收](REPOSITORY_AUDIT_20261205.md#工具列與時間軸組合驗收)。#963 與 #919 各自回原 PR，兩者的整合收據只適用於指定組合。若要升級正式 8785，先固定可交付的提交，依[換版流程](https://github.com/Polalalabear/amidst/blob/fa1ba71b7cc673557823c1daf559822e9c01cf32/docs/operations/DEMO_8785_PIN.md#2-換-pin-流程)重驗。停機前須確認收據至少還有一小時有效、可快轉、依賴齊備且磁碟至少 8 GiB。取得使用者核准才切換，換後重驗並核對字幕。#955 維持原環境。
 
 本輪 #954 已整合交接登記與 D521 收據。#963 的 Q2 測試已修，仍須原審查者驗收。#961／#962 保留原分工。研究勘誤和紙本請從[口試入口](CLAUDE_SLIDES_START_HERE.md#製作時請套用的勘誤)查最新版。
 
