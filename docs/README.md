@@ -9,8 +9,8 @@
 
 ## Demo 與操作
 
-1. 正式預錄展示從 8785 的 `/workbench-v2/` 開啟，使用規則 B1。核准版本、現場 pin 與驗收收據見[8785 正式 pin](operations/DEMO_8785_PIN.md)，操作見[預錄展示](operations/recorded-demo/README.md)。
-2. 預錄 B1 與研究重播的分支測試見[原 PR #963](https://github.com/Polalalabear/amidst/pull/963)。正式採用版本依 pin 手冊的核准紀錄。[D124 來源收據](engineering/R004_D124_RERENDER_RECEIPT.json)與 [8CAM 來源收據](operations/WORKBENCH_8CAM_D302_20261118.md)各自綁定資料版本。8791 LIVE 展示延後，技術驗證見 [LIVE 收據與限制](engineering/live-relock/README.md)。
+1. 正式預錄展示從 8785 的 `/workbench-v2/` 開啟，使用規則 B1。現場版本讀 `local/demo-pin.json`。隨 checkout 版控的手冊 §1 可能落後於現場，依[8785 pin 手冊](operations/DEMO_8785_PIN.md)查流程、[D522 正式收據](https://github.com/Polalalabear/amidst/issues/998#issuecomment-7452892399)查本次核准及驗收，操作見[預錄展示](operations/recorded-demo/README.md)。
+2. 預錄 B1 與研究重播的分支測試見[原 PR #963](https://github.com/Polalalabear/amidst/pull/963)。[D124 來源收據](engineering/R004_D124_RERENDER_RECEIPT.json)與 [8CAM 來源收據](operations/WORKBENCH_8CAM_D302_20261118.md)各自綁定資料版本。8791 LIVE 展示延後，技術驗證見 [LIVE 收據與限制](engineering/live-relock/README.md)。
 
 ## E 系列實驗
 
