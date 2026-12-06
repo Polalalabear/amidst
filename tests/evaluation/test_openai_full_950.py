@@ -127,7 +127,11 @@ def collection(tmp_path, monkeypatch):
     (out / "answers.jsonl").touch()
     ids = [f"old-{i}" for i in range(160)] + [f"fresh-{i}" for i in range(5)]
     pairs = [{"pair_id": key} for key in ids]
-    records = {key: {"status": "VALID", "reused_937": True} for key in ids[:160]}
+    good = dict(
+        status="VALID", model="gpt-6.1-terra", detail="low", answer="SAME",
+        confidence=0.9, api_s=1.5, p_same=0.9,
+    )
+    records = {key: dict(good, reused_937=True) for key in ids[:160]}
     commands = []
     failure = set()
 
@@ -145,7 +149,7 @@ def collection(tmp_path, monkeypatch):
         attempted = todo[:limit]
         commands.append(("send", tuple(attempted), workers))
         for key in attempted:
-            records[key] = {"status": "ERROR" if key in failure else "VALID"}
+            records[key] = dict(good, status="ERROR") if key in failure else dict(good)
         return {"stopped": False}
 
     cfg = ab.GuardConfig(enabled=True, max_usd_total=5.0)
@@ -155,13 +159,18 @@ def collection(tmp_path, monkeypatch):
         MODEL="gpt-6.1-terra", DETAIL="low", config_fingerprint=lambda *args: "fp",
         N5=SimpleNamespace(
             Crops=lambda *args: object(), cumulative_since_baseline=lambda *a, **kw: {"current_usd_exact": 0},
-            SendGate=object,
+            SendGate=object, p_same_of=lambda *args: 0.9,
         ),
         load_answers=load_answers, dump=lambda *args: None, runtime_cap=lambda *args: 5,
         guard_config=lambda *args: cfg, openai_reader=make_reader, ask=ask,
     )
-    v = SimpleNamespace(read_pinned=lambda *args: json.dumps({"pairs": pairs}).encode(), PAIRS_SHA="sha")
-    return (lambda limit: run.collect(p, v, evidence, out, True, limit)), records, commands, failure
+    v = SimpleNamespace(
+        read_pinned=lambda *args: json.dumps({"pairs": pairs}).encode(), PAIRS_SHA="sha",
+        number=float, probability=float, RAW_LR={"SAME": 1.0}, Answer=lambda *args: args,
+    )
+    collect = lambda limit: run.collect(p, v, evidence, out, True, limit)
+    collect.evidence = evidence
+    return collect, records, commands, failure
 
 
 def test_reused_answers_do_not_unlock_batch(collection):
@@ -173,7 +182,7 @@ def test_reused_answers_do_not_unlock_batch(collection):
     assert commands == []
     assert len(records) == 160
 
-    records["fresh-0"] = {"status": "VALID"}
+    records["fresh-0"] = dict(records["old-1"], reused_937=False)
     ask(3)
     assert commands == [("reader",), ("send", ("fresh-1",), 1), ("send", ("fresh-2",), 1)]
     commands.clear()
@@ -241,3 +250,34 @@ def test_budget_cutoff_and_exact_duplicate_detection(tmp_path, monkeypatch):
     copied.update(make_file(copied["path"], included.replace(b"1.04", b"1.05")))
     with pytest.raises(ValueError, match="marked duplicate N5 ledgers differ"):
         read_budget(v, tmp_path, snapshot)
+
+
+@pytest.mark.parametrize(
+    "bad", [dict(model="other-model"), dict(detail="high"), dict(api_s=-1), dict(api_s=None),
+            dict(answer="MAYBE"), dict(p_same=0.1)],
+)
+def test_health_check_applies_scorer_row_validation(collection, bad):
+    ask, records, commands, _ = collection
+    # A VALID row with a foreign model or bad clock must fail the gate, as the scorer would.
+    records["fresh-0"] = dict(records["old-1"], reused_937=False, **bad)
+    with pytest.raises(ValueError, match="health check failed for fresh-0"):
+        ask(3)
+    assert commands == []
+    # The same legal SAME answer from the pinned model passes, and so does the cached pilot data.
+    p = SimpleNamespace(MODEL="m", DETAIL="low", N5=SimpleNamespace(p_same_of=lambda *a: 0.9))
+    v = SimpleNamespace(number=float, probability=float, RAW_LR={"SAME": 1.0}, Answer=lambda *a: a)
+    good = dict(model="m", detail="low", answer="SAME", confidence=0.9, api_s=1.0, p_same=0.9)
+    assert run.valid_answer(p, v, good) == ("SAME", 0.9, 1.0)
+    with pytest.raises(ValueError):
+        run.valid_answer(p, v, dict(good, model="other-model"))
+
+
+def test_second_paid_collection_in_same_evidence_is_refused(collection):
+    import fcntl
+
+    ask, _, commands, _ = collection
+    with (ask.evidence / ".openai-full-950-collect.lock").open("a") as held:
+        fcntl.flock(held, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        with pytest.raises(ValueError, match="another #950 collection is active"):
+            ask(3)
+    assert commands == []

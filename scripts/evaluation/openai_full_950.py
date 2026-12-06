@@ -36,10 +36,36 @@ def health_check_ids(pairs, records, pilot_ids):
     return fresh[:HEALTH_CHECK_PAIRS]
 
 
-def pending_health(ids, records):
+def valid_answer(p, v, row):
+    """Shared per-row check for a VALID answer: model, detail, choice, clock, probability."""
+    latency = v.number(row.get("api_s"))
+    if (
+        latency is None
+        or latency < 0
+        or row["answer"] not in v.RAW_LR
+        or row["model"] != p.MODEL
+        or row["detail"] != p.DETAIL
+    ):
+        raise ValueError("invalid model, choice or clock")
+    prob = p.N5.p_same_of(row["answer"], row["confidence"])
+    if v.probability(prob) is None or prob != row["p_same"]:
+        raise ValueError("inconsistent probability")
+    return v.Answer(row["answer"], prob, latency)
+
+
+def pending_health(ids, records, check):
+    """`check(row)` is the scorer's valid_answer; a failure keeps the batch closed."""
     for key in ids:
-        if key in records and records[key]["status"] != "VALID":
-            raise ValueError(f"fresh health check failed for {key}; preserve this run and its ledger")
+        if key not in records:
+            continue
+        try:
+            if records[key]["status"] != "VALID":
+                raise ValueError("status is not VALID")
+            check(records[key])
+        except (ValueError, KeyError, TypeError) as error:
+            raise ValueError(
+                f"fresh health check failed for {key} ({error}); preserve this run and its ledger"
+            ) from error
     return [key for key in ids if key not in records]
 
 
@@ -85,8 +111,9 @@ def collect_locked(p, v, evidence, out, send, limit):
                 print(line, file=f)
     done = p.load_answers(dest, reader="openai", config_fp=fp, pairs=pairs)
     health_ids = health_check_ids(pairs, done, pilot_ids)
+    check = lambda row: valid_answer(p, v, row)
     if send:
-        missing_health = pending_health(health_ids, done)
+        missing_health = pending_health(health_ids, done, check)
         if missing_health and limit != HEALTH_CHECK_PAIRS:
             raise ValueError("complete the fresh health check with ask --limit 3 before batch collection")
         if not missing_health and limit == HEALTH_CHECK_PAIRS:
@@ -110,9 +137,9 @@ def collect_locked(p, v, evidence, out, send, limit):
         prices=cfg.prices,
         config=cfg,
     )
-    check = dict(previous=previous, spent=spent, cap=cap, cached=len(done), estimate=estimate)
-    print(json.dumps(check), flush=True)
-    p.dump(out / f"dry-{len(done)}.json", check)
+    record = dict(previous=previous, spent=spent, cap=cap, cached=len(done), estimate=estimate)
+    print(json.dumps(record), flush=True)
+    p.dump(out / f"dry-{len(done)}.json", record)
     if estimate["would_exceed"] or spent + estimate["est_total_usd"] > cap:
         raise ValueError("budget precheck failed")
     if send:
@@ -137,7 +164,7 @@ def collect_locked(p, v, evidence, out, send, limit):
         for key in missing_health:
             send_pairs(1, workers=1)
             checked = p.load_answers(dest, reader="openai", config_fp=fp, pairs=pairs)
-            if key in pending_health(health_ids, checked):
+            if key in pending_health(health_ids, checked, check):
                 raise RuntimeError(f"fresh health check did not record {key}")
         print("Three fresh health checks passed.")
 
@@ -163,19 +190,7 @@ def checked_answers(p, v, pairs, path):
         if row["status"] != "VALID":
             answers[key] = v.Answer(None, None, None)
             continue
-        latency = v.number(row.get("api_s"))
-        if (
-            latency is None
-            or latency < 0
-            or row["answer"] not in v.RAW_LR
-            or row["model"] != p.MODEL
-            or row["detail"] != p.DETAIL
-        ):
-            raise ValueError("invalid model, choice or clock")
-        prob = p.N5.p_same_of(row["answer"], row["confidence"])
-        if v.probability(prob) is None or prob != row["p_same"]:
-            raise ValueError("inconsistent probability")
-        answers[key] = v.Answer(row["answer"], prob, latency)
+        answers[key] = valid_answer(p, v, row)
     if records.keys() != expected.keys():
         raise ValueError("incomplete E/K coverage")
     return answers, records
