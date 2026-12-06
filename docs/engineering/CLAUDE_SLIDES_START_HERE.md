@@ -1,6 +1,53 @@
 # Claude 簡報製作入口
 
-**先看[本日優先上版頁](ORAL_DEFENSE_REVISION_20261205.md#本日優先上版頁)與[12 月 5 日全日小結](Q1Q5_RESEARCH_ACCEPTANCE_20261205.md#12-月-5-日全日小結)。** 照 [12 分鐘逐頁修訂稿](ORAL_DEFENSE_REVISION_20261205.md) 的 P01–P17 與 A1–A12 上版。正篇 610 秒含 90 秒 Demo，另留設備與轉場 90 秒、餘裕 20 秒，問答獨立 8 分鐘。優先核對 P03／P15 分母與 B1→OpenAI 的兩項指標、P06／A1 的候選量與真人口徑，以及 P12–P13 的事件和逐格分解。 [簡報工作 #907](https://github.com/Polalalabear/amidst/issues/907) · [導覽 #975](https://github.com/Polalalabear/amidst/issues/975)
+## 12 月 6 日交接｜從 v6 做 v7
+
+Claude 接手先讀這一節，再按下方來源查證。沿用 [#907](https://github.com/Polalalabear/amidst/issues/907) 和[協調者交接 #996](https://github.com/Polalalabear/amidst/pull/996) 的順序。先確認 Demo 版本，再做口試包、整合與清理，最後同步紙本。舊 P01–P17 是素材對照，v7 以 v6 實際可見頁碼為準。
+
+底稿為 LOCAL `local/evidence/oral-slides-20261206/current/amidst_oral_slides_v6.pptx`。資料包的 `MANIFEST.sha256` 雜湊為 `22822cc262b17d094bce3c967d67c89403b66971d55da281ca76fcb837a381d9`，所列 65 檔共 15,820,354 bytes，逐檔核對通過。保留可編輯原檔、講稿與工具，匯出可重做。此處已讀頁序、文字與備註文件，投影、動畫與實講仍待驗。
+
+### 簡報逐頁
+
+| v6 可見頁 | Claude 要處理的內容 |
+| --- | --- |
+| 2、各章轉場 | 依實際播放順序改 Agenda，保留三段研究的獨立轉場。正篇 23 頁、致謝與問答 2 頁、附錄 31 頁，另有 3 張隱藏。換序後同步頁腳、備註與跳頁，檢查隱藏頁殘留的舊頁碼。 |
+| 9–11 工作台與影片 | 90 秒片頭標錄製版本、預錄與 B1。交接時正式 pin 為 `9031c2cc`，錄影前再查 pin。若用 [#963](https://github.com/Polalalabear/amidst/pull/963) 候選，另標實際提交。A4 是標題換行修正。B4 可放附錄，同段錯鎖 36.19%（76/210）→ 19.52%（41/210），跟對 30.96%（61/197）→ 31.47%（62/197），可見無框 33.50%（66/197）→ 50.76%（100/197）。標明合成可見代理，說明暫緩接手的代價。 |
+| 12–13 正解與評分 | v6 已有兩頁，保留。講稿說明劇本指定目標，模擬器記錄逐格可見鏡頭與身體框，預測固定後才對照。補框中心／IoU 判準與 B4 可見代理的例外，見下方評分稿。跟對、可見錯人／錯鏡與失聯除以 5,450，盲區誤鎖除以 1,608，全片錯鎖除以 7,058。錯誤一律顯示百分比及分子／分母，秒數留在資料表。 |
+| 20–22、49、52–54 研究三與結論 | 刪除 notes §5、README 和講稿的「等 #995 校正」。校正的是本機同名 ZIP，#946 有效分數沿用。依[同批比較表](../../report/data/cross_model_tracking.csv)篩 B1、全量實測、τ＝0.2 校準＋DT，四組並列。Qwen 跟對 78.50%（4,278/5,450）、全片錯鎖 9.51%（671/7,058）、盲區誤鎖 16.48%（265/1,608）。相對 B1 盲區少 19.96 個百分點，另外兩項差值區間含零。第 53 頁分開直接接入、校準與加空間先驗，舊 3B／7B、160 對先導保留原標示。2.56 秒是 E 組回答中位延遲。 |
+| 48、51、55–56 答辯 | 917 格是已有正確觀測的失敗子集。失聯 480、錯鏡 308、錯人 129 是結果分類。門檻與排名的原因須另引決策紀錄，先複核 [#957](https://github.com/Polalalabear/amidst/pull/957) 配對與重現。oracle-full 75.72% 限指定條件。看片量減少與真人節時分開，#955 未收齊前節時留 UNKNOWN。 |
+
+建議第 20 頁放四組精簡對照，保留第 52、54 頁完整表和收官卡供問答。請使用者決定是否調入正篇、七處動畫及 PDF 匯出方式。提交前核對 #946、#930、#951、#957、#958 的實際審查狀態，來源仍在 Draft 就標固定提交與限制。
+
+### 紙本與實驗紀錄
+
+1. **主報告**。由 `report/paper/build_paper.py` 和 `make_figures.py` 更新摘要、方法、第四章研究三比較與第五章結論。保留 §4.7／4.7.4 的 E8／E8b 原分母。新增同批 28 段結果、區間、錯鎖秒與百分比、失聯代價，另列 B4 個案。用[資料入口](../../report/data/README.md)的 CSV／JSON 讀值，缺值標 UNKNOWN。附錄三補來源定位，附錄四按 `evidence_index.csv` 和清理總帳核對可重建性。重產 DOCX、LaTeX、PDF，檢查目錄、圖表、引用與封面欄位。
+2. **追蹤論文**。交 [#923](https://github.com/Polalalabear/amidst/pull/923) 原作者核改 `report/tracker/`。N1 重現命令明列 `--report`，N3 的 60.83% 歸到實答零延遲，D2 容許錯誤增加時須核對新增跟對秒至少為新增錯誤秒兩倍。同步摘要、版本表頭、README 與 PDF。核對 oracle 53.85%／oracle-full 75.72% 次序，保留凍結原文與勘誤來源。
+3. **實驗紀錄**。核對 `report/experiment-record/amidst_experiment_record.tex` S53 仍指 WP5 v3.1 WARN 先導，舊 v1 備援延遲不可混入。更新異動章節、來源索引與 PDF。歷史資料包維持原版，海報待數字定稿再同步。
+
+### 交付包驗收
+
+- [ ] v6 原件收進 `versions/v6/` 並保留舊版。由 `tools/` 更新產生與匯出流程，`current/` 只指 v7 的 PPTX、講稿、notes、PDF 和影片入口。影片另附可離線播放的檔案及備援圖。PDF 尚缺時明列待補，勿沿用舊 PDF。
+- [ ] 更新 README、CHANGELOG、工具交接與來源表。記錄生成方式、固定提交、是否已審及版本差異。以[來源索引](../../report/data/cross_model_sources.json)連回 20 份來源，收錄比較表及證據 JSON，避免複製原始回件、GT、金鑰或虛擬環境。紙本成品另列版本。
+- [ ] 最後重算 MANIFEST，從乾淨目錄核對雜湊、相對連結、影片、字型、分頁與講稿。驗 12 分鐘含影片、另 8 分鐘問答。無頭匯出可用時先做，PowerPoint 目視與實講獨立簽收。交付一個版本包，保留原始底稿。
+
+### 清理交接
+
+[總帳 §3.9](https://github.com/Polalalabear/amidst/blob/a709b8959d0c28203c1f04e606d9adf8c22bc6fd/docs/index/CLEANUP_LEDGER.md)已登記本批 8 個副本、3 個工作目錄清完，保留檔雜湊相符。D521 另案已合併。勿重跑舊清理命令。
+
+| 待 Claude 確認 | 放行前要看到什麼 |
+| --- | --- |
+| A4/B4 三處 QA 暫存 | #963 審查完成，原補丁可重建。只評估總帳列出的三處 runtime／base。保留畫面、收據、比較源碼與共用環境。 |
+| Colab 解壓副本 | 研究維護者驗證兩個輸入 ZIP 可在乾淨目錄重建 161／1,793 個成員，並替換所有直接讀取解壓路徑的流程。保留 ZIP、筆記本、唯一回件及失敗診斷。 |
+| Phase 1 第二批 | 依 #996 從 `data/` 的 195 檔盤點起，另核 `human_review/`、舊模組與引用。先列逐路徑依賴、重建方法、保留位置和風險。原始素材、唯一研究證據、封存、GT、人工回件、正式 pin 與 #955 不動。 |
+| 舊版簡報與文件 | v7 驗收後核對下載底稿、舊匯出和版本包雜湊，保留可編輯來源。#918／#935／#945／#987／#915 逐案決定整合或結案。合入 #954 時保留 main §9，核正 D521 執行者，批次更新進度索引與 #996 後續交接。 |
+
+以上待確認項目尚無新增刪除授權。先回報清單，由使用者決定。後續改程式或數字時，同步檢查本入口、講稿、紙本、來源索引和交付包，變動或無影響都在對應 PR 說明。
+
+## 舊逐頁稿與查證來源
+
+以下頁碼、配速與匯出命令對應早期網頁版。只供查證，v7 沿用上方 PPTX 資料包。
+
+**舊稿可查[本日優先上版頁](ORAL_DEFENSE_REVISION_20261205.md#本日優先上版頁)與[12 月 5 日全日小結](Q1Q5_RESEARCH_ACCEPTANCE_20261205.md#12-月-5-日全日小結)。** 當時照 [12 分鐘逐頁修訂稿](ORAL_DEFENSE_REVISION_20261205.md) 的 P01–P17 與 A1–A12 上版。正篇 610 秒含 90 秒 Demo，另留設備與轉場 90 秒、餘裕 20 秒，問答獨立 8 分鐘。優先核對 P03／P15 分母與 B1→OpenAI 的兩項指標、P06／A1 的候選量與真人口徑，以及 P12–P13 的事件和逐格分解。 [簡報工作 #907](https://github.com/Polalalabear/amidst/issues/907) · [導覽 #975](https://github.com/Polalalabear/amidst/issues/975)
 
 #986 另有一份 12 分鐘 v3 口試提案，待審核，可供 Claude 比對。 [#987 的固定提案](https://github.com/Polalalabear/amidst/blob/f56503cdd8cb0bc38c2f51fbd2a0736972417ac6/docs/agents/ORAL_SLIDES_V3_REVISION_PROPOSAL_20261205.md)
 
@@ -10,7 +57,7 @@
 
 要接續功能修正、正式複驗或研究缺口，從 [Q1–Q5 驗收後續交接](Q1Q5_FOLLOW_UP.md)查接工順序、責任與完成條件。
 
-## 依製作順序
+## 早期網頁版製作順序
 
 1. **取 #918 的原版型。** 從固定 `b567e1db` 讀 `report/slides/slides/amidst-oral/`。原版為 15 分鐘、23 頁正篇＋A1–A10。用 #935 看 12 分鐘版的四轉場與配速，用 #944 逐頁稿定稿。舊 README 中更早的頁數為歷史描述。 [#918 原始 JSON](https://github.com/Polalalabear/amidst/blob/b567e1db781ff46f3f150bd5941e3fffcb274489/report/slides/slides/amidst-oral/content.json) · [#918 版型](https://github.com/Polalalabear/amidst/blob/b567e1db781ff46f3f150bd5941e3fffcb274489/report/slides/slides/amidst-oral/index.tsx) · [#935 12 分鐘藍圖](https://github.com/Polalalabear/amidst/blob/eb6f2821117e800881f60c29bc58d346d0ad1282/docs/agents/ORAL_SLIDES_12MIN_BLUEPRINT_20261205.md)
 2. **在簡報工作分支改來源。** 文字、講者備註、頁序和附錄修改 `amidst-oral/content.json`；版型或共用標示需要時同步 `index.tsx`、該 deck 樣式和匯出器。圖在 `report/figures/` 維護，再用既有建置同步到 deck `assets/`；A9 掉框／LOFO、A10 歷史 160 對同題沿用 #945。保留舊 `amidst-q1q5`、海報、書面報告和凍結原始資料的各自入口。匯出 HTML、PDF、PPTX 由來源重產。 [#945 A9 SVG](https://github.com/Polalalabear/amidst/blob/23b823f219c20607d4cfa682b069f451d3f77872/report/figures/fig_robustness_lofo_compact.svg) · [#945 A10 SVG](https://github.com/Polalalabear/amidst/blob/23b823f219c20607d4cfa682b069f451d3f77872/report/figures/fig_vlm_4way_calibration.svg)

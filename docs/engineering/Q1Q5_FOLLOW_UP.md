@@ -15,7 +15,7 @@
 | E6 分母與 E8 同名輸入｜評估維護者、Claude 先審規則。[Draft #974](https://github.com/Polalalabear/amidst/pull/974) · [#982](https://github.com/Polalalabear/amidst/issues/982) | 先決定 E6 的缺值／離場口徑和 E8 的合法替換條件，再用合成缺值、相同副本、衝突副本及反序輸入驗證。若需查既有結果，以唯讀差異收據列來源 SHA、分母與影響，任何複評另存版本。歷史輸入與結果維持原件。 |
 | Q1–Q3 真人計時｜#955 評估維護者、主持人與兩位獨立標註者。[Draft #961](https://github.com/Polalalabear/amidst/pull/961) · [#955](https://github.com/Polalalabear/amidst/issues/955) | 依 #961 的評估文件核對固定隔離候選、候選提交與各題錄製，收齊四份匿名計時和兩份盲標 JSON 後凍結答案簿。交付首正順位、漏查率、用時、分母與技術無效件。完成只涵蓋既有合成錄影的真人操作，真實場域另驗。 |
 | 回件與研究資料｜各實驗維護者。[#995](https://github.com/Polalalabear/amidst/issues/995) | 從[資料入口](../../report/data/README.md)重建比較表。補跑時分開封存每批原件，逐一核對 ZIP、解壓內容、配對 ID、原始狀態和證據來源，再更新索引、表格與受影響的口試頁。 |
-| 清理複核｜使用者決定是否執行。[#977 實際紀錄](https://github.com/Polalalabear/amidst/issues/977#issuecomment-7449750251) | D521 已移除 11 項 LOCAL，2 個 Git 路徑見 [#994](https://github.com/Polalalabear/amidst/pull/994)。#995 另核對新版回件和重複副本。實際移除後才回填[整理總帳](https://github.com/Polalalabear/amidst/pull/954)與受影響的入口。 |
+| 清理複核｜使用者決定是否執行。[#977 實際紀錄](https://github.com/Polalalabear/amidst/issues/977#issuecomment-7449750251) | D521 已移除 11 項 LOCAL，2 個 Git 路徑見 [#994](https://github.com/Polalalabear/amidst/pull/994)。#994 已合併。#995 已核對 8 個副本、3 個工作目錄清完。[整理總帳](https://github.com/Polalalabear/amidst/pull/954)與[口試、紙本及後續清理交接](CLAUDE_SLIDES_START_HERE.md)已更新。 |
 | 研究與全專案盤點｜#944 維護者統整，各功能 owner 補收據。[Draft #944](https://github.com/Polalalabear/amidst/pull/944) · [#967](https://github.com/Polalalabear/amidst/issues/967) | 從 [六項驗收](Q1Q5_RESEARCH_ACCEPTANCE_20261205.md#六項驗收)與[既有盤點](REPOSITORY_AUDIT_20261205.md#先看會影響驗收的缺口)認領缺口。新版 Q1–Q5、D79 正式窗、LIVE A/B、同條件模型對照及未見場景各依原工作線驗收。用固定輸入、提交、分母與具名收據更新相應研究頁，尚缺的證據照列。 |
 
 ## 改動後同步文件
