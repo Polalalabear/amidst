@@ -61,6 +61,30 @@ def collect_runs(run_roots, cases):
     return runs
 
 
+def completeness_gate(cid, a_log, dps):
+    """Refuse to score a case whose decision windows lack explicit GT fields (REVIEW_REQUIRED, prereg 3.1-3.2).
+
+    A missing ``present``/``gt_visible`` used to be read as not-present/not-visible, which shrinks follow-rate denominators
+    while the frozen decision point still counts in C3. Contradictory labels are reported by check_offline_scoring_inputs.py only;
+    complete data scores exactly as before.
+    """
+    from check_e6_data_separation import _extract_gt_ticks_by_index
+    from check_offline_scoring_inputs import e6_window_findings
+    errors = []
+    ticks = _extract_gt_ticks_by_index(a_log, cid, errors)
+    if ticks is None:
+        raise SystemExit(f'REVIEW_REQUIRED {cid}: GT ticks unreadable; affected scores UNKNOWN, frozen points kept ({errors})')
+    bad = {}
+    for d in dps:
+        found = [f for f in e6_window_findings(ticks, d['tick'], a_log.get('actor_id'))
+                 if f['code'] != 'CONTRADICTORY_PRESENT_GT_VISIBLE']
+        if found:
+            bad[d['dp_id']] = sorted({f['code'] for f in found})
+    if bad:
+        raise SystemExit(f'REVIEW_REQUIRED {cid}: incomplete GT fields at frozen decision points {json.dumps(bad, sort_keys=True)}; '
+                         'affected scores UNKNOWN and not published, frozen decision points all kept')
+
+
 def window_ticks(classes, tick):
     out = []
     for k in range(tick, tick + WINDOW_TICKS):
@@ -82,6 +106,7 @@ def score(frozen, gt_root, run_roots, S, run_scores, groups):
             raise SystemExit('GT_PIN_MISMATCH ' + cid)
         a_log = json.loads(raw)
         dps = c['actual_decision_points']
+        completeness_gate(cid, a_log, dps)
         case = {'case_id': cid, 'decision_points': [{'tick': d['tick'], 'type': d['type'], 'timestamp_us': d['tick'] * TICK_US,
                                                       'evaluation_window_us': [d['tick'] * TICK_US, (d['tick'] + WINDOW_TICKS) * TICK_US]}
                                                      for d in dps]}

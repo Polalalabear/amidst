@@ -80,12 +80,17 @@ def load_checkpoints(runs) -> tuple[list[dict], dict[str, dict]]:
     """-> (part-1 records, {group: part-2 result}) from one or more run folders (each round's zip, or one merged folder).
 
     A later round's zip also carries the earlier rounds' checkpoints (package_run copies the whole checkpoints/ folder), so groups are
-    de-duplicated by checkpoint file name (``<party>__<mode>.json``); the last run given wins.
+    de-duplicated by checkpoint file name (``<party>__<mode>.json``); identical copies collapse to one; same-name files with different bytes are refused (CONFLICTING_BYTES).
     """
     runs = [Path(r) for r in (runs if isinstance(runs, (list, tuple)) else [runs])]
-    files = {}
+    files, digests = {}, {}
     for run in runs:
         for f in iter_checkpoint_files(run):
+            digest = hashlib.sha256(f.read_bytes()).hexdigest()
+            if f.name in digests and digests[f.name] != digest:
+                raise SystemExit(f'CONFLICTING_BYTES {f.name}: same name, different content; authority is the pinned MANIFEST.sha256 '
+                                 'of the matching run, otherwise UNKNOWN (see E8_REPRO_20261128.md)')
+            digests[f.name] = digest
             files[f.name] = f
     if not files:
         raise SystemExit(f'NO_CHECKPOINTS in {[str(r) for r in runs]}')

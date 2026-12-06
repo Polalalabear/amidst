@@ -36,6 +36,9 @@ def e6_window_findings(ticks: dict, start: int, target_id: str) -> list[dict]:
             visible = target['gt_visible']
             if not isinstance(visible, list) or any(not isinstance(c, str) or not c.strip() for c in visible):
                 findings.append({'tick': tick, 'code': 'INVALID_GT_VISIBLE'})
+            elif target.get('present') is False and visible:
+                # prereg truth table: a not-present target cannot be visible on any camera
+                findings.append({'tick': tick, 'code': 'CONTRADICTORY_PRESENT_GT_VISIBLE'})
     return findings
 
 
