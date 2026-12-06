@@ -4,7 +4,9 @@
 
 ## 接工順序與完成條件
 
-先看[組合驗收](REPOSITORY_AUDIT_20261205.md#工具列與時間軸組合驗收)。#963 與 #919 各自回原 PR，兩者的整合收據只適用於指定組合。若要升級正式 8785，先固定可交付的提交，依[換版流程](https://github.com/Polalalabear/amidst/blob/fa1ba71b7cc673557823c1daf559822e9c01cf32/docs/operations/DEMO_8785_PIN.md#2-換-pin-流程)重驗。停機前須確認收據至少還有一小時有效、可快轉、依賴齊備且磁碟至少 8 GiB。取得使用者核准才切換，換後重驗並核對字幕。#955 維持原環境。
+**新對話先讀。** [逐案負責人、進度與預計產出](https://github.com/Polalalabear/amidst/issues/995#issuecomment-7450297364)按交付線整理，認領以 #93 和各 issue 最新留言為準。D522 已完成正式冒煙。保持正式服務及 #955 原狀。先核 Claude 的簡報與審查進度，補研究引用和驗收缺口，再安排主線整合及清理。#961／#962 由原對話等審查。分支一次一位寫入，變更後同步問題、PR、原冊、索引和簡報入口。未獲另行授權，不合併、刪移、換 pin 或開付費實驗。
+
+D522 已啟用[受驗組合](REPOSITORY_AUDIT_20261205.md#工具列與時間軸組合驗收)。先查[正式 pin](https://github.com/Polalalabear/amidst/blob/b18bdc7b511ab5068385e91be1cbbbeabcc2713c/docs/operations/DEMO_8785_PIN.md#1-目前-pin)和[啟動後冒煙](https://github.com/Polalalabear/amidst/issues/998#issuecomment-7452892399)。本機正式樹與遠端 main 各有不同提交，勿直接 pull、重設或將本機 main 推回遠端。後續換版要先驗可快轉與完整物件，換提交就重新驗收。#955 維持原環境。
 
 本輪 #954 已整合交接登記與 D521 收據。#963 的 Q2 測試已修，仍須原審查者驗收。#961／#962 保留原分工。研究勘誤和紙本請從[口試入口](CLAUDE_SLIDES_START_HERE.md#製作時請套用的勘誤)查最新版。
 
@@ -14,7 +16,7 @@
 
 | 工作與責任 | 下一步與完成條件 |
 | --- | --- |
-| 預錄展示與畫面來源｜Demo 維護者、Claude 審查。[Draft #963](https://github.com/Polalalabear/amidst/pull/963) · [#980](https://github.com/Polalalabear/amidst/issues/980) | D518 已完成正式啟用與冒煙，收據見 [#991](https://github.com/Polalalabear/amidst/issues/991#issuecomment-7442244794)。 審查時核對 [#990 隔離驗收](https://github.com/Polalalabear/amidst/issues/990#issuecomment-7441971393) 的跨錄製晚到影格、Event Viewer 同網址重建及來源 `frame_ref`／時鐘。 未來換版仍依 [8785 權威 pin](https://github.com/Polalalabear/amidst/blob/main/docs/operations/DEMO_8785_PIN.md#2-換-pin-流程)在同一候選跑 gate，經使用者核准後換 pin 並記啟動後冒煙。 #955 使用原固定計時候選。 |
+| 預錄展示與畫面來源｜Demo 維護者、Claude 審查。[Draft #963](https://github.com/Polalalabear/amidst/pull/963) · [#980](https://github.com/Polalalabear/amidst/issues/980) | D522 已完成正式啟用與冒煙，收據見 [#998](https://github.com/Polalalabear/amidst/issues/998#issuecomment-7452892399)。 審查時核對 [#960 組合收據](https://github.com/Polalalabear/amidst/issues/960#issuecomment-7452037396)與正式播放的來源影格、時鐘及點選。 未來換版仍依 [8785 權威 pin](https://github.com/Polalalabear/amidst/blob/b18bdc7b511ab5068385e91be1cbbbeabcc2713c/docs/operations/DEMO_8785_PIN.md#2-換-pin-流程)在同一候選跑 gate，經使用者核准後換 pin 並記啟動後冒煙。 #955 使用原固定計時候選。 |
 | ApiGuard 共用帳本｜帳本維護者、Claude 先審設計。[Draft #976](https://github.com/Polalalabear/amidst/pull/976) · [#981](https://github.com/Polalalabear/amidst/issues/981) | 先確認原子保留、結算與中斷回收的責任。審查後用獨立程序、共用帳本與假 transport 重跑，原本六項預期失敗改為通過。驗證共用總額受限，只有證實未送出或取得結算依據才回收差額，狀態不明時保留上界。正式機制完成前，共用額度依 G7 手冊循序送出。 |
 | E6 分母與 E8 同名輸入｜評估維護者、Claude 先審規則。[Draft #974](https://github.com/Polalalabear/amidst/pull/974) · [#982](https://github.com/Polalalabear/amidst/issues/982) | 先決定 E6 的缺值／離場口徑和 E8 的合法替換條件，再用合成缺值、相同副本、衝突副本及反序輸入驗證。若需查既有結果，以唯讀差異收據列來源 SHA、分母與影響，任何複評另存版本。歷史輸入與結果維持原件。 |
 | Q1–Q3 真人計時｜#955 評估維護者、主持人與兩位獨立標註者。[Draft #961](https://github.com/Polalalabear/amidst/pull/961) · [#955](https://github.com/Polalalabear/amidst/issues/955) | 依 #961 的評估文件核對固定隔離候選、候選提交與各題錄製，收齊四份匿名計時和兩份盲標 JSON 後凍結答案簿。交付首正順位、漏查率、用時、分母與技術無效件。真人試跑限固定合成錄影，真實場域不在本輪範圍。 |

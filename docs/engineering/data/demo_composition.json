@@ -1,5 +1,5 @@
 {
-  "scope": "isolated acceptance only",
+  "scope": "D522 approved local 8785 deployment",
   "repository": "Polalalabear/amidst",
   "pr_963": "fa1ba71b7cc673557823c1daf559822e9c01cf32",
   "pr_919": "9fe92c8d962642e392efac8797620c80ce993666",
@@ -15,5 +15,6 @@
     "frontend/workbench-v2/ui-shell.mjs",
     "frontend/workbench-v2/ui.css",
     "tests/browser/ui-redesign/camera-timeline-input.mjs"
-  ]
+  ],
+  "deployment_issue": 998
 }
