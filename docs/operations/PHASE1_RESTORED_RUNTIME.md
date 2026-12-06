@@ -12,7 +12,7 @@ branch `phase1/finalization-sprint`，恢復起點
 為準。** 本頁記錄恢復方法與實際重新運行結果；pytest、scope regeneration、primary inference、
 evaluation 與 reproduction 的精確證據以新 receipt 為準。歷史 PASS 不代替本次驗證。
 下一段研究實作見 [release handoff](PHASE1_RESEARCH_RELEASE_HANDOFF.md) 與
-[next-chat prompt](PHASE1_NEXT_CHAT_PROMPT.md)，使用本頁的持久路徑。
+[next-chat prompt](https://github.com/Polalalabear/amidst/blob/3d012ff9/docs/operations/PHASE1_NEXT_CHAT_PROMPT.md)，使用本頁的持久路徑。
 
 ## 已確認的恢復 / Confirmed restoration
 
