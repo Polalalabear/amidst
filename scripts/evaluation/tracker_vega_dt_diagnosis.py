@@ -5,7 +5,6 @@ import argparse
 import hashlib
 import json
 import math
-import subprocess
 import sys
 from collections import Counter
 from dataclasses import asdict, replace
@@ -25,6 +24,11 @@ VEGA_REPORT = "report/tracker/data/calibrated-open-vlm-vega-u"
 OPENAI_REPORT = "report/tracker/data/dt-softprior-pilot"
 VEGA_SCRIPT = "scripts/evaluation/tracker_calibrated_open_vlm.py"
 OPENAI_SCRIPT = "scripts/evaluation/tracker_dt_softprior_pilot.py"
+VEGA_SUMMARY = f"{VEGA_REPORT}/summary.json"
+OPENAI_SUMMARY = f"{OPENAI_REPORT}/summary.json"
+VEGA_ANSWERS = f"{VEGA_REPORT}/vega_full_answers.jsonl"
+VEGA_SUMMARY_SHA = "30b196f05cf27186a16e664462742915f2401d1f3f309fd1e666d0131bc48aed"
+OPENAI_SUMMARY_SHA = "7df33b10fa43ed1792abb218005d1cc9437dff2272756c73c71247782994bc38"
 ARMS = {
     "raw": "raw-tau0.2",
     "calibrated": "calibrated-tau0.2",
@@ -43,25 +47,32 @@ def verify(actual, expected, name):
         raise ValueError(f"{name} differs from the frozen receipt")
 
 
-def git_bytes(commit, path):
-    return subprocess.check_output(["git", "show", f"{commit}:{path}"], cwd=ROOT)
+def pinned_bytes(pins, commit, path, digest):
+    source = f"{commit}:{path}"
+    try:
+        raw = (pins / path).read_bytes()
+    except FileNotFoundError as exc:
+        raise FileNotFoundError(f"Missing frozen input {source} under --pins {pins}") from exc
+    verify(sha(raw), digest, source)
+    return raw
 
 
-def frozen_module(commit, path, digest):
-    raw = git_bytes(commit, path)
-    verify(sha(raw), digest, path)
+def load_frozen_sources(pins):
+    vega = json.loads(pinned_bytes(pins, VEGA, VEGA_SUMMARY, VEGA_SUMMARY_SHA))
+    openai = json.loads(pinned_bytes(pins, OPENAI, OPENAI_SUMMARY, OPENAI_SUMMARY_SHA))
+    vega_script = pinned_bytes(pins, VEGA, VEGA_SCRIPT, vega["code_sha256"][VEGA_SCRIPT])
+    openai_script = pinned_bytes(pins, OPENAI, OPENAI_SCRIPT, openai["inputs_sha256"][OPENAI_SCRIPT])
+    answers = pinned_bytes(pins, VEGA, VEGA_ANSWERS, vega["inputs"]["answers"]["sha256"])
+    return vega, openai, vega_script, openai_script, answers
+
+
+def frozen_module(path, raw):
     name = Path(path).stem
     module = ModuleType(name)
     module.__file__ = str(ROOT / path)
     sys.modules[name] = module
     exec(compile(raw, module.__file__, "exec"), module.__dict__)
     return module
-
-
-def exact_summary(commit, path, digest):
-    raw = git_bytes(commit, f"{path}/summary.json")
-    verify(sha(raw), digest, f"{commit}:summary.json")
-    return json.loads(raw)
 
 
 class TraceMixin:
@@ -176,7 +187,7 @@ def replay_reid(vega, evidence):
     return reid
 
 
-def vega_replay(vega, frozen, evidence, inp, reid):
+def vega_replay(vega, frozen, answer_bytes, evidence, inp, reid):
     dt_graph = vega.read_pinned(vega.DT_GRAPH, vega.DT_GRAPH_SHA)
     options = dict(
         hops=vega.camera_hops(json.loads(dt_graph)),
@@ -189,9 +200,7 @@ def vega_replay(vega, frozen, evidence, inp, reid):
     verify(Counter(pair["set"] for pair in pair_doc["pairs"]), vega.EXPECTED_PAIRS, "pair counts")
     pairs_e = [pair for pair in pair_doc["pairs"] if pair["set"] == "E"]
     pairs_k = [pair for pair in pair_doc["pairs"] if pair["set"] == "K"]
-    raw = git_bytes(VEGA, f"{VEGA_REPORT}/vega_full_answers.jsonl")
-    verify(sha(raw), frozen["inputs"]["answers"]["sha256"], "Vega answers")
-    answers = vega.parse_answers(raw, "vega-u")
+    answers = vega.parse_answers(answer_bytes, "vega-u")
     verify(set(answers), {p["pair_id"] for p in pair_doc["pairs"]}, "Vega answer IDs")
     for pair in pair_doc["pairs"]:
         verify(pair["family"], inp["cases"][pair["case_id"]]["family"], "pair family")
@@ -403,25 +412,23 @@ def summarize(classes, metrics, scorer, inputs, runs):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pins", type=Path, required=True, help="Directory of the five frozen source files")
     parser.add_argument("--evidence-root", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    frozen, openai_frozen, vega_script, openai_script, answer_bytes = load_frozen_sources(args.pins)
     evidence = args.evidence_root.resolve()
-    vega_sha = "30b196f05cf27186a16e664462742915f2401d1f3f309fd1e666d0131bc48aed"
-    openai_sha = "7df33b10fa43ed1792abb218005d1cc9437dff2272756c73c71247782994bc38"
-    frozen = exact_summary(VEGA, VEGA_REPORT, vega_sha)
-    openai_frozen = exact_summary(OPENAI, OPENAI_REPORT, openai_sha)
     for path, digest in frozen["code_sha256"].items():
         if path != VEGA_SCRIPT:
             verify(sha((ROOT / path).read_bytes()), digest, path)
-    vega = frozen_module(VEGA, VEGA_SCRIPT, frozen["code_sha256"][VEGA_SCRIPT])
-    pilot = frozen_module(OPENAI, OPENAI_SCRIPT, openai_frozen["inputs_sha256"][OPENAI_SCRIPT])
+    vega = frozen_module(VEGA_SCRIPT, vega_script)
+    pilot = frozen_module(OPENAI_SCRIPT, openai_script)
     inp = n1.load(n1.Pack(evidence / "e8-pack-20261128/pack"))
     verify(len(inp["cases"]), frozen["segments"], "segments")
     verify(sum(len(rows) for rows in inp["ticks"].values()), frozen["ticks"], "ticks")
     verify(sorted({m["family"] for m in inp["cases"].values()}), frozen["families"], "families")
     reid = replay_reid(vega, evidence)
-    vega_runs, choices = vega_replay(vega, frozen, evidence, inp, reid)
+    vega_runs, choices = vega_replay(vega, frozen, answer_bytes, evidence, inp, reid)
     dt_graph = json.loads(vega.read_pinned(vega.DT_GRAPH, vega.DT_GRAPH_SHA))
     runs = {**vega_runs, **openai_replay(pilot, openai_frozen, evidence, inp, reid, dt_graph)}
     print("Scoring fixed replay rows", flush=True)
@@ -434,8 +441,8 @@ def main():
         "inference_calls": 0,
         "identity": "UNCONFIRMED",
         "sources": {
-            "vega_commit_and_summary_sha256": [VEGA, vega_sha],
-            "openai_commit_and_summary_sha256": [OPENAI, openai_sha],
+            "vega_commit_and_summary_sha256": [VEGA, VEGA_SUMMARY_SHA],
+            "openai_commit_and_summary_sha256": [OPENAI, OPENAI_SUMMARY_SHA],
             "vega_inputs": frozen["inputs"],
             "scoring": frozen["scoring"]["sources"],
         },
