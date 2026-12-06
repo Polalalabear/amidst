@@ -3,7 +3,7 @@
 
   run_vision_agent.py dry-run  [--k 3] [--models terra,sol] [--arms vision,text]   # estimate only, no network, no key
   run_vision_agent.py oracle                                                       # perfect-agent upper bounds (GT, scoring side)
-  run_vision_agent.py call --model terra --arm vision --k 3 [--limit-ticks N]      # PAID, through ApiGuard (caller=vision_agent)
+  The paid ``call`` subcommand is suspended by D520 operating policy (see docs/operations/PAID_API_G7_20261120.md).
   run_vision_agent.py score                                                        # replay every answer table, both time modes
 
 GT is read only through ``gt_scoring_r004`` (scoring side and the oracle upper bound). The request builder never touches it:
