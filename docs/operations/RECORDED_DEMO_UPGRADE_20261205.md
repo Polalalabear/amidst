@@ -9,6 +9,17 @@
 
 研究對照使用 [N3-L #890](https://github.com/Polalalabear/amidst/pull/890) 的 N5 實答量測時序，及 [#951](https://github.com/Polalalabear/amidst/pull/951) `b740f506fb193aa53119eb19dd5daabb58f38652` 的低細節 `gpt-6.1-terra` 實答量測時序。#951 的兩組畫面使用已匯出的 `calibrated-tau0.2`、`calibrated-dt-tau0.2`。以 `b740f506` 重現整檔，因較新 `7451957d` 匯出的逐格結果一致，但檔頭的產生程式 SHA 改變，整檔雜湊不同。頁面標示實答資料屬於過去採集與離線閉迴路重播。所顯示的 `N1_JOINT` 是凍結列的追蹤器決策來源，維持身分 `UNCONFIRMED`。個別格只有在同一來源 JPEG 解碼完成後才一起更新圖像和框。顯示變化清單會記錄同鏡頭框的出現與消失。來源影格缺失另有狀態。#940 的縮放時序與 #941 新 Qwen 另有研究紀錄。
 
+## A4／B4 修正的隔離驗收（#993）
+
+這次對照固定 A4-1-8CAM 與 B4-1-8CAM，完整時段查詢「人物」，不指定顏色或手選起點。正式 8785 仍用 `9031c2cc`。研究三的 E6-S03 凍結重播另有入口，Qwen 全量與 917 格研究診斷也不作為 B4 的答案。
+
+重建產品預測時，分別以兩個乾淨 checkout 作為 `PRODUCT`，以含下列驗證工具的 checkout 作為 `TOOLS`。使用同一份已核准的八鏡頭 `ROOT_8CAM`，每組採獨立的新 `OUT` 目錄。第一步呼叫產品的查詢與追蹤流程，不啟動服務。第二步取該產品版本前端實際會顯示的鏡頭、追蹤狀態及框，輸出 `trace.json`。完成預測並凍結雜湊後再比對獨立的評分資料。這項回放不啟動模型，也不會寫入錄製包、正式 pin 或計時環境。
+
+```bash
+PYTHONDONTWRITEBYTECODE=1 python3 "$TOOLS/scripts/evaluation/recorded_replay/predict.py" "$PRODUCT" "$ROOT_8CAM" "$OUT" --label B4-1
+node "$TOOLS/scripts/evaluation/recorded_replay/display.mjs" "$PRODUCT" "$OUT"
+```
+
 ## 啟動與複查
 
 在候選 checkout 使用既有 owned Python 環境。`AMIDST_DEMO_HOME` 指到 `local/data/demo-owned-v1`，`ROOT_8CAM` 指到 `local/data/r004-4actor-natural-walk-eightcam-20261114/bundle/safe`，`AMIDST_ARTIFACTS` 指到輸入共用的 `local/evidence`。候選 QA 以 loopback 隨機埠啟動，執行狀態隔離於候選 checkout 的 `local/evidence`。
