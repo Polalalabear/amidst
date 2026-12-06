@@ -86,7 +86,7 @@ Claude 接手先讀這一節，再按下方來源查證。沿用 [#907](https://
 
 ## Demo 播放與驗收狀態
 
-**P06 開錄前先選版本。** 沿用舊影片就保留當時字幕。要展示 A4 標題穩定及 B4 少錯鎖 7 秒，先看[候選驗收與限制](REPOSITORY_AUDIT_20261205.md#本輪修正驗收)，換版後再錄。候選 `da0133e5` 預設 B1 連播已驗。開研究重播時，1280 寬仍有工具列位移，1440 寬本輪穩定。若要點時間軸進盲區，等滑鼠命中回歸通過再拍。[#919](https://github.com/Polalalabear/amidst/pull/919) 是另一份修改。研究三比較表可獨立引用，不能由播放畫面推定正在跑該模型。
+**P06 開錄前先選版本。** 舊影片沿用當時字幕。正式 8785 仍是 `9031c2cc`。新版展示先核對[組合驗收](REPOSITORY_AUDIT_20261205.md#工具列與時間軸組合驗收)。#963 `fa1ba71b` 修 A4 研究工具列，#919 `9fe92c8d` 修點選、拖曳與鍵盤。兩項同時出現在隔離版 `db0daddc`。錄影可用 B4 的 1.1 秒盲區和 28.8 秒 101 教室核對紅線。時間軸只改播放定位，不能把錯鎖下降歸因於它。正式換版後再核對畫面、版本和字幕。
 
 - **正式 8785｜12 月 6 日 D518。** 使用者核准啟用後，正式 8785 的無頭瀏覽器套件 21/21（含 G1），規則請求 8/8 HTTP 200。預設為預錄 B1 `RULE_ONLY`，可查六個 run，A4-1／B4-1 的 8CAM 就緒。新錄 P06 前比對實際操作版本、錄製、時鐘和 `frame_ref`，字幕跟當次錄製走。 [正式啟用與冒煙 #991](https://github.com/Polalalabear/amidst/issues/991#issuecomment-7442244794) · [D518 權威 pin](https://github.com/Polalalabear/amidst/blob/c9516b217f3bf5b69c91f9de2653434d69117b72/docs/operations/DEMO_8785_PIN.md#1-目前-pin)
 - **隔離驗收與真人計時。** #990 在切換前驗 `9031c2cc` 的正式 gate 24/24 與附加檢查 14/14。#955 真人計時仍用原 `f8381a10` 的 54808，原版 gate 24/24 仍可回查。E6-S03 研究入口沿用 #951 的已收輸出。 [#990 隔離 gate](https://github.com/Polalalabear/amidst/issues/990#issuecomment-7441971393) · [#955 真人計時](https://github.com/Polalalabear/amidst/issues/955) · [舊候選操作文件](https://github.com/Polalalabear/amidst/blob/f8381a10b29126a69732560097c23c294e2bd85b/docs/operations/RECORDED_DEMO_UPGRADE_20261205.md) · [#971 歷史入口修正](https://github.com/Polalalabear/amidst/blob/8b07974c1b77dd489b06f784c1e2619ac8598976/docs/operations/recorded-demo/README.md)

@@ -154,13 +154,60 @@
 
 ## 本輪修正驗收
 
-**12 月 6 日隔離驗收。** [#963](https://github.com/Polalalabear/amidst/pull/963) 固定 `da0133e5`，從正式 `9031c2cc` 比較。首輪缺瀏覽器依賴，只補隔離副本後重跑原流程，24/24 通過。依同提交的 [§2](https://github.com/Polalalabear/amidst/blob/da0133e5201dd60cf4cf15273995e352155865b3/docs/operations/DEMO_8785_PIN.md#2-換-pin-流程) 可重跑。LOCAL `local/evidence/gate-963-da0133e5-20261206-r2/RESULT.txt` 一檔 2,809 bytes，SHA-256 `e87a3acff9e2e15df0853437f3e253e8738d44fa3908d2bc515987c43b047d9d`。本張收據限台灣時間 12/7 11:12:49 前預檢、12:12:49 前核准。正式服務未切換。完整收據與指令見 [#960](https://github.com/Polalalabear/amidst/issues/960#issuecomment-7451426984)。同目錄封存 406 檔、126,189,759 bytes，清單 SHA-256 `8e04aa4a1554add3e4b75f0ca8ba7b35035cf1bf121981b53816c1d9dc4e6c8b`。
+### 工具列與時間軸組合驗收
+
+**12 月 6 日，隔離組合 `db0daddc` 通過標準驗收 24/24、附加驗收 18/18。** 兩份修改各自推回原 PR，CI 各 6/6。正式 8785 仍為 `9031c2cc`，#955 未變更。組合只供驗收，沒有合入 main。開錄前先核對實際執行版本。
+
+| 修改與來源 | 如何複驗 | 結果 |
+|---|---|---|
+| [#963 工具列](https://github.com/Polalalabear/amidst/issues/960#issuecomment-7451895963) `fa1ba71b` | A4 開研究重播，比較進度提示出現與消失，切到 B4 | 1280、1360、1361、1440、1920 寬位移均 0 px。研究 27/27，預設 B1 9/9 |
+| [#919 時間軸](https://github.com/Polalalabear/amidst/issues/909#issuecomment-7451844397) `9fe92c8d` | B4 在 900、1440 寬點 1.1 秒，拖出列尾，再以鍵盤逐格 | 同組測點從 6/16 到 16/16 命中。1.1 秒落在盲區，28.8 秒對到 101 教室第 144 格，列尾為 42 秒 |
+
+首次組合 `d80f37b5` 的寬度規則違反既有桌面測試。改用共用間距後，保留原測試，從頭重驗 Workbench 649/649、Python 699/699、LIVE 157 通過及 2 項預期跳過。Q2 缺來源時同一錄製取幀為零，有來源可解碼。研究回放 15/15。B4 追蹤數字與下方同段比較一致，兩項介面修正沒有額外提升跟對率。
+
+LOCAL `local/evidence/gate-963-db0daddc-20261206/RESULT.txt` 一檔 2,811 bytes，SHA-256 `f2594bccdd43b4a3815cbc24bf16dc6d95134f130635bb14002f6faa3516f33b`。
+
+[兩輪完整收據與命令](https://github.com/Polalalabear/amidst/issues/960#issuecomment-7452037396)涵蓋失敗原因、補驗與未驗範圍。新版同目錄含清單 374 檔、122,927,075 bytes，373 項校驗通過。`SHA256SUMS` 的 SHA-256 為 `3404b33fecd92f27bad4361d274ace344cb76486659c2ef31390009cf238559f`。該提交的收據最晚須於台灣時間 12/7 12:03:36 預檢，13:03:36 到期。正式 checkout 尚未載入此組合。
+
+**如何重建同一份隔離程式。** 下載本頁同版的[組合清單](data/demo_composition.json)，把 `SPEC` 設為該檔的絕對路徑。只在獨立驗收副本執行，需 Git 與 jq。先讀兩份原 PR 的固定提交，再把 #919 相對來源的完整差異套到 #963。下列步驟只建暫用索引及本機驗收提交。任一步失敗就停止，不可沿用舊收據。
+
+```sh
+set -eu
+a=$(jq -r .pr_963 "$SPEC")
+b=$(jq -r .pr_919 "$SPEC")
+base=$(jq -r .patch_base "$SPEC")
+git fetch --no-tags origin "$a" "$b" "$base"
+scratch=$(mktemp -d "$(git rev-parse --absolute-git-dir)/qa.XXXXXX")
+git diff --binary --full-index --no-ext-diff --no-textconv "$base" "$b" > "$scratch/change.patch"
+(
+  export GIT_INDEX_FILE="$scratch/index"
+  git read-tree "$a"
+  git apply --cached --3way "$scratch/change.patch"
+  git diff --cached --check "$a"
+  tree=$(git write-tree)
+  test "$tree" = "$(jq -r .tree "$SPEC")"
+  export GIT_AUTHOR_NAME='Amidst QA' GIT_COMMITTER_NAME='Amidst QA'
+  export GIT_AUTHOR_EMAIL=qa@amidst.invalid GIT_COMMITTER_EMAIL=qa@amidst.invalid
+  export GIT_AUTHOR_DATE="$(jq -r .commit_time "$SPEC") +0000"
+  export GIT_COMMITTER_DATE="$GIT_AUTHOR_DATE"
+  id=$(git -c commit.gpgSign=false commit-tree "$tree" -p "$a" -m "$(jq -r .message "$SPEC")")
+  test "$id" = "$(jq -r .commit "$SPEC")"
+)
+test -z "$(git status --porcelain)"
+git switch --detach "$(jq -r .commit "$SPEC")"
+```
+
+在該副本依 `docs/operations/DEMO_8785_PIN.md` §2.1–2.2 備齊獨立依賴，指定新收據目錄與當前正式基準重跑。只做隔離驗收，到核准前停止。正式候選若是另一個提交，即使兩份差異都已納入，也要重驗。
+
+### 修正前的對照
+
+**12 月 6 日首輪隔離驗收。** [#963](https://github.com/Polalalabear/amidst/pull/963) 固定 `da0133e5`，從正式 `9031c2cc` 比較。首輪缺瀏覽器依賴，只補隔離副本後重跑原流程，24/24 通過。依同提交的 [§2](https://github.com/Polalalabear/amidst/blob/da0133e5201dd60cf4cf15273995e352155865b3/docs/operations/DEMO_8785_PIN.md#2-換-pin-流程) 可重跑。LOCAL `local/evidence/gate-963-da0133e5-20261206-r2/RESULT.txt` 一檔 2,809 bytes，SHA-256 `e87a3acff9e2e15df0853437f3e253e8738d44fa3908d2bc515987c43b047d9d`。本張收據限台灣時間 12/7 11:12:49 前預檢、12:12:49 前核准。正式服務未切換。完整收據與指令見 [#960](https://github.com/Polalalabear/amidst/issues/960#issuecomment-7451426984)。同目錄封存 406 檔、126,189,759 bytes，清單 SHA-256 `8e04aa4a1554add3e4b75f0ca8ba7b35035cf1bf121981b53816c1d9dc4e6c8b`。
 
 **附加驗收。** 純 B1 的 A4 兩次各 9/9。開研究重播後，1280 寬三次都出現工具列收縮、畫面上移 7.6875 px，標題仍單行。1440 寬未見位移。Q2 舊 A4 封存有來源可解碼，缺來源顯示 UNKNOWN 並解除等待。研究重播 15/15。LIVE 兩項跳過、Ollama 六項及正式啟用後冒煙仍未驗。正式 checkout 缺 Playwright，下次從該處複製依賴前須核齊。
 
 B4 同段 42 秒重驗。可見代理 197 格，跟對 61 → 62，無框 66 → 100。全片 210 格，錯鎖 76 → 41（15.2 秒、36.19% → 8.2 秒、19.52%）。可展示減少誤接的代價，仍有錯鎖。
 
-**點時間軸另有缺口。** 純候選、[#919 單獨及組合](https://github.com/Polalalabear/amidst/pull/919#issuecomment-7451311772) 各只命中 6/16 個測點。B4 在 1440／900 寬點 1.1 秒盲區，實落約 0.866／0.711 秒。需統一滑鼠與畫格座標，複驗短格、拖曳和鍵盤。連續播放與點選分開驗。重現見原案。LOCAL `local/evidence/colab-995/timeline-919-da0133e5/` 含清單 403,396 bytes，22 項校驗通過，`SHA256SUMS` 的 SHA-256 為 `6b1d2e4c7dd8b97f7623c20eab47274c4cb2461c458dca0f1dcd88280e7dcee0`。
+**修正前的時間軸。** 純候選、[#919 單獨及組合](https://github.com/Polalalabear/amidst/pull/919#issuecomment-7451311772) 各只命中 6/16 個測點。B4 在 1440／900 寬點 1.1 秒盲區，實落約 0.866／0.711 秒。需統一滑鼠與畫格座標，複驗短格、拖曳和鍵盤。連續播放與點選分開驗。重現見原案。LOCAL `local/evidence/colab-995/timeline-919-da0133e5/` 含清單 403,396 bytes，22 項校驗通過，`SHA256SUMS` 的 SHA-256 為 `6b1d2e4c7dd8b97f7623c20eab47274c4cb2461c458dca0f1dcd88280e7dcee0`。
 
 隔離更新工具的有效埠和設定來源另見 [#997](https://github.com/Polalalabear/amidst/issues/997) 與 [#974](https://github.com/Polalalabear/amidst/pull/974)。`8b4b2981` 統一解析生效參數與設定，23 項合成回歸通過。本次受測提交未含該修正。
 
