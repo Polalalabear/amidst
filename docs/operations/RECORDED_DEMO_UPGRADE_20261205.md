@@ -148,3 +148,9 @@ node --test frontend/workbench-v2/monitor-room-{view,model}.test.mjs \
 ```
 
 七項新增案例均已先重現再修正，含既有回歸共 44 項通過。含本修正的精確提交另於 [#990](https://github.com/Polalalabear/amidst/issues/990#issuecomment-7441971393) 跑正式 pin gate，再於 [#991](https://github.com/Polalalabear/amidst/issues/991) 冒煙驗證正式服務。
+
+### Q2 封存回查缺少可播放來源（#960）
+
+缺少可播放的來源時，Q2 仍須顯示封存決策和 `UNKNOWN` 提示，解除等待狀態，並通知畫面已就緒。這條路徑不得要求畫格、準備緩衝或預取。來源完整時仍須進入取幀流程。
+
+執行 `node --test frontend/workbench-v2/q2-view-unbound.test.mjs` 核對兩條路徑。測試替身直接保存行內樣式文字，因此以提交後的 `cssText` 已清空驗證暫時隱藏已解除。若只清掉等待標記而保留隱藏樣式，缺來源案例應失敗。實際瀏覽器顯示仍依候選驗收。
