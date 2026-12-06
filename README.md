@@ -137,6 +137,7 @@ PYTHONPATH=src uv run --offline --no-project \
 | --- | --- |
 | 工程規格、契約與程式入口 | [文件導覽](docs/README.md)、[程式碼與文件索引](docs/index/README.md) |
 | 正式預錄展示、操作與分支候選 | [8785 pin 手冊](docs/operations/DEMO_8785_PIN.md)、[Demo 與操作導覽](docs/README.md#demo-與操作) |
+| HTML 簡報開發 | 其他 HTML 簡報可參考[獨立講者控制台接用手冊](docs/operations/ORAL_SLIDES_PRESENTER_CONSOLE_20261206.md)。口試版已內建 Shift+P。 |
 | 口試簡報 v18.1 | [播放包與 PDF](report/slides/README.md)、[風格、大綱、Shift+P 與手動修改](docs/operations/ORAL_PRESENTATION.md) |
 | 報告、簡報入口與實驗數字 | [交付導覽](report/README.md)、[簡報版本與來源](docs/README.md#交付與歷史)、[數字來源表](report/data/number_sources.csv)、[N 系列報告](report/tracker/README.md) |
 | 本機來源、原始證據與雜湊 | [本機資料與證據導覽](docs/README.md#本機資料與證據) |

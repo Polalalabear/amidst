@@ -2,6 +2,8 @@
 
 **口試簡報 v18.1** · [使用與手動修改手冊](../operations/ORAL_PRESENTATION.md) · [下載播放包](../../report/slides/Amidst-oral-v18.1.zip) · [閱讀 PDF](../../report/slides/amidst_oral_slides.pdf) · [簡報檔案目錄](../../report/slides/README.md)
 
+其他 HTML 簡報可參考[獨立講者控制台接用手冊](../operations/ORAL_SLIDES_PRESENTER_CONSOLE_20261206.md)。口試版已內建 Shift+P。
+
 完整解壓後，用 Chrome 開 `index.html` 播放、按 Shift+P 開講者窗，或開 `editor.html` 修改。私人講稿只留本機。
 
 ## 執行入口
