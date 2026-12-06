@@ -65,12 +65,30 @@ Vega-U 在同一批 28 段探索性回放上，加入數位孿生（DT）軟先�
 
 ## 重現
 
-在可讀既有 LOCAL 輸入的獨立 clone 取得兩個固定 commit。腳本從 Git 物件取出固定版追蹤模組與回答，先核對雜湊再回放，不需要切換到別人的分支。輸出為 [逐段與逐 tick 收據](../../report/tracker/data/vega-dt-diagnosis/summary.json)，見 [輸入清單](../../report/tracker/data/vega-dt-diagnosis/MANIFEST.md)。
+在獨立 clone 準備 `PINS` 目錄。從兩個固定提交取得下列五個檔，保留原本的相對路徑。可從 GitHub 直接取檔，或沿用已備妥的同一份 pins。診斷腳本只讀 `--pins` 指定的本機目錄，先核對固定摘要的 SHA-256，再依摘要核對兩份追蹤模組與 Vega 回答。五檔通過後才載入固定模組並開始讀取原 LOCAL 研究證據。輸入及預期輸出見[資料清單](../../report/tracker/data/vega-dt-diagnosis/MANIFEST.md)。
 
 ```bash
-git fetch --no-tags origin 629533e14ea02f96d82ddfad4094d6a725020808 3c7c5d19bdb1851d87f58bbabb615a1c03c51224
-PYTHONPATH=src python scripts/evaluation/tracker_vega_dt_diagnosis.py \
-  --evidence-root "$EVIDENCE_ROOT" --out report/tracker/data/vega-dt-diagnosis/summary.json
+set -e
+: "${PINS:?請先設定固定來源目錄}"
+vega=629533e14ea02f96d82ddfad4094d6a725020808
+openai=3c7c5d19bdb1851d87f58bbabb615a1c03c51224
+
+get_pin() {
+  mkdir -p "$PINS/$(dirname "$2")"
+  gh api -H 'Accept: application/vnd.github.raw+json' \
+    "repos/Polalalabear/amidst/contents/$2?ref=$1" > "$PINS/$2"
+}
+
+get_pin "$vega" report/tracker/data/calibrated-open-vlm-vega-u/summary.json
+get_pin "$vega" report/tracker/data/calibrated-open-vlm-vega-u/vega_full_answers.jsonl
+get_pin "$vega" scripts/evaluation/tracker_calibrated_open_vlm.py
+get_pin "$openai" report/tracker/data/dt-softprior-pilot/summary.json
+get_pin "$openai" scripts/evaluation/tracker_dt_softprior_pilot.py
 ```
 
-`EVIDENCE_ROOT` 指向原專案的 `local/evidence`。本次重播零推論及零付費。
+```bash
+PYTHONPATH=src python scripts/evaluation/tracker_vega_dt_diagnosis.py \
+  --pins "${PINS:?}" --evidence-root "${EVIDENCE_ROOT:?}" --out "${T3_OUTPUT:?}"
+```
+
+`PINS` 與 `T3_OUTPUT` 指向自有的本機輸入及輸出位置，`EVIDENCE_ROOT` 指向原專案的 `local/evidence`。回放可離線執行，費用 USD 0。原收據保留於[逐段與逐 tick 摘要](../../report/tracker/data/vega-dt-diagnosis/summary.json)。本次審查修正用合成資料驗證五檔校驗、錯誤拒絕及 TraceMixin 的單 tick 對照。

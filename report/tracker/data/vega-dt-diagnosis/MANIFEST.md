@@ -8,10 +8,12 @@
 | --- | --- | --- |
 | Vega-U 既有摘要 | `629533e14ea02f96d82ddfad4094d6a725020808` | `30b196f05cf27186a16e664462742915f2401d1f3f309fd1e666d0131bc48aed` |
 | Vega-U 既有回答（1 檔，500,480 B） | `629533e14ea02f96d82ddfad4094d6a725020808` | `d2966c8f581fa512842c254b6cea71c730941e34bfa8cec976cd127560aecd55` |
+| Vega-U 追蹤模組 `tracker_calibrated_open_vlm.py` | `629533e14ea02f96d82ddfad4094d6a725020808` | Vega-U 固定摘要的 `code_sha256` |
 | OpenAI DT 既有摘要 | `3c7c5d19bdb1851d87f58bbabb615a1c03c51224` | `7df33b10fa43ed1792abb218005d1cc9437dff2272756c73c71247782994bc38` |
+| OpenAI DT 追蹤模組 `tracker_dt_softprior_pilot.py` | `3c7c5d19bdb1851d87f58bbabb615a1c03c51224` | OpenAI DT 固定摘要的 `inputs_sha256` |
 | 本次可重建輸出 `summary.json` | 本 PR | `37f2b67a602b3e141e0c443eef3ccbdda1ed9a207192714bdfe09327aec398e9` |
 
-兩案固定程式、鏡頭圖與評分端雜湊都寫在來源摘要或本次 `summary.json`。逐段輸出在記錄後驗前逐列重播，評分端另行打開 GT 並對齊 tick。
+上列五個輸入檔按[手冊的相對路徑](../../../../docs/operations/TRACKER_VEGA_DT_DIAGNOSIS_20261205.md#重現)備妥，再用 `--pins` 指定目錄。兩案固定程式、鏡頭圖與評分端雜湊都寫在來源摘要或本次 `summary.json`。逐段輸出在記錄後驗前逐列重播，評分端另行打開 GT 並對齊 tick。
 
 ## LOCAL 輸入
 
