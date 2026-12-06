@@ -8,7 +8,8 @@ test('#863 search box neither shows nor switches the parser; the admin setting d
   const view = await read('nl-spotlight-view.mjs');
   assert.doesNotMatch(view, /解析方式|el\('select'|selectedMode|MODE_NAME|PARSER_MODES/);
   assert.match(view, /const chosenMode = \(\) => getMode\(\);/);
-  assert.match(view, /parseFinal: \(text, options\) => call\(chosenMode\(\)\)\(text, options\)/);
+  assert.match(view, /const source = run\(\), mode = chosenMode\(\);/);
+  assert.match(view, /const result = await call\(source, text, mode, options\);/);
   const shell = await read('ui-shell.mjs');
   assert.match(shell, /getMode: \(\) => settings\.nlParser/);
   assert.match(shell, /logEvent\('自然語言解析 · ' \+ result\.parser, 'OBSERVED'\)/);
