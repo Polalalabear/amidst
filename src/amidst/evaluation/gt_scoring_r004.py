@@ -3,15 +3,16 @@ SHA-256 in docs/evaluation/VISION_AGENT_RECORDED_20261120.md; only the path root
 
 GT = r004 gt_private frame_journal (target T foot position per frame). It is read ONLY here, on the scoring side, and never feeds
 inference, ranking, prompts or frame selection."""
-import json,math,glob
-from pathlib import Path
+import json
+import math
 
 from amidst.paths import data_dir
 
-D = data_dir()
-CAT=json.load(open(D/'r004-cx7r-20261104-01a19f8b/bundle/safe_bundle/provenance/camera_catalog.json'))
+R004_ROOT = data_dir('r004-cx7r-20261104-01a19f8b')
+CATALOG_PATH = R004_ROOT / 'bundle/safe_bundle/provenance/camera_catalog.json'
+CAT = json.loads(CATALOG_PATH.read_text(encoding='utf-8'))
 CAMS={c['camera_id']:c for c in CAT['cameras']}
-GTDIR={'A4-1':D/'r004-cx7r-20261104-01a19f8b/A4-1/gt_private/frame_journal.jsonl','B4-1':D/'r004-cx7r-20261104-01a19f8b/B4-1/gt_private/frame_journal.jsonl'}
+GTDIR = {label: R004_ROOT / label / 'gt_private/frame_journal.jsonl' for label in ('A4-1', 'B4-1')}
 TICK=200000
 def project(cam,p):
     c=CAMS[cam]; M=c['camera_to_world']; dv=[p[i]-M[i][3] for i in range(3)]
@@ -39,13 +40,23 @@ def visible(cam,foot):
     if a<=0: return False,b
     ix=max(0,min(b[2],c['width'])-max(b[0],0))*max(0,min(b[3],c['height'])-max(b[1],0))
     return ix/a>=0.5,b
+def index_dir(label):
+    return data_dir(f'demo-owned-v1/data/indexes/{label}')
+
+
 def load_index(label):
-    d=glob.glob(str(D/f'demo-owned-v1/data/indexes/{label}'))[0]; m=json.load(open(d+'/detection_index.json'))
-    obs={}
-    for l in open(d+'/'+m['records_ref']):
-        r=json.loads(l)
-        for det in r['detections'] or []: obs[det['observation_id']]=(r['camera_id'],r['timestamp_us'],det['bbox_xyxy_px'],det['class_label'],det['score'])
-    return obs
+    index = index_dir(label)
+    manifest = json.loads((index / 'detection_index.json').read_text(encoding='utf-8'))
+    observations = {}
+    with (index / manifest['records_ref']).open(encoding='utf-8') as records:
+        for line in records:
+            frame = json.loads(line)
+            for detection in frame['detections'] or []:
+                observations[detection['observation_id']] = (
+                    frame['camera_id'], frame['timestamp_us'], detection['bbox_xyxy_px'],
+                    detection['class_label'], detection['score'],
+                )
+    return observations
 def box_on_target(box,body,margin=0.3):
     cx=(box[0]+box[2])/2; cy=(box[1]+box[3])/2; w=body[2]-body[0]; h=body[3]-body[1]
     return body[0]-margin*w<=cx<=body[2]+margin*w and body[1]-margin*h<=cy<=body[3]+margin*h

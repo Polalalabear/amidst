@@ -1,4 +1,6 @@
+import json
 from pathlib import Path, PurePosixPath, PureWindowsPath
+from runpy import run_module
 
 import pytest
 
@@ -37,6 +39,38 @@ def test_local_dir_falls_back_to_shared_clone_source(tmp_path, monkeypatch):
     assert paths.local_dir() == (source / 'local').resolve()
     (clone / 'local').mkdir()
     assert paths.local_dir() == (clone / 'local').resolve()
+
+
+def test_r004_scorer_resolves_named_run_and_indexes_in_shared_clone(tmp_path, monkeypatch):
+    source, clone = tmp_path / 'src', tmp_path / 'clone'
+    (clone / 'local/data').mkdir(parents=True)
+    (clone / '.git/objects/info').mkdir(parents=True)
+    (clone / '.git/objects/info/alternates').write_text(str(source / '.git/objects') + '\n')
+    monkeypatch.setenv('AMIDST_ROOT', str(clone))
+
+    run = source / 'local/data/r004-cx7r-20261104-01a19f8b'
+    catalog = run / 'bundle/safe_bundle/provenance/camera_catalog.json'
+    catalog.parent.mkdir(parents=True)
+    catalog.write_text(json.dumps({'cameras': [{'camera_id': 'CAM_SYNTHETIC'}]}))
+    own_index = clone / 'local/data/demo-owned-v1/data/indexes/A4-1'
+    own_index.mkdir(parents=True)
+    (own_index / 'detection_index.json').write_text(json.dumps({'records_ref': 'synthetic.jsonl'}))
+    (own_index / 'synthetic.jsonl').write_text(json.dumps({
+        'camera_id': 'CAM_SYNTHETIC', 'timestamp_us': 0,
+        'detections': [{'observation_id': 'synthetic', 'bbox_xyxy_px': [0, 0, 1, 1],
+                        'class_label': 'person', 'score': 0.5}],
+    }) + '\n')
+    shared_index = source / 'local/data/demo-owned-v1/data/indexes/B4-1'
+    shared_index.mkdir(parents=True)
+
+    scorer = run_module('amidst.evaluation.gt_scoring_r004')
+    assert scorer['CATALOG_PATH'] == catalog
+    assert set(scorer['CAMS']) == {'CAM_SYNTHETIC'}
+    assert scorer['GTDIR']['A4-1'] == run / 'A4-1/gt_private/frame_journal.jsonl'
+    assert scorer['GTDIR']['B4-1'] == run / 'B4-1/gt_private/frame_journal.jsonl'
+    assert scorer['index_dir']('A4-1') == own_index
+    assert scorer['index_dir']('B4-1') == shared_index
+    assert scorer['load_index']('A4-1') == {'synthetic': ('CAM_SYNTHETIC', 0, [0, 0, 1, 1], 'person', 0.5)}
 
 
 def test_owned_root_order_and_clear_error(tmp_path, monkeypatch):

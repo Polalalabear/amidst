@@ -77,7 +77,7 @@ class Event:
     def __init__(self, label, run_id, tracks, dur, transitions, params):
         self.label, self.dur, self.transitions = label, dur, transitions
         self.cams = sorted(sc.cams_of(label))
-        d = sc.D / f'demo-owned-v1/data/indexes/{label}'
+        d = sc.index_dir(label)
         meta = json.load(open(d / 'detection_index.json'))
         records = [json.loads(line) for line in open(d / meta['records_ref'])]
         self.index = va.build_index(records)

@@ -68,7 +68,7 @@ def seeds():
 
 
 def load_dets(label):
-    d = sc.D / f'demo-owned-v1/data/indexes/{label}'
+    d = sc.index_dir(label)
     meta = json.load(open(d / 'detection_index.json'))
     out = {}
     for line in open(d / meta['records_ref']):
