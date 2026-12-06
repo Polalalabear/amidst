@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amidst 演講者控制台（離線）</title>
+<link rel="stylesheet" href="presenter.css">
+</head>
+<body>
+<header>
+  <div class="timer-group">
+    <div class="clock-stack">
+      <div id="clock-remain">12:00</div>
+      <div id="clock-elapsed">已講 00:00</div>
+    </div>
+    <button class="sm teal" id="t-toggle" type="button">開始</button>
+    <button class="sm" id="t-reset" type="button">重設</button>
+    <div class="pace-box">
+      <div id="pace-badge">待開始</div>
+      <div id="pace-guide">目標 11:15（總長 12:00）</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <button id="btn-prev" type="button">← 上一步</button>
+    <button class="primary" id="btn-next" type="button">下一步 →</button>
+    <button id="btn-anim" type="button">動畫：開</button>
+    <span class="sep"></span>
+    <button id="btn-video" type="button" title="播放或暫停影片（若非影片頁則跳至影片頁）">▶ 影片</button>
+    <button id="btn-replay" type="button" title="影片從 0 秒重播">↺ 重播</button>
+    <button id="btn-still" type="button" title="切換靜態截圖備援">靜態圖</button>
+    <span class="sep"></span>
+    <button id="btn-closing" type="button">返回結語</button>
+    <button id="btn-aidx" type="button">附錄目錄</button>
+    <button id="btn-back" type="button" disabled>↩ 先前頁</button>
+    <button id="btn-black" type="button">黑屏</button>
+    <span id="conn">連線中…</span>
+  </div>
+</header>
+
+<div class="workspace">
+  <section class="left-pane">
+    <div class="preview-row">
+      <div class="preview-card">
+        <div class="preview-label">
+          <span id="cur-label">當前頁：等待同步…</span>
+          <span id="cur-step"></span>
+        </div>
+        <div class="preview-frame-wrap" id="cur-wrap">
+          <iframe id="cur-frame" title="當前頁預覽" sandbox="allow-same-origin"></iframe>
+        </div>
+      </div>
+      <div class="preview-card">
+        <div class="preview-label next">
+          <span id="next-label">下一頁：—</span>
+        </div>
+        <div class="preview-frame-wrap" id="next-wrap">
+          <iframe id="next-frame" title="下一頁預覽" sandbox="allow-same-origin"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="notes-card">
+      <div class="notes-head">
+        <span>私人講稿（僅控制台可見，支援本機暫存微調）</span>
+        <button class="sm" id="btn-note-reset" type="button" title="還原為簡報預設講稿">還原預設</button>
+      </div>
+      <textarea id="notes-area" placeholder="此頁尚未設定預設講稿；可直接輸入提醒字句，將自動儲存在本機瀏覽器。"></textarea>
+    </div>
+  </section>
+
+  <section class="right-pane">
+    <div class="search-bar">
+      <input id="filter" type="text" autocomplete="off" spellcheck="false"
+             placeholder="搜尋頁碼或標題（按 / 聚焦，Enter 跳至首項，例如 S17、A16、盲區）">
+      <button class="sm" id="btn-clear" type="button">清除</button>
+    </div>
+    <div class="grids-wrap">
+      <div class="sec-title" id="main-sec-title">主線簡報</div>
+      <div class="grid" id="grid-main"></div>
+      <div class="sec-title" id="app-sec-title">附錄與問答備頁</div>
+      <div class="grid" id="grid-app"></div>
+    </div>
+  </section>
+</div>
+
+<script src="presenter.js"></script>
+</body>
+</html>
