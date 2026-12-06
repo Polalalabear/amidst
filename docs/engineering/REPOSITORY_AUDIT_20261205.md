@@ -80,7 +80,7 @@
 | P1 · 通用區域首播 | **可直接補 A／B 同起點的合成回歸。** 先確認區域涵蓋的 A 應起播。若須調整 F3 adapter 的設計，交原 owner 對齊契約。 | #967 候選。[#979](https://github.com/Polalalabear/amidst/issues/979)／[Draft #961](https://github.com/Polalalabear/amidst/pull/961) 已修相鄰的部分時窗。 |
 | P1 · Spotlight 解析與 LIVE Agent | **待 Claude 與原 owner 對齊行為。** 決定提示／確認及明確地點的保留規則，負秒數分開驗。LIVE 核對 D340 的低分／非紅藍候選在發問前的入選邊界。 | [#962](https://github.com/Polalalabear/amidst/issues/962)／[Draft #961](https://github.com/Polalalabear/amidst/pull/961) 有離線證據。[#675](https://github.com/Polalalabear/amidst/issues/675) 的 LIVE Agent 上線仍擋住；[#927](https://github.com/Polalalabear/amidst/issues/927)／[PR #931](https://github.com/Polalalabear/amidst/pull/931) 範圍為 `target_color` 解耦。 |
 | P1 · 現行規格與雙語權威 | **待 Claude／文件 owner 對齊。** D02 雙語權責、D04 規格狀態及 schema v1／v2 表先核對契約、實作與核准紀錄。 | [#623](https://github.com/Polalalabear/amidst/pull/623) 是既有接線，[#944](https://github.com/Polalalabear/amidst/pull/944) 有研究證據，各處措辭仍是 #967 候選。 |
-| P2 · 工具正確性 | **可直接加合成回歸。** Measurement B 解碼拒絕、Q1 fixture 代表觀測、舊 Q1–Q3 零檢索分母、合約檢查略過與截斷、Q4 回件缺欄、ledger 零命中及 inventory 截斷／封存保護。E6 凍結與中斷續跑先做最小合成案例。`qa_demo_update.py:71–76` 預檢取第一個 `--port`，服務採最後值，以合成 argv 核對兩端的有效值。 | #967 候選。清理工具測試獨立於 [#977](https://github.com/Polalalabear/amidst/issues/977) 的處置。 |
+| P2 · 工具正確性 | **可直接加合成回歸。** Measurement B 解碼拒絕、Q1 fixture 代表觀測、舊 Q1–Q3 零檢索分母、合約檢查略過與截斷、Q4 回件缺欄、ledger 零命中及 inventory 截斷／封存保護。E6 凍結與中斷續跑先做最小合成案例。固定版 QA 取第一個埠的問題已交 #997，見下方。 | #967 候選。清理工具測試獨立於 [#977](https://github.com/Polalalabear/amidst/issues/977) 的處置。 |
 | P2 · 研究因果範圍與分母 | **先確認口徑，再隔離重驗。** N5 參照框時序、R004 分母、LIVE 召回缺鍵、舊 LIVE／E7／E8 完整性、暖機與錯跟缺值、WP5 全拒或全備援的有效分母。依原收據查歷史採用情形。 | [#982](https://github.com/Polalalabear/amidst/issues/982)／[Draft #974](https://github.com/Polalalabear/amidst/pull/974) 覆蓋明列的 E6 缺值與 E8 同名診斷，其餘是 #967 候選。 |
 | P2 · 導覽、權威架構與紙本 | **可修現行或非權威導覽；權威措辭和重產由原維護線處理。** D05 架構說法待對照。D07 三處舊指向仍待維護者核對。D08、四個工程連結及 E8 主組導覽可沿固定提交修復。D01 的舊 pin 導覽見第 1 項。 | [#954](https://github.com/Polalalabear/amidst/pull/954) 涵蓋 D05 README、D06 紙本 README、D10 總帳讀法。[#983](https://github.com/Polalalabear/amidst/issues/983) 提供現行接工入口；D06 重產須走紙本線，[#923](https://github.com/Polalalabear/amidst/pull/923) 是 tracker 報告。 |
 | P3 · 顯示重複與歷史工具 | **隨功能改動或重啟時處理。** C07 時鐘格式、D09 Vega 註解的凍結依賴、舊 Colab 套件重用輸出與 RETURN。舊 W1 補填須綁樣本、W2 乾跑須驗 arm，舊 Blender 需比對非連續 GAP，yyin 需驗未完成 CSV 回存。 | [#919](https://github.com/Polalalabear/amidst/pull/919) 已交播放定位候選，C07 格式化仍開放。D09 的 Event Viewer 半項見第 1 項。歷史工具先用合成輸入驗證。 |
@@ -153,6 +153,26 @@
 | E8 同名 checkpoint 匯入 | `scripts/evaluation/e8_score_run.py:72–95` 及其測試只驗相同副本。合成同名但內容不同的兩份輸入，互換先後即改變採用的答案。 | 同內容可去重。衝突時先驗 pack 指紋與合法替換規則，將選用來源寫入收據，雙向排序各測一次。 | E8 評估維護者，1.5–3 小時。沒有證據顯示封存批次含此類衝突。 |
 
 ## 本輪修正驗收
+
+**12 月 6 日隔離驗收。** [#963](https://github.com/Polalalabear/amidst/pull/963) 固定 `da0133e5`，從正式 `9031c2cc` 比較。首輪缺瀏覽器依賴，只補隔離副本後重跑原流程，24/24 通過。依同提交的 [§2](https://github.com/Polalalabear/amidst/blob/da0133e5201dd60cf4cf15273995e352155865b3/docs/operations/DEMO_8785_PIN.md#2-換-pin-流程) 可重跑。LOCAL `local/evidence/gate-963-da0133e5-20261206-r2/RESULT.txt` 一檔 2,809 bytes，SHA-256 `e87a3acff9e2e15df0853437f3e253e8738d44fa3908d2bc515987c43b047d9d`。本張收據限台灣時間 12/7 11:12:49 前預檢、12:12:49 前核准。正式服務未切換。完整收據與指令見 [#960](https://github.com/Polalalabear/amidst/issues/960#issuecomment-7451426984)。同目錄封存 406 檔、126,189,759 bytes，清單 SHA-256 `8e04aa4a1554add3e4b75f0ca8ba7b35035cf1bf121981b53816c1d9dc4e6c8b`。
+
+**附加驗收。** 純 B1 的 A4 兩次各 9/9。開研究重播後，1280 寬三次都出現工具列收縮、畫面上移 7.6875 px，標題仍單行。1440 寬未見位移。Q2 舊 A4 封存有來源可解碼，缺來源顯示 UNKNOWN 並解除等待。研究重播 15/15。LIVE 兩項跳過、Ollama 六項及正式啟用後冒煙仍未驗。正式 checkout 缺 Playwright，下次從該處複製依賴前須核齊。
+
+B4 同段 42 秒重驗。可見代理 197 格，跟對 61 → 62，無框 66 → 100。全片 210 格，錯鎖 76 → 41（15.2 秒、36.19% → 8.2 秒、19.52%）。可展示減少誤接的代價，仍有錯鎖。
+
+**點時間軸另有缺口。** 純候選、[#919 單獨及組合](https://github.com/Polalalabear/amidst/pull/919#issuecomment-7451311772) 各只命中 6/16 個測點。B4 在 1440／900 寬點 1.1 秒盲區，實落約 0.866／0.711 秒。需統一滑鼠與畫格座標，複驗短格、拖曳和鍵盤。連續播放與點選分開驗。重現見原案。LOCAL `local/evidence/colab-995/timeline-919-da0133e5/` 含清單 403,396 bytes，22 項校驗通過，`SHA256SUMS` 的 SHA-256 為 `6b1d2e4c7dd8b97f7623c20eab47274c4cb2461c458dca0f1dcd88280e7dcee0`。
+
+隔離更新工具的有效埠和設定來源另見 [#997](https://github.com/Polalalabear/amidst/issues/997) 與 [#974](https://github.com/Polalalabear/amidst/pull/974)。`8b4b2981` 統一解析生效參數與設定，23 項合成回歸通過。本次受測提交未含該修正。
+
+**研究三交叉核對（#995）。** 18 列全量 E／K 與原分母一致。依逐段統計用 seed 660 重抽 2,000 次，六組配對各五項區間吻合。#930 另核點估計，區間沿用來源。#956 沿用 Vega 診斷。兩包 Colab 輸入逐項比對 CRC 與解壓內容雜湊，含清單各 161、1,793 項。重建請展開到空目錄，另保留 notebook、回答和回放依賴。只有 manifest 不能證明展開完整。本輪未移除資料。
+
+LOCAL `local/evidence/colab-995/research-receipts/independent-audit/` 下列各一檔。以固定來源重算或重新核包，原回答須另存。
+
+| 檔名 | bytes | SHA-256 |
+|---|---:|---|
+| oral-metrics-verification.json | 9623 | `d5c44823fbaff8b3bb80bc9f29430efd2a2455628ca0434cb8be0665f5506ead` |
+| colab-input-zip-audit.json | 1792 | `78427f41cfdc3ec870021c2815062c8bb85e628316bebaf28b1141ecd6af7068` |
+| colab-input-dependencies.md | 2591 | `ef189172116710af2369d3a2ed44265f4e34f70a07c74a8c97880eb00f71fbea` |
 
 從下表打開同一提交的程式、回歸測試與操作文件。固定 main 的逐檔清單描述修正前的版本；候選的實際結果另引用 Draft 提交。三個修正提交的 GitHub CI 都已分別通過 6/6。正式部署與歷史成績維持各自收據。
 
