@@ -201,15 +201,15 @@
 - `status` 封閉清單：`TRACKING`（`as_of_us` 時仍有鏡頭看到）、`LOST`（最後一段是 `LOST`）、`NO_SIGHTING`（視窗內沒找到）、`UNSUPPORTED`（§3.2）、`PARTIAL`、`UNKNOWN`。
 - `sightings`：每段是連接器在單一鏡頭串起來的觀測區間，`range_us` 半開，`range_us[1] ≤ as_of_us`。這是**多畫面**輸出的來源。
 - `multi_view`：所有在視窗內有 sighting 的鏡頭，依 `first_us`、`camera_id` 排序。
-- `single_view`：由 `sightings` 經 §3.5 純函式得出；伺服器輸出必須等於前端 `singleViewSequence(sightings, {asOfUs})` 的結果（同一規則，兩邊都有測試）。
+- 通用 `single_view` 由 `sightings` 經 §3.5 純函式得出；伺服器輸出必須等於前端 `singleViewSequence(sightings, {asOfUs, startCameraIds})` 的結果。指定區域時，重算須使用相同請求、圖和 run 鏡頭目錄，依 §2.2 得到 `startCameraIds`。不限區域時省略這個選項。
 - `GAP`／`LOST` 段的 `camera_id` 一律 `null`，觀測層不畫位置；盲區位置只出現在 `blind`，且一定是 `INFERRED`。
 
 ### 3.5 單畫面切鏡規則（純函式）
 
-輸入 `sightings`（每筆 `{camera_id, range_us:[a,b]}`）與 `asOfUs`。
+輸入 `sightings`（每筆 `{camera_id, range_us:[a,b]}`）、`asOfUs`，以及選填的起播鏡頭集合 `startCameraIds`。
 
 1. 丟掉 `a ≥ asOfUs` 的 sighting，`b` 截到 `asOfUs`；丟掉截完後 `a ≥ b` 的。
-2. 起點：取最早開始者；同時開始取結束最晚者；再同就取 `camera_id` 字典序最小。
+2. 首次起播若指定 `startCameraIds`，先從集合內選觀測；集合內無觀測則回空。取最早開始者；同時開始取結束最晚者；再同就取 `camera_id` 字典序最小。起播後，原觀測仍可在後續切鏡或 GAP 結束時採用，包括區域外的鏡頭。
 3. 目前鏡頭還看得到就不換（不因為別的鏡頭也看得到而跳動）。
 4. 目前片段在 `t` 結束時，從「`a ≤ t < b`」的 sighting 中選結束最晚者（同分取 `camera_id` 最小），立即接上，不插 GAP。
 5. `t` 沒有任何鏡頭看到：若之後還有 sighting，插一段 `GAP [t, 下一段開始)`，下一段依規則 2 選。
