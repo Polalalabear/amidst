@@ -136,11 +136,25 @@ def test_verify_detects_mismatch(tmp_path):
 def verify_ledger(tmp_path):
     source = tmp_path / 'source.txt'
     source.write_bytes(b'abc')
-    entry = {'id': 'ART-known', 'path': str(source), 'hash': {'policy': 'full'}}
+    entry = {
+        'id': 'ART-known', 'path': str(source), 'type': 'evidence',
+        'disposition': 'keep_original', 'purpose': 'synthetic verify fixture',
+        'referenced_by': ['UNKNOWN'], 'retain_reason': 'test only', 'rebuildable': 'yes',
+        'hash': {'policy': 'full'},
+        'safety': {'status': 'KEEP', 'reason': 'test only',
+                   'checks': {key: 'unknown' for key in tool.SAFETY_CHECKS}},
+    }
     entry.update(tool.compute_entry(entry))
-    missing = {**entry, 'id': 'ART-missing', 'path': str(tmp_path / 'missing.txt')}
+    missing = {
+        **entry, 'id': 'ART-missing', 'path': str(tmp_path / 'missing.txt'),
+        'size_bytes': None, 'file_count': None,
+        'hash': {'policy': 'full', 'completeness': 'not_computed'},
+    }
     path = tmp_path / 'verify.json'
-    tool.dump({'entries': [entry, missing]}, path)
+    tool.dump({
+        'schema_version': VALUE, 'generated_at': '2026-12-06', 'baseline_ref': '0' * 40,
+        'issue_ref': '#1004', 'rules': {}, 'entries': [entry, missing],
+    }, path)
     return path
 
 
@@ -181,6 +195,66 @@ def test_verify_rejects_a_run_where_every_selected_entry_is_skipped(verify_ledge
     output = capsys.readouterr().out
     assert 'SKIPPED ART-missing' in output
     assert 'FAIL no entries verified (checked=0 skipped=1)' in output
+
+
+@pytest.mark.parametrize(('selection', 'checked'), [('ART-missing', 0), ('ART-known,ART-missing', 1)])
+def test_verify_missing_entries_with_null_baseline_fail(verify_ledger, capsys, selection, checked):
+    assert tool.main(['validate', '--ledger', str(verify_ledger)]) == 0
+    capsys.readouterr()
+    assert tool.main(['verify', '--ledger', str(verify_ledger), '--only', selection]) == 1
+    output = capsys.readouterr().out
+    assert 'MISSING ART-missing' in output
+    assert 'VERIFIED ART-missing' not in output
+    assert ('VERIFIED ART-known' in output) == bool(checked)
+    assert f'FAIL 1 checked={checked} skipped=0' in output
+
+
+def test_verify_size_only_requires_matching_size_and_file_count(verify_ledger, capsys):
+    ledger = tool.load(verify_ledger)
+    entry = ledger['entries'][0]
+    entry['hash'] = {'policy': 'path_size_only', 'completeness': 'not_computed'}
+    tool.dump(ledger, verify_ledger)
+    assert tool.validate(ledger) == []
+    args = ['verify', '--ledger', str(verify_ledger), '--only', 'ART-known']
+    assert tool.main(args) == 0
+    output = capsys.readouterr().out
+    assert 'VERIFIED ART-known: sha256=not-computed size=3 files=1' in output
+    assert 'PASS checked=1 skipped=0' in output
+
+    entry['file_count'] = 2
+    tool.dump(ledger, verify_ledger)
+    assert tool.main(args) == 1
+    assert 'MISMATCH ART-known' in capsys.readouterr().out
+
+
+def test_verify_git_head_is_outside_file_comparison_scope(verify_ledger, capsys, monkeypatch):
+    ledger = tool.load(verify_ledger)
+    entry = ledger['entries'][0]
+    ref = {
+        **entry, 'id': 'ART-ref', 'type': 'git_ref',
+        'size_bytes': None, 'file_count': None,
+        'hash': {'policy': 'git_head', 'completeness': 'not_applicable', 'git': {'head': '1' * 40}},
+    }
+    ledger['entries'].append(ref)
+    tool.dump(ledger, verify_ledger)
+    assert tool.validate(ledger) == []
+    compute_entry = tool.compute_entry
+
+    def compute_files_only(item, *args, **kwargs):
+        assert item['id'] != 'ART-ref'
+        return compute_entry(item, *args, **kwargs)
+
+    monkeypatch.setattr(tool, 'compute_entry', compute_files_only)
+    args = ['verify', '--ledger', str(verify_ledger), '--only']
+    assert tool.main([*args, 'ART-ref']) == 1
+    output = capsys.readouterr().out
+    assert 'SKIPPED ART-ref: git_head policy' in output
+    assert 'FAIL no entries verified (checked=0 skipped=1)' in output
+
+    assert tool.main([*args, 'ART-known,ART-ref']) == 0
+    output = capsys.readouterr().out
+    assert 'SKIPPED ART-ref: git_head policy' in output
+    assert 'PASS checked=1 skipped=1' in output
 
 
 def test_validate_rejects_bad_entries(ledger):
