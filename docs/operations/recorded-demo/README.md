@@ -62,6 +62,7 @@
 ## 錄製的來源播放閘門（#963 審查修正）
 
 - 「封存回應能否回查」與「來源影片能否播放」分開判定：`q_recorded_response` 仍可回查任何通過封存驗證的回應；監控牆只在錄製的 `resolved_scope` 帶齊 `detection_index_sha256`、`parameter_set_sha256`、`clock_mapping_sha256` 且指向單一 run 時才發取幀請求（`frontend/workbench-v2/q-api.mjs` 的 `sourceBindingOf`）。缺任一項顯示 `UNKNOWN` 並說明缺哪個 pin，不以同名 `scene_id`／`run_id` 代播。`region_graph_sha256`、`camera_graph_sha256` 不影響播放。
+- 查詢頁的封存回查入口（`app.mjs` 的 `handlers.recording`）同樣只經 `playableRunFor` 取 run：缺 pin 時 `activeRun` 為空，Q1 牆的「同步播放全部命中鏡頭」與「播放此片段」停用並顯示 `UNKNOWN`，不送 `/api/q_frames`；封存回應與代表畫面（媒體憑證）仍可查看。
 - 監控牆角標用該次取幀 run 的 `clock_mapping`，不讀查詢頁共用時鐘。
 - Event Viewer 播到尾端按重播時，晚到的首格回呼只在仍是同一 run 與同一次選擇時才開播。
 

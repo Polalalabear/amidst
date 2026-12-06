@@ -48,6 +48,11 @@ export function sourceBindingOf(scope){
   const missing=PLAYBACK_PINS.filter(field=>scope?.[field]==null);
   return Object.freeze({playable:missing.length===0&&Boolean(scope?.scene_id)&&Array.isArray(scope?.run_ids)&&scope.run_ids.length===1,missing:Object.freeze(missing)});
 }
+// The run a replayed recording may play: null unless its pins bind it to exactly one bootstrap run (never a same-named run).
+export function playableRunFor(bootstrap,scope,binding=sourceBindingOf(scope)){
+  if(!binding?.playable)return null;
+  return bootstrap?.runs?.find(r=>r.scene_id===scope.scene_id&&r.run_id===scope.run_ids?.[0])??null;
+}
 export function createQApi({fetchImpl=globalThis.fetch,source='SERVER',fixtureBase='/workbench-v2/fixtures/',role='research'}={}) {
   need(['SERVER',FIXTURE_ORIGIN].includes(source),'SOURCE_INVALID');
   const epoch=createEpoch(),packs=new Map(),requests=[];let origin=source,session=null,bootstrapData=null,activeJob=null;
