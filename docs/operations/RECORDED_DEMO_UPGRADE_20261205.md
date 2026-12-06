@@ -13,12 +13,31 @@
 
 這次對照固定 A4-1-8CAM 與 B4-1-8CAM，完整時段查詢「人物」，不指定顏色或手選起點。正式 8785 仍用 `9031c2cc`。研究三的 E6-S03 凍結重播另有入口，Qwen 全量與 917 格研究診斷也不作為 B4 的答案。
 
+- **A4 畫面。** 在 1280×900、1440×900 的瀏覽器，按相同時鐘檢查開頭 0–8 秒的 41 格。原標題兩行變一行會讓鏡頭上緣移動 40.59 CSS px。隔離候選將狀態留在一行、把操作提示放在可用鍵盤開啟的說明，鏡頭上緣位移 0 px。
+- **B4 首次錯鎖。** 第 33 格（從 0 起算，6.6 秒）原版從 W1 改追 W2 的同色干擾者 A。6.4、6.6 秒目標框分數低於原有 0.4 連結門檻，同一時刻 W1 仍觀測到另一人，其地面投影與 W2 候選重疊。候選版在這種投影不支持原目標趕到、卻支持另一人的情況下暫緩接手，維持原門檻。
+- **B4 第 33 秒。** 30.4 秒的 R101_IN → W2 是兩台鏡頭同時看見目標。32.6 秒原版用失聯經過時間擴大容許距離，把相距約 8.32 m 的 WIDE 干擾者 B 接進來。前一筆 W2 觀測不在通往轉角的出口區。候選版只有在前一筆足點符合該路線出口時才使用額外距離，擋下這次錯接，33.0 秒於 R101_IN 接回目標一格；33.2 秒後仍未持續跟上。
+- **同段成績。** [逐項結果與輸入雜湊](../../report/data/recorded-b4-993/summary.json)比較正式版本 `9031c2cc` 與隔離候選 `a74ca415`。同一個 42 秒查詢共 210 格，跟對為 **61/197 → 62/197**（30.96% → 31.47%），錯人框為 **15.2 → 8.2 秒**（占全片 36.19% → 19.52%）。可見但無框 **13.2 → 20.0 秒**，其中顯示 `LOST` **1.2 → 8.8 秒**。原來 6.6 秒的錯人已擋下，候選版首個剩餘錯人在 **11.8 秒**（W1 的 A）。未達可見門檻時框到干擾者仍為 1.2 秒。
+- **評分限制。** 先凍結產品輸出，再獨立讀 8×210 個固定 RGB。可見代理依劇本演員 T 的投影與服裝像素判定，197 格達門檻、13 格未達；後者不能直接解讀成物理盲區。顯示框依[逐框核對記錄](../../report/data/recorded-b4-993/b4-reviewed-boxes.json)對應影格 SHA、觀測 ID 和框座標，由代理依外觀與同格多鏡頭畫面複核，沒有獨立真人盲標。這是單一合成錄製上的結果，不能替代 E3／E6 研究或 #955 真人驗收。
+
 重建產品預測時，分別以兩個乾淨 checkout 作為 `PRODUCT`，以含下列驗證工具的 checkout 作為 `TOOLS`。使用同一份已核准的八鏡頭 `ROOT_8CAM`，每組採獨立的新 `OUT` 目錄。第一步呼叫產品的查詢與追蹤流程，不啟動服務。第二步取該產品版本前端實際會顯示的鏡頭、追蹤狀態及框，輸出 `trace.json`。完成預測並凍結雜湊後再比對獨立的評分資料。這項回放不啟動模型，也不會寫入錄製包、正式 pin 或計時環境。
 
 ```bash
 PYTHONDONTWRITEBYTECODE=1 python3 "$TOOLS/scripts/evaluation/recorded_replay/predict.py" "$PRODUCT" "$ROOT_8CAM" "$OUT" --label B4-1
 node "$TOOLS/scripts/evaluation/recorded_replay/display.mjs" "$PRODUCT" "$OUT"
 ```
+
+對原版與候選版各執行上面兩步後，以同一份來源和逐框核對記錄評分。`EVAL` 是本次工作專用的空目錄；`BEFORE`、`AFTER` 各指向一組已凍結的產品輸出。
+
+```bash
+mkdir -p "$EVAL"
+python3 "$TOOLS/scripts/evaluation/recorded_replay/score.py" labels "$TOOLS" "$ROOT_8CAM" B4-1 "$EVAL/visibility.json"
+python3 "$TOOLS/scripts/evaluation/recorded_replay/score.py" score "$EVAL/visibility.json" "$BEFORE/trace.json" "$AFTER/trace.json" \
+  --records "$ROOT_8CAM/indexes/B4-1/detection_index.records.jsonl" \
+  --reviewed "$TOOLS/report/data/recorded-b4-993/b4-reviewed-boxes.json" \
+  --summary "$EVAL/summary.json" --out "$EVAL/score.json"
+```
+
+LOCAL 收據在 `$AMIDST_ARTIFACTS/a4-b4-20261206/coordination/`。兩份 trace、可見代理與完整逐格判定共 4 檔、2,358,428 bytes。依上述命令可重建，來源和 trace SHA-256 見同節 JSON，完整逐格判定檔 `final-score.json` 的 SHA-256 為 `b1f614b89533999d037ace619bbb24174ad14a18a15560be756142ab1352c597`。
 
 ## 啟動與複查
 

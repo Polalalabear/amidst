@@ -65,7 +65,7 @@ async function measure(width) {
       await seek(at);
       samples.push(await geometry(at));
     }
-    const isAmbiguous = sample => /畫面中有 \d+ 人，尚未鎖定/.test(sample.text);
+    const isAmbiguous = sample => /尚未鎖定 · \d+ 條候選軌跡|畫面中有 \d+ 人，尚未鎖定/.test(sample.text);
     const ambiguous = samples.find(isAmbiguous);
     const other = samples.find(sample => !isAmbiguous(sample));
     assert.ok(ambiguous && other, 'A4 recording must exercise ambiguous and alternate titles');
