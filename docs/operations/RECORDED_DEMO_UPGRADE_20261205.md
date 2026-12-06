@@ -50,6 +50,8 @@ env -u AMIDST_RECORDED_AGENT PYTHONPATH=src:scripts PYTHONDONTWRITEBYTECODE=1 \
   serve --port 0 --root-8cam "$ROOT_8CAM" --research-evidence "$AMIDST_ARTIFACTS"
 ```
 
+正式入口與 QA 的 `serve` 共用參數解析。啟用研究重播時必須明列 `--root-8cam`，只給自動尋找的 `--auto-root-8cam` 會在啟動前退出。QA 另須指定非 8785 的連接埠，例如用 `--port 0` 讓系統分配。
+
 省略 `--research-evidence` 可用同一程式啟動既有工作台，研究入口不顯示。研究有設定時，API 只接受已建立的工作台 session 及固定 E6 識別、tick 和臂名。來源只讀，逐格核對 JPEG SHA-256，瀏覽器接收所需的畫面與可顯示的追蹤欄位。GT、演算法候選排序、運行軌跡與模型回覆資料仍在其上游各自邊界內。若 #951 匯出不存在，候選顯示 N3-L 並列低延遲組未就緒，避免找代替時序。若已存在但來源雜湊不一致，候選會在啟動時回報錯誤。
 
 ```bash

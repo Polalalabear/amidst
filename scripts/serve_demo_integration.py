@@ -1,7 +1,6 @@
 """#445 local, source-pinned P1/D124/static workbench. No model or rendering."""
 from __future__ import annotations
 
-import argparse
 from copy import deepcopy
 from dataclasses import replace
 import hashlib
@@ -25,7 +24,9 @@ from amidst.q1q5.scene_graphs import load_scene_graphs
 from amidst.q1q5.scene_annotations import bind_annotations
 from amidst.q1q5.store import DetectionSnapshot, DocumentPin, JsonRunStore, canonical_hash
 from run_cross_camera_demo import read_pin, loads, load_run
-from demo_dependency_config import configuration, owned_path, resolve_job, install_owned_io_guard
+from demo_dependency_config import (
+    configuration, install_owned_io_guard, owned_path, resolve_job, serve_argument_parser,
+)
 from demo_eightcam import RUN_ID as EIGHTCAM_RUN, RUN_SPECS, prepare_eightcam, source_error_code
 from demo_estimate import estimate_track
 from demo_research_replay import CASE as RESEARCH_CASE, ResearchReplay
@@ -530,16 +531,7 @@ class Demo(P1):
             index_sha256=run.bindings.index_sha256, clock_id=run.bindings.clock.clock_id)
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--config', type=Path)
-    p.add_argument('--port', type=int, default=8785)
-    p.add_argument('--root-8cam', type=Path, help='Existing #529 safe bundle for A4-1/B4-1-8CAM')
-    p.add_argument('--auto-root-8cam', type=Path, help='Optional launcher-discovered A4-1/B4-1-8CAM bundle')
-    p.add_argument('--research-evidence', type=Path, help='Opt-in E6-S03 recorded replay evidence root')
-    args = p.parse_args(); config, root = configuration(args.config)
-    if args.research_evidence is not None and args.root_8cam is None:
-        p.error('research replay requires the explicit A4/B4 source')
+def run(args, config, root):
     eightcam_required = args.root_8cam is not None
     eightcam, reason = prepare_eightcam(args.root_8cam or args.auto_root_8cam, required=eightcam_required)
     research_replay = ResearchReplay(args.research_evidence) if args.research_evidence else None
@@ -560,6 +552,11 @@ def main():
                           'state_root': str(state), 'runs': [r['title'] for r in app.bootstrap()['runs']],
                           'eightcam': app.eightcam_status}, ensure_ascii=False), flush=True)
         http.serve_forever(poll_interval=.2)
+
+
+def main():
+    args = serve_argument_parser(description=__doc__).parse_args()
+    run(args, *configuration(args.config))
 
 
 if __name__ == '__main__':
