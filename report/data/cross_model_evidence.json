@@ -1,6 +1,6 @@
 {
   "schema": "amidst.report.cross-model-evidence.v1",
-  "source_index_sha256": "85a7bfa1a0fe50b5e8b5f6ed496ccf0469a6544d36e9598d28ce41116632dcd1",
+  "source_index_sha256": "f7e1c6a7c8be0584e92dd359925dcc78dcd0c3a12d98586de22ee71092599173",
   "cohort_28_segments": {
     "all_ticks": 7058,
     "blind_ticks": 1608,
@@ -872,7 +872,7 @@
       "blind_false_lock_s": 58.4,
       "all_wrong_lock_pct": 10.20119,
       "all_wrong_lock_s": 144.0,
-      "verdict": "C1_C5_PASS"
+      "verdict": "C1_C3_C4_C5_PASS_C2_UNASSESSED"
     },
     {
       "comparison": "integrated_v2_scaled",
@@ -899,7 +899,7 @@
       "blind_false_lock_s": 46.6,
       "all_wrong_lock_pct": 8.387645,
       "all_wrong_lock_s": 118.4,
-      "verdict": "C1_C5_FAIL"
+      "verdict": "C1_C3_C4_C5_FAIL_C2_UNASSESSED"
     },
     {
       "comparison": "integrated_v2_scaled",
@@ -926,7 +926,7 @@
       "blind_false_lock_s": 58.4,
       "all_wrong_lock_pct": 10.215358,
       "all_wrong_lock_s": 144.2,
-      "verdict": "C1_C5_PASS"
+      "verdict": "C1_C3_C4_C5_PASS_C2_UNASSESSED"
     },
     {
       "comparison": "integrated_v2_scaled",
@@ -953,7 +953,7 @@
       "blind_false_lock_s": 46.6,
       "all_wrong_lock_pct": 8.373477,
       "all_wrong_lock_s": 118.2,
-      "verdict": "C1_C5_FAIL"
+      "verdict": "C1_C3_C4_C5_FAIL_C2_UNASSESSED"
     },
     {
       "comparison": "integrated_v2_scaled",
@@ -980,7 +980,7 @@
       "blind_false_lock_s": 55.8,
       "all_wrong_lock_pct": 9.634457,
       "all_wrong_lock_s": 136.0,
-      "verdict": "C1_C5_PASS"
+      "verdict": "C1_C3_C4_C5_PASS_C2_UNASSESSED"
     },
     {
       "comparison": "integrated_v2_scaled",
@@ -1007,7 +1007,7 @@
       "blind_false_lock_s": 38.4,
       "all_wrong_lock_pct": 7.268348,
       "all_wrong_lock_s": 102.6,
-      "verdict": "C1_C5_FAIL"
+      "verdict": "C1_C3_C4_C5_FAIL_C2_UNASSESSED"
     },
     {
       "comparison": "reid_ablation",
@@ -1876,6 +1876,30 @@
       "LOST": 480,
       "WRONG_CAMERA": 308,
       "WRONG_PERSON": 129
+    },
+    "primary_decision_counts": {
+      "DISPLAY_THRESHOLD": 480,
+      "MEMBER_SELECTION": 62,
+      "OBSERVATION_RANKING": 375
+    },
+    "without_dt_arm_pairing": {
+      "baseline_arm": "951/calibrated-dt-tau0.2",
+      "by_baseline_funnel_bucket": {
+        "LOST": {
+          "correct": 86,
+          "total": 480
+        },
+        "WRONG_CAMERA": {
+          "correct": 88,
+          "total": 308
+        },
+        "WRONG_PERSON": {
+          "correct": 66,
+          "total": 129
+        }
+      },
+      "comparison_arm": "951/calibrated-tau0.2",
+      "source_ticks_sha256": "052041f7b373d7f19ba13a01751b42e70bb765740aa65bc0d7295b9fd72cfde0"
     },
     "all_tick_classes": {
       "BLIND_OK": 1283,

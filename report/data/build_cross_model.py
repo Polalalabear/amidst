@@ -125,6 +125,14 @@ def select_ci(block):
     }
 
 
+def integrated_verdict(passed):
+    # The frozen field name predates the audit. This runner never evaluated C2.
+    if type(passed) is not bool:
+        raise ValueError("Expected a boolean for the four measured criteria")
+    result = "PASS" if passed else "FAIL"
+    return f"C1_C3_C4_C5_{result}_C2_UNASSESSED"
+
+
 def build_tracking(data):
     dt, n3l, openai = (data[key] for key in ("dt", "n3l", "openai"))
     cohort = dt["cohort"]
@@ -299,7 +307,7 @@ def build_tracking(data):
             f"/arms/{key}",
             counts,
             cohort,
-            "C1_C5_PASS" if record["passes_c1_c5"] else "C1_C5_FAIL",
+            integrated_verdict(record["passes_c1_c5"]),
         )
         check_match(row["all_wrong_lock_s"], record["wrong_plus_blind_fl_s"], key, 1e-6)
         check_match(row["follow_pct"], record["follow_pct"], key, 0.0051)
@@ -426,6 +434,37 @@ def event_metrics(result):
     }
 
 
+def decision_breakdown(decisions):
+    counts = decisions["counts"]
+    check_match(sum(counts.values()), 917, "failure subset")
+    paired = decisions["without_dt_arm_pairing"]
+    buckets = paired["by_baseline_funnel_bucket"]
+    check_match(set(buckets), set(counts), "paired outcomes")
+    check_match(set(decisions["groups"]), set(counts), "diagnosis outcomes")
+    causes = Counter()
+    for outcome, total in counts.items():
+        bucket = buckets[outcome]
+        check_match(bucket["total"], total, f"{outcome} paired denominator")
+        if not 0 <= bucket["correct"] <= total:
+            raise ValueError(f"{outcome} paired correct outside denominator")
+        primary = {
+            key.removeprefix("primary:"): value
+            for key, value in decisions["groups"][outcome].items()
+            if key.startswith("primary:")
+        }
+        check_match(sum(primary.values()), total, f"{outcome} primary partition")
+        causes.update(primary)
+    return {
+        "source": "decisions",
+        "json_pointer": "/counts",
+        "selected_failure_ticks": sum(counts.values()),
+        "classes": counts,
+        "primary_decision_counts": dict(sorted(causes.items())),
+        "without_dt_arm_pairing": paired,
+        "all_tick_classes": decisions["all_tick_classes"],
+    }
+
+
 def other_evidence(data):
     q5, q5openai, confirm, b4 = (data[k] for k in ("q5", "q5openai", "q5confirm", "b4"))
     events = {
@@ -484,7 +523,6 @@ def other_evidence(data):
             }
         )
     decisions = data["decisions"]
-    check_match(sum(decisions["counts"].values()), 917, "failure subset")
     return {
         "fixed_question_diagnostics": {
             "source": "dt",
@@ -504,13 +542,7 @@ def other_evidence(data):
                 for k in ("removed_pairs", "A3_minus_counterfactual")
             },
         },
-        "decision_diagnosis_917_ticks": {
-            "source": "decisions",
-            "json_pointer": "/counts",
-            "selected_failure_ticks": 917,
-            "classes": decisions["counts"],
-            "all_tick_classes": decisions["all_tick_classes"],
-        },
+        "decision_diagnosis_917_ticks": decision_breakdown(decisions),
         "q5_events": {
             "denominators": events,
             "arms": q5_rows,
