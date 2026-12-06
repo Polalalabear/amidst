@@ -86,6 +86,8 @@ Claude 接手先讀這一節，再按下方來源查證。沿用 [#907](https://
 
 ## Demo 播放與驗收狀態
 
+[主線整合與工單結案順序](Q1Q5_FOLLOW_UP.md)已補。合入 main 不會自動更換展示版本。區域首播及量測工具的合成回歸見[盤點續記](REPOSITORY_AUDIT_20261205.md)，不列作 P06 正式驗收。
+
 **P06 開錄前先選版本。** D522 已啟用[通過驗收的組合](REPOSITORY_AUDIT_20261205.md#工具列與時間軸組合驗收)。新錄可標「合成預錄 B1 · db0daddc」，開錄前再查[正式 pin](https://github.com/Polalalabear/amidst/blob/b18bdc7b511ab5068385e91be1cbbbeabcc2713c/docs/operations/DEMO_8785_PIN.md#1-目前-pin)。舊影片保留當時版本。可在 B4 點 1.1 秒盲區，再看 28.8 秒的 101 教室，核對紅線與來源影格。點選修正不改追蹤評分。
 
 - **正式 8785｜12 月 6 日 D522。** 使用者核准啟用後，正式 8785 的無頭瀏覽器套件 21/21（含 G1），規則請求 8/8 HTTP 200。預設為預錄 B1 `RULE_ONLY`，可查六個 run，A4-1／B4-1 的 8CAM 就緒。新錄 P06 前比對實際操作版本、錄製、時鐘和 `frame_ref`，字幕跟當次錄製走。 [正式啟用與冒煙 #998](https://github.com/Polalalabear/amidst/issues/998#issuecomment-7452892399) · [D522 權威 pin](https://github.com/Polalalabear/amidst/blob/b18bdc7b511ab5068385e91be1cbbbeabcc2713c/docs/operations/DEMO_8785_PIN.md#1-目前-pin)
