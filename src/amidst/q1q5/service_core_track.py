@@ -3,8 +3,9 @@
 Only the demo server opts in. Parameter/status/source hashes are retained; no
 approval is manufactured. The shared ServiceTrackDecider owns M1 and caching.
 """
-from math import dist, isfinite
+from math import dist, hypot, isfinite
 
+from amidst.q1q5.candidates import point_in_exit_zone
 from amidst.q1q5.core_query import execute_core_track, validate_track_request, CoreRequestError, _blind_for_track, _GT_READ
 from amidst.q1q5.cross_camera_demo import Observation, Track, Parameters, response
 from amidst.q1q5.service_agent_q5 import colors_of
@@ -39,7 +40,8 @@ INDOOR_GAP_ALLOWANCE_M_S = 2.5
 OUTDOOR_REGION = 'OUT_W'
 
 
-def projected_handoff_gate(catalog, camera_graph, observations):
+def projected_handoff_gate(catalog, camera_graph, observations, *, exit_boundary_inclusive=True,
+                           local_tracks=()):
     from amidst.live_mode.tracker import Projector
 
     cameras = {c['camera_id']: c for c in catalog['cameras']}
@@ -48,25 +50,61 @@ def projected_handoff_gate(catalog, camera_graph, observations):
     outdoor = {c['camera_id'] for c in camera_graph['cameras']
                if any(r['region_id'] == OUTDOOR_REGION for r in c['covered_regions'])}
 
+    exit_polygons = {(camera['camera_id'], zone['exit_zone_id']): zone['roi_polygon_px']
+                     for camera in camera_graph['cameras'] for zone in camera.get('exit_zones', ())}
+    route_exits = {(route['from_camera_id'], route['transition_id']): route['via_exit_zone_ids']
+                   for route in camera_graph.get('transitions', ())}
+
+    observed_by_frame = {}
+    for track in local_tracks:
+        for observation in track.observations:
+            key = observation.camera_id, observation.timestamp_us
+            observed_by_frame.setdefault(key, []).append(observation)
+
+    def foot(observation, vertical_fraction=0.0):
+        x1, _, x2, y2 = observations[observation.observation_id][1]['bbox_xyxy_px']
+        height = cameras[observation.camera_id]['height']
+        v = max(0, min(height - 1, y2 + height * vertical_fraction)) if vertical_fraction else y2
+        return (x1 + x2) / 2, v
+
     def point(observation, vertical_fraction=0.0):
         key = observation.observation_id, vertical_fraction
         if key not in points:
             camera = cameras.get(observation.camera_id)
-            x1, _, x2, y2 = observations[observation.observation_id][1]['bbox_xyxy_px']
             xy = None
-            if camera and y2 < camera['height'] - 4:
+            if camera:
+                u, y2 = foot(observation)
                 width, height = camera['width'], camera['height']
-                v = max(0, min(height - 1, y2 + height * vertical_fraction)) if vertical_fraction else y2
-                xy = projector.ground(observation.camera_id, (x1 + x2) / 2, v, width, height)
+                if y2 < height - 4:
+                    _, v = foot(observation, vertical_fraction)
+                    xy = projector.ground(observation.camera_id, u, v, width, height)
             points[key] = xy if xy is not None and all(isfinite(value) for value in xy) else None
         return points[key]
 
-    def projection_radius(observation, center):
+    def projection_profile(observation):
+        nominal = point(observation)
         high = point(observation, -INDOOR_FOOTPOINT_HEIGHT_FRACTION)
         low = point(observation, INDOOR_FOOTPOINT_HEIGHT_FRACTION)
-        if high is None or low is None:
+        if nominal is None or high is None or low is None:
             return None
-        return max(dist(center, high), dist(center, low))
+        bounds = [(min(axis), max(axis)) for axis in zip(nominal, high, low, strict=True)]
+        return max(dist(nominal, high), dist(nominal, low)), bounds
+
+    def separation(bounds_a, bounds_b):
+        return hypot(*(max(0, lo_a - hi_b, lo_b - hi_a)
+                       for (lo_a, hi_a), (lo_b, hi_b) in zip(bounds_a, bounds_b, strict=True)))
+
+    def conflicting_observation(previous, candidate, from_bounds, to_bounds, travel_allowance):
+        if separation(from_bounds, to_bounds) <= travel_allowance:
+            return False
+        # A simultaneous, colour-compatible source track whose projected
+        # uncertainty overlaps the candidate gives another explanation.
+        for alternative in observed_by_frame.get((previous.camera_id, candidate.timestamp_us), ()):
+            if alternative.colors.intersection(candidate.colors):
+                profile = projection_profile(alternative)
+                if profile is not None and separation(profile[1], to_bounds) == 0:
+                    return True
+        return False
 
     def gate(previous, candidate, edge, same_camera=False):
         if same_camera:
@@ -84,12 +122,32 @@ def projected_handoff_gate(catalog, camera_graph, observations):
             return 'CROSS_CAMERA_PROJECTION_UNKNOWN'
         limit = MAX_CROSS_CAMERA_DISPLACEMENT_M
         if not from_outdoor and not to_outdoor:
-            from_radius = projection_radius(previous, a)
-            to_radius = projection_radius(candidate, b)
-            if from_radius is None or to_radius is None:
+            from_profile, to_profile = projection_profile(previous), projection_profile(candidate)
+            if from_profile is None or to_profile is None:
                 return 'CROSS_CAMERA_PROJECTION_UNKNOWN'
+            from_radius, from_bounds = from_profile
+            to_radius, to_bounds = to_profile
+            uncertainty = from_radius + to_radius
+            displacement = dist(a, b)
             elapsed_s = (candidate.timestamp_us - previous.timestamp_us) / 1_000_000
-            limit = max(limit, INDOOR_GAP_ALLOWANCE_M_S * elapsed_s) + from_radius + to_radius
+            travel_allowance = INDOOR_GAP_ALLOWANCE_M_S * elapsed_s
+            if displacement > max(limit, travel_allowance) + uncertainty:
+                return 'CROSS_CAMERA_DISPLACEMENT_EXCEEDED'
+            if conflicting_observation(previous, candidate, from_bounds, to_bounds, travel_allowance):
+                return 'CROSS_CAMERA_CONFLICTING_CONCURRENT_OBSERVATION'
+            if displacement <= limit + uncertainty:
+                return None
+            # A silent interval alone cannot support the longer move. Require
+            # the last observed footpoint, with its existing projection
+            # perturbation, to agree with an exit on the candidate route.
+            fractions = (0.0, -INDOOR_FOOTPOINT_HEIGHT_FRACTION, INDOOR_FOOTPOINT_HEIGHT_FRACTION)
+            origin = previous.camera_id
+            zones = route_exits.get((origin, edge), ())
+            if not any(point_in_exit_zone(foot(previous, offset), exit_polygons[(origin, zone)],
+                                          exit_boundary_inclusive)
+                       for zone in zones for offset in fractions):
+                return 'CROSS_CAMERA_TIME_EXTENSION_WITHOUT_EXIT'
+            return None
         if dist(a, b) > limit:
             return 'CROSS_CAMERA_DISPLACEMENT_EXCEEDED'
         return None
@@ -123,7 +181,10 @@ def core_track(payload, run, *, decider=None, unavailable_reason=None, demo_defa
                              clock_mapping_sha256=run.bindings.clock_sha256, decider=decider,
                              manual=(manual['track_ref'], manual['at_us']) if manual else None,
                              start_with_manual=bool(manual and 'observation_id' in manual),
-                             cross_camera_gate=projected_handoff_gate(handoff_calibration[0], run.bindings.graphs.camera, obs) if handoff_calibration else None,
+                             cross_camera_gate=projected_handoff_gate(
+                                 handoff_calibration[0], run.bindings.graphs.camera, obs,
+                                 exit_boundary_inclusive=values.get('exit_boundary_inclusive', True),
+                                 local_tracks=tracks) if handoff_calibration else None,
                              local_grace_us=values['link_max_gap_us'] if handoff_calibration else 0)
         # F3's single-view chain retains colour-compatible candidates. Manual
         # re-selection must also offer the remaining independent people; keep
@@ -166,6 +227,8 @@ def core_track(payload, run, *, decider=None, unavailable_reason=None, demo_defa
             'max_cross_camera_displacement_m': MAX_CROSS_CAMERA_DISPLACEMENT_M,
             'indoor_footpoint_height_fraction': INDOOR_FOOTPOINT_HEIGHT_FRACTION,
             'indoor_gap_allowance_m_s': INDOOR_GAP_ALLOWANCE_M_S,
+            'indoor_gap_extension_requires_exit_observation': True,
+            'indoor_conflicting_concurrent_observation_blocks_handoff': True,
         }
     if payload.get('switch_mode') == 'AGENT_SEQUENTIAL':
         rows = [r for r in base.get('association_audit', []) if r.get('reason') == 'AGENT_SERVICE_DECISION']

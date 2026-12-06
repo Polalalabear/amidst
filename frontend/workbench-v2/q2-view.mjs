@@ -11,6 +11,7 @@ export function mount(context){
     if(!dead&&batch===abortObservations){key='';render(store.getState());}
   }
   async function frames(grid,model,s,ids,version,secondary=new Map()){
+    if(!s.activeRun)return;
     let cells=currentCells;if(grid!==currentGrid){stopWatching.splice(0).forEach(f=>f());currentGrid=grid;cells=new Map();currentCells=cells;lastFrameKey='';
       for(const camera of ids){const tile=el('article',undefined,'q2-camera');tile.dataset.active=String(camera===model.camera);tile.append(el('h3',`${camera}${camera===model.camera?' · 目前畫面':''}`));const media=el('div','取得來源畫面…','q2-media');tile.append(media);grid.append(tile);cells.set(camera,[{target:media,boxes:true}]);}
       if(!ids.length){grid.append(el('p','UNKNOWN · 沒有資料'));pendingCommit?.();return;}
@@ -54,6 +55,8 @@ export function mount(context){
       if(m.snapshot)aside.append(el('p',`出口 ${m.snapshot.exit_resolution} · 截斷 ${m.snapshot.truncated_count} · 排除轉移 ${m.snapshot.excluded_transitions.length}`));
       for(const c of m.candidates){const card=el('details',undefined,'q2-candidate'),summary=el('summary',`#${c.rank} ${c.camera_id} · ${c.result?.action??c.evaluation}`),meta=el('p',`${c.relation} · [${formatSource(c.window_us[0])}, ${formatSource(c.window_us[1])}) · ${c.result?.decided_by??'尚未決定'} · ${c.result?.exclusion_reason??''}`),proof=el('div');renderEvidence(proof,c.evidence,{api,run:s.activeRun,alive:()=>!dead&&version===generation});const peek=el('div','同時刻畫面 · 僅供檢視，非證據','q2-candidate-frame');candidateCells.set(c.camera_id,peek);card.append(summary,meta,peek,proof);aside.append(card);}
     }
+    // A recording without its source pins has no playable run: say so, never request frames.
+    if(!s.activeRun){main.append(el('p','UNKNOWN · 這筆錄製缺少來源綁定，不播放來源影片；封存的決策與候選仍可查看。','note q2-unbound'));pendingCommit?.();return;}
     frames(main,m,s,ids,version,candidateCells);
   }
   const unsub=store.subscribe(render);render(store.getState());return {destroy(){stopWatching.splice(0).forEach(f=>f());dead=true;generation++;abortObservations++;unsub();timeline.destroy();root.replaceChildren();}};
