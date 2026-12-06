@@ -2,6 +2,8 @@
 
 **口試簡報 v18.1（暫定）** · [下載公開播放包](report/slides/Amidst-oral-v18.1.zip) · [閱讀 PDF](report/slides/amidst_oral_slides.pdf) · [使用、大綱與手動修改](docs/operations/ORAL_PRESENTATION.md)
 
+[自己改簡報或交給其他助理](docs/operations/ORAL_HANDOFF.md) · 含可複製的交接指令、私人筆記備份和驗收清單。
+
 [檔案目錄](docs/index/README.md) · [簡報資料夾](report/slides/README.md) · 手動修改請完整解壓後開啟 `editor.html`。
 
 解壓後用 Chrome 開啟 `index.html`，按 Shift+P 開講者窗。共 54 頁，公開版講稿欄留白。
