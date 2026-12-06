@@ -1,11 +1,17 @@
 # Agent AI驅動之智慧監控數位孿生系統
 
+**口試簡報 v18.1（暫定）** · [下載公開播放包](report/slides/Amidst-oral-v18.1.zip) · [閱讀 PDF](report/slides/amidst_oral_slides.pdf) · [使用、大綱與手動修改](docs/operations/ORAL_PRESENTATION.md)
+
+[檔案目錄](docs/index/README.md) · [簡報資料夾](report/slides/README.md) · 手動修改請完整解壓後開啟 `editor.html`。
+
+解壓後用 Chrome 開啟 `index.html`，按 Shift+P 開講者窗。共 54 頁，公開版講稿欄留白。
+
 **多攝影機監控畫面的調查輔助原型：用條件「查找」畫面，選定目標後跨鏡頭「追蹤」，目標離開所有鏡頭時標出推測路線；每個答案都能追溯到來源證據。**
 
 [繁體中文](#繁體中文) | [English](#english)
 
 > **狀態（2026-12-02）：** 研究原型，全部資料來自合成的受控場景（Blender 渲染與 LIVE WebGL 引擎），不是部署系統，也不是身分辨識或實體安全的驗收。
-> 下方系統與研究概況的快照為 `main` @ `61fa735c`。現行工作與版本請從[用途導覽](#用途導覽)查詢。
+> 下方系統與研究概況的快照為 `main` @ `61fa735c`。[協調者交接](docs/agents/COORDINATOR_HANDOFF_20261206b.md) · [展示版本](docs/operations/DEMO_8785_PIN.md)。現行工作與版本請從[用途導覽](#用途導覽)查詢。
 
 ## 繁體中文
 
@@ -117,6 +123,7 @@ PYTHONPATH=src uv run --offline --no-project \
 | `configs/` | pinned 設定：鏡頭圖、時鐘、參數、評估與架構守門設定（`configs/q1q5/` 是 Q1–Q5 現行設定） |
 | `tests/` | pytest 測試（`tests/q1q5/`、`tests/evaluation/`、`tests/report/` 等）；前端測試在 `frontend/*/` 內 |
 | `docs/` | 文件，入口見 [docs/README.md](docs/README.md) |
+| `report/slides/` | [口試簡報下載區](report/slides/README.md) · [大綱、風格、操作與修改手冊](docs/operations/ORAL_PRESENTATION.md) |
 | `report/` | 交付物：海報、簡報、書面報告（docx＋LaTeX/PDF）、實驗數據資料包與共用圖，見 [report/README.md](report/README.md)  |
 | `notebooks/` | E7／E8 的 Colab 評估 notebook |
 | `human_review/` | Phase 1 人工審查紀錄與核准（歷史） |
@@ -130,10 +137,11 @@ PYTHONPATH=src uv run --offline --no-project \
 | --- | --- |
 | 工程規格、契約與程式入口 | [文件導覽](docs/README.md)、[程式碼與文件索引](docs/index/README.md) |
 | 正式預錄展示、操作與分支候選 | [8785 pin 手冊](docs/operations/DEMO_8785_PIN.md)、[Demo 與操作導覽](docs/README.md#demo-與操作) |
+| 口試簡報 v18.1 | [播放包與 PDF](report/slides/README.md)、[風格、大綱、Shift+P 與手動修改](docs/operations/ORAL_PRESENTATION.md) |
 | 報告、簡報入口與實驗數字 | [交付導覽](report/README.md)、[簡報版本與來源](docs/README.md#交付與歷史)、[數字來源表](report/data/number_sources.csv)、[N 系列報告](report/tracker/README.md) |
 | 本機來源、原始證據與雜湊 | [本機資料與證據導覽](docs/README.md#本機資料與證據) |
 | 早期工程收據、舊位置與退役紀錄 | [歷史資料盤點](data/README.md)、[清理帳本](docs/index/CLEANUP_LEDGER.md) |
-| 工作、決策與協作 | [任務板 #93](https://github.com/Polalalabear/amidst/issues/93)、[進度導覽](docs/operations/Q1Q5_PROGRESS.md)、[AGENTS.md](AGENTS.md)、[CLAUDE.md](CLAUDE.md) |
+| 工作、決策與協作 | [任務板 #93](https://github.com/Polalalabear/amidst/issues/93)、[進度導覽（12 月 5 日快照）](docs/operations/Q1Q5_PROGRESS.md)、[AGENTS.md](AGENTS.md)、[CLAUDE.md](CLAUDE.md) |
 
 整合分支為 `main`，PR 使用 merge commit。`mainline/q1q5` 已凍結，供歷史查閱。
 
