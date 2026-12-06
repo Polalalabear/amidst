@@ -856,8 +856,8 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 | --- | --- | --- |
 | `docs/operations/PHASE1_NEXT_CHAT_PROMPT.md` | `3d012ff9`（SHA-256 `4ebcc4e9…ad208`） | 本 PR 刪除；5 處連結改指 `3d012ff9` 的 blob；可由 `git show 3d012ff9:docs/operations/PHASE1_NEXT_CHAT_PROMPT.md` 取回 |
 | `scripts/history/branch_inventory.py` | `75f4bcd6`（SHA-256 `e53626f1…a179a7`） | 本 PR 刪除；可由 `git show 75f4bcd6:scripts/history/branch_inventory.py` 取回 |
-| `local/evidence/tracker-t3-vega-dt-20261205/clone/` | 同 `#956` head `b209e9d8`；可由 GitHub 重建（`git clone` 後 checkout #956 head） | 使用者於 2026-12-06 依 D521 刪除 |
-| `local/evidence/tracker-t5-q5-events-20261205/clone/` | 同 `#958` head `7eb45b37`；可由 GitHub 重建 | 使用者於 2026-12-06 依 D521 刪除 |
+| `local/evidence/tracker-t3-vega-dt-20261205/clone/` | 不適用（目錄；內容在 GitHub 固定提交 #956 head `b209e9d8`，可由 `git clone` 後 checkout 該提交重建） | 使用者於 2026-12-06 依 D521 刪除 |
+| `local/evidence/tracker-t5-q5-events-20261205/clone/` | 不適用（目錄；內容在 GitHub 固定提交 #958 head `7eb45b37`，可由 `git clone` 後 checkout 該提交重建） | 使用者於 2026-12-06 依 D521 刪除 |
 | `local/evidence/tracker-t3-vega-dt-20261205/issue-body.md` | SHA-256 `fc8e90d8…65499`；與 #947 本文相同，可由 GitHub 取回 | 使用者於 2026-12-06 依 D521 刪除 |
 | `local/evidence/tracker-t3-vega-dt-20261205/issue-result.md` | SHA-256 `a3992f39…7ee1dc`；與 #947 第 2 則留言相同 | 使用者於 2026-12-06 依 D521 刪除 |
 | `local/evidence/tracker-t3-vega-dt-20261205/pr-body.md` | SHA-256 `a968d183…ddc5`；與 #956 PR 本文相同 | 使用者於 2026-12-06 依 D521 刪除 |
@@ -866,4 +866,4 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 | `local/evidence/tracker-t5-q5-events-20261205/event-regression.json` | SHA-256 `55eccee5…2e1`；與 #958 head 的 `report/tracker/data/q5-events/event_audit.json` 逐位元相同 | 使用者於 2026-12-06 依 D521 刪除 |
 | `local/evidence/tracker-t5-q5-events-20261205/seed-and-openai-regression.json` | SHA-256 `9618964a…5aad`；與 #958 head 的 `seed_and_openai.json` 相同 | 使用者於 2026-12-06 依 D521 刪除 |
 | `local/evidence/tracker-t5-q5-events-20261205/q5-display-confirmation-regression.json` | SHA-256 `4d60f283…d632`；與 #958 head 的 `display_confirmation.json` 相同 | 使用者於 2026-12-06 依 D521 刪除 |
-| `local/evidence/tracker-t5-q5-events-20261205/openai-951-deps/` | 3 個 .py：`openai_full_950.py`＝`7451957d`（SHA-256 `9248e729…eef6e`）、`tracker_propb_lowlat_vlm.py`＝`7df2325f`（`d6247461…9ba7`）、`tracker_calibrated_open_vlm.py`＝`629533e1`（`15ca2ea8…bd2d6`）；重現步驟用 `pin()` 從固定提交重抓 | 使用者於 2026-12-06 依 D521 刪除 |
+| `local/evidence/tracker-t5-q5-events-20261205/openai-951-deps/` | 不適用（目錄；三檔各自固定在 GitHub：`openai_full_950.py`＝提交 `7451957d`（SHA-256 前綴 `9248e729…eef6e`）、`tracker_propb_lowlat_vlm.py`＝提交 `7df2325f`（`d6247461…9ba7`）、`tracker_calibrated_open_vlm.py`＝提交 `629533e1`（`15ca2ea8…bd2d6`）；重現步驟用 `pin()` 從固定提交重抓） | 使用者於 2026-12-06 依 D521 刪除 |
