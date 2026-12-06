@@ -201,7 +201,7 @@ git switch --detach "$(jq -r .commit "$SPEC")"
 
 ### 修正前的對照（以下為換版前快照）
 
-**12 月 6 日首輪隔離驗收。** [#963](https://github.com/Polalalabear/amidst/pull/963) 固定 `da0133e5`，從正式 `9031c2cc` 比較。首輪缺瀏覽器依賴，只補隔離副本後重跑原流程，24/24 通過。依同提交的 [§2](https://github.com/Polalalabear/amidst/blob/b18bdc7b511ab5068385e91be1cbbbeabcc2713c/docs/operations/DEMO_8785_PIN.md#1-目前-pin) 可重跑。LOCAL `local/evidence/gate-963-da0133e5-20261206-r2/RESULT.txt` 一檔 2,809 bytes，SHA-256 `e87a3acff9e2e15df0853437f3e253e8738d44fa3908d2bc515987c43b047d9d`。本張收據限台灣時間 12/7 11:12:49 前預檢、12:12:49 前核准。正式服務未切換。完整收據與指令見 [#960](https://github.com/Polalalabear/amidst/issues/960#issuecomment-7451426984)。同目錄封存 406 檔、126,189,759 bytes，清單 SHA-256 `8e04aa4a1554add3e4b75f0ca8ba7b35035cf1bf121981b53816c1d9dc4e6c8b`。
+**12 月 6 日首輪隔離驗收。** [#963](https://github.com/Polalalabear/amidst/pull/963) 固定 `da0133e5`，從正式 `9031c2cc` 比較。首輪缺瀏覽器依賴，只補隔離副本後重跑原流程，24/24 通過。依同提交的 [§2](https://github.com/Polalalabear/amidst/blob/da0133e5201dd60cf4cf15273995e352155865b3/docs/operations/DEMO_8785_PIN.md#2-換-pin-流程) 可重跑。LOCAL `local/evidence/gate-963-da0133e5-20261206-r2/RESULT.txt` 一檔 2,809 bytes，SHA-256 `e87a3acff9e2e15df0853437f3e253e8738d44fa3908d2bc515987c43b047d9d`。本張收據限台灣時間 12/7 11:12:49 前預檢、12:12:49 前核准。正式服務未切換。完整收據與指令見 [#960](https://github.com/Polalalabear/amidst/issues/960#issuecomment-7451426984)。同目錄封存 406 檔、126,189,759 bytes，清單 SHA-256 `8e04aa4a1554add3e4b75f0ca8ba7b35035cf1bf121981b53816c1d9dc4e6c8b`。
 
 **附加驗收。** 純 B1 的 A4 兩次各 9/9。開研究重播後，1280 寬三次都出現工具列收縮、畫面上移 7.6875 px，標題仍單行。1440 寬未見位移。Q2 舊 A4 封存有來源可解碼，缺來源顯示 UNKNOWN 並解除等待。研究重播 15/15。LIVE 兩項跳過、Ollama 六項及正式啟用後冒煙仍未驗。正式 checkout 缺 Playwright，下次從該處複製依賴前須核齊。
 
@@ -234,7 +234,7 @@ LOCAL `local/evidence/colab-995/research-receipts/independent-audit/` 下列各�
 
 完整重現命令與紅／綠對照可查 [UI 驗證收據](https://github.com/Polalalabear/amidst/issues/980#issuecomment-7439901441)、[費用上限收據](https://github.com/Polalalabear/amidst/issues/981#issuecomment-7439901009)及[評分輸入收據](https://github.com/Polalalabear/amidst/issues/982#issuecomment-7439926582)。這些測試不需正式媒體、真人或付費模型。
 
-**12 月 6 日正式啟用收據。** [#990 隔離驗收](https://github.com/Polalalabear/amidst/issues/960#issuecomment-7452037396)記錄 24/24 正式 gate 與 14/14 附加檢查。 [#991 正式啟用與冒煙](https://github.com/Polalalabear/amidst/issues/998#issuecomment-7452892399)記錄使用者核准、D518 換版及正式無頭瀏覽器套件 21/21（含 G1）。 #955 真人計時沿用原固定候選。
+**12 月 6 日正式啟用收據。** [#990 隔離驗收](https://github.com/Polalalabear/amidst/issues/990#issuecomment-7441971393)記錄 24/24 正式 gate 與 14/14 附加檢查。 [#991 正式啟用與冒煙](https://github.com/Polalalabear/amidst/issues/991#issuecomment-7442244794)記錄使用者核准、D518 換版及正式無頭瀏覽器套件 21/21（含 G1）。 #955 真人計時沿用原固定候選。
 
 ### 其他已定位項目
 

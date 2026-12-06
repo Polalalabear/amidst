@@ -61,7 +61,7 @@ Claude 接手先讀這一節，再按下方來源查證。沿用 [#907](https://
 
 **更新研究圖表。** 從[跨模型比較表](../../report/data/cross_model_tracking.csv)取同一批 28 段的數字，按模型、時序與組別核對。[證據索引](../../report/data/cross_model_evidence.json)分列其他分母，[回件清單](../../report/data/colab_receipts.json)固定原始檔雜湊。160 對先導、1,792 對實答、917 格失誤診斷與 B4 單段各有自己的問題。換圖時先確認分母，再沿用下方逐頁稿。Qwen 全量採 1,792 筆有效回件，HTTP 404 的舊批次只留失敗紀錄。
 
-**先核對目前能展示的修正。** [本輪修正驗收](REPOSITORY_AUDIT_20261205.md#本輪修正驗收)直接列出候選提交、程式、測試與操作文件。[逐檔 CSV](data/repository_audit_coverage.csv)用於查證閱讀範圍，[D521 收據](https://github.com/Polalalabear/amidst/issues/977#issuecomment-7449750251)記錄 11 項 LOCAL 已移除，另 2 個 Git 路徑見 [#994](https://github.com/Polalalabear/amidst/pull/994)。後續整理見 [#995](https://github.com/Polalalabear/amidst/issues/995)。P06 開錄前先看[正式 8785 與固定素材的驗收狀態](#demo-播放與驗收狀態)。
+**先核對目前能展示的修正。** [本輪修正驗收](REPOSITORY_AUDIT_20261205.md#本輪修正驗收)直接列出候選提交、程式、測試與操作文件。[逐檔 CSV](data/repository_audit_coverage.csv)用於查證閱讀範圍，[D521 收據](https://github.com/Polalalabear/amidst/issues/977#issuecomment-7449750251)記錄 11 項 LOCAL 已移除，另 2 個 Git 路徑見 [#994](https://github.com/Polalalabear/amidst/pull/994)。本輪候選見[清理總帳 §3.10](https://github.com/Polalalabear/amidst/blob/f8635efc678e60ba6c2addd5b7e526a9247a1b8e/docs/index/CLEANUP_LEDGER.md)，後續整理見 [#995](https://github.com/Polalalabear/amidst/issues/995)。P06 開錄前先看[正式 8785 與固定素材的驗收狀態](#demo-播放與驗收狀態)。
 
 要接續功能修正、正式複驗或研究缺口，從 [Q1–Q5 驗收後續交接](Q1Q5_FOLLOW_UP.md)查接工順序、責任與完成條件。
 
