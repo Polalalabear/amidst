@@ -2,7 +2,7 @@
 // (e.g. http://127.0.0.1:8785/workbench-v2/). It defines window.__mb. Read-only: it only drives visible UI
 // controls inside a fresh same-origin iframe per sample and reads the DOM. No product code is changed.
 (() => {
-  const VERSION = 'measurement-b/1';
+  const VERSION = 'measurement-b/2';
   const EVENTS = {
     'B-05': {start: '13:00:00', end: '13:00:08'},
     'A4-1': {start: '14:00:00', end: '14:00:50'},
@@ -61,7 +61,13 @@
   const imgReady = i => i && !i.hidden && i.complete && i.naturalWidth > 0;
   // Approximate presentation time: two animation frames after decode (rAF granularity ~16.7 ms; needs a visible pane).
   const afterPaint = win => new Promise(r => { const t = setTimeout(() => r(win.performance.now()), 250); win.requestAnimationFrame(() => win.requestAnimationFrame(() => { clearTimeout(t); r(win.performance.now()); })); });
-  async function decoded(imgs) { await Promise.all(imgs.map(i => i.decode().catch(() => {}))); }
+  async function decoded(imgs) {
+    try {
+      await Promise.all(imgs.map(i => i.decode()));
+    } catch (error) {
+      throw new Error(`IMAGE_DECODE_FAILED: ${error?.message ?? String(error)}`, {cause: error});
+    }
+  }
 
   // Element-timing helper: native image-paint renderTime (ms on the frame's own timeline) for given image URLs.
   function paintObserver(win) {
