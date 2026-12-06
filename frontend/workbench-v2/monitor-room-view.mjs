@@ -4,6 +4,7 @@
 import {createFrameBuffer} from './q-playback.mjs';
 import {formatSource} from './q-time.mjs';
 import {setStamp} from './cam-stamp.mjs';
+import {sourceBindingOf} from './q-api.mjs';
 import {gridFor,wallCameras,resolveRun,frameIntervalUs,durationUs,stampFor,advanceClock,tileEntries,skippedFrames,normalizeSettings} from './monitor-room-model.mjs';
 
 const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
@@ -49,6 +50,10 @@ export function mountMonitorRoom(host,{api,settings,controls=true}){
     const id=sel.recording_id;
     if(!scopes.has(id))scopes.set(id,api.replay(id).then(result=>{
       const scope=result.ok?result.data?.resolved_scope:null;
+      // The sealed response stays readable; the source video plays only when the recording pins it to one run.
+      // Without those pins a same-named scene/run is never assumed: no scope, so no frame request.
+      const binding=result.ok?result.sourceBinding??sourceBindingOf(scope):null;
+      if(binding&&!binding.playable)return {scene_id:null,run_id:null,unbound:binding.missing};
       return {scene_id:scope?.scene_id??null,run_id:scope?.run_ids?.[0]??null};
     }));
     return scopes.get(id);
@@ -63,7 +68,7 @@ export function mountMonitorRoom(host,{api,settings,controls=true}){
     run=resolveRun(bootstrap,s.selection,()=>scope);cameras=wallCameras(run,s.cameras);
     if(run)buffer=createFrameBuffer(api,{maxBytes:MAX_BYTES});
     buildTiles();seek(current());
-    if(!run){meta.textContent=bootstrap?'UNKNOWN · 沒有可播放的來源':'載入中';note.textContent=s.selection?.kind==='recording'&&scope?.scene_id===null?'UNKNOWN · 這筆錄製回應沒有可對應的來源影片。':'';return;}
+    if(!run){meta.textContent=bootstrap?'UNKNOWN · 沒有可播放的來源':'載入中';note.textContent=s.selection?.kind==='recording'&&scope?.scene_id===null?(scope.unbound?.length?`UNKNOWN · 這筆錄製缺少來源綁定（${scope.unbound.join('、')}），不播放來源影片；封存回應仍可回查。`:'UNKNOWN · 這筆錄製回應沒有可對應的來源影片。'):'';return;}
     meta.textContent=`${cameras.length} 台鏡頭 · ${run.source_kind??'UNKNOWN'} · ${run.scene_id}`;
     note.textContent=cameras.length<(run.camera_ids?.length??0)?`顯示 ${cameras.length} / ${run.camera_ids.length} 台（後台已篩選或超過上限 8 台）。`:'';
   }
@@ -86,7 +91,7 @@ export function mountMonitorRoom(host,{api,settings,controls=true}){
       if(!active())return;
       ids.forEach((camera,i)=>{
         const t=tiles.get(camera),img=images[i];frames.set(camera,img?'READY':'MISSING');
-        if(img){t.media.replaceChildren(img);setStamp(t.media,camera,stamp);}
+        if(img){t.media.replaceChildren(img);setStamp(t.media,camera,stamp,{clock:source.clock_mapping??null});}
         else{t.media.textContent='MISSING · 沒有可用的 RGB';setStamp(t.media,camera,null);}
       });
       const interval=frameIntervalUs(source,ids);

@@ -2,6 +2,8 @@
 
 正式 8785 預設走 B1，依 [現行 pin 與啟動入口](../DEMO_8785_PIN.md#1-目前-pin) 核對。[#955](https://github.com/Polalalabear/amidst/issues/955) 的固定候選使用 54808，研究重播操作及隔離收據見 [候選 runbook](../RECORDED_DEMO_UPGRADE_20261205.md)。
 
+A4 研究工具列與 B4 時間軸的部署來源由兩份固定 PR 合成，來源、重建方式和同版隔離驗收見[工具列與時間軸組合](../RECORDED_DEMO_UPGRADE_20261205.md#時間軸修正的獨立組合)。
+
 ## 紅衣展示與驗收
 原檔：docs/operations/DEMO_SCRIPT_ACCEPTANCE_V1.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
 
@@ -58,6 +60,14 @@
 
 2. 使用預設錄製路徑，核對回應標為 `RECORDED`。
 3. 單獨 P1 播放讀鎖定 manifest，回放驗證的模型呼叫為 0；正式 8785 另依 [pin](../DEMO_8785_PIN.md) 啟用。
+
+## 錄製的來源播放閘門（#963 審查修正）
+
+- 「封存回應能否回查」與「來源影片能否播放」分開判定：`q_recorded_response` 仍可回查任何通過封存驗證的回應；監控牆只在錄製的 `resolved_scope` 帶齊 `detection_index_sha256`、`parameter_set_sha256`、`clock_mapping_sha256` 且指向單一 run 時才發取幀請求（`frontend/workbench-v2/q-api.mjs` 的 `sourceBindingOf`）。缺任一項顯示 `UNKNOWN` 並說明缺哪個 pin，不以同名 `scene_id`／`run_id` 代播。`region_graph_sha256`、`camera_graph_sha256` 不影響播放。
+- 查詢頁的封存回查入口（`app.mjs` 的 `handlers.recording`）同樣只經 `playableRunFor` 取 run：缺 pin 時 `activeRun` 為空，Q1 牆的「同步播放全部命中鏡頭」與「播放此片段」停用並顯示 `UNKNOWN`，不送 `/api/q_frames`；封存回應與代表畫面（媒體憑證）仍可查看。
+- Q2 檢視（`q2-view.mjs`）在 `activeRun` 為空時顯示 `UNKNOWN`（缺來源綁定）並照常提交畫面、不取幀；證據「檢視證據影格」按鈕（`q4-evidence-view.mjs`）停用。
+- 監控牆角標用該次取幀 run 的 `clock_mapping`，不讀查詢頁共用時鐘。
+- Event Viewer 播到尾端按重播時，晚到的首格回呼只在仍是同一 run 與同一次選擇時才開播。
 
 ## 工程工作台 WSGI 入口
 
