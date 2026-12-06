@@ -253,11 +253,28 @@ def main():
                     == expected["candidate_keys_sha256"]
                 )
         out["questions"].append(r)
+    expected_retrieval_results = [
+        result
+        for question, result in zip(key["questions"], out["questions"], strict=True)
+        if question["expected_status"] == "PARSED" and question["intent"]
+    ]
+    retrieval_n = sum(r["retrieval_pass"] is not None for r in out["questions"])
+    skipped_n = sum(r["retrieval_pass"] is None for r in expected_retrieval_results)
+    if retrieval_n == 0:
+        retrieval_status = "NOT_EVALUATED"
+    elif skipped_n:
+        retrieval_status = "PARTIAL"
+    else:
+        retrieval_status = "COMPLETE"
+
     out["summary"] = {
         "parse_pass": sum(r["parse_pass"] for r in out["questions"]),
         "parse_n": 20,
         "retrieval_pass": sum(r["retrieval_pass"] is True for r in out["questions"]),
-        "retrieval_n": sum(r["retrieval_pass"] is not None for r in out["questions"]),
+        "retrieval_n": retrieval_n,
+        "retrieval_expected_n": len(expected_retrieval_results),
+        "retrieval_skipped_n": skipped_n,
+        "retrieval_status": retrieval_status,
         "camera_time_tp": tp,
         "camera_time_fp": fp,
         "camera_time_fn": fn,
@@ -267,7 +284,8 @@ def main():
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n")
     print(json.dumps(out["summary"], indent=2))
+    return 1 if expected_retrieval_results and retrieval_n == 0 else 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
