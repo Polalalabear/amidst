@@ -1,4 +1,14 @@
-# 簡報（`report/slides/`）
+# 口試簡報 v18.1（暫定）
+
+[下載 ZIP](Amidst-oral-v18.1.zip) · [備援 PDF](amidst_oral_slides.pdf) · [完整使用與修改手冊](../../docs/operations/ORAL_PRESENTATION.md) · [公開來源](oral/)
+
+在 ZIP 頁按 Download raw file，解壓後用 Chrome 開 `index.html`。Shift+P 開講者窗，`editor.html` 可另存修改版，`print.html` 可列印。主線 26 頁、附錄 28 頁。公開版保留控制台與代號，私人講稿和追問只留本機。
+
+發布前執行 `python3 report/slides/package_oral.py --check`。舊口試稿已退役。下方是另一份獨立的 Q1–Q5 簡報，相關 open-slide 指令只適用於該份簡報。
+
+---
+
+## Q1–Q5 系統簡報
 
 [open-slide](https://github.com/open-slide/open-slide)（MIT，`@open-slide/core` 2.0.0）簡報，畫布 1920×1080，共 16 頁。
 
@@ -41,17 +51,3 @@ cd report/slides && npm install && npm run dev
 `open-slide` 指令由 `@open-slide/core` 提供，2.0.0 只有 `dev`、`build`、`preview`、`sync:skills`，沒有匯出子指令；PDF 一律用 `build_print.py`。
 
 目前驗證範圍：寫法依 2.0.0 發佈檔的型別與文件（`notes` 陣列、`SlideTransition`、`Steps`／`Step`、`./assets/` 引用），**尚未安裝套件實跑**。
-
-## 口頭報告簡報（`slides/amidst-oral/`，40 頁）
-
-使用者 2026-12-03 確認的口頭報告大綱（[#907](https://github.com/Polalalabear/amidst/issues/907)）。沿用 `amidst-q1q5` 的設計：`assets/deck.css` 以 `@import` 引入舊簡報樣式，只加上本簡報需要的版型（卡片內條列、數字頁加一句話結論、總結矩陣表、影片佔位頁）；`content.json` 是唯一文字來源，每頁講者備註都寫了數字的來源檔；舊簡報不變。
-
-頁序：1 封面 → 2 大綱 → 3–4 動機與問題 → 5–6 難點與模型的任務 → 7–12 規則、系統與 Demo → 13–16 追蹤（非即時、即時、兩者對照、問題解析）→ 17–34 三個研究（研究一單格、研究二整段、單格與整段對比與問答、研究三世界座標追蹤器）→ 35–38 總結 → 39 限制與未來工作 → 40 謝謝。畫面上不放 PR／issue 編號、port、代號；這些只放講者備註。
-
-```bash
-python3 report/slides/build_print.py --deck amidst-oral --pdf   # → slides_print_amidst_oral.html、amidst_oral_slides.pdf
-```
-
-不加 `--deck` 時仍是舊簡報（輸出檔名不變）。工作台截圖由舊簡報的 `assets/` 複製；圖由 `report/figures/` 同步。封面與最後一頁的姓名、學校、系所、指導教授留空，改 `content.json` 第 1、20 頁的 `meta`。Demo 影片 `amidst_demo_3min.mp4` 是 LOCAL 檔（不進 git），第 9 頁只放佔位與檔名。`index.tsx`（open-slide 版）與舊簡報同樣尚未安裝套件實跑。
-
-可編輯版（Canva、Keynote、PowerPoint）：`python3 report/slides/build_pptx.py --deck amidst-oral` 由同一份 `content.json` 產生 `amidst_oral_slides.pptx`（需 `pip install python-pptx`）。文字、卡片、表格都是原生元件，圖與截圖是圖片，講者備註寫進備註欄，每頁有淡入換頁動畫。Canva 匯入 PPTX 時可能不保留換頁動畫，需在 Canva 內重設。

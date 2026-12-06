@@ -1,5 +1,9 @@
 # Agent AI驅動之智慧監控數位孿生系統
 
+**口試簡報 v18.1（暫定）** · [下載公開播放包](report/slides/Amidst-oral-v18.1.zip) · [閱讀 PDF](report/slides/amidst_oral_slides.pdf) · [使用、大綱與手動修改](docs/operations/ORAL_PRESENTATION.md)
+
+解壓後用 Chrome 開啟 `index.html`，按 Shift+P 開講者窗。共 54 頁，公開版講稿欄留白。
+
 **多攝影機監控畫面的調查輔助原型：用條件「查找」畫面，選定目標後跨鏡頭「追蹤」，目標離開所有鏡頭時標出推測路線；每個答案都能追溯到來源證據。**
 
 [繁體中文](#繁體中文) | [English](#english)

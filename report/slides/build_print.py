@@ -8,7 +8,6 @@ Workbench screenshots (assets/shot_*.jpg) are written by report/poster/build_scr
 
     python3 report/slides/build_print.py          # sync figures, write slides_print.html
     python3 report/slides/build_print.py --pdf    # also export the PDF with headless Chrome
-    python3 report/slides/build_print.py --deck amidst-oral --pdf   # the oral-presentation deck
 """
 
 from __future__ import annotations
@@ -233,6 +232,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--deck", default=DEFAULT_DECK, help="slides/<deck>/ to render (default: %(default)s)")
     parser.add_argument("--pdf", action="store_true", help="also export the PDF with headless Chrome")
     args = parser.parse_args(argv)
+    if args.deck == "amidst-oral":
+        parser.error("For oral v18.1 use oral/editor.html and oral/print.html. See docs/operations/ORAL_PRESENTATION.md.")
     select_deck(args.deck)
     content = load_content()
     sync_assets(content)

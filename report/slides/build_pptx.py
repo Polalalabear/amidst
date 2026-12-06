@@ -5,7 +5,7 @@ Same text source and colours as build_print.py; every sentence is a real text bo
 native shapes, so the file can be edited after import. Figures and workbench screenshots are pictures
 (PNG from report/figures/ and JPEG from the default deck's assets). Speaker notes are written to the notes, and every slide has a fade transition.
 
-    python3 report/slides/build_pptx.py --deck amidst-oral      # -> amidst_oral_slides.pptx
+    python3 report/slides/build_pptx.py --deck amidst-q1q5      # -> amidst_q1q5_slides.pptx
 
 Needs python-pptx (pip install python-pptx); not part of the repository's runtime requirements.
 """
@@ -423,8 +423,10 @@ def build(deck: str) -> Path:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--deck", default="amidst-oral")
+    parser.add_argument("--deck", default="amidst-q1q5")
     args = parser.parse_args(argv)
+    if args.deck == "amidst-oral":
+        parser.error("For oral v18.1 use oral/editor.html and oral/print.html. See docs/operations/ORAL_PRESENTATION.md.")
     print(f"wrote {build(args.deck).name}")
     return 0
 

@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amidst 離線簡報編輯器</title>
+<style>
+  :root{color-scheme:light;--ink:#152d38;--muted:#435963;--accent:#15655c;--line:#cbdad8;--background:#f1f5f3}
+  *{box-sizing:border-box} body{margin:0;color:var(--ink);background:var(--background);font:16px/1.55 system-ui,"PingFang TC",sans-serif}
+  main{max-width:1040px;margin:auto;padding:28px clamp(16px,4vw,48px) 56px} h1{font-size:clamp(28px,5vw,44px);line-height:1.15;margin:0 0 9px} h2{font-size:24px;margin:0 0 8px}
+  p{margin:.5em 0;color:var(--muted)} a{color:var(--accent)} .panel{background:#fff;padding:clamp(14px,3vw,25px);border:1px solid var(--line);border-radius:12px;margin-top:18px}
+  button,input,select,textarea{font:inherit} button,select,input,textarea{border:1px solid var(--line);border-radius:7px} button,select{padding:.5rem .75rem}
+  button{cursor:pointer;color:var(--accent);background:#ebf4f1;font-weight:650} button:disabled{cursor:default;opacity:.54} button.primary{background:var(--accent);color:white}
+  button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #249483;outline-offset:2px}
+  #open-label{font-weight:650;display:block} #folder{width:min(100%,520px);padding:.45em;margin:.45em 0 0}
+  .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px} .toolbar select{flex:1;min-width:0;max-width:100%;color:var(--ink)}
+  #status[data-error]{color:#9a2d24;font-weight:650} #notes,label.field textarea{width:100%;padding:.45em .65em;resize:vertical;color:var(--ink);background:white;border-color:var(--line)}
+  label.field{display:block;margin:.9em 0 0;font-size:14px;color:var(--muted)} label.field textarea{display:block;font-size:16px;margin-top:4px;min-height:42px}
+  #find{width:min(100%,380px);padding:.55em;margin-top:.25em} .sticky{position:sticky;bottom:0;background:#f1f5f3f8;border-top:1px solid var(--line);padding:12px 0;margin-top:16px}
+  [hidden]{display:none!important} small{color:var(--muted)}
+</style>
+<main>
+  <h1>Amidst 離線簡報編輯器</h1>
+  <p>修改投影文字與私人講稿，另存一份完整播放包。選入的檔案保留原樣。</p>
+  <section class="panel" aria-label="選擇播放包">
+    <label id="open-label" for="folder">選擇整個離線播放資料夾</label>
+    <input id="folder" type="file" webkitdirectory multiple>
+    <p id="status" role="status" aria-live="polite">資料夾應包含 index.html、print.html、presenter_console 和媒體資源。</p>
+  </section>
+  <div id="work" hidden>
+    <section class="panel" aria-label="選擇頁面">
+      <div class="toolbar"><label for="page-select">頁面</label><select id="page-select"></select></div>
+    </section>
+    <section class="panel" aria-labelledby="notes-title">
+      <h2 id="notes-title">Shift+P 私人講稿</h2>
+      <p id="notes-hint">每行一點，建議一至兩句。儲存後會出現在副本的講者窗。</p>
+      <textarea id="notes" rows="3" aria-labelledby="notes-title" aria-describedby="notes-hint"></textarea>
+    </section>
+    <section class="panel" aria-labelledby="projection-title">
+      <h2 id="projection-title">投影與列印文字</h2>
+      <p>修改會同時寫入投影與 print.html。影片字幕、圖片、連結網址、版面及動畫保留。數字文字修改不會重算圖形。</p>
+      <label for="find">篩選本頁文字</label><br><input id="find" type="search">
+      <p id="fields-status" aria-live="polite"></p>
+      <div id="fields"></div>
+    </section>
+    <div class="toolbar sticky">
+      <button class="primary" id="download" disabled>另存完整播放包 ZIP</button>
+      <span id="change-count" aria-live="polite"></span>
+      <small id="save-hint">解壓縮後開 index.html。副本內有新的私人講稿 Markdown，需要 PDF 時開 print.html，按 ⌘P／Ctrl+P。</small>
+    </div>
+  </div>
+</main>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const utf8 = new TextEncoder();
+const folderPicker = byId('folder');
+const pagePicker = byId('page-select');
+const noteInput = byId('notes');
+const searchInput = byId('find');
+const downloadButton = byId('download');
+const outputStatus = byId('status');
+let bundle = null;
+
+function showStatus(message, error = false) {
+  outputStatus.textContent = message;
+  outputStatus.toggleAttribute('data-error', error);
+}
+
+function contentText(nodes) {
+  return nodes.join('\n');
+}
+
+function normalizedNotes(value) {
+  return value.split(/\r?\n/).map(line => line.trim().replace(/^([-•●]\s*)+/, '')).filter(Boolean);
+}
+
+function parsePage(html) {
+  return new DOMParser().parseFromString(html, 'text/html');
+}
+
+function scriptAssignment(source, symbol) {
+  const prefix = `window.${symbol}`;
+  const text = source.trim();
+  if (!text.startsWith(prefix)) return null;
+  const assignment = text.slice(prefix.length).trim();
+  if (!assignment.startsWith('=') || !assignment.endsWith(';')) return null;
+  const value = JSON.parse(assignment.slice(1, -1));
+  if (!value || Array.isArray(value) || typeof value !== 'object') return null;
+  return value;
+}
+
+function writeAssignment(symbol, value) {
+  return `window.${symbol} = ${JSON.stringify(value).replace(/</g, '\\u003c')};\n`;
+}
+
+function pathToNode(root, node) {
+  const parts = [];
+  for (let child = node; child !== root; child = child.parentNode) {
+    const parent = child.parentNode;
+    const peers = Array.from(parent.childNodes).filter(peer => peer.nodeType === child.nodeType);
+    parts.unshift(`${child.nodeName}:${peers.indexOf(child)}`);
+  }
+  return parts.join('/');
+}
+
+function editableText(section) {
+  const walker = section.ownerDocument.createTreeWalker(section, NodeFilter.SHOW_TEXT);
+  const fields = [];
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const parent = node.parentElement;
+    const raw = node.nodeValue;
+    const old = raw.trim();
+    if (!old || parent.closest('script,style,defs,video,.am-foot,.am-page-number,[data-edit-ignore]')) continue;
+    const address = pathToNode(section, node);
+    fields.push({node, address, raw, old, fingerprint: `${parent.localName}\u0000${old}`});
+  }
+  return fields;
+}
+
+function pairFields(publicPage, printPage) {
+  const live = editableText(publicPage);
+  const print = editableText(printPage);
+  const byAddress = new Map(print.map(item => [item.address, item]));
+  const used = new Set();
+  const fields = live.map(item => {
+    const exact = byAddress.get(item.address);
+    if (!exact || exact.fingerprint !== item.fingerprint) return {live: item};
+    used.add(exact);
+    return {live: item, print: exact};
+  });
+  const pending = fields.filter(field => !field.print);
+  const printSpare = print.filter(field => !used.has(field));
+  for (const field of pending) {
+    const fingerprint = field.live.fingerprint;
+    if (pending.filter(candidate => candidate.live.fingerprint === fingerprint).length !== 1) continue;
+    const matches = printSpare.filter(candidate => candidate.fingerprint === fingerprint);
+    if (matches.length === 1) field.print = matches[0];
+  }
+  return {fields: fields.filter(field => field.print), unmatched: fields.filter(field => !field.print).length};
+}
+
+function pageTitle(section) {
+  return section.querySelector('h1, .v8-title, .am-title')?.textContent.trim() ||
+    section.querySelector('.v8-body')?.textContent.trim().slice(0, 32) || section.id;
+}
+
+function relativeFiles(files) {
+  const result = new Map();
+  for (const file of files) {
+    const parts = file.webkitRelativePath.split('/');
+    if (parts.length < 2 || parts.some(part => !part || part === '.' || part === '..' || part.includes('\\'))) {
+      throw new Error('資料夾內有無法辨識的相對路徑。');
+    }
+    const path = parts.slice(1).join('/');
+    if (result.has(path)) throw new Error(`重複檔案：${path}`);
+    result.set(path, file);
+  }
+  return result;
+}
+
+async function openBundle(fileList) {
+  const files = relativeFiles(fileList);
+  const read = async path => {
+    if (!files.has(path)) throw new Error(`缺少 ${path}。請選離線播放包的根資料夾。`);
+    return files.get(path).text();
+  };
+  const [publicHTML, printHTML, presenterHTML] = await Promise.all([
+    read('index.html'), read('print.html'), read('presenter_console/presenter.html')]);
+  const publicDoc = parsePage(publicHTML);
+  const printDoc = parsePage(printHTML);
+  const presenterDoc = parsePage(presenterHTML);
+  const presenterScripts = Array.from(presenterDoc.querySelectorAll('script[src]'), tag => tag.getAttribute('src'));
+  const noteName = presenterScripts.find(src => /^[\w.-]+_notes\.js$/.test(src));
+  const configName = presenterScripts.find(src => /^[\w.-]+_presenter_config\.js$/.test(src));
+  if (!noteName || !configName) throw new Error('播放包的講稿或講者設定無法辨識。');
+  const notesFile = `presenter_console/${noteName}`;
+  const configFile = `presenter_console/${configName}`;
+  const notes = scriptAssignment(await read(notesFile), 'AMIDST_PRIVATE_NOTES');
+  const questions = files.has('presenter_console/qa-links.js')
+    ? scriptAssignment(await read('presenter_console/qa-links.js'), 'AMIDST_QA_LINKS') || {}
+    : {};
+  const config = scriptAssignment(await read(configFile), 'AMIDST_PRESENTER_CONFIG');
+  if (!notes || !config) throw new Error('播放包的講稿或講者設定無法讀取。');
+  const publicPages = Array.from(publicDoc.querySelectorAll('section.am-page[id]'));
+  const printPages = Array.from(printDoc.querySelectorAll('section.am-page[id]'));
+  if (!publicPages.length || publicPages.length !== printPages.length ||
+      !publicPages.every((page, index) => page.id === printPages[index].id && typeof notes[page.id] === 'string')) {
+    throw new Error('投影、列印或講稿的頁序不相符。');
+  }
+  const pages = new Map(publicPages.map((page, index) => {
+    const paired = pairFields(page, printPages[index]);
+    return [page.id, {...paired, title: pageTitle(page), note: normalizedNotes(notes[page.id]), edits: new Map()}];
+  }));
+  return {files, publicDoc, printDoc, pages, notesFile, configFile, notes, config, questions, noteEdits: new Map()};
+}
+
+function updateChangeCount() {
+  const publicCount = Array.from(bundle.pages.values()).filter(page => page.edits.size).length;
+  byId('change-count').textContent = `已改 ${publicCount} 頁投影、${bundle.noteEdits.size} 頁講稿`;
+  downloadButton.disabled = !publicCount && !bundle.noteEdits.size;
+}
+
+function renderFields() {
+  const page = bundle.pages.get(pagePicker.value);
+  const search = searchInput.value.trim().toLocaleLowerCase();
+  const container = byId('fields');
+  container.replaceChildren();
+  let shown = 0;
+  page.fields.forEach((field, index) => {
+    const value = page.edits.get(index) ?? field.live.old;
+    if (search && !`${value} ${field.live.old}`.toLocaleLowerCase().includes(search)) return;
+    shown++;
+    const label = document.createElement('label');
+    label.className = 'field';
+    label.textContent = field.live.node.parentElement.closest('h1,h2,h3,.v8-kicker') ? '標題文字' : '頁面文字';
+    const input = document.createElement('textarea');
+    input.rows = value.length > 90 ? 2 : 1;
+    input.value = value;
+    input.addEventListener('input', () => {
+      if (field.live.old === input.value) page.edits.delete(index);
+      else page.edits.set(index, input.value);
+      updateChangeCount();
+    });
+    label.append(input);
+    container.append(label);
+  });
+  byId('fields-status').textContent = `${shown} 個可編輯文字欄` +
+    (page.unmatched ? `。另 ${page.unmatched} 段只在播放版出現，保留原樣。` : '。');
+}
+
+function renderPage() {
+  const page = bundle.pages.get(pagePicker.value);
+  noteInput.value = contentText(bundle.noteEdits.get(pagePicker.value) ?? page.note);
+  searchInput.value = '';
+  renderFields();
+  updateChangeCount();
+}
+
+folderPicker.addEventListener('change', async () => {
+  const selected = Array.from(folderPicker.files);
+  if (!selected.length) return;
+  if (bundle) {
+    const hasEdits = bundle.noteEdits.size || Array.from(bundle.pages.values()).some(page => page.edits.size);
+    if (hasEdits && !window.confirm('目前的修改尚在編輯器。要改選另一個資料夾嗎？')) {
+      folderPicker.value = '';
+      return;
+    }
+  }
+  showStatus('正在讀取播放與列印頁面…');
+  folderPicker.disabled = true;
+  try {
+    const opened = await openBundle(selected);
+    bundle = opened;
+    pagePicker.replaceChildren(...Array.from(bundle.pages, ([id, page]) => new Option(`${id}　${page.title}`, id)));
+    byId('work').hidden = false;
+    renderPage();
+    showStatus(`已開啟 ${bundle.pages.size} 頁。`);
+  } catch (error) {
+    showStatus(error.message, true);
+  } finally {
+    folderPicker.disabled = false;
+  }
+});
+
+pagePicker.addEventListener('change', renderPage);
+searchInput.addEventListener('input', renderFields);
+noteInput.addEventListener('input', () => {
+  const id = pagePicker.value;
+  const notes = normalizedNotes(noteInput.value);
+  if (contentText(notes) === contentText(bundle.pages.get(id).note)) bundle.noteEdits.delete(id);
+  else bundle.noteEdits.set(id, notes);
+  updateChangeCount();
+});
+
+const crcTable = Uint32Array.from({length: 256}, (_, value) => {
+  for (let bit = 0; bit < 8; bit++) value = (value >>> 1) ^ (value & 1 ? 0xedb88320 : 0);
+  return value >>> 0;
+});
+
+function crc32(bytes) {
+  let crc = 0xffffffff;
+  for (const byte of bytes) crc = (crc >>> 8) ^ crcTable[(crc ^ byte) & 255];
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function makeRecord(size, write) {
+  const buffer = new ArrayBuffer(size);
+  const view = new DataView(buffer);
+  write((at, value) => view.setUint16(at, value, true), (at, value) => view.setUint32(at, value, true));
+  return buffer;
+}
+
+async function makeZip(files) {
+  const entries = [];
+  const index = [];
+  let offset = 0;
+  let indexSize = 0;
+  if (files.size > 65535) throw new Error('資料夾檔案過多，無法另存成 ZIP。');
+  const now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  for (const [path, file] of files) {
+    const name = utf8.encode(path);
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const crc = crc32(bytes);
+    if (name.length > 65535 || offset + bytes.length + name.length + 30 > 0xffffffff) {
+      throw new Error('播放包太大，無法另存成 ZIP。');
+    }
+    const local = makeRecord(30, (u16, u32) => {
+      u32(0, 0x04034b50); u16(4, 20); u16(6, 0x800);
+      u16(10, dosTime); u16(12, dosDate); u32(14, crc);
+      u32(18, bytes.length); u32(22, bytes.length); u16(26, name.length);
+    });
+    const central = makeRecord(46, (u16, u32) => {
+      u32(0, 0x02014b50); u16(4, 20); u16(6, 20); u16(8, 0x800);
+      u16(12, dosTime); u16(14, dosDate); u32(16, crc);
+      u32(20, bytes.length); u32(24, bytes.length); u16(28, name.length); u32(42, offset);
+    });
+    entries.push(local, name, bytes);
+    index.push(central, name);
+    offset += 30 + name.length + bytes.length;
+    indexSize += 46 + name.length;
+  }
+  if (offset + indexSize > 0xffffffff) throw new Error('播放包太大，無法另存成 ZIP。');
+  const end = makeRecord(22, (u16, u32) => {
+    u32(0, 0x06054b50); u16(8, files.size); u16(10, files.size); u32(12, indexSize); u32(16, offset);
+  });
+  return new Blob([...entries, ...index, end], {type: 'application/zip'});
+}
+
+function applyText(field, value) {
+  const paragraph = field.raw;
+  const start = paragraph.indexOf(field.old);
+  field.node.nodeValue = paragraph.slice(0, start) + value + paragraph.slice(start + field.old.length);
+}
+
+function htmlBlob(doc) {
+  return new Blob(['<!doctype html>\n', doc.documentElement.outerHTML], {type: 'text/html;charset=utf-8'});
+}
+
+function markdownText(text) {
+  return String(text).replace(/\s+/g, ' ').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/[\\`*_\[\]~]/g, character => `\\${character}`);
+}
+
+function makePrivateMarkdown() {
+  const lines = ['# Amidst 私人講稿', '', '此稿僅供講者。點「開啟投影片」可在同一播放包查看該頁。', ''];
+  for (const [id, page] of bundle.pages) {
+    const chosen = bundle.noteEdits.get(id) ?? page.note;
+    const newTitle = page.fields.findIndex(field => field.live.node.parentElement.closest('h1,.v8-title,.am-title'));
+    const title = page.edits.get(newTitle) ?? page.title;
+    const slideURL = `../index.html#${encodeURIComponent(id)}`;
+    lines.push(`## ${markdownText(id)} ${markdownText(title)}`, '', `[開啟投影片](${slideURL})`, '');
+    for (const note of chosen) lines.push(`- ${markdownText(note)}`);
+    const questions = bundle.questions[id];
+    if (Array.isArray(questions)) {
+      for (const item of questions) {
+        if (typeof item?.question !== 'string' || !bundle.pages.has(item?.targetId)) continue;
+        lines.push(`- ${markdownText(item.question)} [看解答 ${markdownText(item.targetId)}](../index.html#${encodeURIComponent(item.targetId)})`);
+      }
+    }
+    lines.push('');
+  }
+  return new Blob([lines.join('\n')], {type: 'text/markdown;charset=utf-8'});
+}
+
+async function buildCopy() {
+  const files = new Map(bundle.files);
+  const publicEditIds = [];
+  const touched = [];
+  try {
+    for (const [id, page] of bundle.pages) {
+      if (page.edits.size) publicEditIds.push(id);
+      for (const [index, value] of page.edits) {
+        const field = page.fields[index];
+        touched.push(field.live, field.print);
+        applyText(field.live, value);
+        applyText(field.print, value);
+      }
+    }
+    if (publicEditIds.length) {
+      files.set('index.html', htmlBlob(bundle.publicDoc));
+      files.set('print.html', htmlBlob(bundle.printDoc));
+    }
+  } finally {
+    for (const field of touched) field.node.nodeValue = field.raw;
+  }
+  if (bundle.noteEdits.size) {
+    const notes = {...bundle.notes};
+    for (const [id, lines] of bundle.noteEdits) notes[id] = lines.map(line => `• ${line}`).join('\n');
+    files.set(bundle.notesFile, new Blob([writeAssignment('AMIDST_PRIVATE_NOTES', notes)]));
+  }
+  const config = {...bundle.config, bundleId: `v18-edit-${crypto.randomUUID()}`};
+  if (Array.isArray(config.glossaryCompatibleSlideIds)) {
+    config.glossaryCompatibleSlideIds = config.glossaryCompatibleSlideIds.filter(id => !publicEditIds.includes(id));
+  }
+  files.set(bundle.configFile, new Blob([writeAssignment('AMIDST_PRESENTER_CONFIG', config)]));
+  files.set('presenter_console/private-notes-edited.md', makePrivateMarkdown());
+  return makeZip(files);
+}
+
+downloadButton.addEventListener('click', async () => {
+  const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+  downloadButton.disabled = true;
+  folderPicker.disabled = true;
+  const hint = byId('save-hint');
+  hint.textContent = '正在建立離線播放包…';
+  try {
+    const zip = await buildCopy();
+    const path = URL.createObjectURL(zip);
+    const anchor = document.createElement('a');
+    anchor.href = path;
+    anchor.download = `Amidst_已編輯_${timestamp}.zip`;
+    anchor.click();
+    setTimeout(() => URL.revokeObjectURL(path), 60_000);
+    hint.textContent = '已開始下載。解壓縮後開 index.html。另附私人講稿 Markdown，輸出 PDF 請開 print.html。';
+  } catch (error) {
+    hint.textContent = `無法另存：${error.message}`;
+  } finally {
+    folderPicker.disabled = false;
+    updateChangeCount();
+  }
+});
+</script>
+</html>
