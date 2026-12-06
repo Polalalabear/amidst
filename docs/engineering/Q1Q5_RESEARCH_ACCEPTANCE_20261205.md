@@ -19,7 +19,7 @@
 
 做簡報先使用[本日優先上版頁](ORAL_DEFENSE_REVISION_20261205.md#本日優先上版頁)。驗收或維護從[盤點的未結案順序](REPOSITORY_AUDIT_20261205.md#未結案項目的優先順序)查原 owner 與現有 PR。 [#983 接工與文件同步](https://github.com/Polalalabear/amidst/issues/983) · [#984 非阻斷提示](https://github.com/Polalalabear/amidst/issues/984) · [#977 清理複核](https://github.com/Polalalabear/amidst/issues/977)
 
-[主線整合與工單結案順序](Q1Q5_FOLLOW_UP.md)另列。量測解碼及區域首播的合成回歸見[盤點續記](REPOSITORY_AUDIT_20261205.md)。兩案均未重算下表研究結果。
+[主線整合與工單結案順序](Q1Q5_FOLLOW_UP.md)另列。量測解碼、區域首播及 Q4 回件的合成案例見[盤點續記](REPOSITORY_AUDIT_20261205.md)。三案均未重算下表研究結果。
 
 ## 六項驗收
 
