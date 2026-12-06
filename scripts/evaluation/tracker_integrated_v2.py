@@ -363,6 +363,7 @@ def pct_metrics(scored: dict, query_count: int, usd_per_100: float) -> dict:
 
 
 def passes_c1_c5_simple(arm: dict, b1: dict) -> bool:
+    # This historical result key covers C1, C3, C4 and C5. C2 is not evaluated here.
     c1 = arm['wrong_person_s'] <= 0.8 * b1['wrong_person_s']
     c3 = (arm['follow_pct'] - b1['follow_pct']) >= -2.0
     c4 = arm['blind_fl_s'] <= b1['blind_fl_s']
@@ -496,15 +497,15 @@ def render_doc(summary: dict, summary_sha: str) -> str:
         '',
         '## 結論（五句）',
         '',
-        f"1. **即時時序回放（`V2_online_tau0.2`）的 C1–C5 點估計為 EFFECTIVE**。跟對率 **{v2o2['follow_pct']:.2f}%**（B1 {b1['follow_pct']:.2f}%）、盲區誤鎖 **{v2o2['blind_fl_pct_of_blind']:.2f}%**（B1 {b1['blind_fl_pct_of_blind']:.2f}%）、全片錯鎖 **{v2o2['total_err_pct_of_all']:.2f}%**（B1 {b1['total_err_pct_of_all']:.2f}%），失聯 **{v2o2['lost_pct_of_vis']:.2f}%**（B1 {b1['lost_pct_of_vis']:.2f}%）。相對 B1 的跟對差與合計錯鎖差 95% 區間均含零。",
-        f"2. **固定延遲 5 秒、τ＝0.5（`V2_lag5s_tau0.5`）的判定為 PARTIAL**。跟對率 **{v2s5['follow_pct']:.2f}%**，低於 C3 門檻 **{b1['follow_pct']-2:.2f}%**。盲區誤鎖 **{v2s5['blind_fl_pct_of_blind']:.2f}%**，全片錯鎖 **{v2s5['total_err_pct_of_all']:.2f}%**（B1 {b1['total_err_pct_of_all']:.2f}%）。",
+        f"1. **即時時序回放（`V2_online_tau0.2`）的四項離線門檻點估計均通過**。跟對率 **{v2o2['follow_pct']:.2f}%**（B1 {b1['follow_pct']:.2f}%）、盲區誤鎖 **{v2o2['blind_fl_pct_of_blind']:.2f}%**（B1 {b1['blind_fl_pct_of_blind']:.2f}%）、全片錯鎖 **{v2o2['total_err_pct_of_all']:.2f}%**（B1 {b1['total_err_pct_of_all']:.2f}%），失聯 **{v2o2['lost_pct_of_vis']:.2f}%**（B1 {b1['lost_pct_of_vis']:.2f}%）。相對 B1 的跟對差與合計錯鎖差 95% 區間均含零。",
+        f"2. **固定延遲 5 秒、τ＝0.5（`V2_lag5s_tau0.5`）的 C3 未過**。跟對率 **{v2s5['follow_pct']:.2f}%**，低於 C3 門檻 **{b1['follow_pct']-2:.2f}%**。盲區誤鎖 **{v2s5['blind_fl_pct_of_blind']:.2f}%**，全片錯鎖 **{v2s5['total_err_pct_of_all']:.2f}%**（B1 {b1['total_err_pct_of_all']:.2f}%）。",
         f"3. **固定延遲 10 秒、τ＝0.2（`V2_lag10s_tau0.2`）**。跟對率 **{v2s10['follow_pct']:.2f}%**、盲區誤鎖 **{v2s10['blind_fl_pct_of_blind']:.2f}%**、全片錯鎖 **{v2s10['total_err_pct_of_all']:.2f}%**、失聯 **{v2s10['lost_pct_of_vis']:.2f}%**。使用相同 N5 快取與縮放到達時間。",
         f"4. **23.5 分鐘 API 費用試算**。原 N5 為 **USD {old['est_usd_28seg']:.3f}**，依 Proposal B 單價與回放詢問數估算為 **USD {v2o2['est_usd_28seg']:.3f}**，再按 #925 去重比例試算為 **USD {v2o2['est_usd_28seg_with_tracklet_dedup']:.3f}**。本次回放支出 USD 0。",
         '5. **百分比分母**。可見時間 1,090.0 秒，盲區 321.6 秒，全片 1,411.6 秒。',
         '',
         '## 1. 過去 vs 最新整合版（Integrated v2）統一 28 段基準對照表',
         '',
-        '| 組別 | 跟對率 (%) | 錯人率 (%) | 失聯率 (%) | 盲區誤鎖率 (%) | 全片總錯鎖率 (%) | 錯人＋盲區 (s) | 23.5 分 API 費用估算 (USD) | C1–C5 |',
+        '| 組別 | 跟對率 (%) | 錯人率 (%) | 失聯率 (%) | 盲區誤鎖率 (%) | 全片總錯鎖率 (%) | 錯人＋盲區 (s) | 23.5 分 API 費用估算 (USD) | 離線門檻 |',
         '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |',
     ]
     for k in ('B1', 'N1', 'N3L_orig_tau0.5', 'N3L_orig_tau0.2',
@@ -513,13 +514,15 @@ def render_doc(summary: dict, summary_sha: str) -> str:
               'V2_lag10s_tau0.5', 'V2_lag10s_tau0.2'):
         m = a[k]
         cost = f"USD {m['est_usd_28seg']:.3f} (USD {m['est_usd_28seg_with_tracklet_dedup']:.3f}*)" if m['est_usd_28seg'] > 0 else 'USD 0.00'
-        verdict = '基準' if k == 'B1' else ('EFFECTIVE' if m['passes_c1_c5'] else 'PARTIAL')
+        verdict = '基準' if k == 'B1' else ('4 項點估計通過' if m['passes_c1_c5'] else '部分通過')
         lines.append(
             f"| `{k}` | {m['follow_pct']:.2f}% | {m['wrong_pct_of_vis']:.2f}% | {m['lost_pct_of_vis']:.2f}% | "
             f"{m['blind_fl_pct_of_blind']:.2f}% | {m['total_err_pct_of_all']:.2f}% | {m['wrong_plus_blind_fl_s']:.1f} | {cost} | {verdict} |"
         )
 
     lines.extend([
+        '',
+        '> 本次門檻程式只評 C1、C3、C4、C5。C2（同色混淆）未評分。JSON 的歷史欄名 `passes_c1_c5` 指上述四項。',
         '',
         '> 括號內的 * 費用依 #925 的 Tracklet 詢問去重比例（−63.05%）估算。若引用已封存的早期圖表，左欄 v2 標籤仍顯示 USD 0.78／0.29。費用以本表及摘要 JSON 為準。',
         '',
