@@ -3,9 +3,9 @@
 
   run_w2_agent.py scene                          # build + print scene context (hash, size); no network
   run_w2_agent.py dry-run [--k 2]                # estimate, no network
-  run_w2_agent.py call --group A|B|C --k 2       # PAID through ApiGuard (caller=w2_agent)
-  run_w2_agent.py cache --n 40 --n-state 15      # PAID: cache strategy comparison (none / prefix / state)
   run_w2_agent.py score                          # replay + GT scoring (offline and realtime), writes tables
+  run_w2_agent.py cache-report                   # report from recorded cache results, no network
+  The paid ``call`` and ``cache`` subcommands are suspended by D520 operating policy (see docs/operations/PAID_API_G7_20261120.md).
 
 Groups: A = images + scene context; B = scene context, no images (text only); C = images, no scene context. Rule = baseline.
 GT is read only through Event.body_of / gt_scoring_r004 on the scoring side. Run with the repo venv (Pillow). Outputs: LOCAL evidence dir.

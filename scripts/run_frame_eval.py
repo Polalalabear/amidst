@@ -3,7 +3,7 @@
 
   run_frame_eval.py frames                      # build the GT-stratified frame table + sample (no network)
   run_frame_eval.py dry-run [--k 3]             # cost estimate only
-  run_frame_eval.py call --model terra --arm vision_free|text|vision_pick --k 3        # PAID, through ApiGuard (caller=frame_eval)
+  The paid ``call`` subcommand is suspended by D520 operating policy (see docs/operations/PAID_API_G7_20261120.md).
   run_frame_eval.py score                       # metrics, paired bootstrap, chart, tables
 Outputs: local/evidence/w1-frame-eval-<date>/ (LOCAL, git-ignored). GT is read only by the scoring side (frames table labels, score).
 """
