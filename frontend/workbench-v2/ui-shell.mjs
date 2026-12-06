@@ -594,7 +594,12 @@ export function mountUi(ctx) {
     const color = s.lastRequest?.feature?.color_label ?? track.lastForm?.colorLabel;
     const seedLabel = resp.manual_seed?.applied ? '手動選取目標' : AUTO_SEED_LABEL;
     const head = el('div', undefined, 'ui-track-head'), title = el('h2', undefined, 'ui-h2 ui-track-title'); trackParts.title = title;
-    head.append(title, el('span', presentOn() ? PLAIN.identity : view.identityBadge, 'ui-mono ui-muted'));
+    const heading = el('div', undefined, 'ui-track-heading');
+    const pendingHelp = info('規則等到只剩一人才自動選；可在多畫面點人物框指定', '自動鎖定說明');
+    pendingHelp.hidden = true;
+    trackParts.pendingHelp = pendingHelp;
+    heading.append(title, pendingHelp);
+    head.append(heading, el('span', presentOn() ? PLAIN.identity : view.identityBadge, 'ui-mono ui-muted'));
     const range = el('p', undefined, 'ui-mono ui-muted ui-track-range'); range.id = 'ui-track-range'; trackParts.range = range;
     const tags = el('div', undefined, 'ui-tags');
     if (presentOn()) { const i = info(techSummary([seedLabel, view.identityBadge, ...reasonChips(view.reasons)])); if (i) tags.append(i); }
@@ -712,10 +717,15 @@ export function mountUi(ctx) {
     const locked = kindNow === 'ON_CAMERA';
     // Before the first lock the rule waits for a moment with exactly one person (AMBIGUOUS_FIRST_SEED); say so.
     const seen = new Set((resp.sightings ?? []).filter(sight => sight.range_us[0] <= t && t < sight.range_us[1]).map(sight => sight.track_ref));
-    const pendingText = seen.size > 1 ? `畫面中有 ${seen.size} 人，尚未鎖定（規則等到只剩一人才自動選；可在多畫面點人物框指定）`
+    const pendingText = seen.size > 1 ? `畫面中有 ${seen.size} 人，尚未鎖定`
       : seen.size ? '已偵測到人物，尚未鎖定' : '尚未鎖定';
-    trackParts.title.textContent = `${trackParts.klass} · ${locked ? '已鎖定' : kindNow === 'GAP' ? (sp.cam ? '追蹤中斷 · 播放 ' + cameraName(sp.cam) : '追蹤中斷') : kindNow === 'LOST' ? `已跟丟${sp.last ? ` · 最後出現在 ${cameraName(sp.last)} 鏡頭` : ''}` : kindNow === 'PENDING' ? pendingText : (presentOn() ? '狀態未明' : view.statusText)}`;
+    const titleText = `${trackParts.klass} · ${locked ? '已鎖定' : kindNow === 'GAP' ? (sp.cam ? '追蹤中斷 · 播放 ' + cameraName(sp.cam) : '追蹤中斷') : kindNow === 'LOST' ? `已跟丟${sp.last ? ` · 最後出現在 ${cameraName(sp.last)} 鏡頭` : ''}` : kindNow === 'PENDING' ? pendingText : (presentOn() ? '狀態未明' : view.statusText)}`;
+    if (trackParts.title.textContent !== titleText) {
+      trackParts.title.textContent = titleText;
+      trackParts.title.title = titleText;
+    }
     trackParts.title.dataset.kind = kindNow;
+    trackParts.pendingHelp.hidden = kindNow !== 'PENDING' || seen.size < 2;
     if (trackParts.range) { const win = queriedWindow(s, resp); trackParts.range.textContent = win ? `查詢時段 ${win}` : ''; trackParts.range.hidden = !win; }
     const clock = wallClockText(cm, t) ?? `${(t / 1e6).toFixed(2)} s`;
     if (trackParts.stage) {
