@@ -119,6 +119,7 @@ Q3 最終 status 為 `PARSED`、`NEEDS_CLARIFICATION`、`UNSUPPORTED_CLASS`、`U
 
 - D80／D81 決定見 #93；舊 #221／#224／#226 已包含於 staging `4c9614046cfb860857a24b96b4663a2578823797`。#219 的契約續修由其指定 owner 處理。
 - 回收匯入入口為 [scripts/import_team_review_pack.py](../../scripts/import_team_review_pack.py)，用 `--text-csv`／`--review-csv` 指向 RETURN 的另存檔、`--annotations` 指向 Claude 精確標註；輸入 MANIFEST 固定 pin。保留 returned CSV hash、annotation hash、輸出 hash 與逐列 INVALID 原因。收據的 `query_binding_source` 為 `EVALUATION_OWNER_PER_D80`。
+- 畫面審查 CSV 保留每個欄位。`T` 的備註格可以留空，`F`／`不確定` 的空備註格依 `REASON_REQUIRED` 逐列回報。表頭齊全但單列少了尾端格子時，匯入器在 `invalid_rows.jsonl` 記下 `CSV_COLUMNS_INVALID`、樣本編號、列號與 `missing_columns`，並繼續匯入同包有效列。計分報告把缺少有效回件的樣本列入 `missing_review_count`。
 - Claude 依 D80 自建本次 MANIFEST，並用匯入器實測相容；不等 builder 新模式，亦不把現有 builder 的 PILOT 宣告套進正式包。
 - **發包硬前提**：正式 A4 run_id、`DECLARED_DEMO_CLOCK` 宣告與 hash，以及凍結 camera catalog SHA-256。任何一項缺少就不打包，不得用 A／B1 或工程 A／B 代填。
 - #113 已有 r004 static／HFOV90° 來源收據；來源 catalog SHA-256 `3eba8572e5a3992b5786cb56ded79a47f00bfc2b6d0ae74878e8f4176b4b899f` 已由 D84 原樣凍結，獨立 run 註冊與宣告收據見 #238；這不核准 G4 或正式索引。正式 A4／B4 run／clock／source bindings、凍結 catalog、#109 詞表、#114 色彩方法、#116 圖與 #118 索引以其正式收據為準。
