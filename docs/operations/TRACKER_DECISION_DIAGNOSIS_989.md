@@ -30,7 +30,7 @@
 ### 回覆與 DT 能解釋到哪裡
 
 - 480 個失聯格中，395 格沒有當格詢問評估；其餘 85 格中，70 格的所有正確觀測在**發問前**均低於 .02 取問門檻，1 格具取問分數但未進前三名，14 格至少有一筆正確觀測進入詢問記錄。其中 9 格有可排定到達的有效回答；回答到達仍按原時間重播。這是證據有哪些的分解，不能單憑行為紀錄證明提早發問可以跟對。
-- 固定當格更新前的信念及已到達的證據，只把當格 DT 乘數設為 1 的影子計算，在 917 格中令 7 格失聯、2 格錯鏡轉成正確。它只隔離當格乘數。#965 的完整無 DT 校準臂，連同過往信念及詢問一併改變，分別在原 480、308、129 格中有 86、88、66 格轉對；全批帶 DT 仍比無 DT 高 0.51 個百分點（家族配對 95% CI −3.26 至 +3.12）。兩種對照都沒有估計一項新政策的淨效益。 [#951](https://github.com/Polalalabear/amidst/pull/951)
+- 固定當格更新前的信念及已到達的證據，只把當格 DT 乘數設為 1 的影子計算，在 917 格中令 7 格失聯、2 格錯鏡轉成正確。#965 的完整無 DT 校準臂也涵蓋過往信念及詢問的變化。依有 DT 臂的候選支持分桶，以場次與格號配對同一份 #965 `ticks.csv`，完整無 DT 臂在原失聯、錯鏡、錯人分別轉對 **86/480、88/308、66/129** 格。聚合收據的 `without_dt_arm_pairing` 記錄兩臂、分子分母及來源 CSV 的 SHA-256 `052041f7b373d7f19ba13a01751b42e70bb765740aa65bc0d7295b9fd72cfde0`。全批有 DT 臂的跟對率高 0.51 個百分點（家族配對 95% CI −3.26 至 +3.12）。兩種對照都沒有估計一項新政策的淨效益。 [#951](https://github.com/Polalalabear/amidst/pull/951)
 - #940 與 #951 在種子時以最近觀測當 DT 錨點，#929 有 1.5 m 限制。#951 的 26 個實際種子全部在半徑內；這個分支差異沒有影響本批。合併內錯成員、分數壓低、長期信念偏離與詢問分流目前可定位到決策，但缺少獨立干預證據，還不能把錯誤各自歸因給 Re-ID、鏡頭重疊、投影、VLM 回答或 DT 累積效應。 [#929](https://github.com/Polalalabear/amidst/pull/929) · [#940](https://github.com/Polalalabear/amidst/pull/940)
 
 ## 可直接修與待驗證
@@ -41,15 +41,24 @@
 
 ## 離線重現
 
-依 [#965 重現步驟](TRACKER_COVERAGE_CEILING_20261205.md#稽核與重現) 準備同一 `E` 與 `P`。此處的 `P` 只需三個 #951 依賴 Python 檔；`OUT` 需是新建或沒有同名輸出的目錄。第一個命令完全不開 GT；它逐場核對 #951 的輸出、#969 的信念及完整問答紀錄。第二個命令先核對完整追溯檔及 #965 交接，再開固定評分 sidecars，按 case/tick 接合，最後核對每格相機與框。影子分數從同一更新前信念求值，不寫回 tracker。
+依 #965 重現步驟準備同一 `E` 與 `P`，將 `TICKS` 設為 #965 產生的 `ticks.csv` 路徑。此處的 `P` 只需三個 #951 依賴 Python 檔，`OUT` 是 #989 的新輸出目錄。乾淨的證據目錄先執行 #969 `infer`，在 #989 讀取的固定路徑寫出 replay，並核對下方列出的預期 SHA-256。若該檔已存在，直接核對同一雜湊即可。兩個 `infer` 階段均在 GT 隔離下執行。#989 `infer` 逐場核對 #951 的輸出、#969 的信念與完整問答紀錄。`score` 先核對完整追溯檔和 #965 逐格稽核，再開固定評分 sidecars，按場次與格號接合並核對每格相機與框。影子分數從同一更新前信念求值。 [#965 重現步驟](TRACKER_COVERAGE_CEILING_20261205.md#稽核與重現)
 
 ```sh
+set -eu
 export PYTHONPATH=src
+mkdir -p "$E/tracker-conservative-display-969" "$OUT"
+DISPLAY_REPLAY="$E/tracker-conservative-display-969/replay.json"
+if [ ! -e "$DISPLAY_REPLAY" ]; then
+  python scripts/evaluation/tracker_conservative_display_969.py infer \
+    --evidence "$E" --pins "$P" --replay "$DISPLAY_REPLAY"
+fi
+printf '%s  %s\n' '39a175f2554f937bb7cd6dd3aa7afdbb36f6d85054dd49698f77e79a5ecb0f75' \
+  "$DISPLAY_REPLAY" | shasum -a 256 -c
 python scripts/evaluation/tracker_decision_diagnosis_989.py infer \
   --evidence "$E" --pins "$P" --replay "$OUT/replay.json"
 python scripts/evaluation/tracker_decision_diagnosis_989.py score \
   --evidence "$E" --replay "$OUT/replay.json" \
-  --baseline-ticks "$E/tracker-coverage-ceiling-965/ticks.csv" \
+  --baseline-ticks "$TICKS" \
   --details "$OUT/failure-ticks.jsonl" --out "$OUT/summary.json"
 python -m pytest -q -o addopts='' -p no:cacheprovider \
   tests/evaluation/test_tracker_decision_diagnosis_989.py \
