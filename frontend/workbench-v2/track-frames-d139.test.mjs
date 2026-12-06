@@ -64,3 +64,26 @@ test('optional seek finds the first observed segment (A4-1: 5.8 s)', () => {
   const tl = cameraTimeline(SV, {startUs: 0, asOfUs: 50e6, currentUs: 5.8e6});
   assert.equal(tl.segments[0].kind, 'PENDING'); assert.ok(!tl.segments[0].current); assert.ok(tl.segments[1].current);
 });
+
+test('#909 regression: marker coordinate always falls inside the current ON_CAMERA segment, never an adjacent GAP', () => {
+  const sv = [
+    { kind: 'ON_CAMERA', camera_id: 'CAM_CORR_1', range_us: [0.4e6, 0.8e6] },
+    { kind: 'GAP', range_us: [0.8e6, 1.2e6] },
+    { kind: 'ON_CAMERA', camera_id: 'CAM_CORR_2', range_us: [1.2e6, 1.6e6] },
+    { kind: 'GAP', range_us: [1.6e6, 10.0e6] },
+    { kind: 'ON_CAMERA', camera_id: 'CAM_CORR_1', range_us: [10.0e6, 20.0e6] },
+    { kind: 'GAP', range_us: [20.0e6, 28.2e6] },
+    { kind: 'ON_CAMERA', camera_id: 'CAM_R101_IN', range_us: [28.2e6, 33.0e6] },
+    { kind: 'GAP', range_us: [33.0e6, 42.0e6] },
+  ];
+  const tl = cameraTimeline(sv, { startUs: 0, asOfUs: 42e6, currentUs: 28.8e6 });
+  const cur = tl.segments.filter(s => s.current);
+  assert.equal(cur.length, 1);
+  assert.equal(cur[0].kind, 'ON_CAMERA');
+  assert.equal(cur[0].cameraId, 'CAM_R101_IN');
+  assert.ok(tl.marker >= cur[0].left && tl.marker < cur[0].left + cur[0].width,
+    `marker ${tl.marker} must lie inside [${cur[0].left}, ${cur[0].left + cur[0].width})`);
+  for (const g of tl.segments.filter(s => s.kind === 'GAP')) {
+    assert.ok(tl.marker < g.left || tl.marker >= g.left + g.width);
+  }
+});
