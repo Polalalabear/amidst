@@ -281,3 +281,174 @@ def test_second_paid_collection_in_same_evidence_is_refused(collection):
         with pytest.raises(ValueError, match="another #950 collection is active"):
             ask(3)
     assert commands == []
+
+
+def _load_summary_module(monkeypatch):
+    monkeypatch.syspath_prepend(str(SCRIPT.parent))
+    import openai_full_950_summary as summary_mod
+
+    return summary_mod
+
+
+def _encode_summary(doc):
+    return (
+        json.dumps(doc, ensure_ascii=False, sort_keys=True, indent=2, allow_nan=False) + "\n"
+    ).encode()
+
+
+def test_verify_published_immutable_sha_pin_and_rejects_identical_tampering(tmp_path, monkeypatch):
+    from hashlib import sha256
+
+    summary_mod = _load_summary_module(monkeypatch)
+    expected_pin = "56599c39df9bf7afb55e4fc6328a2e3f42cddb074b333760d8c784ad0f71294f"
+    assert summary_mod.PUBLISHED_SUMMARY_SHA == expected_pin
+
+    doc = {"identity": "UNCONFIRMED", "scope": {"ticks": 7058}, "tampered": True}
+    tampered_bytes = _encode_summary(doc)
+    assert sha256(tampered_bytes).hexdigest() != expected_pin
+
+    report_dir = tmp_path / "report"
+    report_dir.mkdir()
+    (report_dir / "summary.json").write_bytes(tampered_bytes)
+    output = tmp_path / "out.json"
+
+    monkeypatch.setattr(summary_mod, "REPORT", report_dir)
+    monkeypatch.setattr(
+        summary_mod,
+        "pinned",
+        lambda deps, name: SimpleNamespace(sha=lambda raw: sha256(raw).hexdigest()),
+    )
+    monkeypatch.setattr(summary_mod, "assemble", lambda v, deps, evidence, score: doc)
+
+    with pytest.raises(ValueError, match="published summary SHA-256 mismatch"):
+        summary_mod.main([
+            "--deps", str(tmp_path),
+            "--evidence", str(tmp_path),
+            "--score", str(tmp_path / "score.json"),
+            "--output", str(output),
+            "--verify-published",
+        ])
+    assert not output.exists()
+
+
+def test_verify_published_passes_when_sha_and_bytes_match(tmp_path, monkeypatch, capsys):
+    from hashlib import sha256
+
+    summary_mod = _load_summary_module(monkeypatch)
+    doc = {"identity": "UNCONFIRMED", "scope": {"ticks": 7058}}
+    expected_bytes = _encode_summary(doc)
+    expected_sha = sha256(expected_bytes).hexdigest()
+
+    report_dir = tmp_path / "report"
+    report_dir.mkdir()
+    (report_dir / "summary.json").write_bytes(expected_bytes)
+    output = tmp_path / "out.json"
+    pinned_calls = []
+
+    def fake_pinned(deps, name):
+        pinned_calls.append(name)
+        return SimpleNamespace(sha=lambda raw: sha256(raw).hexdigest())
+
+    monkeypatch.setattr(summary_mod, "REPORT", report_dir)
+    monkeypatch.setattr(summary_mod, "PUBLISHED_SUMMARY_SHA", expected_sha)
+    monkeypatch.setattr(summary_mod, "pinned", fake_pinned)
+    monkeypatch.setattr(summary_mod, "assemble", lambda v, deps, evidence, score: doc)
+
+    summary_mod.main([
+        "--deps", str(tmp_path),
+        "--evidence", str(tmp_path),
+        "--score", str(tmp_path / "score.json"),
+        "--output", str(output),
+        "--verify-published",
+    ])
+    assert pinned_calls == ["tracker_calibrated_open_vlm"]
+    assert output.read_bytes() == expected_bytes
+    assert capsys.readouterr().out == f"SHA-256 {expected_sha}\n"
+
+
+@pytest.mark.parametrize(
+    ("tamper_published", "tamper_generated", "match"),
+    [
+        (True, False, "published summary SHA-256 mismatch"),
+        (False, True, "assembled summary does not match the published bytes"),
+        (True, True, "published summary SHA-256 mismatch"),
+    ],
+)
+def test_verify_published_rejects_tampering(
+    tmp_path, monkeypatch, tamper_published, tamper_generated, match
+):
+    from hashlib import sha256
+
+    summary_mod = _load_summary_module(monkeypatch)
+    good_doc = {"identity": "UNCONFIRMED", "scope": {"ticks": 7058}}
+    tampered_doc = {"identity": "UNCONFIRMED", "scope": {"ticks": 7059}}
+    good_bytes = _encode_summary(good_doc)
+    tampered_bytes = _encode_summary(tampered_doc)
+    good_sha = sha256(good_bytes).hexdigest()
+    assert good_bytes != tampered_bytes
+    assert sha256(tampered_bytes).hexdigest() != good_sha
+
+    report_dir = tmp_path / "report"
+    report_dir.mkdir()
+    (report_dir / "summary.json").write_bytes(tampered_bytes if tamper_published else good_bytes)
+    output = tmp_path / "out.json"
+
+    monkeypatch.setattr(summary_mod, "REPORT", report_dir)
+    monkeypatch.setattr(summary_mod, "PUBLISHED_SUMMARY_SHA", good_sha)
+    monkeypatch.setattr(
+        summary_mod,
+        "pinned",
+        lambda deps, name: SimpleNamespace(sha=lambda raw: sha256(raw).hexdigest()),
+    )
+    monkeypatch.setattr(
+        summary_mod,
+        "assemble",
+        lambda v, deps, evidence, score: tampered_doc if tamper_generated else good_doc,
+    )
+
+    with pytest.raises(ValueError, match=match):
+        summary_mod.main([
+            "--deps", str(tmp_path),
+            "--evidence", str(tmp_path),
+            "--score", str(tmp_path / "score.json"),
+            "--output", str(output),
+            "--verify-published",
+        ])
+    assert not output.exists()
+
+
+def test_verify_published_requires_byte_equality(tmp_path, monkeypatch):
+    summary_mod = _load_summary_module(monkeypatch)
+    published_path = tmp_path / "summary.json"
+    published_path.write_bytes(b'{"a": 1}\n')
+    constant_sha = SimpleNamespace(sha=lambda _raw: summary_mod.PUBLISHED_SUMMARY_SHA)
+    with pytest.raises(ValueError, match="assembled summary does not match the published bytes"):
+        summary_mod.verify_published(constant_sha, b'{"a": 2}\n', published_path=published_path)
+    summary_mod.verify_published(constant_sha, b'{"a": 1}\n', published_path=published_path)
+
+
+def test_summary_main_without_verify_published_writes_output(tmp_path, monkeypatch, capsys):
+    from hashlib import sha256
+
+    summary_mod = _load_summary_module(monkeypatch)
+    doc = {"identity": "UNCONFIRMED", "scope": {"ticks": 7058}}
+    expected_bytes = _encode_summary(doc)
+    expected_sha = sha256(expected_bytes).hexdigest()
+
+    output = tmp_path / "out.json"
+    monkeypatch.setattr(summary_mod, "REPORT", tmp_path / "missing-report")
+    monkeypatch.setattr(
+        summary_mod,
+        "pinned",
+        lambda deps, name: SimpleNamespace(sha=lambda raw: sha256(raw).hexdigest()),
+    )
+    monkeypatch.setattr(summary_mod, "assemble", lambda v, deps, evidence, score: doc)
+
+    summary_mod.main([
+        "--deps", str(tmp_path),
+        "--evidence", str(tmp_path),
+        "--score", str(tmp_path / "score.json"),
+        "--output", str(output),
+    ])
+    assert output.read_bytes() == expected_bytes
+    assert capsys.readouterr().out == f"SHA-256 {expected_sha}\n"
