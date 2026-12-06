@@ -24,6 +24,12 @@ AMIDST_REQUIRE_IMPL=1 node --test frontend/product/timeline.test.mjs
 
 上列 WSGI 測試為行程內 fixture，來源界線測試讀取版控內的 `data/mock`，時間軸測試用合成事件。乾淨 clone 即可執行，無須 LOCAL 資料或瀏覽器。
 
+## 隔離 QA 的連接埠與設定（#997）
+
+[scripts/qa_demo_update.py](../../scripts/qa_demo_update.py) 在建立 QA 狀態前，使用所選 gate 的正式參數解析器。serve 須指定有效的非 8785 連接埠。重複旗標取最後一值，等號和無歧義的縮寫沿用 argparse 規則。整數寫法解析為 8785 時一律拒絕。明確指定 0 仍由作業系統分配連接埠。
+
+serve 和 dependency 都只讀取一次實際生效的配置。狀態重導、來源唯讀檢查與 gate 執行使用同一個 owned root。QA 狀態須位於該 checkout 的 local/evidence 內，且在 owned root 外。正式服務入口仍預設 8785。
+
 ## PR 文件同步提醒（#984）
 
 開啟 PR、重新開啟或追加提交時，既有 `checks` 的 **Advise on documentation updates** 步驟會在 Actions 執行的 Summary 顯示適用文件。它用 PR base 與 head 的共同祖先比較 PR head，涵蓋改名前後及刪除的路徑。基準無法確認時，摘要提示依交接表人工檢查。獨立 push 不產生提醒。摘要供作者和審查者在 PR Checks 開啟，也會寫入步驟日誌。此步驟只提供提示，作者及審查者仍須核對內容，無額外 required check、PR 留言或私人推播。

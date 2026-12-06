@@ -1,7 +1,6 @@
 """Verify the committed owned manifest, locked environment and the configured real RGB sources."""
 from __future__ import annotations
 
-import argparse
 import hashlib
 import importlib.metadata
 import json
@@ -13,7 +12,9 @@ import tempfile
 import tomllib
 from urllib.parse import parse_qs, urlsplit
 
-from demo_dependency_config import REPO, MIN_FREE, configuration, owned_path, install_owned_io_guard
+from demo_dependency_config import (
+    MIN_FREE, REPO, configuration, dependency_argument_parser, install_owned_io_guard, owned_path,
+)
 from demo_eightcam import RUN_ID as EIGHTCAM_RUN, RUN_SPECS, prepare_eightcam
 
 
@@ -84,7 +85,10 @@ def verify_ollama_models(config, root, entries_by_path, skip_ollama):
 
 
 def verify(config_path=None, *, smoke=False, root_8cam=None):
-    config, root = configuration(config_path)
+    return _verify(*configuration(config_path), smoke=smoke, root_8cam=root_8cam)
+
+
+def _verify(config, root, *, smoke, root_8cam):
     require(shutil.disk_usage(root).free >= MIN_FREE, 'DISK_BELOW_8_GIB')
     manifest = json.loads((REPO/config['dependency_manifest']).read_bytes())
     require(manifest['schema_version'] == 'amidst.demo-owned-files.v1', 'MANIFEST_SCHEMA')
@@ -165,15 +169,17 @@ def verify(config_path=None, *, smoke=False, root_8cam=None):
             'models_executed': False, 'renders': False, 'source_mutations': False}
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--config', type=Path); parser.add_argument('--output', type=Path); parser.add_argument('--smoke', action='store_true')
-    parser.add_argument('--root-8cam', type=Path)
-    args = parser.parse_args(); result = verify(args.config, smoke=args.smoke, root_8cam=args.root_8cam)
+def run(args, config, root):
+    result = _verify(config, root, smoke=args.smoke, root_8cam=args.root_8cam)
     data = json.dumps(result, indent=2)+'\n'
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True); args.output.write_text(data)
     print(data, end='')
+
+
+def main():
+    args = dependency_argument_parser(description=__doc__).parse_args()
+    run(args, *configuration(args.config))
 
 
 if __name__ == '__main__':
