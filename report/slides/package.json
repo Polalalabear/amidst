@@ -4,8 +4,8 @@
   "private": true,
   "description": "Amidst report slide deck built with open-slide (MIT)",
   "scripts": {
-    "dev": "open-slide dev",
-    "build": "open-slide build",
+    "dev": "python3 build_print.py --sync-assets-only && open-slide dev",
+    "build": "python3 build_print.py --sync-assets-only && open-slide build",
     "preview": "open-slide preview",
     "export:pdf": "python3 build_print.py --pdf"
   },

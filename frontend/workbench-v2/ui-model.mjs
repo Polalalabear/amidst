@@ -1,4 +1,4 @@
-// Pure model for the redesigned front desk (docs/specs/UI_REDESIGN_V1.md). No DOM, no network.
+// Pure model for the redesigned front desk (docs/agents/WORKBENCH_V2_Q1Q5_DESIGN.md). No DOM, no network.
 // Everything here derives from the existing API responses / view models; a number with no measured source is
 // reported as null so the view can print 尚未量測 (never an example value).
 
@@ -244,7 +244,13 @@ export function cameraTimeline(singleView, { startUs = 0, asOfUs = 0, currentUs 
   const span = Math.max(1, asOfUs - startUs);
   const list = (Array.isArray(singleView) ? singleView : []).filter(s => Array.isArray(s.range_us) && s.range_us[1] > s.range_us[0])
     .slice().sort((x, y) => x.range_us[0] - y.range_us[0]);
-  const seg = (kind, cameraId, a, b, current) => ({ kind, cameraId, startUs: a, endUs: b, flex: Math.max(0.0001, (b - a) / span), current });
+  const seg = (kind, cameraId, a, b, current) => ({
+    kind, cameraId, startUs: a, endUs: b,
+    flex: Math.max(0.0001, (b - a) / span),
+    left: Math.max(0, (a - startUs) / span),
+    width: Math.max(0, (b - a) / span),
+    current,
+  });
   const segments = [];
   let cursor = startUs;
   for (const s of list) {

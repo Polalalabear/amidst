@@ -344,7 +344,7 @@ Curated approval/application/verification 與 machine checkpoint／manifest 保�
 [approved checkpoint](../../data/finalization/reviewed_corridor_scope_checkpoint_v1/checkpoint.json)。
 本次為實際 authority application/regeneration 與文件／hash/link 驗證；未改程式碼，沒有
 重跑 full pytest／Ruff／mypy，1978-test 結果仍明列 historical `d8b94a6` validation。
-新 [release handoff](../operations/PHASE1_RESEARCH_RELEASE_HANDOFF.md) 和 [可貼上 prompt](../operations/PHASE1_NEXT_CHAT_PROMPT.md)
+新 [release handoff](../operations/PHASE1_RESEARCH_RELEASE_HANDOFF.md) 和 [可貼上 prompt](https://github.com/Polalalabear/amidst/blob/3d012ff9/docs/operations/PHASE1_NEXT_CHAT_PROMPT.md)
 提供 continuation 起點、剩餘原因／解法與三項交付驗收；live handoff 縮短，原紀錄保留。
 
 Read-only independent review 確認 old office exporter/pipeline/Rerun 不能直接載入新 union，

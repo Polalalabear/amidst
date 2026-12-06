@@ -1,0 +1,21 @@
+# 追蹤器主架構實驗報告 CHANGELOG
+
+只用一個 git tag `tracker-report`，每版移動；各版 commit SHA 記在這裡。舊版 PDF 保留在 `pdf/`。
+
+## v1.0 — 2026-12-01
+
+- 新增「總覽與客觀分析」一章（問題、解法與成果對照、有證據與沒證據的部分）。
+- 每個實驗的「實驗結果」開頭先放「結論（五句以內）」，再寫詳細說明。
+- 新增三節：看圖答案閉迴路（N3）、本機外觀暫時證據（N3-L，合併版數字）、失聯來源分解；顯示門檻掃描採合併版數字；答案延續（P2，判定「同方向」）採合併版數字，已知限制含回溯窗邊界的 KeyError（疊加前須先修）。
+- 九個實驗的結果 JSON 以 `git mv` 從 `docs/evaluation/` 搬到 `report/tracker/data/<實驗>/`，內容未改（SHA-256 不變）；引用處（文件連結、重現指令、`tracker_n1.py` 與 `tracker_n5_cloud.py` 的預設路徑、CODE_DOC_MAP、追蹤架構文件）已同步改為新路徑。歷史交接文件 `COORDINATOR_HANDOFF_20261130c.md` 內的舊路徑未改。`tracker_n1.py` 的 `--report` 預設路徑**沒有改**（P2 的測試釘死該檔雜湊），所以它仍指向舊位置；執行入口 A 時請明確帶 `--report report/tracker/data/n1/entry_a.json`。
+- 注意：`tracker_n5_cloud.py` 與 `tracker_p2_eval.py` 只改了預設路徑／說明字串，所以它們的程式 SHA-256 與先前結果檔內記錄的 `code_sha256` 不同；結果數字與判定沒有任何改變（相關測試全過）。
+- 建立在已合併顯示門檻掃描的 `origin/main` 之上。v1.0 內容 commit：`9034419a`（`f1eebb78` 為其前一個內容 commit；PDF 與 LaTeX 為此版）。
+
+## v0.1（骨架）— 2026-12-01
+
+- 建立 `report/tracker/` 結構、LaTeX 骨架（xelatex＋中文字型）、README、CHANGELOG、`data/<實驗>/MANIFEST.md`。
+- 加入四個已合併的實驗：第 0 階段（B1 錯誤來源拆解與完美答案上限）、最小追蹤器骨架（N1）、外觀訊號與模擬兩兩比較（N6／第一輪 N5）、雲端看圖模型兩兩比對（N5 雲端，採審查後重算的數字）。
+- 只放章節標題：晚到答案回溯套用（N3）、其延遲模型版（N3-L）、顯示門檻掃描（τ）、失聯秒來源拆解。
+- 數據仍在原路徑（`docs/evaluation/`），沒有搬任何檔案；MANIFEST 列路徑與 SHA-256。
+- 建立在 `origin/main` `a033ac06`（N5 雲端 PR 合併點）之上。
+- v0.1 內容 commit：`3c45ae5b`。

@@ -33,7 +33,7 @@ DATA_FILES = (
     'configs/agent_eval/wp5_v1.json', 'configs/agent_eval/wp5_price_table_v1.json',
     'configs/q1q5/agent_decision_params_v1.json', 'configs/q1q5/agent_decision_params_v1_exploratory.json',
     'docs/contracts/schemas/q-core.agent-decision.v1.schema.json',
-    'docs/operations/WP5_COLAB_L4_README.md',
+    'docs/operations/wp5-local-models/README.md',
 )
 NOTEBOOK = 'notebooks/agent_decision/wp5_colab_l4.ipynb'
 LOCAL_MODELS = ('qwen2.5:7b-instruct-q4_K_M', 'llama3.1:8b-instruct-q4_K_M')
@@ -132,7 +132,7 @@ def _readme(target: str, commit: str):
         lines = '\n'.join(f'- `{r["relative_path"]}` - SHA-256: `{r["sha256"]}`' for r in upload_list)
         return f"""# Amidst WP5 本機模型包（{where}）
 
-來源 commit：`{commit}`（main）。不需要任何 API key，不呼叫 OpenAI，不花錢。
+來源 commit：`{commit}`。本機推論不呼叫 OpenAI。版本、操作與回傳細節見 `docs/operations/wp5-local-models/README.md`。
 
 ## 工作內容
 

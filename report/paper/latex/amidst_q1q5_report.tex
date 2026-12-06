@@ -262,17 +262,21 @@ B1 的逐格流程如圖~\ref{fig:3.2}。每個 tick 先保留顏色符合條件
 所有實驗共用同一個評分器（檔案雜湊已固定，見附錄四）。每個 tick 依顯示的鏡頭與框分類：\par
 
 \begin{dotlist}
-\item CORRECT：顯示的鏡頭看得到目標，且框命中（框中心在正解身體框內，或 IoU \ensuremath{\ge} 0.3）。
-\item WRONG\_\allowbreak{}PERSON：鏡頭看得到目標，但框在別人身上。
+\item CORRECT：顯示的鏡頭看得到目標，且框命中（框中心在正解身體框內，或 IoU \ensuremath{\ge} 0.3）；偵測閃斷時只保留鏡頭、沒有框的那一刻，顯示的鏡頭此刻或前後 0.6 秒內看得到目標也算；即時模式沒有框、只有位置估計時，估計在目標 1.5 公尺內也算。
+\item WRONG\_\allowbreak{}PERSON：顯示的鏡頭看得到目標，但框沒有命中目標（不一定框在別人身上）；即時模式的位置估計則是落在別人 1.5 公尺內。
 \item WRONG\_\allowbreak{}CAMERA：顯示的鏡頭看不到目標，但別台看得到（錯鏡頭）。
 \item LOST：目標看得見，系統卻沒有顯示。
+\item MISLOCALIZED：鏡頭對，但框只有中心在目標上、IoU < 0.3（只在 IoU 穩健性準則下計），或即時模式的位置估計既不在目標、也不在別人 1.5 公尺內；主準則下只有後者會出現。
 \item FALSE\_\allowbreak{}LOCK：目標在所有鏡頭都看不見，系統仍顯示某人（盲區誤鎖，不計入可見分母）。
+\item BLIND\_\allowbreak{}OK：目標在所有鏡頭都看不見，系統也沒有顯示。
+\item BLIND\_\allowbreak{}HOLD：目標在所有鏡頭都看不見，系統因偵測閃斷只保留鏡頭、沒有框，而該鏡頭前後 0.6 秒內看得到目標；不算錯，也不計入分母（不符合這個條件的顯示是 FALSE\_\allowbreak{}LOCK）。
+\item GT\_\allowbreak{}UNKNOWN：顯示了框，顯示的鏡頭看得到目標，但該刻缺少正解身體框，無法評分；另外計數，不計入分母。
 \end{dotlist}
 
 主要指標定義如下，其中 N\_\allowbreak{}x 表示類別 x 的 tick 數，Δt 為 tick 長度。跟對時間比例的意思是：目標看得到的時間裡，正確框到目標的比例：\par
 
 \begin{equation}
-\parbox{0.85\textwidth}{\centering 跟對時間比例 = N\_\allowbreak{}CORRECT ／（N\_\allowbreak{}CORRECT＋N\_\allowbreak{}WRONG\_\allowbreak{}PERSON＋N\_\allowbreak{}WRONG\_\allowbreak{}CAMERA＋N\_\allowbreak{}LOST）}\label{eq:2}
+\parbox{0.85\textwidth}{\centering 跟對時間比例 = N\_\allowbreak{}CORRECT ／（N\_\allowbreak{}CORRECT＋N\_\allowbreak{}MISLOCALIZED＋N\_\allowbreak{}WRONG\_\allowbreak{}PERSON＋N\_\allowbreak{}WRONG\_\allowbreak{}CAMERA＋N\_\allowbreak{}LOST）}\label{eq:2}
 \end{equation}
 
 \begin{equation}
@@ -280,6 +284,17 @@ B1 的逐格流程如圖~\ref{fig:3.2}。每個 tick 先保留顏色符合條件
 \end{equation}
 
 跟對時間比例（Eq.~(\ref{eq:2})）衡量在目標可見時正確顯示的比例；錯人秒（Eq.~(\ref{eq:3})）是主要的錯誤指標，其中錯鏡頭的部分另外拆出。失聯秒與盲區誤鎖秒分開報告，以免系統靠「少顯示」降低錯人秒。決策點正確的定義是：在決策點的評估窗內至少有一個 CORRECT tick，且沒有錯人或錯鏡頭 tick；Agent 組重複 K=3 次時取多數決。\par
+
+這幾個指標的基本定義與讀法如下（以評分器程式為準；跟對時間比例在資料包與實驗文件中稱為跟對率）：\par
+
+\begin{dotlist}
+\item 分母是可見 tick：正解上目標至少在一台鏡頭看得到的 tick，也就是 CORRECT、MISLOCALIZED、WRONG\_\allowbreak{}PERSON、WRONG\_\allowbreak{}CAMERA、LOST 五類的總和。目標走進盲區、所有鏡頭都看不到的時間不在分母：那時不顯示是 BLIND\_\allowbreak{}OK，顯示了是 FALSE\_\allowbreak{}LOCK（盲區誤鎖），只保留鏡頭是 BLIND\_\allowbreak{}HOLD。GT\_\allowbreak{}UNKNOWN 另外計數。多個劇本合併時，跟對時間比例以可見 tick 加權。
+\item 跟對時間比例 100\% 的意思是：目標在任何一台鏡頭看得到的每一刻，系統都在一台看得到目標的鏡頭上框對它。它不要求目標被所有看得到的鏡頭框到，也不代表身分已確認（身分一律 UNCONFIRMED）。
+\item 錯人秒是顯示了、但顯示錯的時間：顯示的鏡頭看得到目標、框卻沒命中（WRONG\_\allowbreak{}PERSON），加上顯示的鏡頭根本看不到目標（WRONG\_\allowbreak{}CAMERA）；錯鏡頭秒另外列出。同色混淆秒是同鏡頭錯人中、框落在與目標同色系衣著的角色上的秒數，不含錯鏡頭。
+\item 盲區誤鎖秒是目標哪裡都看不到時仍顯示某人的時間，不計入可見分母，所以不會拉低跟對時間比例，必須另外報告。
+\item 失聯秒是目標看得到、系統卻沒有顯示的時間。它不是錯誤顯示，但會直接壓低跟對時間比例；一個系統可以靠少顯示降低錯人秒，代價是失聯秒上升，所以四個量要一起讀。
+\item 在這批資料與追蹤架構後續研究的發問、顯示設定下，即使看圖模型的答案完全正確、立即送達，跟對時間比例也沒有到 100\%：取得目標之前、偵測器沒有框到目標、同一人的框被拆成兩個觀測，以及兩次發問之間信念不足以顯示的時間，都仍是失聯。這是描述性的分類，不是因果分析；這個參照組的失聯分解見 docs/\allowbreak{}evaluation/\allowbreak{}TRACKER\_\allowbreak{}LOST\_\allowbreak{}DECOMP\_\allowbreak{}MULTICAM\_\allowbreak{}20261201.md。
+\end{dotlist}
 
 需要多個條件同時成立的主要假設採交集－聯集檢定，假設 h 的 p 值為各元件單尾 p 值的最大值，再對兩個主要假設做 Holm 校正：\par
 

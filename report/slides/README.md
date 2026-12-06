@@ -1,4 +1,14 @@
-# 簡報（`report/slides/`）
+# 口試簡報 v18.1（暫定）
+
+[下載 ZIP](Amidst-oral-v18.1.zip) · [備援 PDF](amidst_oral_slides.pdf) · [完整使用與修改手冊](../../docs/operations/ORAL_PRESENTATION.md) · [公開來源](oral/)
+
+在 ZIP 頁按 Download raw file，解壓後用 Chrome 開 `index.html`。Shift+P 開講者窗，`editor.html` 可另存修改版，`print.html` 可列印。主線 26 頁、附錄 28 頁。公開版保留控制台與代號，私人講稿和追問只留本機。
+
+發布前執行 `python3 report/slides/package_oral.py --check`。舊口試稿已退役。下方是另一份獨立的 Q1–Q5 簡報，相關 open-slide 指令只適用於該份簡報。
+
+---
+
+## Q1–Q5 系統簡報
 
 [open-slide](https://github.com/open-slide/open-slide)（MIT，`@open-slide/core` 2.0.0）簡報，畫布 1920×1080，共 16 頁。
 
@@ -24,7 +34,7 @@
 
 ## 重產 PDF
 
-先重產圖（見 [`../figures/FIGURES.md`](../figures/FIGURES.md)），再執行：
+先重產圖（見 [`../figures/README.md`](../figures/README.md)），再執行：
 
 ```bash
 python3 report/slides/build_print.py --pdf
@@ -38,6 +48,6 @@ python3 report/slides/build_print.py --pdf
 cd report/slides && npm install && npm run dev
 ```
 
-`open-slide` 指令由 `@open-slide/core` 提供，2.0.0 只有 `dev`、`build`、`preview`、`sync:skills`，沒有匯出子指令；PDF 一律用 `build_print.py`。
+`open-slide` 指令由 `@open-slide/core` 提供，2.0.0 只有 `dev`、`build`、`preview`、`sync:skills`，沒有匯出子指令；這份 Q1–Q5 簡報的 PDF 用 `build_print.py`。
 
 目前驗證範圍：寫法依 2.0.0 發佈檔的型別與文件（`notes` 陣列、`SlideTransition`、`Steps`／`Step`、`./assets/` 引用），**尚未安裝套件實跑**。

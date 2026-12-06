@@ -3,8 +3,8 @@
 Order is enforced: frozen predictions are SHA-verified first, then GT is loaded.
 
     python scripts/rq1_ground_interval_report.py --predictions <C4A predictions json> \
-        --out-json docs/engineering/RQ1_GROUND_INTERVAL_RESULTS_20261018.json \
-        --fig-dir docs/engineering/figures
+        --out-json local/evidence/office-rq1/ground_interval_results.json \
+        --fig-dir local/evidence/office-rq1/figures
 """
 
 from __future__ import annotations

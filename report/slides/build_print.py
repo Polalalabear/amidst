@@ -40,10 +40,10 @@ def figure_names(content: dict[str, Any]) -> list[str]:
     return [page["figure"] for page in content["pages"] if page.get("figure")]
 
 
-def sync_assets(content: dict[str, Any]) -> None:
-    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+def sync_assets(content: dict[str, Any], assets_dir: Path = ASSETS_DIR) -> None:
+    assets_dir.mkdir(parents=True, exist_ok=True)
     for name in figure_names(content):
-        shutil.copyfile(FIGURES_DIR / name, ASSETS_DIR / name)
+        shutil.copyfile(FIGURES_DIR / name, assets_dir / name)
 
 
 def _image(name: str, page: dict[str, Any]) -> str:
@@ -154,10 +154,14 @@ def export_pdf(source: Path, target: Path) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--pdf", action="store_true", help="also export the PDF with headless Chrome")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--pdf", action="store_true", help="also export the PDF with headless Chrome")
+    mode.add_argument("--sync-assets-only", action="store_true", help="sync SVGs for open-slide")
     args = parser.parse_args(argv)
     content = load_content()
-    sync_assets(content)
+    sync_assets(content, ASSETS_DIR)
+    if args.sync_assets_only:
+        return 0
     PRINT_HTML.write_text(render_html(content), encoding="utf-8", newline="\n")
     print(f"wrote {PRINT_HTML.name} ({len(content['pages'])} slides)")
     if args.pdf:

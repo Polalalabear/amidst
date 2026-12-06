@@ -4,7 +4,7 @@ Offline only. Reads the A logs (GT: actor xy and gt_visible, evaluation only) an
 written by ``frontend/live-mode/measure/hardset_compare.mjs``. Nothing here is an input to inference, ranking or prompts.
 
 File names in the input directory: ``<case>.<mode>.<rep>.a-log.json`` / ``.b-log.json`` / optional ``.meta.json``,
-mode in rule | terra | sol, rep = 1..K. The target is always the scripted player ``T`` (docs/evaluation/LIVE_HARDSET_V1.md §3).
+mode in rule | terra | sol, rep = 1..K. The target is always the scripted player ``T`` (docs/evaluation/live-validation/README.md §3).
 
 Runs of different modes are aligned by simulation time ``t_sim`` (the capture ticks are wall-clock driven and differ),
 and every rate is time-weighted (seconds), not a tick count. Per-tick classes follow scripts/live_ab_score.py classify()

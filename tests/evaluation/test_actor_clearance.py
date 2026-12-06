@@ -157,8 +157,7 @@ def test_cli_exit_codes(tmp_path):
 
 # ------------------------------------------------------------------ D207: analytic walls, spawn/exit
 
-V21_DRAFT = ROOT / 'docs/evaluation/R004_A4B4_SCENARIO_V2_1_4ACTOR_DRAFT.json'
-V2_DRAFT = ROOT / 'docs/evaluation/R004_A4B4_SCENARIO_V2_4ACTOR_DRAFT.json'
+V23_DRAFT = ROOT / 'docs/evaluation/R004_A4B4_SCENARIO_V2_3_4ACTOR_DRAFT.json'
 GEOMETRY = ROOT / 'docs/evaluation/R004_SCENE_GEOMETRY_2D_V1.json'
 
 
@@ -294,23 +293,8 @@ def test_r004_geometry_is_source_bound():
     assert geo['door_openings']['PORTAL_R101']['center_xy'] == [8, 0]
 
 
-def test_v2_draft_reproduces_codex_516_clearance_numbers():
-    """The unchanged v2 routes against the measured geometry give Codex's #516 analytic numbers."""
-    doc = json.loads(V2_DRAFT.read_text(encoding='utf-8'))
-    geo = json.loads(GEOMETRY.read_text(encoding='utf-8'))
-    for r in doc['runs']:
-        r['walls'] = 'FROM_GEOMETRY'
-    rep = cac.check_document(doc, geometry=geo)
-    got = {(r['run_id'][:4], a['actor_id']): a['min_clearance_m'] for r in rep['runs'] for a in r['checks']['walls']['actors']}
-    codex = {('A4-1', 'T'): 0.30, ('A4-1', 'A'): 0.0, ('A4-1', 'B'): 0.0, ('A4-1', 'C'): 0.35,
-             ('B4-1', 'T'): 0.1971, ('B4-1', 'A'): 0.0, ('B4-1', 'B'): 0.199, ('B4-1', 'C'): 0.35}
-    assert got == {k: pytest.approx(v, abs=1e-4) for k, v in codex.items()}
-    # the committed v2 draft itself still has walls=null (UNKNOWN), unchanged by v2.1
-    assert cac.check_document(json.loads(V2_DRAFT.read_text(encoding='utf-8')))['verdict'] == 'UNKNOWN'
-
-
-def test_v21_draft_passes_every_check_with_margin():
-    doc = json.loads(V21_DRAFT.read_text(encoding='utf-8'))
+def test_v23_draft_passes_every_check_with_margin():
+    doc = json.loads(V23_DRAFT.read_text(encoding='utf-8'))
     rep = cac.check_document(doc)
     assert rep['verdict'] == 'PASS'
     for r in rep['runs']:
@@ -327,21 +311,23 @@ def test_v21_draft_passes_every_check_with_margin():
     assert doc['hsv_config']['crop_ratio'] == 0.5 and doc['hsv_config']['value_min'] == 0.2
 
 
-def test_v21_keeps_the_v1_target_event_times():
-    """D207: the target may move for clearance (<= 0.3 m here), but its v1 waypoint times stay."""
-    v21 = json.loads(V21_DRAFT.read_text(encoding='utf-8'))
-    v2 = json.loads(V2_DRAFT.read_text(encoding='utf-8'))
-    for new_run, old_run in zip(v21['runs'], v2['runs']):
-        new = [w for w in next(a for a in new_run['actors'] if a['actor_id'] == 'T')['waypoints']
-               if w.get('v1_waypoint_index') is not None]
-        old = next(a for a in old_run['actors'] if a['actor_id'] == 'T')['waypoints']
-        assert [w['t_us'] for w in new] == [w['t_us'] for w in old]
-        assert [w['v1_waypoint_index'] for w in new] == list(range(17))
-        assert max(math.dist(w['xy'], w0['xy']) for w, w0 in zip(new, old)) <= 0.3 + 1e-9
+def test_v23_keeps_the_v1_target_event_times():
+    """D207 preserves the v1 waypoint times and permits clearance moves up to 0.3 m."""
+    doc = json.loads(V23_DRAFT.read_text(encoding='utf-8'))
+    for run in doc['runs']:
+        scenario = run['scenario'].lower().replace('-', '_')
+        v1_path = ROOT / 'configs/q1q5/scripts' / f'r004_{scenario}_script_draft_v1.json'
+        original = json.loads(v1_path.read_text(encoding='utf-8'))['planning_waypoints']
+        target = next(a for a in run['actors'] if a['actor_id'] == 'T')
+        anchored = [w for w in target['waypoints'] if w.get('v1_waypoint_index') is not None]
+        assert [w['t_us'] for w in anchored] == [w['planned_source_time_us'] for w in original]
+        assert [w['v1_waypoint_index'] for w in anchored] == list(range(17))
+        assert max(math.dist(w['xy'], w0['foot_anchor_world_m'][:2])
+                   for w, w0 in zip(anchored, original, strict=True)) <= 0.3 + 1e-9
 
 
-def test_v21_b_hue_estimate_keeps_red_band_margin():
-    doc = json.loads(V21_DRAFT.read_text(encoding='utf-8'))
+def test_v23_b_hue_estimate_keeps_red_band_margin():
+    doc = json.loads(V23_DRAFT.read_text(encoding='utf-8'))
     import colorsys
     for r in doc['runs']:
         b = next(a for a in r['actors'] if a['actor_id'] == 'B')

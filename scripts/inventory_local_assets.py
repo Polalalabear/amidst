@@ -12,6 +12,7 @@ and flags ``is_obviously_stale_or_broken`` for a dedicated Markdown section (D38
 from __future__ import annotations
 
 import argparse
+from collections.abc import Iterator
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -22,15 +23,20 @@ import subprocess
 import sys
 from typing import Any
 
-# Match ANY local/<relpath> (including local/runtime/..., local/manifests/..., local/logs/...,
-# local/.migration-d169, local/data/..., local/evidence/..., local/archive/..., ./local/...,
-# ~/amidst/local/..., and $AMIDST_ARTIFACTS/...) while avoiding system paths like /usr/local/bin.
+# Match explicit LOCAL roots and paths while avoiding system paths like /usr/local/bin.
+# Area-relative paths are accepted only after a LOCAL root on the same line.
+AREAS = ("data", "evidence", "archive")
+_PATH_CHAR = r"[^\s`\"'|)\]>,;]"
+# Relative paths stop at ':' so an explicit LOCAL path after it (``data/x:local/...``) is still matched.
+_REL_PATH_CHAR = r"[^\s`\"'|)\]>,;:]"
 _LOCAL_REF_RE = re.compile(
     r"(?:(?<![\w/.-])|(?<=~/amidst/)|(?<=\./))"
-    r"(?:local/[A-Za-z0-9._-]+(?:/[^\s`\"'|)\]>,;]*)?|\$\{?AMIDST_ARTIFACTS\}?/[^\s`\"'|)\]>,;]+)"
+    rf"(?P<rooted>local/(?:[A-Za-z0-9._-]+(?:/{_PATH_CHAR}*)?)?"
+    r"|(?:\$AMIDST_ARTIFACTS(?!\w)|\$\{AMIDST_ARTIFACTS\})"
+    rf"(?:/{_PATH_CHAR}+)?)"
+    rf"|(?<![\w/.-])(?P<relative>(?:{'|'.join(AREAS)})/{_REL_PATH_CHAR}+)"
 )
 
-AREAS = ("data", "evidence", "archive")
 SKIP_REPO_DIRS = {".git", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", "local", ".local"}
 SCAN_TEXT_SUFFIXES = {
     ".md", ".json", ".yaml", ".yml", ".toml", ".py", ".mjs", ".js", ".ts", ".tsx", ".jsx",
@@ -131,6 +137,17 @@ def _ancestor_prefixes(norm: str) -> list[str]:
     return ["/".join(parts[:i]) for i in range(len(parts), min_len - 1, -1)]
 
 
+def _iter_local_refs(line: str) -> Iterator[str]:
+    has_local_root = False
+    for match in _LOCAL_REF_RE.finditer(line):
+        rooted = match.group("rooted")
+        if rooted is not None:
+            has_local_root = True
+            yield rooted
+        elif has_local_root:
+            yield "local/" + match.group("relative")
+
+
 def _scan_text_for_refs(
     text: str,
     source_file: str,
@@ -140,8 +157,8 @@ def _scan_text_for_refs(
     is_archive_doc: bool | None = None,
 ) -> None:
     for idx, line in enumerate(text.splitlines(), 1):
-        for match in _LOCAL_REF_RE.finditer(line):
-            add_ref_fn(match.group(0), source_file, idx, kind=kind, is_archive_doc=is_archive_doc)
+        for path in _iter_local_refs(line):
+            add_ref_fn(path, source_file, idx, kind=kind, is_archive_doc=is_archive_doc)
 
 
 def _scan_github_refs_json(
@@ -213,47 +230,47 @@ def _scan_git_branches(repo: Path, add_ref_fn: Any) -> tuple[bool, list[str]]:
         for b in proc.stdout.splitlines()
         if b.strip() and b.strip() not in ("HEAD", "origin/HEAD")
     ]
+    complete = True
     for branch in branches:
         try:
             gproc = subprocess.run(
-                ["git", "-C", str(repo), "grep", "-I", "-n", "-E", r"local/|AMIDST_ARTIFACTS", branch],
+                [
+                    "git", "-C", str(repo), "grep", "-I", "-n", "-z", "--no-column", "--no-color",
+                    "-E", r"local/|AMIDST_ARTIFACTS", branch,
+                ],
                 capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
                 check=False,
                 timeout=30,
             )
         except (OSError, subprocess.SubprocessError) as exc:
             warnings.append(f"git grep on branch {branch} failed: {exc}")
+            complete = False
             continue
         if gproc.returncode not in (0, 1):
+            warnings.append(f"git grep on branch {branch} exited {gproc.returncode}")
+            complete = False
             continue
         prefix = f"{branch}:"
-        for line in gproc.stdout.splitlines():
-            if not line.startswith(prefix):
+        # git grep -z -n emits <tree>:<path>\0<line>\0<content>\n. The path may contain newlines.
+        output = gproc.stdout.decode("utf-8", errors="replace")
+        for match in re.finditer(r"([^\0]+)\0([0-9]+)\0([^\n]*)\n", output):
+            source, line_str, content = match.groups()
+            if not source.startswith(prefix):
                 continue
-            rest = line[len(prefix):]
-            parts = rest.split(":", 2)
-            if len(parts) < 3:
-                continue
-            rel_file, line_str, content = parts
+            rel_file = source[len(prefix):]
             if rel_file == "configs/local_path_map_v1.json":
                 continue
-            try:
-                lno = int(line_str)
-            except ValueError:
-                lno = None
+            lno = int(line_str)
             is_arch = rel_file.startswith("docs/archive/") or rel_file.startswith("docs/history/")
-            for match in _LOCAL_REF_RE.finditer(content):
+            for path in _iter_local_refs(content):
                 add_ref_fn(
-                    match.group(0),
+                    path,
                     f"git-branch:{branch}:{rel_file}",
                     lno,
                     kind="open_pr_branch",
                     is_archive_doc=is_arch,
                 )
-    return True, warnings
+    return complete, warnings
 
 
 def _parse_paginated_json_array(raw: str) -> list[dict[str, Any]]:
@@ -839,6 +856,18 @@ def _stale_marker_match(local_path: str) -> str | None:
     return None
 
 
+def _duplicate_hash_key(item: dict[str, Any]) -> tuple[str, str] | None:
+    sha256 = item["sha256"]
+    if not sha256:
+        return None
+    kind = item["hash_kind"]
+    if kind in ("file_sha256", "dir_listing_sha256") or (
+        kind == "manifest_sha256" and item["manifest_file"] == f"{item['local_path']}/MANIFEST.sha256"
+    ):
+        return kind, sha256
+    return None
+
+
 def inventory_local_assets(
     repo: Path,
     local_root: Path,
@@ -895,6 +924,9 @@ def inventory_local_assets(
         stale_reason: str | None = None
         reasons: list[str] = []
 
+        if path_map_only_reference:
+            reasons.append(f"path_map_only: generation={path_map_gen or 'UNKNOWN'}; needs human review")
+
         if item["entry_type"] in ("symlink", "unreadable"):
             classification = "UNCERTAIN"
             reasons.append("symlink_or_unreadable: requires human verification")
@@ -914,6 +946,8 @@ def inventory_local_assets(
         elif active_refs:
             classification = "KEEP"
             reasons.append(f"referenced_in_active_repo_sources ({len(active_refs)} ref(s))")
+        elif path_map_only_reference:
+            classification = "UNCERTAIN"
         else:
             # No active references and not a protected original asset
             if item["entry_type"] == "dir" and item["file_count"] == 0:
@@ -937,11 +971,6 @@ def inventory_local_assets(
                 is_obviously_stale_or_broken = True
                 stale_reason = f"failed_aborted_or_stale_marker:{tok}"
                 reasons.append(f"name matches stale/broken marker '{tok}' with zero active references")
-            elif path_map_gen == "OBSOLETE":
-                classification = "DELETABLE_CANDIDATE"
-                is_obviously_stale_or_broken = True
-                stale_reason = "local_path_map_obsolete"
-                reasons.append("marked OBSOLETE in configs/local_path_map_v1.json with zero active references")
             elif lp in superseded_map:
                 newer = superseded_map[lp]
                 classification = "DELETABLE_CANDIDATE"
@@ -951,9 +980,6 @@ def inventory_local_assets(
             elif archive_refs:
                 classification = "UNCERTAIN"
                 reasons.append(f"referenced_only_in_archive_docs ({len(archive_refs)} archive ref(s)); needs human review")
-            elif path_map_gen in ("CITED", "CURRENT"):
-                classification = "UNCERTAIN"
-                reasons.append(f"path_map_generation={path_map_gen} without direct active local/ ref; needs human review")
             elif is_archive_area:
                 classification = "UNCERTAIN"
                 reasons.append("unreferenced item under local/archive/; confirm historical value before deleting")
@@ -976,18 +1002,31 @@ def inventory_local_assets(
             }
         )
 
-    # Second pass: flag unreferenced duplicates of KEEP items (by sha256)
-    keep_hashes: dict[str, str] = {}
+    # Second pass: compare hashes of the same kind against those of KEEP items.
+    keep_hashes: dict[tuple[str, str], str] = {}
     for r in results:
-        if r["classification"] == "KEEP" and r["sha256"]:
-            keep_hashes.setdefault(r["sha256"], r["local_path"])
+        if r["classification"] == "KEEP":
+            key = _duplicate_hash_key(r)
+            if key is not None:
+                keep_hashes.setdefault(key, r["local_path"])
 
     for r in results:
-        if r["classification"] != "KEEP" and r["sha256"] and r["sha256"] in keep_hashes:
-            kept_origin = keep_hashes[r["sha256"]]
-            if not r["protected_reasons"] and r["entry_type"] not in ("symlink", "unreadable"):
-                r["classification"] = "DELETABLE_CANDIDATE"
-                r["rationale"] = f"duplicate_of:{kept_origin} (matching {r['hash_kind']}); " + r["rationale"]
+        if r["classification"] == "KEEP" or r["protected_reasons"] or r["entry_type"] in ("symlink", "unreadable"):
+            continue
+        key = _duplicate_hash_key(r)
+        if key is None:
+            continue
+        kept_origin = keep_hashes.get(key)
+        if kept_origin is None:
+            continue
+        if r["hash_kind"] == "dir_listing_sha256":
+            r["rationale"] += f"; possible_duplicate_by_listing:{kept_origin}"
+        elif r["hash_kind"] == "manifest_sha256":
+            # Identical MANIFEST.sha256 does not prove the files still match it.
+            r["rationale"] += f"; possible_duplicate_by_manifest:{kept_origin}"
+        elif not r["path_map_only_reference"]:
+            r["classification"] = "DELETABLE_CANDIDATE"
+            r["rationale"] = f"duplicate_of:{kept_origin} (matching {r['hash_kind']}); " + r["rationale"]
 
     summary: dict[str, dict[str, int]] = {}
     for cls in ("KEEP", "DELETABLE_CANDIDATE", "UNCERTAIN"):
