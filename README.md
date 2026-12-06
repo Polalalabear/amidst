@@ -5,7 +5,7 @@
 [繁體中文](#繁體中文) | [English](#english)
 
 > **狀態（2026-12-02）：** 研究原型，全部資料來自合成的受控場景（Blender 渲染與 LIVE WebGL 引擎），不是部署系統，也不是身分辨識或實體安全的驗收。
-> 快照：`main` @ `61fa735c`。工作清單與決策紀錄在[任務板 #93](https://github.com/Polalalabear/amidst/issues/93)；目前的接手說明在[協調者交接 2026-12-02](docs/agents/COORDINATOR_HANDOFF_20261202b.md)。
+> 下方系統與研究概況的快照為 `main` @ `61fa735c`。現行工作與版本請從[用途導覽](#用途導覽)查詢。
 
 ## 繁體中文
 
@@ -120,18 +120,22 @@ PYTHONPATH=src uv run --offline --no-project \
 | `report/` | 交付物：海報、簡報、書面報告（docx＋LaTeX/PDF）、實驗數據資料包與共用圖，見 [report/README.md](report/README.md)  |
 | `notebooks/` | E7／E8 的 Colab 評估 notebook |
 | `human_review/` | Phase 1 人工審查紀錄與核准（歷史） |
-| `data/` | 早期工程資料盤點與收據（不含媒體、權重或資料庫；那些在本機 `local/`） |
-| `local/`（不在 git） | 本機資料、證據與封存；程式經 `amidst.paths` 找到，文件以相對 `local/…` 路徑加 SHA-256 引用 |
+| `data/` | [早期工程資料與收據](data/README.md) |
+| `local/`（不在 git） | 本機資料、證據與封存。程式經 `amidst.paths` 定位，文件以相對路徑加 SHA-256 引用。見[本機資產規則](docs/operations/LOCAL_ASSET_POLICY.md) |
 | `.github/` | CI（`checks`） |
 
-### 文件入口
+### 用途導覽
 
-- **文件索引：**[docs/README.md](docs/README.md)；程式碼 ↔ 文件對應與已刪文件對照見[docs/index/README.md](docs/index/README.md)與[清理帳本](docs/index/CLEANUP_LEDGER.md)
-- **規格與規則：**[Q1–Q5 產品規格](docs/specs/Q1Q5_PRODUCT_SPEC.md)、[開發規則](docs/specs/DEVELOPMENT_RULES.md)、[追蹤架構](docs/specs/TRACKING_ARCHITECTURE.md)、[核心查找與追蹤契約](docs/contracts/Q_CORE_SEARCH_TRACK_V1.md)
-- **工作與決策：**[任務板 #93](https://github.com/Polalalabear/amidst/issues/93)（工作清單與決策紀錄，唯一來源）、[進度導覽](docs/operations/Q1Q5_PROGRESS.md)
-- **研究：**[Agent vs 規則假設 H1–H6](docs/evaluation/AGENT_VS_RULE_HYPOTHESES_20261120.md)、[Agent vs 規則實驗彙整](docs/evaluation/agent-versus-rules/README.md)、[Agent 接線與 ApiGuard 檢查](docs/engineering/AGENT_API_WIRING_AUDIT_20261120.md)
-- **報告與資料包：**[report/README.md](report/README.md)、[資料包說明與成果摘要](report/data/README.md)
-- **協作：**[AGENTS.md](AGENTS.md)（給 AI agent 的共同規則）、[CLAUDE.md](CLAUDE.md)。整合分支是 `main`，PR 只用 merge commit；`mainline/q1q5` 已凍結，只是歷史。
+| 我要找 | 從這裡開始 |
+| --- | --- |
+| 工程規格、契約與程式入口 | [文件導覽](docs/README.md)、[程式碼與文件索引](docs/index/README.md) |
+| 正式預錄展示、操作與分支候選 | [8785 正式 pin](docs/operations/DEMO_8785_PIN.md)、[Demo 與操作導覽](docs/README.md#demo-與操作) |
+| 報告、簡報入口與實驗數字 | [交付導覽](report/README.md)、[簡報版本與來源](docs/README.md#交付與歷史)、[數字來源表](report/data/number_sources.csv)、[N 系列報告](report/tracker/README.md) |
+| 本機來源、原始證據與雜湊 | [本機資料與證據導覽](docs/README.md#本機資料與證據) |
+| 早期工程收據、舊位置與退役紀錄 | [歷史資料盤點](data/README.md)、[清理帳本](docs/index/CLEANUP_LEDGER.md) |
+| 工作、決策與協作 | [任務板 #93](https://github.com/Polalalabear/amidst/issues/93)、[進度導覽](docs/operations/Q1Q5_PROGRESS.md)、[AGENTS.md](AGENTS.md)、[CLAUDE.md](CLAUDE.md) |
+
+整合分支為 `main`，PR 使用 merge commit。`mainline/q1q5` 已凍結，供歷史查閱。
 
 ## English
 
@@ -177,4 +181,4 @@ A clone has code, configuration and documents only. Rendered frames, weights and
 
 ### Where to look
 
-Documents: [docs/README.md](docs/README.md) · [product specification](docs/specs/Q1Q5_PRODUCT_SPEC.md) · [development rules](docs/specs/DEVELOPMENT_RULES.md) · [tracking architecture](docs/specs/TRACKING_ARCHITECTURE.md) · [task board #93](https://github.com/Polalalabear/amidst/issues/93) · [report package](report/README.md) · [AGENTS.md](AGENTS.md). The integration branch is `main`; PRs merge with a merge commit only.
+The [navigation table](#用途導覽) links to engineering documents, the approved demo, reports and experiment data, local evidence, historical receipts, and the task board. The integration branch is `main` and PRs use merge commits.

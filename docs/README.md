@@ -9,8 +9,8 @@
 
 ## Demo 與操作
 
-1. 第一版從 8785 的 `/workbench-v2/` 開啟，預設使用規則 B1，Agent 可選用。啟動版本見[正式 pin](operations/DEMO_8785_PIN.md)，操作及重播見[預錄展示](operations/recorded-demo/README.md)。
-2. [D124](engineering/R004_D124_RERENDER_RECEIPT.json)與 [8CAM](operations/WORKBENCH_8CAM_D302_20261118.md)各有來源收據。8791 LIVE 展示延後，技術驗證見 [LIVE 收據與限制](engineering/live-relock/README.md)。
+1. 正式預錄展示從 8785 的 `/workbench-v2/` 開啟，使用規則 B1。核准版本、現場 pin 與驗收收據見[8785 正式 pin](operations/DEMO_8785_PIN.md)，操作見[預錄展示](operations/recorded-demo/README.md)。
+2. 預錄 B1 與研究重播的分支測試見[原 PR #963](https://github.com/Polalalabear/amidst/pull/963)。正式採用版本依 pin 手冊的核准紀錄。[D124 來源收據](engineering/R004_D124_RERENDER_RECEIPT.json)與 [8CAM 來源收據](operations/WORKBENCH_8CAM_D302_20261118.md)各自綁定資料版本。8791 LIVE 展示延後，技術驗證見 [LIVE 收據與限制](engineering/live-relock/README.md)。
 
 ## E 系列實驗
 
@@ -23,6 +23,12 @@
 
 ## 交付與歷史
 
-1. 書面、簡報、海報與影片見[交付規格](specs/report-delivery/README.md)；報告數字對應[資料來源](../report/data/number_sources.csv)，本機證據對應[證據索引](../report/data/evidence_index.csv)。
-2. 簡報從 [Claude 簡報起點（#944）](https://github.com/Polalalabear/amidst/blob/codex/feat-research-baseline-943/docs/engineering/CLAUDE_SLIDES_START_HERE.md) 查版本、圖表和證據。該檔併入主線後，從此頁使用專案相對路徑 `engineering/CLAUDE_SLIDES_START_HERE.md`。
-3. 現行工作見[進度導覽](operations/Q1Q5_PROGRESS.md)與[任務板 #93](https://github.com/Polalalabear/amidst/issues/93)。[整理總帳](index/CLEANUP_LEDGER.md)的舊盤點按記錄日期解讀，已搬移或退役的原路徑由 §8 查最後提交。
+1. 書面、海報與影片從[交付導覽](../report/README.md)依版本找檔，[交付規格](specs/report-delivery/README.md)記錄格式。報告數字可在[資料來源表](../report/data/number_sources.csv)反查原文。
+2. [簡報修訂導覽（#944 分支）](https://github.com/Polalalabear/amidst/blob/codex/feat-research-baseline-943/docs/engineering/CLAUDE_SLIDES_START_HERE.md)列研究圖表和證據。[既有 open-slide 版](../report/slides/README.md)與[早期實驗紀錄](../report/experiment-record/README.md)各有交付範圍與版本。
+3. 現行工作見[進度導覽](operations/Q1Q5_PROGRESS.md)與[任務板 #93](https://github.com/Polalalabear/amidst/issues/93)。[歷史資料盤點](../data/README.md)按收據日期閱讀，已搬移或退役的文件從[整理總帳 §8](index/CLEANUP_LEDGER.md#8-2026-12-03-repo-整理第二批d507d509d514889)查最後提交。
+
+## 本機資料與證據
+
+1. `local/data/` 存現行資料，`local/evidence/` 存可引用的驗收與研究證據，`local/archive/` 存舊世代。舊的 `local/README.md` 清冊定位及現行入口見[整理總帳 §3.8](index/CLEANUP_LEDGER.md#38-2026-12-05-本機-checkout-與-local973)。
+2. E 系列從[證據索引](../report/data/evidence_index.csv)查 `local/…` 相對路徑、SHA-256 及可重建性；N 系列從[追蹤報告](../report/tracker/README.md)進入各實驗的 `MANIFEST.md`。核對實際檔案時，以收據內的相對路徑及對應雜湊為準。
+3. [重現資產清單](../configs/reproduce/artifact_manifest_v1.json)登錄重現所需項目及狀態，[舊路徑對應表](../configs/local_path_map_v1.json)追查舊位置。[本機資產規則](operations/LOCAL_ASSET_POLICY.md)說明來源與保留方式。
