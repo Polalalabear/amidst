@@ -4,7 +4,7 @@ import { layoutRects, pickFocusCamera, readStoredLayout, writeStoredLayout, pars
 const $ = (id) => document.getElementById(id);
 const cache = new Map();
 const meter = createSpeedMeter();
-const state = { run: null, frame: 0, playing: false, nextDue: 0, skipped: 0, stalls: 0, shown: -1, target: 0, speed: 1, layout: 'grid', tracked: null, selected: null, laidOut: false };
+const state = { epoch: 0, run: null, frame: 0, playing: false, nextDue: 0, skipped: 0, stalls: 0, shown: -1, target: 0, speed: 1, layout: 'grid', tracked: null, selected: null, laidOut: false };
 const ANIM_MS = 200;
 
 // 第一行（鏡頭＋虛擬時間）單純模式也顯示；第二行（經過秒數、時鐘標示）只在系統模式。
@@ -176,6 +176,7 @@ function buildGrid(run) {
 async function selectRun(run) {
   setPlaying(false);
   cache.clear();
+  state.epoch++;
   state.run = run;
   state.skipped = 0; state.stalls = 0; state.shown = -1;
   state.tracked = parseLayoutParams(location.search, run.cameras).track;
@@ -224,7 +225,11 @@ async function main() {
   sel.onchange = () => selectRun(runs[Number(sel.value)]);
   $('play').onclick = () => {
     if (state.playing) return setPlaying(false);
-    if (state.frame >= state.run.frames - 1) seek(0).then(() => setPlaying(true));
+    if (state.frame >= state.run.frames - 1) {
+      // 重播要等首格就緒；等待期間若已換 run（或重選），晚到的回呼不得啟動另一段錄影。
+      const run = state.run, epoch = state.epoch;
+      seek(0).then(() => { if (state.run === run && state.epoch === epoch && state.target === 0) setPlaying(true); });
+    }
     else setPlaying(true);
   };
   $('prev').onclick = () => { setPlaying(false); seek(stepFrame(state.target, -1, state.run.frames)); };

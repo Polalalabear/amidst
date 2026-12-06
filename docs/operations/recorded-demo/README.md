@@ -59,6 +59,12 @@
 2. 使用預設錄製路徑，核對回應標為 `RECORDED`。
 3. 單獨 P1 播放讀鎖定 manifest，回放驗證的模型呼叫為 0；正式 8785 另依 [pin](../DEMO_8785_PIN.md) 啟用。
 
+## 錄製的來源播放閘門（#963 審查修正）
+
+- 「封存回應能否回查」與「來源影片能否播放」分開判定：`q_recorded_response` 仍可回查任何通過封存驗證的回應；監控牆只在錄製的 `resolved_scope` 帶齊 `detection_index_sha256`、`parameter_set_sha256`、`clock_mapping_sha256` 且指向單一 run 時才發取幀請求（`frontend/workbench-v2/q-api.mjs` 的 `sourceBindingOf`）。缺任一項顯示 `UNKNOWN` 並說明缺哪個 pin，不以同名 `scene_id`／`run_id` 代播。`region_graph_sha256`、`camera_graph_sha256` 不影響播放。
+- 監控牆角標用該次取幀 run 的 `clock_mapping`，不讀查詢頁共用時鐘。
+- Event Viewer 播到尾端按重播時，晚到的首格回呼只在仍是同一 run 與同一次選擇時才開播。
+
 ## 工程工作台 WSGI 入口
 
 - `python -m amidst.workbench` 使用已驗證場景 catalog。Office 模式由 `scripts/office_demo_backend.py serve` 提供；`scripts/serve_q1q5_linked_workbench.py` 從核對過的合成來源開啟審核模式。
