@@ -1,5 +1,15 @@
 # Claude 簡報製作入口
 
+## v7 轉 v8 的口試核對
+
+頁碼依交接稿，定稿時請 Claude 按頁題核對投影片、講稿與備用頁。下方 v6 對照保留供查素材。
+
+- **研究三的四組比較。** 建議保留 v8 指南 S18 的歸因。v7 P47 的四格都使用 N3-L 追蹤器和本機 OSNet-AIN Re-ID。兩個開關分別是 OpenAI 回答和 DT 空間先驗。這項探索性回放只比較固定條件下兩種資訊的影響，無法估計移除追蹤器的效果。[四組設定](https://github.com/Polalalabear/amidst/blob/95871f88be678af1331a8d8947a3c09b72644542/docs/operations/TRACKER_AGENT_DT_FACTORIAL_20261205.md)
+- **參照值。** 請撤掉 v7 P41、P51 的「理論上限」。引用 oracle-full 75.72% 時寫「指定候選、排程與回放條件下的參照值」，並說明限制。[覆蓋分析](https://github.com/Polalalabear/amidst/blob/95871f88be678af1331a8d8947a3c09b72644542/docs/operations/TRACKER_COVERAGE_CEILING_20261205.md)
+- **Qwen 全量回放。** τ＝0.2，只校準時全片錯鎖為 865/7,058（12.26%）。相對 B1 減少 5.27 個百分點，差值的 95% 區間為 [−8.35, −0.72]。可見時失聯增加 3.45 個百分點，區間為 [0.33, 9.97]。加 DT 後全片錯鎖為 671/7,058（9.51%），相對 B1 差 −8.02 個百分點，區間 [−12.15, 2.35] 含零。不能把只校準的區間套在加 DT 的結果。[配對結果](https://github.com/Polalalabear/amidst/blob/142d060479552c60c29b5e8a0e2dc187a031b46a/report/tracker/data/calibrated-open-vlm-qwen25vl/summary.json)
+
+[同批比較表](../../report/data/cross_model_tracking.csv)的 18 列全量回放已逐列對照 #946 與 #951 的計數及五率。核對只確認轉錄一致。方法與簡報採用仍由 Claude 審查。
+
 ## 12 月 6 日交接｜從 v6 做 v7
 
 先查[Claude 驗收順序與各 PR 待修項目](https://github.com/Polalalabear/amidst/issues/995#issuecomment-7450297364)。驗收表按提交更新，沿用原作者及已完成的審查。換來源時核對受影響的頁面與講稿。

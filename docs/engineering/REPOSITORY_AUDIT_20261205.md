@@ -4,11 +4,15 @@
 
 **12 月 6 日清理進度。** 下文的待複核與零刪移是盤點當時的紀錄。D521 已處理 11 項 LOCAL，2 個 Git 路徑由 [#994](https://github.com/Polalalabear/amidst/pull/994) 處理。見[實際收據](https://github.com/Polalalabear/amidst/issues/977#issuecomment-7449750251)。後續回件與副本整理依 [#995](https://github.com/Polalalabear/amidst/issues/995)，不回寫當時的逐檔盤點分母。
 
-**12 月 6 日接工。** [分批合入與保留清單](Q1Q5_FOLLOW_UP.md)列出 D522 後的審查順序。以下三項接續原冊，逐檔表仍按原提交閱讀。
+**12 月 6 日接工。** [分批合入與保留清單](Q1Q5_FOLLOW_UP.md)列出 D522 後的審查順序。以下接續原冊，逐檔表仍按原提交閱讀。
 
 - [量測工具 #1000](https://github.com/Polalalabear/amidst/issues/1000) 已在 [#974 的修正](https://github.com/Polalalabear/amidst/commit/d0b426a28468fb05952a4a7b492df6009293e0cb)補合成回歸。一張解碼成功、一張拒絕，修前兩張均算成功，修後只計成功的一張，失敗另記。舊效能收據與真人計時維持原值。
 - [區域首播 #1001](https://github.com/Polalalabear/amidst/issues/1001) 由 #961 原線接續。正式提交的合成對照中，僅 A 涵蓋區域，兩鏡同時起始，通用路徑卻整段播較長的 B。把 B 延到 A 結束才開始，便能先 A 後 B。[#961 通用修正](https://github.com/Polalalabear/amidst/commit/1cdea7447b9383e583090c3c36686d8bc80ef184)在指定區域時先 A 後 B，未指定時仍先 B。Python 116 項、JavaScript 30 項通過。F3 同起點回 `NO_SIGHTING`，另核種子歧義。
 - [Q4 回件 #1003](https://github.com/Polalalabear/amidst/issues/1003) 接續 #974。原匯入器遇到缺尾格的合成列，可能將缺欄列納入評分，或中斷整包匯入。驗收要分開缺格和明示空格，逐列記拒絕原因，保留同包有效回件。修正版本與測試收據查原案，歷史回件和評分維持原件。
+
+- [舊 20 題檢索 #1005](https://github.com/Polalalabear/amidst/issues/1005) 的 `2ab457f5` 分列預期、實跑及略過。預期有題而未跑任何檢索時保留 JSON，回傳非零。舊收據沿用實跑分母。
+- [清單驗證 #1004](https://github.com/Polalalabear/amidst/issues/1004) 的 `d09f04a5` 已拒絕未知 ID，但缺檔且無預存雜湊仍可能誤報通過。後續以原案的修正與獨立複驗為準，不據此刪移。
+- 合約包交原維護者核[零實跑與截斷](https://github.com/Polalalabear/amidst/issues/967#issuecomment-7453233253)及[代表觀測](https://github.com/Polalalabear/amidst/issues/967#issuecomment-7453261821)。[未完成 CSV 回存](https://github.com/Polalalabear/amidst/issues/967#issuecomment-7453299385)已重現，舊包與收件門檻保留。
 
 ## 盤點版本與目錄
 
