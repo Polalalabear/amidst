@@ -52,14 +52,10 @@ body.ui-admin{margin:0}
 /* header */
 .ui-top{display:flex;align-items:center;justify-content:space-between;padding:14px 32px;border-bottom:1px solid var(--line);flex:0 0 auto}
 .ui-top-left,.ui-top-right{display:flex;align-items:center;gap:16px}
-/* Preserve one toolbar row when the research link and search-progress chip share the narrow desktop. */
-@media (max-width:1360px){
-  .ui-top-right:has(>a[href="research-replay.html"]){gap:8px}
-}
-@media (max-width:1440px){
-  .ui-top-right:has(>a[href="research-replay.html"]) #ui-run-select{min-width:104px}
-  .ui-top-right:has(>a[href="research-replay.html"]) .ui-minibar{width:48px}
-}
+/* Reserve room for the source selector when the desktop toolbar includes research replay. */
+.ui-top-right:has(>a[href="research-replay.html"]){gap:8px}
+.ui-top-right:has(>a[href="research-replay.html"]) #ui-run-select{min-width:104px}
+.ui-top-right:has(>a[href="research-replay.html"]) .ui-minibar{width:48px}
 .ui-burger{cursor:pointer;width:40px;height:40px;border-radius:10px;border:1px solid var(--line-strong);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .ui-burger:hover{background:var(--surface-2)}.ui-burger span{width:16px;height:2px;background:var(--text);border-radius:1px}
 .ui-brand{all:unset;cursor:pointer;font-family:var(--serif);font-size:24px}
