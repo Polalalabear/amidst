@@ -102,16 +102,30 @@ test('server：沒給 --root-8cam 時只有新 run 顯示 UNAVAILABLE，舊 run 
   } finally { server.close(); }
 });
 
-// 真實 #529 LOCAL 資料：只在 AMIDST_ARTIFACTS（預設 ~/amidst/local）下存在時驗證。
-const ART = process.env.AMIDST_ARTIFACTS || path.join(os.homedir(), 'amidst', 'local');
-const REAL = path.join(ART, 'data', 'r004-4actor-natural-walk-eightcam-20261114', 'bundle', 'safe');
-test('真實 #529 safe bundle：兩個新 run 全量驗證 OK，8 台 × 影格數；root-8cam 缺時不影響舊 run 的狀態判定', { skip: !existsSync(REAL) && 'LOCAL #529 資料不存在' }, async () => {
+// 真實 #529 LOCAL 資料：使用既有 8CAM 根目錄或由 AMIDST_ROOT_8CAM 指定。
+const REAL = process.env.AMIDST_ROOT_8CAM || path.join(os.homedir(), 'amidst', 'local', 'data', 'r004-4actor-natural-walk-eightcam-20261114', 'bundle', 'safe');
+test('真實 #529 safe bundle：兩個新 run 全量驗證 OK，/api/runs 回傳來源與時鐘；舊 root 缺時維持 UNAVAILABLE', { skip: !existsSync(REAL) && 'LOCAL #529 資料不存在' }, async () => {
   const { server, status } = await createServer({ legacy: null, eightcam: REAL });
-  server.close();
-  for (const key of ['A4-1-8CAM', 'B4-1-8CAM']) {
-    const run = RUNS.find((r) => r.key === key);
-    assert.equal(status.get(key).status, 'OK', key);
-    assert.equal(status.get(key).digests.size, 8 * run.frames);
+  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+  try {
+    const response = await fetch(`http://127.0.0.1:${server.address().port}/api/runs`);
+    assert.equal(response.status, 200);
+    const runs = await response.json();
+    assert.deepEqual(runs.map((run) => run.key), RUNS.map((run) => run.key));
+    for (const [i, run] of RUNS.entries()) {
+      const reported = runs[i];
+      if (run.source === 'eightcam') {
+        assert.equal(reported.status, 'OK', run.key);
+        assert.equal(reported.runId, run.runId);
+        assert.deepEqual(reported.clock, run.clock);
+        assert.equal(reported.fps, 5);
+        assert.equal(status.get(run.key).digests.size, 8 * run.frames);
+      } else {
+        assert.equal(reported.status, 'UNAVAILABLE', run.key);
+        assert.equal(reported.code, 'UNAVAILABLE');
+      }
+    }
+  } finally {
+    server.close();
   }
-  assert.equal(status.get('A4-1').status, 'UNAVAILABLE'); // legacy root 未提供
 });

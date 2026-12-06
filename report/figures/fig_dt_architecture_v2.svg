@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 760" width="1600" height="760">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/>
+    </marker>
+    <marker id="arr-orange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#c2410c"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="760" rx="16" fill="#ffffff"/>
+
+  <!-- Top: Digital Twin Foundation -->
+  <rect x="30" y="22" width="1540" height="118" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2.5"/>
+  <text x="56" y="56" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="22" font-weight="700" fill="#1e3a8a">數位孿生基礎層（合成 3D 場域：8 台固定鏡頭、5 fps、可重複重播）</text>
+  <rect x="56" y="72" width="340" height="52" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="226" y="96" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="16" font-weight="700" fill="#1e40af">攝影機內外參標定</text>
+  <text x="226" y="116" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="13" fill="#475569">2D 偵測框腳點投影至共同世界座標</text>
+
+  <rect x="420" y="72" width="340" height="52" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="590" y="96" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="16" font-weight="700" fill="#1e40af">場景幾何與兩層鏡頭圖</text>
+  <text x="590" y="116" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="13" fill="#475569">鏡頭位置、視角覆蓋、區域連通先驗</text>
+
+  <rect x="784" y="72" width="360" height="52" rx="8" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+  <text x="964" y="96" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="16" font-weight="700" fill="#1e40af">受控困難劇本與凍結偵測</text>
+  <text x="964" y="116" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="13" fill="#475569">28 段（16 家族）逐影格同條件比較</text>
+
+  <rect x="1168" y="72" width="376" height="52" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="1356" y="96" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="16" font-weight="700" fill="#991b1b">Ground Truth Isolation</text>
+  <text x="1356" y="116" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="13" fill="#991b1b">GT 僅供評分端，推論與排序嚴格禁止讀取</text>
+
+  <!-- Middle Left: Production Pipeline -->
+  <rect x="30" y="168" width="960" height="392" rx="14" fill="#f8fafc" stroke="#0f766e" stroke-width="2.5"/>
+  <rect x="50" y="184" width="290" height="32" rx="6" fill="#0f766e"/>
+  <text x="195" y="206" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="16" font-weight="700" fill="#ffffff">正式系統已整合（8785 工作台）</text>
+
+  <!-- Step boxes inside Production -->
+  <rect x="54" y="236" width="190" height="104" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+  <text x="149" y="266" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="17" font-weight="700" fill="#0f172a">感知與索引</text>
+  <text x="149" y="292" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#334155">RT-DETR R18 偵測</text>
+  <text x="149" y="314" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#334155">上半身 HSV 顏色</text>
+  <text x="149" y="332" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="12" fill="#64748b">綁定來源／時鐘／雜湊</text>
+
+  <line x1="244" y1="288" x2="288" y2="288" stroke="#475569" stroke-width="2.2" marker-end="url(#arr)"/>
+
+  <rect x="292" y="236" width="210" height="104" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="397" y="266" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="17" font-weight="700" fill="#0f766e">規則基準 B1（預設）</text>
+  <text x="397" y="292" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#334155">4 m 地面連續性</text>
+  <text x="397" y="314" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#334155">0.4 s 切最高框換鏡</text>
+  <text x="397" y="332" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="12" fill="#0f766e">確定性退路（Fallback）</text>
+
+  <line x1="502" y1="288" x2="546" y2="288" stroke="#475569" stroke-width="2.2" marker-end="url(#arr)"/>
+
+  <rect x="550" y="236" width="200" height="104" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8"/>
+  <text x="650" y="266" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="17" font-weight="700" fill="#0f172a">Q1–Q3 查找解析</text>
+  <text x="650" y="292" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#334155">預設固定句型（$0）</text>
+  <text x="650" y="314" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#334155">可選 LLM 解析＋驗證</text>
+  <text x="650" y="332" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="12" fill="#64748b">結果牆點選建立種子</text>
+
+  <line x1="750" y1="288" x2="784" y2="288" stroke="#475569" stroke-width="2.2" marker-end="url(#arr)"/>
+
+  <rect x="788" y="236" width="180" height="104" rx="10" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+  <text x="878" y="266" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="17" font-weight="700" fill="#065f46">工作台與證據鏈</text>
+  <text x="878" y="292" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#065f46">8 鏡同步＋俯視圖</text>
+  <text x="878" y="314" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#065f46">逐筆影格回看</text>
+  <text x="878" y="332" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="12" fill="#047857">身分一律 UNCONFIRMED</text>
+
+  <!-- Agent Role Evolution Bar inside Production/Research bridge -->
+  <rect x="54" y="376" width="914" height="162" rx="12" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+  <text x="78" y="408" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="18" font-weight="700" fill="#9a3412">AI Agent 角色演進（全部付費呼叫經 ApiGuard 預算控管，失敗自動退回規則）</text>
+
+  <rect x="78" y="424" width="265" height="96" rx="8" fill="#ffffff" stroke="#fdba74" stroke-width="1.5"/>
+  <text x="210" y="450" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="15" font-weight="700" fill="#c2410c">研究一（Q4 單格感知）</text>
+  <text x="210" y="474" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="13" fill="#334155">看圖補齊偵測漏框／遮擋</text>
+  <text x="210" y="496" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" font-weight="700" fill="#15803d">F1：0.52 → 0.96（離線有效）</text>
+
+  <line x1="343" y1="472" x2="380" y2="472" stroke="#c2410c" stroke-width="2.2" marker-end="url(#arr-orange)"/>
+
+  <rect x="384" y="424" width="265" height="96" rx="8" fill="#ffffff" stroke="#fdba74" stroke-width="1.5"/>
+  <text x="516" y="450" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="15" font-weight="700" fill="#c2410c">研究二（Q5 直接決策）</text>
+  <text x="516" y="474" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="13" fill="#334155">直接覆寫追蹤器狀態與換鏡</text>
+  <text x="516" y="496" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" font-weight="700" fill="#b91c1c">延遲過期＋錯誤傳播（未贏規則）</text>
+
+  <line x1="649" y1="472" x2="686" y2="472" stroke="#c2410c" stroke-width="2.2" marker-end="url(#arr-orange)"/>
+
+  <rect x="690" y="424" width="256" height="96" rx="8" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+  <text x="818" y="450" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="15" font-weight="700" fill="#9a3412">研究三（非同步觀測證據）</text>
+  <text x="818" y="474" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="13" fill="#334155">不改狀態，只輸出校準似然比</text>
+  <text x="818" y="496" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" font-weight="700" fill="#1d4ed8">與本機 Re-ID 互補降錯 −56.8 s</text>
+
+  <!-- Middle Right: Research Prototype (N-series) -->
+  <rect x="1016" y="168" width="554" height="392" rx="14" fill="#eef2ff" stroke="#4338ca" stroke-width="2.5" stroke-dasharray="8 5"/>
+  <rect x="1038" y="184" width="330" height="32" rx="6" fill="#4338ca"/>
+  <text x="1203" y="206" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="16" font-weight="700" fill="#ffffff">研究評估原型（離線評估程式，尚未入工作台）</text>
+
+  <rect x="1040" y="236" width="506" height="92" rx="10" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.8"/>
+  <text x="1062" y="266" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="17" font-weight="700" fill="#312e81">1. 世界座標信念追蹤器（N1 骨架）</text>
+  <text x="1062" y="292" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#334155">跨鏡頭統一至世界地面座標、多人互斥指派、明確「不在任何畫面」狀態</text>
+  <text x="1062" y="314" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="13" fill="#4f46e5">不確定時拒絕誤鎖，單靠結構約束即大幅壓低盲區誤鎖</text>
+
+  <rect x="1040" y="344" width="506" height="92" rx="10" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.8"/>
+  <text x="1062" y="374" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="17" font-weight="700" fill="#312e81">2. 本機 Re-ID 暫時證據（N6 / OSNet-AIN）</text>
+  <text x="1062" y="400" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#334155">等待雲端期間即時提供外觀似然比（Mac M3 實測 91–239 ms）</text>
+  <text x="1062" y="422" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="13" fill="#4f46e5">拉升覆蓋與跟對率（+24.1 pp），雲端到達後自動取代不疊加</text>
+
+  <rect x="1040" y="452" width="506" height="86" rx="10" fill="#ffffff" stroke="#4338ca" stroke-width="2"/>
+  <text x="1062" y="482" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="17" font-weight="700" fill="#312e81">3. 雲端 VLM 非同步似然比＋晚到回溯（N3-L）</text>
+  <text x="1062" y="508" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#334155">兩兩比對校準似然比回溯更新信念（不改寫已輸出之即時紀錄）</text>
+  <text x="1062" y="528" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="13" fill="#1d4ed8">同覆蓋率下顯示正確率 82.2% vs B1 76.8%，盲區誤鎖大幅下降</text>
+
+  <!-- Arrow from Agent Evolution to Research Prototype -->
+  <line x1="946" y1="494" x2="1036" y2="494" stroke="#1d4ed8" stroke-width="2.8" marker-end="url(#arr-blue)"/>
+
+  <!-- Bottom: Isolated Evaluation Layer -->
+  <line x1="30" y1="590" x2="1570" y2="590" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="10 6"/>
+  <rect x="30" y="610" width="1540" height="126" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+  <text x="56" y="644" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="20" font-weight="700" fill="#991b1b">隔離評分端（Ground Truth 僅在此層讀取；架構守門 CI 強制檢查）</text>
+  <text x="56" y="676" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="16" fill="#7f1d1d">• 統一評分器（e3_scoring.py）：逐 0.2 s tick 計算跟對率、錯人秒、同色混淆秒、盲區誤鎖秒、失聯秒</text>
+  <text x="56" y="706" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="16" fill="#7f1d1d">• 統計與可追溯：16 家族 Cluster Bootstrap 95% 信賴區間、預先登記假設與判準（C1–C5）、輸入與結果雜湊鎖定</text>
+</svg>

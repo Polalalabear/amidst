@@ -1,9 +1,13 @@
 # 程式碼與文件索引
 
+**口試簡報 v18.1** · [使用與手動修改手冊](../operations/ORAL_PRESENTATION.md) · [下載播放包](../../report/slides/Amidst-oral-v18.1.zip) · [閱讀 PDF](../../report/slides/amidst_oral_slides.pdf) · [簡報檔案目錄](../../report/slides/README.md)
+
+完整解壓後，用 Chrome 開 `index.html` 播放、按 Shift+P 開講者窗，或開 `editor.html` 修改。私人講稿只留本機。
+
 ## 執行入口
 原檔：docs/index/DEMO_INDEX.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
 
-1. 8785 的正式 pin 綁定資料和版本。當前 pin 使用根目錄的 `start_445_demo.command`，遷移後的 checkout 使用 `launchers/start_445_demo.command`。兩者啟動 `scripts/serve_demo_integration.py`，`/workbench-v2/` 讀 `GET /api/q_bootstrap`。 [正式 pin](../operations/DEMO_8785_PIN.md)
+1. 8785 的正式 pin 綁定資料和版本，依核定 checkout 選啟動指令。啟動器執行 `scripts/serve_demo_integration.py`，`/workbench-v2/` 讀 `GET /api/q_bootstrap`。 [現行 pin 與啟動入口](../operations/DEMO_8785_PIN.md#1-目前-pin) · [組合來源與重建](../operations/RECORDED_DEMO_UPGRADE_20261205.md#時間軸修正的獨立組合)
 2. 8791 展示延後，已有規則 A／B 操作、`/track/start`／`/track/candidates`／`/track/reselect`／`/track/pick` 等介面。 [A/B 收據](../operations/LIVE_AB_HANDOFF_20261118.md)
 3. Gateway 經 `state/agent-gateway/` 檔案佇列，由 `launchers/start_agent_gateway.command` 啟動，不佔獨立 HTTP 埠。
 
@@ -15,10 +19,10 @@
 
 ## 研究、驗收與目前工作
 
-- [進度導覽](../operations/Q1Q5_PROGRESS.md)按主題收錄 issue 和 PR。最新分工與 CI 快照見[工作板](https://github.com/Polalalabear/amidst/issues/93)，逐次交件見[更新紀錄](https://github.com/Polalalabear/amidst/issues/674)。核對合併前請開啟各 PR 的 Checks，確認最新提交。
+- [進度導覽（12 月 5 日快照）](../operations/Q1Q5_PROGRESS.md)按主題收錄 issue 和 PR。最新分工與 CI 快照見[工作板](https://github.com/Polalalabear/amidst/issues/93)，逐次交件見[更新紀錄](https://github.com/Polalalabear/amidst/issues/674)。核對合併前請開啟各 PR 的 Checks，確認最新提交。
 - [研究總整理](https://github.com/Polalalabear/amidst/pull/938)、[B1 百分比與 Q1–Q5](https://github.com/Polalalabear/amidst/pull/944)、[模型與驗收證據](https://github.com/Polalalabear/amidst/issues/949)說明評分分母和證據範圍。
 - 比較模型時分開閱讀[延遲縮放重播](https://github.com/Polalalabear/amidst/pull/940)、[開源模型校準](https://github.com/Polalalabear/amidst/issues/941)與[OpenAI 全量實答](https://github.com/Polalalabear/amidst/issues/950)。另見 [Agent 與空間先驗消融](https://github.com/Polalalabear/amidst/issues/948)、[Vega-U 診斷](https://github.com/Polalalabear/amidst/issues/947)及[換鏡事件評估](https://github.com/Polalalabear/amidst/issues/952)。
-- 口試材料包含[技術報告](https://github.com/Polalalabear/amidst/pull/923)、[問答](https://github.com/Polalalabear/amidst/pull/915)、[簡報](https://github.com/Polalalabear/amidst/pull/918)、[十二分鐘規格](https://github.com/Polalalabear/amidst/pull/935)與[圖表](https://github.com/Polalalabear/amidst/pull/945)。連結含進行中的工作，正式展示版本以本頁的 pin 文件為準。
+- 口試材料包含[技術報告](https://github.com/Polalalabear/amidst/pull/923)、[問答](https://github.com/Polalalabear/amidst/pull/915)、[現行口試簡報與下載](../../report/slides/README.md)、[使用與修改手冊](../operations/ORAL_PRESENTATION.md)、[早期十二分鐘規格提案](https://github.com/Polalalabear/amidst/pull/935)與[圖表](https://github.com/Polalalabear/amidst/pull/945)。連結含進行中的工作，正式展示版本以本頁的 pin 文件為準。
 
 ## 歷史入口
 原檔：docs/index/README.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
