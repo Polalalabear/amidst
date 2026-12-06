@@ -40,17 +40,26 @@
 
 <div class="workspace">
   <section class="left-pane">
-    <div class="preview-row">
-      <div class="preview-card">
-        <div class="preview-label">
-          <span id="cur-label">當前頁：等待同步…</span>
-          <span id="cur-step"></span>
-        </div>
-        <div class="preview-frame-wrap" id="cur-wrap">
-          <iframe id="cur-frame" title="當前頁預覽" sandbox="allow-same-origin"></iframe>
-        </div>
+    <div class="cur-card">
+      <div class="preview-label">
+        <span id="cur-label">當前頁：等待同步…</span>
+        <span id="cur-step"></span>
       </div>
-      <div class="preview-card">
+      <div class="preview-frame-wrap" id="cur-wrap">
+        <iframe id="cur-frame" title="當前頁即時預覽（含動畫步驟）" sandbox="allow-same-origin"></iframe>
+      </div>
+      <div class="step-bar" id="step-bar"></div>
+    </div>
+
+    <div class="bottom-row">
+      <div class="notes-card">
+        <div class="notes-head">
+          <span>私人講稿（僅控制台可見）</span>
+          <button class="sm" id="btn-note-reset" type="button" title="還原為簡報預設講稿">還原預設</button>
+        </div>
+        <textarea id="notes-area" placeholder="此頁尚未設定預設講稿；可直接輸入提醒字句，將自動儲存在本機瀏覽器。"></textarea>
+      </div>
+      <div class="next-card">
         <div class="preview-label next">
           <span id="next-label">下一頁：—</span>
         </div>
@@ -59,21 +68,25 @@
         </div>
       </div>
     </div>
-
-    <div class="notes-card">
-      <div class="notes-head">
-        <span>私人講稿（僅控制台可見，支援本機暫存微調）</span>
-        <button class="sm" id="btn-note-reset" type="button" title="還原為簡報預設講稿">還原預設</button>
-      </div>
-      <textarea id="notes-area" placeholder="此頁尚未設定預設講稿；可直接輸入提醒字句，將自動儲存在本機瀏覽器。"></textarea>
-    </div>
   </section>
 
   <section class="right-pane">
     <div class="search-bar">
-      <input id="filter" type="text" autocomplete="off" spellcheck="false"
-             placeholder="搜尋頁碼或標題（按 / 聚焦，Enter 跳至首項，例如 S17、A16、盲區）">
-      <button class="sm" id="btn-clear" type="button">清除</button>
+      <div class="search-row">
+        <input id="filter" type="text" autocomplete="off" spellcheck="false"
+               placeholder="QA 關鍵字找頁（按 / 聚焦，Enter 跳頁，支援：成本、上限、速度、換鏡、門檻…）">
+        <button class="sm" id="btn-clear" type="button">清除</button>
+      </div>
+      <div class="qa-chips" id="qa-chips">
+        <button type="button" class="qa-chip" data-q="成本">成本/費用</button>
+        <button type="button" class="qa-chip" data-q="上限">理論上限</button>
+        <button type="button" class="qa-chip" data-q="速度">延遲/速度</button>
+        <button type="button" class="qa-chip" data-q="門檻">少顯示/門檻</button>
+        <button type="button" class="qa-chip" data-q="換鏡">換鏡/多切</button>
+        <button type="button" class="qa-chip" data-q="消融">DT 消融</button>
+        <button type="button" class="qa-chip" data-q="查詢">查詢/省時</button>
+        <button type="button" class="qa-chip" data-q="文獻">文獻/MTMC</button>
+      </div>
     </div>
     <div class="grids-wrap">
       <div class="sec-title" id="main-sec-title">主線簡報</div>

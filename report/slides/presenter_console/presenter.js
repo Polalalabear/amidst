@@ -1,4 +1,10 @@
-/* Amidst Offline Presenter Console — Standalone JS (zero external dependencies) */
+/* Amidst Offline Presenter Console — Standalone JS (zero external dependencies)
+ * Features:
+ * - Full-width live 16:9 Current Slide preview with real-time in-place animation step transitions
+ * - Live step progress bar + Next Slide preview + Private Speaker Notes
+ * - Offline full-text + multi-keyword + colloquial QA synonym search & 1-click QA chips
+ * - 12-minute countdown timer with configurable pace checkpoints
+ */
 (() => {
   let bc = null;
   try {
@@ -20,12 +26,40 @@
     anim: true, black: false, hasVideo: false,
     videoPaused: true, videoFallback: false, canBack: false,
   };
-  let lastCurKey = '';
-  let lastNextIdx = -999;
+  let loadedCurIdx = -999;
+  let loadedNextIdx = -999;
+
+  // Offline oral-defense colloquial synonym groups (pure client-side, <1 ms)
+  const SYNONYMS = [
+    ['成本', '費用', '花費', '錢', '貴', '免費', 'usd', 'api費'],
+    ['速度', '快', '慢', '延遲', '時間', 'p50', 'p95', '毫秒', '即時'],
+    ['上限', '最高', '理論', '極限', '75.72', '93', '98', '參照'],
+    ['門檻', '保守', '少顯示', '不顯示', '失聯', 'tau', 'τ'],
+    ['換鏡', '多切', '抖動', '穩定', '重新取得', '相符換鏡', '3秒'],
+    ['消融', 'dt', '空間先驗', '交互作用'],
+    ['校準', '裸接', '偏誤', '誤判', '自監督', '389', 'vega', 'qwen'],
+    ['查詢', '自然語言', '省時', '看片', '69%', '解析', '找鏡頭', '找人'],
+    ['文獻', '現有', 'mtmc', 'deepsort', 'bytetrack', 'osnet', 'ristani'],
+    ['真值', 'gt', '隔離', '標準答案', '評分'],
+    ['直播', '實機', '預錄', 'demo', 'b4-1'],
+    ['平滑', '回查', '未來', '10秒', '80.42'],
+  ];
+
+  function expandToken(tok) {
+    const t = tok.toLowerCase();
+    const out = [t];
+    for (const grp of SYNONYMS) {
+      if (grp.some(w => w === t || (t.length >= 2 && w.includes(t)) || (w.length >= 2 && t.includes(w)))) {
+        for (const w of grp) { if (!out.includes(w)) out.push(w); }
+      }
+    }
+    return out;
+  }
 
   const connEl = document.getElementById('conn');
   const curLabel = document.getElementById('cur-label');
   const curStep = document.getElementById('cur-step');
+  const stepBar = document.getElementById('step-bar');
   const nextLabel = document.getElementById('next-label');
   const curFrame = document.getElementById('cur-frame');
   const nextFrame = document.getElementById('next-frame');
@@ -53,8 +87,7 @@
     if (!wrap || !frame) return;
     const w = wrap.clientWidth;
     if (w > 0) {
-      const s = w / 1920;
-      frame.style.transform = `scale(${s})`;
+      frame.style.transform = `scale(${w / 1920})`;
     }
   }
   function scaleAllFrames() {
@@ -62,13 +95,18 @@
     scaleFrame(nextWrap, nextFrame);
   }
   window.addEventListener('resize', scaleAllFrames);
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(scaleAllFrames);
+    ro.observe(curWrap);
+    ro.observe(nextWrap);
+  }
 
   function buildPreviewDoc(slide, animEnabled, stepVal) {
     if (!slide) {
       return '<!doctype html><html><body style="margin:0;background:#1e293b;color:#94a3b8;display:flex;align-items:center;justify-content:center;height:1080px;font:48px sans-serif;">已達最後一頁</body></html>';
     }
     const cls = animEnabled ? 'anim' : '';
-    const hideScript = animEnabled
+    const initScript = animEnabled
       ? `<script>
           document.querySelectorAll('[data-step]').forEach(function(el){
             if (+el.dataset.step > ${Number(stepVal) || 0}) el.classList.add('hide');
@@ -84,10 +122,52 @@ ${styleTags}
 <style>
   html, body { margin: 0; padding: 0; width: 1920px; height: 1080px; overflow: hidden; background: #f7f6f1; }
   section.am-page { display: flex !important; position: relative !important; width: 1920px !important; height: 1080px !important; opacity: 1 !important; transform: none !important; }
+  html.anim [data-step] { transition: opacity 0.25s ease, transform 0.25s ease !important; }
+  html.anim [data-step].hide { opacity: 0 !important; }
 </style>
 </head>
-<body>${slide.html}${hideScript}</body>
+<body>${slide.html}${initScript}</body>
 </html>`;
+  }
+
+  // Live in-place animation step sync inside curFrame (zero reload flicker!)
+  function applyStepToPreview() {
+    try {
+      const doc = curFrame.contentDocument;
+      if (!doc || !doc.documentElement) return;
+      doc.documentElement.classList.toggle('anim', !!state.anim);
+      doc.querySelectorAll('[data-step]').forEach(el => {
+        const s = +el.dataset.step || 0;
+        el.classList.toggle('hide', !!state.anim && s > state.step);
+      });
+      const vwrap = doc.querySelector('.v10-video');
+      if (vwrap) vwrap.classList.toggle('fallback', !!state.videoFallback);
+    } catch (_) {
+      // Fallback if iframe hasn't finished initial load yet
+    }
+  }
+  curFrame.addEventListener('load', () => {
+    scaleFrame(curWrap, curFrame);
+    applyStepToPreview();
+  });
+  nextFrame.addEventListener('load', () => scaleFrame(nextWrap, nextFrame));
+
+  function renderStepBar() {
+    stepBar.innerHTML = '';
+    if (!state.stepMax) {
+      stepBar.innerHTML = '<span class="step-pill done">靜態頁（無頁內步驟）</span>';
+      return;
+    }
+    if (!state.anim) {
+      stepBar.innerHTML = '<span class="step-pill done">動畫已關（顯示整頁最終狀態）</span>';
+      return;
+    }
+    for (let k = 0; k <= state.stepMax; k++) {
+      const sp = document.createElement('span');
+      sp.className = 'step-pill' + (k === state.step ? ' now' : (k < state.step ? ' done' : ''));
+      sp.textContent = k === 0 ? '起始 (0)' : (state.hasVideo && k === state.stepMax ? `影片播放 (${k})` : `步驟 ${k}`);
+      stepBar.appendChild(sp);
+    }
   }
 
   function noteStorageKey(slideId) {
@@ -125,7 +205,10 @@ ${styleTags}
       btn.type = 'button';
       btn.className = 'thumb-btn';
       btn.dataset.idx = i;
-      btn.dataset.search = (s.id + ' ' + s.title + ' ' + (s.notes || '')).toLowerCase();
+      btn.dataset.idlow = (s.id || '').toLowerCase();
+      btn.dataset.search = (
+        (s.id || '') + ' ' + (s.title || '') + ' ' + (s.bodyText || '') + ' ' + (s.notes || '')
+      ).toLowerCase();
       const tag = s.hasVideo ? '影片' : (s.stepCount ? `${s.stepCount}步` : '');
       btn.innerHTML = `<div class="thumb-top"><span>${s.id}</span>${tag ? `<span class="thumb-badge">${tag}</span>` : ''}</div><div class="thumb-title">${s.title || s.id}</div>`;
       btn.addEventListener('click', () => send({ type: 'go', idx: i }));
@@ -145,17 +228,21 @@ ${styleTags}
     curStep.textContent = state.stepMax ? `步驟 ${state.step}/${state.stepMax}` : '';
     nextLabel.textContent = nxt ? `下一頁：${nxt.id} — ${nxt.title || ''}` : '下一頁：已達結尾';
 
-    const curKey = `${state.idx}:${state.anim ? 1 : 0}:${state.step}`;
-    if (curKey !== lastCurKey) {
+    if (state.idx !== loadedCurIdx) {
       curFrame.srcdoc = buildPreviewDoc(cur, state.anim, state.step);
-      lastCurKey = curKey;
+      loadedCurIdx = state.idx;
       loadNoteFor(cur);
+    } else {
+      // Same slide -> smoothly update live animation step without reloading iframe!
+      applyStepToPreview();
     }
+
     const nextIdx = nxt ? nxt.idx : -1;
-    if (nextIdx !== lastNextIdx) {
+    if (nextIdx !== loadedNextIdx) {
       nextFrame.srcdoc = buildPreviewDoc(nxt, false, 99);
-      lastNextIdx = nextIdx;
+      loadedNextIdx = nextIdx;
     }
+    renderStepBar();
     scaleAllFrames();
 
     document.getElementById('btn-anim').textContent = state.anim ? '動畫：開' : '動畫：關';
@@ -220,7 +307,6 @@ ${styleTags}
       paceBadge.className = 'over';
       return;
     }
-    // Check if behind any checkpoint whose slide hasn't been reached yet
     const curIdx = state.idx;
     let behindCp = null;
     for (const cp of cps) {
@@ -271,11 +357,21 @@ ${styleTags}
   document.getElementById('btn-back').onclick = () => send({ type: 'cmd', cmd: 'back' });
   document.getElementById('btn-black').onclick = () => send({ type: 'cmd', cmd: 'black' });
 
-  // Search filter
+  // Multi-keyword + full-text + colloquial synonym QA search
   function applyFilter() {
-    const q = filterInput.value.trim().toLowerCase();
+    const raw = filterInput.value.trim().toLowerCase();
+    const tokens = raw ? raw.split(/\s+/).filter(Boolean) : [];
+    const expanded = tokens.map(expandToken);
     document.querySelectorAll('.thumb-btn').forEach(b => {
-      b.classList.toggle('hidden', q !== '' && !b.dataset.search.includes(q));
+      if (!tokens.length) { b.classList.remove('hidden'); return; }
+      const hay = b.dataset.search || '';
+      const idlow = b.dataset.idlow || '';
+      const ok = expanded.every(alts => alts.some(w => {
+        if (hay.includes(w)) return true;
+        if (/^\d+$/.test(w) && idlow === ('s' + w.padStart(2, '0'))) return true;
+        return false;
+      }));
+      b.classList.toggle('hidden', !ok);
     });
   }
   filterInput.addEventListener('input', applyFilter);
@@ -300,8 +396,15 @@ ${styleTags}
     applyFilter();
     filterInput.focus();
   };
+  document.querySelectorAll('.qa-chip').forEach(ch => {
+    ch.addEventListener('click', () => {
+      filterInput.value = ch.dataset.q || '';
+      applyFilter();
+      filterInput.focus();
+    });
+  });
 
-  // Hotkeys inside console (ignore while editing notes or filter)
+  // Global hotkeys inside console
   window.addEventListener('keydown', e => {
     const active = document.activeElement;
     if (active === filterInput || active === notesArea) return;
@@ -323,6 +426,8 @@ ${styleTags}
       config = Object.assign(config, data.config || {});
       slides = data.slides || [];
       state = Object.assign(state, data.state || {});
+      loadedCurIdx = -999;
+      loadedNextIdx = -999;
       renderGrid();
     } else if (data.type === 'state') {
       state = Object.assign(state, data.state || {});
@@ -332,7 +437,6 @@ ${styleTags}
   window.addEventListener('message', e => handleMessage(e.data));
   if (bc) bc.addEventListener('message', e => handleMessage(e.data));
 
-  // Initial handshake
   updatePaceGuide();
   send({ type: 'hello' });
 })();

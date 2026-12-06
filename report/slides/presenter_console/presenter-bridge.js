@@ -40,7 +40,7 @@
   }
 
   function extractTitle(p) {
-    const h = p.querySelector('h1, .v8-title, .v8-question, h2, .v8-chapter');
+    const h = p.querySelector('h1, .v8-title, .v8-question, .v8-cover-title, h2, .v8-chapter');
     if (h) return h.textContent.replace(/\s+/g, ' ').trim();
     return p.id || '';
   }
@@ -74,6 +74,7 @@
       const hasVideo = !!p.querySelector('video');
       if (hasVideo) stepCount = Math.max(stepCount, 1);
       const isAppendix = p.classList.contains('v8-appendix') || /^A/i.test(p.id);
+      const bodyText = p.textContent.replace(/\s+/g, ' ').trim();
       return {
         idx: i,
         id: p.id || `P${i + 1}`,
@@ -82,6 +83,7 @@
         stepCount,
         hasVideo,
         notes: extractNotes(p),
+        bodyText,
         html: p.outerHTML,
       };
     });
