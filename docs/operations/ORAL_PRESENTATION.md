@@ -2,6 +2,8 @@
 
 2026-12-07 暫定採用 **v18.1**。主線 26 頁，附錄與目錄 28 頁。預計講 11 分 15 秒，距 12 分鐘上限留 45 秒。這是排練目標，請用碼錶實測。
 
+[自己改簡報或交給其他助理](ORAL_HANDOFF.md) · 含可複製的交接指令、私人筆記備份和驗收清單。
+
 [下載區](../../report/slides/) · [公開播放包 ZIP](../../report/slides/Amidst-oral-v18.1.zip) · [備援 PDF](../../report/slides/amidst_oral_slides.pdf) · [可編輯網頁檔案](../../report/slides/oral/)
 
 從[專案首頁](../../README.md)或[檔案目錄](../index/README.md)找到「口試簡報」即可回到這份手冊。只想改字或講稿，可直接看[手動修改步驟](#自己修改不需要寫程式)。
