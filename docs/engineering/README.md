@@ -1,5 +1,9 @@
 # 工程檢查
 
+## 產物總帳核驗
+
+使用 `python scripts/artifact_ledger.py verify --ledger <ledger.json> --only <ID,ID>` 比對已登錄條目。工具在讀取條目前拒絕未知或空白 ID，逐條列出核驗的 ID 和可用的 SHA-256，並在結尾列出已比對與略過筆數。加上 `--skip-missing` 時，每筆略過都會列出 ID。至少比對一筆且全部相符才以 0 結束。移除與保留依[整理總帳](../index/CLEANUP_LEDGER.md)的流程處理。
+
 ## 架構守門（#307）
 原檔：docs/engineering/ARCHITECTURE_GUARD_20261102.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
 
