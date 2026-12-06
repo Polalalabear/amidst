@@ -265,5 +265,24 @@
     "scorer_sha256": "acacce396f27e0d7c8bf03d527b22272f2622376ed4a43ae6db0842353f87d08"
   },
   "seed_anchors_beyond_acquire_radius": [],
-  "ticks_sha256": "9c64a5b1033ea9ebf643f1d1898a5a6c971f77943d470a82e7a6f19bd24a7cda"
+  "ticks_sha256": "9c64a5b1033ea9ebf643f1d1898a5a6c971f77943d470a82e7a6f19bd24a7cda",
+  "without_dt_arm_pairing": {
+    "baseline_arm": "951/calibrated-dt-tau0.2",
+    "by_baseline_funnel_bucket": {
+      "LOST": {
+        "correct": 86,
+        "total": 480
+      },
+      "WRONG_CAMERA": {
+        "correct": 88,
+        "total": 308
+      },
+      "WRONG_PERSON": {
+        "correct": 66,
+        "total": 129
+      }
+    },
+    "comparison_arm": "951/calibrated-tau0.2",
+    "source_ticks_sha256": "052041f7b373d7f19ba13a01751b42e70bb765740aa65bc0d7295b9fd72cfde0"
+  }
 }

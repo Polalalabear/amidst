@@ -20,6 +20,7 @@ from tracker_n6_appearance import iou
 ROOT = coverage.ROOT
 PREREG = ROOT / "docs/operations/TRACKER_CONSERVATIVE_DISPLAY_969_PREREG.md"
 PREREG_SHA = "f593a0b87f0e540251e10dd24523505521a93925b73b3b90fdac82e21aefd99d"
+REPLAY_SHA = "39a175f2554f937bb7cd6dd3aa7afdbb36f6d85054dd49698f77e79a5ecb0f75"
 COVERAGE_REPORT = ROOT / "report/tracker/data/coverage-ceiling/summary.json"
 COVERAGE_SHA = "0d3467330938da422317e37cc4771eb1aee9945e902c048ff544b88b025d1801"
 POST_SEED_RANGE = (0.10, 0.20)
@@ -297,7 +298,7 @@ def infer(evidence, pins, out):
 
 
 def read_inference(path):
-    raw = path.read_bytes()
+    raw = coverage.ablation.pinned_bytes(path, REPLAY_SHA)
     replay = json.loads(raw)
     assert_same_inference(replay["arms"])
     if replay["prereg_sha256"] != PREREG_SHA:
@@ -318,22 +319,33 @@ def read_inference(path):
                 and doc["rows_sha256"] != history[BASELINES[arm]]["cases"][cid]["rows_sha256"]
             ):
                 raise ValueError(f"Published control differs: {arm}, {cid}")
-    return replay, coverage.n1.sha_bytes(raw)
+    return replay, REPLAY_SHA
+
+
+def read_coverage_ticks(path, *arms):
+    report = json.loads(coverage.ablation.pinned_bytes(COVERAGE_REPORT, COVERAGE_SHA))
+    digest = report["tick_audit_sha256"]
+    raw = coverage.ablation.pinned_bytes(path, digest)
+    by_arm = {arm: {} for arm in arms}
+    for row in csv.DictReader(raw.decode().splitlines()):
+        arm = row["arm"]
+        if arm not in by_arm:
+            continue
+        key = row["case_id"], int(row["tick"])
+        records = by_arm[arm]
+        if key in records:
+            raise ValueError(f"Repeated #965 audit tick in {arm}: {key}")
+        records[key] = row
+    if any(len(records) != 7058 for records in by_arm.values()):
+        raise ValueError("Unexpected #965 source coverage")
+    return by_arm, digest
 
 
 def read_current_error_subset(path):
-    report = json.loads(coverage.ablation.pinned_bytes(COVERAGE_REPORT, COVERAGE_SHA))
-    raw = coverage.ablation.pinned_bytes(path, report["tick_audit_sha256"])
-    records = {}
-    for row in csv.DictReader(raw.decode().splitlines()):
-        if row["arm"] != TARGET_ARM:
-            continue
-        key = row["case_id"], int(row["tick"])
-        if key in records:
-            raise ValueError("Repeated baseline audit tick")
-        records[key] = row
+    by_arm, _ = read_coverage_ticks(path, TARGET_ARM)
+    records = by_arm[TARGET_ARM]
     supported_lost = {key for key, row in records.items() if row["funnel_bucket"] == "LOST"}
-    if len(records) != 7058 or len(supported_lost) != 480:
+    if len(supported_lost) != 480:
         raise ValueError("Unexpected #965 source coverage")
     return records, supported_lost
 

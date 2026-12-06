@@ -106,3 +106,57 @@ def test_inference_guard_rejects_changed_queries():
                 "fixed-margin": {"A": dict(doc, evidence_log_sha256="new")},
             }
         )
+
+
+def test_read_inference_rejects_rehashed_rescue_and_changed_folds(tmp_path, monkeypatch):
+    case = "E6-S03"
+    abstention = {"tick": 55, "tracking": {"box": None}}
+    rescue = {"tick": 55, "tracking": {"box": [10, 10, 30, 50]}}
+    n1 = experiment.coverage.n1
+    sha = experiment.coverage.ablation.sha
+    arms = {}
+    for name in experiment.NAMES:
+        rows = [rescue if name == "fixed-margin" else abstention]
+        arms[name] = {
+            case: {
+                "rows": rows,
+                "rows_sha256": sha(rows),
+                "belief_sha256": "belief",
+                "evidence_log_sha256": "evidence",
+                "opportunities_sha256": "opportunities",
+                "rescue_ticks": [55] if name == "fixed-margin" else [],
+            }
+        }
+    coverage_report = tmp_path / "coverage.json"
+    controls = {
+        control: {"cases": {case: {"rows_sha256": arms[name][case]["rows_sha256"]}}}
+        for name, control in experiment.BASELINES.items()
+    }
+    coverage_bytes = n1.dump_bytes({"arms": controls})
+    coverage_report.write_bytes(coverage_bytes)
+    monkeypatch.setattr(experiment, "COVERAGE_REPORT", coverage_report)
+    monkeypatch.setattr(experiment, "COVERAGE_SHA", n1.sha_bytes(coverage_bytes))
+
+    replay = {
+        "prereg_sha256": experiment.PREREG_SHA,
+        "pack_manifest_sha256": n1.PACK_MANIFEST_SHA,
+        "openai_original_score_sha256": experiment.coverage.OPENAI_SCORE_SHA,
+        "arms": arms,
+        "fitted_inference_only_folds": {name: {"fit_reliable": False} for name in ("a", "b")},
+    }
+    path = tmp_path / "replay.json"
+    frozen = n1.dump_bytes(replay) + b"\n"
+    frozen_sha = n1.sha_bytes(frozen)
+    path.write_bytes(frozen)
+    monkeypatch.setattr(experiment, "REPLAY_SHA", frozen_sha, raising=False)
+    assert experiment.read_inference(path) == (replay, frozen_sha)
+
+    fixed = arms["fixed-margin"][case]
+    fixed["rows"][0] = abstention
+    fixed["rows_sha256"] = sha(fixed["rows"])
+    for fold in replay["fitted_inference_only_folds"].values():
+        fold["fit_reliable"] = True
+    path.write_bytes(n1.dump_bytes(replay) + b"\n")
+
+    with pytest.raises(SystemExit, match="PIN_MISMATCH replay.json"):
+        experiment.read_inference(path)

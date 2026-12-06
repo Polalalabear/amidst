@@ -90,3 +90,25 @@ def test_receipt_binds_probabilities_when_rows_are_unchanged(tmp_path, monkeypat
     path.write_bytes(path.read_bytes().replace(b"0.25", b"0.19"))
     with pytest.raises(SystemExit, match="PIN_MISMATCH"):
         audit.read_receipted_replay(path)
+
+
+def test_without_dt_pairing_uses_baseline_buckets_and_case_tick_keys(monkeypatch):
+    monkeypatch.setattr(audit, "FAILURES", {"LOST": 1, "WRONG_CAMERA": 1})
+    baseline = {
+        ("E3-A1", 55): {"funnel_bucket": "LOST"},
+        ("E6-S03", 55): {"funnel_bucket": "WRONG_CAMERA"},
+        ("E6-S03", 56): {"funnel_bucket": "NO_CORRECT_OBSERVATION_MEMBER"},
+    }
+    without_dt = {
+        ("E6-S03", 56): {"scorer_class": "CORRECT"},
+        ("E6-S03", 55): {"scorer_class": "WRONG_PERSON"},
+        ("E3-A1", 55): {"scorer_class": "CORRECT"},
+    }
+    assert audit.pair_without_dt(baseline, without_dt) == {
+        "LOST": {"correct": 1, "total": 1},
+        "WRONG_CAMERA": {"correct": 0, "total": 1},
+    }
+
+    del without_dt["E3-A1", 55]
+    with pytest.raises(ValueError, match="different case/tick coverage"):
+        audit.pair_without_dt(baseline, without_dt)
