@@ -6,7 +6,7 @@
 
 | 版本 | 日期 | 內容 | PDF |
 | --- | --- | --- | --- |
-| **v1.1** | 2026-12-05 | 更正總覽瓶頸歸因（延遲×品質×門檻）；新增第 11 節彙整 P1＋P3（#903）、證據通道掃描含 τ=0.2 K 集（#906）、Agent×Re-ID 消融（#917）、N3-L 帕累托與 Mac M3 實測延遲（#916）、N6 S3 矩陣（#914）與首次鎖定後切片（#920） | [`pdf/tracker_n_series_v1.1.pdf`](pdf/tracker_n_series_v1.1.pdf) |
+| **v1.1** | 2026-12-05 | 更正總覽瓶頸歸因（延遲×品質×門檻）；新增第 13 節彙整 P1＋P3（#903）、證據通道掃描含 τ=0.2 K 集（#906）、Agent×Re-ID 消融（#917）、N3-L 帕累托與 Mac M3 實測延遲（#916）、N6 S3 矩陣（#914）與首次鎖定後切片（#920） | [`pdf/tracker_n_series_v1.1.pdf`](pdf/tracker_n_series_v1.1.pdf) |
 | v1.0 | 2026-12-01 | 新增「總覽與客觀分析」一章；每個實驗的結果開頭先放五句以內的結論；加入看圖答案閉迴路、本機外觀暫時證據、失聯來源分解三節；加入顯示門檻掃描與答案延續；數據已搬入 `data/` | [`pdf/tracker_n_series_v1.0.pdf`](pdf/tracker_n_series_v1.0.pdf) |
 | v0.1（骨架） | 2026-12-01 | 第 0 階段、最小追蹤器骨架、外觀訊號與模擬兩兩比較、雲端看圖模型兩兩比對；其餘四個實驗只有標題 | [`pdf/tracker_n_series_v0.1.pdf`](pdf/tracker_n_series_v0.1.pdf) |
 
@@ -40,4 +40,11 @@ cd report/tracker/latex && latexmk -xelatex tracker_n_series.tex
 - 數字只從 repo 結果檔（`docs/evaluation/…`）抄錄，不重算、不改判定；來源與 SHA-256 在 `data/<實驗>/MANIFEST.md`。
 - GT 隔離與 LOCAL 產物照 `AGENTS.md`：LOCAL 產物只列 `local/…` 相對路徑與 SHA-256，不進 git。
 - 身分一律 `UNCONFIRMED`，實體可通行性 `UNKNOWN`。
-- 預登與結果的完整文件（`docs/evaluation/TRACKER_*.md`）留在原處，只有結果 JSON 搬進 `data/<實驗>/`；文件與程式預設路徑（`tracker_n1.py` 的 `--report`、`tracker_n5_cloud.py` 的 `--frames-report`）已改指新位置。之後的新實驗結果直接寫到 `data/<實驗>/`。
+- 預登與結果的完整文件（`docs/evaluation/TRACKER_*.md`）留在原處。結果 JSON 搬進 `data/<實驗>/`，`tracker_n5_cloud.py` 的 `--frames-report` 預設已經指向新位置。之後的新實驗結果直接寫到 `data/<實驗>/`。
+
+凍結的 `tracker_n1.py` 保留原 `--report` 預設。重產 N1 入口 A 時，從儲存庫根目錄執行下列命令。將 `N1_PACK` 設為凍結包路徑，`N1_OUT` 設為新的 LOCAL 輸出目錄，再與已收錄的 [`data/n1/entry_a.json`](data/n1/entry_a.json) 對照。
+
+```bash
+PYTHONPATH=src python scripts/evaluation/tracker_n1.py --entry A --pack "$N1_PACK" \
+  --out "$N1_OUT" --report "$N1_OUT/entry_a.json"
+```
