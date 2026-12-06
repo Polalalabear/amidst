@@ -46,7 +46,7 @@ BUDGET_USD = 20.0
 STOP_USD = 12.0       # W2 stops here; total account stop is 40 (see brief)
 CACHED_READ_X, CACHE_WRITE_X = 0.05, 1.25     # docs (prompt-caching guide, 2026-11-20): GPT-6.1 Terra read 0.05x, 30m write 1.25x
 GRAPH_DIR = REPO / 'configs/q1q5/graphs/r004'
-CATALOG = sc.D / 'r004-cx7r-20261104-01a19f8b/bundle/safe_bundle/provenance/camera_catalog.json'
+CATALOG = sc.CATALOG_PATH
 GROUPS = {'A': dict(images=True, scene=True), 'B': dict(images=False, scene=True), 'C': dict(images=True, scene=False),
           'A2': dict(images=True, scene=True, two_stage=True), 'C2': dict(images=True, scene=False, two_stage=True)}
 
@@ -66,7 +66,7 @@ def scene_for(label, with_static=False):
 
 
 def all_detections(label):
-    d = sc.D / f'demo-owned-v1/data/indexes/{label}'
+    d = sc.index_dir(label)
     meta = json.load(open(d / 'detection_index.json'))
     out = {}
     for line in open(d / meta['records_ref']):

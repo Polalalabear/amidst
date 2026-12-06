@@ -126,8 +126,9 @@ def test_separate_processes_count_settled_usage(tmp_path, cap, limit, reason):
     _assert_cap(tmp_path, cap, limit, reason, 'processes', overlap=False)
 
 
-@pytest.mark.xfail(strict=True, raises=SharedBudgetOverspend, reason='#981: shared in-flight reservation pending design review')
 @pytest.mark.parametrize('cap,limit,reason', CAPS)
 @pytest.mark.parametrize('topology', ['separate_guards', 'processes'])
-def test_shared_ledger_counts_pending_usage(tmp_path, cap, limit, reason, topology):
-    _assert_cap(tmp_path, cap, limit, reason, topology)
+def test_shared_ledger_reproduces_pending_usage_gap(tmp_path, cap, limit, reason, topology):
+    # #981 owns the fix. Once the second transport is denied, replace this reproducer with a cap assertion.
+    with pytest.raises(SharedBudgetOverspend, match='both transports ran'):
+        _assert_cap(tmp_path, cap, limit, reason, topology)
