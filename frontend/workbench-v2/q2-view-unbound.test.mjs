@@ -32,7 +32,9 @@ test('Q2 recording with no playable run: UNKNOWN note, view committed (not hidde
   await new Promise(r=>setTimeout(r,10));
   const wrap=wrapOf(session);
   assert.match(text(session),/UNKNOWN · 這筆錄製缺少來源綁定/);
-  assert.notEqual(wrap.style.visibility,'hidden');assert.equal(wrap.dataset.pending,undefined,'committed');assert.equal(wrap.style.cssText,'');
+  assert.equal(wrap.dataset.pending,undefined,'committed');
+  // The fake element stores inline styles verbatim. Check what the view actually clears.
+  assert.equal(wrap.style.cssText,'','commit must clear the hidden pending style');
   assert.ok(viewReady()>=1,"committed");assert.deepEqual(calls,[]);assert.deepEqual(rejections,[]);view.destroy();
 });
 test('Q2 with a playable run still requests its frames',async()=>{
