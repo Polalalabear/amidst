@@ -256,7 +256,28 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 | A4/B4 `local/evidence/a4-b4-20261206/` 的證據 | 保留畫面、輸出、baseline、追蹤補丁、評分與收據。審查版的 `layout/review-head/source-receipt.json` 為 1 檔、1,552 B，SHA-256 `930724a246ce45ae15d30a5fdbddaa40921b4cab11a175d1dd4550499cb405da`。只含暫存程式和 QA registry 的 `layout/base`、`layout/final-integrated/runtime`、`layout/review-head/runtime` 分別配置約 20,320、20,328、20,360 KiB，確定 review 完成後才評估退役。測試可用 `9031c2cc` 加原補丁，以及 `a74ca415`、`0f3044eb` 重建對應程式。三處 `.venv` 是至共用環境的符號連結。另保留仍含比較用修改的 `tracker/source`（20,728 KiB）。正式 8785、#955 真人計時副本及安全來源不在操作範圍。 |
 | 160／1,792 題輸入 | Colab notebook 仍按原檔名讀 ZIP。保留 `local/evidence/tracker-propb-colab-pack-20261205/propb_160_colab_pack.zip`（1,996,664 B，`5bd4254a593dec7f95b0afc755ce415972e2c9ae6f0de1319d017db56ff715e8`）及 `local/evidence/tracker-open-vlm-full-20261205/full_ek_colab_pack.zip`（22,259,122 B，`ea04da6f443efeff19e03404bdfdb58cbc4342a11b60b592e01e4d9c8e51ffa6`）。各 ZIP 的 161／1,793 個成員與工作目錄逐檔 SHA 相同。解開的 `images/` 和 manifest 仍供本機重現與閱覽，待研究 owner 確認替代流程再處理。 |
 
-本批工具 LOCAL `local/evidence/cleanup-995/retire.py`（1 檔，9,819 B，SHA-256 `5d14e9ecd4cb2cc699bf95cc808a2f8b8cbc4ce40322bec1c13718593be1ec85`）綁定清理前清冊，僅留作紀錄，勿再執行。後續只審上表兩類與 Phase 1 第二批。先查實際讀取者、重建方式、唯一副本和固定引用，列出保留位置並取得使用者逐批授權，再記實際動作。原始素材、GT、封存回答、人工回件及正式環境維持原位。
+本批工具 LOCAL `local/evidence/cleanup-995/retire.py`（1 檔，9,819 B，SHA-256 `5d14e9ecd4cb2cc699bf95cc808a2f8b8cbc4ce40322bec1c13718593be1ec85`）綁定清理前清冊，僅留作紀錄，勿再執行。後續審上表兩類、§3.10 後續候選與 Phase 1 第二批。先查實際讀取者、重建方式、唯一副本和固定引用，列出保留位置並取得使用者逐批授權，再記實際動作。原始素材、GT、封存回答、人工回件及正式環境維持原位。
+
+### 3.10 2026-12-06 後續整理候選（#995）
+
+這批僅盤點。[D521（#977）](https://github.com/Polalalabear/amidst/issues/977#issuecomment-7449855102) 已完成的 2 個 Git 項目與 11 個 LOCAL 項目維持 §9；§3.9 的另外一批亦已結案。下列項目須由各 owner 核對下游、Claude 審查名單，最後由使用者決定是否處理。各列的容量是查核時的檔案 inode 配置量或 `du -sk`，實際 APFS 回收量為 `UNKNOWN`。
+
+| 優先確認的工作副本（相對於 `local/evidence/`） | 檔數／inode 配置 bytes | 保留提交、用途、重建與 owner |
+| --- | ---: | --- |
+| `cleanup-995/clone` | 3,102／241,274,880 | [#954](https://github.com/Polalalabear/amidst/pull/954) 原快照 `52225fde504b657699f71243ce5acd0430870878`。本輪總帳的寫入副本，先等 PR 交件與審查；Codex 清理線確認最新提交已推、父層腳本及收據保留後，再以 #954 遠端提交重建。 |
+| `spotlight-962-20261206/clone` | 4,054／188,473,344 | [#961](https://github.com/Polalalabear/amidst/pull/961) `61f6b9086bf58211a8e326e0ef6b90e1e3d7d8d8`。Spotlight 工作副本；#962 owner 先確認 ignored 路徑與父層收據的用途，再由 #961 固定提交重建 Git 部分。 |
+| `tracker-report-923-corrections-20261206/clone` | 99／128,684,032 | 工作副本的實際提交是 [#915](https://github.com/Polalalabear/amidst/pull/915) `dccfeefc572ce2b764b335d6c5beb2029f0cc1a2`。目錄名是歷史用途；報告 owner 按該提交重建，並另核 [#923](https://github.com/Polalalabear/amidst/pull/923) 的報告交接與父層收據。 |
+| `colab-995/research-receipts/clone` | 158／38,883,328 | [#974](https://github.com/Polalalabear/amidst/pull/974) `8b4b2981903ae65d6bc7b4d7af3f3cf920c20dff`。CI owner 先確認 QA 重現使用哪份提交並保留父層收據；Git 部分由該遠端提交重建。 |
+
+四份初查工作樹乾淨、零 stash，檔案 inode 配置量合計 597,315,584 B（約 569.64 MiB），掃描未見目錄外硬連結；可見的程序 cwd 未命中。完整開檔、反向 alternates、下游引用及 APFS 共用區塊仍須逐件確認。Git 提交提供版本定位，工作副本整目錄 SHA 不適用。複核完成前保留四個 clone。日後如核准，只處理各 `clone` 子目錄，保留父目錄與共用物件庫。
+
+| 資料或驗收路徑 | 查核量與處置 |
+| --- | --- |
+| 舊 gate `local/evidence/gate-pin-20261129-85bdf6ce.tar.gz`、`local/evidence/gate-pin-20261130-f382d9ba.tar.gz` | 各 1 檔，73,815,933／73,819,956 B；旁置回執 SHA-256：`f001a2e9f6cdbb9de64d3612174a3b467f244eede7d3e9eb44f7b44134a4b22c`、`db13bfc260b2667c67b341241812c98b7664c4e1f8380023cb63735b9dd2715c`。兩個展開目錄各配置 32 KiB，先保留收據。Demo owner 依 [pin 手冊](../operations/DEMO_8785_PIN.md) 保住舊 pin 的復原入口，再評估分層存放；本輪只核回執與檔案尺寸，重跑無法重建原時點收據。 |
+| E3 歷史 preflight `local/archive/e3-reappearances-preflight-20261122-v3` | 6,976 KiB；目錄 SHA 不適用。僅列為分層候選。E3 owner 確認唯一檔與 §4.3 歷史索引後再評估。重建 frames／GT 分別配置 281,184／4,484 KiB，作後續重評的可追溯輸入，兩者保留；GT manifest SHA 見 §4.3。未開原素材或 GT。 |
+| R004 預覽 `local/evidence/r004-prereview-team-v1_20261023`、`local/evidence/r004-prereview-team-v2_20261024` | 7,876／10,680 KiB；目錄 SHA 不適用。兩版依 [path map](../../configs/local_path_map_v1.json) 保留來源，已知有 RETURN 目錄，未查回件內容。R004／人審 owner 可先標記可重建的預覽子集；來源或人審回件的等價副本尚未證實。排除 §3.8 有硬連結的 `safe_bundle`、正式資產與校正。 |
+| `local/evidence/colab-995/q2-ci` 與隔離驗收收據 | 保留整份。快照 `fa1ba71b` 有 3 個未提交的 tracked 變更，3,169 檔配置 189,636,608 B，目錄 SHA 不適用。[組合收據](https://github.com/Polalalabear/amidst/issues/960#issuecomment-7452037396) 固定 `db0daddc`；gate RESULT SHA-256 `f2594bccdd43b4a3815cbc24bf16dc6d95134f130635bb14002f6faa3516f33b`。QA owner 核對變更與收據後再判斷是否可個別重建。先前隔離 gate 與正式恢復收據亦保留。 |
+| #955 計時候選、真人回件與正式 pin | 保留 [#955](https://github.com/Polalalabear/amidst/issues/955) 固定 `f8381a10`、隔離入口 54808、匿名回件與正式 8785 的 pin、來源及復原資料。計時匯入與標註仍由真人流程 owner 驗收，本輪不量測該副本或回件。 |
 
 ## 4. 待辦（不屬於 §3 大整理、已經知道要做的）
 
