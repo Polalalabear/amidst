@@ -2,7 +2,24 @@
 
 用 [#955 凍結的 8CAM 來源](https://github.com/Polalalabear/amidst/issues/955#issuecomment-7438103015)、規則解析與 Workbench 表單模型，回放 [#962 的反例](https://github.com/Polalalabear/amidst/issues/962#issuecomment-7438731849) 和成功對照。產品基線是 `ecf6caf1a52f155083cff40976adc8165e0126f1`；人工計時使用的 Demo、工具與候選版本維持原樣。回放使用空白新表單，產品 shell 在相同情況也可能沿用先前選定的類別。
 
-## 分層結果
+## 先選擇要驗證的版本
+
+下方分層結果與收據保留歷史基線。若要逐位元重現，請使用 `98074f1b` 和下方指令。2026-12-07 重跑的 SHA-256 與原收據相同。
+
+現行分支的來源測試另驗證 [#1001](https://github.com/Polalalabear/amidst/issues/1001) 的起播規則。指定區域後，第一段必須從涵蓋該區的鏡頭開始。X10 刻意重播省略地點的反例，兩種查詢的候選量仍差 7 筆、2.4 鏡頭秒。起播較早只表示播放位置不同，無法據此推算人工節時。
+
+| X10 起播時間 | 省略地點 | 指定 R101 | 前者減後者 |
+|---|---:|---:|---:|
+| 歷史基線，修正前至 `61f6b908` | 0.2 秒 | 6.6 秒 | −6.4 秒 |
+| `1cdea744` 起，首鏡須符合區域 | 0.2 秒 | 11.8 秒 | −11.6 秒 |
+
+驗收現行程式時，從儲存庫根目錄執行下列測試。未設定來源時，pytest 會略過實際錄影來源案例。#955 真人計時環境維持原設定。
+
+```sh
+AMIDST_ROOT_8CAM="$SOURCE_ROOT" PYTHONPATH=.:src:scripts "$PYTHON" -m pytest -q tests/evaluation/test_q1q3_spotlight_regression_962.py
+```
+
+## 分層結果（歷史基線）
 
 這 20 題屬回歸題組。各層分開計數，同一道題可同時有條件遺失和零候選。
 
