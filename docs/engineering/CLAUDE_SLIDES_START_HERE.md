@@ -2,6 +2,8 @@
 
 ## 12 月 6 日交接｜從 v6 做 v7
 
+先查[Claude 驗收順序與各 PR 待修項目](https://github.com/Polalalabear/amidst/issues/995#issuecomment-7450297364)。驗收表按提交更新，沿用原作者及已完成的審查。換來源時核對受影響的頁面與講稿。
+
 Claude 接手先讀這一節，再按下方來源查證。沿用 [#907](https://github.com/Polalalabear/amidst/issues/907) 和[協調者交接 #996](https://github.com/Polalalabear/amidst/pull/996) 的順序。先確認 Demo 版本，再做口試包、整合與清理，最後同步紙本。舊 P01–P17 是素材對照，v7 以 v6 實際可見頁碼為準。
 
 底稿為 LOCAL `local/evidence/oral-slides-20261206/current/amidst_oral_slides_v6.pptx`。資料包的 `MANIFEST.sha256` 雜湊為 `22822cc262b17d094bce3c967d67c89403b66971d55da281ca76fcb837a381d9`，所列 65 檔共 15,820,354 bytes，逐檔核對通過。保留可編輯原檔、講稿與工具，匯出可重做。此處已讀頁序、文字與備註文件，投影、動畫與實講仍待驗。
