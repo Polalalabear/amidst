@@ -4,7 +4,7 @@ import { layoutRects, pickFocusCamera, readStoredLayout, writeStoredLayout, pars
 const $ = (id) => document.getElementById(id);
 const cache = new Map();
 const meter = createSpeedMeter();
-const state = { run: null, frame: 0, playing: false, nextDue: 0, skipped: 0, stalls: 0, shown: -1, target: 0, speed: 1, layout: 'grid', tracked: null, selected: null, laidOut: false };
+const state = { epoch: 0, run: null, frame: 0, playing: false, nextDue: 0, skipped: 0, stalls: 0, shown: -1, target: 0, speed: 1, layout: 'grid', tracked: null, selected: null, laidOut: false };
 const ANIM_MS = 200;
 
 // 第一行（鏡頭＋虛擬時間）單純模式也顯示；第二行（經過秒數、時鐘標示）只在系統模式。
@@ -18,10 +18,18 @@ function load(runKey, camera, index) {
   if (!cache.has(url)) {
     // 用 load 事件而非 decode()：隱藏分頁中 decode() 可能永不結束。
     const img = new Image();
-    const done = new Promise((resolve) => { img.onload = () => resolve(true); img.onerror = () => resolve(false); });
+    const entry = { img, ok: null, done: null };
+    entry.done = new Promise(resolve => {
+      const settle = ok => {
+        entry.ok = ok;
+        img.onload = img.onerror = null;
+        resolve(ok);
+      };
+      img.onload = () => settle(true);
+      img.onerror = () => settle(false);
+    });
+    cache.set(url, entry);
     img.src = url;
-    cache.set(url, { img, done, ok: null });
-    cache.get(url).done.then((ok) => { cache.get(url).ok = ok; });
   }
   return cache.get(url);
 }
@@ -135,11 +143,9 @@ function selectCamera(cam) {
 
 function safeStorage() { try { return window.localStorage; } catch { return null; } }
 
-function setCameraStatus(cam, loaded) {
-  const fig = $(`fig-${cam}`);
-  if (!fig) return;
+function setCameraStatus(fig, miss, loaded) {
   fig.dataset.status = cameraStatus(loaded);
-  $(`miss-${cam}`).hidden = loaded !== false;
+  miss.hidden = loaded !== false;
 }
 
 function buildGrid(run) {
@@ -153,10 +159,10 @@ function buildGrid(run) {
     const img = document.createElement('img');
     img.id = `img-${cam}`;
     img.alt = cam;
-    img.addEventListener('load', () => setCameraStatus(cam, true));
-    img.addEventListener('error', () => setCameraStatus(cam, false));
     const miss = document.createElement('div');
     miss.id = `miss-${cam}`; miss.className = 'missing'; miss.hidden = true; miss.textContent = MISSING_TEXT;
+    img.addEventListener('load', () => setCameraStatus(fig, miss, true));
+    img.addEventListener('error', () => setCameraStatus(fig, miss, false));
     const cap = document.createElement('figcaption');
     cap.id = `cap-${cam}`;
     setCap(cap, stampParts(cam, null, run.fps, run.clock));
@@ -170,6 +176,7 @@ function buildGrid(run) {
 async function selectRun(run) {
   setPlaying(false);
   cache.clear();
+  state.epoch++;
   state.run = run;
   state.skipped = 0; state.stalls = 0; state.shown = -1;
   state.tracked = parseLayoutParams(location.search, run.cameras).track;
@@ -218,7 +225,11 @@ async function main() {
   sel.onchange = () => selectRun(runs[Number(sel.value)]);
   $('play').onclick = () => {
     if (state.playing) return setPlaying(false);
-    if (state.frame >= state.run.frames - 1) seek(0).then(() => setPlaying(true));
+    if (state.frame >= state.run.frames - 1) {
+      // 重播要等首格就緒；等待期間若已換 run（或重選），晚到的回呼不得啟動另一段錄影。
+      const run = state.run, epoch = state.epoch;
+      seek(0).then(() => { if (state.run === run && state.epoch === epoch && state.target === 0) setPlaying(true); });
+    }
     else setPlaying(true);
   };
   $('prev').onclick = () => { setPlaying(false); seek(stepFrame(state.target, -1, state.run.frames)); };

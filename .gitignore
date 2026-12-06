@@ -1,5 +1,6 @@
 .DS_Store
 .venv/
+/.venv-backup.*/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/

@@ -20,6 +20,7 @@ from build_team_review_pack import (
     sha,
 )
 from import_team_review_pack import import_pack, register_import
+from amidst.evaluation.q4_presence_eval import score_reviews
 
 
 def source(tmp_path):
@@ -92,6 +93,50 @@ def test_missing_answer_column_marks_rows_invalid(tmp_path):
     (p/REVIEW_FILE).write_bytes(csv_bytes(columns,rows))
     r=import_pack(p,manifest_sha256=pin,output=tmp_path/'returned')
     assert r['counts']['q4_tf_review_v1.jsonl']==0 and 'CSV_COLUMNS_INVALID' in (tmp_path/'returned/invalid_rows.jsonl').read_text()
+
+
+@pytest.mark.parametrize('answer,missing_columns', [
+    ('T', REVIEW_COLUMNS[4:]),
+    ('F', REVIEW_COLUMNS[4:]),
+    ('不確定', REVIEW_COLUMNS[4:]),
+    ('T', REVIEW_COLUMNS[3:]),
+    ('T', REVIEW_COLUMNS[1:]),
+])
+def test_short_q4_row_is_reported_and_does_not_enter_formal_scores(tmp_path, answer, missing_columns):
+    args = source(tmp_path)
+    args['version'] = 'v1'
+    args['sources']['RUN_SYN']['scene_revision'] = 'r004'
+    p = tmp_path / 'pack'
+    manifest = build_pack(p, **args)
+    pin = sha((p / 'MANIFEST.json').read_bytes())
+    fill(p)
+
+    review = p / REVIEW_FILE
+    sample_id = manifest['samples'][0]['sample_id']
+    edit_csv(review, REVIEW_COLUMNS, lambda row: row.update({REVIEW_COLUMNS[3]: answer})
+             if row[REVIEW_COLUMNS[0]] == sample_id else None)
+    lines = review.read_bytes().splitlines()
+    lines[1] = lines[1].rsplit(b',', len(missing_columns))[0]
+    review.write_bytes(b'\n'.join(lines) + b'\n')
+
+    output = tmp_path / 'returned'
+    report = import_pack(p, manifest_sha256=pin, output=output, annotations=annotation(tmp_path))
+    assert report['returned_files_sha256'][REVIEW_FILE] == sha(review.read_bytes())
+    invalid, = [json.loads(line) for line in (output / 'invalid_rows.jsonl').read_bytes().splitlines()]
+    assert invalid['id'] == sample_id and invalid['row'] == 2
+    assert invalid['reason'] == 'CSV_COLUMNS_INVALID' and invalid['missing_columns'] == missing_columns
+    assert all(invalid['submitted'][column] is None for column in missing_columns)
+
+    review_name = 'q4_tf_review_v1.jsonl'
+    output_raw = (output / review_name).read_bytes()
+    reviews = [json.loads(line) for line in output_raw.splitlines()]
+    assert {row['sample_id'] for row in reviews} == {row['sample_id'] for row in manifest['samples']} - {sample_id}
+    assert all(row['answer'] == 'T' and row['notes'] == '' for row in reviews)
+    assert report['output_files_sha256'][review_name] == sha(output_raw)
+    score = score_reviews(reviews, manifest, reviews_sha256=sha(output_raw), manifest_sha256=pin)
+    assert score['formal_decided_count'] == score['reviewed_count'] == 3
+    assert score['missing_review_count'] == 1
+    assert score['formal_decided_coverage']['denominator'] == 4
 
 
 @pytest.mark.parametrize('target',['image','template','manifest'])

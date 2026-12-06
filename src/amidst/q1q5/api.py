@@ -21,6 +21,8 @@ from pathlib import Path
 from amidst.q1q5.clock_mapping import ClockMappingError
 from amidst.q1q5.query_alias import region_catalog
 from amidst.q1q5.store import _json, _safe_content, canonical_hash
+from amidst.workbench.controlled_scene_static import Q_STATIC_FILES as Q_STATIC_FILES
+from amidst.workbench.controlled_scene_static import Q_STATIC_PATHS as Q_STATIC_PATHS
 
 POST_ROUTES=frozenset({'q1_camera_search','q3_parse','nl_query_parse','q2_session','q2_start_session','q2_poll_session','q2_stop_session','q2_seed_candidates','q2_select_seed','q2_artifact','q_media_grant','q_frames','q_record_response','q_recorded_response','q_manual_seed','q_core_search','q_core_track','q_camera_map','q_candidate_view','q_external_prediction','q_physical_prediction'})
 # Recognized error-only paths, not implemented capabilities. Keep them outside
@@ -28,14 +30,6 @@ POST_ROUTES=frozenset({'q1_camera_search','q3_parse','nl_query_parse','q2_sessio
 UNAVAILABLE_POST_ROUTES=frozenset()
 GET_ROUTES=frozenset({'q_bootstrap'})
 ROUTES=POST_ROUTES|UNAVAILABLE_POST_ROUTES|GET_ROUTES
-Q_STATIC_FILES=frozenset({
-    'query-alias-model.mjs','q-playback.mjs','q-api.mjs','q-validate.mjs','q-time.mjs','q-tokens.mjs','q1-wall-model.mjs','q1-wall-view.mjs',
-    'q3-bar-model.mjs','q3-bar-view.mjs','provenance-bar.mjs','q2-session-model.mjs','q2-view.mjs',
-    'q2-timeline-model.mjs','q2-timeline-view.mjs','q4-evidence-view.mjs','q5-log-model.mjs','q5-log-view.mjs',
-    'review/review-model.mjs','review/review-view.mjs','review/fixtures/expectations.synthetic.json',
-    *('fixtures/'+name+'.json' for name in ['q-bootstrap','q1-ready','q1-partial','q1-no-match','q1-out-of-range',
-        'q3-parsed','q3-clarification','q3-unsupported','q3-failed','q2-rule','q2-agent','q2-no-support'])})
-Q_STATIC_PATHS=frozenset('/workbench-v2/'+name for name in Q_STATIC_FILES)
 
 
 def static_response(repo,path):

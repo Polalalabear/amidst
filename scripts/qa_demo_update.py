@@ -11,18 +11,33 @@ import runpy
 import sys
 import tempfile
 
-from demo_dependency_config import REPO, configuration, owned_path
+from demo_dependency_config import (
+    DEMO_PORT, REPO, configuration, dependency_argument_parser, owned_path, serve_argument_parser,
+)
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--state-parent", type=Path, required=True)
     ap.add_argument("gate", choices=["dependency", "serve"])
-    args, forwarded = ap.parse_known_args()
+    args, forwarded = ap.parse_known_args(argv)
+    if args.gate == "serve":
+        script = "serve_demo_integration"
+        gate_args = serve_argument_parser(prog=script + ".py").parse_args(forwarded)
+        if gate_args.port == DEMO_PORT:
+            ap.error("QA_REQUIRES_AN_EXPLICIT_NON_8785_PORT")
+        if not 0 <= gate_args.port <= 65535:
+            ap.error("QA_PORT_OUT_OF_RANGE")
+    else:
+        script = "check_demo_dependencies"
+        gate_args = dependency_argument_parser(prog=script + ".py").parse_args(forwarded)
+
     state = args.state_parent.resolve()
     if not state.is_relative_to((REPO / "local/evidence").resolve()):
         ap.error("QA_STATE_MUST_BE_IN_CHECKOUT_LOCAL_EVIDENCE")
-    config, root = configuration()
+    config, root = configuration(gate_args.config)
+    if state.is_relative_to(root):
+        ap.error("QA_STATE_MUST_BE_OUTSIDE_OWNED_ROOT")
     original_state = owned_path(root, config["state_root"])
     if not original_state.is_dir():
         ap.error("EXISTING_OWNED_STATE_PARENT_REQUIRED: QA never creates source directories")
@@ -65,15 +80,9 @@ def main():
 
     os.mkdir, tempfile.mkdtemp = state_mkdir, state_temp
     sys.addaudithook(readonly_owned)
-    script = (
-        "check_demo_dependencies.py" if args.gate == "dependency" else "serve_demo_integration.py"
-    )
-    if args.gate == "serve" and (
-        "--port" not in forwarded or forwarded[forwarded.index("--port") + 1] == "8785"
-    ):
-        ap.error("QA_REQUIRES_AN_EXPLICIT_NON_8785_PORT")
-    sys.argv = [script, *forwarded]
-    runpy.run_path(str(REPO / "scripts" / script), run_name="__main__")
+    # The target receives the same parsed arguments and context as the guards.
+    target = runpy.run_path(str(REPO / "scripts" / f"{script}.py"))
+    target["run"](gate_args, config, root)
 
 
 if __name__ == "__main__":
