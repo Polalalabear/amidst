@@ -1,5 +1,9 @@
 # Amidst 文件導覽
 
+**口試簡報 v18.1** · [使用與手動修改手冊](operations/ORAL_PRESENTATION.md) · [下載播放包](../report/slides/Amidst-oral-v18.1.zip) · [閱讀 PDF](../report/slides/amidst_oral_slides.pdf) · [簡報檔案目錄](../report/slides/README.md)
+
+完整解壓後，用 Chrome 開 `index.html` 播放、按 Shift+P 開講者窗，或開 `editor.html` 修改。私人講稿只留本機。
+
 1. 專題「Agent AI驅動之智慧監控數位孿生系統」。第一版工程展示從 8785 的 `/workbench-v2/` 開啟。 [產品規格](specs/Q1Q5_PRODUCT_SPEC.md)
 2. 規則是預設，Agent 可選用，8791 LIVE 展示延後。 [開發規則](specs/DEVELOPMENT_RULES.md)
 3. Line 1 為 r004 A4-1／B4-1。D124 與 8CAM 各有來源綁定；展示執行版本看 [8785 pin](operations/DEMO_8785_PIN.md)。 [驗收計畫](agents/Q1Q5_BASELINE_ACCEPTANCE_PLAN.md) [D124 收據](engineering/R004_D124_RERENDER_RECEIPT.json) [8CAM 收據](operations/WORKBENCH_8CAM_D302_20261118.md)
