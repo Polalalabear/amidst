@@ -22,7 +22,7 @@
 
 | 項目 | 位置和問題原因 | 修改與驗證 | 依賴、估時與既有處理 |
 | --- | --- | --- | --- |
-| D01 · P1 正式 pin 操作 | `docs/operations/DEMO_8785_PIN.md:3` 兩條路徑已在清理總帳登記搬移或刪除。§2.4:138 附近先給命令，後補版別路徑說明，易用 main 的 `launchers/` 指令啟動核定 pin。 | 修改首段如「啟動入口見[程式碼與文件索引](../index/README.md)及[預錄展示](../operations/recorded-demo/README.md)。舊收據依[整理總帳](../index/CLEANUP_LEDGER.md) §8 的原路徑查回。」把 D506 路徑分歧提到命令前。核對兩個提交實際 launcher、連結與原 gate 命令參數。 | 約 0.5–1 小時。先取兩版 Git 樹與權威 pin。#954 涵蓋索引，#963 涵蓋獨立候選，這兩段文案仍開放。 [原文](https://github.com/Polalalabear/amidst/blob/ecf6caf1a52f155083cff40976adc8165e0126f1/docs/operations/DEMO_8785_PIN.md#L3) |
+| D01 · P1 正式 pin 操作 | `docs/operations/DEMO_8785_PIN.md:3` 兩條路徑已在清理總帳登記搬移或刪除。§2.4:138 附近先給命令，後補版別路徑說明，易用 main 的 `launchers/` 指令啟動核定 pin。 | 修改首段如「啟動入口見[程式碼與文件索引](../index/README.md)及[預錄展示](../operations/recorded-demo/README.md)。舊收據依[整理總帳](../index/CLEANUP_LEDGER.md) §8 的原路徑查回。」把 D506 路徑分歧提到命令前。核對兩個提交實際 launcher、連結與原 gate 命令參數。 | 約 0.5–1 小時。先取兩版 Git 樹與權威 pin。#954 涵蓋索引，#963 涵蓋獨立候選，這兩段文案仍開放。 [原文](https://github.com/Polalalabear/amidst/blob/b18bdc7b511ab5068385e91be1cbbbeabcc2713c/docs/operations/DEMO_8785_PIN.md#1-目前-pin) |
 | D02 · P1 雙語開發規則 | `docs/specs/DEVELOPMENT_RULES.md:7–17、29、49、60、75–83、90–97` 仍列 Phase 1／2 權威與舊工作台，分類 README、外部模型與分支切換說法應對齊 #908、D340 及共用 checkout。 | 維持雙語表與條列。可用「Q1–Q5 的需求與資料流以產品規格為準，介面以契約為準。主題 README 由文件導覽串接。Blender 基底檢索沿用工程邊界；Q1–Q5 Agent 適用 D340。」併查舊入口與 pinned checkout 例外。逐句對照中英、D342-R1、authority receipts。 | 約 1.5–2.5 小時。先對齊 #93 的 D305 與 AGENTS.md 明確核准門檻，再由權威維護者審查；#908 只完成分流與濃縮。 [規則](https://github.com/Polalalabear/amidst/blob/ecf6caf1a52f155083cff40976adc8165e0126f1/docs/specs/DEVELOPMENT_RULES.md#L7) · [#93](https://github.com/Polalalabear/amidst/issues/93) |
 | D03 · P1 Event Viewer 入門 | `frontend/event-viewer/README.md:5、15` 首例依賴本機缺少的 CX-7，且把 `AMIDST_ARTIFACTS` 解釋成整個 LOCAL 根。`server.mjs:76–90` 可接受任一來源根；help 仍像只接受舊旗標。 | 保留原繁中分節，範例用 `node frontend/event-viewer/server.mjs --root-8cam "$PWD/local/data/r004-4actor-natural-walk-eightcam-20261114/bundle/safe" --port 8765`，舊節題用「舊 CX-7 雙片重播（需原收據資料）」。預設成果寫到 `local/evidence`。驗 `/api/runs` 的來源時鐘、source hash、ready／unavailable，資料缺失時保留原狀態。 | 約 0.75–1.25 小時。來源存在已查，內容及服務驗證待指派。#961 服務是 Workbench 與人工計時；本項待 Event Viewer 維護者。 [README](https://github.com/Polalalabear/amidst/blob/ecf6caf1a52f155083cff40976adc8165e0126f1/frontend/event-viewer/README.md#L5) · [CLI](https://github.com/Polalalabear/amidst/blob/ecf6caf1a52f155083cff40976adc8165e0126f1/frontend/event-viewer/server.mjs#L76) |
 | D04 · P1 修復規格狀態 | `docs/specs/Q1Q5_PRODUCT_SPEC.md:153、173、182` 仍寫 #623 待合併、W1／W2 為目前結果。#623 已合併 `f8b1a454`；W1/W2 為 11-20 先導。 | 「**W1／W2 先導證據（2026-11-20）**……；E3、E5、E6 的研究裁定見 [H1–H6 證據](../evaluation/AGENT_VS_RULE_HYPOTHESES_20261120.md#0-目前證據狀態)。」把 3D 接線寫成現行狀態並保留無效影格的 `UNKNOWN`。依原 pin 核對 2D／3D 顯示、缺失回退及 H6 尚缺收據，更新 authority receipt。 | 約 1–1.5 小時。#623 已完成接線；#944 文件矩陣提供引用，規格改字仍待維護者。 [規格段](https://github.com/Polalalabear/amidst/blob/ecf6caf1a52f155083cff40976adc8165e0126f1/docs/specs/Q1Q5_PRODUCT_SPEC.md#L153) · [#623](https://github.com/Polalalabear/amidst/pull/623) |
@@ -66,10 +66,10 @@
 
 | 順序 | 待誰、下一步 | 原工作與可驗收結果 |
 | --- | --- | --- |
-| 1 · 預錄展示與畫面來源 | **Draft 已修，待 Claude 審。** 審查 #980 的工作台跨錄製晚到影格與 Event Viewer 同網址重建收據。D01、D03、D09 的 Event Viewer 半項及 C01 同線審。 | [#980](https://github.com/Polalalabear/amidst/issues/980) · [#971](https://github.com/Polalalabear/amidst/issues/971) → [Draft #963](https://github.com/Polalalabear/amidst/pull/963)。按[本輪修正驗收](#本輪修正驗收)核對候選來源。12 月 6 日 D518 正式啟用與冒煙已完成，見 [#991](https://github.com/Polalalabear/amidst/issues/991#issuecomment-7442244794)。後續候選換版仍依權威 pin 程序。 |
+| 1 · 預錄展示與畫面來源 | **Draft 已修，待 Claude 審。** 審查 #980 的工作台跨錄製晚到影格與 Event Viewer 同網址重建收據。D01、D03、D09 的 Event Viewer 半項及 C01 同線審。 | [#980](https://github.com/Polalalabear/amidst/issues/980) · [#971](https://github.com/Polalalabear/amidst/issues/971) → [Draft #963](https://github.com/Polalalabear/amidst/pull/963)。按[本輪修正驗收](#本輪修正驗收)核對候選來源。12 月 6 日 D522 正式啟用與冒煙已完成，見 [#998](https://github.com/Polalalabear/amidst/issues/998#issuecomment-7452892399)。後續候選換版仍依權威 pin 程序。 |
 | 2 · 共用帳本與工作區 | **#981 待 Claude 審設計，#972 已交隔離候選。** 可與 1、3 並行。 | [#981](https://github.com/Polalalabear/amidst/issues/981) · [#972](https://github.com/Polalalabear/amidst/issues/972) → [Draft #976](https://github.com/Polalalabear/amidst/pull/976)。先定保留、結算與中斷後的差額，後跑兩程序零費用回歸。C03、C06 有候選，實機 launchd 載入另驗。 |
 | 3 · 離線評分、環境及 CI | **#982 待 Claude 定口徑、#970 已交候選。** E6 分母與 E8 替換規則先審，再核既有輸入，若要複評另存版本。 | [#982](https://github.com/Polalalabear/amidst/issues/982) · [#970](https://github.com/Polalalabear/amidst/issues/970) → [Draft #974](https://github.com/Polalalabear/amidst/pull/974)。C02、C04、C05 的受測提交與離線範圍看原收據。完整瀏覽器與 Windows／LIVE／N6 真實環境另驗。 |
-| 4 · 查找行為與真人計時 | **#978／#979 已修待審，#962 待 Claude 討論互動決策，#955 待真人。** 可先備固定候選、題組及盲標，評分用四份匿名計時與兩份盲標。 | [#978](https://github.com/Polalalabear/amidst/issues/978) · [#979](https://github.com/Polalalabear/amidst/issues/979) · [#962](https://github.com/Polalalabear/amidst/issues/962) · [#955](https://github.com/Polalalabear/amidst/issues/955) → [Draft #961](https://github.com/Polalalabear/amidst/pull/961)。真人沿用固定 `f8381a10`，各自回報用時、首正順位、漏查率與分母。合成錄影候選減量已有收據，真實場域另驗。 |
+| 4 · 查找行為與真人計時 | **#978／#979 已修待審，#962 已交產品修正待 Claude 審查，#955 待真人。** 可先備固定候選、題組及盲標，評分用四份匿名計時與兩份盲標。 | [#978](https://github.com/Polalalabear/amidst/issues/978) · [#979](https://github.com/Polalalabear/amidst/issues/979) · [#962](https://github.com/Polalalabear/amidst/issues/962) · [#955](https://github.com/Polalalabear/amidst/issues/955) → [Draft #961](https://github.com/Polalalabear/amidst/pull/961)。真人沿用固定 `f8381a10`，各自回報用時、首正順位、漏查率與分母。合成錄影候選減量已有收據，真人試跑限固定合成錄影。 |
 | 5 · 可直接修的現行缺口 | **按下表排期。** 現行使用者或驗收工具可被誤導的項目優先，後處理導覽和歷史 runner。 | 有原工作或相鄰 PR 時先比對差異。未查到專票的項目仍是 #967 候選，驗法留在原分區。 |
 | 6 · 清理 | **#977 待 Claude 逐項複核，刪移暫停。** 工具完整性可按下表獨立修。 | [#977](https://github.com/Polalalabear/amidst/issues/977) · [#973](https://github.com/Polalalabear/amidst/issues/973) → [Draft #954](https://github.com/Polalalabear/amidst/pull/954)。13 項待複核、0 項刪移。由 Claude 回填依賴與處置建議，待使用者決定是否執行。 |
 
@@ -78,7 +78,7 @@
 | 優先／範圍 | 可做的工作與分工 | 已有入口 |
 | --- | --- | --- |
 | P1 · 通用區域首播 | **可直接補 A／B 同起點的合成回歸。** 先確認區域涵蓋的 A 應起播。若須調整 F3 adapter 的設計，交原 owner 對齊契約。 | #967 候選。[#979](https://github.com/Polalalabear/amidst/issues/979)／[Draft #961](https://github.com/Polalalabear/amidst/pull/961) 已修相鄰的部分時窗。 |
-| P1 · Spotlight 解析與 LIVE Agent | **待 Claude 與原 owner 對齊行為。** 決定提示／確認及明確地點的保留規則，負秒數分開驗。LIVE 核對 D340 的低分／非紅藍候選在發問前的入選邊界。 | [#962](https://github.com/Polalalabear/amidst/issues/962)／[Draft #961](https://github.com/Polalalabear/amidst/pull/961) 有離線證據。[#675](https://github.com/Polalalabear/amidst/issues/675) 的 LIVE Agent 上線仍擋住；[#927](https://github.com/Polalalabear/amidst/issues/927)／[PR #931](https://github.com/Polalalabear/amidst/pull/931) 範圍為 `target_color` 解耦。 |
+| P1 · Spotlight 解析與 LIVE Agent | **待 Claude 與原 owner 對齊行為。** 決定提示／確認及明確地點的保留規則，負秒數分開驗。LIVE 核對 D340 的低分／非紅藍候選在發問前的入選邊界。 | [#962](https://github.com/Polalalabear/amidst/issues/962)／[Draft #961](https://github.com/Polalalabear/amidst/pull/961) 已有離線證據及產品修正，待審。[#675](https://github.com/Polalalabear/amidst/issues/675) 的 LIVE Agent 上線仍擋住；[#927](https://github.com/Polalalabear/amidst/issues/927)／[PR #931](https://github.com/Polalalabear/amidst/pull/931) 範圍為 `target_color` 解耦。 |
 | P1 · 現行規格與雙語權威 | **待 Claude／文件 owner 對齊。** D02 雙語權責、D04 規格狀態及 schema v1／v2 表先核對契約、實作與核准紀錄。 | [#623](https://github.com/Polalalabear/amidst/pull/623) 是既有接線，[#944](https://github.com/Polalalabear/amidst/pull/944) 有研究證據，各處措辭仍是 #967 候選。 |
 | P2 · 工具正確性 | **可直接加合成回歸。** Measurement B 解碼拒絕、Q1 fixture 代表觀測、舊 Q1–Q3 零檢索分母、合約檢查略過與截斷、Q4 回件缺欄、ledger 零命中及 inventory 截斷／封存保護。E6 凍結與中斷續跑先做最小合成案例。固定版 QA 取第一個埠的問題已交 #997，見下方。 | #967 候選。清理工具測試獨立於 [#977](https://github.com/Polalalabear/amidst/issues/977) 的處置。 |
 | P2 · 研究因果範圍與分母 | **先確認口徑，再隔離重驗。** N5 參照框時序、R004 分母、LIVE 召回缺鍵、舊 LIVE／E7／E8 完整性、暖機與錯跟缺值、WP5 全拒或全備援的有效分母。依原收據查歷史採用情形。 | [#982](https://github.com/Polalalabear/amidst/issues/982)／[Draft #974](https://github.com/Polalalabear/amidst/pull/974) 覆蓋明列的 E6 缺值與 E8 同名診斷，其餘是 #967 候選。 |
@@ -156,7 +156,7 @@
 
 ### 工具列與時間軸組合驗收
 
-**12 月 6 日，隔離組合 `db0daddc` 通過標準驗收 24/24、附加驗收 18/18。** 兩份修改各自推回原 PR，CI 各 6/6。正式 8785 仍為 `9031c2cc`，#955 未變更。組合只供驗收，沒有合入 main。開錄前先核對實際執行版本。
+**12 月 6 日，隔離組合 `db0daddc` 通過標準驗收 24/24、附加驗收 18/18。** 兩份修改各自推回原 PR，CI 各 6/6。使用者依 D522 核准後，本機正式 8785 已快轉至同一組合。[正式啟用與冒煙](https://github.com/Polalalabear/amidst/issues/998#issuecomment-7452892399) · [權威 pin](https://github.com/Polalalabear/amidst/blob/b18bdc7b511ab5068385e91be1cbbbeabcc2713c/docs/operations/DEMO_8785_PIN.md#1-目前-pin)。遠端 main 未合入此組合，#955 未變更。開錄前先核對實際執行版本。
 
 | 修改與來源 | 如何複驗 | 結果 |
 |---|---|---|
@@ -167,7 +167,7 @@
 
 LOCAL `local/evidence/gate-963-db0daddc-20261206/RESULT.txt` 一檔 2,811 bytes，SHA-256 `f2594bccdd43b4a3815cbc24bf16dc6d95134f130635bb14002f6faa3516f33b`。
 
-[兩輪完整收據與命令](https://github.com/Polalalabear/amidst/issues/960#issuecomment-7452037396)涵蓋失敗原因、補驗與未驗範圍。新版同目錄含清單 374 檔、122,927,075 bytes，373 項校驗通過。`SHA256SUMS` 的 SHA-256 為 `3404b33fecd92f27bad4361d274ace344cb76486659c2ef31390009cf238559f`。該提交的收據最晚須於台灣時間 12/7 12:03:36 預檢，13:03:36 到期。正式 checkout 尚未載入此組合。
+[兩輪完整收據與命令](https://github.com/Polalalabear/amidst/issues/960#issuecomment-7452037396)涵蓋失敗原因、補驗與未驗範圍。新版同目錄含清單 374 檔、122,927,075 bytes，373 項校驗通過。`SHA256SUMS` 的 SHA-256 為 `3404b33fecd92f27bad4361d274ace344cb76486659c2ef31390009cf238559f`。本次使用的收據最晚須於台灣時間 12/7 12:03:36 預檢，13:03:36 到期。本次已在期限內核准。
 
 **如何重建同一份隔離程式。** 下載本頁同版的[組合清單](data/demo_composition.json)，把 `SPEC` 設為該檔的絕對路徑。只在獨立驗收副本執行，需 Git 與 jq。先讀兩份原 PR 的固定提交，再把 #919 相對來源的完整差異套到 #963。下列步驟只建暫用索引及本機驗收提交。任一步失敗就停止，不可沿用舊收據。
 
@@ -197,11 +197,11 @@ test -z "$(git status --porcelain)"
 git switch --detach "$(jq -r .commit "$SPEC")"
 ```
 
-在該副本依 `docs/operations/DEMO_8785_PIN.md` §2.1–2.2 備齊獨立依賴，指定新收據目錄與當前正式基準重跑。只做隔離驗收，到核准前停止。正式候選若是另一個提交，即使兩份差異都已納入，也要重驗。
+在該副本依 `docs/operations/DEMO_8785_PIN.md` §2.1–2.2 備齊獨立依賴，指定新收據目錄與當前正式基準重跑。重建時只做隔離驗收，到核准前停止。正式候選若是另一個提交，即使兩份差異都已納入，也要重驗。
 
-### 修正前的對照
+### 修正前的對照（以下為換版前快照）
 
-**12 月 6 日首輪隔離驗收。** [#963](https://github.com/Polalalabear/amidst/pull/963) 固定 `da0133e5`，從正式 `9031c2cc` 比較。首輪缺瀏覽器依賴，只補隔離副本後重跑原流程，24/24 通過。依同提交的 [§2](https://github.com/Polalalabear/amidst/blob/da0133e5201dd60cf4cf15273995e352155865b3/docs/operations/DEMO_8785_PIN.md#2-換-pin-流程) 可重跑。LOCAL `local/evidence/gate-963-da0133e5-20261206-r2/RESULT.txt` 一檔 2,809 bytes，SHA-256 `e87a3acff9e2e15df0853437f3e253e8738d44fa3908d2bc515987c43b047d9d`。本張收據限台灣時間 12/7 11:12:49 前預檢、12:12:49 前核准。正式服務未切換。完整收據與指令見 [#960](https://github.com/Polalalabear/amidst/issues/960#issuecomment-7451426984)。同目錄封存 406 檔、126,189,759 bytes，清單 SHA-256 `8e04aa4a1554add3e4b75f0ca8ba7b35035cf1bf121981b53816c1d9dc4e6c8b`。
+**12 月 6 日首輪隔離驗收。** [#963](https://github.com/Polalalabear/amidst/pull/963) 固定 `da0133e5`，從正式 `9031c2cc` 比較。首輪缺瀏覽器依賴，只補隔離副本後重跑原流程，24/24 通過。依同提交的 [§2](https://github.com/Polalalabear/amidst/blob/b18bdc7b511ab5068385e91be1cbbbeabcc2713c/docs/operations/DEMO_8785_PIN.md#1-目前-pin) 可重跑。LOCAL `local/evidence/gate-963-da0133e5-20261206-r2/RESULT.txt` 一檔 2,809 bytes，SHA-256 `e87a3acff9e2e15df0853437f3e253e8738d44fa3908d2bc515987c43b047d9d`。本張收據限台灣時間 12/7 11:12:49 前預檢、12:12:49 前核准。正式服務未切換。完整收據與指令見 [#960](https://github.com/Polalalabear/amidst/issues/960#issuecomment-7451426984)。同目錄封存 406 檔、126,189,759 bytes，清單 SHA-256 `8e04aa4a1554add3e4b75f0ca8ba7b35035cf1bf121981b53816c1d9dc4e6c8b`。
 
 **附加驗收。** 純 B1 的 A4 兩次各 9/9。開研究重播後，1280 寬三次都出現工具列收縮、畫面上移 7.6875 px，標題仍單行。1440 寬未見位移。Q2 舊 A4 封存有來源可解碼，缺來源顯示 UNKNOWN 並解除等待。研究重播 15/15。LIVE 兩項跳過、Ollama 六項及正式啟用後冒煙仍未驗。正式 checkout 缺 Playwright，下次從該處複製依賴前須核齊。
 
@@ -234,7 +234,7 @@ LOCAL `local/evidence/colab-995/research-receipts/independent-audit/` 下列各�
 
 完整重現命令與紅／綠對照可查 [UI 驗證收據](https://github.com/Polalalabear/amidst/issues/980#issuecomment-7439901441)、[費用上限收據](https://github.com/Polalalabear/amidst/issues/981#issuecomment-7439901009)及[評分輸入收據](https://github.com/Polalalabear/amidst/issues/982#issuecomment-7439926582)。這些測試不需正式媒體、真人或付費模型。
 
-**12 月 6 日正式啟用收據。** [#990 隔離驗收](https://github.com/Polalalabear/amidst/issues/990#issuecomment-7441971393)記錄 24/24 正式 gate 與 14/14 附加檢查。 [#991 正式啟用與冒煙](https://github.com/Polalalabear/amidst/issues/991#issuecomment-7442244794)記錄使用者核准、D518 換版及正式無頭瀏覽器套件 21/21（含 G1）。 #955 真人計時沿用原固定候選。
+**12 月 6 日正式啟用收據。** [#990 隔離驗收](https://github.com/Polalalabear/amidst/issues/960#issuecomment-7452037396)記錄 24/24 正式 gate 與 14/14 附加檢查。 [#991 正式啟用與冒煙](https://github.com/Polalalabear/amidst/issues/998#issuecomment-7452892399)記錄使用者核准、D518 換版及正式無頭瀏覽器套件 21/21（含 G1）。 #955 真人計時沿用原固定候選。
 
 ### 其他已定位項目
 
