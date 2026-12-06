@@ -30,7 +30,7 @@ artifacts，不在那裡實作或切換 branch。
 
 固定 TaskContext、LocationRegistry、typed tools、summary/detail/media/replay references 與輸出邊界，禁止 Agent 掃描整個資料庫或 repository。本階段 **SYNTHETIC_ENGINEERING_ONLY / NO_EXTERNAL_MODEL_CALLS**。依 2026-10-11 指示，token 兜底已先實作圖形／label 前處理原型；外部 API 接線仍空白，未量測 token 減量或 RAG 精度。
 
-入口見 [Agent 檢索契約](../engineering/AGENT_RETRIEVAL_BOUNDARY.md) 與 [擴大工程續作 prompt](PHASE1_NEXT_CHAT_PROMPT.md)。可在同一 checkout 連續完成多個可執行 milestones，每段驗證、commit、普通 push 對應工程 branch；不為每段新增 worktree/clone/raw 副本。文件分類見 [導覽](../README.md)；正文按分類存放；必要的機器路徑與不可變核准文件見該頁說明。
+入口見 [Agent 檢索契約](../engineering/AGENT_RETRIEVAL_BOUNDARY.md) 與 [擴大工程續作 prompt](https://github.com/Polalalabear/amidst/blob/3d012ff9/docs/operations/PHASE1_NEXT_CHAT_PROMPT.md)。可在同一 checkout 連續完成多個可執行 milestones，每段驗證、commit、普通 push 對應工程 branch；不為每段新增 worktree/clone/raw 副本。文件分類見 [導覽](../README.md)；正文按分類存放；必要的機器路徑與不可變核准文件見該頁說明。
 
 工程閉環與原正式研究驗收並行。下方旧corridor／formal blockers属于历史来源恢复范围；独立新正式验收scope请按043bed2对应文档核对。
 
@@ -358,7 +358,7 @@ Ruff、mypy 與 source CLI strict mypy 全 PASS。執行指令見 [恢復後運�
 
 使用者已核准精確 corridor proposal，要求準備新對話，完成一個可重現 dataset、
 一份 benchmark 結果表、一個 Rerun 3D demo，綁定同一 frozen run。直接使用
-[下一對話 prompt](PHASE1_NEXT_CHAT_PROMPT.md)；完整實作起點、原因／解法與交付驗收見
+[下一對話 prompt](https://github.com/Polalalabear/amidst/blob/3d012ff9/docs/operations/PHASE1_NEXT_CHAT_PROMPT.md)；完整實作起點、原因／解法與交付驗收見
 [研究成果續作交接](PHASE1_RESEARCH_RELEASE_HANDOFF.md)。
 
 原 HR01–HR04 4/4 APPROVE 且 applied；獨立 reference MOVING/departure-DWELL policy

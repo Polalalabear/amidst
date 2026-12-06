@@ -172,3 +172,19 @@ def test_explicit_config_and_candidate_runner_share_one_context(qa, tmp_path, mo
 
     assert json.loads(marker.read_text()) == [9199, str(owned), "state"]
     assert config_module.serve_argument_parser().parse_args([]).port == 8785
+
+
+def test_shared_serve_parser_keeps_research_opt_in(qa):
+    parser = qa.serve_argument_parser()
+    assert parser.parse_args([]).research_evidence is None
+    args = parser.parse_args(["--research-evidence", "evidence", "--root-8cam", "source"])
+    assert (args.research_evidence, args.root_8cam) == (Path("evidence"), Path("source"))
+
+
+@pytest.mark.parametrize("extra", [[], ["--auto-root-8cam", "source"]])
+def test_qa_rejects_research_without_explicit_source_before_io(qa, tmp_path, extra, capsys):
+    with pytest.raises(SystemExit) as exc:
+        qa.main(["--state-parent", str(tmp_path), "serve", "--port", "0",
+                 "--research-evidence", "evidence", *extra])
+    assert exc.value.code == 2
+    assert "requires the explicit A4/B4 source" in capsys.readouterr().err
