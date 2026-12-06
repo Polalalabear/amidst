@@ -6,6 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
+from amidst import paths
+
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location("cx8", ROOT / "scripts/run_cx8_rule_tracking.py")
 cx8 = importlib.util.module_from_spec(spec)
@@ -147,3 +149,27 @@ def test_cli_rejects_output_inside_repo_before_reading_inputs():
             "--output", str(ROOT / "out.json")]
     with pytest.raises(SystemExit):
         cx8.main(args)
+
+
+def test_cli_writes_diagnostic_to_checkout_evidence(tmp_path, monkeypatch):
+    monkeypatch.setattr(paths, "PACKAGE_ROOT", tmp_path)
+    monkeypatch.delenv("AMIDST_ARTIFACTS", raising=False)
+    monkeypatch.setattr(cx8, "require_free_space", lambda _: None)
+    raw, binding = inputs([row()])
+    records, manifest = tmp_path / "records.jsonl", tmp_path / "manifest.json"
+    records.write_bytes(raw)
+    manifest.write_bytes(binding["manifest_bytes"])
+    params, selection = tmp_path / "params.json", tmp_path / "selection.json"
+    params.write_text(json.dumps(binding["parameter_set"]))
+    selection.write_text(json.dumps(binding["selected_target"]))
+    output = tmp_path / "local/evidence/cx8.json"
+
+    assert cx8.main([
+        "--repo", str(tmp_path), "--records", str(records), "--manifest", str(manifest),
+        "--manifest-sha256", binding["manifest_sha256"], "--run-id", "R",
+        "--scene-id", "SYN_SCENE", "--clock-id", "SYN_CLOCK",
+        "--rgb-index-sha256", "b" * 64, "--output", str(output),
+        "--parameters", str(params), "--parameters-sha256", cx8.digest(params.read_bytes()),
+        "--selection", str(selection), "--selection-sha256", cx8.digest(selection.read_bytes()),
+    ]) == 0
+    assert json.loads(output.read_text())["status"] == "AVAILABLE"

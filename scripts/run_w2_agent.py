@@ -3,9 +3,9 @@
 
   run_w2_agent.py scene                          # build + print scene context (hash, size); no network
   run_w2_agent.py dry-run [--k 2]                # estimate, no network
-  run_w2_agent.py call --group A|B|C --k 2       # PAID through ApiGuard (caller=w2_agent)
-  run_w2_agent.py cache --n 40 --n-state 15      # PAID: cache strategy comparison (none / prefix / state)
   run_w2_agent.py score                          # replay + GT scoring (offline and realtime), writes tables
+  run_w2_agent.py cache-report                   # report from recorded cache results, no network
+  The paid ``call`` and ``cache`` subcommands are suspended by D520 operating policy (see docs/operations/PAID_API_G7_20261120.md).
 
 Groups: A = images + scene context; B = scene context, no images (text only); C = images, no scene context. Rule = baseline.
 GT is read only through Event.body_of / gt_scoring_r004 on the scoring side. Run with the repo venv (Pillow). Outputs: LOCAL evidence dir.
@@ -30,7 +30,7 @@ sys.path.insert(0, str(REPO / 'scripts'))
 import run_vision_agent as rv  # noqa: E402  (events, frame paths, guard helpers)
 from amidst.evaluation import gt_scoring_r004 as sc  # noqa: E402
 from amidst.evaluation import vision_agent as va  # noqa: E402
-from amidst.paths import local_dir  # noqa: E402
+from amidst.paths import artifact_output_path  # noqa: E402
 from amidst.q1q5 import agent_service as ag  # noqa: E402
 from amidst.q1q5 import api_budget as ab  # noqa: E402
 from amidst.q1q5 import scene_context as sx  # noqa: E402
@@ -38,7 +38,7 @@ from amidst.q1q5.agent_providers import default_http_transport  # noqa: E402
 from amidst.q1q5.openai_gateway import PRICES  # noqa: E402
 
 DATE = os.environ.get('W2_AGENT_DATE', '20261120')
-OUT = local_dir() / f'evidence/w2-active-agent-{DATE}'
+OUT = artifact_output_path(f'w2-active-agent-{DATE}')
 MODEL = 'gpt-6.1-terra'
 RESPONSES_URL = 'https://api.openai.com/v1/responses'
 CALLER = 'w2_agent'
@@ -46,7 +46,7 @@ BUDGET_USD = 20.0
 STOP_USD = 12.0       # W2 stops here; total account stop is 40 (see brief)
 CACHED_READ_X, CACHE_WRITE_X = 0.05, 1.25     # docs (prompt-caching guide, 2026-11-20): GPT-6.1 Terra read 0.05x, 30m write 1.25x
 GRAPH_DIR = REPO / 'configs/q1q5/graphs/r004'
-CATALOG = sc.D / 'r004-cx7r-20261104-01a19f8b/bundle/safe_bundle/provenance/camera_catalog.json'
+CATALOG = sc.CATALOG_PATH
 GROUPS = {'A': dict(images=True, scene=True), 'B': dict(images=False, scene=True), 'C': dict(images=True, scene=False),
           'A2': dict(images=True, scene=True, two_stage=True), 'C2': dict(images=True, scene=False, two_stage=True)}
 
@@ -66,7 +66,7 @@ def scene_for(label, with_static=False):
 
 
 def all_detections(label):
-    d = sc.D / f'demo-owned-v1/data/indexes/{label}'
+    d = sc.index_dir(label)
     meta = json.load(open(d / 'detection_index.json'))
     out = {}
     for line in open(d / meta['records_ref']):
@@ -199,12 +199,13 @@ def make_transport(guard, est_tokens=9000):
 
 def guard():
     base = ab.GuardConfig.from_env()
-    probe = ab.ApiGuard(dataclasses.replace(base, enabled=True))
+    usage_dir = ab.research_usage_dir()
+    probe = ab.ApiGuard(dataclasses.replace(base, enabled=True), usage_dir=usage_dir)
     existing = sum(r['est_cost_usd'] for r in probe._rows() if isinstance(r.get('est_cost_usd'), (int, float)) and r.get('outcome') != 'DENIED')
     pr = {MODEL: {'input_usd_per_mtok': PRICES[MODEL][0], 'output_usd_per_mtok': PRICES[MODEL][1]}}
     cfg = dataclasses.replace(base, enabled=True, max_usd_total=existing + BUDGET_USD, max_usd_per_day=BUDGET_USD + 40, max_calls_per_day=30000,
                               max_calls_per_min=120, max_usd_per_call=0.08, max_tokens_per_call=40000, prices=pr)
-    return ab.ApiGuard(cfg), probe.ledger_path
+    return ab.ApiGuard(cfg, usage_dir=usage_dir), probe.ledger_path
 
 
 def spent(path):
@@ -228,14 +229,24 @@ def cmd_scene(args, ctxs):
 
 def cmd_dry(args, ctxs):
     in_mt, out_mt = PRICES[MODEL]
-    tot = 0
-    for g in GROUPS:
-        n = sum(len(decision_ticks(c.ev)) for c in ctxs.values())
-        tok = {'A': 9000, 'B': 3800, 'C': 7000}[g]
-        usd = n * args.k * (tok * 0.5 * in_mt + 150 * out_mt) / 1e6      # ~half of prompt cached after warm-up (assumption)
-        tot += usd
-        print(g, 'calls', n * args.k, 'est USD', round(usd, 2))
-    print('TOTAL est USD', round(tot, 2), '(rough, cached share assumed 50%)', {l: len(decision_ticks(c.ev)) for l, c in ctxs.items()})
+    ticks_by_event = {label: len(decision_ticks(ctx.ev)) for label, ctx in ctxs.items()}
+    planned_points = sum(ticks_by_event.values()) * args.k
+    prompt_tokens = {'A': 9000, 'B': 3800, 'C': 7000}
+    estimated_groups = []
+    subtotal_usd = 0.0
+    for group in GROUPS:
+        tokens = prompt_tokens.get(group)
+        if tokens is None:
+            print(group, 'decision points', planned_points, 'UNESTIMATED')
+            continue
+        # Retain the single-stage planning assumption of a 50% cached prompt share.
+        usd = planned_points * (tokens * 0.5 * in_mt + 150 * out_mt) / 1e6
+        subtotal_usd += usd
+        estimated_groups.append(group)
+        print(group, 'calls', planned_points, 'est USD', round(usd, 2))
+    print(f"ESTIMATED SUBTOTAL ({', '.join(estimated_groups)}) USD", round(subtotal_usd, 2),
+          '(rough, cached share assumed 50%)', ticks_by_event)
+    print('Planning estimate only. D520 paid subcommands remain suspended.')
 
 
 def run_points(tr, ctxs, group, k, workers, limit=0):

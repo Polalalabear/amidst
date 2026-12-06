@@ -3,7 +3,7 @@
 
   run_vision_agent.py dry-run  [--k 3] [--models terra,sol] [--arms vision,text]   # estimate only, no network, no key
   run_vision_agent.py oracle                                                       # perfect-agent upper bounds (GT, scoring side)
-  run_vision_agent.py call --model terra --arm vision --k 3 [--limit-ticks N]      # PAID, through ApiGuard (caller=vision_agent)
+  The paid ``call`` subcommand is suspended by D520 operating policy (see docs/operations/PAID_API_G7_20261120.md).
   run_vision_agent.py score                                                        # replay every answer table, both time modes
 
 GT is read only through ``gt_scoring_r004`` (scoring side and the oracle upper bound). The request builder never touches it:
@@ -27,11 +27,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / 'src'))
 sys.path.insert(0, str(REPO / 'scripts'))
-from amidst.paths import local_dir  # noqa: E402
+from amidst.paths import artifact_output_path, data_dir  # noqa: E402
 
-os.environ.setdefault('AMIDST_DEMO_HOME', str(local_dir() / 'data/demo-owned-v1'))
-# the shared ApiGuard ledger lives in the pinned folder's local/, not in the scratchpad clone
-os.environ.setdefault('AMIDST_API_USAGE_DIR', str(local_dir() / 'evidence/api-usage'))
+os.environ.setdefault('AMIDST_DEMO_HOME', str(data_dir('demo-owned-v1')))
 from amidst.evaluation import gt_scoring_r004 as sc  # noqa: E402
 from amidst.evaluation import vision_agent as va  # noqa: E402
 from amidst.q1q5 import api_budget as ab  # noqa: E402
@@ -42,8 +40,8 @@ from amidst.q1q5.openai_gateway import PRICES  # noqa: E402
 from amidst.q1q5.scene_graphs import load_scene_graphs  # noqa: E402
 
 DATE = os.environ.get('VISION_AGENT_DATE', '20261120')
-OUT = local_dir() / f'evidence/vision-agent-{DATE}'
-MEDIA = local_dir() / 'data/r004-cx7r-20261104-01a19f8b'
+OUT = artifact_output_path(f'vision-agent-{DATE}')
+MEDIA = data_dir('r004-cx7r-20261104-01a19f8b')
 API = {'terra': 'gpt-6.1-terra', 'sol': 'gpt-6.1-sol'}
 LABELS = {'ctrl-lcorr-s1-a4-5fps-v1-r004-d124-v1': 'A4-1', 'ctrl-lcorr-s1-b4-5fps-v1-r004-d124-v1': 'B4-1'}
 BUDGET_USD = 50.0
@@ -79,7 +77,7 @@ class Event:
     def __init__(self, label, run_id, tracks, dur, transitions, params):
         self.label, self.dur, self.transitions = label, dur, transitions
         self.cams = sorted(sc.cams_of(label))
-        d = sc.D / f'demo-owned-v1/data/indexes/{label}'
+        d = sc.index_dir(label)
         meta = json.load(open(d / 'detection_index.json'))
         records = [json.loads(line) for line in open(d / meta['records_ref'])]
         self.index = va.build_index(records)
@@ -227,11 +225,12 @@ def ledger_spent(path):
 
 def make_guard():
     base = ab.GuardConfig.from_env()
-    probe = ab.ApiGuard(dataclasses.replace(base, enabled=True))
+    usage_dir = ab.research_usage_dir()
+    probe = ab.ApiGuard(dataclasses.replace(base, enabled=True), usage_dir=usage_dir)
     existing = sum(r['est_cost_usd'] for r in probe._rows() if isinstance(r.get('est_cost_usd'), (int, float)) and r.get('outcome') != 'DENIED')
     cfg = dataclasses.replace(base, enabled=True, max_usd_total=existing + BUDGET_USD, max_usd_per_day=BUDGET_USD,
                               max_calls_per_day=6000, max_calls_per_min=120, max_usd_per_call=0.05, max_tokens_per_call=20000, prices=prices())
-    return ab.ApiGuard(cfg), probe.ledger_path
+    return ab.ApiGuard(cfg, usage_dir=usage_dir), probe.ledger_path
 
 
 def post(api_model, content, timeout_s=60):
