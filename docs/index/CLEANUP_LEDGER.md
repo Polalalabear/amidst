@@ -5,26 +5,26 @@
 > - **怎麼用**：找舊路徑看 §1（對照表）；查做過什麼看 §2（執行紀錄）；查還沒做的看 §3（目前盤點）和 §4（待辦）。
 > - **怎麼寫**：每次整理做完，在 §2 最上面加一列，寫日期、決策、PR／commit、做了什麼、證據。搬移或刪除了路徑，同時在 §1 補對照。盤點結果更新到 §3，做掉的待辦從 §4 移到 §2。只追加、不改寫舊列；舊列有錯，在後面補一列「更正」。
 > - **規則**：刪除分支、檔案或資產都要使用者明確授權，並由使用者在自己的終端機執行（AGENTS.md）；存有證據的分支保留；有 authority pin 的檔案不搬，必要時重新登記 pin。
-> - 2026-11-27 以前的檢索紀錄 [`SWEEP_D319_PASS1_20261119.md`](SWEEP_D319_PASS1_20261119.md) 保留原樣，結果摘要列在 §2。
+> - 2026-11-27 以前的檢索紀錄 [`SWEEP_D319_PASS1_20261119.md`](https://github.com/Polalalabear/amidst/blob/5800c020be374516182b4aa99a6d8e985ccabf6b/docs/index/SWEEP_D319_PASS1_20261119.md) 保留原樣，結果摘要列在 §2。
 
 ## 1. 路徑對照（舊位置 → 現在位置）
 
 | 舊路徑 | 現在位置 | 動作 | 依據 |
 | --- | --- | --- | --- |
-| `docs/agents/COORDINATOR_HANDOFF_<日期>.md`（20261025、20261026、20261115、20261116、20261117、20261118、20261122、20261123、20261123b、20261123c、20261124、20261124b、20261126、20261127，共 14 份） | [`docs/history/COORDINATOR_HANDOFFS_20261025_20261127.md`](../history/COORDINATOR_HANDOFFS_20261025_20261127.md) 的 `#h<日期>` 段落（全文） | 合併後刪除原檔 | D408，[#757](https://github.com/Polalalabear/amidst/pull/757) `ba7f74f6` |
+| `docs/agents/COORDINATOR_HANDOFF_<日期>.md`（20261025、20261026、20261115、20261116、20261117、20261118、20261122、20261123、20261123b、20261123c、20261124、20261124b、20261126、20261127，共 14 份） | [`docs/history/COORDINATOR_HANDOFFS_20261025_20261127.md`](https://github.com/Polalalabear/amidst/blob/5800c020be374516182b4aa99a6d8e985ccabf6b/docs/history/COORDINATOR_HANDOFFS_20261025_20261127.md) 的 `#h<日期>` 段落（全文） | 合併後刪除原檔 | D408，[#757](https://github.com/Polalalabear/amidst/pull/757) `ba7f74f6` |
 | `docs/agents/COORDINATOR_HANDOFF_20261027.md` | 原位（authority pin A5），只把連到 10-25、10-26 的連結改指向合併文件，pin 已重新登記 | 更新 | D408，#757 |
 | `docs/agents/{OFFICE_DEMO_MVP,OFFICE_DEMO_PLAN_20261101,OFFICE_DEMO_SCRIPT,OFFICE_DEMO_TASKS,K1_BLOCKERS_DECISION_20261016}.md` | `docs/archive/office/` 同名 | 搬移 | D408，#757 |
 | `screenshots/d128_w_a5_*.png`（3 張） | `docs/history/screenshots/` 同名 | 搬移 | D408，#757 |
-| `docs/index/CODE_DOC_MAP.md` §3（其他套件）、§4（D319 處理結果） | [`docs/index/CODE_DOC_MAP_INACTIVE.md`](CODE_DOC_MAP_INACTIVE.md) | 拆出 | D408，#757 |
+| `docs/index/CODE_DOC_MAP.md` §3（其他套件）、§4（D319 處理結果） | [`docs/index/CODE_DOC_MAP_INACTIVE.md`](https://github.com/Polalalabear/amidst/blob/5800c020be374516182b4aa99a6d8e985ccabf6b/docs/index/CODE_DOC_MAP_INACTIVE.md) | 拆出 | D408，#757 |
 | `local/` 下 D394 清單的項目（uv 快取、pytest 暫存、PR 預覽 checkout、e3 preflight v1／v2、D115 原始 run、r004 八鏡頭原始 PNG、第一版 baseline 原錄製、demo-owned 舊驗證截圖、D133 proxy、P1 clean-room、office-canonical、舊 PR／relock 證據） | **已永久刪除**，文件裡引用的 SHA 收據已經核對不到原檔 | 刪除 | D394；清單 LOCAL `local/evidence/local-necessity-20261127/`（`SHA256SUMS` 的 SHA-256 `fcf339190c5de70eabd97624e482cf41df22f039f7357f54c0c700c1b4b18fd2`），腳本 `local/evidence/delete-20261127/delete.sh`（SHA-256 `e835eac9…6dfe`） |
 | `docs/operations/{CLAUDE_INITIAL_HANDOFF,D131_459_MAC_CORE_PREVIEW,D131_464_LOCAL_REVIEW_PAGE,D139_CLASS_COUNTS_AND_REVIEW_20261108,DEMO_UI_F_LIVE_TRACKING_20261102,FEAT5_UIF_INTEGRATION_20261103,FEAT6_RESPONSE_V2_INTEGRATION_20261102,PR487_REVIEW_FIXES_20261108,TEAM_EVAL_PACK_20261102,UI05_P1_SCOPE_DIAGNOSIS_20261102}.md`＋`{DEMO_UI_F_BROWSER_COMPOSITION_20261102,UI05_P1_SCOPE_AUDIT_20261102}.json`（10 md＋2 json） | `docs/archive/operations/` 同名 | 搬移 | D448，#843 |
 | `docs/engineering/{CONTROLLED_SCENE_BACKEND_BATCH2_20261020,CONTROLLED_SCENE_BACKEND_FIRST_BATCH_20261018,WORKBENCH_AUDITORIUM_DISPLAY_REPAIR,WORKBENCH_OFFICE_DEMO_VISUAL_ACCEPTANCE}.md`（4 份） | `docs/archive/engineering/` 同名 | 搬移 | D448，#843 |
-| `local/evidence/` 149 項、`local/data/demo-owned-v1/models/ollama/`、`~/amidst-scratchpads/` | 已刪（約 5.0 GiB）；逐項清單與理由見 [`LOCAL_DELETION_RECORD_20261130.md`](LOCAL_DELETION_RECORD_20261130.md) | 刪除 | D448 |
-| `docs/operations/{DEMO_8785_PIN_85bdf6ce_20261129,DEMO_8785_RESTART_20261129,DEMO_PIN_GATE_D422_20261129,AC1_AC8_PIN_5727FC9A_20261127,DEMO_8785_UPDATE_PLAN_20261115,DEMO_8785_UPDATE_PLAN_20261117,GATE_PIN_20261124}.md`＋`demo_update_20261117/receipt.json`（7 md＋1 json） | `docs/archive/operations/` 同名；現行紀錄改為 [`DEMO_8785_PIN.md`](../operations/DEMO_8785_PIN.md)；逐項見 [`ARCHIVE_20261027.md`](../archive/ARCHIVE_20261027.md) §9 | 搬移 | [#849](https://github.com/Polalalabear/amidst/issues/849) |
-| `docs/operations/{LOCAL_FOLDER_FINALIZE_20261115,DEMO_RUNBOOK_20261104}.md`（2 份） | `docs/archive/operations/` 同名；見 [`ARCHIVE_20261027.md`](../archive/ARCHIVE_20261027.md) §10 | 搬移 | D453，[#847](https://github.com/Polalalabear/amidst/issues/847) |
+| `local/evidence/` 149 項、`local/data/demo-owned-v1/models/ollama/`、`~/amidst-scratchpads/` | 已刪（約 5.0 GiB）；逐項清單（文件 SHA-256 `2d1282321902d8f8f8bd2fb38b8e53fc8326e2a63bbb6270bc6eaeb61230dd96`）與理由見 [`LOCAL_DELETION_RECORD_20261130.md`](https://github.com/Polalalabear/amidst/blob/5800c020be374516182b4aa99a6d8e985ccabf6b/docs/index/LOCAL_DELETION_RECORD_20261130.md) | 刪除 | D448 |
+| `docs/operations/{DEMO_8785_PIN_85bdf6ce_20261129,DEMO_8785_RESTART_20261129,DEMO_PIN_GATE_D422_20261129,AC1_AC8_PIN_5727FC9A_20261127,DEMO_8785_UPDATE_PLAN_20261115,DEMO_8785_UPDATE_PLAN_20261117,GATE_PIN_20261124}.md`＋`demo_update_20261117/receipt.json`（7 md＋1 json） | `docs/archive/operations/` 同名；現行紀錄改為 [`DEMO_8785_PIN.md`](../operations/DEMO_8785_PIN.md)；逐項見 [`ARCHIVE_20261027.md`](https://github.com/Polalalabear/amidst/blob/5800c020be374516182b4aa99a6d8e985ccabf6b/docs/archive/ARCHIVE_20261027.md) §9 | 搬移 | [#849](https://github.com/Polalalabear/amidst/issues/849) |
+| `docs/operations/{LOCAL_FOLDER_FINALIZE_20261115,DEMO_RUNBOOK_20261104}.md`（2 份） | `docs/archive/operations/` 同名；見 [`ARCHIVE_20261027.md`](https://github.com/Polalalabear/amidst/blob/5800c020be374516182b4aa99a6d8e985ccabf6b/docs/archive/ARCHIVE_20261027.md) §10 | 搬移 | D453，[#847](https://github.com/Polalalabear/amidst/issues/847) |
 | `local/evidence/tracker-open-vlm-full-20261205/colab_outputs/qwen25vl_full_outputs.zip`（原 HTTP 404 回件） | 同一 `colab_outputs` 下的 `failed/qwen25vl_full_outputs.zip`，原檔名現放成功全量回件 | 保留原回件並校正入口 | [#995](https://github.com/Polalalabear/amidst/issues/995)，舊檔 SHA-256 `8388985bd7597a71823b0cfc5dfa0cedcf816fb8ef65170eb26af5e72de634b0`，兩版見 §3.9 |
 
-D91 時期（2026-10-27）的封存是**原地加檔頭、不搬**，清單在 [`docs/archive/ARCHIVE_20261027.md`](../archive/ARCHIVE_20261027.md) §1–§6；D408 的搬移也記在同一份的 §7。
+D91 時期（2026-10-27）的封存是**原地加檔頭、不搬**，清單在 [`docs/archive/ARCHIVE_20261027.md`](https://github.com/Polalalabear/amidst/blob/5800c020be374516182b4aa99a6d8e985ccabf6b/docs/archive/ARCHIVE_20261027.md) §1–§6；D408 的搬移也記在同一份的 §7。
 
 ## 2. 執行紀錄（新的在上）
 
@@ -37,7 +37,7 @@ D91 時期（2026-10-27）的封存是**原地加檔頭、不搬**，清單在 [
 | 2026-11-30 | D453、D454 | [#847](https://github.com/Polalalabear/amidst/issues/847) 的收尾 PR（`claude/feat-demo-pin-tidy`） | 搬移＋更新 | 8785 換 pin 到 `f382d9ba`（D454，gate `local/evidence/gate-pin-20261130-f382d9ba/`，`RESULT.txt` SHA-256 `77c91874c30f34fae2e46e7affbdfb3ed50e7b6efe62a2b7771608897258ab52`）；舊 pin 檔備份 `local/demo-pin.85bdf6ce.bak.json`（SHA-256 `e9634938b1cdfe8d892aa3a6176afee2f2fe3b98f21aef291ea4cdc56c370617`）。再封存 2 份舊操作文件（沒有刪除）。上一次 gate `gate-pin-20261129-85bdf6ce` 保留 |
 | 2026-11-30 | 使用者 2026-11-30 同意（#849） | [#849](https://github.com/Polalalabear/amidst/issues/849) 的 PR（`claude/feat-demo-pin-tidy`） | 新增＋搬移＋更新 | 換 pin gate 腳本化（`scripts/demo_gate.py`、`configs/demo_gate_v1.json`、`tests/operations/test_demo_gate.py`）；8785 pin 紀錄併為一份 [`DEMO_8785_PIN.md`](../operations/DEMO_8785_PIN.md)；7 份逐次收據＋1 json 搬到 `docs/archive/operations/`（沒有刪除）；`DEMO_INDEX.md`、`RED_B1_DEMO_20261129.md`、`LOCAL_LAYOUT_D171.md` 改連到該檔 |
 | 2026-11-30 | D448 後續更正（協調者派工） | [#734](https://github.com/Polalalabear/amidst/issues/734) 後續 PR（`claude/feat-report-sync`） | 更新 | `LOCAL_DELETION_RECORD_20261130.md` §3.5 補記 E3 GT 被 E8 重評依賴與重建檔（沒有刪除或搬移任何檔案）；`Q1Q5_PROGRESS.md` 補列 #839–#851 |
-| 2026-11-30 | D448（使用者指示：大整理） | [#843](https://github.com/Polalalabear/amidst/issues/843) 的 PR（`claude/feat-repo-tidy`） | 刪除（LOCAL，協調對話已執行）＋搬移＋更新 | 刪除紀錄文件 [`LOCAL_DELETION_RECORD_20261130.md`](LOCAL_DELETION_RECORD_20261130.md)（約 5.0 GiB）；`check_demo_dependencies.py` 對已刪 ollama 模型記 `SKIPPED_NOT_EXECUTED`；`configs/reproduce/artifact_manifest_v1.json` 標 e3 兩包與 neon-datapack 已刪；搬 14 份已封存文件到 `docs/archive/{operations,engineering}/`；索引（README、CODE_DOC_MAP、DEMO_INDEX）以程式碼重查，核對 commit 見各檔頭。刪除候選表見 PR 描述（等使用者看過才合併） |
+| 2026-11-30 | D448（使用者指示：大整理） | [#843](https://github.com/Polalalabear/amidst/issues/843) 的 PR（`claude/feat-repo-tidy`） | 刪除（LOCAL，協調對話已執行）＋搬移＋更新 | 刪除紀錄文件 [`LOCAL_DELETION_RECORD_20261130.md`](https://github.com/Polalalabear/amidst/blob/5800c020be374516182b4aa99a6d8e985ccabf6b/docs/index/LOCAL_DELETION_RECORD_20261130.md)（約 5.0 GiB）；`check_demo_dependencies.py` 對已刪 ollama 模型記 `SKIPPED_NOT_EXECUTED`；`configs/reproduce/artifact_manifest_v1.json` 標 e3 兩包與 neon-datapack 已刪；搬 14 份已封存文件到 `docs/archive/{operations,engineering}/`；索引（README、CODE_DOC_MAP、DEMO_INDEX）以程式碼重查，核對 commit 見各檔頭。刪除候選表見 PR 描述（等使用者看過才合併） |
 | 2026-11-28 | D409、D420 | [#799](https://github.com/Polalalabear/amidst/issues/799) 的 Draft PR | 唯讀盤點 | §3.7 記錄文件、程式碼、本機資產與針對性測試。264 項資產，18 個初步候選尚待用途核對，5,650,440,038 邏輯 bytes 同內容副本。 |
 | 2026-11-27 | D411 | [#764](https://github.com/Polalalabear/amidst/pull/764) `c96196cb`；本總帳 PR `claude/docs-ledger-progress-d411` | 新增＋更新 | #720 換 pin 後 AC1–AC8（子 session ac720-acceptance，Sonnet，零付費、無頭）：AC8 通過、AC6 未通過、AC5 RULE_ONLY 通過（Agent 未驗證）、其餘部分通過；紀錄 `docs/operations/AC1_AC8_PIN_5727FC9A_20261127.md`，LOCAL `local/evidence/ac-720-20261127/`（`SHA256SUMS` SHA-256 `5e53b7d9171764f7c59a75af5a3e1b0a770bf84fc5e67bbb01f7102c3e5ebb04`）。#720 關閉；後續 issue #770（AC2 絕對時鐘解析）、#771（AC3／AC4 目標框）、#772（AC6 審核面板）、#773（AC7 B-05 hash）。#93 本文：8785 收尾、LIVE 第二段、est_xy＋8CAM 三列改寫，新增 #762、#770–#773 五列 |
 | 2026-11-27 | D411 | [#761](https://github.com/Polalalabear/amidst/pull/761) `16a35980` | 更新 | #633 tokens 鏡像部分退役：`ab_flow.test.mjs`、`ab_menu.test.mjs`、`n6_ceiling_compare.mjs` 改讀正本 `frontend/workbench-v2/tokens.css`；鏡像 `frontend/live-mode/src/tokens.css` **保留**，因為 E3 凍結錄製器 `scripts/evaluation/e3_cases/record.mjs` 從 `frontend/live-mode/src/` 讀它，而 `record.mjs` 的 SHA 釘在 `configs/evaluation/e3_reappearances_v1.json`；`tokens-css-mirror.test.mjs` 改寫理由並加來源檢查。要刪鏡像，得等 E3 凍結解除或重新登記。#633 關閉 |
@@ -231,7 +231,7 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 
 **本批已結案。** 使用者回報已清理。逐路徑核對下表 8 個副本（下載 5、診斷 3）及 3 個工作目錄均已離開原位，8 組保留檔 SHA-256 全部相符。僅計列出的 clone 子目錄，父目錄內的證據仍保留。未量測實際回收空間。與 D521 分批記帳。
 
-| 可處理的副本 | 保留的位置（每項 1 檔） | 副本 bytes | 兩份共用 SHA-256 |
+| 已移除的副本 | 保留的位置（每項 1 檔） | 副本 bytes | 兩份共用 SHA-256 |
 | --- | --- | ---: | --- |
 | 下載資料夾的 `vega_full_outputs.zip` | `local/evidence/tracker-open-vlm-full-20261205/colab_outputs/vega_full_outputs.zip` | 55,117 | `e46230021d28b6bd78f33d9160ed54c572c920246773e2c42111bf16e595b8bd` |
 | 下載資料夾的 `propb_160_colab_outputs.zip` | `local/evidence/tracker-propb-colab-pack-20261205/colab_outputs/propb_160_colab_outputs.zip` | 10,709 | `3946777f9edee55cc8a0688c315e4d04a27f491f7324127467fb2ec565fc3491` |
@@ -267,9 +267,11 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 - #973：本機 owner 確認後更新 `local/README.md` 的失效清冊引用，指到 §3.8 的分區、path map、重現清單和證據索引。若發現真正 LOCAL-only 交接，只把可公開的操作說明交回原受版控文件。
 - #973：現行導讀補 E8 原匯出與 E6 缺席證據的可得性，保留原 hash；找到同來源且核對 SHA 後再更新可重建狀態。
 
-### 4.1 #977 退役候選（2026-12-05 暫停，12-06 待 Claude 確認）
+### 4.1 #977 退役候選（審查前快照，已結案）
 
-待確認期間不刪除、不搬移。過時的一次性交接和工具日後有需要可重寫；現行主線、重要研究、原始來源和唯一收據保留。有執行依賴的產物先解耦並確認可重現，才評估冗餘副本。兩個 tracked 項目目前皆在 `main ecf6caf1` 與本 Draft；合計 42,262 Git blob bytes。LOCAL 共 11 個候選，合計 195,571,712 B（186.51 MiB）inode 配置量，未計入親目錄，APFS 實際可回收空間仍為 `UNKNOWN`。
+以下保留原判定依據。13 項均已依 D521 處理，實際去向見 §9。後續 #995 另見 §3.9。
+
+待確認期間不刪除、不搬移。過時的一次性交接和工具日後有需要可重寫；現行主線、重要研究、原始來源和唯一收據保留。有執行依賴的產物先解耦並確認可重現，才評估冗餘副本。兩個 tracked 項目當時皆在 `main ecf6caf1` 與本 Draft；合計 42,262 Git blob bytes。LOCAL 共 11 個候選，合計 195,571,712 B（186.51 MiB）inode 配置量，未計入親目錄，APFS 實際可回收空間仍為 `UNKNOWN`。
 
 | 候選 | 大小 | 供 Claude 核對 |
 | --- | ---: | --- |
@@ -285,15 +287,17 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 - T5 的 `event-regression.json`、`seed-and-openai-regression.json`、`q5-display-confirmation-regression.json`，與 #958 固定結果逐位元一致。
 - T5 的 `openai-951-deps/`，三個測試副本對到提交 `7451957d`、`7df2325f`、`629533e1`。同層 `openai-951-rows.json`（12,874,514 B）有重現依賴，保留。
 
-本輪已刪 0 項。12-06 由 Claude 逐項核對當時的 main／相關 Draft、權威／manifest、現行入口和歷史引用，回報「退役、保留或待證」與理由。LOCAL 候選還要取得各 owner 交接，重查程序、開檔、硬連結與下游 alternates；clone 項目只審其子目錄；其餘九項仍須逐件確認。任何後續動作需等使用者確認；核准退役才記實際最後含檔提交。#975 的固定簡報入口已檢查，四個候選均無直接引用。
+初次盤點時已刪 0 項。12-06 由 Claude 逐項核對當時的 main／相關 Draft、權威／manifest、現行入口和歷史引用，回報「退役、保留或待證」與理由。LOCAL 候選還要取得各 owner 交接，重查程序、開檔、硬連結與下游 alternates；clone 項目只審其子目錄；其餘九項仍須逐件確認。任何後續動作需等使用者確認；核准退役才記實際最後含檔提交。#975 的固定簡報入口已檢查，四個候選均無直接引用。
 
 ## 5. 2026-11-29 清理與 LOCAL 變動（D441）
 
+表中保留當時去向。E8 包的完整雜湊分別取自[重現文件](../operations/E8_REPRO_20261128.md)與[結果 JSON](../../report/data/e8_vega_results.json)，本次未重新下載。上傳收據檔本身的 SHA-256 為 `7aae7f235bf052a72f56609c28defeeca6cc4c4d4dee8dc42dc65686e6eafae4`。
+
 | 項目 | 處置 | 位置或路徑（相對） | 大小／檔案數 | SHA-256 | 可否重建 |
 | --- | --- | --- | --- | --- | --- |
-| E8 Colab 包 `e8-colab-pack.zip` | 上傳私人 Google Drive，本機副本已刪除 | 收據 `local/evidence/DRIVE_UPLOAD_20261129.txt`、對應 `.sha256` | UNKNOWN | `6c20eae3…`（完整值見收據） | 可由 `local/evidence` 內的產生流程重建（UNKNOWN，待確認） |
-| E8 Vega 包 `e8-vega-pack.zip` | 上傳私人 Google Drive，本機副本已刪除 | 收據 `local/evidence/DRIVE_UPLOAD_20261129.txt` | UNKNOWN | `845ab62f…`（與 E8b Qwen 包逐位元相同） | 同上（UNKNOWN） |
-| E7 Colab 包資料夾 `e7-colab-pack-20261127` | 上傳私人 Google Drive，本機副本已刪除；`pack/` 與 `mac_index.json` 保留 | 收據 `local/evidence/e7-colab-pack-20261127.SHA256SUMS` | 4,255 個檔 | 見 SHA256SUMS 檔 | 可由 `pack/` 與 `mac_index.json` 重建（UNKNOWN，未驗證） |
+| E8 Colab 包 `e8-colab-pack.zip` | 上傳私人 Google Drive，本機副本已刪除 | 收據 `local/evidence/DRIVE_UPLOAD_20261129.txt`、對應 `.sha256` | UNKNOWN | `6c20eae367b2abeb2597d37b3315666870e1255cfef66eb30e95a3d7fc69e8f6` | 可由 `local/evidence` 內的產生流程重建（UNKNOWN，待確認） |
+| E8 Vega 包 `e8-vega-pack.zip` | 上傳私人 Google Drive，本機副本已刪除 | 收據 `local/evidence/DRIVE_UPLOAD_20261129.txt` | UNKNOWN | `845ab62fa2bb905eab7f417521178d711679a08fc91272a8cbfd840229f7375a`（與 E8b Qwen 包逐位元相同） | 同上（UNKNOWN） |
+| E7 Colab 包資料夾 `e7-colab-pack-20261127` | 上傳私人 Google Drive，本機副本已刪除；`pack/` 與 `mac_index.json` 保留 | 原收據 `local/evidence/e7-colab-pack-20261127.SHA256SUMS` 已列入 [D448 刪除紀錄](https://github.com/Polalalabear/amidst/blob/5800c020be374516182b4aa99a6d8e985ccabf6b/docs/index/LOCAL_DELETION_RECORD_20261130.md#L219) | 當時 4,255 個檔 | 原收據雜湊 UNKNOWN。刪除紀錄文件 SHA-256 `2d1282321902d8f8f8bd2fb38b8e53fc8326e2a63bbb6270bc6eaeb61230dd96` | 能否由 `pack/` 與 `mac_index.json` 重建仍待驗證 |
 | 已結束 session 的 scratchpad clone | 刪除（各 HEAD 已確認在 GitHub 上） | 不入庫（非 repo 內容） | UNKNOWN | — | 可由 GitHub 重新 clone |
 | e8 clone 未提交的 notebook 改動 | 存成 patch 後保留 | `local/archive/cleanup-20261129/e8-clone-4ba20a8c-notebook.patch` | 1 檔 | `574f0186ed038a088a5af2c8cde123b540e317b0a96683bb199c98ccbd336204` | 可由 patch 套用重建 |
 | `~/Library/Caches` 系統快取 | 清除（使用者授權） | 不入庫（系統快取） | 約 2 GiB | — | 系統快取，可重建 |

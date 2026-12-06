@@ -91,7 +91,7 @@ scripts/setup_env.sh            # 建立 .venv，照鎖定檔安裝 Python 與 n
 AMIDST_REQUIRE_IMPL=1 node --test frontend/workbench-v2/*.test.mjs frontend/event-viewer/*.test.mjs
 ```
 
-**跑 workbench-v2 demo。** clone 只含程式、設定與文件。渲染畫面、模型權重、偵測索引放在本機的自有資料夾（預設 `local/data/demo-owned-v1`，已被 `.gitignore`；可用 `AMIDST_DEMO_HOME` 改位置），不在 repository，所以單靠 clone 不能重現 demo。資料夾備妥後：
+**跑 workbench-v2 demo。** clone 只含程式、設定與文件。渲染畫面、模型權重與偵測索引另存於 Git 忽略的本機目錄。預設位置為 `local/data/demo-owned-v1`，可用 `AMIDST_DEMO_HOME` 指定。目錄內容依安裝而異，單一雜湊不適用，重現時請核對各項素材的收據。資料夾備妥後：
 
 ```bash
 export AMIDST_DEMO_HOME="${AMIDST_DEMO_HOME:-$PWD/local/data/demo-owned-v1}"
@@ -173,7 +173,7 @@ scripts/setup_env.sh
 .venv/bin/pytest tests/q1q5
 ```
 
-A clone has code, configuration and documents only. Rendered frames, weights and the detection index live in a git-ignored local folder (default `local/data/demo-owned-v1`, overridable with `AMIDST_DEMO_HOME`), so a clone alone cannot run the demo. With that folder in place, run `scripts/setup_owned_demo.py` once as shown in the Chinese section, then `./launchers/start_445_demo.command --port 8785` and open `http://localhost:8785/workbench-v2/`. Only macOS (darwin-arm64) has been verified.
+A clone has code, configuration and documents only. Rendered frames, weights and the detection index live in a Git-ignored directory. Set `AMIDST_DEMO_HOME` to override the default `local/data/demo-owned-v1`. Contents vary by installation, so a single directory hash is not applicable. Verify each asset against its receipt. With that folder in place, run `scripts/setup_owned_demo.py` once as shown in the Chinese section, then `./launchers/start_445_demo.command --port 8785` and open `http://localhost:8785/workbench-v2/`. Only macOS (darwin-arm64) has been verified.
 
 ### Where to look
 
