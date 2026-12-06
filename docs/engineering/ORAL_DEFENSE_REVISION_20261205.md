@@ -28,7 +28,8 @@
 ### P03 · 35 秒 · 01:25｜追蹤評分分開計可見時段與盲區
 
 - 舊 P6。用八鏡牆 `shot_eight_cameras.jpg` 和一條等比例時間帶「可見 5,450 格」「盲區 1,608 格」，共 7,058 格，每格 0.2 秒，28 段、16 家族。可見帶標跟對／錯人（含錯鏡）／失聯，盲區標誤鎖。圖例註跟對率以可見格、盲區誤鎖率以盲區格、全片錯鎖率以全片格為分母。片角 `UNCONFIRMED`。
-- 台詞「研究主表共有 28 段。目標可見時，我們看系統跟對、跟錯，或沒有顯示。所有鏡頭都看不到時，另算誤鎖。把兩種錯鎖加起來、除以全片格數，就是全片錯鎖率。輸出保留來源，人物身分仍未確認。」 [固定評分分母](https://github.com/Polalalabear/amidst/blob/7451957da8e5d8ae8da768c223af41a3acff1718/docs/engineering/OPENAI_FULL_950.md)
+- 圖旁加一句「劇本指定目標 T → 模擬記錄逐格可見鏡頭與身體框 → 先凍結追蹤輸出，再由獨立評分器對答案」。GT 只連向評分器。
+- 台詞「劇本先指定要追誰。模擬器記下那個人每一刻在哪裡、哪些鏡頭看得到；追蹤器看不到這份答案。我們先固定追蹤輸出，再每 0.2 秒對一次鏡頭和框。跟對率只除以目標可見的格數；全片錯鎖率把可見時跟錯和盲區誤鎖加起來，除以全部格數。」 [固定評分分母](https://github.com/Polalalabear/amidst/blob/7451957da8e5d8ae8da768c223af41a3acff1718/docs/engineering/OPENAI_FULL_950.md) · [可見性與評分專用資料](../evaluation/E3_PREREGISTRATION_20261122.md#52-只能用於評分推論端不得讀取或-import)
 
 ### P04 · 10 秒 · 01:35｜價值一｜從一句話查詢到原始影格
 
@@ -113,6 +114,12 @@
 | A10 | #935 新頁，用 #945 第二張圖 | `fig_vlm_4way_calibration.svg`，標歷史 160 同題、Colab L4。OpenAI 的 0.0% 是高信心非目標誤判，舊 Qwen 47.5%／Vega 100% 是原始類別。兩者用不同標示，避免共用一個誤判率圖例。全量 #951 與 #946 另分面。Qwen T4 1,792 對的校準＋DT 回放為跟對 78.50%、全片錯鎖 9.51%。與 B1 的差值區間均含零，盲區誤鎖差 −19.96 pp（95% CI [−25.29, −3.77]）。另標 #940 歷史延遲縮放的 B1 75.34%／17.53% → 79.03%／9.63%。固定證據見 [#946 Qwen 全量 JSON](https://github.com/Polalalabear/amidst/blob/142d060479552c60c29b5e8a0e2dc187a031b46a/report/tracker/data/calibrated-open-vlm-qwen25vl/summary.json)。實測 OSNet 為 Mac M3 CPU p50 90.9／238.8 ms（單／三候選），Vega 全量為 Tesla T4。 [#940 延遲縮放](https://github.com/Polalalabear/amidst/pull/940) · [原圖](https://github.com/Polalalabear/amidst/blob/23b823f219c20607d4cfa682b069f451d3f77872/report/figures/fig_vlm_4way_calibration.svg) · [同題 160 對](https://github.com/Polalalabear/amidst/blob/3b7359095175902b8d43007ef0404dd0abb443f8/docs/evaluation/PROPB_COLAB_160_HEAD_TO_HEAD_20261205.md) · [#951](https://github.com/Polalalabear/amidst/pull/951) |
 | A11 | 舊 A8、A9、P3 | 技術角色、種子、Oracle、硬上限的問答。現成方法一行列偵測 RT-DETR、外觀 OSNet、追蹤資料關聯與近未來平滑。成熟 MTMC 系統仍待同題端到端對照。 [原問答 #915](https://github.com/Polalalabear/amidst/blob/24af58181ba08b25c177e97999228298b1c08231/docs/agents/ORAL_DEFENSE_QA_20261205.md) · [本稿起追校正](#種子失聯與上界可直接朗讀) |
 | A12 | 舊 A10、P8 | #963 候選 B4 跟看與 E6-S03 同一來源三種重播入口分列。研究片 150 個 0.2 秒格，共用 1,200 影格索引。分列 D518 的正式 8785／B1 `RULE_ONLY` 與無頭瀏覽器套件 21/21（含 G1）、#990 `9031c2cc` 隔離 gate 24/24 加附加檢查 14/14、#955 `f8381a10` 固定計時及 LIVE A/B `PARTIAL`。#955 真人用時、首正順位和漏查仍待量測。再放 D79 正式窗、真值隔離、來源時間與 API 牆鐘。 [#963](https://github.com/Polalalabear/amidst/pull/963) · [D79](../evaluation/Q5_DECISION_WINDOW_D79.md) · [D518 正式冒煙 #991](https://github.com/Polalalabear/amidst/issues/991) · [隔離驗收 #990](https://github.com/Polalalabear/amidst/issues/990) · [D518 權威 pin](https://github.com/Polalalabear/amidst/blob/c9516b217f3bf5b69c91f9de2653434d69117b72/docs/operations/DEMO_8785_PIN.md#1-目前-pin) · [LIVE A/B #809](https://github.com/Polalalabear/amidst/pull/809) |
+
+### 正確答案從哪裡來？（P03／A2，可直接朗讀）
+
+**28 段研究主表。** 劇本指定目標演員和干擾者。模擬器另外記錄每一格的演員位置、可見鏡頭與目標身體框，保留在評分端。先固定系統顯示的鏡頭和框，再逐格比對。有顯示框時，鏡頭必須看得到 T，且框中心落入 T 的身體框，或兩框交集面積除以聯集面積（IoU）至少 0.3，才判跟對。可見時選錯鏡頭、同鏡框錯人，以及目標不可見時仍框人，都要區分。每格 0.2 秒；跟對率除以可見格，盲區誤鎖率除以盲區格，全片錯鎖率除以全片格。研究評分器另有無框、只有位置和缺 GT 框的規則。 [逐格評分程式](https://github.com/Polalalabear/amidst/blob/9031c2ccc07c2b60bdf65eb290f8996fa146b074/src/amidst/evaluation/e3_scoring.py#L101-L132)
+
+**B4-1 八鏡頭 Demo 個案。** 這段沒有同版本的人工逐格真值。劇本告訴我們 T 是誰，不能單憑預定時間宣稱某鏡頭拍到 T。#993 對照 1,680 張固定 RGB，以目標投影身體至少一半在畫面內、軀幹有至少 15 個專屬紅色像素作為可見代理，再由代理逐框核對身分。這不是獨立真人盲標。42 秒共 210 格，其中 197 格達可見門檻。修前／後跟對 **61／62 格**，均除以 197；錯鎖 **76／41 格**，乘 0.2 秒得 **15.2／8.2 秒**，除以 210 得 **36.19%／19.52%**。只有 B4 這個案例使用這組分母。產品冒煙 21/21 只代表操作流程通過，沒有逐格身分成績。[B4 評分摘要與來源](https://github.com/Polalalabear/amidst/blob/70cc9174532a1be9f61fdf48fda5aed33bda8f2a/report/data/recorded-b4-993/summary.json)
 
 ### 種子、失聯與上界，可直接朗讀
 
