@@ -5,10 +5,14 @@ non-mutating detection filter, and ``ColorDecoupledTrackerAdapter`` that wraps
 frozen ``live_mode.tracker.Tracker`` (or a compatible step interface) without
 modifying SHA-locked LIVE B1 files (``tracker.py``, ``color.py``, ``server.py``).
 
-Backward compatibility guarantee:
-    ``TargetColorSpec.default_red()`` matches ``det.get("color") == "red"`` with
-    identical ground-plane projection and candidate filtering semantics as
-    ``Tracker(..., target_color="red")``.
+Backward compatibility scope:
+    When ``ColorDecoupledTrackerAdapter(tracker)`` is constructed with
+    ``spec=None``, it derives a single-color spec from ``tracker.target_color``
+    when valid (e.g. ``"red"`` or ``"blue"``) and falls back to
+    ``TargetColorSpec.default_red()`` otherwise. For a single-color spec
+    matching ``tracker.target_color``, ground-plane projection and candidate
+    filtering match frozen ``Tracker`` on its ``cands`` path without mutating
+    caller detection dicts.
 """
 from __future__ import annotations
 
@@ -308,6 +312,26 @@ def filter_detections_by_spec(
     }
 
 
+def _default_spec_for_tracker(tracker: Any) -> TargetColorSpec:
+    """Derive a safe default single-color spec from ``tracker.target_color``.
+
+    Falls back to ``TargetColorSpec.default_red()`` when ``tracker`` has no
+    ``target_color`` attribute or its value is not a valid single literal color
+    token (e.g. non-string, empty, contains whitespace or commas, or is an
+    ``ANY_COLOR_TOKENS`` wildcard).
+    """
+    raw_color = getattr(tracker, "target_color", None)
+    if not isinstance(raw_color, str) or "," in raw_color:
+        return TargetColorSpec.default_red()
+    try:
+        token = _normalize_color_token(raw_color)
+    except ValueError:
+        return TargetColorSpec.default_red()
+    if token in ANY_COLOR_TOKENS:
+        return TargetColorSpec.default_red()
+    return TargetColorSpec(colors=frozenset({token}), any_color=False, min_color_ratio=None)
+
+
 class ColorDecoupledTrackerAdapter:
     """Non-invasive wrapper applying ``TargetColorSpec`` around ``Tracker``.
 
@@ -323,11 +347,28 @@ class ColorDecoupledTrackerAdapter:
          non-``COLORS`` labels (e.g. ``"none"`` or ``"green"`` under
          ``any_color=True``) are projected identically.
       3. Bridging the internal copied detection's ``"color"`` field to
-         ``tracker.target_color`` before forwarding to ``tracker.update(..., projected=True)``.
+         ``tracker.target_color`` (recording the original value in
+         ``"source_color"`` on the internal copy) before forwarding to
+         ``tracker.update(..., projected=True)``.
 
-    When constructed with ``TargetColorSpec.default_red()`` around a standard
-    ``Tracker(..., target_color="red")``, the output is bit-for-bit identical to
-    calling ``Tracker.update`` directly.
+    Default spec & parity limits:
+      - When ``spec`` is omitted (``None``), the adapter derives a single-color
+        spec from ``tracker.target_color`` if it is a valid single color token
+        (falling back to ``TargetColorSpec.default_red()`` otherwise).
+      - For single-color specs matching ``tracker.target_color`` (such as
+        omitting ``spec`` on ``Tracker(..., target_color="red")`` or
+        ``Tracker(..., target_color="blue")``), no color rewriting occurs and
+        ``update``/``confirm`` outputs match frozen ``Tracker`` on the tested
+        tracking and relock sequences, while intentionally not mutating caller
+        ``dets_by_cam`` inputs. Pre-filtering relies on frozen ``Tracker.update``
+        only consuming detections with ``det.get("color") == self.target_color``.
+      - Under multi-color, ``any_color``, or mismatched single-color specs, the
+        bridge rewrites every matched detection's ``"color"`` to
+        ``tracker.target_color`` on the internal copy (keeping the original in
+        ``"source_color"``). Because frozen ``Tracker`` and ``RelockPolicy`` read
+        only ``"color"`` and ignore ``"source_color"``, relock candidates and
+        tracker internals surface all bridged detections under
+        ``tracker.target_color``.
     """
 
     def __init__(
@@ -336,7 +377,11 @@ class ColorDecoupledTrackerAdapter:
         spec: TargetColorSpec | str | Iterable[str] | Mapping[str, Any] | None = None,
     ) -> None:
         self.tracker = tracker
-        self._spec = parse_target_color_spec(spec)
+        self._spec = (
+            _default_spec_for_tracker(tracker)
+            if spec is None
+            else parse_target_color_spec(spec)
+        )
 
     @property
     def spec(self) -> TargetColorSpec:
@@ -346,7 +391,11 @@ class ColorDecoupledTrackerAdapter:
         self,
         spec: TargetColorSpec | str | Iterable[str] | Mapping[str, Any] | None,
     ) -> TargetColorSpec:
-        self._spec = parse_target_color_spec(spec)
+        self._spec = (
+            _default_spec_for_tracker(self.tracker)
+            if spec is None
+            else parse_target_color_spec(spec)
+        )
         return self._spec
 
     @property
@@ -397,7 +446,14 @@ class ColorDecoupledTrackerAdapter:
         *,
         projected: bool = False,
     ) -> dict[str, list[dict[str, Any]]]:
-        """Filter, optionally project, and bridge detection colors for the inner tracker."""
+        """Filter, optionally project, and bridge detection colors for the inner tracker.
+
+        When a matched detection's ``"color"`` differs from ``tracker.target_color``,
+        the internal copy records the original value in ``"source_color"`` and sets
+        ``"color"`` to ``tracker.target_color``. Frozen ``Tracker``/``RelockPolicy``
+        only read ``"color"``, so bridged relock candidates appear as
+        ``tracker.target_color``.
+        """
         if projected:
             prepared = filter_detections_by_spec(dets_by_cam, self._spec)
         else:
