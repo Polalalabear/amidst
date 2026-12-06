@@ -184,6 +184,7 @@ def test_verify_reports_checked_digest_and_skipped_ids(verify_ledger, capsys):
     assert tool.main(['verify', '--ledger', str(verify_ledger), '--skip-missing']) == 0
     output = capsys.readouterr().out
     assert f"VERIFIED ART-known: sha256={tool.hashlib.sha256(b'abc').hexdigest()}" in output
+    assert 'digest_status=MATCHED' in output
     assert 'SKIPPED ART-missing' in output
     assert 'PASS checked=1 skipped=1' in output
 
@@ -218,13 +219,42 @@ def test_verify_size_only_requires_matching_size_and_file_count(verify_ledger, c
     args = ['verify', '--ledger', str(verify_ledger), '--only', 'ART-known']
     assert tool.main(args) == 0
     output = capsys.readouterr().out
-    assert 'VERIFIED ART-known: sha256=not-computed size=3 files=1' in output
+    assert 'VERIFIED ART-known: sha256=not-computed size=3 files=1 digest_status=NOT_COMPUTED' in output
     assert 'PASS checked=1 skipped=0' in output
 
     entry['file_count'] = 2
     tool.dump(ledger, verify_ledger)
     assert tool.main(args) == 1
     assert 'MISMATCH ART-known' in capsys.readouterr().out
+
+
+def test_verify_reports_whether_same_size_content_was_compared(verify_ledger, capsys):
+    ledger = tool.load(verify_ledger)
+    entry = ledger['entries'][0]
+    original_hash = entry['hash']
+    entry['hash'] = {'policy': 'full', 'completeness': 'not_computed'}
+    tool.dump(ledger, verify_ledger)
+    args = ['--ledger', str(verify_ledger), '--only', 'ART-known']
+    assert tool.main(['compute', *args, '--no-hash']) == 0
+    size_only = tool.load(verify_ledger)
+    assert size_only['entries'][0]['hash'] == {'policy': 'full', 'completeness': 'not_computed'}
+    assert tool.validate(size_only) == []
+    capsys.readouterr()
+
+    Path(entry['path']).write_bytes(b'xyz')
+    new_digest = tool.hashlib.sha256(b'xyz').hexdigest()
+    assert tool.main(['verify', *args]) == 0
+    output = capsys.readouterr().out
+    assert (f'VERIFIED ART-known: sha256={new_digest} size=3 files=1 '
+            'digest_status=COMPUTED_NOT_COMPARED') in output
+    assert 'PASS checked=1 skipped=0' in output
+
+    size_only['entries'][0]['hash'] = original_hash
+    tool.dump(size_only, verify_ledger)
+    assert tool.main(['verify', *args]) == 1
+    output = capsys.readouterr().out
+    assert f"MISMATCH ART-known: size 3->3 files 1->1 sha {original_hash['sha256']}->{new_digest}" in output
+    assert 'FAIL 1 checked=1 skipped=0' in output
 
 
 def test_verify_git_head_is_outside_file_comparison_scope(verify_ledger, capsys, monkeypatch):
