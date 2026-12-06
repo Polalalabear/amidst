@@ -19,6 +19,7 @@ import {createCoverShader} from './cover-shader.mjs';
 import {sourcePresentation} from './q-tokens.mjs';
 import {resolveCardImageSrc, resolveFrameImageSrc} from './core-media.mjs';
 import {canPlay} from './q-playback.mjs';
+import {stepUs} from './q-time.mjs';
 import {
   AUTO_SEED_LABEL, trackClassSupport, reasonChips, buildCoreTrackingViewModel, SUPPORTED_SPEEDS, ERROR_TEXT, trackRefusalText, setRefusalFeedback,
 } from './core-search-track-model.mjs';
@@ -37,6 +38,7 @@ const playbackBounds = s => s.coreTrackResponse ? [s.coreTrackResponse.resolved_
 
 const NS = 'http://www.w3.org/2000/svg';
 const MEDIA = /^\/api\/controlled_scene_media\?token=[A-Za-z0-9_-]{43}$/;
+const ARROW_STEPS = new Map([['ArrowLeft', -1], ['ArrowDown', -1], ['ArrowRight', 1], ['ArrowUp', 1]]);
 
 // One in-flight frame request per image slot, always for the newest wanted frame. The previous picture stays on screen while the next
 // one loads, so playback never blinks to empty and a slow response is never thrown away because the playhead already moved on.
@@ -64,6 +66,36 @@ export function createFrameLoader(fetchFrame, apply) {
     Promise.resolve().then(() => fetchFrame(w)).catch(() => null).then(url => { inflight = false; if (!dead) apply(url ?? null, w); pump(); });
   };
   return {request(w) { want = w; pump(); }, cancel() { want = null; }, dispose() { dead = true; want = null; }};
+}
+
+function bindTimelinePointer(row, scrub, seek) {
+  let pointer = null;
+  const seekAt = clientX => {
+    const {left, width} = row.getBoundingClientRect();
+    const start = Number(scrub.min), end = Number(scrub.max);
+    if (width <= 0 || end <= start) return;
+    const fraction = Math.max(0, Math.min(1, (clientX - left) / width));
+    seek(start + Math.round(fraction * (end - start)));
+  };
+  row.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || pointer !== null) return;
+    event.preventDefault();
+    pointer = event.pointerId;
+    row.setPointerCapture(pointer);
+    scrub.focus({preventScroll: true});
+    seekAt(event.clientX);
+  });
+  row.addEventListener('pointermove', event => {
+    if (event.pointerId === pointer) seekAt(event.clientX);
+  });
+  row.addEventListener('pointerup', event => {
+    if (event.pointerId === pointer) seekAt(event.clientX);
+  });
+  const clear = event => {
+    if (event.pointerId === pointer) pointer = null;
+  };
+  row.addEventListener('pointercancel', clear);
+  row.addEventListener('lostpointercapture', clear);
 }
 
 export function mountUi(ctx) {
@@ -510,6 +542,11 @@ export function mountUi(ctx) {
 
   // ---- case 2: tracking -------------------------------------------------------------------------------------------
   const trackParts = {};
+  const seekTrack = tUs => {
+    const state = store.getState();
+    if (state.playing) store.dispatch({type: 'PAUSE'});
+    if (state.tUs !== tUs) store.dispatch({type: 'SET_T_US', tUs});
+  };
   function releasePlan() { trackParts.scenePanel?.destroy(); trackParts.scenePanel = null; delete trackParts.key; }
   const onPageHide = () => releasePlan();
   globalThis.addEventListener?.('pagehide', onPageHide);
@@ -646,7 +683,15 @@ export function mountUi(ctx) {
       if (firstLockUs != null) store.dispatch({type: 'SET_T_US', tUs: firstLockUs});
     });
     const scrub = el('input', undefined, 'ui-scrub', {type: 'range', 'aria-label': '來源時間', step: '1'}); scrub.id = 'ui-scrub';
-    scrub.addEventListener('input', () => { const tUs = Number(scrub.value); store.dispatch({type: 'PAUSE'}); store.dispatch({type: 'SET_T_US', tUs}); });
+    scrub.addEventListener('input', () => seekTrack(Number(scrub.value)));
+    scrub.addEventListener('keydown', event => {
+      const direction = ARROW_STEPS.get(event.key);
+      const interval = store.getState().activeRun?.sampling?.per_camera?.[0]?.source_frame_interval_us;
+      const end = Number(scrub.max);
+      if (!direction || event.altKey || event.ctrlKey || event.metaKey || !Number.isSafeInteger(interval) || interval <= 0 || end <= Number(scrub.min)) return;
+      event.preventDefault();
+      seekTrack(Math.max(Number(scrub.min), stepUs(Number(scrub.value), interval, direction, end)));
+    });
     const nowClock = el('span', '', 'ui-mono ui-track-clock', {'aria-live': 'off', title: '目前播放時間'}); nowClock.id = 'ui-track-clock';   // D147-4: the playhead's wall-clock time
     ctl.append(play, nowClock, speedSel, actual, jumpFirst);   // one timeline only: the scrubber is laid over the camera timeline row
     ctl.append(stopButton(false));
@@ -749,6 +794,7 @@ export function mountUi(ctx) {
     if (!P2.tlRow) {
       P2.tlLabels = el('div', undefined, 'ui-tl-labels ui-mono'); P2.tlRow = el('div', undefined, 'ui-tl-row');
       P2.tlMarker = el('span', undefined, 'ui-tl-marker'); P2.tlRow.append(P2.tlMarker, P2.scrub); P2.timeline.replaceChildren(P2.tlLabels, P2.tlRow);
+      bindTimelinePointer(P2.tlRow, P2.scrub, seekTrack);
     }
     const labelKey = JSON.stringify([start, asOf]);
     if (P2.tlLabelKey !== labelKey) { P2.tlLabelKey = labelKey; P2.tlLabels.replaceChildren(el('span', wallClockText(cm, start) ?? `${(start / 1e6).toFixed(1)} s`), el('span', '鏡頭時間軸'), el('span', wallClockText(cm, asOf) ?? `${(asOf / 1e6).toFixed(1)} s`)); }
@@ -756,13 +802,21 @@ export function mountUi(ctx) {
     if (P2.tlKey !== tlKey) {
       P2.tlKey = tlKey; for (const old of [...P2.tlRow.querySelectorAll('.ui-tl-seg')]) old.remove();
       const frag = doc.createDocumentFragment();
-      for (const seg of tl.segments) { const k = seg.kind === 'ON_CAMERA' ? 'observed' : seg.kind === 'GAP' ? 'gap' : seg.kind === 'PENDING' ? 'pending' : 'lost'; const b = el('span', seg.kind === 'ON_CAMERA' ? cameraName(seg.cameraId) : seg.kind === 'GAP' ? '盲區' : seg.kind === 'PENDING' ? '尚未鎖定' : (presentOn() ? '已跟丟' : 'LOST'), `ui-tl-seg is-${k}`, {'data-kind': seg.kind}); b.style.left = `${(seg.left * 100).toFixed(4)}%`; b.style.width = `${(seg.width * 100).toFixed(4)}%`; b.addEventListener('click', () => { store.dispatch({type: 'PAUSE'}); store.dispatch({type: 'SET_T_US', tUs: Math.min(seg.startUs, Math.max(0, asOf - 1))}); }); frag.append(b); }
-      if (tl.uncovered > 0.001) { const rest = el('span', undefined, 'ui-tl-seg is-empty'); rest.style.left = `${((1 - tl.uncovered) * 100).toFixed(4)}%`; rest.style.width = `${(tl.uncovered * 100).toFixed(4)}%`; frag.append(rest); }
+      for (const seg of tl.segments) {
+        const k = seg.kind === 'ON_CAMERA' ? 'observed' : seg.kind === 'GAP' ? 'gap' : seg.kind === 'PENDING' ? 'pending' : 'lost';
+        const label = seg.kind === 'ON_CAMERA' ? cameraName(seg.cameraId) : seg.kind === 'GAP' ? '盲區' : seg.kind === 'PENDING' ? '尚未鎖定' : (presentOn() ? '已跟丟' : 'LOST');
+        const segment = el('span', undefined, `ui-tl-seg is-${k}`, {'data-kind': seg.kind});
+        segment.style.left = `${seg.left * 100}%`;
+        segment.style.right = `${(1 - seg.left - seg.width) * 100}%`;
+        segment.append(el('span', label, 'ui-tl-seg-label'));
+        frag.append(segment);
+      }
+      if (tl.uncovered > 0.001) { const rest = el('span', undefined, 'ui-tl-seg is-empty'); rest.style.left = `${(1 - tl.uncovered) * 100}%`; rest.style.right = '0'; frag.append(rest); }
       P2.tlRow.insertBefore(frag, P2.tlMarker);
     }
     const segEls = P2.tlRow.querySelectorAll('.ui-tl-seg:not(.is-empty)');
     tl.segments.forEach((seg, i) => segEls[i]?.classList.toggle('current', !!seg.current));
-    P2.tlMarker.style.left = (tl.marker * 100).toFixed(2) + '%';
+    P2.tlMarker.style.left = `${tl.marker * 100}%`;
     // controls
     trackParts.play.textContent = s.playing ? '❚❚' : '▶'; trackParts.play.disabled = !canPlayNow(s);
     trackParts.play.title = canPlayNow(s) ? '' : '請先載入可播放的來源片段';
