@@ -51,6 +51,48 @@ def test_searching_does_not_enable_retry():
     assert trial.retry_seed(observations, baseline, None)['entered_needs_pick'] is None
 
 
+@pytest.mark.parametrize('verdict', ['UNKNOWN', 'CENSORED'])
+def test_undetermined_reacquisition_does_not_count_as_neither(verdict):
+    event = {'kind': 'reappear', 'switch_required': False, 'unknown': None,
+             'arms': {'new': {'reacquire': verdict}, 'B1': {'reacquire': 'NOT_RECOVERED'}}}
+
+    pairs = trial.paired([event], 'new', 'B1', require_complete=False)
+    assert pairs['reacquire'] == {
+        'new_only': 0, 'baseline_only': 0, 'both': 0, 'neither': 0, 'undetermined': 1,
+    }
+    assert pairs['switch']['undetermined'] == 0
+    with pytest.raises(ValueError, match=r"FROZEN_T5_UNDETERMINED_PAIRS new vs B1: \{'reacquire': 1\}"):
+        trial.paired([event], 'new', 'B1')
+
+
+def test_destination_hit_can_be_known_when_switch_is_undetermined():
+    events = [
+        {'kind': 'handoff', 'switch_required': True, 'unknown': None,
+         'arms': {'new': {'switch': 'UNKNOWN', 'camera_tick': 4}, 'B1': {'switch': 'MISSED'}}},
+        {'kind': 'handoff', 'switch_required': True, 'unknown': None,
+         'arms': {'new': {'switch': 'HIT', 'camera_tick': 4}, 'B1': {'switch': 'CENSORED'}}},
+    ]
+
+    pairs = trial.paired(events, 'new', 'B1', require_complete=False)
+    assert pairs['destination'] == {
+        'new_only': 1, 'baseline_only': 0, 'both': 0, 'neither': 0, 'undetermined': 1,
+    }
+    assert pairs['switch'] == {
+        'new_only': 0, 'baseline_only': 0, 'both': 0, 'neither': 0, 'undetermined': 2,
+    }
+
+
+def test_unknown_anchor_counts_only_for_applicable_metrics():
+    event = {'kind': 'handoff', 'switch_required': True,
+             'unknown': 'ANCHOR_OR_PRIOR_VISIBILITY_UNAVAILABLE', 'arms': {}}
+
+    pairs = trial.paired([event], 'new', 'B1', require_complete=False)
+    assert {metric: sum(counts.values()) for metric, counts in pairs.items()} == {
+        'destination': 1, 'switch': 1, 'reacquire': 0,
+    }
+    assert pairs['destination']['undetermined'] == pairs['switch']['undetermined'] == 1
+
+
 def test_return_bottlenecks_include_cases_with_no_switch_requirement():
     events = [{'arms': {'x': {'reacquire': verdict, 'reappear_camera_tick': tick}}}
               for verdict, tick in [('HIT', 3), ('NOT_RECOVERED', 4), ('NOT_RECOVERED', None),
