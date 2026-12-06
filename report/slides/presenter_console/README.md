@@ -9,6 +9,7 @@
 - `presenter-bridge.js` / `presenter-bridge.css`：簡報主視窗橋接腳本與 `/` 快速跳頁覆蓋層（`@media print` 自動隱藏，不污染 PDF 匯出）。
 - `presenter.html` / `presenter.css` / `presenter.js`：獨立演講者控制台（當前／下一頁 16:9 即時預覽、私人講稿、主線／附錄縮圖牆與搜尋、12 分鐘倒數＋配速檢查點、影片控制、返回結語／附錄目錄／先前頁）。
 - `presenter-config.example.js`：可配置範本（總長、目標時間、檢查點、講稿與快捷鍵皆可自訂，未提供時自動從 DOM 探索）。
+- `verify_presenter_console.cjs`：獨立瀏覽器回歸測試（`AMIDST_PLAYWRIGHT`，涵蓋 `file://` 與攔截式 `http://`、配對來源／欄位驗證、安全渲染、初始化零重載、單次送達與 v13 五步單卡同步）。
 
 ## 最小接線（3 行，免改 `player.js`）
 在目標簡報 `index.html` 的 `</body>` 前加入：

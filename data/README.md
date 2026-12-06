@@ -1,8 +1,8 @@
-# Current data inventory / 目前資料盤點
+# Historical engineering data / 歷史工程資料與收據
 
-全部工作／工作樹／依賴與重現流程見[完整交接](../docs/operations/CURRENT_WORK_REPRODUCTION.md)；本次[work_handoff收據](engineering/work_handoff_20261014/receipt.json)與[資產摘要](engineering/work_handoff_20261014/asset_summary.json)為公開counts/hash。完整私有134-file manifest及SQLite／PG／credentials在canonical ignored handoff_20261014，不上傳GitHub。
+此頁保留早期工程盤點與各次收據。現行展示、研究資料包與本機證據，請由[專案用途導覽](../README.md#用途導覽)查找。
 
-目前demo的來源版本、服務依賴、GitHub交付缺口與动态port启动見[第一版demo](../docs/engineering/DEMO_V1.md)；本轮公开就绪摘要在[readiness收據](engineering/phase2_repair_0511_20261013/demo_v1_readiness_20261014.json)，不包含本機媒體／權重／資料庫。
+2026-10-14 的工作、依賴與重現流程見[當時交接](../docs/operations/CURRENT_WORK_REPRODUCTION.md)。[交接收據](engineering/work_handoff_20261014/receipt.json)及[資產摘要](engineering/work_handoff_20261014/asset_summary.json)記錄可公開的檔數和雜湊。134 檔完整 manifest、SQLite／PG 及憑證留在當時的本機交接包 `handoff_20261014`。同期 Demo 的版本、依賴、交付缺口與啟動方式見[第一版 Demo 紀錄](../docs/engineering/DEMO_V1.md)及[就緒收據](engineering/phase2_repair_0511_20261013/demo_v1_readiness_20261014.json)。
 
 ## 2026-10-14 本機儲存清理
 
@@ -74,7 +74,7 @@ receipts are published; raw assets and local runtime materializations remain loc
 [Website audit](engineering/workbench_20261008/website_audit.json) records actual 8016 browser
 operation, ten HTTP assertions and source-bound presentation coverage. Only E1/E0 are registered;
 available legacy/product media do not imply completed workbench integration. Scoped local asset
-availability and missing historical outputs are in the [coverage table](../docs/engineering/WORKBENCH_EXPERIMENT_COVERAGE.md).
+availability and missing historical outputs are in the [archived coverage table](https://github.com/Polalalabear/amidst/blob/3d012ff995bf12db2e9442e6304fdecc6cb04fb2/docs/engineering/WORKBENCH_EXPERIMENT_COVERAGE.md).
 No render, benchmark, inference or program test suite was rerun. KEEP: curated inventory,
 counts/hashes/status only. LOCAL ONLY: audit screenshot under `engineering/local_run/workbench_v1/`.
 Historical validation receipts and all raw/GT/source bytes remain unchanged.
@@ -90,7 +90,7 @@ remain local. The SQLite case/report/review ledger persists independently of ori
 KEEP:code/docs/locks and curated counts/hashes/aggregate diagnostics only. LOCAL ONLY:
 `product/local_run/` SQLite／fullfeatures／frozen documents／MP4／HTML／evaluationdebug／UI PNG.
 The original E1 RGB/GT materialization is shared, with no new raw copies or worktrees. Operation:
-[local product](../docs/engineering/LOCAL_PHASE2_PRODUCT.md). Formal school/frozen Phase2 and
+[archived local product notes](https://github.com/Polalalabear/amidst/blob/3d012ff995bf12db2e9442e6304fdecc6cb04fb2/docs/engineering/LOCAL_PHASE2_PRODUCT.md). Formal school/frozen Phase2 and
 concurrent workbench evidence remain separate.
 
 ## 2026-10-08 local camera research extension

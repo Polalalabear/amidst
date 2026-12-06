@@ -1,7 +1,10 @@
 """In-process WSGI fixture and exact static allowlist checks; no listeners or real media."""
 
 import json
+import re
 from io import BytesIO
+from pathlib import Path
+from urllib.parse import urljoin, urlsplit
 
 import pytest
 
@@ -225,6 +228,59 @@ def test_allowlisted_symlink_denied(server, ancestor):
 def test_known_but_unmaterialized_frontend_is_404(server):
     app, _, _, _ = server
     assert http(app, "/workbench-v2/", method="GET")[0] == 404
+
+
+def frontend_references(path, source):
+    if path.endswith((".html", "/")):
+        return re.findall(r"""\b(?:href|src)\s*=\s*["']([^"']+)["']""", source)
+    if path.endswith(".css"):
+        return re.findall(r"""url\(\s*["']?([^"'\s)]+)""", source)
+    if path.endswith((".mjs", ".js")):
+        return [
+            *re.findall(r"""(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)["'](\.{1,2}/[^"']+)["']""", source),
+            *re.findall(r"""new URL\(["'](\.{1,2}/[^"']+)["'],\s*import\.meta\.url\)""", source),
+        ]
+    return []
+
+
+def test_workbench_pages_serve_their_recursive_static_resources(server):
+    fixture_app, _, _, _ = server
+    repo = Path(__file__).resolve().parents[2]
+    app = Application(fixture_app.workbench, repo)
+    entry = "/workbench-v2/"
+    content_types = {
+        ".html": "text/html", ".css": "text/css", ".mjs": "text/javascript",
+        ".js": "text/javascript", ".json": "application/json", ".woff2": "font/woff2",
+        ".svg": "image/svg+xml", ".png": "image/png",
+    }
+    pending, served = [entry], set()
+    while pending:
+        path = pending.pop()
+        if path in served:
+            continue
+        code, raw, headers = http(app, path, method="GET")
+        assert code == 200, path
+        source = repo / "frontend" / (path.lstrip("/") if path != entry else "workbench-v2/index.html")
+        assert raw == source.read_bytes(), path
+        assert headers["Content-Type"].split(";", 1)[0] == content_types[source.suffix], path
+        assert headers["X-Content-Type-Options"] == "nosniff", path
+        served.add(path)
+        if source.suffix in {".html", ".css", ".mjs", ".js"}:
+            for ref in frontend_references(path, raw.decode()):
+                url = urlsplit(ref)
+                if url.scheme or url.netloc or Path(url.path).suffix not in content_types:
+                    continue
+                target = urljoin(path, url.path)
+                assert target.startswith(entry), (path, target)
+                pending.append(target)
+
+    assert {entry + name for name in (
+        "admin.html", "agent-switch-model.mjs", "ui.css", "tokens.css",
+        "review/review-model.mjs", "fixtures/track-map/synthetic.json",
+    )} <= served
+    for name in ("q-playback.test.mjs", "core-screens-demo.html"):
+        assert (repo / "frontend/workbench-v2" / name).is_file()
+        assert http(app, entry + name, method="GET")[0] == 403
 
 
 def declared_uncertainty(kind="AREA_M2", extent=18.5):
@@ -457,7 +513,6 @@ def test_public_integrity_reason_codes_and_sanitization(server, monkeypatch, act
 
 def test_office_factory_has_no_vendor_route(tmp_path):
     import importlib.util
-    from pathlib import Path
 
     repo = Path(__file__).resolve().parents[2]
     spec = importlib.util.spec_from_file_location(

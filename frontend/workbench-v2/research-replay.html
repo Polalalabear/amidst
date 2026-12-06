@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Amidst · 研究重播</title>
+  <link rel="stylesheet" href="research-replay.css">
+</head>
+<body>
+  <header class="top">
+    <div><span class="brand">Amidst</span> <span class="boundary">研究重播 · 離線</span></div>
+    <a href="./?run=r004-4actor-natural-walk-eightcam-20261114-b4-1&amp;screen=case1">返回工作台 B1</a>
+  </header>
+  <main>
+    <header class="intro">
+      <div>
+        <h1>同一錄影，兩種追蹤結果</h1>
+        <p id="scope">載入來源時鐘…</p>
+      </div>
+      <label>比較組 <select id="variant" disabled></select></label>
+    </header>
+    <p id="error" role="status" hidden></p>
+    <div class="panes" aria-label="同格比較">
+      <section class="lane" id="baseline">
+        <header><h2>B1 規則</h2><span class="camera">—</span></header>
+        <div class="frame"><img alt="B1 來源鏡頭"><div class="box" hidden></div><p class="absence" hidden></p></div>
+        <div class="lane-info"><span class="timing"></span><span class="state"></span></div>
+      </section>
+      <section class="lane" id="comparison">
+        <header><h2>研究重播</h2><span class="camera">—</span></header>
+        <div class="frame"><img alt="研究組來源鏡頭"><div class="box" hidden></div><p class="absence" hidden></p></div>
+        <div class="lane-info"><span class="timing"></span><span class="state"></span></div>
+      </section>
+    </div>
+    <section class="transport" aria-label="來源時間控制">
+      <button id="play" type="button" disabled>播放</button>
+      <button id="prev" type="button" aria-label="上一格" disabled>上一格</button>
+      <button id="next" type="button" aria-label="下一格" disabled>下一格</button>
+      <label class="scrub">來源時間 <input id="tick" type="range" min="0" max="0" value="0" disabled></label>
+      <output id="time">—</output>
+    </section>
+    <div class="evidence">
+      <section>
+        <h2>顯示變化</h2>
+        <ul id="events"></ul>
+      </section>
+      <section>
+        <h2>目前來源證據</h2>
+        <dl id="receipt"><dt>身分</dt><dd>未確認</dd></dl>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="research-replay.mjs"></script>
+</body>
+</html>
