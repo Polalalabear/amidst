@@ -287,7 +287,14 @@ def verify(entries, selection, workers, home, skip_missing):
             print(f"MISMATCH {entry_id}: size {entry['size_bytes']}->{size} "
                   f"files {entry['file_count']}->{files} sha {want}->{got}")
         else:
-            print(f"VERIFIED {entry_id}: sha256={got or 'not-computed'} size={size} files={files}")
+            if want:
+                digest_status = 'MATCHED'
+            elif got:
+                digest_status = 'COMPUTED_NOT_COMPARED'
+            else:
+                digest_status = 'NOT_COMPUTED'
+            print(f"VERIFIED {entry_id}: sha256={got or 'not-computed'} size={size} files={files} "
+                  f"digest_status={digest_status}")
 
     counts = f'checked={checked} skipped={skipped}'
     if failures:

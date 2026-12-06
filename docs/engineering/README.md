@@ -4,6 +4,8 @@
 
 使用 `python scripts/artifact_ledger.py verify --ledger <ledger.json> --only <ID,ID>` 比對已登錄的檔案與目錄。工具在讀取條目前拒絕未知或空白 ID，逐條列出核驗的 ID、大小、檔案數與可用的 SHA-256。大小與檔案數相符的 `path_size_only` 條目可以通過核驗。
 
+每筆通過列的 `digest_status` 記錄摘要證據。`MATCHED` 表示重算值與帳本的預存摘要相符。`COMPUTED_NOT_COMPARED` 表示這次有重算值，帳本缺少預存摘要，例如透過 `compute --no-hash` 建立的條目。`NOT_COMPUTED` 表示這次沒有計算摘要，例如 `path_size_only`。摘要缺席時，核驗依帳本的大小與檔案數判定。
+
 缺少來源路徑時，即使帳本的大小與檔案數都是 `null`，也會列為失敗。使用 `--skip-missing` 才會將缺失條目列入略過。`git_head` 條目固定略過，Git HEAD 需另行核對。結尾列出已比對與略過筆數。至少比對一筆且沒有失敗才以 0 結束。移除與保留依[整理總帳](../index/CLEANUP_LEDGER.md)的流程處理。
 
 ## 架構守門（#307）
