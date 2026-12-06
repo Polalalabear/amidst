@@ -132,6 +132,57 @@ def test_verify_detects_mismatch(tmp_path):
     assert tool.main(['verify', '--ledger', str(path)]) == 1
 
 
+@pytest.fixture
+def verify_ledger(tmp_path):
+    source = tmp_path / 'source.txt'
+    source.write_bytes(b'abc')
+    entry = {'id': 'ART-known', 'path': str(source), 'hash': {'policy': 'full'}}
+    entry.update(tool.compute_entry(entry))
+    missing = {**entry, 'id': 'ART-missing', 'path': str(tmp_path / 'missing.txt')}
+    path = tmp_path / 'verify.json'
+    tool.dump({'entries': [entry, missing]}, path)
+    return path
+
+
+@pytest.mark.parametrize(('selection', 'invalid'), [
+    ('ART-unknown', 'ART-unknown'),
+    ('ART-known,ART-unknown', 'ART-unknown'),
+    ('', "''"),
+])
+def test_verify_rejects_unknown_entries_before_opening_paths(
+    verify_ledger, monkeypatch, capsys, selection, invalid,
+):
+    def unexpected_compute(*args):
+        pytest.fail('invalid selection must be rejected before reading any entry')
+
+    monkeypatch.setattr(tool, 'compute_entry', unexpected_compute)
+    assert tool.main(['verify', '--ledger', str(verify_ledger), '--only', selection]) == 1
+    output = capsys.readouterr().out
+    assert 'FAIL' in output and invalid in output
+
+
+def test_verify_reports_checked_digest_and_skipped_ids(verify_ledger, capsys):
+    assert tool.main(['verify', '--ledger', str(verify_ledger), '--only', 'ART-known']) == 0
+    output = capsys.readouterr().out
+    assert 'ART-missing' not in output
+    assert 'PASS checked=1 skipped=0' in output
+
+    assert tool.main(['verify', '--ledger', str(verify_ledger), '--skip-missing']) == 0
+    output = capsys.readouterr().out
+    assert f"VERIFIED ART-known: sha256={tool.hashlib.sha256(b'abc').hexdigest()}" in output
+    assert 'SKIPPED ART-missing' in output
+    assert 'PASS checked=1 skipped=1' in output
+
+
+def test_verify_rejects_a_run_where_every_selected_entry_is_skipped(verify_ledger, capsys):
+    assert tool.main([
+        'verify', '--ledger', str(verify_ledger), '--only', 'ART-missing', '--skip-missing',
+    ]) == 1
+    output = capsys.readouterr().out
+    assert 'SKIPPED ART-missing' in output
+    assert 'FAIL no entries verified (checked=0 skipped=1)' in output
+
+
 def test_validate_rejects_bad_entries(ledger):
     bad = json.loads(json.dumps(ledger))
     bad['entries'][0]['disposition'] = 'delete_now'

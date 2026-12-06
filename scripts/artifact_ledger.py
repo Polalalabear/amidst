@@ -4,7 +4,7 @@
 Subcommands
   validate  structural check of the ledger (no file system access to entries)
   compute   fill size / file count / SHA-256 for entries (streaming, read-only)
-  verify    recompute entries and compare with the ledger (exit 1 on mismatch)
+  verify    recompute and compare selected entries (exit 1 on mismatch, invalid selection, or zero comparisons)
 
 Manifest SHA-256 of a directory = sha256 over the lines "<file sha256>  <relative posix path>\n",
 sorted by relative path. Symlinks hash the text "symlink:<target>". Directories named in
@@ -249,6 +249,47 @@ def dump(ledger, path):
     Path(path).write_text(json.dumps(ledger, ensure_ascii=False, indent=1, sort_keys=False) + '\n', encoding='utf-8')
 
 
+def verify(entries, selection, workers, home, skip_missing):
+    if selection is not None:
+        requested = set(selection.split(','))
+        known = {entry['id'] for entry in entries}
+        unknown = {entry_id for entry_id in requested if not entry_id.strip() or entry_id not in known}
+        if unknown:
+            print('FAIL unknown entry IDs: ' + ', '.join(repr(entry_id) for entry_id in sorted(unknown)))
+            return 1
+        entries = [entry for entry in entries if entry['id'] in requested]
+
+    checked = skipped = mismatches = 0
+    for entry in entries:
+        entry_id = entry['id']
+        comp = compute_entry(entry, workers, home=home)
+        if comp['size_bytes'] is None and skip_missing:
+            print(f'SKIPPED {entry_id}')
+            skipped += 1
+            continue
+        checked += 1
+        h = entry['hash']
+        want = h.get('sha256') or h.get('manifest_sha256')
+        got = comp['hash'].get('sha256') or comp['hash'].get('manifest_sha256')
+        if comp['size_bytes'] != entry['size_bytes'] or comp['file_count'] != entry['file_count'] or \
+                (want and got != want):
+            mismatches += 1
+            print(f"MISMATCH {entry_id}: size {entry['size_bytes']}->{comp['size_bytes']} "
+                  f"files {entry['file_count']}->{comp['file_count']} sha {want}->{got}")
+        else:
+            print(f"VERIFIED {entry_id}: sha256={got or 'not-computed'}")
+
+    counts = f'checked={checked} skipped={skipped}'
+    if not checked:
+        print(f'FAIL no entries verified ({counts})')
+        return 1
+    if mismatches:
+        print(f'FAIL {mismatches} {counts}')
+        return 1
+    print(f'PASS {counts}')
+    return 0
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
@@ -273,39 +314,27 @@ def main(argv=None):
         for e in errors:
             print(' ', e)
         return 1 if errors else 0
+    if args.cmd == 'verify':
+        return verify(ledger['entries'], args.only, args.workers, args.home, args.skip_missing)
+
     only = set(args.only.split(',')) if args.only else None
-    bad = 0
     for entry in ledger['entries']:
         if only and entry['id'] not in only:
             continue
-        if args.cmd == 'compute' and args.only_missing and entry.get('hash', {}).get('completeness') == 'complete':
+        if args.only_missing and entry.get('hash', {}).get('completeness') == 'complete':
             continue
-        comp = compute_entry(entry, args.workers, not getattr(args, 'no_hash', False), args.home)
-        if args.cmd == 'compute':
-            if comp['hash'].get('completeness') == 'not_computed' and comp['size_bytes'] is not None and \
-                    args.no_hash and entry.get('hash', {}).get('completeness') == 'complete':
-                comp['hash'] = entry['hash']
-            apply_computed(entry, comp)
-            print(f"{entry['id']}: size={comp['size_bytes']} files={comp['file_count']} "
-                  f"{comp['hash'].get('completeness')}", flush=True)
-            if args.out:
-                dump(ledger, args.out)
-        else:
-            if comp['size_bytes'] is None and args.skip_missing:
-                continue
-            h = entry['hash']
-            want = h.get('sha256') or h.get('manifest_sha256')
-            got = comp['hash'].get('sha256') or comp['hash'].get('manifest_sha256')
-            if comp['size_bytes'] != entry['size_bytes'] or comp['file_count'] != entry['file_count'] or \
-                    (want and got != want):
-                bad += 1
-                print(f"MISMATCH {entry['id']}: size {entry['size_bytes']}->{comp['size_bytes']} "
-                      f"files {entry['file_count']}->{comp['file_count']} sha {want}->{got}")
-    if args.cmd == 'compute' and not args.out:
+        comp = compute_entry(entry, args.workers, not args.no_hash, args.home)
+        if comp['hash'].get('completeness') == 'not_computed' and comp['size_bytes'] is not None and \
+                args.no_hash and entry.get('hash', {}).get('completeness') == 'complete':
+            comp['hash'] = entry['hash']
+        apply_computed(entry, comp)
+        print(f"{entry['id']}: size={comp['size_bytes']} files={comp['file_count']} "
+              f"{comp['hash'].get('completeness')}", flush=True)
+        if args.out:
+            dump(ledger, args.out)
+    if not args.out:
         dump(ledger, args.ledger)
-    if args.cmd == 'verify':
-        print('PASS' if not bad else f'FAIL {bad}')
-    return 1 if bad else 0
+    return 0
 
 
 if __name__ == '__main__':
