@@ -4,10 +4,11 @@
 
 **12 月 6 日清理進度。** 下文的待複核與零刪移是盤點當時的紀錄。D521 已處理 11 項 LOCAL，2 個 Git 路徑由 [#994](https://github.com/Polalalabear/amidst/pull/994) 處理。見[實際收據](https://github.com/Polalalabear/amidst/issues/977#issuecomment-7449750251)。後續回件與副本整理依 [#995](https://github.com/Polalalabear/amidst/issues/995)，不回寫當時的逐檔盤點分母。
 
-**12 月 6 日接工。** [分批合入與保留清單](Q1Q5_FOLLOW_UP.md)列出 D522 後的審查順序。以下兩項接續原冊，逐檔表仍按原提交閱讀。
+**12 月 6 日接工。** [分批合入與保留清單](Q1Q5_FOLLOW_UP.md)列出 D522 後的審查順序。以下三項接續原冊，逐檔表仍按原提交閱讀。
 
 - [量測工具 #1000](https://github.com/Polalalabear/amidst/issues/1000) 已在 [#974 的修正](https://github.com/Polalalabear/amidst/commit/d0b426a28468fb05952a4a7b492df6009293e0cb)補合成回歸。一張解碼成功、一張拒絕，修前兩張均算成功，修後只計成功的一張，失敗另記。舊效能收據與真人計時維持原值。
-- [區域首播 #1001](https://github.com/Polalalabear/amidst/issues/1001) 由 #961 原線接續。正式提交的合成對照中，僅 A 涵蓋區域，兩鏡同時起始，通用路徑卻整段播較長的 B。把 B 延到 A 結束才開始，便能先 A 後 B。F3 同起點回 `NO_SIGHTING`，另核種子歧義，兩條路各驗。
+- [區域首播 #1001](https://github.com/Polalalabear/amidst/issues/1001) 由 #961 原線接續。正式提交的合成對照中，僅 A 涵蓋區域，兩鏡同時起始，通用路徑卻整段播較長的 B。把 B 延到 A 結束才開始，便能先 A 後 B。[#961 通用修正](https://github.com/Polalalabear/amidst/commit/1cdea7447b9383e583090c3c36686d8bc80ef184)在指定區域時先 A 後 B，未指定時仍先 B。Python 116 項、JavaScript 30 項通過。F3 同起點回 `NO_SIGHTING`，另核種子歧義。
+- [Q4 回件 #1003](https://github.com/Polalalabear/amidst/issues/1003) 接續 #974。原匯入器遇到缺尾格的合成列，可能將缺欄列納入評分，或中斷整包匯入。驗收要分開缺格和明示空格，逐列記拒絕原因，保留同包有效回件。修正版本與測試收據查原案，歷史回件和評分維持原件。
 
 ## 盤點版本與目錄
 
