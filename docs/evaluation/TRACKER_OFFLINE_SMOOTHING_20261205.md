@@ -4,7 +4,7 @@
 
 1. 本實驗在 0 USD、嚴格 GT 隔離且凍結所有 N1/N3/N5/N6 參數的前提下，於 28 段基準上完整重現凍結線上 N3-L（`tau=0.5`：跟對率 `68.11%`、錯人＋盲區誤鎖 `98.8 s`，28 段逐檔 SHA-256 與 `report/tracker/data/n3-l/arms_report.json` 完全一致），並比較固定延遲平滑（`L ∈ {2s, 5s, 10s}`）與全序列離線前向－反向平滑（HMM $\alpha$-$\beta$）。
 2. 在預設門檻 `tau=0.5` 下，只要容忍 2 秒至 10 秒輸出延遲，跟對率就從即時線上 `68.11%` 顯著提升至 `74.15%`（`L=2s`，`+6.04 pp`，16 家族 bootstrap 95% CI `[+4.56, +8.71]`）、`74.94%`（`L=5s`，`+6.83 pp`）與 `75.05%`（`L=10s`，`+6.94 pp`），同時錯人＋盲區誤鎖再降至 `86.6 s`（較線上少 `12.2 s`，較 B1 `247.4 s` 少 `65.0%`），預登綜合判定由 `PARTIAL` 轉為 `EFFECTIVE`。
-3. 在低門檻 `tau=0.2` 下，`L=10s` 固定延遲平滑將 28 段跟對率推升至 `80.42%`（26 段取得後切片 `t >= t_seed` 達 `84.22%`），較線上 `N3-L (tau=0.2)` 增加 `+3.56 pp`（95% CI `[+1.44, +8.61]`）且錯人＋盲區誤鎖大幅減少 `-40.8 s`（`117.8 s` vs. `158.6 s`，95% CI `[-77.2, -10.6]`），同時在跟對率（`+5.08 pp`）與錯誤秒數（`-129.6 s`）上全面優於 B1（`75.34%` / `247.4 s`）。
+3. 在低門檻 `tau=0.2` 下，`L=10s` 固定延遲平滑將 28 段跟對率推升至 `80.42%`（26 段取得後切片 `t >= t_seed` 達 `84.22%`），較線上 `N3-L (tau=0.2)` 增加 `+3.56 pp`（95% CI `[+1.44, +8.61]`）且錯人＋盲區誤鎖大幅減少 `-40.8 s`（`117.8 s` vs. `158.6 s`，95% CI `[-77.2, -10.6]`），相對 B1（`75.34%` / `247.4 s`），跟對率差為 `+5.08 pp`（95% CI `[-1.74, +8.78]`，含零），錯人＋盲區誤鎖差為 `-129.6 s`（95% CI `[-273.8, -18.0]`）。
 4. 拆解消融顯示，僅消除雲端到達延遲而不做反向平滑（`N3-L-0lat-fwd`，`tau=0.5`：`66.81%` / `107.4 s`）並未改善 N3-L，但加上全序列反向傳遞（`N3-L-offline-fb`：`72.39%` / `109.4 s`；實測延遲全序列反向 `N3-L-offline-fb-meas`：`74.04%` / `90.8 s`）即帶來 `+5.58 pp` 至 `+5.93 pp` 的淨增益，證明主要收益來自**反向時間信念平滑與回溯修正輸出**。
 5. 固定延遲 `L=5s–10s` 略優於全序列 `L=∞`（`75.05% / 86.6 s` vs. `74.04% / 90.8 s`），顯示 5–10 秒的局部未來視窗已足以回收雲端答案並以反向平滑消歧，同時避免超長視窗下遠端雜訊 LR 反向汙染早期區段；本結果為同批 28 段探索性評估（E3 GT 為重建檔，`gt_pinned_to_e8_r1: false`），不作獨立外推宣稱。
 
@@ -132,7 +132,7 @@ PYTHONPATH=src python -m pytest tests/evaluation/test_tracker_offline_smoothing.
 | 類型 | 路徑 | SHA-256 |
 | --- | --- | --- |
 | 程式（新增） | `scripts/evaluation/tracker_offline_smoothing.py` | `ff79f7fe2bd57e51aeb0d223add11562eb308dc60bbd128e69e69b204cf0fc7a` |
-| 單元測試（新增） | `tests/evaluation/test_tracker_offline_smoothing.py` | `32d45cb66cdde3d3e70b8f842c2dbb46a9efc9701ed262a46bf322169dcd5551` |
+| 單元測試（新增） | `tests/evaluation/test_tracker_offline_smoothing.py` | `4eedfd0850f7a1c01f7c4a18a6d8fbaa48576e0bea702773f8c5172c6e1c39ab` |
 | 結果檔（repo） | `report/tracker/data/offline-smoothing/summary.json` | `1ebe94a67a123a1c9a3112a5018868695cf5a4785ca1c0b1e7c9bc14375e7f50` |
 | 凍結 N3-L 參照 | `report/tracker/data/n3-l/arms_report.json` | `2f855a8fc9dea8e73ae22134e9fb86d14bb89a14c7d5e86a8e31115762138b13` |
 | LOCAL 輸入（pack） | `local/evidence/e8-pack-20261128/pack/MANIFEST.sha256` | `e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be` |

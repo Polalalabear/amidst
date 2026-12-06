@@ -5,9 +5,9 @@
 
 ## 文件與程式（repo）
 
-- `docs/evaluation/TRACKER_OFFLINE_SMOOTHING_20261205.md`（SHA-256 `6bb4a7832bdcc40d59e4a88a3e42d4d588b50a51abc302a2bdeaca0438e589e8`）
+- `docs/evaluation/TRACKER_OFFLINE_SMOOTHING_20261205.md`（SHA-256 `6f8ed17e04f7d8bf4cab9a5c5ce1b6d8b0d4e3fede4e88fe7703a9085de3214e`）
 - `scripts/evaluation/tracker_offline_smoothing.py`（SHA-256 `ff79f7fe2bd57e51aeb0d223add11562eb308dc60bbd128e69e69b204cf0fc7a`）
-- `tests/evaluation/test_tracker_offline_smoothing.py`（SHA-256 `32d45cb66cdde3d3e70b8f842c2dbb46a9efc9701ed262a46bf322169dcd5551`）
+- `tests/evaluation/test_tracker_offline_smoothing.py`（SHA-256 `4eedfd0850f7a1c01f7c4a18a6d8fbaa48576e0bea702773f8c5172c6e1c39ab`）
 
 ## 結果檔
 
