@@ -28,6 +28,7 @@ Refs: #729、#733、#598、D384、D386、D387、D171。
 4. **必須在最新 `origin/main` clone 上執行並啟用外部反查（提交刪除清單前必做）**：
    - **最新 `origin/main` clone 要求**：`scripts/inventory_local_assets.py` **必須在最新同步的 `origin/main` clone 上執行**，切勿對較舊的 pinned checkout（例如 8785 demo 所 pin 住的舊 commit）執行盤點，否則會漏掉 `origin/main` 後來新增的文件／程式引用（例如 `local/manifests`、`local/uv-cache` 等）。
    - **完整分頁 GitHub 與分支反查**：僅掃描單一 checkout 無法看到只出現在 GitHub issue／PR 本文、留言或尚未合併之 open PR 分支上的引用。提交任何刪除清單給使用者之前，**必須**加上 `--include-github --include-git-branches`（透過 `gh api --paginate` 分頁掃描全 repo 所有 issue／PR、所有留言與 open PR diff，並透過 `git grep` 掃描分支），或以 `--github-refs-json <snapshot.json>` 匯入完整離線快照。
+   - **離線快照**：`issues_and_prs` 和 `open_pr_branches` 各提供一個陣列，每列為原文或含 `text`、`body` 或 `paths` 的物件。`paths` 為字串陣列。快照產生者確認兩個範圍掃描完整後，在 `external_ref_scan` 明列 `github_issues_prs_scanned: true`、`open_pr_branches_scanned: true`、`truncated: false`。缺完整度資料或欄型不符時，可辨識的引用仍納入盤點，缺少的範圍須由完整反查補足。明示截斷會列入總收據。反查未完成或已知截斷時，暫停輸出刪除檢核指令。
    - **未完成或截斷時暫停輸出刪除指令**：JSON 報告固定記錄 `external_ref_scan`（含 `github_issues_prs_scanned`、`open_pr_branches_scanned`、`truncated`、`warning`）。若任一 `gh` 呼叫失敗、逾時或觸及 `--github-limit` 上限，工具會自動設 `github_issues_prs_scanned=false`、`truncated=true` 並輸出明確警語；只要外部掃描未完整或發生截斷，Markdown 報告會**暫停輸出任何註解刪除指令（`# rm -rf`）**，直到補跑完整且無截斷為止。
 
 ## 3. 分類規則
@@ -68,7 +69,7 @@ Refs: #729、#733、#598、D384、D386、D387、D171。
 
 不符合 `KEEP` 且不適合直接列為可刪候選者，一律歸為 `UNCERTAIN` 並附理由交由人工判斷：
 
-- 僅被 `docs/archive/` 封存文件引用（`referenced_only_in_archive_docs`）。
+- 僅被 `docs/archive/` 或 `docs/history/` 封存文件引用（`referenced_only_in_archive_docs`），即使檔名顯示過期或與保留檔案的內容 SHA-256 相符，仍交人工確認。相同內容可加註 `matching_file_sha256`。無引用的檔案仍可依 §3.2 的相同內容條件列為候選。
 - 僅命中 `configs/local_path_map_v1.json`（`path_map_only`，受保護原始資產除外，仍為 `KEEP`）。所有 `generation` 值均適用，理由會列出 `generation`，缺值時列為 `UNKNOWN`。
 - 位於 `local/archive/` 且無法確認是否仍具對照價值（`archive_item_requires_human_review`）。
 - 符號連結（symlink）或權限異常項目（`symlink_or_unreadable`）。
