@@ -313,7 +313,7 @@ def _vega_file(tmp_path: Path, mutate=None) -> Path:
 
 
 def test_vega_row_stays_pending_without_a_result_file(tmp_path: Path) -> None:
-    paths, meta = poster_figures.build_all(SUMMARY_INPUT, tmp_path / "out", tmp_path / "absent.json")
+    paths, meta = poster_figures.build_all(SUMMARY_INPUT, tmp_path / "out", tmp_path / "absent.json", raster=True)
     assert meta["vega_status"] == "PENDING"
     assert {p.name for p in paths} == {f"{stem}.{ext}" for stem in poster_figures.FIGURE_STEMS for ext in ("svg", "png", "jpg")}
     for path in paths:
@@ -380,20 +380,41 @@ def test_figures_have_no_overflow_or_overlap() -> None:
                 assert problems == [], f"{stem}: {problems}"
 
 
-def test_slide_assets_are_exact_copies_of_the_shared_figures() -> None:
-    content = json.loads((DECK_DIR / "content.json").read_text(encoding="utf-8"))
-    names = [p["figure"] for p in content["pages"] if p.get("figure")]
-    assert names
-    for name in names:
-        assert (DECK_DIR / "assets" / name).read_bytes() == (FIGURES_DIR / name).read_bytes(), name
-
-
-def test_printable_deck_is_generated_from_content() -> None:
+def test_slide_assets_are_exact_copies_of_the_shared_figures(tmp_path: Path) -> None:
     sys.path.insert(0, str(REPO_ROOT / "report" / "slides"))
     import build_print
 
-    committed = (REPO_ROOT / "report" / "slides" / "slides_print.html").read_text(encoding="utf-8")
-    assert committed == build_print.render_html(build_print.load_content())
+    content = build_print.load_content()
+    names = build_print.figure_names(content)
+    assert names
+    build_print.sync_assets(content, tmp_path)
+    for name in names:
+        assert (tmp_path / name).read_bytes() == (FIGURES_DIR / name).read_bytes(), name
+
+
+def test_printable_deck_is_generated_from_content(tmp_path: Path, monkeypatch) -> None:
+    sys.path.insert(0, str(REPO_ROOT / "report" / "slides"))
+    import build_print
+
+    assets = tmp_path / "slides" / DECK_DIR.name / "assets"
+    assets.mkdir(parents=True)
+    content = build_print.load_content()
+    static = {"deck.css"} | {p["screenshot"] for p in content["pages"] if p.get("screenshot")}
+    for name in static:
+        (assets / name).symlink_to(DECK_DIR / "assets" / name)
+    target = tmp_path / "slides_print.html"
+    monkeypatch.setattr(build_print, "ASSETS_DIR", assets)
+    monkeypatch.setattr(build_print, "PRINT_HTML", target)
+
+    assert build_print.main([]) == 0
+    rendered = target.read_text(encoding="utf-8")
+    assert rendered.count("<section ") == len(content["pages"])
+    assert all(f"<h1 class=\"am-title\">{html.escape(p['title'])}</h1>" in rendered for p in content["pages"])
+    images = re.findall(r'<img src="([^"]+)"', rendered)
+    assert set(images) == {f"slides/{DECK_DIR.name}/assets/{name}" for name in set(build_print.figure_names(content)) | (static - {"deck.css"})}
+    assert all((tmp_path / html.unescape(url)).is_file() for url in images)
+    assert f'href="slides/{DECK_DIR.name}/assets/deck.css"' in rendered
+    assert (assets / "deck.css").is_file()
 
 
 @pytest.mark.parametrize("field", ["follow_rate", "wrong_camera_s", "lost_s", "wrong_person_only_s"])

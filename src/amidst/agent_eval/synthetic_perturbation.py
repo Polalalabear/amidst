@@ -1,7 +1,7 @@
 """S2 synthetic track-level perturbation generator (WP4, Gate 3).
 
-Contract: docs/contracts/AGENT_EVAL_TOOLCHAIN_GATES_V1.md §2.
-Design: docs/design/AGENT_DECISION_V1.md §4.3; D203 (episodes & >=8 clusters).
+See D203 for episodes and the minimum of eight clusters.
+Exercised by tests/q1q5/test_agent_eval_toolchain.py.
 """
 from __future__ import annotations
 

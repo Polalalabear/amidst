@@ -1,39 +1,39 @@
-experiment,experiment_name,dataset,group,group_desc,status,n_segments,k,follow_rate,wrong_person_s,wrong_camera_s,lost_s,blind_false_lock_s,dp_correct,dp_total,top1,top3,source_path,source_line
-E3,困難劇本對照實驗（依附整合）,困難劇本 16 段（68 個決策點）,B1,規則追蹤與換鏡（基準）,FORMAL,16,1,0.759,114.0,,85.0,109.4,28,68,11/37,25/37,docs/operations/F4_E3_REPORT_658.md,28
-E3,困難劇本對照實驗（依附整合）,困難劇本 16 段（68 個決策點）,B2,規則＋空間排序（只改搜尋排序）,FORMAL,16,1,0.759,114.0,,85.0,109.4,28,68,13/37,27/37,docs/operations/F4_E3_REPORT_658.md,29
-E3,困難劇本對照實驗（依附整合）,困難劇本 16 段（68 個決策點）,A1,看圖 Agent，無場景資訊（離線，K=3）,FORMAL,16,3,0.645,259.1,,33.9,166.1,20,68,2/111,2/111,docs/operations/F4_E3_REPORT_658.md,30
-E3,困難劇本對照實驗（依附整合）,困難劇本 16 段（68 個決策點）,A2,看圖 Agent＋場景資訊（離線，K=3）,FORMAL,16,3,0.665,243.8,,32.8,167.6,25,68,3/111,3/111,docs/operations/F4_E3_REPORT_658.md,31
-E3,困難劇本對照實驗（依附整合）,困難劇本 16 段（68 個決策點）,A3,看圖 Agent＋場景資訊（模擬即時，K=3；9 段）,EXPLORATORY,9,3,0.826,49.3,,17.2,13.6,23,38,0/21,0/21,docs/operations/F4_E3_REPORT_658.md,32
-E5,困難劇本對照實驗（完全開放 Agent）,困難劇本 16 段（68 個決策點）,AO,完全開放 Agent，離線同步（K=3）,FORMAL,16,3,0.651,243.07,,44.67,174.87,15,68,34/111,87/111,docs/operations/E5_REPORT_20261123.md,24
-E5,困難劇本對照實驗（完全開放 Agent）,困難劇本 16 段（68 個決策點）,AO-L,完全開放 Agent，模擬即時（K=1，含實測延遲）,FORMAL,16,1,0.2481,110.2,,510.6,31.8,6,68,,,docs/operations/EXP_RUN_732_20261127.md,27
-E5,困難劇本對照實驗（完全開放 Agent）,困難劇本 16 段（68 個決策點）,AO-L_zero_latency,AO-L 答案改為即時套用（近似重算）,DIAGNOSTIC,16,1,0.5741,135.6,,216.0,80.8,27,68,,,docs/operations/EXP_RUN_732_20261127.md,29
-E6,去錨定實驗,困難劇本 16 段（68 個決策點），事後描述,R-N,規則決策＋中性追蹤器（事後描述）,DESCRIPTIVE,16,1,0.613372,133.2,,186.0,94.0,,,,,docs/evaluation/E6_ANSWER_TABLE_20261124.md,33
-E6,去錨定實驗,困難劇本 16 段（68 個決策點），事後描述,R-N_NOT_VISIBLE,R-N 敏感度版本（無候選時清除）,DESCRIPTIVE,16,1,0.432655,79.0,,389.4,41.4,,,,,docs/evaluation/E6_ANSWER_TABLE_20261124.md,34
-E6,去錨定實驗,新劇本 12 段（48 個決策點）,B1,規則追蹤與換鏡（基準）,FORMAL,12,1,0.737,16.2,,53.4,7.8,34,48,,,docs/evaluation/E6_EXECUTION_RECORD_V1.md,142
-E6,去錨定實驗,新劇本 12 段（48 個決策點）,AO_ORIG,原版開放 Agent,FORMAL,12,3,0.629,25.1,,73.1,33.2,18,48,,,docs/evaluation/E6_EXECUTION_RECORD_V1.md,144
-E6,去錨定實驗,新劇本 12 段（48 個決策點）,DEANCHOR,去錨定 Agent,FORMAL,12,3,0.621,21.5,,78.7,32.8,17,48,,,docs/evaluation/E6_EXECUTION_RECORD_V1.md,145
-E6,去錨定實驗,新劇本 12 段（48 個決策點）,DEANCHOR_HIST_SUM,去錨定＋結構化歷史＋來源摘要（選定組）,FORMAL,12,3,0.619,20.3,,80.5,30.7,18,48,,,docs/evaluation/E6_EXECUTION_RECORD_V1.md,146
-E6,去錨定實驗,新劇本 12 段（48 個決策點）,NO_IMAGE,選定組去掉影像（消融，探索性）,EXPLORATORY,12,3,0.591,24.4,,83.7,22.6,21,48,,,docs/evaluation/E6_EXECUTION_RECORD_V1.md,147
-E6,去錨定實驗,新劇本 12 段（48 個決策點）,NO_SPATIAL,選定組去掉空間資訊（消融，探索性）,EXPLORATORY,12,3,0.607,22.1,,81.9,29.9,17,48,,,docs/evaluation/E6_EXECUTION_RECORD_V1.md,148
-E6,去錨定實驗,新劇本 12 段（48 個決策點）,AO_ORIG_sensitivity,原版開放 Agent（網路故障重跑的敏感度分析）,SENSITIVITY,12,3,0.618,24.4,,76.6,31.5,18,48,,,docs/evaluation/E6_EXECUTION_RECORD_V1.md,149
-E7,本機決策器延遲實驗,困難劇本 16 段（68 個決策點）,B1,規則追蹤與換鏡（基準）,REFERENCE,16,,0.759,114.0,73.8,85.0,109.4,28,68,,,docs/evaluation/E7_LAYA_ANALYSIS_20261128.md,23
-E7,本機決策器延遲實驗,困難劇本 16 段（68 個決策點）,AO-L,完全開放 Agent 模擬即時（雲端 API）,REFERENCE,16,,0.248,110.2,91.0,510.6,31.8,6,68,,,docs/evaluation/E7_LAYA_ANALYSIS_20261128.md,24
-E7,本機決策器延遲實驗,困難劇本 16 段（68 個決策點）,laya_text,本機決策器 laya（文字版），每 2 s 詢問,EXPLORATORY,16,,0.493,375.2,280.8,43.6,169.0,8,68,,,docs/evaluation/E7_LAYA_ANALYSIS_20261128.md,25
-E7,本機決策器延遲實驗,困難劇本 16 段（68 個決策點）,laya_typed,本機決策器 laya（typed 版），每 2 s 詢問,EXPLORATORY,16,,0.541,323.8,254.0,55.4,180.8,12,68,,,docs/evaluation/E7_LAYA_ANALYSIS_20261128.md,26
-E7,本機決策器延遲實驗,困難劇本 16 段（68 個決策點），合成答案基準,ALWAYS_FIRST,合成答案：永遠選清單第一個,EXPLORATORY,16,,0.494,370.2,,,171.2,13,68,,,docs/evaluation/E7_LAYA_ANALYSIS_20261128.md,94
-E7,本機決策器延遲實驗,困難劇本 16 段（68 個決策點），合成答案基準,FIRST_RED,合成答案：永遠選第一個紅色候選,EXPLORATORY,16,,0.611,278.6,,,175.6,13,68,,,docs/evaluation/E7_LAYA_ANALYSIS_20261128.md,95
-E7,本機決策器延遲實驗,困難劇本 16 段（68 個決策點），合成答案基準,RANDOM,合成答案：隨機（3 個種子平均）,EXPLORATORY,16,,0.44,428.8,,,187.3,5.7,68,,,docs/evaluation/E7_LAYA_ANALYSIS_20261128.md,96
-E8,資訊分級公平對照實驗,困難劇本 16 段＋新劇本 12 段（28 段，116 個決策點）,B1,規則追蹤與換鏡（基準）,FORMAL,28,,0.7534,130.2,84.4,138.4,117.2,62,116,,,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,45
-E8,資訊分級公平對照實驗,困難劇本 16 段＋新劇本 12 段（28 段，116 個決策點）,B1+FIRST_RED,交接點改用規則底線：第一個紅色,EXPLORATORY,28,,0.6365,320.6,241.6,75.4,193.4,56,116,,,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,46
-E8,資訊分級公平對照實驗,困難劇本 16 段＋新劇本 12 段（28 段，116 個決策點）,B1+NEAREST_RED,交接點改用規則底線：最近的紅色,EXPLORATORY,28,,0.7461,199.6,115.0,76.8,192.2,58,116,,,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,47
-E8,資訊分級公平對照實驗,困難劇本 16 段＋新劇本 12 段（28 段，116 個決策點）,B1+laya_text@L2,交接點詢問 laya（文字版），資訊 L2,EXPLORATORY,28,,0.5699,382.6,305.8,83.6,194.0,43,116,,,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,48
-E8,資訊分級公平對照實驗,困難劇本 16 段＋新劇本 12 段（28 段，116 個決策點）,B1+laya_typed@L2,交接點詢問 laya（typed 版），資訊 L2，立即採用,EXPLORATORY,28,,0.5389,431.0,312.4,71.4,199.0,42,116,,,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,49
-E8,資訊分級公平對照實驗,困難劇本 16 段＋新劇本 12 段（28 段，116 個決策點）,B1+laya_typed@L2_measured,同上，以實測延遲套用,EXPLORATORY,28,,0.5413,420.2,294.0,79.6,191.8,46,116,,,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,50
-E8,資訊分級公平對照實驗,困難劇本 16 段＋新劇本 12 段（28 段，116 個決策點）,B1+Qwen3B@L2,交接點詢問 Qwen2.5-VL-3B，資訊 L2,EXPLORATORY,28,,0.5617,111.6,77.6,365.8,86.4,68,116,,,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,51
-E8,資訊分級公平對照實驗,困難劇本 16 段＋新劇本 12 段（28 段，116 個決策點）,B1+Qwen7B@L3,交接點詢問 Qwen2.5-VL-7B，資訊 L3,EXPLORATORY,28,,0.598,366.4,259.2,71.6,196.6,42,116,,,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,52
-E8_VEGA,視覺輪巡實驗,E3-C2、E3-C1、E6-S03（3 段）,B1,規則追蹤與換鏡，與 Vega 同時點（1 Hz）取樣,STOP,3,,0.6583,30.0,27.0,11.0,1.0,,,,,report/data/e8_vega_results.json,/r2/groups/B1_same_time
-E8_VEGA,視覺輪巡實驗,E3-C2、E3-C1、E6-S03（3 段）,B1_5Hz,規則追蹤與換鏡，原 5 Hz（展示參照）,STOP,3,,0.6633,31.0,27.6,9.6,1.6,,,,,report/data/e8_vega_results.json,/r2/groups/B1_5Hz
-E8_VEGA,視覺輪巡實驗,E3-C2、E3-C1、E6-S03（3 段）,VEGA,Laya Vega 視覺輪巡，1 Hz 品質重播,STOP,3,,0.2,96.0,84.0,0.0,5.0,,,,,report/data/e8_vega_results.json,/r2/groups/VEGA
-E8_VEGA,視覺輪巡實驗,E3-C2、E3-C1、E6-S03（3 段）,VEGA_PERIOD,Laya Vega 視覺輪巡，以實測 0.6 s 週期重播,STOP,3,,0.3416,79.4,59.0,0.0,5.6,,,,,report/data/e8_vega_results.json,/r2/groups/VEGA_PERIOD
-E8B,視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）,E3-C2、E3-C1、E6-S03（3 段）,OAI,OpenAI gpt-6.1-terra 每秒看圖選框；1 Hz 離線評分，假設答案即時送達,DESCRIPTIVE,3,,0.8583,15.0,8.0,2.0,4.0,,,,,report/data/e8_vega_results.json,/e8b/groups/OAI/p2/model_1hz
-E8B,視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）,E3-C2、E3-C1、E6-S03（3 段）,QWEN7B,Qwen2.5-VL-7B 每秒看圖選框；1 Hz 離線評分，假設答案即時送達,DESCRIPTIVE,3,,0.3833,74.0,69.0,0.0,5.0,,,,,report/data/e8_vega_results.json,/e8b/groups/QWEN7B/p2/model_1hz
+experiment,experiment_name,dataset,group,group_desc,status,n_segments,k,follow_rate,wrong_person_s,wrong_camera_s,lost_s,blind_false_lock_s,dp_correct,dp_total,top1,top3,source_path,source_line,full_track_dp_acc,in_holm,visible_dp_acc,full_blind_dp_acc,single_dp_acc,wrong_person_only_s,visible_s
+E3,困難劇本對照實驗（依附整合）,困難劇本 16 段（68 個決策點）,B1,規則追蹤與換鏡（基準）,FORMAL,16,1,0.759,114.0,,85.0,109.4,28,68,11/37,25/37,docs/operations/F4_E3_REPORT_658.md,28,,,,,,,
+E3,困難劇本對照實驗（依附整合）,困難劇本 16 段（68 個決策點）,B2,規則＋空間排序（只改搜尋排序）,FORMAL,16,1,0.759,114.0,,85.0,109.4,28,68,13/37,27/37,docs/operations/F4_E3_REPORT_658.md,29,,,,,,,
+E3,困難劇本對照實驗（依附整合）,困難劇本 16 段（68 個決策點）,A1,看圖 Agent，無場景資訊（離線，K=3）,FORMAL,16,3,0.645,259.1,,33.9,166.1,20,68,2/111,2/111,docs/operations/F4_E3_REPORT_658.md,30,,,,,,,
+E3,困難劇本對照實驗（依附整合）,困難劇本 16 段（68 個決策點）,A2,看圖 Agent＋場景資訊（離線，K=3）,FORMAL,16,3,0.665,243.8,,32.8,167.6,25,68,3/111,3/111,docs/operations/F4_E3_REPORT_658.md,31,,,,,,,
+E3,困難劇本對照實驗（依附整合）,困難劇本 16 段（68 個決策點）,A3,看圖 Agent＋場景資訊（模擬即時，K=3；9 段）,EXPLORATORY,9,3,0.826,49.3,,17.2,13.6,23,38,0/21,0/21,docs/operations/F4_E3_REPORT_658.md,32,,,,,,,
+E5,困難劇本對照實驗（完全開放 Agent）,困難劇本 16 段（68 個決策點）,AO,完全開放 Agent，離線同步（K=3）,FORMAL,16,3,0.651,243.07,,44.67,174.87,15,68,34/111,87/111,docs/operations/E5_REPORT_20261123.md,24,,,,,,,
+E5,困難劇本對照實驗（完全開放 Agent）,困難劇本 16 段（68 個決策點）,AO-L,完全開放 Agent，模擬即時（K=1，含實測延遲）,FORMAL,16,1,0.2481,110.2,,510.6,31.8,6,68,,,docs/operations/EXP_RUN_732_20261127.md,10,,,,,,,
+E5,困難劇本對照實驗（完全開放 Agent）,困難劇本 16 段（68 個決策點）,AO-L_zero_latency,AO-L 答案改為即時套用（近似重算）,DIAGNOSTIC,16,1,0.5741,135.6,,216.0,80.8,27,68,,,docs/operations/EXP_RUN_732_20261127.md,11,,,,,,,
+E6,去錨定實驗,困難劇本 16 段（68 個決策點），事後描述,R-N,規則決策＋中性追蹤器（事後描述）,DESCRIPTIVE,16,1,0.613372,133.2,,186.0,94.0,,,,,docs/evaluation/agent-versus-rules/README.md,38,,,,,,,
+E6,去錨定實驗,困難劇本 16 段（68 個決策點），事後描述,R-N_NOT_VISIBLE,R-N 敏感度版本（無候選時清除）,DESCRIPTIVE,16,1,0.432655,79.0,,389.4,41.4,,,,,docs/evaluation/agent-versus-rules/README.md,39,,,,,,,
+E6,去錨定實驗,新劇本 12 段（48 個決策點）,B1,規則追蹤與換鏡（基準）,FORMAL,12,1,0.737,16.2,,53.4,7.8,34,48,,,docs/evaluation/E6_EXECUTION_RECORD_V1.md,142,0.7083,true,0.698,0.8,未執行（X12，#765）,,
+E6,去錨定實驗,新劇本 12 段（48 個決策點）,AO_ORIG,原版開放 Agent,FORMAL,12,3,0.629,25.1,,73.1,33.2,18,48,,,docs/evaluation/E6_EXECUTION_RECORD_V1.md,144,0.375,true,0.349,0.6,未執行（X12，#765）,,
+E6,去錨定實驗,新劇本 12 段（48 個決策點）,DEANCHOR,去錨定 Agent,FORMAL,12,3,0.621,21.5,,78.7,32.8,17,48,,,docs/evaluation/E6_EXECUTION_RECORD_V1.md,145,0.3542,true,0.326,0.6,未執行（X12，#765）,,
+E6,去錨定實驗,新劇本 12 段（48 個決策點）,DEANCHOR_HIST_SUM,去錨定＋結構化歷史＋來源摘要（選定組）,FORMAL,12,3,0.619,20.3,,80.5,30.7,18,48,,,docs/evaluation/E6_EXECUTION_RECORD_V1.md,146,0.375,true,0.349,0.6,未執行（X12，#765）,,
+E6,去錨定實驗,新劇本 12 段（48 個決策點）,NO_IMAGE,選定組去掉影像（消融，探索性）,EXPLORATORY,12,3,0.591,24.4,,83.7,22.6,21,48,,,docs/evaluation/E6_EXECUTION_RECORD_V1.md,147,0.438,false,,,未執行（X12，#765）,,
+E6,去錨定實驗,新劇本 12 段（48 個決策點）,NO_SPATIAL,選定組去掉空間資訊（消融，探索性）,EXPLORATORY,12,3,0.607,22.1,,81.9,29.9,17,48,,,docs/evaluation/E6_EXECUTION_RECORD_V1.md,148,0.354,false,,,未執行（X12，#765）,,
+E6,去錨定實驗,新劇本 12 段（48 個決策點）,AO_ORIG_sensitivity,原版開放 Agent（網路故障重跑的敏感度分析）,SENSITIVITY,12,3,0.618,24.4,,76.6,31.5,18,48,,,docs/evaluation/E6_EXECUTION_RECORD_V1.md,149,0.375,false,,,未執行（X12，#765）,,
+E7,本機決策器延遲實驗,困難劇本 16 段（68 個決策點）,B1,規則追蹤與換鏡（基準）,REFERENCE,16,,0.759,114.0,73.8,85.0,109.4,28,68,,,docs/evaluation/E7_LAYA_ANALYSIS_20261128.md,23,,,,,,40.2,825.6
+E7,本機決策器延遲實驗,困難劇本 16 段（68 個決策點）,AO-L,完全開放 Agent 模擬即時（雲端 API）,REFERENCE,16,,0.248,110.2,91.0,510.6,31.8,6,68,,,docs/evaluation/E7_LAYA_ANALYSIS_20261128.md,24,,,,,,19.2,825.6
+E7,本機決策器延遲實驗,困難劇本 16 段（68 個決策點）,laya_text,本機決策器 laya（文字版），每 2 s 詢問,EXPLORATORY,16,,0.493,375.2,280.8,43.6,169.0,8,68,,,docs/evaluation/E7_LAYA_ANALYSIS_20261128.md,25,,,,,,94.4,825.6
+E7,本機決策器延遲實驗,困難劇本 16 段（68 個決策點）,laya_typed,本機決策器 laya（typed 版），每 2 s 詢問,EXPLORATORY,16,,0.541,323.8,254.0,55.4,180.8,12,68,,,docs/evaluation/E7_LAYA_ANALYSIS_20261128.md,26,,,,,,69.8,825.6
+E7,本機決策器延遲實驗,困難劇本 16 段（68 個決策點），合成答案基準,ALWAYS_FIRST,合成答案：永遠選清單第一個,EXPLORATORY,16,,0.494,370.2,,,171.2,13,68,,,docs/evaluation/E7_LAYA_ANALYSIS_20261128.md,94,,,,,,,
+E7,本機決策器延遲實驗,困難劇本 16 段（68 個決策點），合成答案基準,FIRST_RED,合成答案：永遠選第一個紅色候選,EXPLORATORY,16,,0.611,278.6,,,175.6,13,68,,,docs/evaluation/E7_LAYA_ANALYSIS_20261128.md,95,,,,,,,
+E7,本機決策器延遲實驗,困難劇本 16 段（68 個決策點），合成答案基準,RANDOM,合成答案：隨機（3 個種子平均）,EXPLORATORY,16,,0.44,428.8,,,187.3,5.7,68,,,docs/evaluation/E7_LAYA_ANALYSIS_20261128.md,96,,,,,,,
+E8,資訊分級公平對照實驗,困難劇本 16 段＋新劇本 12 段（28 段，116 個決策點）,B1,規則追蹤與換鏡（基準）,FORMAL,28,,0.7534,130.2,84.4,138.4,117.2,62,116,,,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,45,,,,,,,
+E8,資訊分級公平對照實驗,困難劇本 16 段＋新劇本 12 段（28 段，116 個決策點）,B1+FIRST_RED,交接點改用規則底線：第一個紅色,EXPLORATORY,28,,0.6365,320.6,241.6,75.4,193.4,56,116,,,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,46,,,,,,,
+E8,資訊分級公平對照實驗,困難劇本 16 段＋新劇本 12 段（28 段，116 個決策點）,B1+NEAREST_RED,交接點改用規則底線：最近的紅色,EXPLORATORY,28,,0.7461,199.6,115.0,76.8,192.2,58,116,,,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,47,,,,,,,
+E8,資訊分級公平對照實驗,困難劇本 16 段＋新劇本 12 段（28 段，116 個決策點）,B1+laya_text@L2,交接點詢問 laya（文字版），資訊 L2,EXPLORATORY,28,,0.5699,382.6,305.8,83.6,194.0,43,116,,,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,48,,,,,,,
+E8,資訊分級公平對照實驗,困難劇本 16 段＋新劇本 12 段（28 段，116 個決策點）,B1+laya_typed@L2,交接點詢問 laya（typed 版），資訊 L2，立即採用,EXPLORATORY,28,,0.5389,431.0,312.4,71.4,199.0,42,116,,,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,49,,,,,,,
+E8,資訊分級公平對照實驗,困難劇本 16 段＋新劇本 12 段（28 段，116 個決策點）,B1+laya_typed@L2_measured,同上，以實測延遲套用,EXPLORATORY,28,,0.5413,420.2,294.0,79.6,191.8,46,116,,,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,50,,,,,,,
+E8,資訊分級公平對照實驗,困難劇本 16 段＋新劇本 12 段（28 段，116 個決策點）,B1+Qwen3B@L2,交接點詢問 Qwen2.5-VL-3B，資訊 L2,EXPLORATORY,28,,0.5617,111.6,77.6,365.8,86.4,68,116,,,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,51,,,,,,,
+E8,資訊分級公平對照實驗,困難劇本 16 段＋新劇本 12 段（28 段，116 個決策點）,B1+Qwen7B@L3,交接點詢問 Qwen2.5-VL-7B，資訊 L3,EXPLORATORY,28,,0.598,366.4,259.2,71.6,196.6,42,116,,,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,52,,,,,,,
+E8_VEGA,視覺輪巡實驗,E3-C2、E3-C1、E6-S03（3 段）,B1,規則追蹤與換鏡，與 Vega 同時點（1 Hz）取樣,STOP,3,,0.6583,30.0,27.0,11.0,1.0,,,,,report/data/e8_vega_results.json,/r2/groups/B1_same_time,,,,,,,
+E8_VEGA,視覺輪巡實驗,E3-C2、E3-C1、E6-S03（3 段）,B1_5Hz,規則追蹤與換鏡，原 5 Hz（展示參照）,STOP,3,,0.6633,31.0,27.6,9.6,1.6,,,,,report/data/e8_vega_results.json,/r2/groups/B1_5Hz,,,,,,,
+E8_VEGA,視覺輪巡實驗,E3-C2、E3-C1、E6-S03（3 段）,VEGA,Laya Vega 視覺輪巡，1 Hz 品質重播,STOP,3,,0.2,96.0,84.0,0.0,5.0,,,,,report/data/e8_vega_results.json,/r2/groups/VEGA,,,,,,,
+E8_VEGA,視覺輪巡實驗,E3-C2、E3-C1、E6-S03（3 段）,VEGA_PERIOD,Laya Vega 視覺輪巡，以實測 0.6 s 週期重播,STOP,3,,0.3416,79.4,59.0,0.0,5.6,,,,,report/data/e8_vega_results.json,/r2/groups/VEGA_PERIOD,,,,,,,
+E8B,視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）,E3-C2、E3-C1、E6-S03（3 段）,OAI,OpenAI gpt-6.1-terra 每秒看圖選框；1 Hz 離線評分，假設答案即時送達,DESCRIPTIVE,3,,0.8583,15.0,8.0,2.0,4.0,,,,,report/data/e8_vega_results.json,/e8b/groups/OAI/p2/model_1hz,,,,,,,
+E8B,視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）,E3-C2、E3-C1、E6-S03（3 段）,QWEN7B,Qwen2.5-VL-7B 每秒看圖選框；1 Hz 離線評分，假設答案即時送達,DESCRIPTIVE,3,,0.3833,74.0,69.0,0.0,5.0,,,,,report/data/e8_vega_results.json,/e8b/groups/QWEN7B/p2/model_1hz,,,,,,,

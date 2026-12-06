@@ -297,12 +297,6 @@ def test_runner_live_approved_stage_and_colab_helpers(tmp_path):
     tags_bad = {'models': [{'name': 'qwen2.5:7b-instruct-q4_K_M', 'digest': 'sha256:999'}]}
     assert runner.verify_ollama_models(models_txt, tags_bad)['valid'] is False
 
-    nb = json.loads((ROOT / 'notebooks/agent_decision/colab_l4.ipynb').read_text(encoding='utf-8'))
-    assert nb['cells']
-    for cell in nb['cells']:
-        first_line = ''.join(cell['source']).lstrip().splitlines()[0]
-        assert first_line.startswith('#') or first_line.startswith('<!--')
-
 
 def test_windows_pack_verify_pack_catches_planted_forbidden_keys_and_tampering(tmp_path):
     src = tmp_path / 'src'
@@ -396,7 +390,14 @@ def test_scoring_cli_optional_records_and_s2_labels(tmp_path):
     (tmp_path / 'd.jsonl').write_text(''.join(json.dumps({'request_sha256': s, 'answer': 'B1'}) + '\n' for s in shas), encoding='utf-8')
     (tmp_path / 'o.json').write_text('{}', encoding='utf-8')
     (tmp_path / 'g.json').write_text(json.dumps({'fixture': 'FAKE_GT_FIXTURE', 'target': 'T', 'frames': []}), encoding='utf-8')
-    (tmp_path / 'p.json').write_text(ROOT.joinpath('configs/q1q5/agent_scoring_params_v1.json').read_text(encoding='utf-8'), encoding='utf-8')
+    params = {
+        'dp3_target_frame_fraction': 0.5,
+        'iou_manual_low': 0.3,
+        'iou_match': 0.5,
+        'majority_fraction': 0.6,
+        'status': 'PROPOSED',
+    }
+    (tmp_path / 'p.json').write_text(json.dumps(params), encoding='utf-8')
     records = [
         {'request_sha256': shas[0], 'final_answer': 'B1', 'decision_source': 'AGENT', 'fallback_reason': None,
          'attempts': [{'outcome': 'OK'}]},

@@ -88,7 +88,7 @@ Issue [#644](https://github.com/Polalalabear/amidst/issues/644)；預先登記 [
 
 層內數字最多差 0.03–0.06（`easy_visible` 的 (c) recall 0.59 → 0.65、(b) 0.97 → 1.00），沒有任何判讀（H5 的層、H2 的 `neg_absent`）因此改變。
 
-![各層 F1](w1_frame_eval_20261120/fig_f1_by_stratum.png)　左：各層 F1；右：負樣本「不在」答對率；灰＝(a) 規則、橘＝(b)、藍＝(d)、綠＝(c)。
+（原圖 `fig_f1_by_stratum.png`〔各層 F1 與負樣本「不在」答對率；灰＝(a) 規則、橘＝(b)、藍＝(d)、綠＝(c)〕已於 2026-12-03 整理第二批刪除，最後 commit 見[清理帳本 §8](../index/CLEANUP_LEDGER.md)；數字見上表。）
 
 ## 4. 判讀（依預先登記）
 
@@ -149,6 +149,6 @@ python -m pytest tests/evaluation/test_frame_eval.py
 | `frames_all_labels.json` | 兩事件全部 2,050 格的 GT 標籤與分層 | `a647cadac736` |
 | `w1_scores.json` | 全部指標（平均版）、層內成對差與區間、誤報分析 | `8452937aa41d` |
 | `w1_scores_majority.json` | 多數決版本的同一組指標 | `7fee3fb99e7d` |
-| `fig_f1_by_stratum.png` | 圖（已複製進 `w1_frame_eval_20261120/`） | `44c83391ba9c` |
+| `fig_f1_by_stratum.png` | 圖（已刪，見清理帳本 §8） | `44c83391ba9c` |
 
 付費帳本：`local/evidence/api-usage/usage.jsonl`（持續追加，SHA-256 不適用），caller=`frame_eval`：OK 4,226 列、USD 6.414（= 4,220 次正式呼叫 ＋ 6 次試跑；試跑答案檔已被正式結果覆蓋）；DENIED 416 列（reason=`RATE_LIMIT`，est_cost 0，未送出、未計費，已補跑）。

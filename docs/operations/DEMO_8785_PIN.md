@@ -1,15 +1,20 @@
 # 8785 demo pin（唯一持續更新的紀錄）
 
-> 現行文件（[#849](https://github.com/Polalalabear/amidst/issues/849)）。每次換 pin 只改本檔的 §1 和 §4，**不再新增逐次收據文件**；其他文件要提到「目前 pin」時連到這裡，不寫 SHA。機器上的實際值以 `local/demo-pin.json`（git 不追蹤）為準；它和本檔不一致時，以該檔為準並修本檔。啟動入口與資料來源見 [DEMO_INDEX.md](../index/DEMO_INDEX.md)。2026-11-30 以前的逐次收據在 [`docs/archive/operations/`](../archive/ARCHIVE_20261027.md#9-2026-11-30-搬移8785-pin-收據849)。
+> 現行文件（[#849](https://github.com/Polalalabear/amidst/issues/849)）。每次換 pin 只改本檔的 §1 和 §4，**不再新增逐次收據文件**；其他文件要提到「目前 pin」時連到這裡，不寫 SHA。機器上的實際值以 `local/demo-pin.json`（git 不追蹤）為準；它和本檔不一致時，以該檔為準並修本檔。啟動入口與資料來源見[程式碼與文件索引](../index/README.md)及[預錄展示](recorded-demo/README.md)。2026-11-30 以前的逐次收據依[整理總帳](../index/CLEANUP_LEDGER.md) §8 的舊路徑查回。
 
 ## 1. 目前 pin
 
 | 項目 | 值 |
 | --- | --- |
-| commit | `a488875436bfa1aeee38148e8ae778710c74aee6` |
-| 核准 | Polalalabear，2026-11-30，D464（使用者親自執行 approve 與重啟） |
-| gate（LOCAL） | `local/evidence/gate-pin-20261130-a4888754/RESULT.txt`，SHA-256 `a467eb94b0139ac7e0fd5480900de1d912138a8ee96aa9df84f22f68746d8d41` |
-| gate 資料夾 | `SHA256SUMS` 已封存（見資料夾）；其他規則同前 |
+| commit | `db0daddc0e99482c8d85e30554bc7a1e74ad02df` |
+| 核准 | Polalalabear，2026-12-06，[D522](https://github.com/Polalalabear/amidst/issues/93#issuecomment-7452835233)。正式啟用與冒煙見 [#998](https://github.com/Polalalabear/amidst/issues/998#issuecomment-7452892399) |
+| 組合來源 | #963 `fa1ba71b` 與 #919 `9fe92c8d` 的固定組合。請在正式 checkout 之外備有兩份 PR 及共同基準的完整歷史和物件，按[固定 JSON](https://github.com/Polalalabear/amidst/blob/0510e13109e27b3accdb4e9f7cd0391a28e5a0b7/docs/engineering/data/demo_composition.json)及[原冊流程](https://github.com/Polalalabear/amidst/blob/0510e13109e27b3accdb4e9f7cd0391a28e5a0b7/docs/engineering/REPOSITORY_AUDIT_20261205.md#工具列與時間軸組合驗收)核對 tree、重建精確組合，再將該 commit 交正式快轉。 |
+| 正式啟動 | `launchers/start_445_demo.command --port 8785`，預設 B1（`RULE_ONLY`） |
+| gate（LOCAL） | `local/evidence/gate-963-db0daddc-20261206/RESULT.txt`，1 檔／2,811 bytes，SHA-256 `f2594bccdd43b4a3815cbc24bf16dc6d95134f130635bb14002f6faa3516f33b`。同版標準驗收 24/24、附加 18/18，見[隔離驗收](https://github.com/Polalalabear/amidst/issues/960#issuecomment-7452037396)。 |
+| gate 資料夾 | 374 檔／122,927,075 bytes，`SHA256SUMS` SHA-256 `3404b33fecd92f27bad4361d274ace344cb76486659c2ef31390009cf238559f`，封存校驗 373/373。 |
+| 正式啟動與 G1（LOCAL） | pin check 通過。工作台與 bootstrap 各 HTTP 200，六個 run、8CAM `READY`，預設 `RULE_ONLY`。 `local/evidence/deploy-db0daddc-20261206/smoke/smoke-summary.json`，1 檔／10,261 bytes，SHA-256 `34de982397156b835816f8eef4405ffaf75789d9d9156c3d36f08d5b58ab85ab`。G1 的 B4-1-8CAM 紅衣查詢在來源 0–10 秒命中 3 筆，2.4 秒在同一來源時鐘由 `CAM_W2` 切到 `CAM_W1`。 |
+| 正式 Red B1（LOCAL） | `local/evidence/deploy-db0daddc-20261206/smoke/red-b1-production/receipt.json`，1 檔／8,658 bytes，SHA-256 `ce63f1de1c88a19611221b439900b9ca7545fb653f6fd9cfa6ab26f67d2f520d`。21/21 通過，8 次規則請求均為 HTTP 200，瀏覽器錯誤 0，見 [#998](https://github.com/Polalalabear/amidst/issues/998#issuecomment-7452892399)。 |
+| 正式冒煙資料夾 | `local/evidence/deploy-db0daddc-20261206/smoke/`，34 檔／6,585,001 bytes，`SHA256SUMS` SHA-256 `208d2e8aeddf1084a49b0d515940bf94d3bb669604729fc65522dc79383ef013`。正式 A4／B4 的樣點、來源與時鐘在彙總收據。 |
 
 在 `~/amidst` 唯讀核對本機實際值：
 
@@ -22,6 +27,8 @@ cat ~/amidst/local/demo-pin.json
 換 pin 要使用者核准。程序是：**跑 gate → 核准 → 更新 `~/amidst` → 重啟 8785 → 記錄**。任一步 FAIL 就停下回報，不換 pin。除了第 2.3、2.4 節列出的步驟，不要在 `~/amidst` 改檔、切分支、commit、`reset` 或 `clean`。
 
 ### 2.1 準備候選 checkout
+
+若正式 HEAD 與遠端 main 分歧，先在隔離副本驗候選的樹與祖先關係。[D522 整合預演](D522_INTEGRATION_PREVIEW_20261206.md)記錄 #963／#919 的兩種順序、候選如何承接正式歷史，以及何時能照本節快轉。
 
 磁碟可用空間要在 8 GiB 以上（8785 伺服器、B-05 播放器和依賴檢查都有這個保護值）。先設定後面各步沿用的變數：`SCRATCH` 是自己的 scratchpad 目錄，`TARGET_SHA` 是目標 commit 的完整 SHA，`DEMO_HOME` 是 8785 使用的 owned 套件（gate、停機前預檢和啟動**三處要用同一個值**），目前 pin 從本機 pin 檔讀。本流程需要已有 pin；第一次建立 pin 不在範圍內。
 
@@ -137,13 +144,23 @@ cd ~/amidst && env -u AMIDST_ROOT python3 scripts/demo_pin.py approve --approved
 
 ### 2.4 重啟與驗證
 
-在一個終端機分頁**前景**執行（背景啟動曾收到結束訊號停止；關掉分頁 8785 就停）：
+**啟動腳本位置（D506）：** 依 `~/amidst` 核定 checkout 內的路徑選指令，現行 pin 的入口見 [§1](#1-目前-pin)。
+
+在一個終端機分頁**前景**執行（背景啟動曾收到結束訊號停止；關掉分頁 8785 就停）。先在該分頁設定 §2.1 使用的同一個 `DEMO_HOME`。
+
+腳本在根目錄：
 
 ```bash
-cd ~/amidst && env -u AMIDST_ROOT -u AMIDST_RECORDED_AGENT -u AMIDST_DEMO_ALLOW_UNPINNED AMIDST_DEMO_HOME="$HOME/amidst/local/data/demo-owned-v1" ./start_445_demo.command --port 8785
+cd ~/amidst && env -u AMIDST_ROOT -u AMIDST_RECORDED_AGENT -u AMIDST_DEMO_ALLOW_UNPINNED AMIDST_DEMO_HOME="${DEMO_HOME:?請先設定 §2.1 的 DEMO_HOME}" ./start_445_demo.command --port 8785
 ```
 
-啟動指令明寫 `AMIDST_DEMO_HOME`，避免沿用 shell 裡別的值（§2.1 的 `DEMO_HOME` 若不是預設值，這裡也要改成同一個）。啟動約需一到數分鐘。另一個分頁確認兩者都回 200（本機 shell 有代理，要加 `--noproxy '*'`）：
+腳本在 `launchers/`：
+
+```bash
+cd ~/amidst && env -u AMIDST_ROOT -u AMIDST_RECORDED_AGENT -u AMIDST_DEMO_ALLOW_UNPINNED AMIDST_DEMO_HOME="${DEMO_HOME:?請先設定 §2.1 的 DEMO_HOME}" ./launchers/start_445_demo.command --port 8785
+```
+
+啟動約需一到數分鐘。另一個分頁確認兩者都回 200（本機 shell 有代理，要加 `--noproxy '*'`）：
 
 ```bash
 curl --noproxy '*' -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8785/workbench-v2/
@@ -171,9 +188,11 @@ gate 通過不代表驗收通過。腳本不驗：以目標 commit 從 `~/amidst
 
 | 日期 | pin commit | 決策 | 核准 | gate 資料夾（`local/evidence/`） | `RESULT.txt` SHA-256 | 備註 |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2026-11-30 | `a488875436bfa1aeee38148e8ae778710c74aee6` | D464 | Polalalabear | `gate-pin-20261130-a4888754` | `a467eb94b0139ac7e0fd5480900de1d912138a8ee96aa9df84f22f68746d8d41` | 目前 pin。由 `f382d9ba` 換到，內容為 #864（首頁 WebGL shader、按鈕放大、搜尋框移除解析方式）；gate 全 PASS；無頭驗證 `data-shader=on`、無解析方式下拉、console 無錯誤 |
+| 2026-12-06 | `db0daddc0e99482c8d85e30554bc7a1e74ad02df` | [D522](https://github.com/Polalalabear/amidst/issues/93#issuecomment-7452835233) | Polalalabear | `gate-963-db0daddc-20261206` | `f2594bccdd43b4a3815cbc24bf16dc6d95134f130635bb14002f6faa3516f33b` | 由 `9031c2cc` 快轉到固定組合。[#998](https://github.com/Polalalabear/amidst/issues/998) 正式啟用、G1 通過及 Red B1 21/21，預設 B1。 |
+| 2026-12-06 | `9031c2ccc07c2b60bdf65eb290f8996fa146b074` | [D518](https://github.com/Polalalabear/amidst/issues/93#issuecomment-7442143473) | Polalalabear | `gate-963-9031c2cc-20261206` | `0e20b8fa1e3a5dc65d286cbc2b94d11936155bb1ecb82fa58c0b00ceb29913d6` | 由 `a4888754` 換到。[#990](https://github.com/Polalalabear/amidst/issues/990#issuecomment-7441971393) 同版隔離驗收通過，[#991 G1 紀錄](https://github.com/Polalalabear/amidst/issues/991#issuecomment-7442244794) 正式啟動與 G1 通過，預設 B1 |
+| 2026-11-30 | `a488875436bfa1aeee38148e8ae778710c74aee6` | D464 | Polalalabear | `gate-pin-20261130-a4888754` | `a467eb94b0139ac7e0fd5480900de1d912138a8ee96aa9df84f22f68746d8d41` | 由 `f382d9ba` 換到，內容為 #864（首頁 WebGL shader、按鈕放大、搜尋框移除解析方式）；gate 全 PASS；無頭驗證 `data-shader=on`、無解析方式下拉、console 無錯誤 |
 | 2026-11-30 | `f382d9ba2778c136af5966605609b352ee44c939` | D454（授權 D449） | Polalalabear | `gate-pin-20261130-f382d9ba` | `77c91874c30f34fae2e46e7affbdfb3ed50e7b6efe62a2b7771608897258ab52` | 前一個 pin。第一次用 `demo_gate.py` 產生的 gate（#849、#847） |
-| 2026-11-29 | `85bdf6ce58884352b7981b7b62750a11a74caeff` | D438 | Polalalabear | `gate-pin-20261129-85bdf6ce` | `fd839f3ff30e3c676b92095661f97a1a77ed427788ba73b43e505edbf7730f20` | [封存的 D438 收據](../archive/operations/DEMO_8785_PIN_85bdf6ce_20261129.md)寫「由 `5727fc9a` 換到」，與下一列 D427 及該次 gate `NOTES.md`（當時 HEAD `0c4906d4`）不一致，以後兩者為準 |
+| 2026-11-29 | `85bdf6ce58884352b7981b7b62750a11a74caeff` | D438 | Polalalabear | `gate-pin-20261129-85bdf6ce` | `fd839f3ff30e3c676b92095661f97a1a77ed427788ba73b43e505edbf7730f20` | 封存的 D438 收據（已刪除，見 `docs/index/CLEANUP_LEDGER.md` §6）寫「由 `5727fc9a` 換到」，與下一列 D427 及該次 gate `NOTES.md`（當時 HEAD `0c4906d4`）不一致，以後兩者為準 |
 | 2026-11-29 | `0c4906d4b5c0fff07380239441f51a7a180058ad` | D427 | Polalalabear | `gate-pin-20261129-0c4906d4` | `fd03b8c5…c3c4`（紀錄只保留前後段） | 本機已不存在（D448） |
 | 2026-11-27 | `5727fc9ab6a5e16d5ad6897a0a9e450da81fa7b1` | D393（定目標） | 使用者 | `gate-pin-20261127-r5` | `53e5a7be…a04c6`（紀錄只保留前後段） | 本機已不存在（D448） |
 | 2026-11-23 | `c988ed607cb2941bde2b84688f9675213efd2a98` | NONE（#674） | 使用者 | `gate-pin-20261123` | `1f13c82beb36704e7ca653dd0b7041887ce290b2a17f93134654dea9496b92d2` | 本機已不存在（D448） |

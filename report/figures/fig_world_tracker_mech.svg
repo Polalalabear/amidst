@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 720" width="1600" height="720">
+  <defs>
+    <marker id="m-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="m-indigo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#4338ca"/>
+    </marker>
+    <marker id="m-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="720" rx="16" fill="#ffffff"/>
+
+  <!-- Left: Multi-camera Input -->
+  <rect x="30" y="34" width="290" height="396" rx="14" fill="#f8fafc" stroke="#64748b" stroke-width="2"/>
+  <text x="175" y="72" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="20" font-weight="700" fill="#0f172a">1. 多鏡頭觀測投影</text>
+  <rect x="52" y="96" width="246" height="86" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="175" y="126" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="16" font-weight="700" fill="#1e40af">8 台鏡頭 RT-DETR 框</text>
+  <text x="175" y="152" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#475569">經攝影機標定反投影</text>
+  <text x="175" y="172" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="13" fill="#64748b">→ 統一至世界地面座標 (x, y)</text>
+
+  <rect x="52" y="202" width="246" height="96" rx="8" fill="#ecfdf5" stroke="#0f766e" stroke-width="1.8"/>
+  <text x="175" y="232" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="16" font-weight="700" fill="#0f766e">本機 Re-ID 暫時證據</text>
+  <text x="175" y="256" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#065f46">OSNet-AIN 餘弦相似度</text>
+  <text x="175" y="280" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="13" fill="#047857">Mac M3：91–239 ms 即時送達</text>
+
+  <rect x="52" y="318" width="246" height="92" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.8"/>
+  <text x="175" y="348" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="16" font-weight="700" fill="#9a3412">雲端 VLM 兩兩比對</text>
+  <text x="175" y="372" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#7c2d12">gpt-6.1-terra 校準似然比</text>
+  <text x="175" y="394" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="13" fill="#c2410c">非同步晚到（p50 8.1 s）取代本機</text>
+
+  <!-- Arrows to center -->
+  <line x1="320" y1="140" x2="386" y2="140" stroke="#334155" stroke-width="2.5" marker-end="url(#m-slate)"/>
+  <line x1="320" y1="250" x2="386" y2="250" stroke="#0f766e" stroke-width="2.5" marker-end="url(#m-teal)"/>
+  <line x1="320" y1="364" x2="386" y2="364" stroke="#4338ca" stroke-width="2.5" stroke-dasharray="6 4" marker-end="url(#m-indigo)"/>
+
+  <!-- Center: Joint World-Coordinate Belief Core -->
+  <rect x="394" y="34" width="710" height="396" rx="14" fill="#eef2ff" stroke="#4338ca" stroke-width="2.5"/>
+  <text x="749" y="72" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="21" font-weight="700" fill="#312e81">2. 世界座標信念狀態維護與聯合指派（N1 + N3-L）</text>
+
+  <rect x="420" y="96" width="318" height="132" rx="10" fill="#ffffff" stroke="#818cf8" stroke-width="1.8"/>
+  <text x="579" y="126" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="16" font-weight="700" fill="#312e81">多人互斥與「不在畫面」狀態</text>
+  <text x="440" y="156" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#334155">• 同一時刻每個人只在一個世界位置</text>
+  <text x="440" y="182" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#334155">• 同一偵測框最多指派給一個人</text>
+  <text x="440" y="208" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#334155">• 明確保留「目標不在任何畫面」假設</text>
+
+  <rect x="760" y="96" width="318" height="132" rx="10" fill="#ffffff" stroke="#818cf8" stroke-width="1.8"/>
+  <text x="919" y="126" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="16" font-weight="700" fill="#312e81">晚到證據回溯（不改寫歷史即時輸出）</text>
+  <text x="780" y="156" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#334155">• 保留窗（30 s）內抵達的雲端答案</text>
+  <text x="780" y="182" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#334155">• 回到取證時刻 tₑ 取代本機暫時 LR</text>
+  <text x="780" y="208" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#334155">• 依已到達資料重播更新當前信念 bₜ</text>
+
+  <!-- Core Formula Box -->
+  <rect x="420" y="250" width="658" height="156" rx="10" fill="#1e1b4b"/>
+  <text x="446" y="284" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="16" font-weight="700" fill="#c7d2fe">核心貝氏信念更新（校準對數似然比整合，截斷於 [1/20, 20] 防單點暴衝）：</text>
+  <text x="749" y="330" text-anchor="middle" font-family="'SF Mono','Menlo',monospace" font-size="22" font-weight="700" fill="#ffffff">bₜ(h) ∝ bₜ⁻(h) · P_pos(zₜ | h) · Λ_evid(zₜ | h)</text>
+  <text x="446" y="366" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#e0e7ff">• bₜ⁻(h)：由上一時刻轉移之預測信念（盲區中隨時間擴散）　• P_pos：世界座標位置與互斥關聯似然</text>
+  <text x="446" y="392" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#fde68a">• Λ_evid：等待期用本機 Re-ID 暫代 Λ_reid；雲端 VLM 抵達後以 Λ_vlm 覆寫取代（不重複疊加）</text>
+
+  <!-- Arrow to Right -->
+  <line x1="1104" y1="232" x2="1170" y2="232" stroke="#334155" stroke-width="2.5" marker-end="url(#m-slate)"/>
+
+  <!-- Right: Unified Q4/Q5 Readout -->
+  <rect x="1178" y="34" width="392" height="396" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2.5"/>
+  <text x="1374" y="72" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="20" font-weight="700" fill="#065f46">3. Q4／Q5 統一讀出</text>
+
+  <rect x="1202" y="96" width="344" height="102" rx="10" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.8"/>
+  <text x="1374" y="126" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="16" font-weight="700" fill="#065f46">顯示門檻 τ 決策（取代硬鎖）</text>
+  <text x="1374" y="152" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#334155">最高後驗機率 ≥ τ → 輸出目標框（Q4）</text>
+  <text x="1374" y="178" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#334155">所有候選 &lt; τ → 誠實留白不誤鎖</text>
+
+  <rect x="1202" y="214" width="344" height="96" rx="10" fill="#ffffff" stroke="#6ee7b7" stroke-width="1.8"/>
+  <text x="1374" y="244" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="16" font-weight="700" fill="#065f46">跨鏡切換由信念自然導出（Q5）</text>
+  <text x="1374" y="270" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#334155">依各鏡頭可見後驗切換顯示畫面</text>
+  <text x="1374" y="294" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="13" fill="#047857">Q4 與 Q5 皆是同一世界信念的讀法</text>
+
+  <rect x="1202" y="326" width="344" height="84" rx="10" fill="#065f46"/>
+  <text x="1374" y="356" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="15" font-weight="700" fill="#ffffff">本專題實證效果（28 段探索性）</text>
+  <text x="1374" y="382" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#a7f3d0">τ=0.5 錯誤 −60.1%；τ=0.2 跟對 76.86%</text>
+
+  <!-- Bottom: Implemented vs Full Design Scope -->
+  <rect x="30" y="460" width="1540" height="232" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+  <text x="58" y="498" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="20" font-weight="700" fill="#0f172a">誠實切分：目前已實作驗證範圍 vs. 完整架構設計（TRACKING_ARCHITECTURE.md）</text>
+
+  <rect x="58" y="518" width="720" height="150" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.8"/>
+  <text x="82" y="550" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="17" font-weight="700" fill="#065f46">✓ 本專題已實作並完成離線評估（N1／N3／N3-L／#910／#911）</text>
+  <text x="82" y="580" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="15" fill="#064e3b">• 世界座標投影、多人互斥指派與「不在任何畫面」狀態（N1）</text>
+  <text x="82" y="608" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="15" fill="#064e3b">• 雲端 VLM 兩兩比對校準似然比閉迴路＋30 s 保留窗晚到回溯（N3）</text>
+  <text x="82" y="636" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="15" fill="#064e3b">• 本機 OSNet-AIN 暫時證據（Mac 實測延遲）＋ τ 門檻帕累托掃描（N3-L）</text>
+
+  <rect x="812" y="518" width="730" height="150" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.8"/>
+  <text x="836" y="550" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="17" font-weight="700" fill="#92400e">◷ 完整設計已定稿、列為未來工作（尚未接入 N1 實作）</text>
+  <text x="836" y="580" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="15" fill="#78350f">• 3D Navmesh 測地通行時間軟先驗與鏡頭靜態可視遮擋圖 Vc(x) 負證據</text>
+  <text x="836" y="608" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="15" fill="#78350f">• 價值導向預取發問（#897 已凍結預登）與 Tracklet 層級 Min-Cost Flow 平滑</text>
+  <text x="836" y="636" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="15" fill="#78350f">• 數位孿生合成資料微調 Re-ID、獨立新場景驗證與正式整合進 8785 工作台</text>
+</svg>

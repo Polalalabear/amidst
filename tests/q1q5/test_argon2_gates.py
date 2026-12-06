@@ -1,6 +1,6 @@
 """Acceptance gates for the Agent evaluation toolchain (Argon task #515), D200.
 
-Contract: docs/contracts/AGENT_EVAL_TOOLCHAIN_GATES_V1.md (read it first; it is normative).
+Historical acceptance gates for the Agent evaluation toolchain (#515).
 
 Every gate is ``xfail(strict=True)``: it must fail today (modules do not exist) and Argon turns
 it into PASS by implementing the contract. When a gate passes, strict xfail reports XPASS as a
