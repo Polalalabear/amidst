@@ -15,7 +15,7 @@ branch：`phase1/finalization-sprint`；恢復起點 `5c2b67b9c48ae4028fd9fb2e76
 
 使用者已核准精確 corridor proposal，並要求在新對話完成一個可重現 dataset、
 一份 benchmark 結果表、一個 Rerun 3D demo。這三項交付必須使用同一份 frozen
-dataset/config/run。可直接貼上 [下一對話 prompt](PHASE1_NEXT_CHAT_PROMPT.md)。
+dataset/config/run。可直接貼上 [下一對話 prompt](https://github.com/Polalalabear/amidst/blob/3d012ff9/docs/operations/PHASE1_NEXT_CHAT_PROMPT.md)。
 
 ## 已固定的起點
 
