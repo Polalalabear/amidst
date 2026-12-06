@@ -403,15 +403,23 @@ def generate_before_after_chart(arms: dict, fig_dir: Path) -> tuple[Path, Path]:
     plt.rcParams['axes.unicode_minus'] = False
 
     order = [
-        ('B1', 'Old: Rule B1\n(Baseline)\n$0.00'),
-        ('N1', 'N1 Skeleton\n(No Appear.)\n$0.00'),
-        ('N3L_orig_tau0.5', 'Old: N3-L\n(tau=0.5, 7.2s)\n$3.41'),
-        ('V2_online_tau0.5', 'v2 Online\n(DT+PropB, 0.5)\n$0.78 ($0.29*)'),
-        ('V2_online_tau0.2', 'v2 Online\n(DT+PropB, 0.2)\n$0.78 ($0.29*)'),
-        ('V2_lag5s_tau0.5', 'v2 Smooth 5s\n(DT+PropB, 0.5)\n$0.78 ($0.29*)'),
-        ('V2_lag10s_tau0.2', 'v2 Smooth 10s\n(DT+PropB, 0.2)\n$0.78 ($0.29*)'),
+        ('B1', 'Old: Rule B1\n(Baseline)'),
+        ('N1', 'N1 Skeleton\n(No Appear.)'),
+        ('N3L_orig_tau0.5', 'Old: N3-L\n(tau=0.5, 7.2s)'),
+        ('V2_online_tau0.5', 'v2 Online\n(DT+PropB, 0.5)'),
+        ('V2_online_tau0.2', 'v2 Online\n(DT+PropB, 0.2)'),
+        ('V2_lag5s_tau0.5', 'v2 Smooth 5s\n(DT+PropB, 0.5)'),
+        ('V2_lag10s_tau0.2', 'v2 Smooth 10s\n(DT+PropB, 0.2)'),
     ]
-    labels = [lbl for _, lbl in order]
+    labels = []
+    for key, title in order:
+        arm = arms[key]
+        cost = arm['est_usd_28seg']
+        dedup = arm['est_usd_28seg_with_tracklet_dedup']
+        label = f'{title}\n${cost:.3f}'
+        if cost:
+            label += f' (${dedup:.3f}*)'
+        labels.append(label)
     follow = [arms[k]['follow_pct'] for k, _ in order]
     blind_fl = [arms[k]['blind_fl_pct_of_blind'] for k, _ in order]
     tot_err = [arms[k]['total_err_pct_of_all'] for k, _ in order]
@@ -431,7 +439,7 @@ def generate_before_after_chart(arms: dict, fig_dir: Path) -> tuple[Path, Path]:
     ax1.set_xticklabels(labels, fontsize=8.5)
     ax1.set_ylabel('Percentage (%)', fontsize=10)
     ax1.set_ylim(0, 96)
-    ax1.set_title('A. Before vs Integrated v2 (28 Segs / 23.5 min, % Metrics)', fontsize=11, fontweight='bold')
+    ax1.set_title('A. Before vs Integrated v2 (28 Segs / 23.5 min, % Metrics and Estimated Cost)', fontsize=11, fontweight='bold')
     ax1.legend(loc='upper left', fontsize=8.2, frameon=True)
     ax1.grid(axis='y', alpha=0.25)
     for bars in (b1, b2, b3):
@@ -446,7 +454,7 @@ def generate_before_after_chart(arms: dict, fig_dir: Path) -> tuple[Path, Path]:
         ax2.scatter(m['total_err_pct_of_all'], m['follow_pct'], s=130 if k.startswith('V2') else 95,
                     color=colors[i], edgecolor='black', linewidth=0.9, zorder=5)
         short = k.replace('N3L_orig_', 'Old N3-L ').replace('V2_', 'v2 ')
-        cost_str = f"${m['est_usd_28seg']:.2f}" if m['est_usd_28seg'] > 0 else '$0'
+        cost_str = f"${m['est_usd_28seg']:.3f}" if m['est_usd_28seg'] > 0 else '$0'
         ax2.annotate(f"{short}\n({m['follow_pct']:.1f}%, {m['total_err_pct_of_all']:.1f}%, {cost_str})",
                      (m['total_err_pct_of_all'], m['follow_pct']),
                      textcoords='offset points', xytext=(6, -12 if i in (0, 2, 4) else 7),
@@ -456,7 +464,7 @@ def generate_before_after_chart(arms: dict, fig_dir: Path) -> tuple[Path, Path]:
     ax2.invert_xaxis()
     ax2.set_xlabel('Total Error % of Full Video (Right = Fewer Errors = Better)', fontsize=9.5)
     ax2.set_ylabel('Follow Rate % of Visible Time (Up = Better)', fontsize=9.5)
-    ax2.set_title('B. Accuracy-Safety Frontier & Cost per 23.5 min (*with Tracklet Dedup)', fontsize=11, fontweight='bold')
+    ax2.set_title('B. Tracking Trade-off & Estimated Cost per 23.5 min (*with Tracklet Dedup)', fontsize=11, fontweight='bold')
     ax2.legend(loc='lower left', fontsize=8.2)
     ax2.grid(alpha=0.25)
 
@@ -488,15 +496,15 @@ def render_doc(summary: dict, summary_sha: str) -> str:
         '',
         '## 結論（五句）',
         '',
-        f"1. **合體即時線上版（`V2_online_tau0.2`）全面超越規則式 B1**：跟對率達 **{v2o2['follow_pct']:.2f}%**（B1 {b1['follow_pct']:.2f}%，**{v2o2['follow_pct']-b1['follow_pct']:+.2f} pp**）、盲區誤鎖率降至 **{v2o2['blind_fl_pct_of_blind']:.2f}%**（B1 {b1['blind_fl_pct_of_blind']:.2f}%）、全片總錯鎖率降至 **{v2o2['total_err_pct_of_all']:.2f}%**（B1 {b1['total_err_pct_of_all']:.2f}%），且失聯率 **{v2o2['lost_pct_of_vis']:.2f}%** 幾乎追平 B1（{b1['lost_pct_of_vis']:.2f}%）。",
-        f"2. **合體準即時平滑版（`V2_lag5s_tau0.5`）在保守門檻即全面過關**：即使維持預登 `tau=0.5`，僅加 5 秒固定延遲平滑即達 **{v2s5['follow_pct']:.2f}% 跟對率**、盲區誤鎖率僅 **{v2s5['blind_fl_pct_of_blind']:.2f}%**、全片總錯鎖率僅 **{v2s5['total_err_pct_of_all']:.2f}%**（錯誤較 B1 砍掉約三分之二）。",
-        f"3. **合體非即時版（`V2_lag10s_tau0.2`）推升系統新標竿**：跟對率達 **{v2s10['follow_pct']:.2f}%**（{v2s10['follow_pct']-b1['follow_pct']:+.2f} pp vs B1）、盲區誤鎖率 **{v2s10['blind_fl_pct_of_blind']:.2f}%**、全片總錯鎖率 **{v2s10['total_err_pct_of_all']:.2f}%**、失聯率壓至 **{v2s10['lost_pct_of_vis']:.2f}%**。",
-        f"4. **成本大幅下降 77%–91%**：在 28 段（23.5 分鐘）影片上，雲端比對費用由舊版 N5 的 **USD 3.41** 降至 Proposal B 的 **USD {v2o2['est_usd_28seg']:.2f}**，搭配 Tracklet 單次發問去重（#925）可進一步降至約 **USD {v2o2['est_usd_28seg_with_tracklet_dedup']:.2f}**。",
-        '5. **簡報友善指標對齊**：所有結果均同時提供百分比（可見分母 1,090.0 s、盲區分母 321.6 s、全片分母 1,411.6 s）與對應圖表 `report/figures/fig_before_after_integrated_v2.{svg,png}`，可直接供 12 分鐘口試簡報使用。',
+        f"1. **即時時序回放（`V2_online_tau0.2`）的 C1–C5 點估計為 EFFECTIVE**。跟對率 **{v2o2['follow_pct']:.2f}%**（B1 {b1['follow_pct']:.2f}%）、盲區誤鎖 **{v2o2['blind_fl_pct_of_blind']:.2f}%**（B1 {b1['blind_fl_pct_of_blind']:.2f}%）、全片錯鎖 **{v2o2['total_err_pct_of_all']:.2f}%**（B1 {b1['total_err_pct_of_all']:.2f}%），失聯 **{v2o2['lost_pct_of_vis']:.2f}%**（B1 {b1['lost_pct_of_vis']:.2f}%）。相對 B1 的跟對差與合計錯鎖差 95% 區間均含零。",
+        f"2. **固定延遲 5 秒、τ＝0.5（`V2_lag5s_tau0.5`）的判定為 PARTIAL**。跟對率 **{v2s5['follow_pct']:.2f}%**，低於 C3 門檻 **{b1['follow_pct']-2:.2f}%**。盲區誤鎖 **{v2s5['blind_fl_pct_of_blind']:.2f}%**，全片錯鎖 **{v2s5['total_err_pct_of_all']:.2f}%**（B1 {b1['total_err_pct_of_all']:.2f}%）。",
+        f"3. **固定延遲 10 秒、τ＝0.2（`V2_lag10s_tau0.2`）**。跟對率 **{v2s10['follow_pct']:.2f}%**、盲區誤鎖 **{v2s10['blind_fl_pct_of_blind']:.2f}%**、全片錯鎖 **{v2s10['total_err_pct_of_all']:.2f}%**、失聯 **{v2s10['lost_pct_of_vis']:.2f}%**。使用相同 N5 快取與縮放到達時間。",
+        f"4. **23.5 分鐘 API 費用試算**。原 N5 為 **USD {old['est_usd_28seg']:.3f}**，依 Proposal B 單價與回放詢問數估算為 **USD {v2o2['est_usd_28seg']:.3f}**，再按 #925 去重比例試算為 **USD {v2o2['est_usd_28seg_with_tracklet_dedup']:.3f}**。本次回放支出 USD 0。",
+        '5. **百分比分母**。可見時間 1,090.0 秒，盲區 321.6 秒，全片 1,411.6 秒。',
         '',
         '## 1. 過去 vs 最新整合版（Integrated v2）統一 28 段基準對照表',
         '',
-        '| 組別 | 跟對率 (%) | 錯人率 (%) | 失聯率 (%) | 盲區誤鎖率 (%) | 全片總錯鎖率 (%) | 錯人＋盲區 (s) | 23.5分 API 費 (USD) | C1–C5 |',
+        '| 組別 | 跟對率 (%) | 錯人率 (%) | 失聯率 (%) | 盲區誤鎖率 (%) | 全片總錯鎖率 (%) | 錯人＋盲區 (s) | 23.5 分 API 費用估算 (USD) | C1–C5 |',
         '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |',
     ]
     for k in ('B1', 'N1', 'N3L_orig_tau0.5', 'N3L_orig_tau0.2',
@@ -504,7 +512,7 @@ def render_doc(summary: dict, summary_sha: str) -> str:
               'V2_lag5s_tau0.5', 'V2_lag5s_tau0.2',
               'V2_lag10s_tau0.5', 'V2_lag10s_tau0.2'):
         m = a[k]
-        cost = f"USD {m['est_usd_28seg']:.2f} (USD {m['est_usd_28seg_with_tracklet_dedup']:.2f}*)" if m['est_usd_28seg'] > 0 else 'USD 0.00'
+        cost = f"USD {m['est_usd_28seg']:.3f} (USD {m['est_usd_28seg_with_tracklet_dedup']:.3f}*)" if m['est_usd_28seg'] > 0 else 'USD 0.00'
         verdict = '基準' if k == 'B1' else ('EFFECTIVE' if m['passes_c1_c5'] else 'PARTIAL')
         lines.append(
             f"| `{k}` | {m['follow_pct']:.2f}% | {m['wrong_pct_of_vis']:.2f}% | {m['lost_pct_of_vis']:.2f}% | "
@@ -513,7 +521,7 @@ def render_doc(summary: dict, summary_sha: str) -> str:
 
     lines.extend([
         '',
-        '> `*` 括號內為搭配 #925 Tracklet 去重（−63.05% 詢問量）之推估費用。',
+        '> 括號內的 * 費用依 #925 的 Tracklet 詢問去重比例（−63.05%）估算。若引用已封存的早期圖表，左欄 v2 標籤仍顯示 USD 0.78／0.29。費用以本表及摘要 JSON 為準。',
         '',
         '## 2. 產物與雜湊',
         '',
