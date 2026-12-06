@@ -14,12 +14,12 @@ import tracker_coverage_ceiling as coverage
 
 N, N3 = coverage.n1, coverage.n3
 BASE = "calibrated-dt-tau0.2"
+NO_DT_ARM = "951/calibrated-tau0.2"
 TAU = 0.2
 FAILURES = {"LOST": 480, "WRONG_CAMERA": 308, "WRONG_PERSON": 129}
 SCHEMA = "amidst.tracker-decision-diagnosis-989.v1"
 EXAMPLES = (("E3-D1", 167), ("E3-C3", 97), ("E6-S03", 82))
 INFERENCE_SHA = "ad01a7e8f596c4ea4b1eee67226914170597a5e42e1c3af4bb66f278be87c268"
-DISPLAY_REPLAY_SHA = "39a175f2554f937bb7cd6dd3aa7afdbb36f6d85054dd49698f77e79a5ecb0f75"
 
 
 def top(probs):
@@ -118,10 +118,10 @@ def trace_tracker(cal):
 
 
 def infer(evidence, pins, out):
-    inp, cal, source, reid, hops, expected = display.replay_inputs(evidence, pins)
     baseline_path = evidence / "tracker-conservative-display-969/replay.json"
-    frozen = json.loads(coverage.ablation.pinned_bytes(baseline_path, DISPLAY_REPLAY_SHA))
+    frozen = json.loads(coverage.ablation.pinned_bytes(baseline_path, display.REPLAY_SHA))
     reference = frozen["arms"][display.BASE]
+    inp, cal, source, reid, hops, expected = display.replay_inputs(evidence, pins)
     tracker = trace_tracker(cal)
     options = dict(N.PARAMS, tau_show=TAU)
     results = {}
@@ -389,6 +389,21 @@ def read_receipted_replay(path):
     return replay
 
 
+def pair_without_dt(baseline, without_dt):
+    if baseline.keys() != without_dt.keys():
+        raise ValueError("#965 DT arms have different case/tick coverage")
+    counts = {}
+    for bucket, expected in FAILURES.items():
+        keys = [key for key, row in baseline.items() if row["funnel_bucket"] == bucket]
+        if len(keys) != expected:
+            raise ValueError(f"Unexpected #965 {bucket} denominator: {len(keys)} != {expected}")
+        counts[bucket] = {
+            "correct": sum(without_dt[key]["scorer_class"] == "CORRECT" for key in keys),
+            "total": len(keys),
+        }
+    return counts
+
+
 def score(evidence, replay_path, ticks, output, details):
     replay = read_receipted_replay(replay_path)
     historical = coverage.ablation.pinned_bytes(
@@ -401,7 +416,9 @@ def score(evidence, replay_path, ticks, output, details):
         expected,
         BASE,
     )
-    baseline, _ = display.read_current_error_subset(ticks)
+    audited, ticks_sha = display.read_coverage_ticks(ticks, display.TARGET_ARM, NO_DT_ARM)
+    baseline = audited[display.TARGET_ARM]
+    paired = pair_without_dt(baseline, audited[NO_DT_ARM])
     inp = N.load(N.Pack(evidence / "e8-pack-20261128/pack"))
     scorer, score_inputs, sources = coverage.load_scoring(evidence)
     result, per_tick = summarize(
@@ -417,12 +434,18 @@ def score(evidence, replay_path, ticks, output, details):
     summary = {
         "schema": SCHEMA,
         "inference_sha256": INFERENCE_SHA,
-        "frozen_display_replay_sha256": DISPLAY_REPLAY_SHA,
+        "frozen_display_replay_sha256": display.REPLAY_SHA,
         "original_openai_score_sha256": coverage.OPENAI_SCORE_SHA,
         "coverage_summary_sha256": display.COVERAGE_SHA,
-        "coverage_ticks_sha256": N.sha_bytes(ticks.read_bytes()),
+        "coverage_ticks_sha256": ticks_sha,
         "scoring_sources": sources,
         "ticks_sha256": N.sha_bytes(details.read_bytes()),
+        "without_dt_arm_pairing": {
+            "baseline_arm": display.TARGET_ARM,
+            "comparison_arm": NO_DT_ARM,
+            "by_baseline_funnel_bucket": paired,
+            "source_ticks_sha256": ticks_sha,
+        },
         **result,
     }
     with output.open("x", encoding="utf-8") as handle:
