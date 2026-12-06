@@ -229,14 +229,24 @@ def cmd_scene(args, ctxs):
 
 def cmd_dry(args, ctxs):
     in_mt, out_mt = PRICES[MODEL]
-    tot = 0
-    for g in GROUPS:
-        n = sum(len(decision_ticks(c.ev)) for c in ctxs.values())
-        tok = {'A': 9000, 'B': 3800, 'C': 7000}[g]
-        usd = n * args.k * (tok * 0.5 * in_mt + 150 * out_mt) / 1e6      # ~half of prompt cached after warm-up (assumption)
-        tot += usd
-        print(g, 'calls', n * args.k, 'est USD', round(usd, 2))
-    print('TOTAL est USD', round(tot, 2), '(rough, cached share assumed 50%)', {l: len(decision_ticks(c.ev)) for l, c in ctxs.items()})
+    ticks_by_event = {label: len(decision_ticks(ctx.ev)) for label, ctx in ctxs.items()}
+    planned_points = sum(ticks_by_event.values()) * args.k
+    prompt_tokens = {'A': 9000, 'B': 3800, 'C': 7000}
+    estimated_groups = []
+    subtotal_usd = 0.0
+    for group in GROUPS:
+        tokens = prompt_tokens.get(group)
+        if tokens is None:
+            print(group, 'decision points', planned_points, 'UNESTIMATED')
+            continue
+        # Retain the single-stage planning assumption of a 50% cached prompt share.
+        usd = planned_points * (tokens * 0.5 * in_mt + 150 * out_mt) / 1e6
+        subtotal_usd += usd
+        estimated_groups.append(group)
+        print(group, 'calls', planned_points, 'est USD', round(usd, 2))
+    print(f"ESTIMATED SUBTOTAL ({', '.join(estimated_groups)}) USD", round(subtotal_usd, 2),
+          '(rough, cached share assumed 50%)', ticks_by_event)
+    print('Planning estimate only. D520 paid subcommands remain suspended.')
 
 
 def run_points(tr, ctxs, group, k, workers, limit=0):
