@@ -4,9 +4,11 @@
 
 [下載區](../../report/slides/) · [公開播放包 ZIP](../../report/slides/Amidst-oral-v18.1.zip) · [備援 PDF](../../report/slides/amidst_oral_slides.pdf) · [可編輯網頁檔案](../../report/slides/oral/)
 
+從[專案首頁](../../README.md)或[檔案目錄](../index/README.md)找到「口試簡報」即可回到這份手冊。只想改字或講稿，可直接看[手動修改步驟](#自己修改不需要寫程式)。
+
 ## 第一次使用
 
-1. 在 GitHub 點上方 ZIP，再按 **Download raw file**。解壓縮後找有 `index.html` 的資料夾。若從專案首頁下載整個分支，進入 `report/slides/oral/` 即可。合併前請從 [PR #918](https://github.com/Polalalabear/amidst/pull/918) 的來源分支取得。
+1. 在 GitHub 點上方 ZIP，再按 **Download raw file**。解壓縮後找有 `index.html` 的資料夾。若從專案首頁下載整個分支，進入 `report/slides/oral/` 即可。
 2. 用桌面 Chrome 開啟 `index.html`。整個資料夾可複製到隨身碟，請連同圖片、影片與控制台一起帶走。播放不需要安裝專案、啟動工作台或登入 API。掃碼開外部網站才需要網路。
 3. 將投影設為延伸桌面，只把播放視窗拖到投影幕。按 **Shift+P** 開講者窗，若被攔截就允許彈出視窗。確認兩窗同步，投影窗按 F 全螢幕。共享畫面時只分享投影窗。
 4. 另存一份 PDF 備援。PDF 取每頁最後一步，影片以靜圖呈現，頁內連結仍可點。需要動畫、影片或講者控制台時開 HTML。
