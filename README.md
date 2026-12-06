@@ -1,11 +1,17 @@
 # Agent AI驅動之智慧監控數位孿生系統
 
+**口試簡報 v18.1（暫定）** · [下載公開播放包](report/slides/Amidst-oral-v18.1.zip) · [閱讀 PDF](report/slides/amidst_oral_slides.pdf) · [使用、大綱與手動修改](docs/operations/ORAL_PRESENTATION.md)
+
+[檔案目錄](docs/index/README.md) · [簡報資料夾](report/slides/README.md) · 手動修改請完整解壓後開啟 `editor.html`。
+
+解壓後用 Chrome 開啟 `index.html`，按 Shift+P 開講者窗。共 54 頁，公開版講稿欄留白。
+
 **多攝影機監控畫面的調查輔助原型：用條件「查找」畫面，選定目標後跨鏡頭「追蹤」，目標離開所有鏡頭時標出推測路線；每個答案都能追溯到來源證據。**
 
 [繁體中文](#繁體中文) | [English](#english)
 
 > **狀態（2026-12-02）：** 研究原型，全部資料來自合成的受控場景（Blender 渲染與 LIVE WebGL 引擎），不是部署系統，也不是身分辨識或實體安全的驗收。
-> 快照：`main` @ `61fa735c`。工作清單與決策紀錄在[任務板 #93](https://github.com/Polalalabear/amidst/issues/93)；目前的接手說明在[協調者交接 2026-12-02](docs/agents/COORDINATOR_HANDOFF_20261202b.md)。
+> 歷史快照：`main` @ `61fa735c`。工作清單與決策紀錄在[任務板 #93](https://github.com/Polalalabear/amidst/issues/93)；目前的接手說明在[協調者交接 2026-12-06](docs/agents/COORDINATOR_HANDOFF_20261206b.md)。正式展示版本請查 [8785 執行版本](docs/operations/DEMO_8785_PIN.md)。
 
 ## 繁體中文
 
@@ -128,6 +134,7 @@ PYTHONPATH=src uv run --offline --no-project \
 | `configs/` | pinned 設定：鏡頭圖、時鐘、參數、評估與架構守門設定（`configs/q1q5/` 是 Q1–Q5 現行設定） |
 | `tests/` | pytest 測試（`tests/q1q5/`、`tests/evaluation/`、`tests/report/` 等）；前端測試在 `frontend/*/` 內 |
 | `docs/` | 文件，入口見 [docs/README.md](docs/README.md) |
+| `report/slides/` | [口試簡報下載區](report/slides/README.md) · [大綱、風格、操作與修改手冊](docs/operations/ORAL_PRESENTATION.md) |
 | `report/` | 交付物：海報、簡報、書面報告（docx＋LaTeX/PDF）、實驗數據資料包與共用圖，見 [report/README.md](report/README.md)  |
 | `notebooks/` | E7／E8 的 Colab 評估 notebook |
 | `human_review/` | Phase 1 人工審查紀錄與核准（歷史） |
