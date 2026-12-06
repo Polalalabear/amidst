@@ -34,7 +34,7 @@
 
 ## 重產 PDF
 
-先重產圖（見 [`../figures/FIGURES.md`](../figures/FIGURES.md)），再執行：
+先重產圖（見 [`../figures/README.md`](../figures/README.md)），再執行：
 
 ```bash
 python3 report/slides/build_print.py --pdf
@@ -48,6 +48,6 @@ python3 report/slides/build_print.py --pdf
 cd report/slides && npm install && npm run dev
 ```
 
-`open-slide` 指令由 `@open-slide/core` 提供，2.0.0 只有 `dev`、`build`、`preview`、`sync:skills`，沒有匯出子指令；PDF 一律用 `build_print.py`。
+`open-slide` 指令由 `@open-slide/core` 提供，2.0.0 只有 `dev`、`build`、`preview`、`sync:skills`，沒有匯出子指令；這份 Q1–Q5 簡報的 PDF 用 `build_print.py`。
 
 目前驗證範圍：寫法依 2.0.0 發佈檔的型別與文件（`notes` 陣列、`SlideTransition`、`Steps`／`Step`、`./assets/` 引用），**尚未安裝套件實跑**。
