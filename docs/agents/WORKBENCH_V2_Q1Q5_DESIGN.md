@@ -13,3 +13,13 @@
 2. 目前前台查詢使用 Spotlight，從按鈕或 ⌘K 開啟。
 3. 單／多畫面對應來源播放頭。目標框限該時刻的來源偵測；審核列可跳回來源影格，後台設定依實作管理。
 4. 已走查的畫面、管線和候選版本見 [紅衣 Gate](../operations/recorded-demo/README.md#紅衣展示與驗收)；正式支援依 [展示 pin](../operations/DEMO_8785_PIN.md)。
+
+## 追蹤時間軸
+
+鏡頭區段、播放紅線和滑鼠都以同一列的寬度對應查詢起訖時間。點擊或拖曳會暫停播放，放開前即使游標離開時間軸，仍可移到範圍端點。短段裝飾限制在自身盒內，區段按 `[起點, 終點)` 顯示。鍵盤可用 Tab 聚焦時間軸，以方向鍵依來源畫格間隔移動，Home／End 跳到查詢起訖。
+
+在獨立 loopback 候選啟用既有 [Playwright 網路隔離](../../scripts/demo_gate_playwright.mjs)，用下列命令測 B4-1-8CAM 與兩種視窗寬度。`FRONTEND_OVERLAY` 可省略，或傳入待組合版本 `frontend/workbench-v2/` 的三份固定資源 `ui-model.mjs`、`ui-shell.mjs`、`ui.css`。收據記所用資源、追蹤摘要、指標時間與來源影格。
+
+```sh
+node tests/browser/ui-redesign/camera-timeline-input.mjs "$BASE_URL" "$QA/timeline" [FRONTEND_OVERLAY]
+```

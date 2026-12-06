@@ -6,7 +6,8 @@ from amidst.q1q5.graphs import GraphBundle, GraphError, _require
 from amidst.q1q5.store import canonical_hash
 
 
-def _inside(point, poly, inclusive):
+def point_in_exit_zone(point, poly, inclusive):
+    """Test image-space exit-zone membership with an explicit boundary policy."""
     x, y = point
     inside = False
     for (ax, ay), (bx, by) in zip(poly, poly[1:]+poly[:1], strict=True):
@@ -16,6 +17,10 @@ def _inside(point, poly, inclusive):
         if (ay > y) != (by > y) and x < (bx-ax)*(y-ay)/(by-ay)+ax:
             inside = not inside
     return inside
+
+
+# The frozen #629 diagnostic imports the original name.
+_inside = point_in_exit_zone
 
 
 def transition_candidates(graphs: GraphBundle, *, from_camera_id, last_bbox_xyxy_px,
@@ -51,7 +56,7 @@ def transition_candidates(graphs: GraphBundle, *, from_camera_id, last_bbox_xyxy
     zones = cameras[from_camera_id]['exit_zones']
     if not zones:
         raise GraphError("Every camera requires exit_zones", "EXIT_ZONES_MISSING")
-    hit = [z['exit_zone_id'] for z in zones if _inside(((x0+x1)/2,y1),z['roi_polygon_px'],exit_boundary_inclusive)]
+    hit = [z['exit_zone_id'] for z in zones if point_in_exit_zone(((x0+x1)/2,y1),z['roi_polygon_px'],exit_boundary_inclusive)]
     resolution = 'UNIQUE' if len(hit) == 1 else 'AMBIGUOUS'
     selected = set(hit if len(hit) == 1 else [z['exit_zone_id'] for z in zones])
     def rank(t):

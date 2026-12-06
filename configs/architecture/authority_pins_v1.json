@@ -1064,6 +1064,22 @@
       "sha256": "0abad5f91848bca9325f7197fc71fc3db9dc5b044a8ae25e05a9d24e23633854",
       "status": "現行；補列 #898–#905、#889 改進行中（#889 第二批、D514）；登記不等於核准",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "HANDOFF-20261206B-AGENTS",
+      "path": "AGENTS.md",
+      "ref": "claude/feat-handoff-20261206b@206fc81bc2bdd1bdffbf6a8e6d00a46235a1ac13",
+      "sha256": "277002e8b1192b3e4361e5f35bb898befe92a62ca16aca4c9e89594f9a351f5b",
+      "status": "現行；交接指向 COORDINATOR_HANDOFF_20261206b；登記不等於核准",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
+    },
+    {
+      "id": "HANDOFF-20261206B-CLAUDE",
+      "path": "CLAUDE.md",
+      "ref": "claude/feat-handoff-20261206b@206fc81bc2bdd1bdffbf6a8e6d00a46235a1ac13",
+      "sha256": "be0c81f00ecd12b427b91b1e2842b4ff5263c8895a85086c4c465c514780d042",
+      "status": "現行；交接指向 COORDINATOR_HANDOFF_20261206b；登記不等於核准",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93"
     }
   ],
   "authorized_changes": [
@@ -1850,6 +1866,20 @@
       "requires_commit": "dabc7237f721bf5a03eb979ace84c6e92b489a22",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "repo 整理第二批（#889、D507–D509、D514；合併待使用者在對話同意）：補列 #898–#905、#889 改進行中。只改文件敘述，規則不變"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "277002e8b1192b3e4361e5f35bb898befe92a62ca16aca4c9e89594f9a351f5b",
+      "requires_commit": "206fc81bc2bdd1bdffbf6a8e6d00a46235a1ac13",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "協調者交接 2026-12-06b（使用者已在對話同意合併）：交接指向改到 COORDINATOR_HANDOFF_20261206b。只改文件敘述，規則不變"
+    },
+    {
+      "path": "CLAUDE.md",
+      "sha256": "be0c81f00ecd12b427b91b1e2842b4ff5263c8895a85086c4c465c514780d042",
+      "requires_commit": "206fc81bc2bdd1bdffbf6a8e6d00a46235a1ac13",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
+      "reason": "協調者交接 2026-12-06b（使用者已在對話同意合併）：CLAUDE.md 交接指向改到 COORDINATOR_HANDOFF_20261206b。只改文件敘述，規則不變"
     }
   ]
 }
