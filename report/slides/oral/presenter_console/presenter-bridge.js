@@ -254,6 +254,7 @@
       case 'prev': sendKey('ArrowLeft'); break;
       case 'anim': sendKey('a'); break;
       case 'black': sendKey('b'); break;
+      case 'home': jumpToIdx(0); break;
       case 'closing': jumpToIdx(closingIdx); break;
       case 'aidx': if (appendixIdx >= 0) jumpToIdx(appendixIdx); else sendKey('g'); break;
       case 'back':

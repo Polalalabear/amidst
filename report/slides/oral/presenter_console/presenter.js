@@ -404,6 +404,7 @@ ${styleTags}
   document.getElementById('btn-video').onclick = () => send({ type: 'cmd', cmd: 'videoToggle' });
   document.getElementById('btn-replay').onclick = () => send({ type: 'cmd', cmd: 'videoReplay' });
   document.getElementById('btn-still').onclick = () => send({ type: 'cmd', cmd: 'videoStill' });
+  document.getElementById('btn-home').onclick = () => send({ type: 'cmd', cmd: 'home' });
   document.getElementById('btn-closing').onclick = () => send({ type: 'cmd', cmd: 'closing' });
   document.getElementById('btn-aidx').onclick = () => send({ type: 'cmd', cmd: 'aidx' });
   document.getElementById('btn-back').onclick = () => send({ type: 'cmd', cmd: 'back' });

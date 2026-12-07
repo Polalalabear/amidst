@@ -2,15 +2,15 @@
 
 這份指南可直接交給 Claude、Neon 或其他助理。只改文字和講稿時，用 Chrome 就能完成，不需要 Codex、模型額度、Python 或專案服務。
 
-目前採用 v18.3，共 24 頁主線及 29 頁附錄與目錄。若你已另存新版，以你最後驗收的完整資料夾為準。先寫下版本、日期與資料夾名稱，讓下一位接得上。
+目前採用 v18.4，共 24 頁主線及 29 頁附錄與目錄。若你已另存新版，以你最後驗收的完整資料夾為準。先寫下版本、日期與資料夾名稱，讓下一位接得上。
 
-[完整手冊與大綱](https://github.com/Polalalabear/amidst/blob/main/docs/operations/ORAL_PRESENTATION.md) · [公開來源](https://github.com/Polalalabear/amidst/tree/main/report/slides/oral) · [下載公開 ZIP](https://github.com/Polalalabear/amidst/raw/refs/heads/main/report/slides/Amidst-oral-v18.3.zip)
+[完整手冊與大綱](https://github.com/Polalalabear/amidst/blob/main/docs/operations/ORAL_PRESENTATION.md) · [公開來源](https://github.com/Polalalabear/amidst/tree/main/report/slides/oral) · [下載公開 ZIP](https://github.com/Polalalabear/amidst/raw/refs/heads/main/report/slides/Amidst-oral-v18.4.zip)
 
 ## 先找對那一份
 
 | 要做的事 | 從哪裡開始 |
 |---|---|
-| 保留原本的私人講稿與追問 | Mac 的「下載項目」找 `Amidst_口試簡報_v18.3_離線播放`，或自己上次匯出後解壓的最新版。先複製整個資料夾，原版留著 |
+| 保留原本的私人講稿與追問 | Mac 的「下載項目」找 `Amidst_口試簡報_v18.4_離線播放`，或自己上次匯出後解壓的最新版。先複製整個資料夾，原版留著 |
 | 只改公開投影或請外部助理協作 | 下載上方公開 ZIP 並解壓。要提交 GitHub 時使用 main 的 `report/slides/oral/`，另讀專案 AGENTS.md |
 | 核對公式、數字或模型 | 原電腦下載項目另有 `amidst_oral_slides_v18.1_逐頁來源.md`。查同一頁的分母、比較組與條件，找不到就標待查。這份檔案留在本機 |
 | 換電腦上台 | 用受控裝置搬移整個私人播放資料夾。先把瀏覽器暫存的講稿寫進副本。只有公開 ZIP 或 PDF 時，無法還原原講稿 |
