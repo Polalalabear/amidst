@@ -3,27 +3,29 @@
 - 對應 Issue：[#925](https://github.com/Polalalabear/amidst/issues/925)（M3-a，0 USD 離線原型）
 - 日期：2026-12-05
 - 身分聲明：本報告所有追蹤與比對結果之人物身分維持 **`UNCONFIRMED`**（工程展示與研究探索，非身分確認或物理安全驗收）。
+- 版本與來源聲明：本報告所載全部 28 段實測數據均抄錄自歷史凍結 v1.0 結果檔 `report/tracker/data/tracklet-prototype/summary.json`（SHA-256 `f8269c43032f633b1b6057b20ebe977d7095c27878fd6cc5093589db2c497b26`，精確產出來源為歷史 PR head commit `0a0e63d236c3d5e3d9e3da12b6faa0f7dde4d3cf`）。#932 審查修訂僅更新程式、測試與文件（現行修訂文件以 git 版本為準，不另列新文件雜湊），未執行 28 段完整研究重跑，僅由 Codex 執行 focused pytest（`9 passed`）與 `git diff --check` 通過；現行新版程式碼及其日後重跑輸出應與上述歷史凍結摘要明確區分。
 - 探索性與 GT 聲明：本實驗屬**探索性（exploratory）**離線評估，重用同一組 28 段凍結測試集，未做多重比較校正；其中 E3 的 16 段採用重建 GT（`gt_pinned_to_e8_r1: false`，`gt_source: "rebuilt"`，GT 清單 SHA-256 `d29f30614cbf9c65d424715fce03ede8d892c3517b0df65bffc505104d1bfb69`）。所有推論端程式（`OnlineTrackletBuilder`、`TrackletN3LTracker`、`ByteTrackN3LTracker`）嚴格隔離 GT（`gt_read: false`），GT 僅於推論完成後用於計分與分數分布稽核。
 
 ## 五句結論
 
 1. **基準門檻精確重現**：本原型在 28 段凍結測試集上以 0 美元、0 次付費 API 呼叫，精確重現凍結 N3-L（`tau=0.5`）的逐格成績（跟對率 **68.11%**、錯人 **58.2 s**、盲區誤鎖 **40.6 s**、錯人＋盲區誤鎖 **98.8 s**、失聯 **289.4 s**、查詢數 **1,375**）。
-2. **Tracklet 去重可大幅削減 API 查詢量，但重複乘入衰減 LR 會推高誤鎖**：`tracklet_dedup`（單相機 `IoU >= 0.35` 且 `ground_xy <= 1.2 m` 連續 tracklet 不重複查雲端，改傳播 `0.85/s` 衰減 log-LR 最多 5 s）將 API 查詢量由 1,375 降至 **508（-63.05%）**，在 `tau=0.5` 時跟對率微升至 **69.65%**（+1.54 pt，16 家族 bootstrap 95% CI `[-1.89, +5.89]` pt）、失聯減少 28.0 s，但錯人＋盲區誤鎖同步上升至 **130.0 s**（+31.2 s，CI `[-7.6, +92.6]` s）。
-3. **不中斷查詢的 Tracklet 證據延續有效打擊查詢間隙失聯，惟仍具誤鎖代價**：`tracklet_persist_no_dedup`（保留原本查詢並沿 tracklet 傳播 `0.85/s` 衰減 log-LR 最多 3 s）在 `tau=0.5` 時將失聯由 289.4 s 大幅降至 **207.8 s（-81.6 s，CI `[-161.2, -10.2]` s）**、跟對率提升至 **74.39%（+6.28 pt，CI `[+0.40, +9.62]` pt）**，但錯人＋盲區誤鎖亦增至 **130.4 s**（+31.6 s，CI `[-0.8, +84.2]` s），顯示逐 tick 重複乘入同一證據在遞迴貝氏濾波器中會放大錯誤鎖定。
+2. **Tracklet 去重可大幅削減 API 查詢量，但伴隨誤鎖上升與長 tracklet 過期權衡**：凍結版 `tracklet_dedup` 採用歷史「每條未斷裂 tracklet 僅查一次」策略（`dedup_expiry_ticks=None`，單相機 `IoU >= 0.35` 且 `ground_xy <= 1.2 m` 連續 tracklet 不重複查雲端，改傳播 `0.85/s` 衰減 log-LR 最多 5 s / 25 ticks），將 API 查詢量由 1,375 降至 **508（-63.05%）**，在 `tau=0.5` 時跟對率微升至 **69.65%**（+1.54 pt，16 家族 bootstrap 95% CI `[-1.89, +5.89]` pt）、失聯減少 28.0 s，但錯人＋盲區誤鎖同步上升至 **130.0 s**（+31.2 s，CI `[-7.6, +92.6]` s）；同時，長度超過 5 s 的 4.47% tracklet（最長 148 ticks）在 25 ticks 後會失去傳播證據但仍被抑制查詢（見 §2 過期權衡）。
+3. **不中斷查詢的 Tracklet 證據延續有效打擊查詢間隙失聯，惟仍具誤鎖代價**：`tracklet_persist_no_dedup`（保留原本查詢並沿 tracklet 傳播 `0.85/s` 衰減 log-LR 最多 3 s）在 `tau=0.5` 時將失聯由 289.4 s 大幅降至 **207.8 s（-81.6 s，CI `[-161.2, -10.2]` s）**、跟對率提升至 **74.39%（+6.28 pt，CI `[+0.40, +9.62]` pt）**，但錯人＋盲區誤鎖亦增至 **130.4 s**（+31.6 s，CI `[-0.8, +84.2]` s），與遞迴貝氏濾波器中逐 tick 重複乘入同一證據可能放大錯誤鎖定之機制相符。
 4. **凍結資料集的低分偵測框含大量真目標，不宜直接丟棄**：全部 39,461 個偵測框中，**41.11%（16,222）** 分數 `< 0.35`、**31.80%（12,550）** 分數 `< 0.25`，但 `< 0.25` 與 `0.25–0.35` 兩區間內分別有 **30.92%（3,881）** 與 **25.03%（919）** 落在目標人物 `T` 上，合計佔全體目標框的 **38.1%（4,800 / 12,597）**。
-5. **兩階段 ByteTrack 關聯在凍結 N3-L 上未勝過單階段聯合關聯**：直接丟棄 `< 0.35` 或 `< 0.25` 框會使跟對率降至 67.25%／65.74% 且錯人增加；改用 ByteTrack 兩階段關聯（高分優先匹配並獨占 birth、低分僅救援未匹配既有軌跡且不產生 birth）雖成功阻擋 8,483–12,675 次低分 birth 並略微挽回跟對率（67.56%／66.81%），但因拆分觀測鍵值導致 N5 雲端快取命中下降（867 → 523／508）且削弱多目標互斥性，錯人＋盲區誤鎖仍高於凍結 N3-L（119.6 s／155.4 s vs 98.8 s）。
+5. **兩階段 ByteTrack 關聯在凍結離線快取回放下未勝過單階段聯合關聯，惟受快取命中下降干擾**：直接丟棄 `< 0.35` 或 `< 0.25` 框會使跟對率降至 67.25%／65.74% 且錯人增加；改用 ByteTrack 兩階段關聯（高分優先匹配並獨占 birth、低分僅救援未匹配既有軌跡且不產生 birth）在 `_belief_step` 呼叫累計中阻擋 8,483–12,675 次低分 birth（含重播與 `_accept` 後重跑，非唯一事件數）並略微挽回跟對率（67.56%／66.81%），錯人＋盲區誤鎖仍高於凍結 N3-L（119.6 s／155.4 s vs 98.8 s）。然而拆分觀測鍵值使 N5 雲端快取命中由 867 降至 523／508，與關聯結構效應彼此混淆；在缺乏快取控制消融前，Stage 1 搶先匹配是否削弱多目標互斥性僅列為待驗證假說。
 
 ---
 
 ## 1. 實驗設計與門檻檢查（Gate Check）
 
-- 實作腳本：`scripts/evaluation/tracker_tracklet_prototype.py`（獨立腳本，未修改任何既有的 SHA 鎖定腳本）。
-- 單元測試：`tests/evaluation/test_tracker_tracklet_prototype.py`（涵蓋 tracklet 連續性與斷裂條件、查詢去重計數與衰減公式、低分框禁止 birth、推論端 GT 隔離靜態稽核、以及全組決定性）。
-- 門檻驗證結果（詳見 `report/tracker/data/tracklet-prototype/summary.json`）：
+- 實作腳本：`scripts/evaluation/tracker_tracklet_prototype.py`（獨立腳本，未修改任何既有的 SHA 鎖定腳本；#932 現行修訂版 SHA-256 `a77227a5a436820a36dfe2b9747106265847635a5ad9e15ea003a087bd71c794`，產出凍結 `summary.json` 之歷史 v1.0 版位於 commit `0a0e63d236c3d5e3d9e3da12b6faa0f7dde4d3cf`）。
+- 單元測試：`tests/evaluation/test_tracker_tracklet_prototype.py`（#932 現行修訂版 SHA-256 `a8e7005746512a4bbd86f4e786252d0b38625eff62566d98a22ed405bbeb6072`，涵蓋 tracklet 連續性與斷裂條件、查詢去重計數與衰減公式、超過 25 ticks 長 tracklet 之歷史一次政策與可選過期回歸、重播／`_accept` 重跑對診斷呼叫計數之影響、低分框禁止 birth、中性設定基準護欄 bit-identical 驗證、推論端 GT 隔離靜態稽核、以及全組決定性；Codex 已執行 focused pytest `9 passed` 且 `git diff --check` 通過）。
+- 門檻驗證結果（歷史凍結 v1.0 執行紀錄詳見 `report/tracker/data/tracklet-prototype/summary.json`，精確來源為歷史 PR head commit `0a0e63d236c3d5e3d9e3da12b6faa0f7dde4d3cf`）：
   - `G0a`：E8 pack 2,872 檔 SHA-256 驗證通過（`e55638ad…`）。
   - `G0c`：B1 凍結總計精確一致（`follow_rate=0.7534`, `wrong_person_s=130.2`, `false_lock_s=117.2`, `lost_s=138.4`）。
   - **凍結 N3-L（`tau=0.5`）重現**：`follow_rate=0.6811`（3,712 / 5,450 ticks）、`wrong_person_s=58.2 s`（291 ticks）、`blind_fl_s=40.6 s`（203 ticks）、`wrong_plus_blind_fl_s=98.8 s`、`lost_s=289.4 s`（1,447 ticks）、`query_count=1375`（另 `TOO_SMALL=51`），全數精確一致。
   - **決定性檢查**：`tracklet_dedup_tau0.5` 與 `bytetrack_0.35_tau0.5` 重跑輸出位元組完全一致（`true`）。
+  - **中性設定基準護欄（#932 審查修訂新增）**：現行 `tracker_tracklet_prototype.py` 與單元測試已新增 `check_neutral_baseline_guards`（驗證 `mode='none'`、`mode='dedup'` 搭配 `max_age_ticks=0, dedup_expiry_ticks=0`、以及 `ByteTrackN3LTracker` 在 `mode='bytetrack'`／`mode='drop'` 搭配 `low_thresh=0.0` 時與凍結 N3-L 位元組完全一致），以防止複製邏輯漂移被誤判為實驗效應。該護欄與 #932 回歸測試已通過 Codex focused pytest（`9 passed`，`git diff --check` 通過）；本次修訂未執行 28 段完整研究重跑，故凍結 `summary.json` 維持歷史 v1.0 原貌（不包含 #932 新版程式輸出）。
 
 ### 線上單相機 Tracklet 統計（推論端，零 GT）
 
@@ -43,7 +45,7 @@
 ## 2. Part 1：Tracklet 證據延續與單次查詢去重結果
 
 對照組為凍結 1 Hz `N3-L`（`tau=0.5` 與 `tau=0.2`）：
-- `tracklet_dedup`：同一未斷裂 tracklet 一旦取得雲端回答或暫時 Re-ID 回答即不再重複查詢雲端，改將既有證據之 log-LR 以 `0.85/s` 衰減並向前傳播最多 5 s（25 ticks）；雲端回答抵達後透過既有回溯重播取代暫時 Re-ID。
+- `tracklet_dedup`（凍結版歷史策略 `dedup_expiry_ticks=None`）：同一未斷裂 tracklet 一旦取得雲端回答或暫時 Re-ID 回答即在該 tracklet 整個生命週期內不再重複查詢雲端，改將既有證據之 log-LR 以 `0.85/s` 衰減並向前傳播最多 5 s（25 ticks）；雲端回答抵達後透過既有回溯重播取代暫時 Re-ID。
 - `tracklet_persist_no_dedup`：保留原本 1 Hz 查詢機制，將已抵達證據（雲端優先，否則暫時 Re-ID）沿連續 tracklet 以 `0.85/s` 衰減傳播最多 3 s（15 ticks），以直接縮小查詢間隙（63% 失聯主因）。
 
 ### 全體 28 段指標總表（Part 1）
@@ -67,8 +69,9 @@
 | `tracklet_persist_no_dedup_tau0.2` − `N3-L_tau0.2` | +0.94 `[-3.63, +2.89]` | +5.6 `[-24.0, +49.2]` | -3.4 `[-33.6, +25.4]` |
 
 **機制判讀**：
-1. `tracklet_dedup` 跳過了 852 次重複查詢（1,375 → 508，削減 **63.05%**），證明單相機連續 tracklet 去重對壓低雲端 VLM 呼叫成本極具潛力。
-2. 然而，在遞迴貝氏濾波器中於每個 5 Hz tick 持續乘入衰減後的 log-LR（`propagated_applied` 達 16,209–28,337 次），等效於將同一份視覺回答重複獨立計入多次，因此雖然顯著縮減失聯（-28.0 s 至 -81.6 s），卻也將單次錯誤的暫時 Re-ID 或雲端回答放大成持續鎖定（盲區誤鎖增加 18.4–20.0 s）。後續設計應將「查詢去重」與「貝氏重複乘法」解耦（例如僅於查詢間隙施予小權重或維護 tracklet 層級單次後驗而非逐格累乘）。
+1. `tracklet_dedup` 跳過了 852 次重複查詢（1,375 → 508，削減 **63.05%**），顯示單相機連續 tracklet 去重對壓低雲端 VLM 呼叫成本具明顯潛力。
+2. 然而，在遞迴貝氏濾波器中於每個 5 Hz tick 持續乘入衰減後的 log-LR（`propagated_applied` 呼叫累計達 16,209–28,337 次；該計數位於 `_lr_vector` 內，包含回溯重播與 `_accept` 後重跑，屬**呼叫次數而非唯一 tick 事件數**），等效於將同一份視覺回答重複獨立計入多次，因此雖然顯著縮減失聯（-28.0 s 至 -81.6 s），卻也與單次錯誤的暫時 Re-ID 或雲端回答被放大成持續鎖定之現象相符（盲區誤鎖增加 18.4–20.0 s）。後續設計應將「查詢去重」與「貝氏重複乘法」解耦（例如僅於查詢間隙施予小權重或維護 tracklet 層級單次後驗而非逐格累乘）。
+3. **長 Tracklet 過期權衡（Expiry Tradeoff）**：為維持與凍結 `summary.json` 一致，程式預設保留歷史「每條 tracklet 僅查一次」政策（`dedup_expiry_ticks=None`），但傳播 log-LR 於 `max_age_ticks=25`（5.0 s）截斷；由於 4.47% 的 tracklet 長度超過 25 ticks（最長 148 ticks / 29.6 s），這些長軌跡在 5 s 後會完全失去傳播證據卻仍被抑制查詢。程式已提供可選參數 `dedup_expiry_ticks`（例如設為 `25` 令 `answered_tracklets` 於 `t_max_age` 過期重查，並以 >25 ticks 單元回歸測試覆蓋），可消除 5 s 後證據空白，但會增加長 tracklet 的雲端查詢量；該過期選項尚未於 28 段凍結資料集重跑實測，故本報告未編造其 28 段指標。
 
 ---
 
@@ -89,13 +92,15 @@
 
 ### 低分框丟棄 vs ByteTrack 兩階段保留結果（`tau=0.5`）
 
-| Arm | Follow Rate | Wrong (s) | Blind FL (s) | Wrong + FL (s) | Lost (s) | Queries (命中) | 低分 Birth 阻擋 / 二階救援 |
+| Arm | Follow Rate | Wrong (s) | Blind FL (s) | Wrong + FL (s) | Lost (s) | Queries (命中) | 低分 Birth 阻擋 / 二階救援（呼叫次數） |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `N3-L_tau0.5`（凍結基準） | **68.11%** | **58.2** | 40.6 | **98.8** | 289.4 | 1,375 (867) | 0 / 0 |
 | `drop_lt_0.35_tau0.5` | 67.25% | 74.4 | **30.0** | 104.4 | 282.6 | 1,042 (380) | 0 / 0 |
 | `drop_lt_0.25_tau0.5` | 65.74% | 81.0 | 49.8 | 130.8 | 292.4 | 1,109 (506) | 0 / 0 |
 | `bytetrack_0.35_tau0.5` | 67.56% | 74.4 | 45.2 | 119.6 | 279.2 | 1,284 (523) | 12,675 / 61,716 |
 | `bytetrack_0.25_tau0.5` | 66.81% | 93.0 | 62.4 | 155.4 | **268.8** | 1,304 (508) | 8,483 / 51,313 |
+
+> 註：上表「低分 Birth 阻擋 / 二階救援」對應 `low_births_blocked` 與 `stage2_rescues`，於 `_belief_step` 內遞增，會隨每次回溯重播（`_replay`）與 `_accept` 後重跑重複累計，屬於 **`_belief_step` 呼叫次數**，並非唯一 tick 事件數。
 
 ### 相對凍結 `N3-L_tau0.5` 之 16 家族 Cluster Bootstrap 95% CI（Part 2）
 
@@ -107,8 +112,8 @@
 | `bytetrack_0.25_tau0.5` − `N3-L_tau0.5` | -1.30 `[-4.22, +7.88]` | +56.6 `[-1.2, +141.8]` | **+21.8 `[+2.8, +45.2]`** |
 
 **機制判讀**：
-1. 拆分高／低分觀測導致多相機合併後的 `members` 鍵值改變，使凍結 N5 雲端快取的 `ANSWERED` 命中數由 867 降至 380–523（`NOT_CACHED` 由 346 升至 484–653），這是離線快取回放下的重要干擾因子。
-2. 即便不計快取差異，由於低分框中超過四分之一至三成是真目標 `T`，N1 原本的單階段聯合互斥關聯已能在同一矩陣內競爭所有框；硬拆兩階段反而讓高分干擾框在 Stage 1 先搶走歸屬，降低多目標互斥保護，導致錯人與盲區誤鎖上升。
+1. **離線快取混淆（主要已知干擾因子）**：拆分高／低分觀測導致多相機合併後的 `members` 鍵值改變，使凍結 N5 雲端快取的 `ANSWERED` 命中數由 867 降至 380–523（ByteTrack 兩組為 523 與 508，`NOT_CACHED` 由 346 升至 484–653），直接混淆了本實驗中錯人與盲區誤鎖的變化。
+2. **兩階段關聯削弱互斥性僅為待驗證假說**：由於低分框中有 25.03%–30.92% 為真目標 `T`，一個可能的輔助假說是：相較於 N1 單階段聯合互斥矩陣讓所有框同場競爭，將高／低分拆成兩階段可能使高分干擾框在 Stage 1 先搶走軌跡歸屬，進而削弱多目標互斥保護。然而本實驗**尚未進行快取控制消融**（例如 Re-ID-only / `NullSource` 或快取對齊對照），無法將快取命中下降與兩階段關聯效應拆開，故上述機制僅作為假說呈現，不構成已證實的因果結論。
 
 ---
 
@@ -131,12 +136,16 @@ PYTHONPATH=src python scripts/evaluation/tracker_tracklet_prototype.py \
   --out report/tracker/data/tracklet-prototype
 ```
 
+> 驗證與版本區分：#932 修訂版僅由 Codex 執行上述 focused pytest（`9 passed`）與 `git diff --check`（通過），未執行 28 段完整研究重跑。欲精確重現凍結 `summary.json`（`f8269c43…`）應對應歷史 PR head commit `0a0e63d236c3d5e3d9e3da12b6faa0f7dde4d3cf`；以現行 #932 腳本執行 28 段重跑將產生包含新版程式修訂之較新輸出，不應與歷史凍結 `summary.json` 混為同一版本。
+
 ### Repo 檔案 SHA-256
 
-| 路徑 | SHA-256 |
-| --- | --- |
-| `scripts/evaluation/tracker_tracklet_prototype.py` | `21473be750a54ada29a71393685521eab730a77e444ea0b77b7db83402e9843b` |
-| `report/tracker/data/tracklet-prototype/summary.json` | `f8269c43032f633b1b6057b20ebe977d7095c27878fd6cc5093589db2c497b26` |
+| 路徑 | SHA-256 | 備註 |
+| --- | --- | --- |
+| `report/tracker/data/tracklet-prototype/summary.json` | `f8269c43032f633b1b6057b20ebe977d7095c27878fd6cc5093589db2c497b26` | 歷史凍結 v1.0 結果檔（未改動；精確產出來源為歷史 PR head commit `0a0e63d236c3d5e3d9e3da12b6faa0f7dde4d3cf`，非 #932 新版程式重跑產出） |
+| `scripts/evaluation/tracker_tracklet_prototype.py` | `a77227a5a436820a36dfe2b9747106265847635a5ad9e15ea003a087bd71c794` | #932 現行修訂版（未執行 28 段完整研究重跑）；產出凍結 `summary.json` 之歷史 v1.0 版（commit `0a0e63d236c3d5e3d9e3da12b6faa0f7dde4d3cf`）雜湊為 `21473be750a54ada29a71393685521eab730a77e444ea0b77b7db83402e9843b` |
+| `tests/evaluation/test_tracker_tracklet_prototype.py` | `a8e7005746512a4bbd86f4e786252d0b38625eff62566d98a22ed405bbeb6072` | #932 現行修訂版（Codex focused pytest：`9 passed`，`git diff --check` 通過）；歷史凍結 v1.0 版（commit `0a0e63d236c3d5e3d9e3da12b6faa0f7dde4d3cf`）雜湊為 `5cbccd0c5c02190989622ef62cb542f045b41f70059caae8fadf05ac1cf0a128` |
+| `docs/evaluation/TRACKER_TRACKLET_PROTOTYPE_20261205.md` | 見現行 git 版本（不列新雜湊） | #932 審查修訂版（雜湊會隨文件編修變動，以 git 版本為準）；歷史凍結 v1.0 版（commit `0a0e63d236c3d5e3d9e3da12b6faa0f7dde4d3cf`）雜湊為 `0ce72ba197201b3ea22328cf6a17021793528fe28100bb183f7454a6cb7927ca` |
 
 ### LOCAL 輸入產物（不進 git）
 
