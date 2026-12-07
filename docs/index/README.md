@@ -1,6 +1,6 @@
 # 程式碼與文件索引
 
-**口試簡報 v18.1** · [使用與手動修改手冊](../operations/ORAL_PRESENTATION.md) · [下載播放包](../../report/slides/Amidst-oral-v18.1.zip) · [閱讀 PDF](../../report/slides/amidst_oral_slides.pdf) · [簡報檔案目錄](../../report/slides/README.md)
+**口試簡報 v18.1** · [使用、大綱與手動修改手冊](../operations/ORAL_PRESENTATION.md) · [下載播放包](../../report/slides/Amidst-oral-v18.1.zip) · [閱讀 PDF](../../report/slides/amidst_oral_slides.pdf) · [簡報檔案目錄](../../report/slides/README.md)
 
 [自己改簡報或交給其他助理](../operations/ORAL_HANDOFF.md) · 含可複製的交接指令、私人筆記備份和驗收清單。
 
@@ -25,8 +25,14 @@
 
 - [進度導覽（12 月 5 日快照）](../operations/Q1Q5_PROGRESS.md)按主題收錄 issue 和 PR。最新分工與 CI 快照見[工作板](https://github.com/Polalalabear/amidst/issues/93)，逐次交件見[更新紀錄](https://github.com/Polalalabear/amidst/issues/674)。核對合併前請開啟各 PR 的 Checks，確認最新提交。
 - [研究總整理](https://github.com/Polalalabear/amidst/pull/938)、[B1 百分比與 Q1–Q5](https://github.com/Polalalabear/amidst/pull/944)、[模型與驗收證據](https://github.com/Polalalabear/amidst/issues/949)說明評分分母和證據範圍。
-- 比較模型時分開閱讀[延遲縮放重播](https://github.com/Polalalabear/amidst/pull/940)、[開源模型校準](https://github.com/Polalalabear/amidst/issues/941)與[OpenAI 全量實答](https://github.com/Polalalabear/amidst/issues/950)。另見 [Agent 與空間先驗消融](https://github.com/Polalalabear/amidst/issues/948)、[Vega-U 診斷](https://github.com/Polalalabear/amidst/issues/947)及[換鏡事件評估](https://github.com/Polalalabear/amidst/issues/952)。
-- 口試材料包含[技術報告](https://github.com/Polalalabear/amidst/pull/923)、[問答](https://github.com/Polalalabear/amidst/pull/915)、[現行口試簡報與下載](../../report/slides/README.md)、[使用與修改手冊](../operations/ORAL_PRESENTATION.md)、[早期十二分鐘規格提案](https://github.com/Polalalabear/amidst/pull/935)與[圖表](https://github.com/Polalalabear/amidst/pull/945)。連結含進行中的工作，正式展示版本以本頁的 pin 文件為準。
+- 比較模型時分開閱讀[延遲縮放重播](https://github.com/Polalalabear/amidst/pull/940)、[開源模型校準](https://github.com/Polalalabear/amidst/issues/941)與[OpenAI 全量實答](../engineering/OPENAI_FULL_950.md)。另見 [Agent 與空間先驗消融](../operations/TRACKER_AGENT_DT_FACTORIAL_20261205.md)（數位孿生空間先驗，DT）、[Vega-U 與 DT 退化診斷](../operations/TRACKER_VEGA_DT_DIAGNOSIS_20261205.md)、[追蹤覆蓋與觀測上限](../operations/TRACKER_COVERAGE_CEILING_20261205.md)（盤點 28 段凍結偵測與觀測上限、兩段無種子缺口 246 ticks 及各組錯誤分桶）及[換鏡事件評估](https://github.com/Polalalabear/amidst/issues/952)。
+- **預設與範圍**：系統與正式展示預設仍為規則 B1（Agent 模式預設關閉，版本以本頁 pin 文件為準）。上述追蹤器與模型結果屬同批 28 段合成影像（16 家族）的離線比較，混有預先登記門檻（如 #950 的 `tau=0.5`）與探索性分析，不外推至真實影像或未見場景。
+- **近期 28 段重播摘要**（完整 95% CI 見[專案總覽](../../README.md#研究現況與結論)與各報告）：
+  - [OpenAI 全量實答](../engineering/OPENAI_FULL_950.md)（1,792/1,792 對實答）：校準＋DT 相對 B1 於預先登記 `tau=0.5` 跟對 **68.77% vs 75.34%**（盲區誤鎖 14.37% vs 36.44%、可見時失聯 +11.65 pp）；探索性 `tau=0.2` 跟對 **76.57%**（與 B1 差 +1.23 pp，區間涵蓋零；盲區誤鎖 20.21%）。
+  - [Agent 與空間先驗消融](../operations/TRACKER_AGENT_DT_FACTORIAL_20261205.md)（固定發問與實測 OpenAI N5 時序）：`tau=0.2` 五項交互作用區間皆涵蓋零；`tau=0.5` 僅可見時失聯未跨零（−2.90 pp）。
+  - [Vega-U 與 DT 退化診斷](../operations/TRACKER_VEGA_DT_DIAGNOSIS_20261205.md)（`tau=0.2`）：留一家族自監督校準跟對 78.97%（裸接 71.72%）；再加 DT 後跟對 74.24%（−4.73 pp）、可見時失聯 16.92%（無 DT 12.06%，+4.86 pp）。
+- **時序與安全邊界**：離線重播僅計入實測或快取的模型回覆時間，尚未量測串流、擷取、排隊與介面的端到端延遲，真實部署時序與表現仍屬未知；身分一律維持 `UNCONFIRMED`，實體可通行性維持 `UNKNOWN`。
+- 口試材料包含[技術報告](https://github.com/Polalalabear/amidst/pull/923)、[問答](https://github.com/Polalalabear/amidst/pull/915)、[現行口試簡報與下載](../../report/slides/README.md)、[使用、大綱與手動修改手冊](../operations/ORAL_PRESENTATION.md)、[簡報修改與交接手冊](../operations/ORAL_HANDOFF.md)、[早期十二分鐘規格提案](https://github.com/Polalalabear/amidst/pull/935)與[圖表](https://github.com/Polalalabear/amidst/pull/945)。連結含進行中的工作，正式展示版本以本頁的 pin 文件為準。
 
 ## 歷史入口
 原檔：docs/index/README.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
