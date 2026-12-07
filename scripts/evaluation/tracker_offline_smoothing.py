@@ -1,7 +1,8 @@
 """#926: Offline Backward / Fixed-Lag Smoothing Comparison on N3-L (Real-time vs Non-real-time Upper Bound, 0 USD).
 
 Strict GT isolation:
-- The inference functions (``transition_matrix``, ``backward_smooth``, ``SmoothingN3LTracker``, ``run_inference_all``)
+- The inference functions and classes (``transition_matrix``, ``emission_vector``, ``backward_smooth_window``,
+  ``SmoothingN3LTracker``, ``rows_from_posteriors``, ``run_case_smoothing``, ``run_inference_all``)
   never read Ground Truth, import no scoring module, and make 0 paid API calls.
 - All N1, N3, N5, and N6 parameters are frozen; no parameters are fitted or tuned here.
 
@@ -11,7 +12,7 @@ Arms evaluated at tau_show in {0.5, 0.2} on all 28 segments (and Post-Acquisitio
   - N3-L-lag5s         : fixed-lag replay + backward smoothing, L = 25 ticks (5.0 s)
   - N3-L-lag10s        : fixed-lag replay + backward smoothing, L = 50 ticks (10.0 s)
   - N3-L-offline-fb-meas: full-sequence HMM alpha-beta backward smoothing on measured-latency N3-L (L = infinity limit)
-  - N3-L-0lat-fwd      : 0 cloud arrival lag, forward filter only (ablation isolating latency vs backward pass)
+  - N3-L-0lat-fwd      : 0 cloud arrival lag, forward filter only (0-lag forward reference; also alters 1 Hz query stream)
   - N3-L-offline-fb    : 0 cloud arrival lag + full-sequence HMM alpha-beta backward smoothing (0-lag offline upper bound)
 
 Usage:
@@ -127,7 +128,7 @@ def backward_smooth_window(
     tgt_colors: list[str],
     p: dict = N.PARAMS,
     alpha_pow: float = N3.N3_PARAMS['alpha'],
-    trans_cache: dict[tuple[int, str], np.ndarray] | None = None,
+    trans_cache: dict[tuple[int, int, str], np.ndarray] | None = None,
     tick_indices: list[int] | None = None,
     return_all: bool = False,
 ) -> list[np.ndarray] | np.ndarray:
@@ -144,10 +145,21 @@ def backward_smooth_window(
     K = len(alphas)
     if K == 0:
         return [] if return_all else np.array([], dtype=np.float64)
+    if any(a is None for a in alphas):
+        raise ValueError('backward_smooth_window requires non-None alphas over a contiguous window')
+    if tick_indices is not None and (
+        len(tick_indices) != K
+        or any(tick_indices[k + 1] != tick_indices[k] + 1 for k in range(K - 1))
+    ):
+        raise ValueError('backward_smooth_window requires contiguous tick_indices matching alphas')
     betas = [None] * K
     betas[K - 1] = np.ones(len(alphas[K - 1]), dtype=np.float64)
     for k in range(K - 2, -1, -1):
-        cache_key = (tick_indices[k], tgt_colors[k]) if (trans_cache is not None and tick_indices is not None) else None
+        cache_key = (
+            (tick_indices[k], tick_indices[k + 1], tgt_colors[k])
+            if (trans_cache is not None and tick_indices is not None)
+            else None
+        )
         if cache_key is not None and cache_key in trans_cache:
             A_k = trans_cache[cache_key]
         else:
@@ -188,7 +200,7 @@ class SmoothingN3LTracker(L.N3LTracker):
         self.lags = tuple(lags)
         self._all_obs: dict[int, list[dict]] = {}
         self._latest_state: dict[int, dict] = {}
-        self._trans_cache: dict[tuple[int, str], np.ndarray] = {}
+        self._trans_cache: dict[tuple[int, int, str], np.ndarray] = {}
         # lag -> {tick: {'gamma': np.ndarray | None, 'meta': dict}}
         self.lag_posteriors: dict[int, dict[int, dict]] = {lag: {} for lag in (0,) + self.lags}
 
@@ -236,11 +248,13 @@ class SmoothingN3LTracker(L.N3LTracker):
         return asc, had, acquired
 
     def _emit_lag_tick(self, lag: int, t: int, horizon: int) -> None:
-        st = self._latest_state[t]
-        if not st['has_target'] or st['alpha'] is None:
+        st = self._latest_state.get(t)
+        if st is None or not st['has_target'] or st['alpha'] is None or t not in self._all_obs:
             self.lag_posteriors[lag][t] = {
-                'gamma': None, 'has_target': st['has_target'], 'acquired': st['acquired'],
-                'tgt_mu': st['tgt_mu'],
+                'gamma': None,
+                'has_target': False if st is None else st['has_target'],
+                'acquired': False if st is None else st['acquired'],
+                'tgt_mu': None if st is None else st['tgt_mu'],
             }
             return
         if lag == 0 or st['acquired'] or horizon <= t:
@@ -249,7 +263,24 @@ class SmoothingN3LTracker(L.N3LTracker):
                 'tgt_mu': st['tgt_mu'],
             }
             return
-        ticks_w = list(range(t, horizon + 1))
+        ticks_w: list[int] = []
+        for u in range(t, horizon + 1):
+            st_u = self._latest_state.get(u)
+            if (
+                st_u is None
+                or u not in self._all_obs
+                or not st_u['has_target']
+                or st_u['alpha'] is None
+                or (u > t and st_u['acquired'])
+            ):
+                break
+            ticks_w.append(u)
+        if len(ticks_w) <= 1:
+            self.lag_posteriors[lag][t] = {
+                'gamma': st['alpha'].copy(), 'has_target': True, 'acquired': False,
+                'tgt_mu': st['tgt_mu'],
+            }
+            return
         alphas_w = [self._latest_state[u]['alpha'] for u in ticks_w]
         lrs_w = [self._latest_state[u]['lr'] for u in ticks_w]
         obs_w = [self._all_obs[u] for u in ticks_w]
@@ -284,27 +315,61 @@ class SmoothingN3LTracker(L.N3LTracker):
         return row, belief
 
     def full_sequence_smoothed(self, ticks: list[int]) -> dict[int, dict]:
-        """Run full-sequence HMM alpha-beta backward smoothing across all post-acquire ticks."""
+        """Run full-sequence HMM alpha-beta backward smoothing per contiguous post-acquire run."""
         out: dict[int, dict] = {}
-        post_ticks = []
+        runs: list[list[int]] = []
+        current_run: list[int] = []
         for t in ticks:
-            st = self._latest_state[t]
-            if not st['has_target'] or st['alpha'] is None:
-                out[t] = {'gamma': None, 'has_target': st['has_target'], 'acquired': st['acquired'], 'tgt_mu': st['tgt_mu']}
+            st = self._latest_state.get(t)
+            if st is None or not st['has_target'] or st['alpha'] is None:
+                if current_run:
+                    runs.append(current_run)
+                    current_run = []
+                out[t] = {
+                    'gamma': None,
+                    'has_target': False if st is None else st['has_target'],
+                    'acquired': False if st is None else st['acquired'],
+                    'tgt_mu': None if st is None else st['tgt_mu'],
+                }
             elif st['acquired']:
-                out[t] = {'gamma': st['alpha'].copy(), 'has_target': True, 'acquired': True, 'tgt_mu': st['tgt_mu']}
+                if current_run:
+                    runs.append(current_run)
+                    current_run = []
+                out[t] = {
+                    'gamma': st['alpha'].copy(), 'has_target': True, 'acquired': True,
+                    'tgt_mu': st['tgt_mu'],
+                }
+            elif t not in self._all_obs:
+                if current_run:
+                    runs.append(current_run)
+                    current_run = []
+                out[t] = {
+                    'gamma': None, 'has_target': st['has_target'], 'acquired': False,
+                    'tgt_mu': st['tgt_mu'],
+                }
             else:
-                post_ticks.append(t)
-        if post_ticks:
-            alphas_w = [self._latest_state[u]['alpha'] for u in post_ticks]
-            lrs_w = [self._latest_state[u]['lr'] for u in post_ticks]
-            obs_w = [self._all_obs[u] for u in post_ticks]
-            colors_w = [self._latest_state[u]['tgt_color'] for u in post_ticks]
+                if current_run and t != current_run[-1] + 1:
+                    runs.append(current_run)
+                    current_run = []
+                current_run.append(t)
+        if current_run:
+            runs.append(current_run)
+
+        for run in runs:
+            if len(run) == 1:
+                u = run[0]
+                st = self._latest_state[u]
+                out[u] = {'gamma': st['alpha'].copy(), 'has_target': True, 'acquired': False, 'tgt_mu': st['tgt_mu']}
+                continue
+            alphas_w = [self._latest_state[u]['alpha'] for u in run]
+            lrs_w = [self._latest_state[u]['lr'] for u in run]
+            obs_w = [self._all_obs[u] for u in run]
+            colors_w = [self._latest_state[u]['tgt_color'] for u in run]
             gammas = backward_smooth_window(
                 alphas_w, lrs_w, obs_w, colors_w, p=self.p, alpha_pow=self.spec['alpha'],
-                trans_cache=self._trans_cache, tick_indices=post_ticks, return_all=True,
+                trans_cache=self._trans_cache, tick_indices=run, return_all=True,
             )
-            for u, g in zip(post_ticks, gammas):
+            for u, g in zip(run, gammas):
                 st = self._latest_state[u]
                 out[u] = {'gamma': g, 'has_target': True, 'acquired': False, 'tgt_mu': st['tgt_mu']}
         return out
