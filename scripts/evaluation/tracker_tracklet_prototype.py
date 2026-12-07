@@ -14,7 +14,7 @@ Exploratory: same 28 segments, E3 GT is rebuilt (`gt_pinned_to_e8_r1: false`), n
 correction. Identity stays UNCONFIRMED.
 
 Usage:
-  PYTHONPATH=src /Users/polalabear/amidst/.venv/bin/python scripts/evaluation/tracker_tracklet_prototype.py \
+  PYTHONPATH=src python scripts/evaluation/tracker_tracklet_prototype.py \
     --pack local/evidence/e8-pack-20261128/pack \
     --mac-index local/evidence/e8-pack-20261128/mac_index.json \
     --gt-dir local/evidence/e6-formal-20261127 \
@@ -176,6 +176,9 @@ class TrackletN3LTracker(L.N3LTracker):
       - mode: 'none' | 'dedup' | 'persist'
       - decay_per_s: float (default 0.85)
       - max_age_ticks: int (default 25 for dedup, 15 for persist)
+      - dedup_expiry_ticks: int | None (default None = historical once-per-tracklet policy used
+        in the frozen #925 run; set to e.g. `max_age_ticks` to expire suppression when propagated
+        LR ages out, or 0 to disable suppression for neutral-setting verification)
       - min_iou: float (default 0.35)
       - max_dist_m: float (default 1.2)
     """
@@ -187,14 +190,32 @@ class TrackletN3LTracker(L.N3LTracker):
         self.t_decay = float(ts.get('decay_per_s', TRACKLET_DECAY_PER_S))
         default_age = DEDUP_MAX_AGE_TICKS if self.t_mode == 'dedup' else PERSIST_MAX_AGE_TICKS
         self.t_max_age = int(ts.get('max_age_ticks', default_age))
+        raw_expiry = ts.get('dedup_expiry_ticks', None)
+        self.t_dedup_expiry_ticks: int | None = None if raw_expiry is None else int(raw_expiry)
         self.tracklet_builder = OnlineTrackletBuilder(
             min_iou=float(ts.get('min_iou', TRACKLET_MIN_IOU)),
             max_dist_m=float(ts.get('max_dist_m', TRACKLET_MAX_DIST_M)),
         )
         self.tracklet_map: dict[int, dict[str, str]] = {}
-        self.answered_tracklets: set[str] = set()
+        # tracklet_id -> tick of most recent answer (cloud or provisional Re-ID)
+        self.answered_tracklets: dict[str, int] = {}
         self.log['dedup_skipped'] = []
+        # Cumulative _lr_vector call count (includes replays and post-_accept reruns, not unique tick events)
         self.log['propagated_applied'] = 0
+
+    def _is_tracklet_answered(self, tid: str, tick: int) -> bool:
+        """Return True iff `tid` still suppresses dedup queries at `tick`.
+
+        When `self.t_dedup_expiry_ticks is None` (historical once-per-tracklet policy),
+        an answered tracklet suppresses queries for its entire unbroken lifetime.
+        When set to an integer `E`, suppression expires once `tick - answered_tick >= E`.
+        """
+        ans_tick = self.answered_tracklets.get(tid)
+        if ans_tick is None:
+            return False
+        if self.t_dedup_expiry_ticks is None:
+            return True
+        return (tick - ans_tick) < self.t_dedup_expiry_ticks
 
     def step3(self, tick: int, cands: list[dict], dets: dict, last_tick: int) -> tuple[dict, dict]:
         if self.t_mode in ('dedup', 'persist'):
@@ -255,6 +276,7 @@ class TrackletN3LTracker(L.N3LTracker):
             prop = self._propagated_lr_for_obs(tick, N3.members_key(o))
             if prop is not None:
                 out[j] = prop
+                # Call count across _lr_vector invocations (includes replays & post-_accept reruns)
                 self.log['propagated_applied'] += 1
         return dict(sorted(out.items()))
 
@@ -286,7 +308,7 @@ class TrackletN3LTracker(L.N3LTracker):
                 continue
 
             m_tids = {tmap_now[m] for m in members if m in tmap_now}
-            if m_tids and (m_tids & self.answered_tracklets):
+            if m_tids and any(self._is_tracklet_answered(tid, tick) for tid in m_tids):
                 self.log['dedup_skipped'].append({**rec, 'tracklets': sorted(m_tids)})
                 continue
 
@@ -336,7 +358,8 @@ class TrackletN3LTracker(L.N3LTracker):
                     got_answer = True
 
             if got_answer and m_tids:
-                self.answered_tracklets.update(m_tids)
+                for tid in m_tids:
+                    self.answered_tracklets[tid] = tick
 
         return now
 
@@ -361,6 +384,7 @@ class ByteTrackN3LTracker(L.N3LTracker):
         bs = dict(bspec or {})
         self.b_mode = bs.get('mode', 'bytetrack')
         self.low_thresh = float(bs.get('low_thresh', 0.35))
+        # Cumulative _belief_step call counts (include replays and post-_accept reruns, not unique tick events)
         self.log['low_births_blocked'] = 0
         self.log['stage2_rescues'] = 0
 
@@ -371,6 +395,8 @@ class ByteTrackN3LTracker(L.N3LTracker):
         high_cands = [c for c in cands if c['score'] >= self.low_thresh]
         low_cands = [c for c in cands if c['score'] < self.low_thresh]
         high_obs = N.merge_observations(high_cands, self.p)
+        if not low_cands:
+            return high_obs
         low_obs = N.merge_observations(low_cands, self.p)
         for o in high_obs:
             o['_low'] = False
@@ -386,7 +412,6 @@ class ByteTrackN3LTracker(L.N3LTracker):
         high_obs = [o for o in obs if not o.get('_low')]
         low_obs = [o for o in obs if o.get('_low')]
         n_high, n_low = len(high_obs), len(low_obs)
-        M = n_high + n_low
 
         preds = []
         for t in self.tracks:
@@ -401,49 +426,54 @@ class ByteTrackN3LTracker(L.N3LTracker):
         # Stage 1: primary association on high-score observations
         asc1 = N3.association_lr(preds, high_obs, p, ti, lr_high, self.spec['alpha'], exclusive=self.exclusive)
 
-        K = len(preds)
-        p_assign = [list(asc1['p_assign'][i]) + [0.0] * n_low for i in range(K)]
-        p_miss = list(asc1['p_miss'])
-        gauss_part = [list(asc1['gauss_part'][i]) + [0.0] * n_low for i in range(K)]
-        p_unexplained = list(asc1['p_unexplained']) + [1.0] * n_low
+        if not low_obs:
+            asc = asc1
+        else:
+            K = len(preds)
+            p_assign = [list(asc1['p_assign'][i]) + [0.0] * n_low for i in range(K)]
+            p_miss = list(asc1['p_miss'])
+            gauss_part = [list(asc1['gauss_part'][i]) + [0.0] * n_low for i in range(K)]
+            p_unexplained = list(asc1['p_unexplained']) + [1.0] * n_low
 
-        # Stage 2: secondary association on low-score observations for tracks unmatched in Stage 1
-        unmatched = [i for i in range(K) if asc1['p_miss'][i] > 0.5]
-        if unmatched and low_obs:
-            sub_preds = [preds[i] for i in unmatched]
-            ti_sub = unmatched.index(ti) if ti in unmatched else None
-            asc2 = N3.association_lr(sub_preds, low_obs, p, ti_sub, lr_low, self.spec['alpha'], exclusive=self.exclusive)
-            for sub_i, i in enumerate(unmatched):
-                if asc2['p_miss'][sub_i] < asc1['p_miss'][i]:
-                    p_assign[i] = [0.0] * n_high + list(asc2['p_assign'][sub_i])
-                    p_miss[i] = asc2['p_miss'][sub_i]
-                    gauss_part[i] = [0.0] * n_high + list(asc2['gauss_part'][sub_i])
-                    self.log['stage2_rescues'] += 1
-            for j2 in range(n_low):
-                p_unexplained[n_high + j2] = asc2['p_unexplained'][j2]
+            # Stage 2: secondary association on low-score observations for tracks unmatched in Stage 1
+            unmatched = [i for i in range(K) if asc1['p_miss'][i] > 0.5]
+            if unmatched:
+                sub_preds = [preds[i] for i in unmatched]
+                ti_sub = unmatched.index(ti) if ti in unmatched else None
+                asc2 = N3.association_lr(sub_preds, low_obs, p, ti_sub, lr_low, self.spec['alpha'], exclusive=self.exclusive)
+                for sub_i, i in enumerate(unmatched):
+                    if asc2['p_miss'][sub_i] < asc1['p_miss'][i]:
+                        p_assign[i] = [0.0] * n_high + list(asc2['p_assign'][sub_i])
+                        p_miss[i] = asc2['p_miss'][sub_i]
+                        gauss_part[i] = [0.0] * n_high + list(asc2['gauss_part'][sub_i])
+                        # Call count across _belief_step invocations (includes replays & post-_accept reruns)
+                        self.log['stage2_rescues'] += 1
+                for j2 in range(n_low):
+                    p_unexplained[n_high + j2] = asc2['p_unexplained'][j2]
 
-        asc = {
-            'p_assign': p_assign,
-            'p_miss': p_miss,
-            'p_unexplained': p_unexplained,
-            'gauss_part': gauss_part,
-            'n_hypotheses': asc1['n_hypotheses'],
-            'truncated': asc1['truncated'],
-            'n_components': asc1['n_components'],
-            'max_component_obs': asc1['max_component_obs'],
-            'beam_components': asc1['beam_components'],
-        }
+            asc = {
+                'p_assign': p_assign,
+                'p_miss': p_miss,
+                'p_unexplained': p_unexplained,
+                'gauss_part': gauss_part,
+                'n_hypotheses': asc1['n_hypotheses'],
+                'truncated': asc1['truncated'],
+                'n_components': asc1['n_components'],
+                'max_component_obs': asc1['max_component_obs'],
+                'beam_components': asc1['beam_components'],
+            }
 
         had = list(self.tracks)
         for i, t in enumerate(had):
-            N.update_track(t, preds[i], obs, p_assign[i], p_miss[i], gauss_part[i], p)
+            N.update_track(t, preds[i], obs, asc['p_assign'][i], asc['p_miss'][i], asc['gauss_part'][i], p)
 
         # Births: STRICTLY high-score observations only; low-score observations NEVER spawn births
         for j in range(n_high):
             if asc1['p_unexplained'][j] >= p['birth_p']:
                 self._new_track(high_obs[j]['xy'], high_obs[j]['color'])
         for j2 in range(n_low):
-            if p_unexplained[n_high + j2] >= p['birth_p']:
+            if asc['p_unexplained'][n_high + j2] >= p['birth_p']:
+                # Call count across _belief_step invocations (includes replays & post-_accept reruns)
                 self.log['low_births_blocked'] += 1
 
         acquired = False
@@ -538,13 +568,25 @@ def arm_configs() -> dict[str, dict]:
         # Part 1: Tracklet persistence & deduplication (tau=0.5 and tau=0.2)
         'N3-L_tau0.5': {'kind': 'n3l', 'tau_show': 0.5, 'group': 'baseline'},
         'N3-L_tau0.2': {'kind': 'n3l', 'tau_show': 0.2, 'group': 'baseline'},
+        # Historical once-per-tracklet policy (`dedup_expiry_ticks=None`) preserved explicitly to match
+        # the frozen #925 summary; propagation remains capped at DEDUP_MAX_AGE_TICKS (25 ticks / 5 s).
         'tracklet_dedup_tau0.5': {
             'kind': 'tracklet', 'tau_show': 0.5, 'group': 'part1_tracklet',
-            'tspec': {'mode': 'dedup', 'decay_per_s': TRACKLET_DECAY_PER_S, 'max_age_ticks': DEDUP_MAX_AGE_TICKS},
+            'tspec': {
+                'mode': 'dedup',
+                'decay_per_s': TRACKLET_DECAY_PER_S,
+                'max_age_ticks': DEDUP_MAX_AGE_TICKS,
+                'dedup_expiry_ticks': None,
+            },
         },
         'tracklet_dedup_tau0.2': {
             'kind': 'tracklet', 'tau_show': 0.2, 'group': 'part1_tracklet',
-            'tspec': {'mode': 'dedup', 'decay_per_s': TRACKLET_DECAY_PER_S, 'max_age_ticks': DEDUP_MAX_AGE_TICKS},
+            'tspec': {
+                'mode': 'dedup',
+                'decay_per_s': TRACKLET_DECAY_PER_S,
+                'max_age_ticks': DEDUP_MAX_AGE_TICKS,
+                'dedup_expiry_ticks': None,
+            },
         },
         'tracklet_persist_no_dedup_tau0.5': {
             'kind': 'tracklet', 'tau_show': 0.5, 'group': 'part1_tracklet',
@@ -574,8 +616,61 @@ def arm_configs() -> dict[str, dict]:
     }
 
 
+WRAPPER_LOG_KEYS = ('dedup_skipped', 'propagated_applied', 'low_births_blocked', 'stage2_rescues')
+
+
+def neutral_guard_configs(tau_show: float = 0.5) -> dict[str, dict]:
+    """Neutral wrapper configurations that must remain bit-identical to frozen N3-L."""
+    return {
+        'tracklet_mode_none': {
+            'kind': 'tracklet', 'tau_show': tau_show,
+            'tspec': {'mode': 'none'},
+        },
+        'tracklet_dedup_neutral': {
+            'kind': 'tracklet', 'tau_show': tau_show,
+            'tspec': {'mode': 'dedup', 'max_age_ticks': 0, 'dedup_expiry_ticks': 0},
+        },
+        'bytetrack_low_thresh_0': {
+            'kind': 'bytetrack', 'tau_show': tau_show,
+            'bspec': {'mode': 'bytetrack', 'low_thresh': 0.0},
+        },
+        'drop_low_thresh_0': {
+            'kind': 'bytetrack', 'tau_show': tau_show,
+            'bspec': {'mode': 'drop', 'low_thresh': 0.0},
+        },
+    }
+
+
+def _canonical_n3l_output(res: dict) -> bytes:
+    """Canonical byte serialization of rows, beliefs, and non-wrapper N3-L log fields."""
+    payload = {}
+    for cid in sorted(res):
+        doc = res[cid]
+        clean_log = {k: v for k, v in doc['log'].items() if k not in WRAPPER_LOG_KEYS}
+        payload[cid] = {'rows': doc['rows'], 'beliefs': doc['beliefs'], 'log': clean_log}
+    return N.dump_bytes(payload)
+
+
+def check_neutral_baseline_guards(inp_inf: dict, source, reid, base_res: dict, tau_show: float = 0.5) -> dict[str, bool]:
+    """Verify wrapper trackers under neutral settings are bit-identical to frozen N3-L."""
+    base_bytes = _canonical_n3l_output(base_res)
+    results: dict[str, bool] = {}
+    for name, cfg in neutral_guard_configs(tau_show=tau_show).items():
+        got = run_inference_arm(inp_inf, source, reid, cfg)
+        ok = _canonical_n3l_output(got) == base_bytes
+        results[name] = ok
+        if not ok:
+            raise SystemExit(f'NEUTRAL_BASELINE_GUARD_MISMATCH {name}')
+    return results
+
+
 def query_summary(res: dict) -> dict:
-    """Inference-side query and tracklet/bytetrack diagnostics (no GT)."""
+    """Inference-side query and tracklet/bytetrack diagnostics (no GT).
+
+    Note: `propagated_applied`, `low_births_blocked`, and `stage2_rescues` are cumulative call
+    counts across `_lr_vector` / `_belief_step` invocations (including `_replay` and post-`_accept`
+    reruns), not unique per-tick event counts.
+    """
     qc = N3.query_counts(res)
     dedup_skipped = sum(len(d['log'].get('dedup_skipped', [])) for d in res.values())
     propagated = sum(int(d['log'].get('propagated_applied', 0)) for d in res.values())
@@ -590,9 +685,9 @@ def query_summary(res: dict) -> dict:
         'no_answer': qc['status'].get('NO_ANSWER', 0),
         'late_dropped': qc['status'].get('LATE_DROPPED', 0),
         'dedup_skipped': dedup_skipped,
-        'propagated_applied': propagated,
-        'low_births_blocked': low_births_blocked,
-        'stage2_rescues': stage2_rescues,
+        'propagated_applied': propagated,          # _lr_vector call count (includes replays/reruns)
+        'low_births_blocked': low_births_blocked,  # _belief_step call count (includes replays/reruns)
+        'stage2_rescues': stage2_rescues,          # _belief_step call count (includes replays/reruns)
         'replays': qc['replays'],
         'replay_ticks': qc['replay_ticks'],
     }
@@ -773,6 +868,9 @@ def run_all(args) -> dict:
         if not det_check[check_arm]:
             raise SystemExit(f'NON_DETERMINISTIC {check_arm}')
 
+    # Neutral-setting baseline guards: wrapper trackers under neutral configs must match frozen N3-L bit-for-bit
+    neutral_check = check_neutral_baseline_guards(inp_inf, cache, reid, inf_results['N3-L_tau0.5'], tau_show=0.5)
+
     tracklet_diag = tracklet_stats_on_pack(inp_inf)
 
     # --- Scoring side ---
@@ -848,6 +946,7 @@ def run_all(args) -> dict:
             'frozen_n3l_tau0.5_reproduced': True,
             'frozen_n3l_gate_actual': gate_actual,
             'determinism_verified': det_check,
+            'neutral_baseline_guards_verified': neutral_check,
         },
         'inputs': {
             'pack_manifest_sha256': T.PACK_MANIFEST_SHA,
@@ -865,8 +964,10 @@ def run_all(args) -> dict:
             'tracklet_max_dist_m': TRACKLET_MAX_DIST_M,
             'tracklet_decay_per_s': TRACKLET_DECAY_PER_S,
             'dedup_max_age_ticks': DEDUP_MAX_AGE_TICKS,
+            'dedup_expiry_ticks': None,  # Historical once-per-tracklet policy (see report for expiry tradeoff)
             'persist_max_age_ticks': PERSIST_MAX_AGE_TICKS,
             'bytetrack_thresholds': [0.35, 0.25],
+            'diagnostic_counter_unit': 'calls_including_replays_and_post_accept_reruns',
         },
         'tracklet_diagnostics': tracklet_diag,
         'det_score_audit': det_audit,
