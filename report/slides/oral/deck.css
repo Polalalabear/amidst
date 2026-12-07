@@ -1128,3 +1128,5 @@
 .v8 .v18-sw-head mark.v18-unstable { padding: 2px 14px; border-radius: 8px; background: #c2492c; color: #fff; font-size: 26px; font-weight: 700; }
 
 .v8 .v18-tau-call p { left: 500px; width: 640px; }
+/* v18.5 S14: short title with the claim as a subtitle. */
+.v8 .v18-subtitle { margin: 6px 0 0; font-size: 38px; line-height: 1.3; font-weight: 600; color: var(--ink-2, #44546a); }
