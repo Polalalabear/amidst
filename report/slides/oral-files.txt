@@ -33,6 +33,7 @@ presenter_console/presenter-bridge.css
 presenter_console/presenter-bridge.js
 presenter_console/presenter-layout.js
 presenter_console/presenter.css
+presenter_console/presenter-topbar.css
 presenter_console/presenter.html
 presenter_console/presenter.js
 presenter_console/qa-links.js
