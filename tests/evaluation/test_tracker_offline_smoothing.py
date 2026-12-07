@@ -178,18 +178,232 @@ def test_fixed_lag_causality_no_future_leakage():
     assert N.dump_bytes(res_a['rows_by_arm'][arm_key][:t_check + 1]) == N.dump_bytes(res_b['rows_by_arm'][arm_key][:t_check + 1])
 
 
+def test_dropped_target_track_fixed_lag_and_full_sequence():
+    """A target track dropped mid-sequence (alpha=None) must not crash fixed-lag or offline smoothing."""
+    tick_rows, cams, graph, b1_rows = _make_synthetic_case(n_ticks=12)
+    lag = 3
+    drop_tick = 6
+    tr = SM.SmoothingN3LTracker(
+        'SYN_DROP', cams, graph, N.first_acquire(b1_rows), N3.A.reference_of(b1_rows),
+        _DictSource({}), spec={}, reid=L.FixedReid(1.0), lspec=L.L_ARMS['N3-L'], lags=(lag,),
+    )
+    for r in tick_rows:
+        if r['tick'] == drop_tick:
+            assert tr.target is not None
+            tr.tracks = [trk for trk in tr.tracks if trk.tid != tr.target]
+        tr.step3(r['tick'], r['cands'], r['dets'], last_tick=len(tick_rows) - 1)
+
+    for t in range(1, drop_tick):
+        assert tr._latest_state[t]['alpha'] is not None
+    for t in range(drop_tick, len(tick_rows)):
+        assert tr._latest_state[t]['has_target'] is True
+        assert tr._latest_state[t]['alpha'] is None
+
+    for t in range(drop_tick):
+        g = tr.lag_posteriors[lag][t]['gamma']
+        assert g is not None
+        assert abs(float(g.sum()) - 1.0) < 1e-12
+    # Tick immediately before the drop has no valid future ticks in its contiguous window
+    assert np.array_equal(tr.lag_posteriors[lag][drop_tick - 1]['gamma'], tr._latest_state[drop_tick - 1]['alpha'])
+    for t in range(drop_tick, len(tick_rows)):
+        assert tr.lag_posteriors[lag][t]['gamma'] is None
+
+    ticks = [r['tick'] for r in tick_rows]
+    full_post = tr.full_sequence_smoothed(ticks)
+    assert np.array_equal(full_post[0]['gamma'], tr._latest_state[0]['alpha'])
+    valid_prefix = list(range(1, drop_tick))
+    expected_prefix = SM.backward_smooth_window(
+        [tr._latest_state[u]['alpha'] for u in valid_prefix],
+        [tr._latest_state[u]['lr'] for u in valid_prefix],
+        [tr._all_obs[u] for u in valid_prefix],
+        [tr._latest_state[u]['tgt_color'] for u in valid_prefix],
+        p=tr.p, alpha_pow=tr.spec['alpha'], return_all=True,
+    )
+    for u, exp_g in zip(valid_prefix, expected_prefix):
+        assert np.allclose(full_post[u]['gamma'], exp_g, atol=1e-12)
+    for t in range(drop_tick, len(tick_rows)):
+        assert full_post[t]['gamma'] is None
+
+    for post in (tr.lag_posteriors[lag], full_post):
+        rows = SM.rows_from_posteriors(tick_rows, tr._all_obs, post, cams, graph, N.first_acquire(b1_rows), tau_show=0.5)
+        assert len(rows) == len(tick_rows)
+        assert all(rows[t]['tracking']['box'] is None for t in range(drop_tick, len(tick_rows)))
+
+
+def test_smoothing_does_not_bridge_alpha_gaps():
+    """Smoothing must split at alpha=None or missing-tick gaps and never propagate future LRs across them."""
+    _, cams, graph, b1_rows = _make_synthetic_case(n_ticks=8)
+    tr = SM.SmoothingN3LTracker(
+        'SYN_GAP', cams, graph, N.first_acquire(b1_rows), N3.A.reference_of(b1_rows),
+        _DictSource({}), spec={}, reid=L.FixedReid(1.0), lspec=L.L_ARMS['N3-L'], lags=(6,),
+    )
+    base_alpha = np.array([0.4, 0.4, 0.2], dtype=np.float64)
+    for t in range(8):
+        tr._all_obs[t] = [
+            _obs([0.1 * t, 0.0], 'red', 'C1', 'D1'),
+            _obs([4.0 + 0.1 * t, 0.0], 'red', 'C1', 'D2'),
+        ]
+        lr = {0: 20.0, 1: 0.05} if t == 7 else {}
+        if t == 0:
+            tr._latest_state[t] = {
+                'has_target': True, 'acquired': True,
+                'alpha': np.array([1.0, 0.0, 0.0], dtype=np.float64),
+                'lr': {}, 'tgt_mu': [0.0, 0.0], 'tgt_color': 'red',
+            }
+        elif t == 4:
+            tr._latest_state[t] = {
+                'has_target': True, 'acquired': False, 'alpha': None,
+                'lr': {}, 'tgt_mu': None, 'tgt_color': 'red',
+            }
+        else:
+            tr._latest_state[t] = {
+                'has_target': True, 'acquired': False, 'alpha': base_alpha.copy(),
+                'lr': lr, 'tgt_mu': [0.1 * t, 0.0], 'tgt_color': 'red',
+            }
+
+    # Fixed-lag window [2..7] crosses gap at tick 4 -> must stop at [2, 3], no leakage from tick 7
+    tr._emit_lag_tick(6, t=2, horizon=7)
+    assert np.allclose(tr.lag_posteriors[6][2]['gamma'], base_alpha, atol=1e-12)
+    tr._emit_lag_tick(6, t=3, horizon=7)
+    assert np.array_equal(tr.lag_posteriors[6][3]['gamma'], base_alpha)
+    tr._emit_lag_tick(6, t=4, horizon=7)
+    assert tr.lag_posteriors[6][4]['gamma'] is None
+    # Fixed-lag window [5..7] is contiguous after the gap -> strong LR at tick 7 must propagate to tick 5
+    tr._emit_lag_tick(6, t=5, horizon=7)
+    assert tr.lag_posteriors[6][5]['gamma'][0] > base_alpha[0] + 0.20
+    assert tr.lag_posteriors[6][5]['gamma'][1] < base_alpha[1] - 0.20
+
+    # Full-sequence smoothing must split into [1, 2, 3] and [5, 6, 7]
+    full_post = tr.full_sequence_smoothed(list(range(8)))
+    assert full_post[4]['gamma'] is None
+    for t in (1, 2, 3):
+        assert np.allclose(full_post[t]['gamma'], base_alpha, atol=1e-12)
+    expected_post_gap = SM.backward_smooth_window(
+        [base_alpha.copy() for _ in (5, 6, 7)],
+        [{}, {}, {0: 20.0, 1: 0.05}],
+        [tr._all_obs[u] for u in (5, 6, 7)],
+        ['red', 'red', 'red'],
+        p=tr.p, alpha_pow=tr.spec['alpha'], return_all=True,
+    )
+    for u, exp_g in zip((5, 6, 7), expected_post_gap):
+        assert np.allclose(full_post[u]['gamma'], exp_g, atol=1e-12)
+    assert full_post[5]['gamma'][0] > base_alpha[0] + 0.20
+
+    # Missing tick index (tick 4 omitted from ticks) must also split without bridging
+    full_omitted = tr.full_sequence_smoothed([0, 1, 2, 3, 5, 6, 7])
+    for t in (1, 2, 3):
+        assert np.allclose(full_omitted[t]['gamma'], base_alpha, atol=1e-12)
+    assert full_omitted[5]['gamma'][0] > base_alpha[0] + 0.20
+
+    # Isolated single valid tick surrounded by gaps keeps its filtered alpha
+    tr._latest_state[2]['alpha'] = None
+    full_iso = tr.full_sequence_smoothed(list(range(8)))
+    assert full_iso[2]['gamma'] is None
+    assert np.array_equal(full_iso[1]['gamma'], base_alpha)
+    assert np.array_equal(full_iso[3]['gamma'], base_alpha)
+
+    # No non-adjacent transition was ever cached
+    assert all(v == u + 1 for (u, v, _) in tr._trans_cache)
+
+    # Restoring contiguous alphas matches full-window backward_smooth_window bit-for-bit
+    tr._latest_state[2]['alpha'] = base_alpha.copy()
+    tr._latest_state[4]['alpha'] = base_alpha.copy()
+    full_contig = tr.full_sequence_smoothed(list(range(8)))
+    expected_contig = SM.backward_smooth_window(
+        [base_alpha.copy() for _ in range(1, 8)],
+        [tr._latest_state[u]['lr'] for u in range(1, 8)],
+        [tr._all_obs[u] for u in range(1, 8)],
+        ['red'] * 7,
+        p=tr.p, alpha_pow=tr.spec['alpha'], return_all=True,
+    )
+    for u, exp_g in zip(range(1, 8), expected_contig):
+        assert np.array_equal(full_contig[u]['gamma'], exp_g)
+    assert full_contig[1]['gamma'][0] > base_alpha[0] + 0.15
+    assert full_contig[1]['gamma'][1] < base_alpha[1] - 0.15
+
+    # Direct backward_smooth_window rejects None alpha or non-contiguous tick_indices
+    for bad_call in (
+        lambda: SM.backward_smooth_window(
+            [base_alpha.copy(), None], [{}, {}],
+            [tr._all_obs[1], tr._all_obs[2]], ['red', 'red'],
+        ),
+        lambda: SM.backward_smooth_window(
+            [base_alpha.copy(), base_alpha.copy()], [{}, {}],
+            [tr._all_obs[3], tr._all_obs[5]], ['red', 'red'],
+            tick_indices=[3, 5],
+        ),
+    ):
+        try:
+            bad_call()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError('Expected ValueError for invalid window')
+
+
 def test_gt_isolation_and_determinism():
-    # Importing tracker_offline_smoothing must not pull in scoring/GT modules at module level (AST check, order-independent)
+    # Importing tracker_offline_smoothing must not pull in scoring/GT modules at module level,
+    # and inference function/class bodies must not import scoring/GT modules or touch GT/file-IO symbols.
     import ast
-    tree = ast.parse((ROOT / 'scripts/evaluation/tracker_offline_smoothing.py').read_text('utf-8'))
+    tree = ast.parse(Path(SM.__file__).read_text('utf-8'))
+    forbidden_modules = {'tracker_stage0', 'tracker_n1_eval', 'tracker_n6_eval', 'e3_scoring', 'e8_handoff', 'amidst'}
     top_imports = set()
     for node in tree.body:
         if isinstance(node, ast.Import):
             top_imports.update(a.name.split('.')[0] for a in node.names)
         elif isinstance(node, ast.ImportFrom) and node.module:
             top_imports.add(node.module.split('.')[0])
-    for forbidden in ('tracker_stage0', 'tracker_n1_eval', 'tracker_n6_eval', 'e3_scoring'):
+    for forbidden in forbidden_modules:
         assert forbidden not in top_imports, f'Forbidden scoring module imported at load time: {forbidden}'
+
+    inference_defs = (
+        'transition_matrix',
+        'emission_vector',
+        'backward_smooth_window',
+        'SmoothingN3LTracker',
+        'rows_from_posteriors',
+        'run_case_smoothing',
+        'run_inference_all',
+    )
+    top_defs = {
+        node.name: node
+        for node in tree.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+    }
+    forbidden_idents = forbidden_modules | {
+        'score_group', 'load_scorer', 'load_inputs', 'open', 'read_text', 'read_bytes',
+    }
+
+    def _is_forbidden_ident(name: str) -> bool:
+        low = name.lower()
+        return (
+            name in forbidden_idents
+            or 'gt' in low.split('_')
+            or 'ground_truth' in low
+            or 'groundtruth' in low
+        )
+
+    for def_name in inference_defs:
+        assert def_name in top_defs, f'Missing expected inference definition: {def_name}'
+        defn = top_defs[def_name]
+        for sub in ast.walk(defn):
+            assert not isinstance(sub, (ast.Import, ast.ImportFrom)), (
+                f'Unexpected import inside inference definition {def_name}'
+            )
+            if isinstance(sub, ast.arg):
+                assert not _is_forbidden_ident(sub.arg), f'Forbidden arg {sub.arg!r} in {def_name}'
+            elif isinstance(sub, ast.Name):
+                assert not _is_forbidden_ident(sub.id), f'Forbidden name {sub.id!r} in {def_name}'
+            elif isinstance(sub, ast.Attribute):
+                assert not _is_forbidden_ident(sub.attr), f'Forbidden attr {sub.attr!r} in {def_name}'
+            elif (
+                isinstance(sub, ast.Subscript)
+                and isinstance(sub.slice, ast.Constant)
+                and isinstance(sub.slice.value, str)
+            ):
+                assert not _is_forbidden_ident(sub.slice.value), (
+                    f'Forbidden subscript key {sub.slice.value!r} in {def_name}'
+                )
 
     tick_rows, cams, graph, b1_rows = _make_synthetic_case(n_ticks=12)
     src = _DictSource({
