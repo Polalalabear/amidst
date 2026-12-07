@@ -2,7 +2,7 @@
 
 這份指南可直接交給 Claude、Neon 或其他助理。只改文字和講稿時，用 Chrome 就能完成，不需要 Codex、模型額度、Python 或專案服務。
 
-目前採用 v18.4，共 24 頁主線及 29 頁附錄與目錄。若你已另存新版，以你最後驗收的完整資料夾為準。先寫下版本、日期與資料夾名稱，讓下一位接得上。
+目前採用 v18.4，共 24 頁主線及 31 頁附錄與目錄。若你已另存新版，以你最後驗收的完整資料夾為準。先寫下版本、日期與資料夾名稱，讓下一位接得上。
 
 [完整手冊與大綱](https://github.com/Polalalabear/amidst/blob/main/docs/operations/ORAL_PRESENTATION.md) · [公開來源](https://github.com/Polalalabear/amidst/tree/main/report/slides/oral) · [下載公開 ZIP](https://github.com/Polalalabear/amidst/raw/refs/heads/main/report/slides/Amidst-oral-v18.4.zip)
 

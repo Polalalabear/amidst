@@ -25,7 +25,7 @@ def package():
         return re.findall(r'<section\b[^>]*\bid="([^"]+)"', html)
 
     pages = ids("index.html")
-    if len(set(pages)) != 53 or len(pages) != 53 or pages != ids("print.html"):
+    if len(set(pages)) != 55 or len(pages) != 55 or pages != ids("print.html"):
         raise ValueError("Check projection and print page IDs")
     notes = assignment("amidst_v15_notes.js", "AMIDST_PRIVATE_NOTES")
     questions = assignment("qa-links.js", "AMIDST_QA_LINKS")

@@ -19,7 +19,7 @@ async function verify(entry) {
     await waitFor('S02');
     assert((await deck.title()).includes('v18'));
     const ids = await deck.locator('section.am-page').evaluateAll(nodes => nodes.map(node => node.id));
-    assert.equal(ids.length, 53);
+    assert.equal(ids.length, 55);
     assert.equal(ids.filter(id => /^S\d+$/.test(id)).length, 24);
     assert.equal(await deck.locator('#S02').getAttribute('data-active-step'), '0');
     assert.equal(await deck.locator('#S02 .v18-s02-title').textContent(), '如何加快查找攝像頭的速度？');
@@ -156,11 +156,11 @@ async function verify(entry) {
         await deck.waitForFunction(() => Array.from(document.querySelectorAll('section.cur img')).every(image => image.complete && image.naturalWidth > 0));
         if (width === 1600) await waitForCue(id);
       }
-      console.log(`PASS 53 pages fit ${width}×${height}.`);
+      console.log(`PASS 55 pages fit ${width}×${height}.`);
     }
     assert.deepEqual(errors, []);
     assert.deepEqual(network, []);
-    console.log('PASS 53 empty public notes and per-page glossary, ReID search, three Q&A states and appendix return, S06 and six stills, no external requests or JS errors.');
+    console.log('PASS 55 empty public notes and per-page glossary, ReID search, three Q&A states and appendix return, S06 and six stills, no external requests or JS errors.');
   } finally { await browser.close(); }
 }
 
