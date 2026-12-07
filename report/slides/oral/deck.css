@@ -1111,7 +1111,7 @@
 /* v18.5 S14: tau callout below the gate circle. */
 .v8 .v18-tau-call p { top: 452px; left: 560px; width: 560px; }
 /* v18.5 S23 -> S24: S24 opens on a copy of S23 that fades out while the thanks line fades in. */
-.v18-ghost { display: none; }
+.v18-ghost, #S24 .v18-ghost { display: none; }
 @media screen {
   #S24 .v8-body { position: relative; }
   .anim #stage > section#S24.enter { animation: none; }
