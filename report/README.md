@@ -1,6 +1,6 @@
 # Amidst 專題交付
 
-**口試簡報 v18.3（暫定）** · [下載公開播放包](slides/Amidst-oral-v18.3.zip) · [閱讀 PDF](slides/amidst_oral_slides.pdf) · [使用、大綱與手動修改](../docs/operations/ORAL_PRESENTATION.md)
+**口試簡報 v18.4（暫定）** · [下載公開播放包](slides/Amidst-oral-v18.4.zip) · [閱讀 PDF](slides/amidst_oral_slides.pdf) · [使用、大綱與手動修改](../docs/operations/ORAL_PRESENTATION.md)
 
 解壓後用 Chrome 開啟 `index.html`，按 Shift+P 開講者窗。共 53 頁，公開版講稿欄留白。
 
