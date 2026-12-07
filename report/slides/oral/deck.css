@@ -844,3 +844,7 @@
   #S26 .v18-qa-title { visibility: visible !important; transform: translateY(-215px) scale(.68) !important; transition: none !important; }
   #S26 .v18-qa-prompt { visibility: visible !important; opacity: 1 !important; }
 }
+
+/* v18.2 cover credit, bottom left */
+#S01 .v18-credit { font-size: 26px; color: #4a525c; letter-spacing: .02em; }
+#S01 .v18-credit-gap { display: inline-block; width: 1.6em; }

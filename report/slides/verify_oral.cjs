@@ -23,6 +23,7 @@ async function verify(entry) {
     assert.equal(ids.filter(id => /^S\d+$/.test(id)).length, 26);
 
     assert.equal(await deck.locator('#S01 .v8-kicker').count(), 0);
+    assert.equal(await deck.locator('#S01 .v18-credit').textContent(), '姓名：鄭宇宸、陳施吟指導教授：蔡明翰');
     assert(await deck.evaluate(() => window.AMIDST_PRIVATE_NOTES === undefined && window.AMIDST_QA_LINKS === undefined));
 
     const openPresenter = ctx.waitForEvent('page');
@@ -120,6 +121,10 @@ async function verify(entry) {
     const search = presenter.locator('#filter');
     await search.fill('re-id');
     assert(await presenter.getByRole('button', { name: /^A15\b/ }).first().isVisible());
+    await search.fill('tau');
+    assert.equal(await presenter.locator('.presenter-defs .def-card.exact .def-term').first().textContent(), 'τ');
+    await search.fill('p_j');
+    assert.equal(await presenter.locator('.presenter-defs .def-term').first().textContent(), 'pⱼ');
     await search.fill('要完全沒有的搜尋字串9876');
     await presenter.getByText('沒有符合的投影片。').waitFor();
     await search.fill('');

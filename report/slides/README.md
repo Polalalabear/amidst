@@ -1,6 +1,6 @@
-# 口試簡報 v18.1（暫定）
+# 口試簡報 v18.2（暫定）
 
-[下載 ZIP](Amidst-oral-v18.1.zip) · [備援 PDF](amidst_oral_slides.pdf) · [完整使用與修改手冊](../../docs/operations/ORAL_PRESENTATION.md) · [公開來源](oral/)
+[下載 ZIP](Amidst-oral-v18.2.zip) · [備援 PDF](amidst_oral_slides.pdf) · [完整使用與修改手冊](../../docs/operations/ORAL_PRESENTATION.md) · [公開來源](oral/)
 
 [自己改簡報或交給其他助理](../../docs/operations/ORAL_HANDOFF.md) · 含可複製的交接指令、私人筆記備份和驗收清單。
 
