@@ -1,5 +1,5 @@
 window.AMIDST_PRESENTER_CONFIG = {
-  "bundleId": "v18.3-public",
+  "bundleId": "v18.4-public",
   "closingId": "S22",
   "pageAliases": {
     "search": "S02",
