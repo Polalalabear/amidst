@@ -112,3 +112,38 @@ header {
 
 .checkpoint-ruler { align-items: start; }
 #checkpoint-start, #checkpoint-limit { line-height: 18px; }
+
+/* v18.3: larger next-slide preview, previews start at the left, smaller notes, larger notes footer. */
+.left-pane {
+  --next-width: clamp(240px, 30vw, 620px);
+  --preview-height: clamp(220px, min(64vh - 220px, 100cqh - 500px), 470px);
+  align-items: flex-start;
+}
+
+.preview-row {
+  grid-template-columns: minmax(0, 1fr) min(var(--next-width), 38%);
+}
+
+.preview-label.next {
+  font-size: clamp(14px, .95vw, 17px);
+}
+
+.notes-card {
+  --notes-font-size: clamp(18px, 1.12vw, 22px);
+  width: min(100%, var(--preview-height) * 16 / 9 + var(--next-width) + var(--stage-gap));
+}
+
+#code-gloss {
+  max-block-size: min(32%, max(48px, 100% - 69px - 5 * var(--notes-line-height)));
+  font-size: clamp(17px, 1.05vw, 21px);
+  line-height: 1.45;
+}
+
+.notes-card .presenter-followups {
+  max-block-size: min(7rem, 30%);
+}
+
+.notes-card .presenter-followups button {
+  font-size: clamp(17px, 1.05vw, 21px);
+  padding: 4px 6px;
+}

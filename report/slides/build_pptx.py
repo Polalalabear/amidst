@@ -426,7 +426,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--deck", default="amidst-q1q5")
     args = parser.parse_args(argv)
     if args.deck == "amidst-oral":
-        parser.error("For oral v18.2 use oral/editor.html and oral/print.html. See docs/operations/ORAL_PRESENTATION.md.")
+        parser.error("For oral v18.3 use oral/editor.html and oral/print.html. See docs/operations/ORAL_PRESENTATION.md.")
     print(f"wrote {build(args.deck).name}")
     return 0
 

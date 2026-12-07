@@ -1,6 +1,6 @@
 # 程式碼與文件索引
 
-**口試簡報 v18.2** · [使用與手動修改手冊](../operations/ORAL_PRESENTATION.md) · [下載播放包](../../report/slides/Amidst-oral-v18.2.zip) · [閱讀 PDF](../../report/slides/amidst_oral_slides.pdf) · [簡報檔案目錄](../../report/slides/README.md)
+**口試簡報 v18.3** · [使用與手動修改手冊](../operations/ORAL_PRESENTATION.md) · [下載播放包](../../report/slides/Amidst-oral-v18.3.zip) · [閱讀 PDF](../../report/slides/amidst_oral_slides.pdf) · [簡報檔案目錄](../../report/slides/README.md)
 
 [自己改簡報或交給其他助理](../operations/ORAL_HANDOFF.md) · 含可複製的交接指令、私人筆記備份和驗收清單。
 

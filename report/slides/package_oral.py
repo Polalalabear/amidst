@@ -8,7 +8,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "oral"
-OUT = ROOT / "Amidst-oral-v18.2.zip"
+OUT = ROOT / "Amidst-oral-v18.3.zip"
 
 
 def assignment(name, symbol):
@@ -25,7 +25,7 @@ def package():
         return re.findall(r'<section\b[^>]*\bid="([^"]+)"', html)
 
     pages = ids("index.html")
-    if len(set(pages)) != 54 or len(pages) != 54 or pages != ids("print.html"):
+    if len(set(pages)) != 53 or len(pages) != 53 or pages != ids("print.html"):
         raise ValueError("Check projection and print page IDs")
     notes = assignment("amidst_v15_notes.js", "AMIDST_PRIVATE_NOTES")
     questions = assignment("qa-links.js", "AMIDST_QA_LINKS")
@@ -33,7 +33,7 @@ def package():
         raise ValueError("Private notes or questions must never be published")
     glossary = assignment("amidst_v15_codes.js", "AMIDST_CODE_GLOSS")
     config = assignment("amidst_v15_presenter_config.js", "AMIDST_PRESENTER_CONFIG")
-    if set(glossary) != set(pages) or config["bundleId"] != "v18.2-public":
+    if set(glossary) != set(pages) or config["bundleId"] != "v18.3-public":
         raise ValueError("Check glossary IDs and public storage namespace")
     names = (ROOT / "oral-files.txt").read_text(encoding="utf-8").splitlines()
     actual = {p.relative_to(WEB).as_posix() for p in WEB.rglob("*")
@@ -46,7 +46,7 @@ def package():
             path = WEB / name
             if path.is_symlink() or not path.resolve().is_relative_to(WEB):
                 raise ValueError(name)
-            info = ZipInfo("Amidst-oral-v18.2/" + name)
+            info = ZipInfo("Amidst-oral-v18.3/" + name)
             info.create_system = 3
             info.external_attr = 0o100644 << 16
             archive.writestr(info, path.read_bytes(), compress_type=ZIP_DEFLATED)

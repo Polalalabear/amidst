@@ -23,8 +23,6 @@ window.AMIDST_PRIVATE_NOTES = {
   "S22": "",
   "S23": "",
   "S24": "",
-  "S25": "",
-  "S26": "",
   "AIDX": "",
   "AP1": "",
   "A01": "",
@@ -52,5 +50,6 @@ window.AMIDST_PRIVATE_NOTES = {
   "A19": "",
   "A20": "",
   "A21": "",
-  "A22": ""
+  "A22": "",
+  "A23": ""
 };
