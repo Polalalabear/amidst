@@ -1139,3 +1139,15 @@
 @keyframes v18sw-oa-c6{0%,79.9%{opacity:0}80%,89.9%{opacity:1}90%,100%{opacity:0}}
 @keyframes v18sw-oa-c7{0%,89.9%{opacity:0}90%,100%{opacity:1}}
 /* v18.5 S17 v3 (end) */
+/* v18.5 A03b / A17b: appendix tables added for baseline 75.9% and switching by configuration. */
+#A03B .v12-table th, #A03B .v12-table td, #A17B .v12-table th, #A17B .v12-table td { padding-top: 6px; padding-bottom: 6px; }
+#A17B tr.v18-hl > * { background: #fff5c2; }
+#A19 .v12-columns small { font-size: .78em; color: #55626f; }
+/* v18.5 AIDX: two more appendix rows; tighten the index cards. */
+#AIDX .v8-body > div { gap: 14px 24px !important; }
+#AIDX .v8-body > div > div { padding: 10px 22px !important; }
+#AIDX .v8-body > div > div > a { font-size: 34px !important; }
+#AIDX .v8-body > div > div > div a { font-size: 28px !important; line-height: 1.42 !important; }
+.v8 .v18-xlink { justify-content: flex-end; }
+#S17 { position: relative; }
+#S17 .v18-xlink { position: absolute; right: 72px; bottom: 92px; margin: 0; }
