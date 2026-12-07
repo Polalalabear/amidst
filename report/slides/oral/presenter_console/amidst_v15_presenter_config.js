@@ -1,35 +1,35 @@
 window.AMIDST_PRESENTER_CONFIG = {
-  "bundleId": "v18.2-public",
-  "closingId": "S25",
+  "bundleId": "v18.3-public",
+  "closingId": "S22",
   "pageAliases": {
     "search": "S02",
-    "demo": "S08",
-    "conclusion": "S25",
-    "qa": "S26",
-    "q&a": "S26",
+    "demo": "S06",
+    "conclusion": "S22",
+    "qa": "S24",
+    "q&a": "S24",
     "appendix": "AIDX"
   },
   "durationSec": 720,
   "targetSec": 675,
   "checkpoints": [
     {
-      "slideId": "S08",
-      "label": "離 S08 Demo",
+      "slideId": "S06",
+      "label": "離 S06 Demo",
       "elapsedSec": 235
     },
     {
-      "slideId": "S20",
-      "label": "進 S20 研究結論",
+      "slideId": "S18",
+      "label": "進 S18 研究結論",
       "elapsedSec": 523
     },
     {
-      "slideId": "S21",
-      "label": "進 S21 工作台實錄",
+      "slideId": "S19",
+      "label": "進 S19 工作台實錄",
       "elapsedSec": 583
     },
     {
-      "slideId": "S25",
-      "label": "進 S25 結語",
+      "slideId": "S22",
+      "label": "進 S22 結語",
       "elapsedSec": 663
     }
   ],
@@ -58,8 +58,6 @@ window.AMIDST_PRESENTER_CONFIG = {
     "S22",
     "S23",
     "S24",
-    "S25",
-    "S26",
     "AIDX",
     "AP1",
     "A01",
@@ -87,6 +85,7 @@ window.AMIDST_PRESENTER_CONFIG = {
     "A19",
     "A20",
     "A21",
-    "A22"
+    "A22",
+    "A23"
   ]
 };
