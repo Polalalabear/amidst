@@ -9,6 +9,15 @@ assets/v14_workbench_tracking.jpg
 assets/v18-qr-demo.png
 assets/v18-qr-project.png
 assets/v18-selection.jpg
+assets/v19-ic-antigravity.png
+assets/v19-ic-claude.png
+assets/v19-ic-codex.png
+assets/v19-ic-laya.png
+assets/v19-ic-openai.png
+assets/v19-ic-qwen.png
+assets/v19-search-still.png
+assets/v19-twin-base.svg
+assets/v19-twin-projection.svg
 assets/v8_cam_hall_corner.jpg
 assets/v8_cam_hall_door.jpg
 assets/v9_demo_t100.jpg
@@ -32,8 +41,8 @@ presenter_console/amidst_v15_presenter_config.js
 presenter_console/presenter-bridge.css
 presenter_console/presenter-bridge.js
 presenter_console/presenter-layout.js
-presenter_console/presenter.css
 presenter_console/presenter-topbar.css
+presenter_console/presenter.css
 presenter_console/presenter.html
 presenter_console/presenter.js
 presenter_console/qa-links.js
