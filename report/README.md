@@ -2,7 +2,7 @@
 
 **口試簡報 v19（暫定）** · [下載公開播放包](slides/Amidst-oral-v19.zip) · [閱讀 PDF](slides/amidst_oral_slides.pdf) · [使用、大綱與手動修改](../docs/operations/ORAL_PRESENTATION.md)
 
-解壓後用 Chrome 開啟 `index.html`，按 Shift+P 開講者窗。共 55 頁，公開版講稿欄留白。
+解壓後用 Chrome 開啟 `index.html`，按 Shift+P 開講者窗。共 52 頁（主線 21 頁、附錄與目錄 31 頁），公開版講稿欄留白。要改動請先看[使用與修改手冊](../docs/operations/ORAL_PRESENTATION.md)。
 
 ## 讀者導覽與證據範圍
 原檔：report/README_讀者版.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
