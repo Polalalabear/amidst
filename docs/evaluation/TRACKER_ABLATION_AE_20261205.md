@@ -62,7 +62,7 @@
 以指定的 Python 執行下列命令。資料來源與完整輸入雜湊列在 [MANIFEST.md](../../report/tracker/data/ablation-ae/MANIFEST.md)。
 
 ```sh
-PYTHONPATH=src /Users/polalabear/amidst/.venv/bin/python scripts/evaluation/tracker_ablation_ae.py \
+PYTHONPATH=src .venv/bin/python scripts/evaluation/tracker_ablation_ae.py \
   --pack local/evidence/e8-pack-20261128/pack \
   --mac-index local/evidence/e8-pack-20261128/mac_index.json \
   --gt-dir local/evidence/e3-gt-rebuilt-20261130 --gt-dir local/evidence/e6-formal-20261127 \
