@@ -30,7 +30,7 @@
 口試請從[播放包與 PDF](../report/slides/README.md)下載。要修改內容，請看[手動修改步驟](operations/ORAL_PRESENTATION.md#自己修改不需要寫程式)。
 
 1. 書面、海報與影片從[交付導覽](../report/README.md)依版本找檔，[交付規格](specs/report-delivery/README.md)記錄格式。報告數字可在[資料來源表](../report/data/number_sources.csv)反查原文。
-2. [簡報修訂導覽（#944 分支）](https://github.com/Polalalabear/amidst/blob/codex/feat-research-baseline-943/docs/engineering/CLAUDE_SLIDES_START_HERE.md)列研究圖表和證據。[簡報版本說明](../report/slides/README.md)與[早期實驗紀錄](../report/experiment-record/README.md)各有交付範圍與版本。
+2. [口試簡報手冊](operations/ORAL_PRESENTATION.md)列 v19 簡報、研究圖表和證據。[簡報版本說明](../report/slides/README.md)與[早期實驗紀錄](../report/experiment-record/README.md)各有交付範圍與版本。
 3. 現行工作見[進度導覽（12 月 5 日快照）](operations/Q1Q5_PROGRESS.md)與[任務板 #93](https://github.com/Polalalabear/amidst/issues/93)。[歷史資料盤點](../data/README.md)按收據日期閱讀，已搬移或退役的文件從[整理總帳 §8](index/CLEANUP_LEDGER.md#8-2026-12-03-repo-整理第二批d507d509d514889)查最後提交。
 
 ## 本機資料與證據
