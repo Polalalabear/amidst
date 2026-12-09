@@ -57,15 +57,47 @@ export function optionsFromParse(parse, chips = []) {
   return parse.action === '追蹤' ? [track, search] : [search, track];
 }
 
+function targetLabels(parse, run) {
+  const labels = parse.target ?? [];
+  const catalog = run?.supported_classes;
+  const classes = labels.filter(label => catalog?.class_labels?.includes(label));
+  const colors = labels.filter(label => catalog?.color_vocabulary?.labels?.includes(label));
+  return {classes, colors};
+}
+
+// Check what the selected query window can actually send, before it changes the form or runs a query.
+export function checkSpotlightQuery(parse, run, kind) {
+  const {classes, colors} = targetLabels(parse, run);
+  if (classes.length > 1 || colors.length > 1) throw new Error('AMBIGUOUS_TARGET');
+  if (parse.unrecognized?.length || classes.length + colors.length !== (parse.target ?? []).length ||
+      (parse.location ?? []).some(id => !run?.region_catalog?.regions?.some(region => region.region_id === id))) {
+    throw new Error('UNRECOGNIZED_CONDITION');
+  }
+  if (colors.length && classes.length && classes[0] !== 'person') throw new Error('COLOR_REQUIRES_PERSON');
+  if (kind === 'track') {
+    if (parse.location?.length) throw new Error('TRACK_LOCATION_UNSUPPORTED');
+    if (classes.length && trackClassSupport(classes[0]) !== 'SUPPORTED') throw new Error('TRACK_CLASS_UNSUPPORTED');
+    if (colors.length && run?.core_tracking?.color_filter === false) throw new Error('COLOR_TRACKING_UNSUPPORTED');
+  }
+}
+
+// The optional model must preserve the conditions recognized from the original sentence.
+export function sameSpotlightConditions(a, b) {
+  const kind = p => p.action === '追蹤' ? 'track' : 'search';
+  const sameLabels = (left = [], right = []) => left.length === right.length && left.every(label => right.includes(label));
+  return kind(a) === kind(b) && sameLabels(a.location, b.location) && sameLabels(a.target, b.target) &&
+    a.time?.start === b.time?.start && a.time?.end === b.time?.end;
+}
+
 // Plan for the existing query windows. `kind` (the row the user entered) wins; otherwise the action cue; otherwise search.
 // `currentScreen` is kept for callers but no longer picks the window (2026-11-17: typing in the 追蹤 tab must reach 查找).
 export function planFromParse(parse, run, currentScreen = null, kindOverride = null) {
-  const classes = new Set(run?.supported_classes?.class_labels ?? []), colors = new Set(run?.supported_classes?.color_vocabulary?.labels ?? []);
+  const {classes, colors} = targetLabels(parse, run);
   void currentScreen;
   const kind = kindOverride === 'track' || kindOverride === 'search' ? kindOverride : parse.action === '追蹤' ? 'track' : 'search';
   const notes = [];
-  let classLabel = (parse.target ?? []).find(t => classes.has(t)) ?? '';
-  const colorLabel = (parse.target ?? []).find(t => colors.has(t)) ?? '';
+  let classLabel = classes[0] ?? '';
+  const colorLabel = colors[0] ?? '';
   if (colorLabel && !classLabel) classLabel = 'person';   // colour is a property of person in the tag panel
   let regionIds = [...(parse.location ?? [])];
   if (kind === 'track' && regionIds.length) { notes.push('追蹤不使用地點，已略過'); regionIds = []; }

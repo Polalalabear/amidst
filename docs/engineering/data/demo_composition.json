@@ -1,0 +1,20 @@
+{
+  "scope": "D522 approved local 8785 deployment",
+  "repository": "Polalalabear/amidst",
+  "pr_963": "fa1ba71b7cc673557823c1daf559822e9c01cf32",
+  "pr_919": "9fe92c8d962642e392efac8797620c80ce993666",
+  "patch_base": "ecf6caf1a52f155083cff40976adc8165e0126f1",
+  "tree": "8d4cc0150415fbb7f61446f9d15c1aaad129b84b",
+  "commit": "db0daddc0e99482c8d85e30554bc7a1e74ad02df",
+  "commit_time": 1796532978,
+  "message": "Isolated QA only: #963 fa1ba71b7cc673557823c1daf559822e9c01cf32 plus #919 9fe92c8d962642e392efac8797620c80ce993666",
+  "changed_from_963": [
+    "docs/agents/WORKBENCH_V2_Q1Q5_DESIGN.md",
+    "frontend/workbench-v2/track-frames-d139.test.mjs",
+    "frontend/workbench-v2/ui-model.mjs",
+    "frontend/workbench-v2/ui-shell.mjs",
+    "frontend/workbench-v2/ui.css",
+    "tests/browser/ui-redesign/camera-timeline-input.mjs"
+  ],
+  "deployment_issue": 998
+}

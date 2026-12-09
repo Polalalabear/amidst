@@ -1,8 +1,8 @@
 # r004 4 人場景產製驗收關卡 v1（D206）
 
 - 狀態：**規範性（normative）**。對象：Codex，issue #516。測試：[`tests/q1q5/test_r004_v2_516_gates.py`](../../tests/q1q5/test_r004_v2_516_gates.py)。
-- 作者／Model / effort：Claude Code，Sonnet 5.5 / medium。形式比照 [`AGENT_EVAL_TOOLCHAIN_GATES_V1.md`](AGENT_EVAL_TOOLCHAIN_GATES_V1.md)（#518）。
-- 依據：[情境卡 v2.1](../evaluation/R004_A4B4_SCENARIO_CARDS_V2_1_4ACTOR.md)（D198、D203、D204、D207）、[劇本草稿 v2.1](../evaluation/R004_A4B4_SCENARIO_V2_1_4ACTOR_DRAFT.json)（關卡改指向 v2.1；草稿優先順序 v2.3 → v2.2 → v2.1，取最新存在的版本；v2.2、v2.3 都必須附對應的 `R004_A4B4_SCENARIO_V2_2_CODEX_FIXLOG.md`、`R004_A4B4_SCENARIO_V2_3_CODEX_FIXLOG.md`，缺 FIXLOG 時測試失敗）、[場景 2D 幾何](../evaluation/R004_SCENE_GEOMETRY_2D_V1.json)、[`check_actor_clearance.py`](../../scripts/design/check_actor_clearance.py)。
+- 作者／Model / effort：Claude Code，Sonnet 5.5 / medium。形式比照 [#518 的歷史關卡格式](https://github.com/Polalalabear/amidst/blob/5800c020be374516182b4aa99a6d8e985ccabf6b/docs/contracts/AGENT_EVAL_TOOLCHAIN_GATES_V1.md)。
+- 依據：[情境卡 v2.1](../evaluation/R004_A4B4_SCENARIO_CARDS_V2_1_4ACTOR.md)（D198、D203、D204、D207）、劇本草稿（2026-12-03 整理第二批後 repo 內只留 [v2.3](../evaluation/R004_A4B4_SCENARIO_V2_3_4ACTOR_DRAFT.json) 與其前身 v2.2；v2.1、v2.0 草稿與 v2.2、v2.3 的 `*_CODEX_FIXLOG.md` 已刪，最後 commit 見[清理帳本 §8](../index/CLEANUP_LEDGER.md)；原「缺 FIXLOG 時測試失敗」的旁檔門禁已退役，v2.3 草稿內的 `fixlog_ref` 為歷史指標）、[場景 2D 幾何](../evaluation/R004_SCENE_GEOMETRY_2D_V1.json)、[`check_actor_clearance.py`](../../scripts/design/check_actor_clearance.py)。
 
 ## 完成條件
 
@@ -54,4 +54,4 @@ manifest 整份的鍵不得命中 `FORBIDDEN_KEYS`（唯一例外：`receipt.gt_
 
 ## 自我測試（一般 PASS）
 
-測試檔裡用**自己造的**合格與不合格資料（假報告、假 manifest，沒有真實 GT、渲染或 Blender）證明關卡能分辨：合格資料通過；多種報告缺陷與 manifest 缺陷（含遠處假牆＋門、缺 HSV 輸入、B 色相貼近帶邊、重複或沿用舊 run id、歧義窗重疊或超出 run 長度）（絕對路徑、錯 SHA、`ASSUMED` 門洞、牆距仍 UNKNOWN、出現點在畫面內、B 色相出帶、歧義 < 5、磁碟低於停止線、GT 名稱出現在階段輸入、…）各自被拒絕；牆穿過路線時重跑的檢查器回 `FAIL`；`spawn_exit` 的合格、出現點在畫面內（FAIL）、缺 `render_camera_ids`（UNKNOWN）、A4 缺 CAM_ENTRY 各有變形測試；v2.2／v2.3 草稿缺 FIXLOG 被拒；8 台齊全通過、少一台或多一台被拒；v2.3 與 v2.2 並存時選 v2.3；真實的 v2.1 草稿在 repo 幾何上檢查器回 `PASS`（錨點）。
+測試檔裡用**自己造的**合格與不合格資料（假報告、假 manifest，沒有真實 GT、渲染或 Blender）證明關卡能分辨：合格資料通過；多種報告缺陷與 manifest 缺陷（含遠處假牆＋門、缺 HSV 輸入、B 色相貼近帶邊、重複或沿用舊 run id、歧義窗重疊或超出 run 長度）（絕對路徑、錯 SHA、`ASSUMED` 門洞、牆距仍 UNKNOWN、出現點在畫面內、B 色相出帶、歧義 < 5、磁碟低於停止線、GT 名稱出現在階段輸入、…）各自被拒絕；牆穿過路線時重跑的檢查器回 `FAIL`；`spawn_exit` 的合格、出現點在畫面內（FAIL）、缺 `render_camera_ids`（UNKNOWN）、A4 缺 CAM_ENTRY 各有變形測試；（已退役：v2.2／v2.3 草稿缺 FIXLOG 被拒的旁檔門禁，FIXLOG 已刪）；8 台齊全通過、少一台或多一台被拒；v2.3 與 v2.2 並存時選 v2.3；真實的 v2.3 草稿在 repo 幾何上檢查器回 `PASS`（錨點；原以 v2.1 為錨點，v2.1 已刪）。

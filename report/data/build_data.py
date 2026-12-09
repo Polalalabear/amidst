@@ -28,27 +28,27 @@ F4 = "docs/operations/F4_E3_REPORT_658.md"
 E5 = "docs/operations/E5_REPORT_20261123.md"
 RUN732 = "docs/operations/EXP_RUN_732_20261127.md"
 E6REC = "docs/evaluation/E6_EXECUTION_RECORD_V1.md"
-E6ANS = "docs/evaluation/E6_ANSWER_TABLE_20261124.md"
-E6PLAN = "docs/evaluation/E6_PLAN_20261124.md"
+AGENT_RULE_EVAL = "docs/evaluation/agent-versus-rules/README.md"
+E6ANS = AGENT_RULE_EVAL
 E7 = "docs/evaluation/E7_LAYA_ANALYSIS_20261128.md"
 E8D = "docs/evaluation/E8_DESIGN_V1.md"
 E8R = "docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md"
-E8REPRO = "docs/operations/E8_REPRO_20261128.md"
-E7SPEC = "docs/evaluation/E7_COLAB_UPLOAD_PACK_SPEC_V1.md"
-SPEC = "docs/specs/REPORT_DELIVERABLE_SPEC.md"
+E7SPEC = AGENT_RULE_EVAL
+SPEC = "docs/specs/report-delivery/README.md"
 PSPEC = "docs/specs/Q1Q5_PRODUCT_SPEC.md"
-E3CASES = "docs/operations/E3_CASES_20261122.md"
+E3CASES = "docs/operations/e3-corpus/README.md"
 E3PRE = "docs/evaluation/E3_PREREGISTRATION_20261122.md"
 Q13 = "docs/evaluation/Q1Q3_FUNCTIONAL_20_20261124.md"
 VEGA_RESULT = "report/data/e8_vega_results.json"
-DELREC = "docs/index/LOCAL_DELETION_RECORD_20261130.md"
+DELREC = "docs/index/CLEANUP_LEDGER.md"
 STAGE0 = "docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md"
 N6DOC = "docs/evaluation/TRACKER_N6_N5_20261130.md"
-RELOCK = "docs/engineering/LIVE_MODE_RELOCK_R1_20261118.md"
+RELOCK = "docs/engineering/live-relock/README.md"
 E8B_LEDGER_ARCHIVE = "local/evidence/api-usage/archived-ledgers/e8b-oai-20261129/r1/ledger/usage.jsonl"  # local-ref-ignore (SHA-256 from the result file)
 NAME_E8B = "視覺輪巡換看圖模型補充實驗（單點選人／離線評分，非追蹤閉迴路）"
 E8B_ARMS = (("OAI", "OpenAI gpt-6.1-terra"), ("QWEN7B", "Qwen2.5-VL-7B"))
-VEGADOC = "docs/operations/E8_VEGA_VISUAL_PATROL_DECISION_20261129.md"
+VEGADOC = "docs/operations/e8-visual-patrol/README.md"
+FORMAL_FIGURE_INPUT = "report/figures/e6_formal_input.json"
 
 _cache: dict[str, list[str]] = {}
 SOURCES: list[dict] = []  # number -> file -> line
@@ -107,7 +107,7 @@ def row(path: str, first: str, *, after: str | None = None) -> tuple[list[str], 
     """Return the cells of the first table row whose first cell equals `first` (after a heading fragment)."""
     start = find(path, after) if after else 0
     for i, line in enumerate(lines(path)[start:], start + 1):
-        if line.startswith("|"):
+        if line.lstrip().startswith("|"):
             c = cells(line)
             if c and c[0].replace("**", "") == first:
                 return c, i
@@ -138,7 +138,9 @@ def table_cite(prefix: str, path: str, ln: int, fields: dict):
 # ---------------------------------------------------------------- group results
 GROUP_COLS = ["experiment", "experiment_name", "dataset", "group", "group_desc", "status", "n_segments", "k",
               "follow_rate", "wrong_person_s", "wrong_camera_s", "lost_s", "blind_false_lock_s",
-              "dp_correct", "dp_total", "top1", "top3", "source_path", "source_line"]
+              "dp_correct", "dp_total", "top1", "top3", "source_path", "source_line",
+              "full_track_dp_acc", "in_holm", "visible_dp_acc", "full_blind_dp_acc", "single_dp_acc",
+              "wrong_person_only_s", "visible_s"]
 GROUPS: list[dict] = []
 
 
@@ -197,9 +199,18 @@ def build_groups():
         c, ln = row(E6REC, first, after="## R3. 指標")
         g = gname.get(first, first)
         st = "EXPLORATORY" if "探索" in first else ("SENSITIVITY" if "敏感" in first else "FORMAL")
+        dp_acc = num(c[5])
         add_group("E6", NAME_E6, "新劇本 12 段（48 個決策點）", g, d, st, E6REC, ln, n_segments=12,
                   k=1 if g == "B1" else 3, follow_rate=num(c[1]), wrong_person_s=num(c[2]), lost_s=num(c[3]),
-                  blind_false_lock_s=num(c[4]), dp_correct=round(num(c[5]) * 48), dp_total=48)
+                  blind_false_lock_s=num(c[4]), dp_correct=round(dp_acc * 48), dp_total=48,
+                  full_track_dp_acc=dp_acc)
+        GROUPS[-1].update(in_holm=str(st == "FORMAL").lower(), single_dp_acc="未執行（X12，#765）")
+        if st == "FORMAL":
+            stratified, stratified_ln = row(E6REC, first, after="依 `gt_regime` 分層的 `full_track_dp_acc`")
+            rates = {"visible_dp_acc": num(stratified[1]), "full_blind_dp_acc": num(stratified[2])}
+            GROUPS[-1].update(rates)
+            table_cite(f"E6.{g}", E6REC, stratified_ln, rates)
+    visible_s = cite("E7.visible_s", 825.6, E7, "可見 825.6 s")
     for first, g, d in [("B1 規則", "B1", "規則追蹤與換鏡（基準）"),
                         ("AOL（GPT，約 4.8 s 延遲）", "AO-L", "完全開放 Agent 模擬即時（雲端 API）"),
                         ("laya_text", "laya_text", "本機決策器 laya（文字版），每 2 s 詢問"),
@@ -207,7 +218,9 @@ def build_groups():
         c, ln = row(E7, first, after="## 1. 錯誤秒數拆分")
         add_group("E7", NAME_E7, HARD16, g, d, "EXPLORATORY" if g.startswith("laya") else "REFERENCE", E7, ln,
                   n_segments=16, wrong_camera_s=num(c[1]), wrong_person_s=num(c[3]), lost_s=num(c[4]),
-                  blind_false_lock_s=num(c[5]), follow_rate=num(c[6]), dp_correct=frac(c[7])[0], dp_total=68)
+                  blind_false_lock_s=num(c[5]), follow_rate=num(c[6]), dp_correct=frac(c[7])[0], dp_total=68,
+                  wrong_person_only_s=num(c[2]))
+        GROUPS[-1]["visible_s"] = visible_s
     for first, g, d in [("永遠選清單第一個（`a_first`）", "ALWAYS_FIRST", "合成答案：永遠選清單第一個"),
                         ("永遠選第一個紅色（`b_first_red`）", "FIRST_RED", "合成答案：永遠選第一個紅色候選"),
                         ("隨機（3 個種子平均）", "RANDOM", "合成答案：隨機（3 個種子平均）")]:
@@ -287,8 +300,11 @@ def build_single_point():
         c, ln = row(E8R, first, after="## 單點判斷")
         for lv, v in zip(levels, c[1:7]):
             val = num(v)
+            note = "p0 only" if "p0" in v else ("not run" if val is None else "")
+            if (first, lv) == ("laya_typed", "L2"):
+                note = "#785 scorer selection; exploratory under D424"
             out.append({"model": first, "level": lv, "correct_majority": "" if val is None else val, "total": 116,
-                        "note": "p0 only" if "p0" in v else ("not run" if val is None else ""),
+                        "note": note,
                         "scoring": "E8 Mac scorer (NO_SEED not applied)", "source_path": E8R, "source_line": ln})
             if val is not None:
                 SOURCES.append({"key": f"E8.single.{first}.{lv}", "value": val, "path": E8R, "line": ln,
@@ -615,21 +631,6 @@ def build_e8b_tables(rows: list, L: list, E: list, C: list) -> None:
               "source_path": VEGA_RESULT, "source_line": f"{oai}/cost/ledger_sha256"})
 
 
-API_SUMMARY_E8B_PREFIX = "ApiGuard_E8b,"
-
-
-def build_api_cost_summary(costs: list[dict]) -> str:
-    """The poster/slide cost table is hand-kept; only its E8b row (after the D413 platform reading) is generated here."""
-    kept = [ln for ln in (OUT / "api_cost_summary.csv").read_text(encoding="utf-8").splitlines()
-            if not ln.startswith(API_SUMMARY_E8B_PREFIX)]
-    for row_ in costs:
-        if row_["experiment"] == "E8B":
-            kept.append(f'{API_SUMMARY_E8B_PREFIX}e8b_picture_reader_run,{row_["usd"]},USD,LEDGER_AFTER_D413,'
-                        '"E8b 雲端看圖選人的 ApiGuard 帳本估計費用；D413 平台讀數之後的支出，上列累計與剩餘額度未扣除",'
-                        f'"{row_["source_path"]}:{row_["source_line"]}"')
-    return "\n".join(kept) + "\n"
-
-
 # ---------------------------------------------------------------- latency, cost, misc prose numbers
 def build_latency():
     L = []
@@ -646,6 +647,21 @@ def build_latency():
     l("E5", "AO", "model latency p50/p95", "4557 / 11052 ms", E5, "| 模型延遲 p50／p95 | 4557／11052 ms |", api)
     l("E5", "AO-L", "model latency p50/p95", "4784 / 10524 ms", E5, "模型延遲 p50／p95 = 4784／10524 ms", api)
     l("E5", "AO-L", "expired answers", "98/186", E5, "98 次（52.7%）答案過期（EXPIRED）", api)
+    for i, arm in enumerate(jget(FORMAL_FIGURE_INPUT, "/e7_error_breakdown/arms")):
+        if arm["arm_id"] not in ("laya_text", "laya_typed"):
+            continue
+        group = arm["arm_id"]
+        pointer = f"/e7_error_breakdown/arms/{i}"
+        jcite(f"E7.{group}.expired_calls", FORMAL_FIGURE_INPUT, f"{pointer}/expired_calls")
+        jcite(f"E7.{group}.total_calls", FORMAL_FIGURE_INPUT, f"{pointer}/total_calls")
+        for metric, value, field in (
+            ("expired answers", f"{arm['expired_calls']}/{arm['total_calls']}", ""),
+            ("format fallback rate", arm["format_fallback_rate"], "/format_fallback_rate"),
+        ):
+            L.append({"experiment": "E7", "group": group, "metric": metric, "value": value,
+                      "platform": "Colab NVIDIA L4 逐 tick 推論；Mac 全段重播與評分", "source_path": FORMAL_FIGURE_INPUT,
+                      "source_line": pointer + field})
+        jcite(f"E7.{group}.format_fallback_rate", FORMAL_FIGURE_INPUT, f"{pointer}/format_fallback_rate")
     l("E8", "laya_typed@L2", "measured latency p50/p95", "41 / 44 ms", E8R, "p50 **41 ms**、p95 **44 ms**",
       "Colab NVIDIA L4, bf16")
     l("E8", "laya_typed@L2", "first-call latency", "11.433 s", E8R, "第一次詢問耗時 11.433 秒", "Colab NVIDIA L4, bf16")
@@ -672,6 +688,9 @@ def build_costs():
     c("E6", "新增合計（診斷＋正式＋消融）", 32.571, "ApiGuard 估計", E6REC, "| **新增合計（ApiGuard 估計）** | **32.571** |")
     c("ALL", "累計（ApiGuard 估計）", 70.741, "ApiGuard 估計", E6REC, "| **累計（ApiGuard 估計）** | **70.741** |")
     c("ALL", "累計（平台對帳）", 48.22, "OpenAI 平台讀數，2026-11-27（取代上列估計）", E6REC, "累計 48.22，取代上面的估計值")
+    c("ALL", "D375 基準累計", 38.17, "ApiGuard 估計，D413 平台對帳已取代", E6REC, "| D375 基準 | 38.17 |")
+    c("ALL", "剩餘額度（平台對帳）", 41.78, "OpenAI 平台讀數，2026-11-27（D413）", E6REC, "剩餘 41.78")
+    c("E6", "單獨費用（平台對帳）", "UNKNOWN", "OpenAI 平台讀數未拆分 E6", E6REC, "平台讀數無法拆出 E6 單獨的費用，UNKNOWN")
     c("E7/E8", "本機模型推論", 0, "Colab 運算由使用者負擔，無付費 API", E7SPEC, "**No paid API calls** in Colab")
     return C
 
@@ -998,7 +1017,7 @@ VEGA_PLACEHOLDER = {
     "schema": "report.e8_vega_results.v1",
     "status": "PENDING",
     "note": "視覺輪巡實驗結果待交付；欄位為預定結構，數值留空。結果產生後由實驗負責人覆寫本檔（status 改為 COMPLETE）。",
-    "design_source": "docs/operations/E8_VEGA_VISUAL_PATROL_DECISION_20261129.md（定案文件；合併後生效）",
+    "design_source": VEGADOC,
     "segments": ["E3-C2", "E3-C1", "E6-S03"],
     "sampling": "1 Hz，129 次連續判斷＋E3-C2 第 78 tick 診斷 1 次",
     "groups": {g: {"follow_rate": None, "wrong_person_s": None, "wrong_camera_s": None, "lost_s": None,
@@ -1046,7 +1065,6 @@ def build() -> dict[str, str]:
         "number_sources.csv": to_csv(SOURCES, ["key", "value", "path", "line", "evidence", "note"]),
         "hardware_versions.json": json.dumps(build_hardware(), ensure_ascii=False, indent=2) + "\n",
         "scoring_definitions.json": json.dumps(SCORING, ensure_ascii=False, indent=2) + "\n",
-        "api_cost_summary.csv": build_api_cost_summary(costs),
     }
     values = {s["key"]: {"value": s["value"], "source": f"{s['path']}:{s['line']}"} for s in SOURCES}
     files["datapack.json"] = json.dumps({"schema": "report.datapack.v1", "values": values}, ensure_ascii=False,

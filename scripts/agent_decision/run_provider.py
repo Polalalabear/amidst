@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CLI entrypoint for Agent decision WP3 provider dry-run, live recording and replay.
 
-Design: docs/design/AGENT_DECISION_V1.md (§2.3, §3.3, §6.1, §7 WP3).
+Provider and recording interfaces live in amidst.q1q5.agent_providers and agent_recording.
 Default mode is DRY_RUN: prints call and token estimates via dry_run_estimate() and makes
 zero provider/transport calls without reading OPENAI_API_KEY. LIVE mode requires --live and
 is refused whenever the stage is not approved or the estimate exceeds stage caps.

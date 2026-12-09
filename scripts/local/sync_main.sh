@@ -11,7 +11,7 @@
 #     - a fast-forward is possible (never merge, never reset);
 #     - demo pin guard: when local/demo-pin.json exists, a fast-forward would move HEAD away from the
 #       approved 8785 version. 8785 serves frontend files live from this tree, and
-#       start_445_demo.command refuses an unpinned HEAD. So with a pin present the fast-forward is
+#       launchers/start_445_demo.command (start_445_demo.command at the repo root before the move) refuses an unpinned HEAD. So with a pin present the fast-forward is
 #       skipped unless AMIDST_SYNC_FF_PINNED=1.
 #     Sessions never need this fast-forward: bootstrap checks out origin/main, which step 1 fetched.
 set -u
@@ -43,10 +43,16 @@ if [ -n "$(g status --porcelain)" ]; then
   log "SKIP local-changes head=$head origin/main=$remote"
   exit 0
 fi
-if [ -e "$(g rev-parse --git-path MERGE_HEAD)" ] || [ -d "$(g rev-parse --git-path rebase-merge)" ]; then
-  log "SKIP merge-or-rebase-in-progress"
-  exit 0
-fi
+for state in MERGE_HEAD rebase-merge rebase-apply; do
+  if ! state_path=$(g rev-parse --path-format=absolute --git-path "$state") || [[ "$state_path" != /* ]]; then
+    log "FAIL git-state-path $state"
+    exit 1
+  fi
+  if [ -e "$state_path" ]; then
+    log "SKIP merge-or-rebase-in-progress"
+    exit 0
+  fi
+done
 if [ "$(g rev-parse HEAD)" = "$(g rev-parse origin/main)" ]; then
   log "OK up-to-date $head"
   exit 0

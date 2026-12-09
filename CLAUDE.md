@@ -4,15 +4,15 @@
 
 Read in this order:
 
-1. The task's brief, or, for a coordinating session, the handoff: `docs/agents/COORDINATOR_HANDOFF_20261201b.md`, the second snapshot of 2026-12-01 (current decisions and state live on the pinned task board [#93](https://github.com/Polalalabear/amidst/issues/93)).
+1. The task's brief, or, for a coordinating session, the handoff: `docs/agents/COORDINATOR_HANDOFF_20261206b.md`, the second snapshot of 2026-12-06 (current decisions and state live on the pinned task board [#93](https://github.com/Polalalabear/amidst/issues/93)).
 2. `docs/agents/Q1Q5_BASELINE_ACCEPTANCE_PLAN.md` (acceptance criteria AC1–AC8 and the Codex/Claude split) and the two-line plan (`docs/agents/Q1Q5_TWO_LINE_PLAN_20261027.md`).
 3. `docs/evaluation/Q5_DECISION_WINDOW_D79.md` (the D79 decision-window document).
 4. `docs/specs/Q1Q5_PRODUCT_SPEC.md` (the Q1–Q5 product specification).
 5. `docs/operations/Q1Q5_PROGRESS.md` (every PR and issue, by category and status).
-6. `docs/operations/Q1Q5_LOCAL_TEST_SETUP.md` only when the task runs the local engineering scene.
-7. Relevant engineering documents only when the assigned task needs them. Superseded documents are listed in `docs/archive/ARCHIVE_20261027.md`.
+6. `docs/operations/recorded-demo/README.md` only when the task runs the local engineering scene.
+7. Relevant engineering documents only when the assigned task needs them. Superseded documents are listed in `docs/index/CLEANUP_LEDGER.md`.
 
-For Office demo tasks, Claude Code owns all workbench visualization and usability (playback, camera/target selection, synchronized 2D/3D, hypothesis bands, curves, evidence inspection, demo mode), separable pure algorithm modules (blind-interval hypotheses, negative-evidence pruning), evaluation tooling and charts, browser acceptance, independent verification of Codex results, and planning/research documents. Codex owns Blender planning/rendering, perception and contact estimators, backend reconstruction and integration, camera geometry and API contracts, scene presets and launcher, retrieval index, deterministic fallback, and Agent orchestration. The task split is in `docs/archive/office/OFFICE_DEMO_PLAN_20261101.md` (superseded; see `docs/archive/ARCHIVE_20261027.md`).
+For Office demo tasks, Claude Code owns all workbench visualization and usability (playback, camera/target selection, synchronized 2D/3D, hypothesis bands, curves, evidence inspection, demo mode), separable pure algorithm modules (blind-interval hypotheses, negative-evidence pruning), evaluation tooling and charts, browser acceptance, independent verification of Codex results, and planning/research documents. Codex owns Blender planning/rendering, perception and contact estimators, backend reconstruction and integration, camera geometry and API contracts, scene presets and launcher, retrieval index, deterministic fallback, and Agent orchestration. The task split was in the deleted `OFFICE_DEMO_PLAN_20261101.md` (superseded; old path → last commit in `docs/index/CLEANUP_LEDGER.md` §8).
 
 The work list is in the body of [#93](https://github.com/Polalalabear/amidst/issues/93) (the only source); assigning, taking and updating work are done on the issues, and the taking rules are in #93 (D281).
 

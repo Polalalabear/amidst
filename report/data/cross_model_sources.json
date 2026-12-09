@@ -1,0 +1,186 @@
+{
+  "schema": "amidst.report.cross-model-sources.v1",
+  "repository": "Polalalabear/amidst",
+  "sources": {
+    "b4": {
+      "file": "b4.json",
+      "commit": "0f3044ebfcad10c3c5e8a9a4315d084ac1093a17",
+      "path": "report/data/recorded-b4-993/summary.json",
+      "pull_request": 963,
+      "sha256": "f3faa4998cfd5d30034e5f66020b47ceb493a8cad2e5354196301f8c7ba2c744",
+      "size_bytes": 10583,
+      "url": "https://github.com/Polalalabear/amidst/blob/0f3044ebfcad10c3c5e8a9a4315d084ac1093a17/report/data/recorded-b4-993/summary.json"
+    },
+    "colab160": {
+      "file": "colab160.json",
+      "commit": "3b7359095175902b8d43007ef0404dd0abb443f8",
+      "path": "report/tracker/data/propb-colab-160/summary.json",
+      "pull_request": 940,
+      "sha256": "01d74af570c210a563a27292b2a69db6215a5ceac2991e043c1ac764ff4afeb0",
+      "size_bytes": 2063,
+      "url": "https://github.com/Polalalabear/amidst/blob/3b7359095175902b8d43007ef0404dd0abb443f8/report/tracker/data/propb-colab-160/summary.json"
+    },
+    "decisions": {
+      "file": "decisions-95871f88.json",
+      "commit": "95871f88be678af1331a8d8947a3c09b72644542",
+      "path": "report/tracker/data/decision-diagnosis-989/summary.json",
+      "pull_request": 957,
+      "sha256": "98b9f3738a63488dc43a2a37baba4a91d1013bc486d87ce43f0c44fd7539cec5",
+      "size_bytes": 10549,
+      "url": "https://github.com/Polalalabear/amidst/blob/95871f88be678af1331a8d8947a3c09b72644542/report/tracker/data/decision-diagnosis-989/summary.json"
+    },
+    "dt": {
+      "file": "dt.json",
+      "commit": "35fbc9169f83d3057f5eb3f720287d9cc6fa9373",
+      "path": "report/tracker/data/agent-dt-factorial/summary.json",
+      "pull_request": 957,
+      "sha256": "e20a9166d895dfb4007dcf4a20ea7ce5dac6766e2e30fa6336571e7e33c63171",
+      "size_bytes": 86880,
+      "url": "https://github.com/Polalalabear/amidst/blob/35fbc9169f83d3057f5eb3f720287d9cc6fa9373/report/tracker/data/agent-dt-factorial/summary.json"
+    },
+    "full_qwen_raw": {
+      "file": "full_qwen_raw.jsonl",
+      "commit": "142d060479552c60c29b5e8a0e2dc187a031b46a",
+      "path": "report/tracker/data/calibrated-open-vlm-qwen25vl/qwen25vl_full_answers.jsonl",
+      "pull_request": 946,
+      "sha256": "f513440abc4fbd8d235c81163af5eeecbaaae8a697abeac0133f05912bc73dea",
+      "size_bytes": 376342,
+      "url": "https://github.com/Polalalabear/amidst/blob/142d060479552c60c29b5e8a0e2dc187a031b46a/report/tracker/data/calibrated-open-vlm-qwen25vl/qwen25vl_full_answers.jsonl"
+    },
+    "full_vega_raw": {
+      "file": "full_vega_raw.jsonl",
+      "commit": "142d060479552c60c29b5e8a0e2dc187a031b46a",
+      "path": "report/tracker/data/calibrated-open-vlm-vega-u/vega_full_answers.jsonl",
+      "pull_request": 946,
+      "sha256": "d2966c8f581fa512842c254b6cea71c730941e34bfa8cec976cd127560aecd55",
+      "size_bytes": 500480,
+      "url": "https://github.com/Polalalabear/amidst/blob/142d060479552c60c29b5e8a0e2dc187a031b46a/report/tracker/data/calibrated-open-vlm-vega-u/vega_full_answers.jsonl"
+    },
+    "integrated": {
+      "file": "integrated.json",
+      "commit": "3b7359095175902b8d43007ef0404dd0abb443f8",
+      "path": "report/tracker/data/integrated-v2/summary.json",
+      "pull_request": 940,
+      "sha256": "e8833c0d2d8d7c5e5511b1b2320d64c61a8e3ab81bb03dedcba059bcf2f59c34",
+      "size_bytes": 6945,
+      "url": "https://github.com/Polalalabear/amidst/blob/3b7359095175902b8d43007ef0404dd0abb443f8/report/tracker/data/integrated-v2/summary.json"
+    },
+    "n3l": {
+      "file": "n3l.json",
+      "commit": "ec33d1b756362038ccdd45fa8a51099d022ae860",
+      "path": "report/tracker/data/n3-l/entry_b.json",
+      "pull_request": 923,
+      "sha256": "8a705d56f8dbb523bb393946a453b717d42c9c8bd3c7653a9eee56484d7f89f6",
+      "size_bytes": 211312,
+      "url": "https://github.com/Polalalabear/amidst/blob/ec33d1b756362038ccdd45fa8a51099d022ae860/report/tracker/data/n3-l/entry_b.json"
+    },
+    "openai": {
+      "file": "openai.json",
+      "commit": "cf65e5766316f7f63857f74a89e3358b19d62436",
+      "path": "report/tracker/data/openai-full-950/summary.json",
+      "pull_request": 951,
+      "sha256": "56599c39df9bf7afb55e4fc6328a2e3f42cddb074b333760d8c784ad0f71294f",
+      "size_bytes": 70203,
+      "url": "https://github.com/Polalalabear/amidst/blob/cf65e5766316f7f63857f74a89e3358b19d62436/report/tracker/data/openai-full-950/summary.json"
+    },
+    "pilot": {
+      "file": "pilot.json",
+      "commit": "7df2325f2e326f680029a749d1f53da625205f6f",
+      "path": "report/tracker/data/propb-lowlat-vlm/summary.json",
+      "pull_request": 937,
+      "sha256": "fb1733a83ff16868f1193595b587bc2a3131123bb8b04cc2112dec9935646ddd",
+      "size_bytes": 16998,
+      "url": "https://github.com/Polalalabear/amidst/blob/7df2325f2e326f680029a749d1f53da625205f6f/report/tracker/data/propb-lowlat-vlm/summary.json"
+    },
+    "pilot_qwen_raw": {
+      "file": "pilot_qwen_raw.jsonl",
+      "commit": "3b7359095175902b8d43007ef0404dd0abb443f8",
+      "path": "report/tracker/data/propb-colab-160/qwen25vl_answers.jsonl",
+      "pull_request": 940,
+      "sha256": "c937f65b3a277cb587e1a599eb95dc27c02fcc883957bdadd740a2b72d01f4f4",
+      "size_bytes": 30607,
+      "url": "https://github.com/Polalalabear/amidst/blob/3b7359095175902b8d43007ef0404dd0abb443f8/report/tracker/data/propb-colab-160/qwen25vl_answers.jsonl"
+    },
+    "pilot_vega_raw": {
+      "file": "pilot_vega_raw.jsonl",
+      "commit": "3b7359095175902b8d43007ef0404dd0abb443f8",
+      "path": "report/tracker/data/propb-colab-160/vega_answers.jsonl",
+      "pull_request": 940,
+      "sha256": "85d65121776a6d2013e1984e7e5e3c3f2816a018a22b84beffa4d380e350d137",
+      "size_bytes": 74572,
+      "url": "https://github.com/Polalalabear/amidst/blob/3b7359095175902b8d43007ef0404dd0abb443f8/report/tracker/data/propb-colab-160/vega_answers.jsonl"
+    },
+    "q5": {
+      "file": "q5.json",
+      "commit": "9786a482463bfd0b0c1eb411749fcae21da24f69",
+      "path": "report/tracker/data/q5-events/event_audit.json",
+      "pull_request": 958,
+      "sha256": "55eccee5335b8ba335f6f3de10c03f13af3b32545dd2e0e3ca72644ccb17d4e2",
+      "size_bytes": 144158,
+      "url": "https://github.com/Polalalabear/amidst/blob/9786a482463bfd0b0c1eb411749fcae21da24f69/report/tracker/data/q5-events/event_audit.json"
+    },
+    "q5confirm": {
+      "file": "q5confirm.json",
+      "commit": "9786a482463bfd0b0c1eb411749fcae21da24f69",
+      "path": "report/tracker/data/q5-events/display_confirmation.json",
+      "pull_request": 958,
+      "sha256": "4d60f283775dfc62f6accb4969c156023511c64338888352ffb825b8c061d632",
+      "size_bytes": 61525,
+      "url": "https://github.com/Polalalabear/amidst/blob/9786a482463bfd0b0c1eb411749fcae21da24f69/report/tracker/data/q5-events/display_confirmation.json"
+    },
+    "q5openai": {
+      "file": "q5openai.json",
+      "commit": "9786a482463bfd0b0c1eb411749fcae21da24f69",
+      "path": "report/tracker/data/q5-events/seed_and_openai.json",
+      "pull_request": 958,
+      "sha256": "9618964a3850bdc5ca9319b7e4e20607a7f7694eaef8246338124e28120a5aad",
+      "size_bytes": 290964,
+      "url": "https://github.com/Polalalabear/amidst/blob/9786a482463bfd0b0c1eb411749fcae21da24f69/report/tracker/data/q5-events/seed_and_openai.json"
+    },
+    "qwen": {
+      "file": "qwen.json",
+      "commit": "142d060479552c60c29b5e8a0e2dc187a031b46a",
+      "path": "report/tracker/data/calibrated-open-vlm-qwen25vl/summary.json",
+      "pull_request": 946,
+      "sha256": "d1396e537bb50a22dee8b1937da52dbc1a8dca449a4532348407a864e30d959b",
+      "size_bytes": 129301,
+      "url": "https://github.com/Polalalabear/amidst/blob/142d060479552c60c29b5e8a0e2dc187a031b46a/report/tracker/data/calibrated-open-vlm-qwen25vl/summary.json"
+    },
+    "qwen_hardware": {
+      "file": "qwen_hardware.json",
+      "commit": "142d060479552c60c29b5e8a0e2dc187a031b46a",
+      "path": "report/tracker/data/calibrated-open-vlm-qwen25vl/hardware.json",
+      "pull_request": 946,
+      "sha256": "46f7d114183716ccaf16b552da0e94da78ce0c9fcd5e284fd1923bcb7e9ffe53",
+      "size_bytes": 123,
+      "url": "https://github.com/Polalalabear/amidst/blob/142d060479552c60c29b5e8a0e2dc187a031b46a/report/tracker/data/calibrated-open-vlm-qwen25vl/hardware.json"
+    },
+    "reid": {
+      "file": "reid.json",
+      "commit": "03c360aee2e1c2e05ce8ae795157786c6bca03aa",
+      "path": "report/tracker/data/ablation-ae/summary.json",
+      "pull_request": 917,
+      "sha256": "c5505c364e202aa873c008c244ef75e3f026250902b7f75805d14820d75bc9a1",
+      "size_bytes": 16980,
+      "url": "https://github.com/Polalalabear/amidst/blob/03c360aee2e1c2e05ce8ae795157786c6bca03aa/report/tracker/data/ablation-ae/summary.json"
+    },
+    "vega": {
+      "file": "vega.json",
+      "commit": "142d060479552c60c29b5e8a0e2dc187a031b46a",
+      "path": "report/tracker/data/calibrated-open-vlm-vega-u/summary.json",
+      "pull_request": 946,
+      "sha256": "30b196f05cf27186a16e664462742915f2401d1f3f309fd1e666d0131bc48aed",
+      "size_bytes": 130012,
+      "url": "https://github.com/Polalalabear/amidst/blob/142d060479552c60c29b5e8a0e2dc187a031b46a/report/tracker/data/calibrated-open-vlm-vega-u/summary.json"
+    },
+    "vega_hardware": {
+      "file": "vega_hardware.json",
+      "commit": "142d060479552c60c29b5e8a0e2dc187a031b46a",
+      "path": "report/tracker/data/calibrated-open-vlm-vega-u/hardware.json",
+      "pull_request": 946,
+      "sha256": "46f7d114183716ccaf16b552da0e94da78ce0c9fcd5e284fd1923bcb7e9ffe53",
+      "size_bytes": 123,
+      "url": "https://github.com/Polalalabear/amidst/blob/142d060479552c60c29b5e8a0e2dc187a031b46a/report/tracker/data/calibrated-open-vlm-vega-u/hardware.json"
+    }
+  }
+}

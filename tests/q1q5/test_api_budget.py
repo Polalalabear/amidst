@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from amidst import paths
 from amidst.q1q5 import api_budget as ab
 from amidst.q1q5 import nl_query_parse as nlp
 
@@ -359,3 +360,28 @@ def test_audio_price_table_is_dated_sourced_and_loads(tmp_path):
     assert doc['date'] == '2026-11-29' and doc['source'].startswith('https://developers.openai.com/') and doc['status'] == 'PINNED'
     assert ab.estimate_audio_cost(doc['models'], 'tts-1', characters=1_000_000) == pytest.approx(15.0)
     assert ab.estimate_audio_cost(doc['models'], 'gpt-4o-mini-tts', minutes=1) == pytest.approx(0.015)
+
+
+def test_legacy_agent_requires_designated_shared_ledger_in_shared_checkout(tmp_path, monkeypatch):
+    monkeypatch.delenv("AMIDST_ROOT", raising=False)
+    monkeypatch.delenv("AMIDST_API_USAGE_DIR", raising=False)
+    monkeypatch.setattr(paths, "PACKAGE_ROOT", tmp_path)
+    default = tmp_path / "local/evidence/api-usage"
+    monkeypatch.setattr(ab, "default_usage_dir", lambda: default)
+    assert ab.research_usage_dir() == default
+
+    monkeypatch.setenv("AMIDST_ROOT", str(tmp_path / "source"))
+    with pytest.raises(PermissionError, match="AMIDST_API_USAGE_DIR"):
+        ab.research_usage_dir()
+
+    monkeypatch.delenv("AMIDST_ROOT")
+    alternates = tmp_path / ".git/objects/info/alternates"
+    alternates.parent.mkdir(parents=True)
+    alternates.touch()
+    with pytest.raises(PermissionError, match="AMIDST_API_USAGE_DIR"):
+        ab.research_usage_dir()
+
+    shared = tmp_path / "approved/api-usage"
+    monkeypatch.setenv("AMIDST_API_USAGE_DIR", str(shared))
+    assert ab.research_usage_dir() == shared
+    assert not default.exists()

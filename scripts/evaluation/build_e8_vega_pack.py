@@ -1,4 +1,4 @@
-"""Build the E8 Vega visual-patrol Colab pack (#811; docs/operations/E8_VEGA_VISUAL_PATROL_DECISION_20261129.md). Mac only.
+"""Build the E8 Vega visual-patrol Colab pack (#811; docs/operations/e8-visual-patrol/README.md). Mac only.
 
 Layout written to --out:
   PACK_INFO.json, MANIFEST.sha256

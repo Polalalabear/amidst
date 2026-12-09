@@ -1,0 +1,5980 @@
+{
+  "anchors": 64,
+  "arms": {
+    "B1": {
+      "camera_changes_outside_event_windows": 96,
+      "camera_changes_total": 120,
+      "camera_delay": {
+        "median_s": 0.0,
+        "n": 21
+      },
+      "camera_hits": 21,
+      "extra_moves_in_switch_windows": 6,
+      "reacquire_box_delay": {
+        "median_s": 0.0,
+        "n": 24
+      },
+      "reacquire_delay": {
+        "median_s": 0.0,
+        "n": 24
+      },
+      "reacquire_status": {
+        "HIT": 24,
+        "NOT_RECOVERED": 29
+      },
+      "switch_delay": {
+        "median_s": 0.2,
+        "n": 11
+      },
+      "switch_status": {
+        "ALREADY_AT_DESTINATION": 8,
+        "HIT": 11,
+        "MISSED": 13
+      },
+      "switch_windows_with_extra_moves": 6
+    },
+    "N1-tau0.2": {
+      "camera_changes_outside_event_windows": 273,
+      "camera_changes_total": 318,
+      "camera_delay": {
+        "median_s": 0.0,
+        "n": 19
+      },
+      "camera_hits": 19,
+      "extra_moves_in_switch_windows": 14,
+      "reacquire_box_delay": {
+        "median_s": 0.0,
+        "n": 26
+      },
+      "reacquire_delay": {
+        "median_s": 0.0,
+        "n": 26
+      },
+      "reacquire_status": {
+        "HIT": 26,
+        "NOT_RECOVERED": 27
+      },
+      "switch_delay": {
+        "median_s": 0.0,
+        "n": 8
+      },
+      "switch_status": {
+        "ALREADY_AT_DESTINATION": 10,
+        "HIT": 8,
+        "MISSED": 14
+      },
+      "switch_windows_with_extra_moves": 12
+    },
+    "N1-tau0.5": {
+      "camera_changes_outside_event_windows": 129,
+      "camera_changes_total": 154,
+      "camera_delay": {
+        "median_s": 0.0,
+        "n": 14
+      },
+      "camera_hits": 14,
+      "extra_moves_in_switch_windows": 9,
+      "reacquire_box_delay": {
+        "median_s": 0.1,
+        "n": 16
+      },
+      "reacquire_delay": {
+        "median_s": 0.1,
+        "n": 16
+      },
+      "reacquire_status": {
+        "HIT": 16,
+        "NOT_RECOVERED": 37
+      },
+      "switch_delay": {
+        "median_s": 0.0,
+        "n": 4
+      },
+      "switch_status": {
+        "ALREADY_AT_DESTINATION": 4,
+        "HIT": 4,
+        "MISSED": 24
+      },
+      "switch_windows_with_extra_moves": 7
+    },
+    "N3-L": {
+      "camera_changes_outside_event_windows": 172,
+      "camera_changes_total": 210,
+      "camera_delay": {
+        "median_s": 0.0,
+        "n": 25
+      },
+      "camera_hits": 25,
+      "extra_moves_in_switch_windows": 9,
+      "reacquire_box_delay": {
+        "median_s": 0.2,
+        "n": 30
+      },
+      "reacquire_delay": {
+        "median_s": 0.2,
+        "n": 30
+      },
+      "reacquire_status": {
+        "HIT": 30,
+        "NOT_RECOVERED": 23
+      },
+      "switch_delay": {
+        "median_s": 0.0,
+        "n": 12
+      },
+      "switch_status": {
+        "ALREADY_AT_DESTINATION": 8,
+        "HIT": 12,
+        "MISSED": 12
+      },
+      "switch_windows_with_extra_moves": 8
+    },
+    "N3-tau0.2": {
+      "camera_changes_outside_event_windows": 254,
+      "camera_changes_total": 311,
+      "camera_delay": {
+        "median_s": 0.0,
+        "n": 22
+      },
+      "camera_hits": 22,
+      "extra_moves_in_switch_windows": 13,
+      "reacquire_box_delay": {
+        "median_s": 0.0,
+        "n": 30
+      },
+      "reacquire_delay": {
+        "median_s": 0.0,
+        "n": 30
+      },
+      "reacquire_status": {
+        "HIT": 30,
+        "NOT_RECOVERED": 23
+      },
+      "switch_delay": {
+        "median_s": 0.0,
+        "n": 9
+      },
+      "switch_status": {
+        "ALREADY_AT_DESTINATION": 10,
+        "HIT": 9,
+        "MISSED": 13
+      },
+      "switch_windows_with_extra_moves": 10
+    },
+    "N3-tau0.5": {
+      "camera_changes_outside_event_windows": 160,
+      "camera_changes_total": 190,
+      "camera_delay": {
+        "median_s": 0.0,
+        "n": 17
+      },
+      "camera_hits": 17,
+      "extra_moves_in_switch_windows": 7,
+      "reacquire_box_delay": {
+        "median_s": 0.0,
+        "n": 18
+      },
+      "reacquire_delay": {
+        "median_s": 0.0,
+        "n": 18
+      },
+      "reacquire_status": {
+        "HIT": 18,
+        "NOT_RECOVERED": 35
+      },
+      "switch_delay": {
+        "median_s": 0.0,
+        "n": 7
+      },
+      "switch_status": {
+        "ALREADY_AT_DESTINATION": 6,
+        "HIT": 7,
+        "MISSED": 19
+      },
+      "switch_windows_with_extra_moves": 6
+    }
+  },
+  "cases": 28,
+  "cases_with_events": 25,
+  "events": [
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 167,
+          "reacquire_tick": 167,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [
+            [
+              167,
+              "CAM_W1",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 167,
+          "reacquire_tick": 167,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [
+            [
+              175,
+              "CAM_W1",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 175,
+          "reacquire_tick": 175,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E3-B1",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 182,
+      "family": "E3-B",
+      "gap_ticks": 24,
+      "id": "E3-B1|t167",
+      "kind": "reappear",
+      "origins": [],
+      "run": "A4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 167,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [
+            [
+              222,
+              "CAM_W2",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [
+            [
+              224,
+              "CAM_EXT_CLEAR",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [
+            [
+              224,
+              "CAM_EXT_CLEAR",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [
+            [
+              211,
+              "CAM_R101_IN",
+              "CAM_W1"
+            ],
+            [
+              224,
+              "CAM_W1",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [
+            [
+              211,
+              "CAM_R101_IN",
+              "CAM_W1"
+            ],
+            [
+              224,
+              "CAM_W1",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E3-B1",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 226,
+      "family": "E3-B",
+      "gap_ticks": 24,
+      "id": "E3-B1|t211",
+      "kind": "reappear",
+      "origins": [],
+      "run": "A4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 211,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 187,
+          "reacquire_tick": 187,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [
+            [
+              189,
+              "CAM_EXT_CLEAR",
+              "CAM_W1"
+            ],
+            [
+              196,
+              "CAM_W1",
+              "CAM_R101_IN"
+            ],
+            [
+              198,
+              "CAM_R101_IN",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [
+            [
+              191,
+              "CAM_EXT_CLEAR",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [
+            [
+              192,
+              "CAM_W1",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [
+            [
+              191,
+              "CAM_W1",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 195,
+          "reacquire_tick": 195,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [
+            [
+              200,
+              "CAM_W1",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E3-B2",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 202,
+      "family": "E3-B",
+      "gap_ticks": 44,
+      "id": "E3-B2|t187",
+      "kind": "reappear",
+      "origins": [],
+      "run": "A4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 187,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [
+            [
+              189,
+              "CAM_EXT_CLEAR",
+              "CAM_W2"
+            ],
+            [
+              190,
+              "CAM_W2",
+              "CAM_W1"
+            ],
+            [
+              196,
+              "CAM_W1",
+              "CAM_R101_IN"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E3-B3",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 198,
+      "family": "E3-B",
+      "gap_ticks": 24,
+      "id": "E3-B3|t183",
+      "kind": "reappear",
+      "origins": [],
+      "run": "A4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 183,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E3-B3",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 256,
+      "family": "E3-B",
+      "gap_ticks": 32,
+      "id": "E3-B3|t241",
+      "kind": "reappear",
+      "origins": [],
+      "run": "A4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 241,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [
+            [
+              313,
+              "CAM_W2",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [
+            [
+              302,
+              "CAM_EXT_CLEAR",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [
+            [
+              302,
+              "CAM_W2",
+              "CAM_ENTRY"
+            ],
+            [
+              312,
+              "CAM_ENTRY",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E3-B3",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 316,
+      "family": "E3-B",
+      "gap_ticks": 34,
+      "id": "E3-B3|t301",
+      "kind": "reappear",
+      "origins": [],
+      "run": "A4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 301,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 357,
+          "reacquire_tick": 357,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [
+            [
+              364,
+              "CAM_W1",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 370,
+          "reacquire_tick": 370,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [
+            [
+              357,
+              "CAM_R101_IN",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 361,
+          "reacquire_tick": 361,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [
+            [
+              357,
+              "CAM_R101_IN",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 361,
+          "reacquire_tick": 361,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E3-B3",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 372,
+      "family": "E3-B",
+      "gap_ticks": 30,
+      "id": "E3-B3|t357",
+      "kind": "reappear",
+      "origins": [],
+      "run": "A4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 357,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 407,
+          "reacquire_tick": 407,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 408,
+          "reacquire_tick": 408,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 407,
+          "reacquire_tick": 407,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 422,
+          "reacquire_tick": 422,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E3-B3",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 422,
+      "family": "E3-B",
+      "gap_ticks": 24,
+      "id": "E3-B3|t407",
+      "kind": "reappear",
+      "origins": [],
+      "run": "A4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 407,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 203,
+          "reacquire_tick": 203,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E3-B4",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 218,
+      "family": "E3-B",
+      "gap_ticks": 29,
+      "id": "E3-B4|t203",
+      "kind": "reappear",
+      "origins": [],
+      "run": "A4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 203,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [
+            [
+              277,
+              "CAM_EXT_CLEAR",
+              "CAM_BRANCH"
+            ],
+            [
+              288,
+              "CAM_BRANCH",
+              "CAM_ENTRY"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [
+            [
+              284,
+              "CAM_EXT_CLEAR",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [
+            [
+              275,
+              "CAM_W2",
+              "CAM_EXT_CLEAR"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [
+            [
+              278,
+              "CAM_W2",
+              "CAM_EXT_CLEAR"
+            ],
+            [
+              285,
+              "CAM_EXT_CLEAR",
+              "CAM_W1"
+            ],
+            [
+              288,
+              "CAM_W1",
+              "CAM_ENTRY"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 273,
+          "reacquire_tick": 273,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E3-B4",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 288,
+      "family": "E3-B",
+      "gap_ticks": 34,
+      "id": "E3-B4|t273",
+      "kind": "reappear",
+      "origins": [],
+      "run": "A4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 273,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [
+            [
+              347,
+              "CAM_W1",
+              "CAM_EXT_CAR"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [
+            [
+              353,
+              "CAM_W1",
+              "CAM_W2"
+            ],
+            [
+              356,
+              "CAM_W2",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 353,
+          "reacquire_tick": 353,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [
+            [
+              345,
+              "CAM_BRANCH",
+              "CAM_W1"
+            ],
+            [
+              354,
+              "CAM_W1",
+              "CAM_W2"
+            ],
+            [
+              356,
+              "CAM_W2",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 354,
+          "reacquire_tick": 354,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [
+            [
+              351,
+              "CAM_W1",
+              "CAM_W2"
+            ],
+            [
+              356,
+              "CAM_W2",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 351,
+          "reacquire_tick": 351,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [
+            [
+              351,
+              "CAM_W2",
+              "CAM_EXT_CAR"
+            ],
+            [
+              357,
+              "CAM_EXT_CAR",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 342,
+          "reacquire_tick": 342,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [
+            [
+              354,
+              "CAM_W2",
+              "CAM_EXT_CAR"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E3-B4",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 357,
+      "family": "E3-B",
+      "gap_ticks": 34,
+      "id": "E3-B4|t342",
+      "kind": "reappear",
+      "origins": [],
+      "run": "A4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 342,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E3-B4",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 417,
+      "family": "E3-B",
+      "gap_ticks": 25,
+      "id": "E3-B4|t402",
+      "kind": "reappear",
+      "origins": [],
+      "run": "A4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 402,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [
+            [
+              466,
+              "CAM_W1",
+              "CAM_W2"
+            ],
+            [
+              475,
+              "CAM_W2",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 466,
+          "reacquire_tick": 466,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [
+            [
+              474,
+              "CAM_W1",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 474,
+          "reacquire_tick": 474,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [
+            [
+              474,
+              "CAM_W1",
+              "CAM_W2"
+            ],
+            [
+              475,
+              "CAM_W2",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 474,
+          "reacquire_tick": 474,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E3-B4",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 481,
+      "family": "E3-B",
+      "gap_ticks": 29,
+      "id": "E3-B4|t466",
+      "kind": "reappear",
+      "origins": [],
+      "run": "A4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 466,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 225,
+          "reacquire_tick": 225,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [
+            [
+              226,
+              "CAM_W2",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 223,
+          "reacquire_tick": 223,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 223,
+          "reacquire_tick": 223,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 223,
+          "reacquire_tick": 223,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 223,
+          "reacquire_tick": 223,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E3-B5",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 238,
+      "family": "E3-B",
+      "gap_ticks": 34,
+      "id": "E3-B5|t223",
+      "kind": "reappear",
+      "origins": [],
+      "run": "A4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 223,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [
+            [
+              289,
+              "CAM_W1",
+              "CAM_ENTRY"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [
+            [
+              284,
+              "CAM_W2",
+              "CAM_EXT_CAR"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [
+            [
+              284,
+              "CAM_W2",
+              "CAM_EXT_CAR"
+            ],
+            [
+              288,
+              "CAM_EXT_CAR",
+              "CAM_ENTRY"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [
+            [
+              284,
+              "CAM_W2",
+              "CAM_EXT_CAR"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E3-B5",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 289,
+      "family": "E3-B",
+      "gap_ticks": 25,
+      "id": "E3-B5|t274",
+      "kind": "reappear",
+      "origins": [],
+      "run": "A4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 274,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [
+            [
+              339,
+              "CAM_W2",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 329,
+          "reacquire_tick": 329,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [
+            [
+              340,
+              "CAM_EXT_CLEAR",
+              "CAM_R101_IN"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [
+            [
+              329,
+              "CAM_EXT_CAR",
+              "CAM_W2"
+            ],
+            [
+              342,
+              "CAM_W2",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 329,
+          "reacquire_tick": 329,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [
+            [
+              329,
+              "CAM_W1",
+              "CAM_W2"
+            ],
+            [
+              333,
+              "CAM_W2",
+              "CAM_W1"
+            ],
+            [
+              337,
+              "CAM_W1",
+              "CAM_W2"
+            ],
+            [
+              344,
+              "CAM_W2",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 329,
+          "reacquire_tick": 329,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [
+            [
+              330,
+              "CAM_EXT_CAR",
+              "CAM_W2"
+            ],
+            [
+              344,
+              "CAM_W2",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E3-B5",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 344,
+      "family": "E3-B",
+      "gap_ticks": 29,
+      "id": "E3-B5|t329",
+      "kind": "reappear",
+      "origins": [],
+      "run": "A4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 329,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [
+            [
+              392,
+              "CAM_EXT_CAR",
+              "CAM_EXT_CLEAR"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E3-B5",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 405,
+      "family": "E3-B",
+      "gap_ticks": 35,
+      "id": "E3-B5|t390",
+      "kind": "reappear",
+      "origins": [],
+      "run": "A4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 390,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [
+            [
+              444,
+              "CAM_W1",
+              "CAM_W2"
+            ],
+            [
+              446,
+              "CAM_W2",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [
+            [
+              444,
+              "CAM_W1",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [
+            [
+              449,
+              "CAM_EXT_CLEAR",
+              "CAM_W2"
+            ],
+            [
+              450,
+              "CAM_W2",
+              "CAM_R101_IN"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [
+            [
+              444,
+              "CAM_EXT_CLEAR",
+              "CAM_W1"
+            ],
+            [
+              446,
+              "CAM_W1",
+              "CAM_R101_IN"
+            ],
+            [
+              447,
+              "CAM_R101_IN",
+              "CAM_W1"
+            ],
+            [
+              449,
+              "CAM_W1",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [
+            [
+              446,
+              "CAM_EXT_CLEAR",
+              "CAM_R101_IN"
+            ],
+            [
+              447,
+              "CAM_R101_IN",
+              "CAM_W1"
+            ],
+            [
+              449,
+              "CAM_W1",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E3-B5",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 455,
+      "family": "E3-B",
+      "gap_ticks": 24,
+      "id": "E3-B5|t440",
+      "kind": "reappear",
+      "origins": [],
+      "run": "A4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 440,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.2": {
+          "camera_tick": 178,
+          "extra_moves": 0,
+          "moves": [
+            [
+              178,
+              "CAM_W2",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 178,
+          "reacquire_tick": 178,
+          "switch": "HIT",
+          "switch_tick": 178
+        },
+        "N1-tau0.5": {
+          "camera_tick": 178,
+          "extra_moves": 0,
+          "moves": [
+            [
+              178,
+              "CAM_W2",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 178,
+          "reacquire_tick": 178,
+          "switch": "HIT",
+          "switch_tick": 178
+        },
+        "N3-L": {
+          "camera_tick": 178,
+          "extra_moves": 0,
+          "moves": [
+            [
+              178,
+              "CAM_W2",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 178,
+          "reacquire_tick": 178,
+          "switch": "HIT",
+          "switch_tick": 178
+        },
+        "N3-tau0.2": {
+          "camera_tick": 178,
+          "extra_moves": 0,
+          "moves": [
+            [
+              178,
+              "CAM_W2",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 178,
+          "reacquire_tick": 178,
+          "switch": "HIT",
+          "switch_tick": 178
+        },
+        "N3-tau0.5": {
+          "camera_tick": 178,
+          "extra_moves": 0,
+          "moves": [
+            [
+              178,
+              "CAM_W2",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 178,
+          "reacquire_tick": 178,
+          "switch": "HIT",
+          "switch_tick": 178
+        }
+      },
+      "case": "E3-C1",
+      "destinations": [
+        "CAM_BRANCH"
+      ],
+      "end": 193,
+      "family": "E3-C",
+      "gap_ticks": 6,
+      "id": "E3-C1|t178",
+      "kind": "reappear",
+      "origins": [
+        "CAM_W2"
+      ],
+      "run": "B4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 178,
+      "type": "BRANCH_RETURN",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": 138,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 138,
+          "reacquire_tick": 138,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N1-tau0.2": {
+          "camera_tick": 138,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 138,
+          "reacquire_tick": 138,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": 139,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 139,
+          "reacquire_tick": 139,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": 139,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 139,
+          "reacquire_tick": 139,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.2": {
+          "camera_tick": 138,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 138,
+          "reacquire_tick": 138,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N3-tau0.5": {
+          "camera_tick": 139,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 139,
+          "reacquire_tick": 139,
+          "switch": "MISSED",
+          "switch_tick": null
+        }
+      },
+      "case": "E3-C2",
+      "destinations": [
+        "CAM_ENTRY"
+      ],
+      "end": 153,
+      "family": "E3-C",
+      "gap_ticks": 2,
+      "id": "E3-C2|t138",
+      "kind": "reappear",
+      "origins": [
+        "CAM_EXT_CLEAR"
+      ],
+      "run": "B4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 138,
+      "type": "BRANCH_RETURN",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": 148,
+          "extra_moves": 1,
+          "moves": [
+            [
+              148,
+              "CAM_W1",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 148,
+          "reacquire_tick": 148,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.2": {
+          "camera_tick": 147,
+          "extra_moves": 1,
+          "moves": [
+            [
+              155,
+              "CAM_BRANCH",
+              "CAM_WIDE"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 147,
+          "reacquire_tick": 147,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": 151,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": null,
+          "extra_moves": 1,
+          "moves": [
+            [
+              147,
+              "CAM_W2",
+              "CAM_WIDE"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.2": {
+          "camera_tick": 151,
+          "extra_moves": 2,
+          "moves": [
+            [
+              147,
+              "CAM_BRANCH",
+              "CAM_WIDE"
+            ],
+            [
+              151,
+              "CAM_WIDE",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 155,
+          "reacquire_tick": 155,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.5": {
+          "camera_tick": 152,
+          "extra_moves": 0,
+          "moves": [
+            [
+              152,
+              "CAM_W2",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "HIT",
+          "switch_tick": 152
+        }
+      },
+      "case": "E3-C3",
+      "destinations": [
+        "CAM_BRANCH"
+      ],
+      "end": 162,
+      "family": "E3-C",
+      "gap_ticks": 20,
+      "id": "E3-C3|t147",
+      "kind": "reappear",
+      "origins": [
+        "CAM_W2"
+      ],
+      "run": "B4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 147,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": 214,
+          "extra_moves": 0,
+          "moves": [
+            [
+              214,
+              "CAM_BRANCH",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 214,
+          "reacquire_tick": 214,
+          "switch": "HIT",
+          "switch_tick": 214
+        },
+        "N1-tau0.2": {
+          "camera_tick": null,
+          "extra_moves": 1,
+          "moves": [
+            [
+              225,
+              "CAM_WIDE",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": 215,
+          "extra_moves": 0,
+          "moves": [
+            [
+              215,
+              "CAM_BRANCH",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 215,
+          "reacquire_tick": 215,
+          "switch": "HIT",
+          "switch_tick": 215
+        },
+        "N3-tau0.2": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        }
+      },
+      "case": "E3-C3",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 228,
+      "family": "E3-C",
+      "gap_ticks": 26,
+      "id": "E3-C3|t213",
+      "kind": "reappear",
+      "origins": [
+        "CAM_BRANCH"
+      ],
+      "run": "B4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 213,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": null,
+          "extra_moves": 1,
+          "moves": [
+            [
+              269,
+              "CAM_W2",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.2": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": 262,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 262,
+          "reacquire_tick": 262,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N3-tau0.2": {
+          "camera_tick": 262,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 262,
+          "reacquire_tick": 262,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N3-tau0.5": {
+          "camera_tick": 262,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 262,
+          "reacquire_tick": 262,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        }
+      },
+      "case": "E3-C3",
+      "destinations": [
+        "CAM_BRANCH"
+      ],
+      "end": 277,
+      "family": "E3-C",
+      "gap_ticks": 21,
+      "id": "E3-C3|t262",
+      "kind": "reappear",
+      "origins": [
+        "CAM_W2"
+      ],
+      "run": "B4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 262,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.2": {
+          "camera_tick": 328,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 328,
+          "reacquire_tick": 328,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.2": {
+          "camera_tick": 328,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 328,
+          "reacquire_tick": 328,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N3-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        }
+      },
+      "case": "E3-C3",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 343,
+      "family": "E3-C",
+      "gap_ticks": 26,
+      "id": "E3-C3|t328",
+      "kind": "reappear",
+      "origins": [
+        "CAM_BRANCH"
+      ],
+      "run": "B4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 328,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.2": {
+          "camera_tick": 377,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 377,
+          "reacquire_tick": 377,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": 377,
+          "extra_moves": 0,
+          "moves": [
+            [
+              377,
+              "CAM_W2",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 377,
+          "reacquire_tick": 377,
+          "switch": "HIT",
+          "switch_tick": 377
+        },
+        "N3-L": {
+          "camera_tick": 377,
+          "extra_moves": 0,
+          "moves": [
+            [
+              377,
+              "CAM_W2",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 377,
+          "reacquire_tick": 377,
+          "switch": "HIT",
+          "switch_tick": 377
+        },
+        "N3-tau0.2": {
+          "camera_tick": 377,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 377,
+          "reacquire_tick": 377,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N3-tau0.5": {
+          "camera_tick": 377,
+          "extra_moves": 0,
+          "moves": [
+            [
+              377,
+              "CAM_W2",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 377,
+          "reacquire_tick": 377,
+          "switch": "HIT",
+          "switch_tick": 377
+        }
+      },
+      "case": "E3-C3",
+      "destinations": [
+        "CAM_BRANCH"
+      ],
+      "end": 392,
+      "family": "E3-C",
+      "gap_ticks": 21,
+      "id": "E3-C3|t377",
+      "kind": "reappear",
+      "origins": [
+        "CAM_W2"
+      ],
+      "run": "B4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 377,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": 192,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 192,
+          "reacquire_tick": 192,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N1-tau0.2": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": null,
+          "extra_moves": 1,
+          "moves": [
+            [
+              192,
+              "CAM_BRANCH",
+              "CAM_WIDE"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.2": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        }
+      },
+      "case": "E3-C4",
+      "destinations": [
+        "CAM_BRANCH"
+      ],
+      "end": 207,
+      "family": "E3-C",
+      "gap_ticks": 25,
+      "id": "E3-C4|t192",
+      "kind": "reappear",
+      "origins": [
+        "CAM_W2"
+      ],
+      "run": "B4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 192,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": 256,
+          "extra_moves": 1,
+          "moves": [
+            [
+              256,
+              "CAM_W1",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 256,
+          "reacquire_tick": 256,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.2": {
+          "camera_tick": 254,
+          "extra_moves": 2,
+          "moves": [
+            [
+              252,
+              "CAM_W2",
+              "CAM_R101_IN"
+            ],
+            [
+              254,
+              "CAM_R101_IN",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 254,
+          "reacquire_tick": 254,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": 254,
+          "extra_moves": 2,
+          "moves": [
+            [
+              252,
+              "CAM_W2",
+              "CAM_R101_IN"
+            ],
+            [
+              254,
+              "CAM_R101_IN",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 254,
+          "reacquire_tick": 254,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": 255,
+          "extra_moves": 2,
+          "moves": [
+            [
+              252,
+              "CAM_W2",
+              "CAM_R101_IN"
+            ],
+            [
+              255,
+              "CAM_R101_IN",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.2": {
+          "camera_tick": 255,
+          "extra_moves": 2,
+          "moves": [
+            [
+              252,
+              "CAM_W2",
+              "CAM_R101_IN"
+            ],
+            [
+              255,
+              "CAM_R101_IN",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.5": {
+          "camera_tick": 255,
+          "extra_moves": 2,
+          "moves": [
+            [
+              252,
+              "CAM_W2",
+              "CAM_R101_IN"
+            ],
+            [
+              255,
+              "CAM_R101_IN",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        }
+      },
+      "case": "E3-C4",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 267,
+      "family": "E3-C",
+      "gap_ticks": 20,
+      "id": "E3-C4|t252",
+      "kind": "reappear",
+      "origins": [
+        "CAM_BRANCH"
+      ],
+      "run": "B4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 252,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": null,
+          "extra_moves": 1,
+          "moves": [
+            [
+              306,
+              "CAM_BRANCH",
+              "CAM_WIDE"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.2": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.2": {
+          "camera_tick": null,
+          "extra_moves": 1,
+          "moves": [
+            [
+              307,
+              "CAM_BRANCH",
+              "CAM_WIDE"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 1,
+          "moves": [
+            [
+              307,
+              "CAM_W2",
+              "CAM_WIDE"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        }
+      },
+      "case": "E3-C4",
+      "destinations": [
+        "CAM_BRANCH"
+      ],
+      "end": 321,
+      "family": "E3-C",
+      "gap_ticks": 25,
+      "id": "E3-C4|t306",
+      "kind": "reappear",
+      "origins": [
+        "CAM_W2"
+      ],
+      "run": "B4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 306,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.2": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": 373,
+          "extra_moves": 1,
+          "moves": [
+            [
+              373,
+              "CAM_WIDE",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 373,
+          "reacquire_tick": 373,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.2": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        }
+      },
+      "case": "E3-C4",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 382,
+      "family": "E3-C",
+      "gap_ticks": 21,
+      "id": "E3-C4|t367",
+      "kind": "reappear",
+      "origins": [
+        "CAM_BRANCH"
+      ],
+      "run": "B4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 367,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.2": {
+          "camera_tick": null,
+          "extra_moves": 1,
+          "moves": [
+            [
+              434,
+              "CAM_BRANCH",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": 420,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 420,
+          "reacquire_tick": 420,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N3-tau0.2": {
+          "camera_tick": null,
+          "extra_moves": 1,
+          "moves": [
+            [
+              434,
+              "CAM_BRANCH",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        }
+      },
+      "case": "E3-C4",
+      "destinations": [
+        "CAM_BRANCH"
+      ],
+      "end": 435,
+      "family": "E3-C",
+      "gap_ticks": 26,
+      "id": "E3-C4|t420",
+      "kind": "reappear",
+      "origins": [
+        "CAM_W2"
+      ],
+      "run": "B4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 420,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": 182,
+          "extra_moves": 0,
+          "moves": [
+            [
+              182,
+              "CAM_W2",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 182,
+          "reacquire_tick": 182,
+          "switch": "HIT",
+          "switch_tick": 182
+        },
+        "N1-tau0.2": {
+          "camera_tick": null,
+          "extra_moves": 1,
+          "moves": [
+            [
+              182,
+              "CAM_BRANCH",
+              "CAM_WIDE"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 1,
+          "moves": [
+            [
+              182,
+              "CAM_BRANCH",
+              "CAM_WIDE"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": 185,
+          "extra_moves": 0,
+          "moves": [
+            [
+              185,
+              "CAM_W2",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 185,
+          "reacquire_tick": 185,
+          "switch": "HIT",
+          "switch_tick": 185
+        },
+        "N3-tau0.2": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        }
+      },
+      "case": "E3-C5",
+      "destinations": [
+        "CAM_BRANCH"
+      ],
+      "end": 197,
+      "family": "E3-C",
+      "gap_ticks": 20,
+      "id": "E3-C5|t182",
+      "kind": "reappear",
+      "origins": [
+        "CAM_W2"
+      ],
+      "run": "B4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 182,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": 152,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 152,
+          "reacquire_tick": 152,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N1-tau0.2": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.2": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        }
+      },
+      "case": "E3-C6",
+      "destinations": [
+        "CAM_BRANCH"
+      ],
+      "end": 167,
+      "family": "E3-C",
+      "gap_ticks": 20,
+      "id": "E3-C6|t152",
+      "kind": "reappear",
+      "origins": [
+        "CAM_W2"
+      ],
+      "run": "B4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 152,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": 219,
+          "extra_moves": 0,
+          "moves": [
+            [
+              219,
+              "CAM_BRANCH",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 219,
+          "reacquire_tick": 219,
+          "switch": "HIT",
+          "switch_tick": 219
+        },
+        "N1-tau0.2": {
+          "camera_tick": null,
+          "extra_moves": 1,
+          "moves": [
+            [
+              224,
+              "CAM_WIDE",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": 220,
+          "extra_moves": 0,
+          "moves": [
+            [
+              220,
+              "CAM_BRANCH",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 220,
+          "reacquire_tick": 220,
+          "switch": "HIT",
+          "switch_tick": 220
+        },
+        "N3-tau0.2": {
+          "camera_tick": 219,
+          "extra_moves": 0,
+          "moves": [
+            [
+              219,
+              "CAM_BRANCH",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 219,
+          "reacquire_tick": 219,
+          "switch": "HIT",
+          "switch_tick": 219
+        },
+        "N3-tau0.5": {
+          "camera_tick": 222,
+          "extra_moves": 1,
+          "moves": [
+            [
+              222,
+              "CAM_WIDE",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 222,
+          "reacquire_tick": 222,
+          "switch": "MISSED",
+          "switch_tick": null
+        }
+      },
+      "case": "E3-C6",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 233,
+      "family": "E3-C",
+      "gap_ticks": 26,
+      "id": "E3-C6|t218",
+      "kind": "reappear",
+      "origins": [
+        "CAM_BRANCH"
+      ],
+      "run": "B4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 218,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": null,
+          "extra_moves": 1,
+          "moves": [
+            [
+              269,
+              "CAM_W2",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.2": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": 267,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 267,
+          "reacquire_tick": 267,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N3-tau0.2": {
+          "camera_tick": 267,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 267,
+          "reacquire_tick": 267,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N3-tau0.5": {
+          "camera_tick": 267,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 267,
+          "reacquire_tick": 267,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        }
+      },
+      "case": "E3-C6",
+      "destinations": [
+        "CAM_BRANCH"
+      ],
+      "end": 282,
+      "family": "E3-C",
+      "gap_ticks": 21,
+      "id": "E3-C6|t267",
+      "kind": "reappear",
+      "origins": [
+        "CAM_W2"
+      ],
+      "run": "B4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 267,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.2": {
+          "camera_tick": 382,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 382,
+          "reacquire_tick": 382,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": 382,
+          "extra_moves": 1,
+          "moves": [
+            [
+              382,
+              "CAM_W1",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 382,
+          "reacquire_tick": 382,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": 382,
+          "extra_moves": 0,
+          "moves": [
+            [
+              382,
+              "CAM_W2",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 382,
+          "reacquire_tick": 382,
+          "switch": "HIT",
+          "switch_tick": 382
+        },
+        "N3-tau0.2": {
+          "camera_tick": 393,
+          "extra_moves": 1,
+          "moves": [
+            [
+              393,
+              "CAM_WIDE",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 393,
+          "reacquire_tick": 393,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        }
+      },
+      "case": "E3-C6",
+      "destinations": [
+        "CAM_BRANCH"
+      ],
+      "end": 397,
+      "family": "E3-C",
+      "gap_ticks": 21,
+      "id": "E3-C6|t382",
+      "kind": "reappear",
+      "origins": [
+        "CAM_W2"
+      ],
+      "run": "B4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 382,
+      "type": "REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [
+            [
+              182,
+              "CAM_W2",
+              "CAM_R101_IN"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 167,
+          "reacquire_tick": 167,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 167,
+          "reacquire_tick": 167,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 176,
+          "reacquire_tick": 176,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [
+            [
+              175,
+              "CAM_W2",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [
+            [
+              168,
+              "CAM_EXT_CLEAR",
+              "CAM_W2"
+            ],
+            [
+              175,
+              "CAM_W2",
+              "CAM_W1"
+            ],
+            [
+              176,
+              "CAM_W1",
+              "CAM_R101_IN"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 168,
+          "reacquire_tick": 168,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [
+            [
+              175,
+              "CAM_ENTRY",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E3-D1",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 182,
+      "family": "E3-D",
+      "gap_ticks": 16,
+      "id": "E3-D1|t167",
+      "kind": "reappear",
+      "origins": [],
+      "run": "A4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 167,
+      "type": "SCREEN_RETURN",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": 166,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 170,
+          "reacquire_tick": 170,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N1-tau0.2": {
+          "camera_tick": 166,
+          "extra_moves": 2,
+          "moves": [
+            [
+              169,
+              "CAM_BRANCH",
+              "CAM_WIDE"
+            ],
+            [
+              170,
+              "CAM_WIDE",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 166,
+          "reacquire_tick": 166,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": 166,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 166,
+          "reacquire_tick": 166,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": 166,
+          "extra_moves": 0,
+          "moves": [
+            [
+              166,
+              "CAM_W2",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 166,
+          "reacquire_tick": 166,
+          "switch": "HIT",
+          "switch_tick": 166
+        },
+        "N3-tau0.2": {
+          "camera_tick": 166,
+          "extra_moves": 2,
+          "moves": [
+            [
+              169,
+              "CAM_BRANCH",
+              "CAM_WIDE"
+            ],
+            [
+              170,
+              "CAM_WIDE",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 166,
+          "reacquire_tick": 166,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N3-tau0.5": {
+          "camera_tick": 166,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 166,
+          "reacquire_tick": 166,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        }
+      },
+      "case": "E3-D2",
+      "destinations": [
+        "CAM_BRANCH"
+      ],
+      "end": 181,
+      "family": "E3-D",
+      "gap_ticks": 26,
+      "id": "E3-D2|t166",
+      "kind": "reappear",
+      "origins": [
+        "CAM_W2"
+      ],
+      "run": "B4-1-v2-4actor",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 166,
+      "type": "SCREEN_RETURN",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [
+            [
+              48,
+              "CAM_EXT_CAR",
+              "CAM_ENTRY"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 34,
+          "reacquire_tick": 34,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [
+            [
+              44,
+              "CAM_EXT_CAR",
+              "CAM_ENTRY"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 34,
+          "reacquire_tick": 34,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 36,
+          "reacquire_tick": 36,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [
+            [
+              44,
+              "CAM_EXT_CAR",
+              "CAM_ENTRY"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 34,
+          "reacquire_tick": 34,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E6-S01",
+      "destinations": [
+        "CAM_EXT_CAR"
+      ],
+      "end": 48,
+      "family": "E6-F01",
+      "gap_ticks": 17,
+      "id": "E6-S01|t33",
+      "kind": "reappear",
+      "origins": [],
+      "run": "E6-S01",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 33,
+      "type": "BLIND_REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": 129,
+          "extra_moves": 0,
+          "moves": [
+            [
+              129,
+              "CAM_R101_IN",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "HIT",
+          "switch_tick": 129
+        },
+        "N1-tau0.2": {
+          "camera_tick": 128,
+          "extra_moves": 1,
+          "moves": [
+            [
+              128,
+              "CAM_R101_IN",
+              "CAM_W1"
+            ],
+            [
+              142,
+              "CAM_W1",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "HIT",
+          "switch_tick": 128
+        },
+        "N1-tau0.5": {
+          "camera_tick": 128,
+          "extra_moves": 2,
+          "moves": [
+            [
+              128,
+              "CAM_ENTRY",
+              "CAM_W1"
+            ],
+            [
+              142,
+              "CAM_W1",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": 128,
+          "extra_moves": 0,
+          "moves": [
+            [
+              128,
+              "CAM_R101_IN",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "HIT",
+          "switch_tick": 128
+        },
+        "N3-tau0.2": {
+          "camera_tick": 128,
+          "extra_moves": 0,
+          "moves": [
+            [
+              128,
+              "CAM_R101_IN",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "HIT",
+          "switch_tick": 128
+        },
+        "N3-tau0.5": {
+          "camera_tick": 128,
+          "extra_moves": 0,
+          "moves": [
+            [
+              128,
+              "CAM_R101_IN",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "HIT",
+          "switch_tick": 128
+        }
+      },
+      "case": "E6-S01",
+      "destinations": [
+        "CAM_W1",
+        "CAM_W2"
+      ],
+      "end": 143,
+      "family": "E6-F01",
+      "gap_ticks": 0,
+      "id": "E6-S01|t128",
+      "kind": "handoff",
+      "origins": [
+        "CAM_R101_IN"
+      ],
+      "run": "E6-S01",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 128,
+      "type": "CAMERA_HANDOFF",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": 35,
+          "extra_moves": 0,
+          "moves": [
+            [
+              35,
+              "CAM_ENTRY",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "HIT",
+          "switch_tick": 35
+        },
+        "N1-tau0.2": {
+          "camera_tick": 36,
+          "extra_moves": 1,
+          "moves": [
+            [
+              35,
+              "CAM_W2",
+              "CAM_ENTRY"
+            ],
+            [
+              36,
+              "CAM_ENTRY",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "HIT",
+          "switch_tick": 36
+        },
+        "N1-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.2": {
+          "camera_tick": 36,
+          "extra_moves": 1,
+          "moves": [
+            [
+              35,
+              "CAM_W2",
+              "CAM_ENTRY"
+            ],
+            [
+              36,
+              "CAM_ENTRY",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "HIT",
+          "switch_tick": 36
+        },
+        "N3-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "MISSED",
+          "switch_tick": null
+        }
+      },
+      "case": "E6-S02",
+      "destinations": [
+        "CAM_EXT_CAR",
+        "CAM_EXT_CLEAR",
+        "CAM_W2"
+      ],
+      "end": 50,
+      "family": "E6-F02",
+      "gap_ticks": 0,
+      "id": "E6-S02|t35",
+      "kind": "handoff",
+      "origins": [
+        "CAM_ENTRY"
+      ],
+      "run": "E6-S02",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 35,
+      "type": "CAMERA_HANDOFF",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 120,
+          "reacquire_tick": 120,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 120,
+          "reacquire_tick": 120,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E6-S02",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 132,
+      "family": "E6-F02",
+      "gap_ticks": 30,
+      "id": "E6-S02|t117",
+      "kind": "reappear",
+      "origins": [],
+      "run": "E6-S02",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 117,
+      "type": "BLIND_REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 53,
+          "reacquire_tick": 53,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E6-S03",
+      "destinations": [
+        "CAM_R101_IN"
+      ],
+      "end": 68,
+      "family": "E6-F03",
+      "gap_ticks": 36,
+      "id": "E6-S03|t53",
+      "kind": "reappear",
+      "origins": [],
+      "run": "E6-S03",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 53,
+      "type": "BLIND_REAPPEAR_WITH_SIMILAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.2": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": 125,
+          "extra_moves": 1,
+          "moves": [
+            [
+              125,
+              "CAM_W1",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.2": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "MISSED",
+          "switch_tick": null
+        }
+      },
+      "case": "E6-S03",
+      "destinations": [
+        "CAM_BRANCH"
+      ],
+      "end": 140,
+      "family": "E6-F03",
+      "gap_ticks": 5,
+      "id": "E6-S03|t125",
+      "kind": "handoff",
+      "origins": [
+        "CAM_W2"
+      ],
+      "run": "E6-S03",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 125,
+      "type": "CORNER_BRANCH_HANDOFF",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E6-S04",
+      "destinations": [
+        "CAM_R101_IN"
+      ],
+      "end": 99,
+      "family": "E6-F04",
+      "gap_ticks": 27,
+      "id": "E6-S04|t84",
+      "kind": "reappear",
+      "origins": [],
+      "run": "E6-S04",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 84,
+      "type": "BLIND_REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [
+            [
+              74,
+              "CAM_WIDE",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 59,
+          "reacquire_tick": 59,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [
+            [
+              59,
+              "CAM_WIDE",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 59,
+          "reacquire_tick": 59,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 65,
+          "reacquire_tick": 65,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 59,
+          "reacquire_tick": 59,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [
+            [
+              59,
+              "CAM_WIDE",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 59,
+          "reacquire_tick": 59,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E6-S05",
+      "destinations": [
+        "CAM_BRANCH"
+      ],
+      "end": 74,
+      "family": "E6-F05",
+      "gap_ticks": 27,
+      "id": "E6-S05|t59",
+      "kind": "reappear",
+      "origins": [],
+      "run": "E6-S05",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 59,
+      "type": "BRANCH_REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 62,
+          "reacquire_tick": 62,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 62,
+          "reacquire_tick": 62,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 63,
+          "reacquire_tick": 63,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 62,
+          "reacquire_tick": 62,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 62,
+          "reacquire_tick": 62,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 62,
+          "reacquire_tick": 62,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E6-S06",
+      "destinations": [
+        "CAM_BRANCH"
+      ],
+      "end": 77,
+      "family": "E6-F06",
+      "gap_ticks": 25,
+      "id": "E6-S06|t62",
+      "kind": "reappear",
+      "origins": [],
+      "run": "E6-S06",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 62,
+      "type": "BLIND_REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": 88,
+          "extra_moves": 1,
+          "moves": [
+            [
+              99,
+              "CAM_BRANCH",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N1-tau0.2": {
+          "camera_tick": 88,
+          "extra_moves": 1,
+          "moves": [
+            [
+              99,
+              "CAM_BRANCH",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": 88,
+          "extra_moves": 1,
+          "moves": [
+            [
+              99,
+              "CAM_BRANCH",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": 88,
+          "extra_moves": 1,
+          "moves": [
+            [
+              99,
+              "CAM_BRANCH",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N3-tau0.2": {
+          "camera_tick": 88,
+          "extra_moves": 1,
+          "moves": [
+            [
+              99,
+              "CAM_BRANCH",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N3-tau0.5": {
+          "camera_tick": 88,
+          "extra_moves": 1,
+          "moves": [
+            [
+              99,
+              "CAM_BRANCH",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        }
+      },
+      "case": "E6-S06",
+      "destinations": [
+        "CAM_BRANCH"
+      ],
+      "end": 103,
+      "family": "E6-F06",
+      "gap_ticks": 0,
+      "id": "E6-S06|t88",
+      "kind": "handoff",
+      "origins": [
+        "CAM_WIDE"
+      ],
+      "run": "E6-S06",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 88,
+      "type": "CAMERA_HANDOFF",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E6-S07",
+      "destinations": [
+        "CAM_EXT_CAR"
+      ],
+      "end": 62,
+      "family": "E6-F07",
+      "gap_ticks": 35,
+      "id": "E6-S07|t47",
+      "kind": "reappear",
+      "origins": [],
+      "run": "E6-S07",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 47,
+      "type": "BLIND_REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.2": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.2": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "MISSED",
+          "switch_tick": null
+        }
+      },
+      "case": "E6-S07",
+      "destinations": [
+        "CAM_ENTRY"
+      ],
+      "end": 85,
+      "family": "E6-F07",
+      "gap_ticks": 0,
+      "id": "E6-S07|t70",
+      "kind": "handoff",
+      "origins": [
+        "CAM_EXT_CAR"
+      ],
+      "run": "E6-S07",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 70,
+      "type": "CAMERA_HANDOFF",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": 38,
+          "extra_moves": 0,
+          "moves": [
+            [
+              38,
+              "CAM_W2",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 38,
+          "reacquire_tick": 38,
+          "switch": "HIT",
+          "switch_tick": 38
+        },
+        "N1-tau0.2": {
+          "camera_tick": 38,
+          "extra_moves": 0,
+          "moves": [
+            [
+              38,
+              "CAM_W2",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 38,
+          "reacquire_tick": 38,
+          "switch": "HIT",
+          "switch_tick": 38
+        },
+        "N1-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": 40,
+          "extra_moves": 0,
+          "moves": [
+            [
+              40,
+              "CAM_W2",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 40,
+          "reacquire_tick": 40,
+          "switch": "HIT",
+          "switch_tick": 40
+        },
+        "N3-tau0.2": {
+          "camera_tick": 38,
+          "extra_moves": 0,
+          "moves": [
+            [
+              38,
+              "CAM_W2",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 38,
+          "reacquire_tick": 38,
+          "switch": "HIT",
+          "switch_tick": 38
+        },
+        "N3-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        }
+      },
+      "case": "E6-S08",
+      "destinations": [
+        "CAM_BRANCH"
+      ],
+      "end": 53,
+      "family": "E6-F08",
+      "gap_ticks": 28,
+      "id": "E6-S08|t38",
+      "kind": "reappear",
+      "origins": [
+        "CAM_W2"
+      ],
+      "run": "E6-S08",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 38,
+      "type": "BLIND_REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": 61,
+          "extra_moves": 0,
+          "moves": [
+            [
+              61,
+              "CAM_BRANCH",
+              "CAM_WIDE"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "HIT",
+          "switch_tick": 61
+        },
+        "N1-tau0.2": {
+          "camera_tick": 66,
+          "extra_moves": 0,
+          "moves": [
+            [
+              66,
+              "CAM_BRANCH",
+              "CAM_WIDE"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "HIT",
+          "switch_tick": 66
+        },
+        "N1-tau0.5": {
+          "camera_tick": 66,
+          "extra_moves": 1,
+          "moves": [
+            [
+              66,
+              "CAM_W2",
+              "CAM_WIDE"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": 61,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N3-tau0.2": {
+          "camera_tick": 66,
+          "extra_moves": 0,
+          "moves": [
+            [
+              66,
+              "CAM_BRANCH",
+              "CAM_WIDE"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "HIT",
+          "switch_tick": 66
+        },
+        "N3-tau0.5": {
+          "camera_tick": 66,
+          "extra_moves": 1,
+          "moves": [
+            [
+              66,
+              "CAM_W2",
+              "CAM_WIDE"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "MISSED",
+          "switch_tick": null
+        }
+      },
+      "case": "E6-S08",
+      "destinations": [
+        "CAM_WIDE"
+      ],
+      "end": 76,
+      "family": "E6-F08",
+      "gap_ticks": 0,
+      "id": "E6-S08|t61",
+      "kind": "handoff",
+      "origins": [
+        "CAM_BRANCH"
+      ],
+      "run": "E6-S08",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 61,
+      "type": "CAMERA_HANDOFF",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 105,
+          "reacquire_tick": 105,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 105,
+          "reacquire_tick": 105,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 105,
+          "reacquire_tick": 105,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 105,
+          "reacquire_tick": 105,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 105,
+          "reacquire_tick": 105,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 105,
+          "reacquire_tick": 105,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E6-S08",
+      "destinations": [
+        "CAM_WIDE"
+      ],
+      "end": 120,
+      "family": "E6-F08",
+      "gap_ticks": 26,
+      "id": "E6-S08|t105",
+      "kind": "reappear",
+      "origins": [],
+      "run": "E6-S08",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 105,
+      "type": "SCREEN_OCCLUSION_RETURN",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [
+            [
+              37,
+              "CAM_BRANCH",
+              "CAM_WIDE"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [
+            [
+              37,
+              "CAM_BRANCH",
+              "CAM_WIDE"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [
+            [
+              37,
+              "CAM_BRANCH",
+              "CAM_WIDE"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [
+            [
+              37,
+              "CAM_BRANCH",
+              "CAM_WIDE"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [
+            [
+              37,
+              "CAM_BRANCH",
+              "CAM_WIDE"
+            ]
+          ],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E6-S09",
+      "destinations": [
+        "CAM_BRANCH"
+      ],
+      "end": 52,
+      "family": "E6-F09",
+      "gap_ticks": 24,
+      "id": "E6-S09|t37",
+      "kind": "reappear",
+      "origins": [],
+      "run": "E6-S09",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 37,
+      "type": "SCREEN_OCCLUSION_RETURN",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": 66,
+          "extra_moves": 0,
+          "moves": [
+            [
+              66,
+              "CAM_WIDE",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "HIT",
+          "switch_tick": 66
+        },
+        "N1-tau0.2": {
+          "camera_tick": 65,
+          "extra_moves": 0,
+          "moves": [
+            [
+              65,
+              "CAM_WIDE",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "HIT",
+          "switch_tick": 65
+        },
+        "N1-tau0.5": {
+          "camera_tick": 65,
+          "extra_moves": 0,
+          "moves": [
+            [
+              65,
+              "CAM_WIDE",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "HIT",
+          "switch_tick": 65
+        },
+        "N3-L": {
+          "camera_tick": 65,
+          "extra_moves": 0,
+          "moves": [
+            [
+              65,
+              "CAM_WIDE",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "HIT",
+          "switch_tick": 65
+        },
+        "N3-tau0.2": {
+          "camera_tick": 65,
+          "extra_moves": 0,
+          "moves": [
+            [
+              65,
+              "CAM_WIDE",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "HIT",
+          "switch_tick": 65
+        },
+        "N3-tau0.5": {
+          "camera_tick": 65,
+          "extra_moves": 0,
+          "moves": [
+            [
+              65,
+              "CAM_WIDE",
+              "CAM_BRANCH"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "HIT",
+          "switch_tick": 65
+        }
+      },
+      "case": "E6-S09",
+      "destinations": [
+        "CAM_BRANCH"
+      ],
+      "end": 80,
+      "family": "E6-F09",
+      "gap_ticks": 0,
+      "id": "E6-S09|t65",
+      "kind": "handoff",
+      "origins": [
+        "CAM_WIDE"
+      ],
+      "run": "E6-S09",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 65,
+      "type": "BRANCH_HANDOFF",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": 109,
+          "extra_moves": 0,
+          "moves": [
+            [
+              109,
+              "CAM_BRANCH",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 109,
+          "reacquire_tick": 109,
+          "switch": "HIT",
+          "switch_tick": 109
+        },
+        "N1-tau0.2": {
+          "camera_tick": 109,
+          "extra_moves": 0,
+          "moves": [
+            [
+              109,
+              "CAM_BRANCH",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 109,
+          "reacquire_tick": 109,
+          "switch": "HIT",
+          "switch_tick": 109
+        },
+        "N1-tau0.5": {
+          "camera_tick": 112,
+          "extra_moves": 0,
+          "moves": [
+            [
+              112,
+              "CAM_BRANCH",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 112,
+          "reacquire_tick": 112,
+          "switch": "HIT",
+          "switch_tick": 112
+        },
+        "N3-L": {
+          "camera_tick": 109,
+          "extra_moves": 0,
+          "moves": [
+            [
+              109,
+              "CAM_BRANCH",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 109,
+          "reacquire_tick": 109,
+          "switch": "HIT",
+          "switch_tick": 109
+        },
+        "N3-tau0.2": {
+          "camera_tick": 109,
+          "extra_moves": 0,
+          "moves": [
+            [
+              109,
+              "CAM_BRANCH",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 109,
+          "reacquire_tick": 109,
+          "switch": "HIT",
+          "switch_tick": 109
+        },
+        "N3-tau0.5": {
+          "camera_tick": 109,
+          "extra_moves": 0,
+          "moves": [
+            [
+              109,
+              "CAM_BRANCH",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 109,
+          "reacquire_tick": 109,
+          "switch": "HIT",
+          "switch_tick": 109
+        }
+      },
+      "case": "E6-S09",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 122,
+      "family": "E6-F09",
+      "gap_ticks": 39,
+      "id": "E6-S09|t107",
+      "kind": "reappear",
+      "origins": [
+        "CAM_BRANCH"
+      ],
+      "run": "E6-S09",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 107,
+      "type": "BLIND_REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": 43,
+          "extra_moves": 0,
+          "moves": [
+            [
+              43,
+              "CAM_R101_IN",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "HIT",
+          "switch_tick": 43
+        },
+        "N1-tau0.2": {
+          "camera_tick": 42,
+          "extra_moves": 0,
+          "moves": [
+            [
+              42,
+              "CAM_R101_IN",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "HIT",
+          "switch_tick": 42
+        },
+        "N1-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": 42,
+          "extra_moves": 0,
+          "moves": [
+            [
+              42,
+              "CAM_R101_IN",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "HIT",
+          "switch_tick": 42
+        },
+        "N3-tau0.2": {
+          "camera_tick": 42,
+          "extra_moves": 0,
+          "moves": [
+            [
+              42,
+              "CAM_R101_IN",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "HIT",
+          "switch_tick": 42
+        },
+        "N3-tau0.5": {
+          "camera_tick": 57,
+          "extra_moves": 0,
+          "moves": [
+            [
+              57,
+              "CAM_R101_IN",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "HIT",
+          "switch_tick": 57
+        }
+      },
+      "case": "E6-S10",
+      "destinations": [
+        "CAM_W1",
+        "CAM_W2"
+      ],
+      "end": 57,
+      "family": "E6-F10",
+      "gap_ticks": 0,
+      "id": "E6-S10|t42",
+      "kind": "handoff",
+      "origins": [
+        "CAM_R101_IN"
+      ],
+      "run": "E6-S10",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 42,
+      "type": "PORTAL_HANDOFF",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": 60,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N1-tau0.2": {
+          "camera_tick": 60,
+          "extra_moves": 1,
+          "moves": [
+            [
+              61,
+              "CAM_W2",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": 60,
+          "extra_moves": 1,
+          "moves": [
+            [
+              61,
+              "CAM_W2",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N3-tau0.2": {
+          "camera_tick": 60,
+          "extra_moves": 1,
+          "moves": [
+            [
+              61,
+              "CAM_W2",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N3-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "MISSED",
+          "switch_tick": null
+        }
+      },
+      "case": "E6-S10",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 75,
+      "family": "E6-F10",
+      "gap_ticks": 0,
+      "id": "E6-S10|t60",
+      "kind": "handoff",
+      "origins": [
+        "CAM_W1"
+      ],
+      "run": "E6-S10",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 60,
+      "type": "CAMERA_HANDOFF",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 99,
+          "reacquire_tick": 99,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [
+            [
+              99,
+              "CAM_W1",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 99,
+          "reacquire_tick": 99,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [
+            [
+              108,
+              "CAM_R101_IN",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 108,
+          "reacquire_tick": 108,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [
+            [
+              108,
+              "CAM_W1",
+              "CAM_W2"
+            ],
+            [
+              111,
+              "CAM_W2",
+              "CAM_W1"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 108,
+          "reacquire_tick": 108,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [
+            [
+              108,
+              "CAM_W1",
+              "CAM_W2"
+            ],
+            [
+              109,
+              "CAM_W2",
+              "CAM_W1"
+            ],
+            [
+              110,
+              "CAM_W1",
+              "CAM_W2"
+            ],
+            [
+              111,
+              "CAM_W2",
+              "CAM_W1"
+            ],
+            [
+              113,
+              "CAM_W1",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 108,
+          "reacquire_tick": 108,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E6-S10",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 114,
+      "family": "E6-F10",
+      "gap_ticks": 38,
+      "id": "E6-S10|t99",
+      "kind": "reappear",
+      "origins": [],
+      "run": "E6-S10",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 99,
+      "type": "BLIND_REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 38,
+          "reacquire_tick": 38,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 38,
+          "reacquire_tick": 38,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 38,
+          "reacquire_tick": 38,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 38,
+          "reacquire_tick": 38,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 38,
+          "reacquire_tick": 38,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 38,
+          "reacquire_tick": 38,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E6-S11",
+      "destinations": [
+        "CAM_BRANCH"
+      ],
+      "end": 53,
+      "family": "E6-F11",
+      "gap_ticks": 27,
+      "id": "E6-S11|t38",
+      "kind": "reappear",
+      "origins": [],
+      "run": "E6-S11",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 38,
+      "type": "BLIND_REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": 61,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N1-tau0.2": {
+          "camera_tick": 61,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": 61,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": 61,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N3-tau0.2": {
+          "camera_tick": 61,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N3-tau0.5": {
+          "camera_tick": 61,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        }
+      },
+      "case": "E6-S11",
+      "destinations": [
+        "CAM_WIDE"
+      ],
+      "end": 76,
+      "family": "E6-F11",
+      "gap_ticks": 0,
+      "id": "E6-S11|t61",
+      "kind": "handoff",
+      "origins": [
+        "CAM_BRANCH"
+      ],
+      "run": "E6-S11",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 61,
+      "type": "CAMERA_HANDOFF",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 36,
+          "reacquire_tick": 36,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 36,
+          "reacquire_tick": 36,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 36,
+          "reacquire_tick": 36,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 36,
+          "reacquire_tick": 36,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 36,
+          "reacquire_tick": 36,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E6-S12",
+      "destinations": [
+        "CAM_W2"
+      ],
+      "end": 51,
+      "family": "E6-F12",
+      "gap_ticks": 18,
+      "id": "E6-S12|t36",
+      "kind": "reappear",
+      "origins": [
+        "CAM_W1"
+      ],
+      "run": "E6-S12",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 36,
+      "type": "BLIND_REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": 58,
+          "extra_moves": 0,
+          "moves": [
+            [
+              58,
+              "CAM_W1",
+              "CAM_R101_IN"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "HIT",
+          "switch_tick": 58
+        },
+        "N1-tau0.2": {
+          "camera_tick": 55,
+          "extra_moves": 1,
+          "moves": [
+            [
+              59,
+              "CAM_W2",
+              "CAM_R101_IN"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": 55,
+          "extra_moves": 1,
+          "moves": [
+            [
+              59,
+              "CAM_W2",
+              "CAM_R101_IN"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": 55,
+          "extra_moves": 1,
+          "moves": [
+            [
+              59,
+              "CAM_W2",
+              "CAM_R101_IN"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N3-tau0.2": {
+          "camera_tick": 55,
+          "extra_moves": 1,
+          "moves": [
+            [
+              59,
+              "CAM_W2",
+              "CAM_R101_IN"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N3-tau0.5": {
+          "camera_tick": 55,
+          "extra_moves": 1,
+          "moves": [
+            [
+              59,
+              "CAM_W2",
+              "CAM_R101_IN"
+            ]
+          ],
+          "reacquire": "NOT_APPLICABLE",
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        }
+      },
+      "case": "E6-S12",
+      "destinations": [
+        "CAM_R101_IN",
+        "CAM_W2"
+      ],
+      "end": 70,
+      "family": "E6-F12",
+      "gap_ticks": 0,
+      "id": "E6-S12|t55",
+      "kind": "handoff",
+      "origins": [
+        "CAM_W1"
+      ],
+      "run": "E6-S12",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 55,
+      "type": "PORTAL_HANDOFF",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "moves": [
+            [
+              101,
+              "CAM_R101_IN",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 93,
+          "reacquire_tick": 93,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.2": {
+          "moves": [
+            [
+              100,
+              "CAM_R101_IN",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 93,
+          "reacquire_tick": 93,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N1-tau0.5": {
+          "moves": [
+            [
+              100,
+              "CAM_R101_IN",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 93,
+          "reacquire_tick": 93,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-L": {
+          "moves": [
+            [
+              100,
+              "CAM_R101_IN",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 93,
+          "reacquire_tick": 93,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.2": {
+          "moves": [
+            [
+              100,
+              "CAM_R101_IN",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 93,
+          "reacquire_tick": 93,
+          "switch": "NOT_APPLICABLE"
+        },
+        "N3-tau0.5": {
+          "moves": [
+            [
+              100,
+              "CAM_R101_IN",
+              "CAM_W2"
+            ]
+          ],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 93,
+          "reacquire_tick": 93,
+          "switch": "NOT_APPLICABLE"
+        }
+      },
+      "case": "E6-S12",
+      "destinations": [
+        "CAM_R101_IN"
+      ],
+      "end": 106,
+      "family": "E6-F12",
+      "gap_ticks": 17,
+      "id": "E6-S12|t91",
+      "kind": "reappear",
+      "origins": [],
+      "run": "E6-S12",
+      "shortened": false,
+      "switch_required": false,
+      "tick": 91,
+      "type": "BLIND_REAPPEAR",
+      "unknown": null
+    },
+    {
+      "arms": {
+        "B1": {
+          "camera_tick": 136,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 136,
+          "reacquire_tick": 136,
+          "switch": "ALREADY_AT_DESTINATION",
+          "switch_tick": null
+        },
+        "N1-tau0.2": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N1-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-L": {
+          "camera_tick": 145,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "HIT",
+          "reacquire_box_tick": 145,
+          "reacquire_tick": 145,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.2": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        },
+        "N3-tau0.5": {
+          "camera_tick": null,
+          "extra_moves": 0,
+          "moves": [],
+          "reacquire": "NOT_RECOVERED",
+          "reacquire_box_tick": null,
+          "reacquire_tick": null,
+          "switch": "MISSED",
+          "switch_tick": null
+        }
+      },
+      "case": "E6-S12",
+      "destinations": [
+        "CAM_BRANCH"
+      ],
+      "end": 151,
+      "family": "E6-F12",
+      "gap_ticks": 26,
+      "id": "E6-S12|t136",
+      "kind": "reappear",
+      "origins": [
+        "CAM_W2"
+      ],
+      "run": "E6-S12",
+      "shortened": false,
+      "switch_required": true,
+      "tick": 136,
+      "type": "BRANCH_REACQUIRE",
+      "unknown": null
+    }
+  ],
+  "exploratory": true,
+  "identity": "UNCONFIRMED",
+  "inputs": {
+    "e8_manifest_sha256": "e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be",
+    "f4_b1_cases_matched": 16,
+    "frozen_catalogs": {
+      "e3_live_cases_v1": "930e85fec4362315d11cea86886f9d84ce6a5b0cee10dc3e7802c6db4b99c50d",
+      "e3_reappearances_v1": "850a232d4aca832b87262ee32ea8497ae0e6be82c9ac8ea2d5dba6177236fe49",
+      "e6_scenarios_frozen_v1": "5bab27666bddcf4c4e089f8e442d19d263540e3ff158ca17ad8565c6e601b338"
+    },
+    "gt_list_sha256": "d29f30614cbf9c65d424715fce03ede8d892c3517b0df65bffc505104d1bfb69",
+    "gt_set": "rebuilt",
+    "mac_index_sha256": "403718ac45cb4f3b804cae79aa6cbd0eb195c1ad5e69a679b0f05d4178548e7a",
+    "n3_l_report_sha256": "2f855a8fc9dea8e73ae22134e9fb86d14bb89a14c7d5e86a8e31115762138b13",
+    "n5_cache_sha256": {
+      "answers.jsonl": "b863bc9b1a7fc2a7101969eee4dbf352ab18eedf9c6024d79beb690cc29316c3",
+      "apply.json": "cec1a3b19b20e260ef3efadb729993a8e18edb9d01d074727863bdb14bbbf247",
+      "pairs.json": "f8efd93e5d8c3a9582696343d656f42e90aa9766e8773fbeeb23b6907d6db048"
+    },
+    "scorer_sha256": "acacce396f27e0d7c8bf03d527b22272f2622376ed4a43ae6db0842353f87d08",
+    "tau_report_sha256": "44a7155b53147f98105071a5484e44992369caac481387f37bac719d65a9a07a"
+  },
+  "other_frozen_e8_points": 52,
+  "reappearances": 53,
+  "schema": "amidst.tracker-q5-event-audit.v1",
+  "shortened_windows": 0,
+  "switch_opportunities": 32,
+  "tick_us": 200000,
+  "ticks_per_arm": 7058,
+  "unknown_events": 0,
+  "window_ticks_after_anchor_inclusive": 15
+}

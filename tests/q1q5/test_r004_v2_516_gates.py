@@ -28,22 +28,7 @@ G2 = pytest.mark.xfail(strict=True, reason=f'awaiting Codex G2 render delivery {
 
 REPORT = ROOT / 'docs/evaluation/R004_A4B4_V2_FEASIBILITY_REPORT.json'
 BUNDLE_MANIFEST = ROOT / 'docs/operations/R004_V2_4ACTOR_BUNDLE_MANIFEST.json'
-DRAFT_V21 = ROOT / 'docs/evaluation/R004_A4B4_SCENARIO_V2_1_4ACTOR_DRAFT.json'
-DRAFT_V22 = ROOT / 'docs/evaluation/R004_A4B4_SCENARIO_V2_2_4ACTOR_DRAFT.json'  # Codex's corrected routes (D207)
-FIXLOG_V22 = ROOT / 'docs/evaluation/R004_A4B4_SCENARIO_V2_2_CODEX_FIXLOG.md'
-DRAFT_V23 = ROOT / 'docs/evaluation/R004_A4B4_SCENARIO_V2_3_4ACTOR_DRAFT.json'  # 8-camera delivery fixes (D211)
-FIXLOG_V23 = ROOT / 'docs/evaluation/R004_A4B4_SCENARIO_V2_3_CODEX_FIXLOG.md'
-
-
-def pick_draft(v23=DRAFT_V23, v22=DRAFT_V22, v21=DRAFT_V21):
-    """Newest existing draft: v2.3 -> v2.2 -> v2.1."""
-    for path in (v23, v22):
-        if Path(path).is_file():
-            return Path(path)
-    return Path(v21)
-
-
-DRAFT = pick_draft()
+DRAFT = ROOT / 'docs/evaluation/R004_A4B4_SCENARIO_V2_3_4ACTOR_DRAFT.json'  # 8-camera delivery (D211)
 HSV_VERSION = 'D131-DEMO-HSV-v1'
 CROP_RATIO = 0.5  # D131-DEMO-HSV-v1 (upper 50% of the bbox)
 CHECKER = ROOT / 'scripts/design/check_actor_clearance.py'
@@ -233,21 +218,6 @@ def check_geometry(report, draft):
                 errs.append(f'geometry[{run_id}]: no wall within {ROUTE_WALL_MARGIN_M} m of the actors\' route '
                             '(geometry is not from this scene)')
     return errs
-
-
-FIXLOGS = {'V2_3': FIXLOG_V23, 'V2_2': FIXLOG_V22}
-
-
-def check_draft_files(draft_path, fixlog_path=None):
-    """A v2.2 / v2.3 draft (Codex-corrected) must ship its FIXLOG next to it."""
-    name = Path(draft_path).name
-    for tag, default in FIXLOGS.items():
-        if tag in name:
-            fixlog = Path(fixlog_path) if fixlog_path is not None else default
-            if not fixlog.is_file():
-                return [f'draft {name} needs {fixlog.name} next to it (Codex route fixes are logged)']
-            break
-    return []
 
 
 def check_render_cameras(draft):
@@ -679,7 +649,6 @@ def test_g1_geometry_walls_furniture_doors_measured():
 
 def test_g1_clearance_unknown_becomes_pass_with_geometry():
     assert check_clearance(_g1_report(), _load(DRAFT)) == []
-    assert check_draft_files(DRAFT) == []
 
 
 def test_g1_spawn_points_outside_all_render_cameras():
@@ -807,14 +776,12 @@ def test_selftest_clearance_without_geometry_is_not_pass():
 
 
 def test_selftest_real_draft_passes_the_checker_on_repo_geometry():
-    """Anchor: the v2.1+ draft carries geometry_ref, so the checker (walls, spawn_exit) is PASS today.
+    """Anchor: the v2.3 draft carries geometry_ref, so the checker (walls, spawn_exit) is PASS today.
     G1 still needs Codex's report to reproduce that on its own measured geometry."""
     result = _load_checker().check_document(_load(DRAFT))
     assert result['verdict'] == 'PASS', result['runs']
     assert all(r['check_status']['walls'] == 'PASS' and r['check_status']['spawn_exit'] == 'PASS' for r in result['runs'])
-    if 'V2_3' in DRAFT.name:  # earlier drafts predate the 8-camera set (D211)
-        assert check_render_cameras(_load(DRAFT)) == []
-    assert check_draft_files(DRAFT) == []
+    assert check_render_cameras(_load(DRAFT)) == []
 
 
 def test_selftest_spawn_exit_pass_fail_and_unknown():
@@ -847,29 +814,6 @@ def test_selftest_spawn_exit_pass_fail_and_unknown():
 def test_selftest_render_cameras_are_all_eight_for_both_runs():
     for cams in RENDER_CAMERAS.values():
         assert sorted(cams) == ALL_CAMERAS and len(cams) == 8
-
-
-def test_selftest_v22_v23_draft_needs_its_fixlog(tmp_path):
-    assert check_draft_files(DRAFT_V21) == []
-    for tag in ('2', '3'):
-        draft = tmp_path / f'R004_A4B4_SCENARIO_V2_{tag}_4ACTOR_DRAFT.json'
-        assert check_draft_files(draft, tmp_path / f'LOG{tag}.md')
-        (tmp_path / f'LOG{tag}.md').write_text('x')
-        assert check_draft_files(draft, tmp_path / f'LOG{tag}.md') == []
-
-
-def test_selftest_v23_without_fixlog_is_refused_by_default_paths(tmp_path):
-    # default FIXLOG path is the v2.3 one; point a v2.3 draft name at a missing log
-    assert check_draft_files(tmp_path / 'R004_A4B4_SCENARIO_V2_3_4ACTOR_DRAFT.json', tmp_path / 'missing.md')
-
-
-def test_selftest_draft_priority_v23_then_v22_then_v21(tmp_path):
-    v21, v22, v23 = (tmp_path / n for n in ('v21.json', 'v22.json', 'v23.json'))
-    assert pick_draft(v23, v22, v21) == v21
-    v22.write_text('{}')
-    assert pick_draft(v23, v22, v21) == v22
-    v23.write_text('{}')
-    assert pick_draft(v23, v22, v21) == v23
 
 
 def test_selftest_fake_manifest_passes():

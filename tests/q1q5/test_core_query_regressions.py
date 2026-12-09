@@ -10,9 +10,11 @@ from amidst.q1q5.core_query import (
     execute_core_track,
     single_view_sequence,
 )
+from amidst.q1q5.graphs import load_graphs
 from amidst.q1q5.store import DetectionSnapshot
 from test_api import TOKEN, run_binding
 from test_core_search_track_t import full_wall
+from test_graphs import seal as seal_graphs
 from test_q5_controller import fixture, repin, seal_parameters
 
 
@@ -148,6 +150,28 @@ def test_same_camera_overlap_keeps_current_camera_until_it_is_no_longer_seen():
                  {'camera_id': 'B', 'range_us': [3, 20]}]
     result = single_view_sequence(sightings, as_of_us=20)
     assert [(s['camera_id'], s['range_us']) for s in result] == [('A', [0, 10]), ('B', [10, 20])]
+
+
+def test_regional_track_starts_inside_scope_without_losing_the_other_camera():
+    b = fixture(pattern={'A': {0: 'STRONG'}, 'B': {i: 'STRONG' for i in range(3)}}, frames=3)
+    region, camera = deepcopy(b.graphs.region), deepcopy(b.graphs.camera)
+    cover = next(cover for cam in camera['cameras'] if cam['camera_id'] == 'A'
+                 for cover in cam['covered_regions'] if cover['region_id'] == 'R1')
+    cover['basis'] = 'MANUAL_ON_STATIC_FRAME'
+    seal_graphs(region, camera)
+    graphs = load_graphs(region, camera, region_sha256=region['content_sha256'],
+                         camera_sha256=camera['content_sha256'])
+    run = run_binding(replace(b, graphs=graphs, region_graph_sha256=region['content_sha256'],
+                              camera_graph_sha256=camera['content_sha256']))
+    unrestricted = execute_core_track(track_request(run), run)
+    scoped = execute_core_track(track_request(run, region_ids=['R1']), run)
+    assert scoped['sightings'] == unrestricted['sightings']
+    assert scoped['multi_view'] == unrestricted['multi_view']
+    assert [(s['camera_id'], s['range_us']) for s in unrestricted['single_view']] == [('B', [0, 600_000])]
+    assert [(s['camera_id'], s['range_us']) for s in scoped['single_view']] == [
+        ('A', [0, 200_000]), ('B', [200_000, 600_000])]
+    uncovered = execute_core_track(track_request(run, region_ids=['R2']), run)
+    assert uncovered['sightings'] == uncovered['single_view'] == []
 
 
 def test_search_reference_is_repeatable_session_independent_and_source_bound():

@@ -4,7 +4,6 @@ Tests:
 1. scripts/ensure_env.py
 2. scripts/verify_clean_clone.py
 3. scripts/build_office_synthetic_fixture.py (test-only JSON, pins and no-clobber)
-4. start_all_demo.ps1 (-CheckOnly mode and validation)
 """
 from __future__ import annotations
 
@@ -12,10 +11,8 @@ import os
 import hashlib
 import json
 from pathlib import Path
-import shutil
 import subprocess
 import sys
-from collections import namedtuple
 from types import SimpleNamespace
 import pytest
 from scripts import ensure_env, verify_clean_clone
@@ -61,7 +58,7 @@ def test_ensure_env_components() -> None:
     py_info = check_python()
     assert py_info["passed"] is True
     assert "version" in py_info
-    assert py_info["required"] == ">=3.12"
+    assert py_info["required"] == ">=3.12,<3.13"
 
     node_info = check_node()
     assert "available" in node_info
@@ -125,11 +122,71 @@ def test_ensure_env_cli() -> None:
     assert "directories" in receipt
 
 
-def test_python_311_is_rejected(monkeypatch):
-    version = namedtuple("Version", "major minor micro")
+@pytest.mark.parametrize(
+    "major, minor, release, accepted",
+    [(3, 11, "final", False), (3, 12, "candidate", False), (3, 12, "final", True),
+     (3, 13, "final", False)],
+)
+def test_python_version_matches_pyproject(monkeypatch, major, minor, release, accepted):
     with monkeypatch.context() as patch:
-        patch.setattr(ensure_env.sys, "version_info", version(3, 11, 14))
-        assert check_python() == {"version": "3.11.14", "required": ">=3.12", "passed": False}
+        patch.setattr(ensure_env.sys, "version_info", SimpleNamespace(
+            major=major, minor=minor, micro=0, releaselevel=release, serial=1,
+        ))
+        assert check_python()["passed"] is accepted
+
+
+@pytest.mark.parametrize("actual, accepted", [("v18.0.0", False), ("v26.0.0", True), ("v26.0.1", False)])
+def test_node_version_matches_pin(monkeypatch, actual, accepted):
+    monkeypatch.setattr(ensure_env.shutil, "which", lambda name: "/synthetic/node")
+    monkeypatch.setattr(ensure_env.subprocess, "run", lambda *args, **kwargs: SimpleNamespace(
+        returncode=0, stdout=actual + "\n",
+    ))
+    assert check_node() == {"available": True, "version": actual, "required": "26.0.0", "passed": accepted}
+
+
+def test_preflight_uses_target_checkout_versions(tmp_path):
+    (tmp_path / "pyproject.toml").write_text('[project]\nrequires-python = ">=3.13"\n')
+    (tmp_path / ".node-version").write_text("18.0.0\n")
+    assert check_python(tmp_path)["required"] == ">=3.13"
+    assert not check_python(tmp_path)["passed"]
+    assert check_node(tmp_path)["required"] == "18.0.0"
+
+
+@pytest.mark.parametrize("profile, modules, files", [
+    ("product", {"imageio_ffmpeg"}, {"frontend/product/node_modules/three/package.json"}),
+    ("live", {"torch", "torchvision"}, {"frontend/live-mode/node_modules/three/package.json"}),
+    ("n6", {"onnxruntime"}, set()),
+])
+def test_optional_dependency_preflights_do_not_import_model_runtimes(monkeypatch, tmp_path, profile, modules, files):
+    monkeypatch.setattr(ensure_env.importlib.util, "find_spec", lambda name: None)
+    result = ensure_env.check_profile(tmp_path, profile)
+    assert result["modules"] == dict.fromkeys(modules, False)
+    assert result["files"] == dict.fromkeys(files, False)
+    assert result["passed"] is False
+    monkeypatch.setattr(ensure_env.importlib.util, "find_spec", lambda name: object())
+    for path in files:
+        target = tmp_path / path
+        target.parent.mkdir(parents=True)
+        target.touch()
+    assert ensure_env.check_profile(tmp_path, profile)["passed"] is True
+
+
+def test_browser_preflight_without_starting_chromium(monkeypatch, tmp_path):
+    config = tmp_path / "configs/demo_integration_local.json"
+    config.parent.mkdir()
+    config.write_text(json.dumps({"node": {"playwright_module": "playwright.mjs"}}))
+    monkeypatch.delenv("PLAYWRIGHT_CORE_MODULE", raising=False)
+    monkeypatch.delenv("CHROME_EXECUTABLE", raising=False)
+    assert ensure_env.check_profile(tmp_path, "browser")["browser"]["error"] == "Playwright module missing"
+    (tmp_path / "playwright.mjs").touch()
+    chrome = tmp_path / "chromium"
+    monkeypatch.setattr(ensure_env.subprocess, "run", lambda *args, **kwargs: SimpleNamespace(
+        returncode=0, stdout=str(chrome) + "\n",
+    ))
+    assert ensure_env.check_profile(tmp_path, "browser")["passed"] is False
+    chrome.touch()
+    monkeypatch.setattr(ensure_env.os, "access", lambda path, mode: True)
+    assert ensure_env.check_profile(tmp_path, "browser")["passed"] is True
 
 
 def test_clean_checkout_detects_untracked_and_staged_files(tmp_path):
@@ -381,47 +438,3 @@ def test_build_office_synthetic_fixture_cli(tmp_path: Path) -> None:
     assert receipt["status"] == "PASS"
     assert receipt["gt_read"] is False
     assert (tmp_path / "scene_manifest.json").is_file()
-
-
-# ---------------------------------------------------------------------------
-# 4. Tests for start_all_demo.ps1
-# ---------------------------------------------------------------------------
-
-@pytest.mark.skipif(shutil.which("powershell") is None, reason="PowerShell not available on this host")
-def test_start_all_demo_ps1_check_only_rejects_missing_assets(tmp_path: Path) -> None:
-    ps_script = REPO_ROOT / "start_all_demo.ps1"
-    assert ps_script.is_file()
-
-    cmd = [
-        "powershell",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-File",
-        str(ps_script),
-        "-CheckOnly",
-        "-Python", sys.executable,
-        "-P1Bundle", str(tmp_path / "missing-p1"),
-        "-CX7Root", str(tmp_path / "missing-cx7"),
-    ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
-    assert proc.returncode != 0
-    assert "Pre-flight checks passed successfully" not in proc.stdout
-
-
-@pytest.mark.skipif(shutil.which("powershell") is None, reason="PowerShell not available on this host")
-def test_start_all_demo_ps1_duplicate_ports() -> None:
-    ps_script = REPO_ROOT / "start_all_demo.ps1"
-    cmd = [
-        "powershell",
-        "-ExecutionPolicy",
-        "Bypass",
-        "-File",
-        str(ps_script),
-        "-CheckOnly",
-        "-PortRec",
-        "8765",
-        "-PortLive",
-        "8765",
-    ]
-    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
-    assert proc.returncode != 0

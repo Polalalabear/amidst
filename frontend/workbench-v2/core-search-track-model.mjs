@@ -242,7 +242,7 @@ export function buildCoreTrackRequest(run, session, form, menus, playbackNowUs) 
   };
 }
 
-export function singleViewSequence(sightings, { asOfUs }) {
+export function singleViewSequence(sightings, { asOfUs, startCameraIds = null }) {
   if (!Array.isArray(sightings) || sightings.length === 0) return [];
 
   const valid = [];
@@ -292,7 +292,11 @@ export function singleViewSequence(sightings, { asOfUs }) {
     return candidates[0];
   }
 
-  let currentPick = pickStart(allIntervals);
+  const eligible = startCameraIds === null ? null : new Set(startCameraIds);
+  const startCandidates = eligible === null ? allIntervals : allIntervals.filter(x => eligible.has(x.camera_id));
+  if (startCandidates.length === 0) return [];
+
+  const currentPick = pickStart(startCandidates);
   let curCam = currentPick.camera_id;
   let curStart = currentPick.a;
   let curEnd = currentPick.b;

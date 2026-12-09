@@ -1,0 +1,33 @@
+{
+  "issue": 962,
+  "source_issue_comment": "https://github.com/Polalalabear/amidst/issues/962#issuecomment-7438731849",
+  "cases": [
+    {"id":"N1","frozen_case":"N1","intent_issue":"NEGATION"},
+    {"id":"N2","frozen_case":"N2","intent_issue":"MULTIPLE_COLORS"},
+    {"id":"N3","frozen_case":"N3"},
+    {"id":"N4","frozen_case":"N4","intent_issue":"UNKNOWN_LOCATION"},
+    {"id":"N5","frozen_case":"N5","intent_issue":"OUTSIDE_RECORDING"},
+    {"id":"N6","frozen_case":"N6","intent_issue":"PARTIAL_RECORDING",
+      "comparison":{"label":"EXPLICIT_INTERSECTION","kind":"search","class_label":"person","window_us":[45000000,50000000]}},
+    {"id":"N7","frozen_case":"N7","intent_issue":"INVALID_TIME"},
+    {"id":"A3","frozen_case":"A3"},
+    {"id":"A4","frozen_case":"A4","intent_issue":"UNKNOWN_LOCATION"},
+    {"id":"B3","frozen_case":"B3"},
+    {"id":"X1","run":"B4-1","text":"追蹤紅衣的人 從 OUT_W 0:00 到 0:10","intent_issue":"TRACK_LOCATION",
+      "comparison":{"label":"EXPLICIT_REGION_REQUEST","kind":"track","class_label":"person","color":"red","region_ids":["OUT_W"],"window_us":[0,10000000]}},
+    {"id":"X2","run":"A4-1","text":"追蹤紅衣的人 從 CORR_W 0:00 到 0:40","intent_issue":"TRACK_LOCATION",
+      "comparison":{"label":"EXPLICIT_REGION_REQUEST","kind":"track","class_label":"person","color":"red","region_ids":["CORR_W"],"window_us":[0,40000000]}},
+    {"id":"X3","run":"B4-1","text":"找紅色的車 0:00 到 0:10","intent_issue":"COLOR_ON_NONPERSON",
+      "comparison":{"label":"EXPLICIT_COLOR_REQUEST","kind":"search","class_label":"car","color":"red","window_us":[0,10000000]}},
+    {"id":"X4","run":"B4-1","text":"追蹤車 0:00 到 0:05","intent_issue":"TRACK_NONPERSON",
+      "comparison":{"label":"EXPLICIT_CLASS_REQUEST","kind":"track","class_label":"car","window_us":[0,5000000]}},
+    {"id":"X5","run":"B4-1","text":"找樹 0:00 到 0:10","intent_issue":"UNKNOWN_CLASS",
+      "comparison":{"label":"EXPLICIT_CLASS_REQUEST","kind":"search","class_label":"tree","window_us":[0,10000000]}},
+    {"id":"X6","run":"B4-1","text":"找紅衣的人 0:30 到 0:10","intent_issue":"INVALID_TIME"},
+    {"id":"X7","run":"B4-1","text":"找紅衣的人 0:10","intent_issue":"INCOMPLETE_TIME"},
+    {"id":"X8","run":"B4-1","text":"找紅衣的人 14:10:05"},
+    {"id":"X9","run":"A4-1","text":"查找 OUT_W"},
+    {"id":"X10","run":"B4-1","text":"追蹤紅衣的人 從 R101 0:00 到 0:42","intent_issue":"TRACK_LOCATION",
+      "comparison":{"label":"EXPLICIT_REGION_REQUEST","kind":"track","class_label":"person","color":"red","region_ids":["R101"],"window_us":[0,42000000]}}
+  ]
+}
