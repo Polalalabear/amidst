@@ -5,28 +5,26 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Amidst 演講者控制台（離線）</title>
 <link rel="stylesheet" href="presenter.css">
+<link rel="stylesheet" href="presenter-topbar.css">
 </head>
 <body>
 <header>
   <div class="timer-group">
-    <div class="clock-stack">
-      <div id="clock-remain">12:00</div>
-      <div id="clock-elapsed">已講 00:00</div>
-    </div>
+    <div id="clock-remain">12:00</div>
+    <div id="clock-elapsed" hidden>已講 00:00</div>
     <div class="timer-actions">
       <button class="sm teal" id="t-toggle" type="button">開始</button>
-      <button class="sm" id="t-reset" type="button">重設</button>
+      <button class="sm" id="t-reset" type="button" title="碼錶歸零">重設</button>
     </div>
     <div class="pace-box">
       <div id="pace-badge">待開始</div>
-      <div id="pace-guide">目標 11:15（總長 12:00）</div>
+      <div id="pace-guide" hidden></div>
     </div>
   </div>
 
-  <section id="pace-timeline" aria-labelledby="pace-heading">
+  <section id="pace-timeline" aria-labelledby="pace-heading" title="從開始計時，請在標示時間前完成">
     <div class="checkpoint-heading">
-      <strong id="pace-heading">時間檢查點</strong>
-      <span>從開始計時，請在標示時間前完成</span>
+      <strong id="pace-heading">檢查點</strong>
       <span id="checkpoint-countdown"></span>
       <span id="checkpoint-goal"></span>
     </div>
@@ -55,6 +53,7 @@
       </div>
       <span class="sep"></span>
       <div class="control-group secondary-controls">
+        <button id="btn-home" type="button" title="回到第一頁封面">回到首頁</button>
         <button id="btn-closing" type="button">返回結語</button>
         <button id="btn-aidx" type="button">附錄目錄</button>
         <button id="btn-back" type="button" disabled>↩ 先前頁</button>

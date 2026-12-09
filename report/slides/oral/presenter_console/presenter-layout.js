@@ -71,6 +71,7 @@
   document.getElementById('checkpoint-start').textContent = formatTime(0, 1);
   document.getElementById('checkpoint-limit').textContent = formatTime(durationSec);
   document.getElementById('checkpoint-goal').textContent = `目標 ${formatTime(targetSec)}`;
+  document.getElementById('checkpoint-goal').title = `目標講完時間 ${formatTime(targetSec)}，上限 ${formatTime(durationSec)}`;
   timeline.style.setProperty('--checkpoint-target', percentage(targetSec));
 
   const marks = [...checkpoints].sort((a, b) => a.elapsedSec - b.elapsedSec).map(checkpoint => {
@@ -85,7 +86,8 @@
 
     const caption = document.createElement('span');
     caption.className = 'checkpoint-label';
-    caption.textContent = `${slideId} ${action}｜${formatTime(elapsedSec)}`;
+    caption.textContent = `${slideId} ${formatTime(elapsedSec, 1)}`;
+    marker.title = `${slideId} ${action}，${formatTime(elapsedSec)} 前`;
     marker.append(caption);
     list.append(marker);
     return { slideId, elapsedSec, marker };
@@ -102,7 +104,7 @@
       mark.marker.classList.toggle('is-past', mark.elapsedSec <= elapsed);
       mark.marker.classList.toggle('is-next', mark === next);
     }
-    countdown.textContent = next ? `下一個 ${next.slideId} 還有 ${formatTime(next.elapsedSec - elapsed, 1)}` : '';
+    countdown.textContent = next ? `${next.slideId} 還有 ${formatTime(next.elapsedSec - elapsed, 1)}` : '';
   }
 
   new MutationObserver(updateProgress).observe(clockElapsed, { childList: true, characterData: true, subtree: true });

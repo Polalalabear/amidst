@@ -1,0 +1,149 @@
+/* v18.2 top bar: one compact timing strip above the transport row. */
+header {
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 8px 24px;
+  padding: 10px var(--gutter) 9px;
+}
+
+.timer-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-inline-end: 24px;
+}
+
+#clock-remain {
+  min-width: 4.6ch;
+  font-size: clamp(32px, 2.4vw, 40px);
+  letter-spacing: .01em;
+}
+
+.timer-actions {
+  display: flex;
+  gap: 6px;
+}
+
+.timer-actions button {
+  min-width: 52px;
+  min-height: 30px;
+  padding: 0 10px;
+}
+
+.pace-box {
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+}
+
+#pace-badge {
+  padding: 3px 8px;
+  white-space: nowrap;
+  font-size: 12px;
+}
+
+#pace-badge:not(.behind):not(.over) {
+  background: transparent;
+  border-color: var(--line);
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Timeline: heading line, then the track with short labels under each dot. */
+#pace-timeline {
+  min-width: 0;
+}
+
+.checkpoint-heading {
+  gap: 8px;
+  font-size: 12px;
+}
+
+#pace-heading {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+#checkpoint-countdown {
+  padding: 1px 7px;
+  font-size: 12px;
+}
+
+#checkpoint-goal {
+  font-size: 12px;
+}
+
+.checkpoint-ruler {
+  gap: 10px;
+  font-size: 11px;
+}
+
+.checkpoint-track {
+  min-height: 34px;
+  margin-inline: 4px;
+}
+
+.checkpoint-track::before,
+.checkpoint-track::after,
+.checkpoint-target,
+.checkpoint-mark::before {
+  top: 9px;
+}
+
+.checkpoint-label,
+.checkpoint-mark:nth-child(odd) .checkpoint-label {
+  top: 17px;
+  bottom: auto;
+  left: var(--checkpoint-at);
+  width: auto;
+  white-space: nowrap;
+  font-size: 11px;
+  transform: translateX(-50%);
+}
+
+.checkpoint-mark:last-child .checkpoint-label {
+  transform: translateX(-80%);
+}
+
+.controls {
+  padding-block-start: 6px;
+  border-block-start: 1px solid var(--line);
+}
+
+.checkpoint-ruler { align-items: start; }
+#checkpoint-start, #checkpoint-limit { line-height: 18px; }
+
+/* v18.3: larger next-slide preview, previews start at the left, smaller notes, larger notes footer. */
+.left-pane {
+  --next-width: clamp(240px, 30vw, 620px);
+  --preview-height: clamp(220px, min(64vh - 220px, 100cqh - 500px), 470px);
+  align-items: flex-start;
+}
+
+.preview-row {
+  grid-template-columns: minmax(0, 1fr) min(var(--next-width), 38%);
+}
+
+.preview-label.next {
+  font-size: clamp(14px, .95vw, 17px);
+}
+
+.notes-card {
+  --notes-font-size: clamp(18px, 1.12vw, 22px);
+  width: min(100%, var(--preview-height) * 16 / 9 + var(--next-width) + var(--stage-gap));
+}
+
+#code-gloss {
+  max-block-size: min(32%, max(48px, 100% - 69px - 5 * var(--notes-line-height)));
+  font-size: clamp(17px, 1.05vw, 21px);
+  line-height: 1.45;
+}
+
+.notes-card .presenter-followups {
+  max-block-size: min(7rem, 30%);
+}
+
+.notes-card .presenter-followups button {
+  font-size: clamp(17px, 1.05vw, 21px);
+  padding: 4px 6px;
+}

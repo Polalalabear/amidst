@@ -63,25 +63,29 @@
   filterStatus.textContent = '沒有符合的投影片。';
   filterStatus.hidden = true;
   document.getElementById('slide-navigator').prepend(filterStatus);
-  filterInput.placeholder = '搜尋頁碼、正文或講稿';
+  const defPanel = document.createElement('section');
+  defPanel.className = 'presenter-defs';
+  defPanel.setAttribute('aria-label', '符號與代號定義');
+  defPanel.setAttribute('aria-live', 'polite');
+  defPanel.hidden = true;
+  document.getElementById('slide-navigator').prepend(defPanel);
+  filterInput.placeholder = '頁碼、內容或變數';
   filterInput.setAttribute('aria-label', '搜尋投影片頁碼、標題、正文、代號或講稿');
-  filterInput.title = '按 / 聚焦，Enter 跳至第一筆結果';
+  filterInput.title = '按 / 聚焦，Enter 跳至第一筆結果；可搜變數，例如 tau、p*、IoU';
 
   // Keep the time markers proportional, with checkpoint labels in a wrapping row.
   const consoleStyle = document.createElement('style');
   consoleStyle.textContent = `
     .presenter-search-status { margin: 14px 9px; color: var(--muted); font-size: 13px; }
-    #pace-timeline .checkpoint-ruler { align-items: start; }
-    #pace-timeline .checkpoint-track { min-height: 21px; padding-block-start: 22px; }
-    #pace-timeline .checkpoint-track::before,
-    #pace-timeline .checkpoint-track::after,
-    #pace-timeline .checkpoint-target,
-    #pace-timeline .checkpoint-mark::before { top: 9px; }
-    #checkpoint-marks { display: flex; flex-wrap: wrap; gap: 4px 14px; }
-    #pace-timeline .checkpoint-mark { position: static; max-width: 100%; }
-    #pace-timeline .checkpoint-label {
-      position: static; width: auto; transform: none; text-align: start; overflow-wrap: anywhere;
+    .presenter-defs { margin: 6px 9px 12px; display: grid; gap: 8px; }
+    .presenter-defs .def-card {
+      padding: 10px 12px; border: 1px solid var(--accent-line); border-radius: 8px;
+      background: var(--accent-soft); color: var(--text); font-size: 15px; line-height: 1.5;
     }
+    .presenter-defs .def-card.exact { border-color: var(--accent); }
+    .presenter-defs .def-term { color: var(--accent); font-size: 18px; font-weight: 750; margin-inline-end: 6px; }
+    .presenter-defs .def-pages { display: flex; flex-wrap: wrap; gap: 4px; margin-block-start: 6px; color: var(--muted); font-size: 12px; align-items: center; }
+    .presenter-defs .def-pages button { min-height: 22px; padding: 0 6px; font-size: 12px; }
     .presenter-followups {
       flex: none; max-block-size: min(4.7rem, 24%); overflow: auto;
       border-block-start: 1px solid var(--line); padding: 5px 12px;
@@ -400,6 +404,7 @@ ${styleTags}
   document.getElementById('btn-video').onclick = () => send({ type: 'cmd', cmd: 'videoToggle' });
   document.getElementById('btn-replay').onclick = () => send({ type: 'cmd', cmd: 'videoReplay' });
   document.getElementById('btn-still').onclick = () => send({ type: 'cmd', cmd: 'videoStill' });
+  document.getElementById('btn-home').onclick = () => send({ type: 'cmd', cmd: 'home' });
   document.getElementById('btn-closing').onclick = () => send({ type: 'cmd', cmd: 'closing' });
   document.getElementById('btn-aidx').onclick = () => send({ type: 'cmd', cmd: 'aidx' });
   document.getElementById('btn-back').onclick = () => send({ type: 'cmd', cmd: 'back' });
@@ -416,11 +421,80 @@ ${styleTags}
     for (const excluded of template.content.querySelectorAll('script, style')) excluded.remove();
     const glossary = window.AMIDST_CODE_GLOSS?.[slide.id] ?? [];
     const notes = window.AMIDST_PRIVATE_NOTES?.[slide.id] ?? '';
-    const searchFields = [slide.id, slide.title, template.content.textContent, notes, ...glossary.flat()];
+    const searchFields = [slide.id, slide.title, template.content.textContent, notes, ...glossary.flat(2)];
     return { ...slide, notes, searchFields: searchFields.map(normalizeSearch) };
   }
 
+  // Symbol lookup: a query that names a variable or code shows its definition first.
+  function normalizeSymbol(value) {
+    return normalizeSearch(String(value)).replace(/[_{}\\]/g, '');
+  }
+  let symbolIndex = null;
+  function buildSymbolIndex() {
+    const byKey = new Map();
+    const glossary = window.AMIDST_CODE_GLOSS || {};
+    for (const slide of slides) {
+      for (const [term, definition, aliases = []] of glossary[slide.id] ?? []) {
+        const key = `${term}\u0000${definition}`;
+        let entry = byKey.get(key);
+        if (!entry) {
+          entry = { term, definition, keys: [term, ...aliases].map(normalizeSymbol).filter(Boolean), slides: [] };
+          byKey.set(key, entry);
+        }
+        entry.slides.push(slide);
+      }
+    }
+    symbolIndex = [...byKey.values()];
+  }
+  function lookupSymbols(rawQuery) {
+    const query = normalizeSymbol(rawQuery);
+    if (!query || !slides.length) return [];
+    if (!symbolIndex) buildSymbolIndex();
+    const hits = [];
+    for (const entry of symbolIndex) {
+      let rank = Infinity;
+      for (const key of entry.keys) {
+        if (key === query) rank = Math.min(rank, 0);
+        else if (query.length >= 2 && key.startsWith(query)) rank = Math.min(rank, 1);
+        else if (query.length >= 2 && key.includes(query)) rank = Math.min(rank, 2);
+      }
+      if (rank < Infinity) hits.push({ ...entry, rank });
+    }
+    hits.sort((a, b) => a.rank - b.rank || a.term.length - b.term.length);
+    return hits.slice(0, 6);
+  }
+  function renderDefinitions(rawQuery) {
+    const hits = lookupSymbols(rawQuery);
+    defPanel.replaceChildren();
+    for (const hit of hits) {
+      const card = document.createElement('div');
+      card.className = `def-card${hit.rank === 0 ? ' exact' : ''}`;
+      const term = document.createElement('span');
+      term.className = 'def-term';
+      term.textContent = hit.term;
+      const text = document.createElement('span');
+      text.textContent = `＝${hit.definition}`;
+      const pages = document.createElement('div');
+      pages.className = 'def-pages';
+      pages.append('出現於');
+      for (const slide of hit.slides) {
+        const go = document.createElement('button');
+        go.type = 'button';
+        go.className = 'sm';
+        go.textContent = slide.id;
+        go.title = slide.title || slide.id;
+        go.addEventListener('click', () => send({ type: 'go', idx: slide.idx }));
+        pages.append(go);
+      }
+      card.append(term, text, pages);
+      defPanel.append(card);
+    }
+    defPanel.hidden = !hits.length;
+    return hits.length > 0;
+  }
+
   function applyFilter() {
+    const hasDefinitions = renderDefinitions(filterInput.value);
     const query = normalizeSearch(filterInput.value);
     let hasMatches = false;
     for (const button of document.querySelectorAll('.thumb-btn')) {
@@ -430,7 +504,7 @@ ${styleTags}
       button.classList.toggle('hidden', !matches);
       hasMatches ||= matches;
     }
-    filterStatus.hidden = !query || hasMatches;
+    filterStatus.hidden = !query || hasMatches || hasDefinitions;
   }
   filterInput.addEventListener('input', applyFilter);
   filterInput.addEventListener('keydown', e => {
@@ -485,6 +559,7 @@ ${styleTags}
         updateUI();
       } else {
         slides = incomingSlides.map(indexSlide);
+        symbolIndex = null;
         lastCurId = '';
         lastNextIdx = -999;
         renderGrid();

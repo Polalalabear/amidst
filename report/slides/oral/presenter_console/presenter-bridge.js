@@ -16,9 +16,9 @@
       closingId: null,             // auto-detected as last non-appendix slide
       appendixIndexId: 'AIDX',
       checkpoints: [
-        { slideId: 'S06', label: '離 S06', elapsedSec: 202 },
-        { slideId: 'S17', label: '進 S17', elapsedSec: 447 },
-        { slideId: 'S20', label: '進 S20', elapsedSec: 601 },
+        { slideId: 'S14', label: '進 研究結果', elapsedSec: 450 },
+        { slideId: 'S17', label: '進 DEMO', elapsedSec: 540 },
+        { slideId: 'S19', label: '進 結語', elapsedSec: 663 },
       ],
       notes: {},                   // optional { S01: "...", ... }
     },
@@ -254,6 +254,7 @@
       case 'prev': sendKey('ArrowLeft'); break;
       case 'anim': sendKey('a'); break;
       case 'black': sendKey('b'); break;
+      case 'home': jumpToIdx(0); break;
       case 'closing': jumpToIdx(closingIdx); break;
       case 'aidx': if (appendixIdx >= 0) jumpToIdx(appendixIdx); else sendKey('g'); break;
       case 'back':
