@@ -30,7 +30,7 @@ DT_GRAPH = ROOT / 'configs/q1q5/graphs/r004/camera_graph_v3_1.json'
 N6_REPORTS = ROOT / 'report/tracker/data/n6'
 OUT = ROOT / 'report/tracker/data/dt-softprior-pilot'
 DOC = ROOT / 'docs/evaluation/TRACKER_DT_SOFTPRIOR_PILOT_20261205.md'
-RUN_COMMAND = 'PYTHONPATH=src /Users/polalabear/amidst/.venv/bin/python scripts/evaluation/tracker_dt_softprior_pilot.py'
+RUN_COMMAND = 'PYTHONPATH=src .venv/bin/python scripts/evaluation/tracker_dt_softprior_pilot.py'
 
 BADGE_ROI = (0.18, 0.32)
 MAX_SPEED_MPS = 2.5

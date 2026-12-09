@@ -69,7 +69,7 @@ v3.1 有向鏡頭圖只提供連通權重。可同鏡或直接相連的配對為
 執行費用 0 USD，沿用既有的 LOCAL N5 回答與 N6 re-ID 分數。E3 的 16 段重建 GT 已通過原 F4 逐段 B1 評分核對，E6 的 12 段沿用原 GT，整組 `gt_pinned_to_e8_r1: false`。ROI、加權常數與顯示門檻的結果均來自同一批 28 段，未量測未見過的場景。
 
 ```bash
-PYTHONPATH=src /Users/polalabear/amidst/.venv/bin/python scripts/evaluation/tracker_dt_softprior_pilot.py
+PYTHONPATH=src .venv/bin/python scripts/evaluation/tracker_dt_softprior_pilot.py
 ```
 
 | 證據 | SHA-256 |
