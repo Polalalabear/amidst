@@ -5,7 +5,7 @@ and low-confidence blind interval estimation.
 """
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping, Sequence, Set
 from copy import deepcopy
 from datetime import datetime
 import math
@@ -328,7 +328,9 @@ def intersect_hits(location: Mapping[str, Sequence[Mapping]], objects: Mapping[s
     return result
 
 
-def single_view_sequence(sightings: Sequence[Mapping], *, as_of_us: int) -> list[dict]:
+def single_view_sequence(
+    sightings: Sequence[Mapping], *, as_of_us: int, start_camera_ids: Set[str] | None = None,
+) -> list[dict]:
     """Pure function generating deterministic single-view camera cuts per §3.5."""
     by_camera: dict[str, list[list[int]]] = {}
     for s in sightings:
@@ -349,7 +351,10 @@ def single_view_sequence(sightings: Sequence[Mapping], *, as_of_us: int) -> list
                 merged.append([a, b])
         valid.extend({'camera_id': camera_id, 'range_us': pair} for pair in merged)
 
-    if not valid:
+    start_candidates = valid if start_camera_ids is None else [
+        s for s in valid if s['camera_id'] in start_camera_ids
+    ]
+    if not start_candidates:
         return []
 
     def rule2_key(item: Mapping) -> tuple[int, int, str]:
@@ -359,7 +364,7 @@ def single_view_sequence(sightings: Sequence[Mapping], *, as_of_us: int) -> list
         return (-item['range_us'][1], str(item['camera_id']))
 
     segments: list[dict] = []
-    chosen = min(valid, key=rule2_key)
+    chosen = min(start_candidates, key=rule2_key)
     curr_cam = chosen['camera_id']
     t_start = chosen['range_us'][0]
     t = chosen['range_us'][1]
@@ -696,12 +701,13 @@ def execute_core_search(
                 'basis': info['basis'],
             })
     elif loc_result is not None:
+        hit_wall_range = [clock_mapping.source_to_wall(us) for us in src_range]
         for cid in sorted(loc_result['hits']):
             hits.append({
                 'camera_id': cid,
                 'target_observed': False,
                 'source_range_us': src_range,
-                'wall_range': list(norm_req['time']['wall_range']),
+                'wall_range': list(hit_wall_range),
                 'segments': [],
                 'basis': loc_result['hits'][cid],
             })
@@ -1106,13 +1112,14 @@ def execute_core_track(
             'INDEX_NOT_AVAILABLE', 'PARAMETERS_NOT_APPROVED', 'PARAMETER_GRID_MISMATCH'})
     reasons.extend(blocking)
 
+    start_camera_ids = None
     if norm_req['region_ids']:
         loc_res = location_hits(b.graphs.camera, norm_req['region_ids'], run_camera_ids=catalog.get('camera_ids')) if b.graphs else {'hits': {}}
         if b.graphs is None:
             blocking.append('GRAPH_NOT_AVAILABLE')
             reasons.append('GRAPH_NOT_AVAILABLE')
-        start_cams = set(loc_res['hits'].keys())
-        eligible = [s for s in all_sightings if s['camera_id'] in start_cams]
+        start_camera_ids = set(loc_res['hits'])
+        eligible = [s for s in all_sightings if s['camera_id'] in start_camera_ids]
         if eligible:
             first_t = min(s['range_us'][0] for s in eligible)
             all_sightings = [s for s in all_sightings if s['range_us'][0] >= first_t]
@@ -1121,7 +1128,9 @@ def execute_core_track(
 
     all_sightings.sort(key=lambda s: (s['range_us'][0], s['camera_id'], s['track_ref']))
 
-    single_view = single_view_sequence(deepcopy(all_sightings), as_of_us=as_of_us)
+    single_view = single_view_sequence(
+        deepcopy(all_sightings), as_of_us=as_of_us, start_camera_ids=start_camera_ids,
+    )
 
     cams_seen = {s['camera_id'] for s in all_sightings}
     multi_view = []

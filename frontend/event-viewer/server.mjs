@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// 唯讀多鏡頭播放頁的本機 server。用法：
-//   node frontend/event-viewer/server.mjs --root <safe 根目錄> [--root-8cam <8 鏡頭 bundle/safe>] [--port 8765]
+// 唯讀多鏡頭播放頁的本機 server。使用 --help 查看來源根目錄選項。
 // 只綁 127.0.0.1，只服務白名單內的靜態檔與 safe PNG。
 import http from 'node:http';
 import { promises as fs } from 'node:fs';
@@ -10,6 +9,7 @@ import { RUNS, FPS } from './runs.mjs';
 import { parseMediaPath, loadVerifiedFrame, validateRun, rootKeyOf, CODE_UNAVAILABLE } from './guard.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
+const USAGE = '用法：node frontend/event-viewer/server.mjs [--root <舊 CX-7 根目錄>] [--root-8cam <8 鏡頭 bundle/safe>] [--port 8765]（至少提供一個來源根目錄）';
 const STATIC = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/app.mjs', ['app.mjs', 'text/javascript; charset=utf-8']],
@@ -75,19 +75,24 @@ export async function createServer(rootsArg) {
 }
 
 function parseArgs(argv) {
-  const out = { port: 8765, root: null, root8: null };
+  const out = { port: 8765, root: null, root8: null, help: false };
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === '--root') out.root = argv[++i];
     else if (argv[i] === '--root-8cam') out.root8 = argv[++i];
     else if (argv[i] === '--port') out.port = Number(argv[++i]);
+    else if (argv[i] === '--help') out.help = true;
   }
   return out;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const { root, root8, port } = parseArgs(process.argv.slice(2));
+  const { root, root8, port, help } = parseArgs(process.argv.slice(2));
+  if (help) {
+    console.log(USAGE);
+    process.exit(0);
+  }
   if ((!root && !root8) || !Number.isInteger(port)) {
-    console.error('用法：node frontend/event-viewer/server.mjs --root <safe 根目錄> [--root-8cam <8 鏡頭 bundle/safe>] [--port 8765]');
+    console.error(USAGE);
     process.exit(2);
   }
   const t0 = Date.now();

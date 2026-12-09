@@ -1,4 +1,5 @@
 """Owned demo paths and runtime boundary. Manifests are versioned in the repository."""
+import argparse
 import hashlib
 import json
 import os
@@ -10,6 +11,34 @@ from amidst.paths import demo_owned_root  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 MIN_FREE = 8 * 1024**3
+DEMO_PORT = 8785
+
+
+class _ServeArgumentParser(argparse.ArgumentParser):
+    def parse_args(self, args=None, namespace=None):
+        parsed = super().parse_args(args, namespace)
+        if parsed.research_evidence is not None and parsed.root_8cam is None:
+            self.error('research replay requires the explicit A4/B4 source')
+        return parsed
+
+
+def serve_argument_parser(*, prog=None, description=None):
+    parser = _ServeArgumentParser(prog=prog, description=description)
+    parser.add_argument('--config', type=Path)
+    parser.add_argument('--port', type=int, default=DEMO_PORT)
+    parser.add_argument('--root-8cam', type=Path, help='Existing #529 safe bundle for A4-1/B4-1-8CAM')
+    parser.add_argument('--auto-root-8cam', type=Path, help='Optional launcher-discovered A4-1/B4-1-8CAM bundle')
+    parser.add_argument('--research-evidence', type=Path, help='Opt-in E6-S03 recorded replay evidence root')
+    return parser
+
+
+def dependency_argument_parser(*, prog=None, description=None):
+    parser = argparse.ArgumentParser(prog=prog, description=description)
+    parser.add_argument('--config', type=Path)
+    parser.add_argument('--output', type=Path)
+    parser.add_argument('--smoke', action='store_true')
+    parser.add_argument('--root-8cam', type=Path)
+    return parser
 
 
 def owned_path(root, relative):
