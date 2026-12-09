@@ -259,9 +259,9 @@
   },
   "figures": {
     "png": "report/figures/fig_before_after_integrated_v2.png",
-    "png_sha256": "8cd47f95f13606d896c42ec6a19333bd5a0698404b091e2c3306a139f662e2a3",
+    "png_sha256": "0c95b406c3478177256db63e5d196929ee9e752c8ddbd9b1cd2ac60123f01ed3",
     "svg": "report/figures/fig_before_after_integrated_v2.svg",
-    "svg_sha256": "c1081928868bf0f0af4899cb0f0b71c0ee4054ed626da49c28a64c3e587312d2"
+    "svg_sha256": "c667fc76378a65ff6c76c1346eadd9b7ae96f733e6e2ffa8cdce91c0577b1dd4"
   },
   "gt_pinned_to_e8_r1": false,
   "identity": "UNCONFIRMED",

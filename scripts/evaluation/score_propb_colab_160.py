@@ -14,10 +14,6 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'src'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-import tracker_n1 as N  # noqa: E402
-import tracker_n6_eval as E6  # noqa: E402
-import tracker_stage0 as T  # noqa: E402
-
 SCHEMA = 'amidst.propb-colab-160-eval.v1'
 EVIDENCE = ROOT / 'local/evidence'
 PACK = EVIDENCE / 'e8-pack-20261128/pack'
@@ -136,6 +132,10 @@ def score_recs(recs: list[dict], labels: dict[str, str], usd_per_100: float) -> 
 
 
 def main() -> None:
+    import tracker_n1 as N
+    import tracker_n6_eval as E6
+    import tracker_stage0 as T
+
     S = T.load_scorer()
     pack = N.Pack(PACK)
     scoring_inp = T.load_inputs(pack, json.loads(MAC_INDEX.read_text('utf-8')), [E6_GT, E3_GT])
@@ -205,8 +205,8 @@ def main() -> None:
         '',
         '## 1. 160 對同題看圖正面對照表（全部讀取完全相同之 160 張合成裁切圖）',
         '',
-        '| 模型 | 執行環境 | 有效數 | 延遲 p50 / p95 (s) | 作答率 | 有作答準確率 | AUC (T vs A) | AUC (T vs B) | 非目標誤判 SAME 率 | 每百對費用 |',
-        '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
+        '| 模型 | 執行環境 | 有效數 | 延遲 p50 / p95 (s) | 作答率 | 有作答準確率 (`accuracy_decided`) | 有效全題準確率 (`accuracy_all_valid`) | AUC (T vs A) | AUC (T vs B) | 非目標誤判 SAME 率 (`nonT_same_false_pos_rate`) | 每百對費用 |',
+        '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |',
     ]
     rows_meta = [
         ('OpenAI `gpt-6.1-terra` (N5 `high`, 2×)', 'OpenAI Cloud', n5_ref),
@@ -220,9 +220,17 @@ def main() -> None:
         doc_lines.append(
             f"| {label} | {env} | {m['n_valid']}/160 | {m['latency_p50_s']:.2f} / {m['latency_p95_s']:.2f} | "
             f"{m['answer_rate']*100:.1f}% | {m['accuracy_decided']*100:.1f}% | "
+            f"{m['accuracy_all_valid']*100:.1f}% | "
             f"**{m['auc_T_vs_A']:.4f}** | **{m['auc_T_vs_B']:.4f}** | {fp} | {cost} |"
         )
     doc_lines.extend([
+        '',
+        '### 指標分母定義（對應 `scripts/evaluation/score_propb_colab_160.py` `score_recs`）',
+        '',
+        '- **`accuracy_all_valid`（有效全題準確率）**：分母為有效回傳筆數 `n_valid`（排除冷啟動 timeout，含 `CANNOT_TELL`／棄權且未決題不計答對）。`qwen2.5vl:7b-q4_K_M` 有 2 筆冷啟動 timeout（`E|E3-A1|115|1`、`E|E3-A1|120|2`），故分母為 **158**（127/158 = 80.38%；若以全部 160 題為分母則為 127/160 = 79.38%）；其餘三組分母皆為 **160**（Vega-U 120/160 = 75.00%，OpenAI N5 113/160 = 70.63%，OpenAI PropB 77/160 = 48.13%）。',
+        '- **`accuracy_decided`（有作答準確率）**：分母為有效回傳中給出明確 `SAME`／`DIFFERENT` 之題數 `decided`（排除 timeout 與 `CANNOT_TELL`／棄權）。`qwen2.5vl:7b-q4_K_M` 於 158 筆有效回傳中有 1 筆 `CANNOT_TELL`，故分母為 **157**（127/157 = 80.89%）；Vega-U 為 **160**（120/160 = 75.00%）；OpenAI N5 為 **137**（113/137 = 82.48%）；OpenAI PropB 為 **93**（77/93 = 82.80%）。',
+        '- **`nonT_same_false_pos_rate`（非目標誤判 `SAME` 率）**：分母為有效回傳中真值標籤非目標（`label != \'T\'`）的題數 `non_t`。160 題共含 120 筆 `T` 與 40 筆非 `T`；Qwen 之 2 筆冷啟動 timeout 皆落於 `T`，故 Qwen 與 Vega 之有效非目標分母皆為 **40**（Qwen 19/40 = 47.5%，Vega 40/40 = 100.0%）。',
+        '- **`answer_rate`（作答率）**：分母為 `n_valid`（Qwen 157/158 = 99.4%；其餘三組分母皆為 160）。',
         '',
         '## 2. 已提交至 GitHub 之 Colab 測試檔與輸出紀錄',
         '',

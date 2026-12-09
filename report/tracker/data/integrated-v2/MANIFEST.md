@@ -2,9 +2,9 @@
 
 | 產物 | 位元組 | SHA-256 |
 | --- | ---: | --- |
-| `report/tracker/data/integrated-v2/summary.json` | 6945 | `e8833c0d2d8d7c5e5511b1b2320d64c61a8e3ab81bb03dedcba059bcf2f59c34` |
-| `docs/evaluation/TRACKER_INTEGRATED_V2_20261205.md` | 3656 | `132f7ddccfa811cc5f67169231ced604d2b508004b3a7a0b5660dbc466f00eec` |
-| `report/figures/fig_before_after_integrated_v2.svg` | 164218 | `c1081928868bf0f0af4899cb0f0b71c0ee4054ed626da49c28a64c3e587312d2` |
-| `report/figures/fig_before_after_integrated_v2.png` | 205987 | `8cd47f95f13606d896c42ec6a19333bd5a0698404b091e2c3306a139f662e2a3` |
+| `report/tracker/data/integrated-v2/summary.json` | 6945 | `65ba2f101e6eb749b0d5c8190510b0cb462f911301e06e42ed21d963bf5c0ff6` |
+| `docs/evaluation/TRACKER_INTEGRATED_V2_20261205.md` | 4023 | `94c6c7c06d529fcb94b597ca485b7e20b46fcab68ee9a2b3bb9e069287ffad5e` |
+| `report/figures/fig_before_after_integrated_v2.svg` | 124610 | `c667fc76378a65ff6c76c1346eadd9b7ae96f733e6e2ffa8cdce91c0577b1dd4` |
+| `report/figures/fig_before_after_integrated_v2.png` | 243500 | `0c95b406c3478177256db63e5d196929ee9e752c8ddbd9b1cd2ac60123f01ed3` |
 
 全程 0 USD；GT 僅於評分階段讀取；身分一律 `UNCONFIRMED`。

@@ -2,13 +2,14 @@
 
 > 範圍與聲明：本實驗全數為 **0 USD** 離線重播（沿用凍結 28 段偵測包、N5 回答快取與 #928 Proposal B 實測 2.05 s 延遲縮放係數 `0.2645×`），E3 16 段採重建 GT（`gt_pinned_to_e8_r1: false`），GT 嚴格僅在評分端使用，不改動任何 SHA 鎖定腳本與 8785 demo。身分一律 `UNCONFIRMED`，實體可通行性 `UNKNOWN`。
 
-## 結論（五句）
+## 結論（六句）
 
 1. **即時時序回放（`V2_online_tau0.2`）的四項離線門檻點估計均通過**。跟對率 **79.03%**（B1 75.34%）、盲區誤鎖 **17.35%**（B1 36.44%）、全片錯鎖 **9.63%**（B1 17.53%），失聯 **13.61%**（B1 12.70%）。相對 B1 的跟對差與合計錯鎖差 95% 區間均含零。
 2. **固定延遲 5 秒、τ＝0.5（`V2_lag5s_tau0.5`）的 C3 未過**。跟對率 **72.13%**，低於 C3 門檻 **73.34%**。盲區誤鎖 **14.49%**，全片錯鎖 **8.37%**（B1 17.53%）。
 3. **固定延遲 10 秒、τ＝0.2（`V2_lag10s_tau0.2`）**。跟對率 **78.37%**、盲區誤鎖 **18.16%**、全片錯鎖 **10.20%**、失聯 **13.78%**。使用相同 N5 快取與縮放到達時間。
 4. **23.5 分鐘 API 費用試算**。原 N5 為 **USD 3.409**，依 Proposal B 單價與回放詢問數估算為 **USD 0.744**，再按 #925 去重比例試算為 **USD 0.275**。本次回放支出 USD 0。
 5. **百分比分母**。可見時間 1,090.0 秒，盲區 321.6 秒，全片 1,411.6 秒。
+6. **實答界線聲明**。28 段 Integrated v2 回放全部使用 N5 舊答套 `0.2645×` 延遲縮放（**0 筆 PropB 實答**）；160 對 Colab L4（[PROPB_COLAB_160_HEAD_TO_HEAD_20261205.md](PROPB_COLAB_160_HEAD_TO_HEAD_20261205.md)）是另外的實答測試，兩者不可合併解讀。
 
 ## 1. 過去 vs 最新整合版（Integrated v2）統一 28 段基準對照表
 
@@ -27,10 +28,10 @@
 
 > 本次門檻程式只評 C1、C3、C4、C5。C2（同色混淆）未評分。JSON 的歷史欄名 `passes_c1_c5` 指上述四項。
 
-> 括號內的 * 費用依 #925 的 Tracklet 詢問去重比例（−63.05%）估算。若引用已封存的早期圖表，左欄 v2 標籤仍顯示 USD 0.78／0.29。費用以本表及摘要 JSON 為準。
+> 括號內的 * 費用依 #925 的 Tracklet 詢問去重比例（−63.05%）估算。前後比較主圖（`fig_before_after_integrated_v2.{svg,png}`）已依 `summary.json` 重產，左欄 v2 費用標籤已修正為 USD 0.744／USD 0.275*，與本表及摘要 JSON 一致。
 
 ## 2. 產物與雜湊
 
-- `report/tracker/data/integrated-v2/summary.json` SHA-256: `e8833c0d2d8d7c5e5511b1b2320d64c61a8e3ab81bb03dedcba059bcf2f59c34`
+- `report/tracker/data/integrated-v2/summary.json` SHA-256: `65ba2f101e6eb749b0d5c8190510b0cb462f911301e06e42ed21d963bf5c0ff6`
 - 前後比較主圖：`report/figures/fig_before_after_integrated_v2.svg`、`report/figures/fig_before_after_integrated_v2.png`
 - 詳見 [MANIFEST.md](../../report/tracker/data/integrated-v2/MANIFEST.md)。
