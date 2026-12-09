@@ -2,7 +2,7 @@
 
 2026-12-05 整合快照。從 [#93 任務板](https://github.com/Polalalabear/amidst/issues/93) 與 main `ecf6caf1`（#908）核對。研究、部署與正式驗收各有自己的證據。此處串接來源與目前的驗收缺口，後續狀態以各 issue、PR 與權威 pin 為準。
 
-口試維護者可使用 [12 分鐘逐頁修訂稿](ORAL_DEFENSE_REVISION_20261205.md)，其中有 #918 原頁對照、可直接套用的正篇與附錄，以及 E7／E8、起追和凍結輸入上界的答覆。
+口試維護者請改用 [口試簡報手冊（v19）](../operations/ORAL_PRESENTATION.md) 與 [口試交接](../operations/ORAL_HANDOFF.md)（取代舊 12 分鐘逐頁修訂稿）。
 
 接續修正、研究複核或正式驗收時，開啟 [Q1–Q5 驗收後續交接](Q1Q5_FOLLOW_UP.md)，按責任、前置決策與收據接工。 [12 月 6 日正式 8785 啟用與冒煙](https://github.com/Polalalabear/amidst/issues/998#issuecomment-7452892399)
 
@@ -17,11 +17,11 @@
 | 產品、LIVE 與 Demo（4） | #919 提交時間軸定位修正，#931 的 LIVE `target_color` 獨立模組 41 個聚焦案例通過，紅衣逐 tick 相同，8791 服務尚未接線。#961 交 Q1–Q3 離線題組、回放與部分時窗修正及人工計時工具。D522 已將 #963 與 #919 的受驗組合啟用於正式 8785。真人節時、首正順位及漏查待計時與盲標，真實場域本輪不做。 | [#919](https://github.com/Polalalabear/amidst/pull/919) · [#931](https://github.com/Polalalabear/amidst/pull/931) · [#961](https://github.com/Polalalabear/amidst/pull/961) · [#963](https://github.com/Polalalabear/amidst/pull/963) |
 | 架構、盤點、文件與 CI（5） | 固定 main 盤點列齊 2,945 個路徑，查驗層級見既有 CSV。#974 交 CI 受測版本、E6／E8 離線診斷與 #984 文件摘要提示。#976 交產物隔離、Git 狀態探針和共同帳本回歸，原子保留設計待審。#983 交常設接工頁及 PR 模板。#977 仍有 13 項待複核，本輪零刪移。 | [#921](https://github.com/Polalalabear/amidst/pull/921) · [#944](https://github.com/Polalalabear/amidst/pull/944) · [#954](https://github.com/Polalalabear/amidst/pull/954) · [#974](https://github.com/Polalalabear/amidst/pull/974) · [#976](https://github.com/Polalalabear/amidst/pull/976) |
 
-做簡報先使用[本日優先上版頁](ORAL_DEFENSE_REVISION_20261205.md#本日優先上版頁)。驗收或維護從[盤點的未結案順序](REPOSITORY_AUDIT_20261205.md#未結案項目的優先順序)查原 owner 與現有 PR。 [#983 接工與文件同步](https://github.com/Polalalabear/amidst/issues/983) · [#984 非阻斷提示](https://github.com/Polalalabear/amidst/issues/984) · [#977 清理複核](https://github.com/Polalalabear/amidst/issues/977)
+做簡報先使用[口試簡報手冊](../operations/ORAL_PRESENTATION.md)。驗收或維護從[盤點的未結案順序](REPOSITORY_AUDIT_20261205.md#未結案項目的優先順序)查原 owner 與現有 PR。 [#983 接工與文件同步](https://github.com/Polalalabear/amidst/issues/983) · [#984 非阻斷提示](https://github.com/Polalalabear/amidst/issues/984) · [#977 清理複核](https://github.com/Polalalabear/amidst/issues/977)
 
 [主線整合與工單結案順序](Q1Q5_FOLLOW_UP.md)另列。量測解碼、區域首播及 Q4 回件的合成案例見[盤點續記](REPOSITORY_AUDIT_20261205.md)。三案均未重算下表研究結果。
 
-研究三的四格共同使用 N3-L 和本機 Re-ID。口試時分開說明 Agent 與 DT，Qwen 的兩種配對區間見[口試核對](CLAUDE_SLIDES_START_HERE.md)。評分輸入、分母及凍結結果未變。
+研究三的四格共同使用 N3-L 和本機 Re-ID。口試時分開說明 Agent 與 DT，Qwen 的兩種配對區間見[口試交接](../operations/ORAL_HANDOFF.md)。評分輸入、分母及凍結結果未變。
 
 ## 六項驗收
 
