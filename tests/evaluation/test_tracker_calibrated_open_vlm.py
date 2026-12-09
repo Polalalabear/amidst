@@ -12,6 +12,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts/evaluation"))
 
+import build_full_colab_vlm_pack as PACK_BUILDER  # noqa: E402
 import tracker_calibrated_open_vlm as V  # noqa: E402
 from test_tracker_n3 import CAMS, GRAPH, crossing, run_n1  # noqa: E402
 
@@ -237,3 +238,37 @@ def test_n3l_replay_is_deterministic_and_isolated(monkeypatch, kind, lr_field):
     accepted = next(r for r in log["effective"] if r["t_e"] == 5 and r["members"] == ["CAM_A:D1"])
     assert accepted["lr_temp"] == 2.0
     assert accepted["lr_effective"] == lrs["a"][lr_field]
+
+
+def test_build_full_colab_pack_accepts_exact_ek_counts():
+    pairs = [{"set": "E"}] * 1403 + [{"set": "K"}] * 389
+    assert PACK_BUILDER.validate_pair_counts(pairs) == (1403, 389, 1792)
+
+
+@pytest.mark.parametrize(
+    ("n_e", "n_k", "extra"),
+    [
+        (1402, 389, 0),
+        (1403, 390, 0),
+        (1404, 388, 0),
+        (1403, 389, 1),
+        (1395, 600, 0),
+    ],
+)
+def test_build_full_colab_pack_rejects_mismatched_pair_counts(n_e, n_k, extra):
+    pairs = [{"set": "E"}] * n_e + [{"set": "K"}] * n_k + [{"set": "OTHER"}] * extra
+    with pytest.raises(ValueError, match="Unexpected N5 pair counts"):
+        PACK_BUILDER.validate_pair_counts(pairs)
+
+
+def test_build_full_colab_pack_main_fails_on_wrong_pair_counts(tmp_path, monkeypatch):
+    bad_pairs = tmp_path / "pairs.json"
+    bad_pairs.write_text(
+        json.dumps({"gt_read": False, "pairs": [{"set": "E"}] * 10 + [{"set": "K"}] * 5}),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(PACK_BUILDER, "N5_PAIRS", bad_pairs)
+    monkeypatch.setattr(PACK_BUILDER, "OUT_DIR", tmp_path / "out")
+    with pytest.raises(ValueError, match="Unexpected N5 pair counts"):
+        PACK_BUILDER.main()
+    assert not (tmp_path / "out").exists()
