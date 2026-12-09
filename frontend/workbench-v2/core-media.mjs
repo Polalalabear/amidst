@@ -90,7 +90,7 @@ export function resolveFrameImageSrc({
     label = `OBSERVED · ${timeSec}s`;
   } else if (segmentKind === 'GAP') {
     effectiveCam = lastObservedCameraId ?? 'BLIND_GAP';
-    label = `盲區間隔 · ${timeSec}s`;
+    label = `追蹤中斷 · ${timeSec}s`;
   } else if (segmentKind === 'LOST') {
     effectiveCam = 'LOST';
     label = `目標遺失 · ${timeSec}s`;

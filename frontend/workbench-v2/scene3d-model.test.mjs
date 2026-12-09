@@ -34,6 +34,7 @@ test('no estimate: UNKNOWN, no human/trail, legend says so; active frustum only'
 
 test('blind interval, last observed camera highlight and switch marker', () => {
   const gap = buildScene3dModel({ view: view('GAP', null, 10e6, 'CAM_A'), cameraAsset: asset });
+  assert.equal(gap.stateText, '追蹤中斷');
   assert.equal(gap.cameras.find(c => c.id === 'CAM_A').isGapLast, true);
   assert.deepEqual(gap.blindIntervals, [{ startUs: 8e6, endUs: 13e6, lastCamera: 'CAM_A' }]);
   const sw = buildScene3dModel({ view: view('ON_CAMERA', 'CAM_B', 14e6), cameraAsset: asset });
@@ -92,6 +93,18 @@ test('display_estimate UNKNOWN: each contract reason code gets its own Chinese t
     seen.add(line);
   }
   assert.equal(seen.size, REASONS.length);
+});
+
+test('GAP and a clipped selected observation report independent states', () => {
+  const reason = 'FOOT_TRUNCATED_AT_FRAME_BOTTOM';
+  const model = buildScene3dModel({
+    view: { ...view('GAP', null, 10e6, 'CAM_A'), topdown: unknownView(reason).topdown },
+    cameraAsset: asset,
+    showReasonCodes: false,
+  });
+  assert.equal(model.stateText, '追蹤中斷');
+  assert.equal(model.estimateText, '估計位置 UNKNOWN · 用於本次估計的最新觀測框貼近畫面底邊，無法可靠定位');
+  assert.equal(model.estimate.xy, null);
 });
 
 test('display_estimate UNKNOWN: unknown reason code shown raw, no guessed meaning', () => {

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {stagePlan, trackStateChip} from './ui-model.mjs';
-import {gapLiveNote, lostLiveNote, pendingLiveNote} from './ui-present.mjs';
+import {gapLiveNote, gapNote, lostLiveNote, pendingLiveNote} from './ui-present.mjs';
 import {buildCoreTrackingViewModel} from './core-search-track-model.mjs';
 
 // A4-1 shape after Codex #496: many GAPs and same-camera reacquisitions (SAME_CAMERA_REACQUISITION), then LOST.
@@ -21,7 +21,9 @@ test('D146: ON_CAMERA plays that segment camera and is the only observed state',
 });
 test('D146: every GAP keeps playing the camera the target left, including same-camera reacquisition gaps', () => {
   for (const [s, cam] of [[9.0, 'CAM_EXT_CLEAR'], [9.6, 'CAM_EXT_CLEAR'], [10.4, 'CAM_W1'], [12, 'CAM_W1'], [14.79, 'CAM_W1'], [15.0, 'CAM_W1'], [17, 'CAM_W1']]) { const p = at(s); assert.equal(p.kind, 'GAP', String(s)); assert.equal(p.cam, cam, String(s)); assert.equal(p.observed, false); }
-  assert.equal(gapLiveNote('CAM_W1'), '目標暫時不在畫面中，持續播放 走廊（門廳端） 鏡頭');
+  assert.equal(gapLiveNote('CAM_W1'), '追蹤中斷，持續播放 走廊（門廳端） 鏡頭');
+  assert.equal(gapNote('CAM_W1'), '追蹤中斷 · 來源畫面未取得（上一個鏡頭 走廊（門廳端））');
+  assert.equal(gapNote(null), '追蹤中斷 · 來源畫面未取得');
 });
 test('D146: LOST keeps playing the last camera (to the end of the window too)', () => {
   for (const s of [22.8, 30, 49.9, 50, 60]) { const p = at(s); assert.deepEqual([p.kind, p.cam, p.observed], ['LOST', 'CAM_W2', false], String(s)); }

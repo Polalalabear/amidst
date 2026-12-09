@@ -12,7 +12,7 @@ import {
   multiTiles, manualCandidates, manualSelectionSupported, agentSummaryText,
 } from './ui-model.mjs';
 import {ZOOM_LEVELS, ZOOM_STORAGE_KEY, normalizeZoom, wallColumns} from './ui-zoom-model.mjs';
-import {PLAIN, cameraName, plainState, gapNote, lostNote, pendingNote, gapLiveNote, lostLiveNote, planHeadText, reacquiredText, speedNoteText, techSummary} from './ui-present.mjs';
+import {GAP_TEXT, PLAIN, cameraName, plainState, gapNote, lostNote, pendingNote, gapLiveNote, lostLiveNote, planHeadText, reacquiredText, speedNoteText, techSummary} from './ui-present.mjs';
 import {countsFromSearch, HISTORY_LIMIT} from './admin-overview-model.mjs';
 import {createPhaseStore, progressPercent} from './search-phase-model.mjs';
 import {createCoverShader} from './cover-shader.mjs';
@@ -553,7 +553,7 @@ export function mountUi(ctx) {
   disposers.push(() => { globalThis.removeEventListener?.('pagehide', onPageHide); releasePlan(); });
   function trackView() {
     const s = store.getState();
-    return s.coreTrackResponse ? (s.coreTrackingView ?? buildCoreTrackingViewModel(s.coreTrackResponse, {tUs: s.tUs, playbackMode: s.playbackMode, speed: s.speed, cameraGraph: s.cameraGraph, displayPositions: s.displayPositions, runClockId: s.activeRun?.clock_mapping?.clock_id ?? s.activeRun?.clock_id ?? null})) : null;
+    return s.coreTrackResponse ? (s.coreTrackingView ?? buildCoreTrackingViewModel(s.coreTrackResponse, {tUs: s.tUs, playbackMode: s.playbackMode, speed: s.speed, cameraGraph: s.cameraGraph, displayPositions: s.displayPositions, sourceRun: s.activeRun})) : null;
   }
   function renderCase2() {
     const s = store.getState(), resp = trackStopped ? null : s.coreTrackResponse, view = trackStopped ? null : trackView(), p = phase.getState();
@@ -710,8 +710,7 @@ export function mountUi(ctx) {
     layout.append(main, aside); sCase2.append(layout, bar);
     trackParts.built = true;
   }
-  // D146: continuous playback. The stage always plays a live picture (every camera runs on the one shared clock). While the target is out of
-  // view (GAP / LOST / not yet seen) it keeps playing the camera it was last on, with a plain-language note; only ON_CAMERA is labelled 已觀測.
+  // D146: the source clock continues through GAP and LOST; only ON_CAMERA supports a current selected observation.
   function paintStage() {
     const P = trackParts; if (!P.stage || !P.cur) return;
     const {kind, cam, last, t, cm, clock, chip, observed, prev} = P.cur, sh = P.shown, wallOf = us => wallClockText(cm, us) ?? `${(us / 1e6).toFixed(2)} s`;
@@ -720,8 +719,8 @@ export function mountUi(ctx) {
     P.stage.dataset.live = String(!!cam);
     const loading = !!cam && !sh && !P.failed;
     if (url || loading) P.note.hidden = true;
-    else { P.note.hidden = false; P.note.textContent = presentOn() ? (kind === 'GAP' ? gapNote(last) : kind === 'LOST' ? lostNote(last) : kind === 'PENDING' ? pendingNote : PLAIN.noFrame) : (kind === 'GAP' ? `盲區 · 沒有畫面（前一鏡頭 ${last ?? '無'}）` : kind === 'LOST' ? `目標遺失（LOST）· 最後出現 ${last ?? '無'}` : 'MISSING · 來源 RGB 未取得'); }
-    const showCam = cam && (kind === 'PENDING' || kind === 'GAP' || kind === 'LOST');
+    else { P.note.hidden = false; P.note.textContent = presentOn() ? (kind === 'GAP' ? gapNote(last) : kind === 'LOST' ? lostNote(last) : kind === 'PENDING' ? pendingNote : PLAIN.noFrame) : (kind === 'GAP' ? `GAP · 來源畫面未取得（上一個鏡頭 ${last ?? '無'}）` : kind === 'LOST' ? `目標遺失（LOST）· 最後出現 ${last ?? '無'}` : 'MISSING · 來源 RGB 未取得'); }
+    const showCam = cam && (kind === 'PENDING' || (kind === 'GAP' && (url || loading)) || kind === 'LOST');
     const liveText = !showCam ? '' : presentOn()
       ? (kind === 'GAP' ? gapLiveNote(cam) : kind === 'LOST' ? lostLiveNote(cam) : '尚未鎖定')
       : (kind === 'GAP' ? `GAP · 持續播放 ${cameraName(cam)} 鏡頭` : kind === 'LOST' ? `LOST · 持續播放 ${cameraName(cam)} 鏡頭` : 'PENDING · 尚未鎖定');
@@ -814,7 +813,7 @@ export function mountUi(ctx) {
       const frag = doc.createDocumentFragment();
       for (const seg of tl.segments) {
         const k = seg.kind === 'ON_CAMERA' ? 'observed' : seg.kind === 'GAP' ? 'gap' : seg.kind === 'PENDING' ? 'pending' : 'lost';
-        const label = seg.kind === 'ON_CAMERA' ? cameraName(seg.cameraId) : seg.kind === 'GAP' ? '盲區' : seg.kind === 'PENDING' ? '尚未鎖定' : (presentOn() ? '已跟丟' : 'LOST');
+        const label = seg.kind === 'ON_CAMERA' ? cameraName(seg.cameraId) : seg.kind === 'GAP' ? GAP_TEXT : seg.kind === 'PENDING' ? '尚未鎖定' : (presentOn() ? '已跟丟' : 'LOST');
         const segment = el('span', undefined, `ui-tl-seg is-${k}`, {'data-kind': seg.kind});
         segment.style.left = `${seg.left * 100}%`;
         segment.style.right = `${(1 - seg.left - seg.width) * 100}%`;
@@ -892,7 +891,7 @@ export function mountUi(ctx) {
   function renderJournal(resp, cm) {
     const merged = mergeFlicker(resp.single_view, JOURNAL_MERGE_GAP_US), rows = trackJournal(merged.segments, cm), key = JSON.stringify([rows, merged.merged, resp.output_sha256 ?? null]); if (trackParts.journalKey === key) return; trackParts.journalKey = key;
     const box = trackParts.journal; box.replaceChildren(el('span', '追蹤紀錄', 'ui-eyebrow'));
-    if (merged.merged > 0 && presentOn()) { const n = el('p', `已合併 ${merged.merged} 次短暫離開（同一鏡頭 ${JOURNAL_MERGE_GAP_US / 1e6} 秒內離開又出現視為連續）`, 'ui-note ui-journal-merge'); n.id = 'ui-journal-merge'; box.append(n); }
+    if (merged.merged > 0 && presentOn()) { const n = el('p', `已合併 ${merged.merged} 次短暫追蹤中斷（同鏡頭在 ${JOURNAL_MERGE_GAP_US / 1e6} 秒內恢復追蹤）`, 'ui-note ui-journal-merge'); n.id = 'ui-journal-merge'; box.append(n); }
     const agentLine = agentSummaryText(resp.agent); if (agentLine) { const n = el('p', agentLine, 'ui-note ui-journal-agent'); n.id = 'ui-journal-agent'; box.append(n); }
     for (const e of (resp.association_audit ?? []).filter(r => r.reason === 'AGENT_ASSOCIATION_HYPOTHESIS' || r.reason === 'OPERATOR_SELECTION')) {
       const n = el('p', `${wallClockText(cm, e.timestamp_us) ?? `${(e.timestamp_us / 1e6).toFixed(2)} s`} ${e.reason === 'OPERATOR_SELECTION' ? '手動選取' : 'Agent 決定'}改追 ${cameraName(e.to_camera_id)}${e.rule_override ? '（規則原本不接受）' : ''}`, 'ui-mono ui-small ui-journal-decision');
@@ -1050,7 +1049,7 @@ export function mountUi(ctx) {
       const v = trackView(), seg = v?.singleView?.activeSegment; const key = seg ? `${seg.kind}|${seg.camera_id}|${seg.range_us?.[0]}` : null;
       if (key && key !== track.segKey) {
         const first = track.segKey === null; track.segKey = key;
-        if (!first) { const chip = trackStateChip(v); logEvent(seg.kind === 'ON_CAMERA' ? `切到 ${seg.camera_id}` : seg.kind === 'GAP' ? '盲區，預測路線' : '目標遺失', seg.kind === 'ON_CAMERA' ? 'OBSERVED' : seg.kind === 'GAP' ? 'INFERRED' : 'MISSING');
+        if (!first) { const chip = trackStateChip(v); logEvent(seg.kind === 'ON_CAMERA' ? `切到 ${seg.camera_id}` : seg.kind === 'GAP' ? GAP_TEXT : '目標遺失', seg.kind === 'ON_CAMERA' ? 'OBSERVED' : seg.kind === 'GAP' ? 'INFERRED' : 'MISSING');
           saveSnapshot({lastTrack: {...(snapshot.lastTrack ?? {}), cameraId: v.singleView.activeCameraId, state: chip.text}}); }
       }
     }

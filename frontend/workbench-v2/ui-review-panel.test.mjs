@@ -32,6 +32,25 @@ test('a field the response does not carry is UNKNOWN, never invented', () => {
   assert.deepEqual(decisionRows(null), []);
 });
 
+test('right-side summaries describe selected and rejected candidates while preserving audit codes', () => {
+  const auditRow = {timestamp_us: 3_200_000, from_camera_id: 'CAM_W2', to_camera_id: 'CAM_W1'};
+  const row = reason => decisionRows({association_audit: [{...auditRow, reason}]})[0];
+  const ambiguous = row('AMBIGUOUS_HANDOFF');
+  assert.equal(ambiguous.title, '候選關聯不明，這筆未採用（來源 走廊（轉角端）、候選 走廊（門廳端））');
+  assert.equal(ambiguous.fields.find(field => field.key === 'reason').value, 'AMBIGUOUS_HANDOFF');
+  assert.equal(ambiguous.fields.find(field => field.key === 'from_camera_id').value, 'CAM_W2');
+  assert.equal(ambiguous.fields.find(field => field.key === 'to_camera_id').value, 'CAM_W1');
+  assert.match(row('DEMO_ASSOCIATION_HYPOTHESIS').title, /^規則採用候選關聯/);
+  assert.match(row('CURRENT_CAMERA_STILL_OBSERVED').title, /^原鏡頭仍有追蹤觀測/);
+  assert.match(row('OPERATOR_SELECTION').title, /^操作員選定候選/);
+  assert.match(row('WAITING_FOR_LOCAL_TRACK').title, /^等待原鏡頭恢復追蹤/);
+  assert.match(row('SAME_CAMERA_DISPLACEMENT_EXCEEDED').title, /^同鏡候選位移過大，這筆未採用/);
+  const unknown = row('UNKNOWN_NEW_CODE');
+  assert.match(unknown.title, /^其他決策紀錄/);
+  assert.equal(unknown.fields.find(field => field.key === 'reason').value, 'UNKNOWN_NEW_CODE');
+  assert.doesNotMatch(ambiguous.title, /→|已換鏡/);
+});
+
 test('nothing is mounted outside review mode', () => {
   let appended = 0;
   const mounted = mountReviewPanel({doc: {createElement() { throw new Error('no DOM expected'); }}, host: {append() { appended++; }}, store: {getState: () => ({reviewMode: false}), subscribe() { throw new Error('no subscribe'); }}, onSeek() {}});

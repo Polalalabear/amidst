@@ -12,12 +12,17 @@ const graph = layout => ({layout, display_note: '示意圖，非實際座標', c
   cam('SKETCH', 'SCHEMATIC', [100, 100]), cam('UNKNOWN', 'UNKNOWN', [200, 200]),
   cam('BAD', 'CALIBRATED_STATIC', [NaN, 2]),
 ]});
+const run = {run_id: 'R', scene_id: 'S', source_kind: 'SYNTHETIC', detection_index_sha256: 'a'.repeat(64),
+  clock_mapping: {clock_id: 'C', content_sha256: 'b'.repeat(64), source_duration_us: 5e6}};
+const sourceScope = {run_id: run.run_id, scene_id: run.scene_id, detection_index_sha256: run.detection_index_sha256,
+  clock_mapping_sha256: run.clock_mapping.content_sha256};
 const estimate = (extra = {}) => ({est_xy: [2, 1], uncertainty_m: 0.8,
-  last_observed_us: 5e6, source_clock_id: 'C', ...extra});
-const response = e => ({status: 'TRACKING', as_of_us: 6e6, single_view: [
-  {kind: 'ON_CAMERA', camera_id: 'A', range_us: [0, 6e6]}], sightings: [], display_estimate: e});
+  last_observed_us: 5e6, source_clock_id: 'C', source_index_sha256: run.detection_index_sha256, ...extra});
+const response = e => ({status: 'TRACKING', as_of_us: 5e6, single_view: [
+  {kind: 'ON_CAMERA', camera_id: 'A', range_us: [0, 5e6]}], sightings: [], display_estimate: e,
+  resolved_scope: sourceScope, resolved_time: {clock_mapping_sha256: sourceScope.clock_mapping_sha256, source_range_us: [0, 5e6]}});
 const model = (e = estimate(), extra = {}) => buildCoreTrackingViewModel(response(e), {
-  tUs: 5e6, cameraGraph: graph('NODE_GRAPH'), runClockId: 'C', ...extra});
+  tUs: 5e6, cameraGraph: graph('NODE_GRAPH'), sourceRun: run, ...extra});
 
 for (const layout of ['NODE_GRAPH', 'METRIC_STATIC']) {
   test(`${layout}: only calibrated finite camera positions anchor a metric estimate; note stays verbatim`, () => {
@@ -71,7 +76,8 @@ const invalid = [
   ['SOURCE_CLOCK_MISSING', {source_clock_id: undefined}, {}],
   ['SOURCE_CLOCK_MISMATCH', {source_clock_id: 'OTHER'}, {}],
   ['RUN_CLOCK_MISSING', {}, {runClockId: null}],
-  ['ESTIMATE_IN_FUTURE', {}, {tUs: 1e6}],
+  ['ESTIMATE_IN_FUTURE', {last_observed_us: 6e6}, {}],
+  ['ESTIMATE_TIME_MISMATCH', {}, {tUs: 1e6}],
 ];
 test('time/clock invalidity clears 2D and shared new/legacy 3D point, trail and radius with one explicit reason', () => {
   for (const [reason, fields, options] of invalid) {
@@ -91,26 +97,40 @@ test('time/clock invalidity clears 2D and shared new/legacy 3D point, trail and 
   for (const current of [null, NaN, Infinity]) assert.equal(readEstimate(estimate(), current, 'C').reason, 'CURRENT_TIME_INVALID');
 });
 
-test('tUs 1e6 / as_of_us 5e6 never draws the estimate at 5e6; exact observation time is permitted', () => {
-  const raw = {...response(estimate()), as_of_us: 5e6};
-  const early = buildCoreTrackingViewModel(raw, {tUs: 1e6, cameraGraph: graph('NODE_GRAPH'), runClockId: 'C'});
-  assert.equal(early.topdown.estimate_marker, null);
-  assert.equal(buildScene3dModel({view: early}).estimate.reason, 'ESTIMATE_IN_FUTURE');
-  assert.deepEqual(model(estimate(), {tUs: 5e6}).topdown.estimate_marker.xy, [50, 70]);
+test('end-exclusive last frame and intermediate playheads stay unknown; the snapshot end is reachable', () => {
+  const responseEnd = 5e6;
+  const lastFrame = 4.8e6;
+  const raw = response(estimate({last_observed_us: lastFrame}));
+  for (const tUs of [1e6, lastFrame, responseEnd - 1]) {
+    const earlier = buildCoreTrackingViewModel(raw, {tUs, cameraGraph: graph('NODE_GRAPH'), sourceRun: run});
+    assert.equal(earlier.topdown.estimate_marker, null);
+    assert.equal(buildScene3dModel({view: earlier}).estimate.reason, 'ESTIMATE_TIME_MISMATCH');
+  }
+  const atEnd = buildCoreTrackingViewModel(raw, {tUs: responseEnd, cameraGraph: graph('NODE_GRAPH'), sourceRun: run});
+  assert.deepEqual(atEnd.topdown.estimate_marker.xy, [50, 70]);
+  assert.match(buildScene3dModel({view: atEnd}).estimateText, /估計快照（來源 5 s）/);
+  const wrongTime = buildScene3dModel({view: {...atEnd, currentTUs: lastFrame}});
+  assert.equal(wrongTime.estimate.reason, 'ESTIMATE_TIME_MISMATCH');
 });
 
-test('store passes the active run clock on response, seek, layout and speed changes; reverse seek clears the point', () => {
-  for (const clockFields of [{clock_mapping: {clock_id: 'C', source_duration_us: 6e6}}, {clock_id: 'C'}]) {
-    const store = createStore(initialState({activeRun: {run_id: 'R', ...clockFields}, cameraGraph: graph('NODE_GRAPH'), tUs: 5e6}));
-    store.dispatch({type: 'SET_CORE_TRACK_RESPONSE', response: response(estimate())});
-    assert.ok(store.getState().coreTrackingView.topdown.estimate_marker);
-    for (const action of [{type: 'SET_T_US', tUs: 5e6}, {type: 'SET_PLAYBACK_MODE', value: 'multi'}, {type: 'SET_SPEED', value: 2}]) {
-      store.dispatch(action);
-      assert.equal(store.getState().coreTrackingView.runClockId, 'C');
-      assert.equal(buildScene3dModel({view: store.getState().coreTrackingView}).estimate.status, 'INFERRED');
-    }
-    store.dispatch({type: 'SET_T_US', tUs: 1e6});
-    assert.equal(store.getState().coreTrackingView.topdown.estimate_marker, null);
-    assert.equal(buildScene3dModel({view: store.getState().coreTrackingView}).estimate.reason, 'ESTIMATE_IN_FUTURE');
+test('store keeps exact bound estimates through modes, seeks, and replay from the response end', () => {
+  const store = createStore(initialState({activeRun: run, cameraGraph: graph('NODE_GRAPH'), tUs: 5e6}));
+  store.dispatch({type: 'SET_CORE_TRACK_RESPONSE', response: response(estimate())});
+  assert.ok(store.getState().coreTrackingView.topdown.estimate_marker);
+  for (const action of [{type: 'SET_T_US', tUs: 5e6}, {type: 'SET_PLAYBACK_MODE', value: 'multi'}, {type: 'SET_SPEED', value: 2}]) {
+    store.dispatch(action);
+    const view = store.getState().coreTrackingView;
+    assert.equal(view.runClockId, 'C');
+    assert.equal(buildScene3dModel({view}).estimate.status, 'INFERRED');
   }
+  store.dispatch({type: 'PLAY'});
+  assert.equal(store.getState().playing, true);
+  const rewind = store.getState().coreTrackingView;
+  assert.equal(rewind.currentTUs, 0);
+  assert.equal(buildScene3dModel({view: rewind}).estimate.reason, 'ESTIMATE_TIME_MISMATCH');
+});
+
+test('a legacy scene with only a clock ID stays unknown', () => {
+  const missingPins = model(estimate(), {sourceRun: {clock_id: 'C'}});
+  assert.equal(buildScene3dModel({view: missingPins}).estimate.reason, 'ESTIMATE_SOURCE_UNBOUND');
 });

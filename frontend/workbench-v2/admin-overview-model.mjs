@@ -118,7 +118,7 @@ export function buildOverview({ bootstrap = null, snapshot = null, log = [], now
       metric('find', '查找耗時', fmtSec(find), '秒', '本機量測：送出到結果牆', snapshot?.history?.find ?? null),
       metric('agent', 'Agent 回應', null, '秒', '尚無 Agent 回應時間的實測來源'),
       metric('missing', '缺幀率', missing === null ? null : (missing * 100).toFixed(1), '%', 'MISSING 幀 ÷ 全部幀（來源宣告）'),
-      metric('blind', '盲區占比', share === null ? null : Math.round(share * 100), '%', '追蹤時間中沒有任何鏡頭看到'),
+      metric('blind', '未鎖定占比', share === null ? null : Math.round(share * 100), '%', '非 ON_CAMERA 區段的時長 ÷ 回傳區段總時長'),
       metric('index', '索引狀態', runs.length ? `${indexed} / ${runs.length}` : null, '來源', '已綁定偵測索引的來源'),
     ],
     perCamera: perCameraCounts(snapshot, run),

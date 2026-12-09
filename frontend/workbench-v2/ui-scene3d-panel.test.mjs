@@ -26,10 +26,14 @@ const deferred = () => { let resolve, reject; const promise = new Promise((a, b)
 const flush = async () => { await Promise.resolve(); await Promise.resolve(); };
 const cameraAsset = {cameras: [{camera_id: 'CAM_A', width: 960, height: 540, cy: 270, fy: 625,
   camera_to_world: [[1,0,0,0],[0,1,0,2],[0,0,1,0],[0,0,0,1]]}]};
+const run = {run_id: 'R', scene_id: 'S', detection_index_sha256: 'a'.repeat(64),
+  clock_mapping: {clock_id: 'C', content_sha256: 'b'.repeat(64)}};
 const response = estimate => ({status: 'TRACKING', as_of_us: 5e6, single_view: [{kind: 'ON_CAMERA', camera_id: 'CAM_A', range_us: [0, 5e6]}],
-  sightings: [], display_estimate: estimate == null ? estimate : {last_observed_us: 5e6, source_clock_id: 'C', ...estimate}});
+  sightings: [], resolved_scope: {run_id: run.run_id, scene_id: run.scene_id, detection_index_sha256: run.detection_index_sha256, clock_mapping_sha256: run.clock_mapping.content_sha256},
+  resolved_time: {clock_mapping_sha256: run.clock_mapping.content_sha256},
+  display_estimate: estimate == null ? estimate : {last_observed_us: 5e6, source_clock_id: 'C', source_index_sha256: run.detection_index_sha256, ...estimate}});
 const cameraGraph = {layout: 'NODE_GRAPH', cameras: [{camera_id: 'CAM_A', display_position: {status: 'CALIBRATED_STATIC', xy_m: [0,0]}}, {camera_id: 'CAM_B', display_position: {status: 'CALIBRATED_STATIC', xy_m: [4,4]}}]};
-const model = estimate => buildCoreTrackingViewModel(response(estimate), {tUs: 5e6, cameraGraph, runClockId: 'C'});
+const model = estimate => buildCoreTrackingViewModel(response(estimate), {tUs: 5e6, cameraGraph, sourceRun: run});
 function setup() {
   const root = host(), views = [], flatModels = [];
   const panel = mountUiScene3dPanel({host: root, scene3dFactory: () => {
@@ -108,7 +112,7 @@ test('out-of-bounds estimate is not plotted or clamped; 2D summary says why with
 
 test('schematic coordinates leave only estimate text and explain why there is no metric 2D point', () => {
   const s = setup(), view = buildCoreTrackingViewModel(response({est_xy: [2,1], uncertainty_m: 1}), {
-    tUs: 5e6, runClockId: 'C', displayPositions: {CAM_A: [0,0]}});
+    tUs: 5e6, sourceRun: run, displayPositions: {CAM_A: [0,0]}});
   s.update(view);
   assert.equal(view.topdown.estimate_marker, null);
   assert.match(s.root.textContent, /沒有已校正鏡頭位置，2D 不畫估計點/);
@@ -134,7 +138,7 @@ test('default UI wiring stays inside its own panel and legacy bridge; cleanup co
 
 test('3D follows the latest system estimate without mutating the response', async () => {
   const s = setup(), raw = response({est_xy: [2,1], uncertainty_m: 0.8}), before = JSON.stringify(raw);
-  s.update(buildCoreTrackingViewModel(raw, {tUs: 5e6, runClockId: 'C'})); modeButton(s.root, '3d').click(); s.views[0].loading.resolve(); await flush();
+  s.update(buildCoreTrackingViewModel(raw, {tUs: 5e6, sourceRun: run})); modeButton(s.root, '3d').click(); s.views[0].loading.resolve(); await flush();
   s.update(model({est_xy: [3,2], uncertainty_m: 1.2}));
   assert.deepEqual(s.views[0].updates.at(-1).estimate.xy, [3,2]);
   s.update(model({est_xy: 'UNKNOWN', reason: 'GROUND_PROJECTION_UNDEFINED'}));
@@ -161,7 +165,7 @@ test('a renderer update failure releases the instance and leaves the 2D panel us
 
 
 test('clock-only ticks update the HUD without rebuilding unchanged 3D geometry', async () => {
-  const s = setup(), view = model({est_xy: [2,1], uncertainty_m: 0.8}); s.update(view);
+  const s = setup(), view = model(null); s.update(view);
   modeButton(s.root, '3d').click(); s.views[0].loading.resolve(); await flush();
   const count = s.views[0].updates.length;
   s.update({...view, currentTUs: 5.5e6});
