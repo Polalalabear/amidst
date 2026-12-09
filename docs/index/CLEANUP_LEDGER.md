@@ -847,3 +847,10 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 | `tests/fixtures/demo_rehearsal/SYNTHETIC/positive.SYNTHETIC.json` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |
 | `tests/q1q5/test_check_demo_rehearsal.py` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |
 | `tests/unit/research/test_experiment_env.py` | `e8ac32ad` | 退役（解耦後刪除：彩排格式／experiment-env） |
+
+## 9. 2026-12-09 口試簡報 v19 取代舊稿（D529，PR #944）
+
+| 舊路徑 | 最後提交 | 原因 |
+| --- | --- | --- |
+| `docs/engineering/CLAUDE_SLIDES_START_HERE.md` | `HEAD` | 被口試簡報 v19 取代（D529） |
+| `docs/engineering/ORAL_DEFENSE_REVISION_20261205.md` | `HEAD` | 被口試簡報 v19 取代（D529） |

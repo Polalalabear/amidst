@@ -1,6 +1,6 @@
 # Q1–Q5 驗收後續交接
 
-先從 [#93 任務板](https://github.com/Polalalabear/amidst/issues/93) 查 `owner:*`、認領狀態與審查門檻，再對照工作 issue 的實際產出、Draft PR 的當前提交和該提交的 CI／驗收收據。做簡報從 [Claude 簡報製作入口](CLAUDE_SLIDES_START_HERE.md) 開始。查證結論與分母用 [研究與驗收總入口](Q1Q5_RESEARCH_ACCEPTANCE_20261205.md)。
+先從 [#93 任務板](https://github.com/Polalalabear/amidst/issues/93) 查 `owner:*`、認領狀態與審查門檻，再對照工作 issue 的實際產出、Draft PR 的當前提交和該提交的 CI／驗收收據。做簡報從 [口試簡報手冊](../operations/ORAL_PRESENTATION.md) 開始。查證結論與分母用 [研究與驗收總入口](Q1Q5_RESEARCH_ACCEPTANCE_20261205.md)。
 
 ## 12 月 6 日後如何合入 main
 
@@ -28,7 +28,7 @@
 
 D522 已啟用[受驗組合](REPOSITORY_AUDIT_20261205.md#工具列與時間軸組合驗收)。先查[正式 pin](https://github.com/Polalalabear/amidst/blob/b18bdc7b511ab5068385e91be1cbbbeabcc2713c/docs/operations/DEMO_8785_PIN.md#1-目前-pin)和[啟動後冒煙](https://github.com/Polalalabear/amidst/issues/998#issuecomment-7452892399)。本機正式樹與遠端 main 各有不同提交，勿直接 pull、重設或將本機 main 推回遠端。後續換版要先驗可快轉與完整物件，換提交就重新驗收。#955 維持原環境。
 
-本輪 #954 已整合交接登記與 D521 收據。#963 的 Q2 測試已修，仍須原審查者驗收。#961／#962 保留原分工。研究勘誤和紙本請從[口試入口](CLAUDE_SLIDES_START_HERE.md#製作時請套用的勘誤)查最新版。
+本輪 #954 已整合交接登記與 D521 收據。#963 的 Q2 測試已修，仍須原審查者驗收。#961／#962 保留原分工。研究勘誤和紙本請從[口試交接](../operations/ORAL_HANDOFF.md)查最新版。
 
 先讀[Claude 驗收順序與各 PR 待修項目](https://github.com/Polalalabear/amidst/issues/995#issuecomment-7450297364)。表內分開列出可收件、待修、人工門檻與整合順序。換提交後重查 CI 和差異，已派的修正沿用原作者。#981 的原子預留、#982 的評分口徑及 #955 的真人計時各自驗收。待審工作由原 owner 接續。新實作依 #93 查自己的 `owner:*` 與 `ready`，每條分支只交給一位寫入者。遇到審查或使用者核准門檻，先把收據與待決事項留在原工作 issue。
 
@@ -41,14 +41,14 @@ D522 已啟用[受驗組合](REPOSITORY_AUDIT_20261205.md#工具列與時間軸�
 | E6 分母與 E8 同名輸入｜評估維護者、Claude 先審規則。[Draft #974](https://github.com/Polalalabear/amidst/pull/974) · [#982](https://github.com/Polalalabear/amidst/issues/982) | 先決定 E6 的缺值／離場口徑和 E8 的合法替換條件，再用合成缺值、相同副本、衝突副本及反序輸入驗證。若需查既有結果，以唯讀差異收據列來源 SHA、分母與影響，任何複評另存版本。歷史輸入與結果維持原件。 |
 | Q1–Q3 真人計時｜#955 評估維護者、主持人與兩位獨立標註者。[Draft #961](https://github.com/Polalalabear/amidst/pull/961) · [#955](https://github.com/Polalalabear/amidst/issues/955) | 依 #961 的評估文件核對固定隔離候選、候選提交與各題錄製，收齊四份匿名計時和兩份盲標 JSON 後凍結答案簿。交付首正順位、漏查率、用時、分母與技術無效件。真人試跑限固定合成錄影，真實場域不在本輪範圍。 |
 | 回件與研究資料｜各實驗維護者。[#995](https://github.com/Polalalabear/amidst/issues/995) | 從[資料入口](../../report/data/README.md)重建比較表。補跑時分開封存每批原件，逐一核對 ZIP、解壓內容、配對 ID、原始狀態和證據來源，再更新索引、表格與受影響的口試頁。 |
-| 清理複核｜使用者決定是否執行。[#977 實際紀錄](https://github.com/Polalalabear/amidst/issues/977#issuecomment-7449750251) | D521 已移除 11 項 LOCAL，2 個 Git 路徑見 [#994](https://github.com/Polalalabear/amidst/pull/994)。#994 已合併。#995 已核對 8 個副本、3 個工作目錄清完。[整理總帳](https://github.com/Polalalabear/amidst/pull/954)與[口試、紙本及後續清理交接](CLAUDE_SLIDES_START_HERE.md)已更新。 |
+| 清理複核｜使用者決定是否執行。[#977 實際紀錄](https://github.com/Polalalabear/amidst/issues/977#issuecomment-7449750251) | D521 已移除 11 項 LOCAL，2 個 Git 路徑見 [#994](https://github.com/Polalalabear/amidst/pull/994)。#994 已合併。#995 已核對 8 個副本、3 個工作目錄清完。[整理總帳](https://github.com/Polalalabear/amidst/pull/954)與[口試、紙本及後續清理交接](../operations/ORAL_HANDOFF.md)已更新。 |
 | 研究與全專案盤點｜#944 維護者統整，各功能 owner 補收據。[Draft #944](https://github.com/Polalalabear/amidst/pull/944) · [#967](https://github.com/Polalalabear/amidst/issues/967) | 從 [六項驗收](Q1Q5_RESEARCH_ACCEPTANCE_20261205.md#六項驗收)與[既有盤點](REPOSITORY_AUDIT_20261205.md#先看會影響驗收的缺口)認領缺口。新版 Q1–Q5、D79 正式窗、LIVE A/B、同條件模型對照及未見場景各依原工作線驗收。用固定輸入、提交、分母與具名收據更新相應研究頁，尚缺的證據照列。 |
 
 ## 改動後同步文件
 
 1. **修改者先更新權威來源。** 程式、操作流程、命令、契約、資料定義、評分分母、模型／Demo 證據或驗收狀態有變動時，在同一 PR 更新該功能的操作手冊、規格或評估頁。跨分支先找該文件維護者，並在工作 issue 記錄接續的 PR。保留來源、run、clock、SHA 與驗證限制。從[開發規則](../specs/DEVELOPMENT_RULES.md)核對權責。
 2. **盤點維護者更新適用的收據。** 新修正影響盤點結論時，在[本輪修正驗收](REPOSITORY_AUDIT_20261205.md#本輪修正驗收)連精確候選與驗法。[逐檔 CSV](data/repository_audit_coverage.csv)記錄固定 main 的路徑與核讀層級，只有另取固定提交重新盤點時才重作 CSV 並核對 path、blob、bytes 與核讀證據。
-3. **入口維護者只更新有影響的導覽。** 研究結論或驗收邊界改變時，更新研究總入口。投影片頁序、引用、素材、建置／QA 命令、Demo 或可展示狀態改變時，同步 [Claude 簡報製作入口](CLAUDE_SLIDES_START_HERE.md#維護這個入口)。使用穩定導覽連結與固定證據連結，完整數據留原文件或 CSV／JSON。
+3. **入口維護者只更新有影響的導覽。** 研究結論或驗收邊界改變時，更新研究總入口。投影片頁序、引用、素材、建置／QA 命令、Demo 或可展示狀態改變時，同步 [口試簡報手冊](../operations/ORAL_PRESENTATION.md)。使用穩定導覽連結與固定證據連結，完整數據留原文件或 CSV／JSON。
 4. **作者與審查者沿用實際產出。** 作者在 PR 與 issue 保留 `AGENTS.md` 的實際產出欄位，另列受影響的文件路徑或無影響理由。審查者逐一開啟更新的連結，對照程式、命令、提交、分母與收據，協調者依核對結果更新 #93。GitHub 從預設 `main` 讀取新 PR 模板，合併後新建 PR 才有預填，既有 PR 可手動補記。[文件同步工作 #983](https://github.com/Polalalabear/amidst/issues/983)
 
 [#984](https://github.com/Polalalabear/amidst/issues/984) 在 Draft #974 沿用既有 `checks`，依 PR 開立或後續提交的改動路徑，在檢查摘要提示作者與審查者核對文件。進 `main` 前依 #93 與 PR 手填。提示只供複核，固定盤點與收據由維護者依上述條件更新。
