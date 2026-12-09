@@ -19,7 +19,7 @@ async function verify(entry) {
     await waitFor('S05');
     assert((await deck.title()).includes('v19'));
     const ids = await deck.locator('section.am-page').evaluateAll(nodes => nodes.map(node => node.id));
-    assert.equal(ids.length, 52);
+    assert.equal(ids.length, 59);
     assert.equal(ids.filter(id => /^S\d+$/.test(id)).length, 21);
     assert.equal(await deck.locator('#S05 .v8-title').textContent(), '預期操作');
     assert.equal(await deck.locator('#S05 .v19-op-list li').count(), 3);
@@ -158,11 +158,11 @@ async function verify(entry) {
         await deck.waitForFunction(() => Array.from(document.querySelectorAll('section.cur img')).every(image => image.complete && image.naturalWidth > 0));
         if (width === 1600) await waitForCue(id);
       }
-      console.log(`PASS 52 pages fit ${width}×${height}.`);
+      console.log(`PASS 59 pages fit ${width}×${height}.`);
     }
     assert.deepEqual(errors, []);
     assert.deepEqual(network, []);
-    console.log('PASS 52 empty public notes and per-page glossary, ReID search, thanks page, three Q&A states and appendix return, S17 DEMO and six stills, no external requests or JS errors.');
+    console.log('PASS 59 empty public notes and per-page glossary, ReID search, thanks page, three Q&A states and appendix return, S17 DEMO and six stills, no external requests or JS errors.');
   } finally { await browser.close(); }
 }
 
