@@ -979,3 +979,10 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 | `local/evidence/tracker-t5-q5-events-20261205/seed-and-openai-regression.json` | SHA-256 `9618964a3850bdc5ca9319b7e4e20607a7f7694eaef8246338124e28120a5aad`；與 #958 head 的 `seed_and_openai.json` 相同 | 協調者於 2026-12-06 依 D521 代為刪除 |
 | `local/evidence/tracker-t5-q5-events-20261205/q5-display-confirmation-regression.json` | SHA-256 `4d60f283775dfc62f6accb4969c156023511c64338888352ffb825b8c061d632`；與 #958 head 的 `display_confirmation.json` 相同 | 協調者於 2026-12-06 依 D521 代為刪除 |
 | `local/evidence/tracker-t5-q5-events-20261205/openai-951-deps/` | 不適用（目錄；三檔各自固定在 GitHub：`openai_full_950.py`＝提交 `7451957d`（SHA-256 前綴 `9248e729…eef6e`）、`tracker_propb_lowlat_vlm.py`＝提交 `7df2325f`（`d6247461…9ba7`）、`tracker_calibrated_open_vlm.py`＝提交 `629533e1`（`15ca2ea8…bd2d6`）；重現步驟用 `pin()` 從固定提交重抓） | 協調者於 2026-12-06 依 D521 代為刪除 |
+
+## 10. 2026-12-09 口試簡報 v19 取代舊稿（D529，PR #944）
+
+| 舊路徑 | 最後提交 | 原因 |
+| --- | --- | --- |
+| `docs/engineering/CLAUDE_SLIDES_START_HERE.md` | `32dfbcc0` | 被口試簡報 v19 取代（D529） |
+| `docs/engineering/ORAL_DEFENSE_REVISION_20261205.md` | `facef3ea` | 被口試簡報 v19 取代（D529） |

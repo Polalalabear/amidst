@@ -172,10 +172,10 @@ def test_doc_advisory_leaves_unrelated_pr_and_invalid_base_nonblocking(history):
     ("tests/q1q5/test_api_budget_shared.py", "ApiGuard", "PAID_API_G7_20261120.md"),
     ("frontend/workbench-v2/monitor-room-view.test.mjs", "錄製 Demo／UI", "RECORDED_DEMO_UPGRADE_20261205.md"),
     ("tests/evaluation/test_offline_scoring_inputs.py", "E6／E8 評分與重現", "E8_REPRO_20261128.md"),
-    ("src/amidst/evaluation/tracker_runtime.py", "研究證據與交付", "CLAUDE_SLIDES_START_HERE.md"),
-    ("scripts/evaluation/tracker_runtime.py", "研究證據與交付", "CLAUDE_SLIDES_START_HERE.md"),
-    ("tests/evaluation/test_tracker_runtime.py", "研究證據與交付", "CLAUDE_SLIDES_START_HERE.md"),
-    ("docs/engineering/CLAUDE_SLIDES_START_HERE.md", "研究證據與交付", "Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md"),
+    ("src/amidst/evaluation/tracker_runtime.py", "研究證據與交付", "ORAL_PRESENTATION.md"),
+    ("scripts/evaluation/tracker_runtime.py", "研究證據與交付", "ORAL_PRESENTATION.md"),
+    ("tests/evaluation/test_tracker_runtime.py", "研究證據與交付", "ORAL_PRESENTATION.md"),
+    ("docs/operations/ORAL_PRESENTATION.md", "研究證據與交付", "Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md"),
     ("docs/engineering/Q1Q5_FOLLOW_UP.md", "儲存庫索引與導覽", "Q1Q5_FOLLOW_UP.md"),
     (".github/pull_request_template.md", "儲存庫索引與導覽", "Q1Q5_FOLLOW_UP.md"),
     ("tests/q1q5/test_cross_platform_scripts.py", "CI 與環境重現", "docs/engineering/README.md"),
@@ -196,7 +196,7 @@ def test_doc_advisory_checks_related_acceptance_when_operations_guide_changes(hi
     summary = doc_advisory(history, base, commit(history, document))
     assert f"已同改 `{document}`" in summary
     assert "若操作文件影響驗收範圍" in summary
-    assert "CLAUDE_SLIDES_START_HERE.md" not in summary
+    assert "Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md" not in summary
 
 
 def test_setup_rejects_wrong_node_and_preserves_stale_venv_until_opted_in(tmp_path):

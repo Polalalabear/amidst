@@ -5,7 +5,7 @@
 ## 0. 先讀
 
 1. 本文件 §1（使用者 12/6 指示）與 §2（簡報修改清單）。
-2. Codex 的簡報入口 [`CLAUDE_SLIDES_START_HERE.md`](https://github.com/Polalalabear/amidst/blob/codex/feat-research-baseline-943/docs/engineering/CLAUDE_SLIDES_START_HERE.md) 與它連到的 [`ORAL_DEFENSE_REVISION_20261205.md`](https://github.com/Polalalabear/amidst/blob/codex/feat-research-baseline-943/docs/engineering/ORAL_DEFENSE_REVISION_20261205.md)（都在 Draft #944 分支，未合併）。
+2. Codex 的簡報入口 [`CLAUDE_SLIDES_START_HERE.md`](https://github.com/Polalalabear/amidst/blob/32dfbcc01d033d4b9c5730de953b66c9507f7933/docs/engineering/CLAUDE_SLIDES_START_HERE.md) 與它連到的 [`ORAL_DEFENSE_REVISION_20261205.md`](https://github.com/Polalalabear/amidst/blob/32dfbcc01d033d4b9c5730de953b66c9507f7933/docs/engineering/ORAL_DEFENSE_REVISION_20261205.md)（都在 Draft #944 分支，未合併）。
 3. 清理候選 [#977](https://github.com/Polalalabear/amidst/issues/977)。
 4. 使用者的參考簡報：`~/Downloads/amidst_oral_slides_20261203b.pptx.pdf`（44 頁 PDF，使用者自己改過的版本；可編輯原檔是 `~/Downloads/amidst_oral_slides.pptx`）。
 
