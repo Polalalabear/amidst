@@ -76,7 +76,7 @@ p50 相對 0 ms 的跟對率配對差為 -2.33 百分點（95% CI -3.18 至 -1.3
 使用本機指定的 Amidst Python 執行。已有 Python `onnxruntime` 套件時可省略 `--ort-library`。這次使用既有的 ORT 1.16.3 arm64 動態庫，其 SHA-256 詳見產物清單。
 
 ```sh
-PYTHONPATH=src /Users/polalabear/amidst/.venv/bin/python \
+PYTHONPATH=src .venv/bin/python \
   scripts/evaluation/tracker_pareto_reid_lat.py --ort-library "$TRACKER_ORT_LIBRARY"
 ```
 
