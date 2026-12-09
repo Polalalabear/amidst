@@ -6,7 +6,7 @@
 
 [檔案目錄](docs/index/README.md) · [簡報資料夾](report/slides/README.md) · 手動修改請完整解壓後開啟 `editor.html`。
 
-解壓後用 Chrome 開啟 `index.html`，按 Shift+P 開講者窗。共 52 頁（主線 21 頁、附錄與目錄 31 頁），公開版講稿欄留白。要改動請先看[使用與修改手冊](docs/operations/ORAL_PRESENTATION.md)。
+解壓後用 Chrome 開啟 `index.html`，按 Shift+P 開講者窗。共 59 頁（主線 21 頁、附錄與目錄 38 頁），公開版講稿欄留白。要改動請先看[使用與修改手冊](docs/operations/ORAL_PRESENTATION.md)。
 
 **多攝影機監控畫面的調查輔助原型：用條件「查找」畫面，選定目標後跨鏡頭「追蹤」，目標離開所有鏡頭時標出推測路線；每個答案都能追溯到來源證據。**
 
