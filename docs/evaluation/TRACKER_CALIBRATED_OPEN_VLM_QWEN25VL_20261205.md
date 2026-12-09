@@ -67,3 +67,15 @@
 | 離散原始 LR | 0.6621 | 0.8669 | 859／239／226 |
 
 各門檻的逐項判定、查詢覆蓋、校準折與 SHA-256 收據記於 `summary.json`。
+
+## Colab 執行腳本來源與差異
+
+本次 Qwen2.5-VL-7B 實際執行使用的是人工改寫版本 `report/tracker/data/calibrated-open-vlm-qwen25vl/colab_run_qwen25vl_drive_safe.ipynb`（自 `report/tracker/data/calibrated-open-vlm-vega-u/colab_run_full_vega_qwen.ipynb` 改寫），**不由** `scripts/evaluation/build_full_colab_vlm_pack.py` 產生器生成。
+
+與 `colab_run_full_vega_qwen.ipynb` 的實際差異：
+
+- **執行範圍與硬體**：移除 Vega-U 0.8B 的安裝與推論 cell，專跑 Qwen2.5-VL-7B（1,792 對）；標頭由舊字樣 1,995 對改為實際 1,792 對，並支援 Colab L4 或 T4 GPU。
+- **Google Drive 自動存檔與斷點續跑**：Cell 1 掛載 Google Drive，將 `hardware.json`、`qwen25vl_full_answers.jsonl` 與 `qwen25vl_full_outputs.zip` 直接寫入 `/content/drive/MyDrive/amidst_qwen25vl_outputs/`（原版僅存於 `/content/` 暫存區，斷線即失），並支援自 `/content/` 或 Drive 讀取 `full_ek_colab_pack.zip`；續跑時會先去重並僅保留 `status == "VALID"` 的紀錄重寫 JSONL，且存檔頻率由每 50 對 `flush()` 改為每 25 對執行 `flush()`＋`os.fsync()` 並輸出預估剩餘時間（ETA）。
+- **Ollama 啟動與推論保活／逾時**：將 Ollama 安裝與啟動拆成獨立 Cell 2，先 `pkill -f "ollama serve"` 清掉殘留程序、以 `OLLAMA_NUM_PARALLEL=1` 啟動並輪詢 `/api/tags` 確認就緒（原版僅 `time.sleep(6)`）；warmup 與主迴圈皆加入 `"keep_alive": "60m"` 避免模型被卸載，warmup timeout 由 120 秒放寬至 180 秒並印出 `ollama ps`，主迴圈單題 timeout 由 60 秒放寬至 90 秒。
+
+**維持一致的實驗條件**：兩份 notebook 皆讀取同一份凍結的 `full_ek_colab_pack.zip`（`manifest.json` 內的 `system_prompt`、`user_prompt` 與 1,792 張裁切配對圖），模型均為 `qwen2.5vl:7b-q4_K_M`，推論選項均為 `stream=False`、`format="json"`、`num_ctx=2048`、`num_predict=80`、`temperature=0`，JSONL 輸出欄位結構完全一致。

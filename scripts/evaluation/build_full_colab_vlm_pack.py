@@ -1,4 +1,4 @@
-"""Issue #941: Build the FULL N5 E (1,395) + K (600) = 1,995-pair Colab L4 Vision Pack
+"""Issue #941: Build the FULL N5 E (1,403) + K (389) = 1,792-pair Colab L4 Vision Pack
 for self-supervised calibrated Vega-U (0.11 s) and Qwen2.5-VL-7B (1.22 s) closed-loop 28-segment evaluation.
 
 Strict GT isolation: reads ONLY frozen inference-side N5 ``pairs.json`` and RGB frames; NEVER reads GT.
@@ -19,6 +19,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import tracker_n5_cloud as N5  # noqa: E402
 
 SCHEMA = 'amidst.full-ek-colab-vlm-pack.v1'
+EXPECTED_N_E = 1403
+EXPECTED_N_K = 389
+EXPECTED_N_TOTAL = EXPECTED_N_E + EXPECTED_N_K
 EVIDENCE = ROOT / 'local/evidence'
 N5_PAIRS = EVIDENCE / 'tracker-n5-cloud-20261201/r1/pairs.json'
 FRAMES_REPORT = ROOT / 'report/tracker/data/n6/frames.json'
@@ -28,6 +31,19 @@ NB_COMMIT = ROOT / 'report/tracker/data/calibrated-open-vlm/colab_run_full_vega_
 
 def sha(raw: bytes) -> str:
     return hashlib.sha256(raw).hexdigest()
+
+
+def validate_pair_counts(pairs: list[dict]) -> tuple[int, int, int]:
+    """Fail fast if frozen N5 E/K/total pair counts deviate from 1,403 + 389 = 1,792."""
+    n_total = len(pairs)
+    n_e = sum(1 for item in pairs if item.get('set') == 'E')
+    n_k = sum(1 for item in pairs if item.get('set') == 'K')
+    if (n_e, n_k, n_total) != (EXPECTED_N_E, EXPECTED_N_K, EXPECTED_N_TOTAL):
+        raise ValueError(
+            f'Unexpected N5 pair counts: E={n_e}, K={n_k}, total={n_total} '
+            f'(expected E={EXPECTED_N_E}, K={EXPECTED_N_K}, total={EXPECTED_N_TOTAL})'
+        )
+    return n_e, n_k, n_total
 
 
 def build_notebook() -> dict:
@@ -216,6 +232,7 @@ def main() -> None:
     pairs_doc = json.loads(N5_PAIRS.read_text('utf-8'))
     if pairs_doc.get('gt_read') is not False:
         raise SystemExit('N5_PAIRS_NOT_INFERENCE_SIDE')
+    validate_pair_counts(pairs_doc['pairs'])
     crops = N5.Crops(EVIDENCE, FRAMES_REPORT)
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -241,14 +258,15 @@ def main() -> None:
             'image_sha256': sha(jpg),
         })
 
+    n_e, n_k, n_total = validate_pair_counts(items)
     manifest = {
         'schema': SCHEMA,
         'gt_read': False,
         'identity': 'UNCONFIRMED',
         'n5_pairs_sha256': sha(N5_PAIRS.read_bytes()),
-        'n_total': len(items),
-        'n_E': sum(1 for x in items if x['set'] == 'E'),
-        'n_K': sum(1 for x in items if x['set'] == 'K'),
+        'n_total': n_total,
+        'n_E': n_e,
+        'n_K': n_k,
         'system_prompt': N5.SYSTEM_PROMPT,
         'user_prompt': N5.USER_TEXT,
         'items': items,
