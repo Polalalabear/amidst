@@ -8,6 +8,12 @@
 - 留空欄位：學校、系所、指導教授、學生姓名由使用者填寫；QR code 產生後替換兩個 `.qr .frame`。
 - 文字不使用工作代號；數字來源見 [`../figures/hard_case_summary_input.json`](../figures/hard_case_summary_input.json) 和 `report/data/e8_vega_results.json`。工作台畫面裡的介面文字照原樣保留。
 
+## 如何讀實驗結果圖
+
+直版圖 12 採用精簡組名。實驗一的「無時間限制」表示回放會等答案，「照實際延遲生效」按量得的延遲套用答案。Laya A、B 是文字輸入的回放組，不能據此宣稱完成即時部署。實驗二屬探索性比較，實驗三的空心點假設答案立即送達。各組只和同批劇本的規則基準比較。
+
+改組名時請同步更新 [圖表產生器](../figures/poster_figures.py) 的 `POSTER_LABELS`、直版 SVG、[圖檔清單](../figures/manifest.json) 和下方的 A1 PDF。寬版圖另供簡報使用。送印前請補上校系、姓名和兩個 QR code，並重新匯出。
+
 ## 匯出 PDF
 
 先重產圖（見 [`../figures/README.md`](../figures/README.md)），再用無頭 Chrome 匯出（macOS 路徑）：

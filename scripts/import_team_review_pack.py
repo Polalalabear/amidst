@@ -58,6 +58,16 @@ def import_pack(pack,*,manifest_sha256,output,text_csv=None,review_csv=None,anno
             rid=row.get(key)
             if rid not in by_id or rid in seen:raise PackError('Missing/unknown/duplicate returned ID')
             seen.add(rid)
+            if name == REVIEW_FILE and header_ok:
+                # DictReader fills absent cells with None and keeps explicit blanks as ''.
+                missing_columns = [column for column in columns if row[column] is None]
+                if missing_columns:
+                    invalid.append({
+                        'file': name, 'id': rid, 'row': index, 'status': 'INVALID',
+                        'reason': 'CSV_COLUMNS_INVALID', 'missing_columns': missing_columns,
+                        'submitted': row,
+                    })
+                    continue
             changed=[col for col in editable[name]['locked_columns']
                      if col in headers and row.get(col)!=by_id[rid][col]]
             if changed:

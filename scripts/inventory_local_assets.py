@@ -164,49 +164,66 @@ def _scan_text_for_refs(
 def _scan_github_refs_json(
     json_path: Path,
     add_ref_fn: Any,
-) -> tuple[bool, bool, list[str]]:
-    """Load pre-fetched or test-injected GitHub issue/PR & open-branch references."""
+) -> tuple[bool, bool, bool, list[str]]:
+    """Import usable references and report independently whether their scan was complete."""
     warnings: list[str] = []
     try:
         data = json.loads(json_path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        return False, False, [f"Failed to read --github-refs-json ({json_path}): {exc}"]
+        return False, False, False, [f"Failed to read --github-refs-json ({json_path}): {exc}"]
 
-    issues_scanned = False
-    branches_scanned = False
-
-    def ingest_items(items: Any, default_prefix: str, kind: str) -> None:
+    def ingest_items(items: Any, default_prefix: str, kind: str) -> bool:
         if not isinstance(items, list):
-            return
+            return False
+        valid = True
         for idx, item in enumerate(items, 1):
             if isinstance(item, str):
                 _scan_text_for_refs(item, f"{default_prefix}#{idx}", add_ref_fn, kind=kind, is_archive_doc=False)
                 continue
             if not isinstance(item, dict):
+                valid = False
                 continue
             src = str(item.get("source") or item.get("branch") or f"{default_prefix}#{item.get('number', idx)}")
-            for raw_p in item.get("paths") or []:
-                if isinstance(raw_p, str):
-                    add_ref_fn(raw_p, src, None, kind=kind, is_archive_doc=False)
-            text = item.get("text") or item.get("body") or ""
-            if isinstance(text, str) and text:
-                _scan_text_for_refs(text, src, add_ref_fn, kind=kind, is_archive_doc=False)
+            if not {"paths", "text", "body"}.intersection(item):
+                valid = False
+            paths = item.get("paths", [])
+            if isinstance(paths, list):
+                for raw_path in paths:
+                    if isinstance(raw_path, str):
+                        add_ref_fn(raw_path, src, None, kind=kind, is_archive_doc=False)
+                    else:
+                        valid = False
+            else:
+                valid = False
+            for field in ("text", "body"):
+                value = item.get(field)
+                if isinstance(value, str):
+                    _scan_text_for_refs(value, src, add_ref_fn, kind=kind, is_archive_doc=False)
+                elif value is not None:
+                    valid = False
+        return valid
 
     if isinstance(data, list):
-        issues_scanned = True
         ingest_items(data, "github:issue", "github_issue_pr")
-    elif isinstance(data, dict):
-        for key in ("issues_and_prs", "issues", "prs", "references"):
-            if key in data:
-                issues_scanned = True
-                ingest_items(data[key], f"github:{key}", "github_issue_pr")
-        if "open_pr_branches" in data:
-            branches_scanned = True
-            ingest_items(data["open_pr_branches"], "github:pr-branch", "open_pr_branch")
-        if not issues_scanned and not branches_scanned:
-            warnings.append(f"--github-refs-json ({json_path}) contained no recognized keys.")
+    if not isinstance(data, dict):
+        return False, False, False, [f"--github-refs-json ({json_path}) has no scan completeness metadata."]
 
-    return issues_scanned, branches_scanned, warnings
+    issue_sections = [
+        ingest_items(data[key], f"github:{key}", "github_issue_pr")
+        for key in ("issues_and_prs", "issues", "prs", "references") if key in data
+    ]
+    branches_valid = ingest_items(data.get("open_pr_branches"), "github:pr-branch", "open_pr_branch")
+    coverage = data.get("external_ref_scan")
+    if not isinstance(coverage, dict):
+        coverage = {}
+    truncated = coverage.get("truncated") is True or data.get("truncated") is True
+    untruncated = coverage.get("truncated") is False and data.get("truncated", False) is False
+    issues_scanned = (untruncated and coverage.get("github_issues_prs_scanned") is True
+                      and bool(issue_sections) and all(issue_sections))
+    branches_scanned = untruncated and coverage.get("open_pr_branches_scanned") is True and branches_valid
+    if not (issues_scanned and branches_scanned):
+        warnings.append(f"--github-refs-json ({json_path}) does not establish complete external reference coverage.")
+    return issues_scanned, branches_scanned, truncated, warnings
 
 
 def _scan_git_branches(repo: Path, add_ref_fn: Any) -> tuple[bool, list[str]]:
@@ -582,9 +599,10 @@ def scan_repo_references(
     ext_warnings: list[str] = []
 
     if github_refs_json is not None:
-        gh_i, gh_b, warns = _scan_github_refs_json(github_refs_json, add_ref)
+        gh_i, gh_b, gh_trunc, warns = _scan_github_refs_json(github_refs_json, add_ref)
         github_issues_prs_scanned = github_issues_prs_scanned or gh_i
         open_pr_branches_scanned = open_pr_branches_scanned or gh_b
+        truncated = truncated or gh_trunc
         ext_warnings.extend(warns)
 
     if include_github:
@@ -948,6 +966,9 @@ def inventory_local_assets(
             reasons.append(f"referenced_in_active_repo_sources ({len(active_refs)} ref(s))")
         elif path_map_only_reference:
             classification = "UNCERTAIN"
+        elif archive_refs:
+            classification = "UNCERTAIN"
+            reasons.append(f"referenced_only_in_archive_docs ({len(archive_refs)} archive ref(s)); needs human review")
         else:
             # No active references and not a protected original asset
             if item["entry_type"] == "dir" and item["file_count"] == 0:
@@ -977,9 +998,6 @@ def inventory_local_assets(
                 is_obviously_stale_or_broken = True
                 stale_reason = f"superseded_by_newer_version:{newer}"
                 reasons.append(f"superseded by newer version '{newer}' with zero active references")
-            elif archive_refs:
-                classification = "UNCERTAIN"
-                reasons.append(f"referenced_only_in_archive_docs ({len(archive_refs)} archive ref(s)); needs human review")
             elif is_archive_area:
                 classification = "UNCERTAIN"
                 reasons.append("unreferenced item under local/archive/; confirm historical value before deleting")
@@ -1024,6 +1042,8 @@ def inventory_local_assets(
         elif r["hash_kind"] == "manifest_sha256":
             # Identical MANIFEST.sha256 does not prove the files still match it.
             r["rationale"] += f"; possible_duplicate_by_manifest:{kept_origin}"
+        elif r["archive_reference_count"]:
+            r["rationale"] += f"; matching_file_sha256:{kept_origin}"
         elif not r["path_map_only_reference"]:
             r["classification"] = "DELETABLE_CANDIDATE"
             r["rationale"] = f"duplicate_of:{kept_origin} (matching {r['hash_kind']}); " + r["rationale"]

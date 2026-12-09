@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amidst 演講者控制台（離線）</title>
+<link rel="stylesheet" href="presenter.css">
+<link rel="stylesheet" href="presenter-topbar.css">
+</head>
+<body>
+<header>
+  <div class="timer-group">
+    <div id="clock-remain">12:00</div>
+    <div id="clock-elapsed" hidden>已講 00:00</div>
+    <div class="timer-actions">
+      <button class="sm teal" id="t-toggle" type="button">開始</button>
+      <button class="sm" id="t-reset" type="button" title="碼錶歸零">重設</button>
+    </div>
+    <div class="pace-box">
+      <div id="pace-badge">待開始</div>
+      <div id="pace-guide" hidden></div>
+    </div>
+  </div>
+
+  <section id="pace-timeline" aria-labelledby="pace-heading" title="從開始計時，請在標示時間前完成">
+    <div class="checkpoint-heading">
+      <strong id="pace-heading">檢查點</strong>
+      <span id="checkpoint-countdown"></span>
+      <span id="checkpoint-goal"></span>
+    </div>
+    <div class="checkpoint-ruler">
+      <span id="checkpoint-start"></span>
+      <div class="checkpoint-track">
+        <span class="checkpoint-target" aria-hidden="true"></span>
+        <ol id="checkpoint-marks"></ol>
+      </div>
+      <span id="checkpoint-limit"></span>
+    </div>
+  </section>
+
+  <div class="controls">
+    <div class="control-row">
+      <div class="control-group step-controls">
+        <button id="btn-prev" type="button">← 上一步</button>
+        <button class="primary" id="btn-next" type="button">下一步 →</button>
+        <button id="btn-anim" type="button">動畫：開</button>
+      </div>
+      <span class="sep"></span>
+      <div class="control-group secondary-controls">
+        <button id="btn-video" type="button" title="播放或暫停影片（若非影片頁則跳至影片頁）">▶ 影片</button>
+        <button id="btn-replay" type="button" title="影片從 0 秒重播">↺ 重播</button>
+        <button id="btn-still" type="button" title="切換靜態截圖備援">靜態圖</button>
+      </div>
+      <span class="sep"></span>
+      <div class="control-group secondary-controls">
+        <button id="btn-home" type="button" title="回到第一頁封面">回到首頁</button>
+        <button id="btn-closing" type="button">返回結語</button>
+        <button id="btn-aidx" type="button">附錄目錄</button>
+        <button id="btn-back" type="button" disabled>↩ 先前頁</button>
+      </div>
+      <button id="btn-black" type="button">黑屏</button>
+    </div>
+    <span id="conn">連線中…</span>
+  </div>
+</header>
+
+<div class="workspace">
+  <section class="left-pane">
+    <div class="preview-row">
+      <div class="preview-card current-preview">
+        <div class="preview-label">
+          <span id="cur-label">當前頁：等待同步…</span>
+          <span id="cur-step"></span>
+        </div>
+        <div class="preview-frame-wrap" id="cur-wrap">
+          <iframe id="cur-frame" title="當前頁預覽" sandbox="allow-same-origin"></iframe>
+        </div>
+      </div>
+      <div class="preview-card next-preview">
+        <div class="preview-label next">
+          <span id="next-label">下一頁：—</span>
+        </div>
+        <div class="preview-frame-wrap" id="next-wrap">
+          <iframe id="next-frame" title="下一頁預覽" sandbox="allow-same-origin"></iframe>
+        </div>
+      </div>
+    </div>
+
+    <div class="notes-card">
+      <div class="notes-head">
+        <span>口述重點</span>
+        <small id="video-key-hint" hidden>V 播放／暫停　S 切換截圖</small>
+        <button class="sm" id="btn-note-reset" type="button" title="還原為簡報預設講稿">還原預設</button>
+      </div>
+      <textarea id="notes-area" placeholder="口述重點可暫存在本機瀏覽器。"></textarea>
+      <div id="code-gloss" role="region" aria-labelledby="code-gloss-title" tabindex="0" hidden>
+        <div id="code-gloss-title"><strong>本頁代號</strong></div>
+        <div id="code-gloss-entries"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="right-pane">
+    <div class="search-bar">
+      <input id="filter" type="text" autocomplete="off" spellcheck="false"
+             placeholder="頁碼／標題" aria-label="搜尋頁碼或標題"
+             title="按 / 聚焦，Enter 跳至首項，例如 S17、A16、盲區">
+      <button class="sm" id="btn-clear" type="button">清除</button>
+      <button class="sm" id="btn-nav-layout" type="button" aria-pressed="false" aria-controls="slide-navigator">展開全部</button>
+    </div>
+    <div class="grids-wrap" id="slide-navigator">
+      <div class="sec-title" id="main-sec-title">主線簡報</div>
+      <div class="grid" id="grid-main"></div>
+      <div class="sec-title" id="app-sec-title">附錄與問答備頁</div>
+      <div class="grid" id="grid-app"></div>
+    </div>
+  </section>
+</div>
+
+<script src="amidst_v15_notes.js"></script>
+<script src="amidst_v15_presenter_config.js"></script>
+<script src="presenter.js"></script>
+<script src="amidst_v15_codes.js"></script>
+<script src="presenter-layout.js"></script>
+</body>
+</html>

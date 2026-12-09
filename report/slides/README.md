@@ -1,4 +1,18 @@
-# 簡報（`report/slides/`）
+# 口試簡報 v19（暫定）
+
+[下載 ZIP](Amidst-oral-v19.zip) · [備援 PDF](amidst_oral_slides.pdf) · [完整使用與修改手冊](../../docs/operations/ORAL_PRESENTATION.md) · [公開來源](oral/)
+
+[自己改簡報或交給其他助理](../../docs/operations/ORAL_HANDOFF.md) · 含可複製的交接指令、私人筆記備份和驗收清單。
+
+其他 HTML 簡報可參考[獨立講者控制台接用手冊](../../docs/operations/ORAL_SLIDES_PRESENTER_CONSOLE_20261206.md)。口試版已內建 Shift+P。
+
+在 ZIP 頁按 Download raw file，解壓後用 Chrome 開 `index.html`。Shift+P 開講者窗，`editor.html` 可另存修改版，`print.html` 可列印。主線 21 頁、附錄 31 頁。公開版保留控制台與代號，私人講稿和追問只留本機。
+
+發布前執行 `python3 report/slides/package_oral.py --check`。舊口試稿已退役。下方是另一份獨立的 Q1–Q5 簡報，相關 open-slide 指令只適用於該份簡報。
+
+---
+
+## Q1–Q5 系統簡報
 
 [open-slide](https://github.com/open-slide/open-slide)（MIT，`@open-slide/core` 2.0.0）簡報，畫布 1920×1080，共 16 頁。
 
@@ -11,7 +25,7 @@
 | `slides/amidst-q1q5/assets/deck.css` | 兩個版本共用的樣式 |
 | `slides/amidst-q1q5/assets/*.svg` | 從 `report/figures/` 複製的圖（由 `build_print.py` 同步，不要手改） |
 | `build_print.py` | 同步圖檔、由 `content.json` 產生 `slides_print.html`、匯出 PDF |
-| `slides_print.html` | 執行 `build_print.py` 時生成 |
+| `slides_print.html` | 產生檔，不要手改 |
 | `amidst_q1q5_slides.pdf` | 16:9 PDF（可直接分享） |
 
 ## 頁序
@@ -34,12 +48,10 @@ python3 report/slides/build_print.py --pdf
 
 ## open-slide 即時簡報
 
-`npm run dev` 與 `npm run build` 都會先從 `report/figures/` 同步所需 SVG。可單獨執行 `python3 build_print.py --sync-assets-only` 更新圖檔。
-
 ```bash
 cd report/slides && npm install && npm run dev
 ```
 
-`open-slide` 指令由 `@open-slide/core` 提供，2.0.0 只有 `dev`、`build`、`preview`、`sync:skills`，沒有匯出子指令；PDF 一律用 `build_print.py`。
+`open-slide` 指令由 `@open-slide/core` 提供，2.0.0 只有 `dev`、`build`、`preview`、`sync:skills`，沒有匯出子指令；這份 Q1–Q5 簡報的 PDF 用 `build_print.py`。
 
 目前驗證範圍：寫法依 2.0.0 發佈檔的型別與文件（`notes` 陣列、`SlideTransition`、`Steps`／`Step`、`./assets/` 引用），**尚未安裝套件實跑**。

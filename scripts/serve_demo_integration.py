@@ -1,7 +1,6 @@
 """#445 local, source-pinned P1/D124/static workbench. No model or rendering."""
 from __future__ import annotations
 
-import argparse
 from copy import deepcopy
 from dataclasses import replace
 import hashlib
@@ -25,9 +24,12 @@ from amidst.q1q5.scene_graphs import load_scene_graphs
 from amidst.q1q5.scene_annotations import bind_annotations
 from amidst.q1q5.store import DetectionSnapshot, DocumentPin, JsonRunStore, canonical_hash
 from run_cross_camera_demo import read_pin, loads, load_run
-from demo_dependency_config import configuration, owned_path, resolve_job, install_owned_io_guard
+from demo_dependency_config import (
+    configuration, install_owned_io_guard, owned_path, resolve_job, serve_argument_parser,
+)
 from demo_eightcam import RUN_ID as EIGHTCAM_RUN, RUN_SPECS, prepare_eightcam, source_error_code
 from demo_estimate import estimate_track
+from demo_research_replay import CASE as RESEARCH_CASE, ResearchReplay
 
 REPO = Path(__file__).resolve().parents[1]
 P1_PIN = '6e9a0a4c5494b0bffad24dea0315b903216fcf8108a0c675d749466f4cb1f1d7'
@@ -181,8 +183,10 @@ class Media:
 
 class Demo(P1):
     def __init__(self, artifacts, p1_bundle, state, *, job_path, job_pin, owned_root,
-                 eightcam=None, eightcam_reason='ROOT_NOT_CONFIGURED', eightcam_required=True, agent_queue=None):
+                 eightcam=None, eightcam_reason='ROOT_NOT_CONFIGURED', eightcam_required=True,
+                 agent_queue=None, research_replay=None):
         super().__init__(p1_bundle, P1_PIN, state, ui_root=REPO / 'frontend/workbench-v2')
+        self.research_replay = research_replay
         base = list(self.api.runs.values())[0]
         runs = [replace(base, title='B-05 · P1 v4 · SYNTHETIC RGB')]
         self.rgb = Media(self.rgb, self.authorize)
@@ -378,6 +382,8 @@ class Demo(P1):
     def bootstrap(self):
         value = super().bootstrap()
         value['demo_integration'] = True
+        if self.research_replay is not None:
+            value['research_replay'] = self.research_replay.catalog()
         value['eightcam'] = self.eightcam_status.copy()
         value['eightcam_runs'] = [
             {'label': label + '-8CAM', 'run_id': spec['run_id'],
@@ -408,6 +414,12 @@ class Demo(P1):
             require(set(payload) == {'role'} and payload['role'] in {'research', 'reviewer', 'demo'}, 'SESSION_ROLE')
             token = secrets.token_urlsafe(32); self.sessions[token] = self.scenes
             return {'session_ref': token, 'role': payload['role']}
+        if action == 'q_research_replay':
+            require(self.research_replay is not None, 'RESEARCH_NOT_CONFIGURED')
+            require(set(payload) == {'session_ref', 'case_id', 'tick', 'variant'}
+                    and payload['session_ref'] in self.sessions and payload['case_id'] == RESEARCH_CASE,
+                    'RESEARCH_REQUEST_SCOPE')
+            return self.research_replay.at_tick(payload['tick'], payload['variant'])
         key = payload.get('scene_id'), payload.get('run_id')
         if action == 'q_track_boxes':
             return self.track_boxes(payload)
@@ -519,29 +531,32 @@ class Demo(P1):
             index_sha256=run.bindings.index_sha256, clock_id=run.bindings.clock.clock_id)
 
 
-def main():
-    p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument('--config', type=Path)
-    p.add_argument('--port', type=int, default=8785)
-    p.add_argument('--root-8cam', type=Path, help='Existing #529 safe bundle for A4-1/B4-1-8CAM')
-    p.add_argument('--auto-root-8cam', type=Path, help='Optional launcher-discovered A4-1/B4-1-8CAM bundle')
-    args = p.parse_args(); config, root = configuration(args.config)
+def run(args, config, root):
     eightcam_required = args.root_8cam is not None
     eightcam, reason = prepare_eightcam(args.root_8cam or args.auto_root_8cam, required=eightcam_required)
+    research_replay = ResearchReplay(args.research_evidence) if args.research_evidence else None
+    approved = set(eightcam.read_files if eightcam else ())
+    if research_replay is not None:
+        approved.update(research_replay.read_files())
     app = None
-    install_owned_io_guard(root, approved_read_files=eightcam.read_files if eightcam else (),
+    install_owned_io_guard(root, approved_read_files=approved,
                            approved_reads_active=lambda: app is None or app.eightcam_status['status'] == 'READY')
     state_root = owned_path(root, config['state_root']); state_root.mkdir(exist_ok=True)
     state = Path(tempfile.mkdtemp(prefix='run-', dir=state_root))/'state'
     app = Demo(owned_path(root, config['artifacts_root']), owned_path(root, config['p1_bundle']), state,
         job_path=owned_path(root, config['cross_camera_job']), job_pin=config['cross_camera_job_sha256'], owned_root=root,
         eightcam=eightcam, eightcam_reason=reason, eightcam_required=eightcam_required,
-        agent_queue=state_root/'agent-gateway')
+        agent_queue=state_root/'agent-gateway', research_replay=research_replay)
     with server(app, args.port) as http:
         print(json.dumps({'url': f'http://127.0.0.1:{http.server_port}/workbench-v2/',
                           'state_root': str(state), 'runs': [r['title'] for r in app.bootstrap()['runs']],
                           'eightcam': app.eightcam_status}, ensure_ascii=False), flush=True)
         http.serve_forever(poll_interval=.2)
+
+
+def main():
+    args = serve_argument_parser(description=__doc__).parse_args()
+    run(args, *configuration(args.config))
 
 
 if __name__ == '__main__':

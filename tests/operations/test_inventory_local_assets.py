@@ -517,6 +517,11 @@ def test_github_refs_json_keeps_issue_and_pr_branch_referenced_items(tmp_path: P
     gh_json.write_text(
         json.dumps(
             {
+                "external_ref_scan": {
+                    "github_issues_prs_scanned": True,
+                    "open_pr_branches_scanned": True,
+                    "truncated": False,
+                },
                 "issues_and_prs": [
                     {
                         "source": "github:issue#729",
@@ -571,6 +576,115 @@ def test_github_refs_json_keeps_issue_and_pr_branch_referenced_items(tmp_path: P
     assert gh_by_path["local/evidence/open-pr-experiment"]["active_reference_count"] >= 1
     assert gh_by_path["local/evidence/truly-unreferenced"]["classification"] == "DELETABLE_CANDIDATE"
     assert gh_report["external_ref_scan"]["truncated"] is False
+
+
+@pytest.mark.parametrize(
+    ("case", "issues_complete", "branches_complete", "truncated"),
+    [
+        ("complete", True, True, False),
+        ("legacy_object", False, False, False),
+        ("legacy_list", False, False, False),
+        ("metadata_wrong_type", False, True, False),
+        ("explicit_truncation", False, False, True),
+        ("top_level_truncation", False, False, True),
+        ("invalid_scope", True, False, False),
+        ("invalid_entry", False, True, False),
+        ("invalid_paths_with_body", False, True, False),
+    ],
+)
+def test_offline_snapshot_evidence_is_required_for_removal_checklist(
+    tmp_path: Path, case: str, issues_complete: bool, branches_complete: bool, truncated: bool,
+) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    local = tmp_path / "local"
+    (local / "evidence").mkdir(parents=True)
+    (local / "evidence" / "synth-cited.txt").write_bytes(b"cited")
+    (local / "evidence" / "synth-failed.txt").write_bytes(b"stale")
+    metadata = {
+        "github_issues_prs_scanned": True, "open_pr_branches_scanned": True, "truncated": False,
+    }
+    issue = {"body": "Keep local/evidence/synth-cited.txt."}
+    snapshot = {
+        "external_ref_scan": metadata, "issues_and_prs": [issue], "open_pr_branches": [],
+    }
+    if case == "legacy_object":
+        del snapshot["external_ref_scan"]
+    elif case == "legacy_list":
+        snapshot = [issue]
+    elif case == "metadata_wrong_type":
+        metadata["github_issues_prs_scanned"] = 1
+    elif case == "explicit_truncation":
+        metadata["truncated"] = True
+    elif case == "top_level_truncation":
+        snapshot["truncated"] = True
+    elif case == "invalid_scope":
+        snapshot["open_pr_branches"] = {"not": "a list"}
+    elif case == "invalid_entry":
+        snapshot["issues_and_prs"].insert(0, 42)
+    elif case == "invalid_paths_with_body":
+        issue["paths"] = "local/evidence/not-a-list.txt"
+
+    snapshot_path = tmp_path / "refs.json"
+    snapshot_path.write_text(json.dumps(snapshot), encoding="utf-8")
+    report = inventory_local_assets(repo, local, github_refs_json=snapshot_path)
+    scan = report["external_ref_scan"]
+    assert scan["github_issues_prs_scanned"] is issues_complete
+    assert scan["open_pr_branches_scanned"] is branches_complete
+    assert scan["truncated"] is truncated
+    items = {item["local_path"]: item for item in report["items"]}
+    assert items["local/evidence/synth-cited.txt"]["classification"] == "KEEP"
+
+    rendered = render_markdown(report)
+    if case == "complete":
+        assert not scan["warning"]
+        assert '# rm -f -- "local/evidence/synth-failed.txt"' in rendered
+    else:
+        assert scan["warning"]
+        assert "刪除指令已暫停輸出" in rendered
+        assert "# rm -f --" not in rendered
+
+
+def test_archive_references_take_precedence_over_stale_and_duplicate_hints(tmp_path: Path) -> None:
+    repo = tmp_path / "repo"
+    (repo / "docs" / "history").mkdir(parents=True)
+    (repo / "docs" / "history" / "notes.md").write_text(
+        "Old references: `local/evidence/synth-failed.txt` and `local/archive/cited-copy.txt`.\n",
+        encoding="utf-8",
+    )
+    (repo / "README.md").write_text("Current reference: `local/evidence/keep.txt`.\n", encoding="utf-8")
+    local = tmp_path / "local"
+    for rel, content in (
+        ("evidence/keep.txt", b"same content"),
+        ("evidence/synth-failed.txt", b"old evidence"),
+        ("archive/cited-copy.txt", b"same content"),
+        ("archive/unreferenced-copy.txt", b"same content"),
+    ):
+        path = local / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content)
+
+    snapshot = tmp_path / "refs.json"
+    snapshot.write_text(json.dumps({
+        "external_ref_scan": {
+            "github_issues_prs_scanned": True, "open_pr_branches_scanned": True, "truncated": False,
+        },
+        "issues_and_prs": [],
+        "open_pr_branches": [],
+    }), encoding="utf-8")
+    report = inventory_local_assets(repo, local, github_refs_json=snapshot)
+    assert not report["external_ref_scan"]["warning"]
+    rendered = render_markdown(report)
+    items = {item["local_path"]: item for item in report["items"]}
+    for rel in ("evidence/synth-failed.txt", "archive/cited-copy.txt"):
+        item = items[f"local/{rel}"]
+        assert item["archive_reference_count"] == 1
+        assert item["classification"] == "UNCERTAIN"
+        assert item["is_obviously_stale_or_broken"] is False
+        assert "referenced_only_in_archive_docs" in item["rationale"]
+        assert f'# rm -f -- "local/{rel}"' not in rendered
+    assert "matching_file_sha256:local/evidence/keep.txt" in items["local/archive/cited-copy.txt"]["rationale"]
+    assert items["local/archive/unreferenced-copy.txt"]["classification"] == "DELETABLE_CANDIDATE"
 
 
 def test_paginated_gh_api_collection_and_truncation_detection(tmp_path: Path) -> None:

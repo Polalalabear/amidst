@@ -1,11 +1,19 @@
 # Agent AI驅動之智慧監控數位孿生系統
 
+**口試簡報 v19（暫定）** · [下載公開播放包](report/slides/Amidst-oral-v19.zip) · [閱讀 PDF](report/slides/amidst_oral_slides.pdf) · [使用、大綱與手動修改](docs/operations/ORAL_PRESENTATION.md)
+
+[自己改簡報或交給其他助理](docs/operations/ORAL_HANDOFF.md) · 含可複製的交接指令、私人筆記備份和驗收清單。
+
+[檔案目錄](docs/index/README.md) · [簡報資料夾](report/slides/README.md) · 手動修改請完整解壓後開啟 `editor.html`。
+
+解壓後用 Chrome 開啟 `index.html`，按 Shift+P 開講者窗。共 52 頁（主線 21 頁、附錄與目錄 31 頁），公開版講稿欄留白。要改動請先看[使用與修改手冊](docs/operations/ORAL_PRESENTATION.md)。
+
 **多攝影機監控畫面的調查輔助原型：用條件「查找」畫面，選定目標後跨鏡頭「追蹤」，目標離開所有鏡頭時標出推測路線；每個答案都能追溯到來源證據。**
 
 [繁體中文](#繁體中文) | [English](#english)
 
 > **狀態（2026-12-02）：** 研究原型，全部資料來自合成的受控場景（Blender 渲染與 LIVE WebGL 引擎），不是部署系統，也不是身分辨識或實體安全的驗收。
-> 快照：`main` @ `61fa735c`。工作清單與決策紀錄在[任務板 #93](https://github.com/Polalalabear/amidst/issues/93)；目前的接手說明在[協調者交接 2026-12-02](docs/agents/COORDINATOR_HANDOFF_20261202b.md)。
+> 下方系統與研究概況的快照為 `main` @ `61fa735c`。[協調者交接](docs/agents/COORDINATOR_HANDOFF_20261206b.md) · [展示版本](docs/operations/DEMO_8785_PIN.md)。現行工作與版本請從[用途導覽](#用途導覽)查詢。
 
 ## 繁體中文
 
@@ -75,20 +83,9 @@
 | **E3／E5** | 讓模型在關鍵時刻介入（E3）或全權決定（E5），16 段困難劇本會更好嗎？ | 都不成立：外觀相似或目標不在時會認錯人；E5 的 H8c 無法判斷 | [E3 報告](docs/operations/F4_E3_REPORT_658.md)、[E5 報告](docs/operations/E5_REPORT_20261123.md) |
 | **E6** | 去掉「被自己上一次答案綁住」並加歷史摘要，12 段新劇本能追上規則嗎？ | P1 無法判斷、P2 不成立（改良後仍未證實優於規則） | [E6 執行紀錄](docs/evaluation/E6_EXECUTION_RECORD_V1.md) |
 | **E7／E8／E8b** | 本機小模型、視覺輪巡、換雲端看圖模型 | 本機模型在這個題目設計下輸給規則（D416：LIVE demo 只用規則）；雲端模型單次選人可用，但閉迴路能否勝過規則未驗證 | [E7](docs/evaluation/E7_LAYA_ANALYSIS_20261128.md)、[E8 r1](docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md)、[E8 設計](docs/evaluation/E8_DESIGN_V1.md) |
-| **N 系列**（Line 2，#845） | 以世界座標信念為核心的追蹤器，加上模型證據，能不能同時降低錯人與盲區誤鎖？ | 全部探索性，同一批 28 段。下面逐項列出 | [追蹤架構](docs/specs/TRACKING_ARCHITECTURE.md)、[第 0 階段](docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md) |
+| **N 系列**（Line 2，#845） | 以世界座標信念為核心的追蹤器，加上模型證據，能不能同時降低錯人與盲區誤鎖？ | 同一批合成場景的探索性結果，依報告各組的評分條件判讀 | [N 系列報告](report/tracker/README.md) |
 
-N 系列各步（判定用專案措辭；跟對率門檻 C3 是「不低於規則 B1 的 75.34% 減 2 個百分點」）：
-
-- **N6／N5**（外觀與兩兩比較，只用分數）：部分通過，未構成改善證據。[文件](docs/evaluation/TRACKER_N6_N5_20261130.md)
-- **N1**（多人聯合、互斥、「不在畫面」狀態）：錯人與盲區誤鎖都比規則少，但多半靠「不顯示」，跟對率 42.20%，部分。[文件](docs/evaluation/TRACKER_N1_20261130.md)
-- **N5 雲端**（雲端看圖模型兩兩比對）：判定「部分」，模型單次比對可用，但接進追蹤仍不夠。[文件](docs/evaluation/TRACKER_N5_CLOUD_20261201.md)
-- **N3**（把比對答案逐 tick 接進信念，晚到回溯）：錯人與盲區誤鎖都低於規則，跟對率 51.54% 未過 C3，部分。[文件](docs/evaluation/TRACKER_N3_20261201.md)
-- **N3 顯示門檻掃描**：測了 8 個門檻，沒有一個讓 N3 過 C3，降門檻是用錯人換跟對率。[文件](docs/evaluation/TRACKER_N3_TAU_SWEEP_20261201.md)
-- **N3-L**（等待雲端答案時用本機 re-ID 當暫時證據）：對 N3 的跟對率多 16.57 個百分點，但仍沒過 C3。[文件](docs/evaluation/TRACKER_N3_REID_20261201.md)
-- **P2**（答案沿觀測軌跡延續幾個 tick）：效果同方向但不足（+1.43 個百分點，區間含 0），不採用。[文件](docs/evaluation/TRACKER_P2_CONTINUATION_20261201.md)
-- **失聯分解**（描述）：多數時間有兩台以上鏡頭看到目標；失聯多落在兩次發問之間。[文件](docs/evaluation/TRACKER_LOST_DECOMP_MULTICAM_20261201.md)
-
-進行中（結果出來前不下結論）：P1＋P3（#887，同鏡頭重複框去重、答案延伸）、證據通道掃描（#884）、預取與價值導向發問（#897）。N 系列彙整報告已合併（#891 → `b01367bc`），在 [`report/tracker/`](report/tracker/README.md)。Demo 預設仍是規則 B1。
+同鏡頭去重與答案延續的實驗已結案（#887／#903）；證據通道掃描見 #884，預取與價值導向發問見 #897。Demo 預設仍是規則 B1。其他研究與來源見[文件導覽](docs/README.md)。
 
 ### 快速開始
 
@@ -102,7 +99,7 @@ scripts/setup_env.sh            # 建立 .venv，照鎖定檔安裝 Python 與 n
 AMIDST_REQUIRE_IMPL=1 node --test frontend/workbench-v2/*.test.mjs frontend/event-viewer/*.test.mjs
 ```
 
-**跑 workbench-v2 demo。** clone 只含程式、設定與文件。渲染畫面、模型權重、偵測索引放在本機的自有資料夾（預設 `local/data/demo-owned-v1`，已被 `.gitignore`；可用 `AMIDST_DEMO_HOME` 改位置），不在 repository，所以單靠 clone 不能重現 demo。資料夾備妥後：
+**跑 workbench-v2 demo。** clone 只含程式、設定與文件。渲染畫面、模型權重與偵測索引另存於 Git 忽略的本機目錄。預設位置為 `local/data/demo-owned-v1`，可用 `AMIDST_DEMO_HOME` 指定。目錄內容依安裝而異，單一雜湊不適用，重現時請核對各項素材的收據。資料夾備妥後：
 
 ```bash
 export AMIDST_DEMO_HOME="${AMIDST_DEMO_HOME:-$PWD/local/data/demo-owned-v1}"
@@ -128,21 +125,28 @@ PYTHONPATH=src uv run --offline --no-project \
 | `configs/` | pinned 設定：鏡頭圖、時鐘、參數、評估與架構守門設定（`configs/q1q5/` 是 Q1–Q5 現行設定） |
 | `tests/` | pytest 測試（`tests/q1q5/`、`tests/evaluation/`、`tests/report/` 等）；前端測試在 `frontend/*/` 內 |
 | `docs/` | 文件，入口見 [docs/README.md](docs/README.md) |
+| `report/slides/` | [口試簡報下載區](report/slides/README.md) · [大綱、風格、操作與修改手冊](docs/operations/ORAL_PRESENTATION.md) |
 | `report/` | 交付物：海報、簡報、書面報告（docx＋LaTeX/PDF）、實驗數據資料包與共用圖，見 [report/README.md](report/README.md)  |
 | `notebooks/` | E7／E8 的 Colab 評估 notebook |
 | `human_review/` | Phase 1 人工審查紀錄與核准（歷史） |
-| `data/` | 早期工程資料盤點與收據（不含媒體、權重或資料庫；那些在本機 `local/`） |
-| `local/`（不在 git） | 本機資料、證據與封存；程式經 `amidst.paths` 找到，文件以相對 `local/…` 路徑加 SHA-256 引用 |
+| `data/` | [早期工程資料與收據](data/README.md) |
+| `local/`（不在 git） | 本機資料、證據與封存。程式經 `amidst.paths` 定位，文件以相對路徑加 SHA-256 引用。見[本機資產規則](docs/operations/LOCAL_ASSET_POLICY.md) |
 | `.github/` | CI（`checks`） |
 
-### 文件入口
+### 用途導覽
 
-- **文件索引：**[docs/README.md](docs/README.md)；程式碼 ↔ 文件對應與已刪文件對照見[docs/index/README.md](docs/index/README.md)與[清理帳本](docs/index/CLEANUP_LEDGER.md)
-- **規格與規則：**[Q1–Q5 產品規格](docs/specs/Q1Q5_PRODUCT_SPEC.md)、[開發規則](docs/specs/DEVELOPMENT_RULES.md)、[追蹤架構](docs/specs/TRACKING_ARCHITECTURE.md)、[核心查找與追蹤契約](docs/contracts/Q_CORE_SEARCH_TRACK_V1.md)
-- **工作與決策：**[任務板 #93](https://github.com/Polalalabear/amidst/issues/93)（工作清單與決策紀錄，唯一來源）、[進度導覽](docs/operations/Q1Q5_PROGRESS.md)
-- **研究：**[Agent vs 規則假設 H1–H6](docs/evaluation/AGENT_VS_RULE_HYPOTHESES_20261120.md)、[Agent vs 規則實驗彙整](docs/evaluation/agent-versus-rules/README.md)、[Agent 接線與 ApiGuard 檢查](docs/engineering/AGENT_API_WIRING_AUDIT_20261120.md)
-- **報告與資料包：**[report/README.md](report/README.md)、[資料包說明與成果摘要](report/data/README.md)
-- **協作：**[AGENTS.md](AGENTS.md)（給 AI agent 的共同規則）、[CLAUDE.md](CLAUDE.md)。整合分支是 `main`，PR 只用 merge commit；`mainline/q1q5` 已凍結，只是歷史。
+| 我要找 | 從這裡開始 |
+| --- | --- |
+| 工程規格、契約與程式入口 | [文件導覽](docs/README.md)、[程式碼與文件索引](docs/index/README.md) |
+| 正式預錄展示、操作與分支候選 | [8785 pin 手冊](docs/operations/DEMO_8785_PIN.md)、[Demo 與操作導覽](docs/README.md#demo-與操作) |
+| HTML 簡報開發 | 其他 HTML 簡報可參考[獨立講者控制台接用手冊](docs/operations/ORAL_SLIDES_PRESENTER_CONSOLE_20261206.md)。口試版已內建 Shift+P。 |
+| 口試簡報 v19 | [播放包與 PDF](report/slides/README.md)、[風格、大綱、Shift+P 與手動修改](docs/operations/ORAL_PRESENTATION.md) |
+| 報告、簡報入口與實驗數字 | [交付導覽](report/README.md)、[簡報版本與來源](docs/README.md#交付與歷史)、[數字來源表](report/data/number_sources.csv)、[N 系列報告](report/tracker/README.md) |
+| 本機來源、原始證據與雜湊 | [本機資料與證據導覽](docs/README.md#本機資料與證據) |
+| 早期工程收據、舊位置與退役紀錄 | [歷史資料盤點](data/README.md)、[清理帳本](docs/index/CLEANUP_LEDGER.md) |
+| 工作、決策與協作 | [任務板 #93](https://github.com/Polalalabear/amidst/issues/93)、[進度導覽（12 月 5 日快照）](docs/operations/Q1Q5_PROGRESS.md)、[AGENTS.md](AGENTS.md)、[CLAUDE.md](CLAUDE.md) |
+
+整合分支為 `main`，PR 使用 merge commit。`mainline/q1q5` 已凍結，供歷史查閱。
 
 ## English
 
@@ -171,7 +175,7 @@ All experiments are on synthetic scenes with preregistered hypotheses and thresh
 - **W1:** frame-level recognition holds with conditions ([W1](docs/evaluation/W1_FRAME_EVAL_20261120.md)).
 - **E3 / E5 / E6:** model-assisted and open Agent integrations are not supported on the 16 hard scenarios; E6 P1 inconclusive, P2 not supported ([E3](docs/operations/F4_E3_REPORT_658.md), [E5](docs/operations/E5_REPORT_20261123.md), [E6](docs/evaluation/E6_EXECUTION_RECORD_V1.md)).
 - **E7 / E8 / E8b:** local small models lose to the rules (D416: the live demo uses rules only); a cloud vision model is usable for single-shot selection, closed-loop benefit unverified ([E7](docs/evaluation/E7_LAYA_ANALYSIS_20261128.md), [E8 r1](docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md)).
-- **N series (Line 2, #845):** a world-coordinate belief tracker with model evidence. N1, N5-cloud, N3, N3-L and P2 are all exploratory on the same 28 segments; each lowers wrong-person and blind-zone false-lock time versus the rules in part, but none reaches the follow-rate threshold (C3) yet. See [tracking architecture](docs/specs/TRACKING_ARCHITECTURE.md) and the `TRACKER_*` documents in [`docs/evaluation/`](docs/evaluation/). Work in progress: #887, #884, #897. The N-series report (#888) is not on `main` yet.
+- **N series (Line 2, #845):** exploratory evaluation of a world-coordinate belief tracker with model evidence on the same set of simulated scenes. See the [N-series report](report/tracker/README.md) for each arm and its scoring conditions. The same-camera deduplication and answer continuation study is complete (#887 / #903). Evidence-channel profiling is tracked in #884 and prefetching and value-driven queries in #897. The demo still defaults to rule-based B1. See the [documentation guide](docs/README.md) for other studies and their sources.
 
 ### Quick start
 
@@ -184,8 +188,8 @@ scripts/setup_env.sh
 .venv/bin/pytest tests/q1q5
 ```
 
-A clone has code, configuration and documents only. Rendered frames, weights and the detection index live in a git-ignored local folder (default `local/data/demo-owned-v1`, overridable with `AMIDST_DEMO_HOME`), so a clone alone cannot run the demo. With that folder in place, run `scripts/setup_owned_demo.py` once as shown in the Chinese section, then `./launchers/start_445_demo.command --port 8785` and open `http://localhost:8785/workbench-v2/`. Only macOS (darwin-arm64) has been verified.
+A clone has code, configuration and documents only. Rendered frames, weights and the detection index live in a Git-ignored directory. Set `AMIDST_DEMO_HOME` to override the default `local/data/demo-owned-v1`. Contents vary by installation, so a single directory hash is not applicable. Verify each asset against its receipt. With that folder in place, run `scripts/setup_owned_demo.py` once as shown in the Chinese section, then `./launchers/start_445_demo.command --port 8785` and open `http://localhost:8785/workbench-v2/`. Only macOS (darwin-arm64) has been verified.
 
 ### Where to look
 
-Documents: [docs/README.md](docs/README.md) · [product specification](docs/specs/Q1Q5_PRODUCT_SPEC.md) · [development rules](docs/specs/DEVELOPMENT_RULES.md) · [tracking architecture](docs/specs/TRACKING_ARCHITECTURE.md) · [task board #93](https://github.com/Polalalabear/amidst/issues/93) · [report package](report/README.md) · [AGENTS.md](AGENTS.md). The integration branch is `main`; PRs merge with a merge commit only.
+The [navigation table](#用途導覽) links to engineering documents, the approved demo, reports and experiment data, local evidence, historical receipts, and the task board. The integration branch is `main` and PRs use merge commits.

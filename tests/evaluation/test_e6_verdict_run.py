@@ -23,7 +23,8 @@ def build_world(tmp_path, bad_sha=False, status='FROZEN_PRE_SCORING_D399'):
     cases = []
     for i in range(1, 13):
         cid = f'E6-S{i:02d}'
-        raw = json.dumps({'actor_id': 'T', 'ticks': [], 'case': cid}).encode()
+        raw = json.dumps({'actor_id': 'T', 'case': cid, 'ticks': [
+            {'tick': t, 'actors': [{'id': 'T', 'present': True, 'gt_visible': ['CAM']}]} for t in range(330)]}).encode()
         (gt / 'gt-boxes' / f'{cid}.a-log.json').write_bytes(raw)
         cases.append({'case_id': cid, 'family_id': f'E6-F{i:02d}', 'gt_path': f'gt-boxes/{cid}.a-log.json',
                       'gt_sha256': '0' * 64 if bad_sha and i == 3 else hashlib.sha256(raw).hexdigest(),

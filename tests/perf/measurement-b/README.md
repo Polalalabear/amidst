@@ -10,12 +10,14 @@ Definitions below were **not** found in #479/#93 (only "P50/P90, target < 0.3 s,
 | `search` — search time | click `#ui-search-submit` | every `#ui-case1 .ui-shot img` decoded | |
 
 Scenarios: `B-05` (13:00:00–13:00:08), `A4-1` (14:00:00–14:00:50), `B4-1` (14:10:00–14:10:42), class `person`; same operations/windows as `tests/browser/ui-redesign/real-e2e.mjs`.
-Columns per row: `ms` (the metric above, via `performance.now()` + `decode()`), `raf_ms` (same, plus two animation frames after decode ≈ presented, 16.7 ms granularity), `paint_ms` (native Element Timing `renderTime`; **null in the built-in browser/Chrome 152 inside iframes**, no entries are delivered — treat as UNKNOWN unless present).
-Query answers come from stored data (no model inference); numbers are UI/decoding latency, not detector latency.
+Successful rows contain `ms` (the metric above, via `performance.now()` + `decode()`), `raf_ms` (same, plus two animation frames after decode ≈ presented, 16.7 ms granularity), and `paint_ms` (native Element Timing `renderTime`; **null in the built-in browser/Chrome 152 inside iframes**, where no entries are delivered). Query answers come from stored data (no model inference); numbers are UI/decoding latency, not detector latency.
+
+In exports from `measurement-b/2`, a rejected `decode()` produces an `IMAGE_DECODE_FAILED` error with no latency fields. The summary counts that row as an attempt and an error and excludes it from latency percentiles. The `measurement-b/1` injector could count rejected decodes as successful, so its exports cannot establish whether every recorded image decoded.
 
 ## Files
 - `inject.js` — defines `window.__mb` (`run({metric,event,n})`, `results`, `export()`, `reset()`, `env()`).
 - `stats.mjs` — P50/P90/min/max/mean per metric × event (+`ALL`); P90 = nearest rank, median of even n = mean of middle two. CLI prints a Markdown table.
+- `inject.test.mjs` — synthetic search export and decode rejection. Run `node --test tests/perf/measurement-b/inject.test.mjs`.
 - `stats.test.mjs` — `node --test tests/perf/measurement-b/stats.test.mjs`.
 - `playwright-selfcheck.mjs` — headless quick check with the same `inject.js` (needs `npm ci` in `tests/browser/core-preview`). Not for official numbers.
 

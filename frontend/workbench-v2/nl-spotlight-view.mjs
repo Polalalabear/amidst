@@ -1,15 +1,20 @@
 // N1 Spotlight bar (macOS-Spotlight style): ⌘K / Ctrl+K or the magnifier opens it; ↑↓ pick a result row, Enter enters it and
 // runs the query in that window (2026-11-17), Esc closes.
 // DOM only; behaviour lives in nl-spotlight-model.mjs. The key never reaches the browser: parsing is a server call (api.nlParse).
-import {chipsFromParse, createSpotlight} from './nl-spotlight-model.mjs';
+import {checkSpotlightQuery, chipsFromParse, createSpotlight, sameSpotlightConditions} from './nl-spotlight-model.mjs';
 
-const NO_DATA = new Set(['NO_MATCH', 'OUT_OF_RANGE', 'TIME_SCOPE_OUT_OF_RANGE', 'TIME_SCOPE_PARTIAL', 'TIME_SCOPE']);
+const OUTSIDE_RECORDING = new Set(['OUT_OF_RANGE', 'TIME_SCOPE_OUT_OF_RANGE', 'TIME_SCOPE']);
+const EDIT_QUERY = new Set(['UNRECOGNIZED_CONDITION', 'AMBIGUOUS_TARGET', 'COLOR_REQUIRES_PERSON',
+  'TRACK_LOCATION_UNSUPPORTED', 'TRACK_CLASS_UNSUPPORTED', 'PARSER_CONFLICT']);
 const ERRORS = Object.freeze({
   TIME_EXPRESSION_INVALID: '請輸入有效的當地時間，區間結束須晚於開始',
-  OUT_OF_RANGE: '查詢時間超出此資料記錄的時間範圍',
-  TIME_SCOPE_PARTIAL: '部分查詢時間超出錄影範圍',
-  TIME_SCOPE: '查詢時間超出錄影範圍',
-  TIME_SCOPE_OUT_OF_RANGE: '查詢時間超出錄影範圍',
+  UNRECOGNIZED_CONDITION: '請修改「未辨識」的條件。若有輸入相對時間，請填入由早到晚的起訖時間',
+  AMBIGUOUS_TARGET: '一次只能查一種類別和一種衣色，請分開查詢',
+  COLOR_REQUIRES_PERSON: '顏色條件只支援人物衣色',
+  TRACK_LOCATION_UNSUPPORTED: '追蹤暫不支援地點限制。可先查找地點，再從結果選擇要追蹤的人',
+  TRACK_CLASS_UNSUPPORTED: '目前只能追蹤人物',
+  PARSER_CONFLICT: '解析結果改變了原句的條件，請改寫後重試',
+  SOURCE_CHANGED: '錄影來源已切換，請重新送出',
   FEATURE_REQUIRED: '請輸入要追蹤的特徵',
   LOCATION_OR_FEATURE_REQUIRED: '請輸入要查找的地點或特徵',
   CLOCK_MAPPING_MISSING: '請選擇一個有展示時鐘對應的來源',
@@ -40,19 +45,32 @@ export function mountSpotlight({host, store, api, getMode = () => 'RULES', apply
 
   let timer = null;
   const run = () => store.getState().activeRun;
-  const call = parserMode => async (text, options) => {
-    const r = run(); if (!r) throw new Error('NO_RUN');
+  const call = async (r, text, parserMode, options) => {
+    if (!r) throw new Error('NO_RUN');
     let guard; const res = await Promise.race([api.nlParse(r, text, parserMode, options), new Promise((_, rej) => { guard = win.setTimeout(() => rej(new Error('TIMEOUT')), clientTimeoutMs); })]).finally(() => win.clearTimeout(guard)); if (!res.ok) {
       const error = new Error(res.error?.code ?? 'PARSE_FAILED');
       error.timeScope = res.error?.timeScope;
       throw error;
     }
-    return {parse: res.data, chips: chipsFromParse(res.data, r), parser: res.data.parser, latency_ms: res.data.latency_ms, cost_usd: res.data.cost_usd, fallbackTrail: res.data.fallback_trail};
+    return {run: r, parse: res.data, chips: chipsFromParse(res.data, r), parser: res.data.parser, latency_ms: res.data.latency_ms, cost_usd: res.data.cost_usd, fallbackTrail: res.data.fallback_trail};
   };
   const controller = createSpotlight({
-    parsePreview: call('RULES'),                         // live chips never spend an API call
-    parseFinal: (text, options) => call(chosenMode())(text, options),
-    apply,
+    parsePreview: text => call(run(), text, 'RULES'),    // live chips never spend an API call
+    async parseFinal(text, options) {
+      const source = run(), mode = chosenMode();
+      const rules = await call(source, text, 'RULES', options);
+      if (mode === 'RULES' || rules.parse.unrecognized.length) return rules;
+      const result = await call(source, text, mode, options);
+      return {...result, rulesParse: rules.parse};
+    },
+    apply(parse, result, options, isCurrent) {
+      if (result.run !== run()) throw new Error('SOURCE_CHANGED');
+      const rules = result.rulesParse ?? parse;
+      checkSpotlightQuery(rules, result.run, options.kind);
+      if (!sameSpotlightConditions(rules, parse)) throw new Error('PARSER_CONFLICT');
+      if (parse !== rules) checkSpotlightQuery(parse, result.run, options.kind);
+      return apply(parse, result, options, isCurrent);
+    },
     schedule: fn => { win.clearTimeout(timer); timer = win.setTimeout(fn, debounceMs); },
     onChange: render,
   });
@@ -75,10 +93,13 @@ export function mountSpotlight({host, store, api, getMode = () => 'RULES', apply
     }));
     if (s.options.length) input.setAttribute('aria-activedescendant', `nl-spot-opt-${s.selected}`); else input.removeAttribute('aria-activedescendant');
     const empty = s.text.trim() && !s.chips.length && s.status === 'previewed';
-    const notice = NO_DATA.has(s.error) ? '系統通知 · 目前查無此資料' : '查詢失敗';
-    const detail = s.error === 'NO_MATCH' ? '' : `。${ERRORS[s.error] ?? s.error}`;
+    let notice = `查詢失敗。${ERRORS[s.error] ?? s.error}`;
+    if (s.error === 'NO_MATCH') notice = '沒有符合條件的結果';
+    else if (OUTSIDE_RECORDING.has(s.error)) notice = '此段錄影沒有涵蓋查詢時間';
+    else if (s.error === 'TIME_SCOPE_PARTIAL') notice = '部分查詢時間超出錄影範圍';
+    else if (EDIT_QUERY.has(s.error)) notice = `未送出查詢。${ERRORS[s.error]}`;
     status.textContent = s.status === 'previewing' ? '解析中…' : s.status === 'parsing' ? '解析中…' :
-      s.status === 'querying' ? '查詢中…' : s.status === 'error' ? notice + detail : empty ? '沒有辨識出任何條件' : '';
+      s.status === 'querying' ? '查詢中…' : s.status === 'error' ? notice : empty ? '沒有辨識出任何條件' : '';
     const wall = values => values.map(value => value.slice(11, 19)).join('～');
     if (s.status === 'error' && Array.isArray(s.timeScope?.requested) && Array.isArray(s.timeScope?.available)) {
       status.textContent += '。查詢 ' + wall(s.timeScope.requested) + '，錄影可用 ' + wall(s.timeScope.available);

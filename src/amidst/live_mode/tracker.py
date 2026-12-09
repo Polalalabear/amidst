@@ -25,7 +25,7 @@ def catalog_path(arg: str | None = None) -> Path:
     if arg:
         return Path(arg)
     from amidst.paths import data_dir
-    return data_dir() / CATALOG_REL
+    return data_dir(CATALOG_REL)
 
 
 def load_cameras(arg: str | None = None) -> list[dict]:

@@ -3,7 +3,7 @@
 
   run_frame_eval.py frames                      # build the GT-stratified frame table + sample (no network)
   run_frame_eval.py dry-run [--k 3]             # cost estimate only
-  run_frame_eval.py call --model terra --arm vision_free|text|vision_pick --k 3        # PAID, through ApiGuard (caller=frame_eval)
+  The paid ``call`` subcommand is suspended by D520 operating policy (see docs/operations/PAID_API_G7_20261120.md).
   run_frame_eval.py score                       # metrics, paired bootstrap, chart, tables
 Outputs: local/evidence/w1-frame-eval-<date>/ (LOCAL, git-ignored). GT is read only by the scoring side (frames table labels, score).
 """
@@ -27,10 +27,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / 'src'))
 sys.path.insert(0, str(REPO / 'scripts'))
-from amidst.paths import local_dir  # noqa: E402
+from amidst.paths import artifact_output_path, data_dir  # noqa: E402
 
-os.environ.setdefault('AMIDST_DEMO_HOME', str(local_dir() / 'data/demo-owned-v1'))
-os.environ.setdefault('AMIDST_API_USAGE_DIR', str(local_dir() / 'evidence/api-usage'))
+os.environ.setdefault('AMIDST_DEMO_HOME', str(data_dir('demo-owned-v1')))
 from amidst.evaluation import frame_eval as fe  # noqa: E402
 from amidst.evaluation import gt_scoring_r004 as sc  # noqa: E402
 from amidst.q1q5 import api_budget as ab  # noqa: E402
@@ -38,8 +37,8 @@ from amidst.q1q5.agent_providers import OPENAI_CHAT_URL, default_http_transport 
 from amidst.q1q5.openai_gateway import PRICES  # noqa: E402
 
 DATE = os.environ.get('W1_DATE', '20261120')
-OUT = local_dir() / f'evidence/w1-frame-eval-{DATE}'
-MEDIA = local_dir() / 'data/r004-cx7r-20261104-01a19f8b'
+OUT = artifact_output_path(f'w1-frame-eval-{DATE}')
+MEDIA = data_dir('r004-cx7r-20261104-01a19f8b')
 API = {'terra': 'gpt-6.1-terra', 'sol': 'gpt-6.1-sol'}
 LABELS = ('A4-1', 'B4-1')
 PER_STRATUM = 60
@@ -69,7 +68,7 @@ def seeds():
 
 
 def load_dets(label):
-    d = sc.D / f'demo-owned-v1/data/indexes/{label}'
+    d = sc.index_dir(label)
     meta = json.load(open(d / 'detection_index.json'))
     out = {}
     for line in open(d / meta['records_ref']):
@@ -209,11 +208,12 @@ def cmd_dry_run(args):
 # --------------------------------------------------------------------------------------------- calls
 def make_guard():
     base = ab.GuardConfig.from_env()
-    probe = ab.ApiGuard(dataclasses.replace(base, enabled=True))
+    usage_dir = ab.research_usage_dir()
+    probe = ab.ApiGuard(dataclasses.replace(base, enabled=True), usage_dir=usage_dir)
     existing = sum(r['est_cost_usd'] for r in probe._rows() if isinstance(r.get('est_cost_usd'), (int, float)) and r.get('outcome') != 'DENIED')
     cfg = dataclasses.replace(base, enabled=True, max_usd_total=existing + BUDGET_USD, max_usd_per_day=BUDGET_USD, max_calls_per_day=6000,
                               max_calls_per_min=400, max_usd_per_call=0.05, max_tokens_per_call=20000, prices=prices())
-    return ab.ApiGuard(cfg), probe.ledger_path
+    return ab.ApiGuard(cfg, usage_dir=usage_dir), probe.ledger_path
 
 
 def ledger_spent(path):
