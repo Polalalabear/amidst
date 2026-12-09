@@ -1404,3 +1404,15 @@
 
 html:not(.anim) .v19-campus .trk .tag { display: none; }
 @media print { .v19-campus .trk .tag { display: none; } }
+
+/* round 6: appendix 五 (models, hardware, calibration) */
+.v19-ap5 .v12-table th, .v19-ap5 .v12-table td { padding: 11px 15px; line-height: 1.3; }
+.v19-ap5 .v19-f { font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; font-size: 1.04em; color: var(--navy); white-space: nowrap; }
+.v19-ap5 .v19-f sub { font-size: .62em; }
+#A27 .v12-table td:nth-child(2) { font-size: 30px; }
+/* round 6 AIDX: five groups */
+#AIDX .v8-body:has(> div) { padding-top: 6px; }
+#AIDX .v8-body > div { gap: 10px 24px !important; }
+#AIDX .v8-body > div > div { padding: 6px 22px 8px !important; }
+#AIDX .v8-body > div > div > a { font-size: 29px !important; }
+#AIDX .v8-body > div > div > div a { font-size: 24.5px !important; line-height: 1.32 !important; }

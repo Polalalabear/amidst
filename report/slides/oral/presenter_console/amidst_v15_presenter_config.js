@@ -80,6 +80,13 @@ window.AMIDST_PRESENTER_CONFIG = {
     "A20",
     "A21",
     "A22",
-    "A23"
+    "A23",
+    "AP5",
+    "A24",
+    "A25",
+    "A26",
+    "A27",
+    "A28",
+    "A29"
   ]
 };
