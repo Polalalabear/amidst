@@ -26,7 +26,7 @@ EVIDENCE = ROOT / 'local/evidence'
 N5_PAIRS = EVIDENCE / 'tracker-n5-cloud-20261201/r1/pairs.json'
 FRAMES_REPORT = ROOT / 'report/tracker/data/n6/frames.json'
 OUT_DIR = EVIDENCE / 'tracker-open-vlm-full-20261205'
-NB_COMMIT = ROOT / 'report/tracker/data/calibrated-open-vlm/colab_run_full_vega_qwen.ipynb'
+NB_COMMIT = ROOT / 'report/tracker/data/calibrated-open-vlm-vega-u/colab_run_full_vega_qwen.ipynb'
 
 
 def sha(raw: bytes) -> str:
@@ -52,7 +52,7 @@ def build_notebook() -> dict:
             'cell_type': 'markdown',
             'metadata': {},
             'source': [
-                '# Amidst Full E+K (1,995-Pair) Colab L4 Vision Eval — Vega-U (0.11s) + Qwen2.5-VL-7B (1.22s)\n',
+                '# Amidst Full E+K (1,792-Pair) Colab L4 Vision Eval — Vega-U (0.11s) + Qwen2.5-VL-7B (1.22s)\n',
                 '\n',
                 '1. Select **NVIDIA L4 GPU**.\n',
                 '2. Upload `full_ek_colab_pack.zip` to `/content/full_ek_colab_pack.zip`.\n',
@@ -78,7 +78,7 @@ def build_notebook() -> dict:
             'metadata': {},
             'outputs': [],
             'source': [
-                '# 2. Run Vega-U 0.8B (~3.5-4 min for all 1,995 pairs) -> immediately zip & download vega_full_outputs.zip\n',
+                '# 2. Run Vega-U 0.8B (~3.5-4 min for all 1,792 pairs) -> immediately zip & download vega_full_outputs.zip\n',
                 '!pip -q install "vegaml[vision]==0.20.8"\n',
                 'import json, platform, subprocess, time, zipfile\n',
                 'from pathlib import Path\n',
@@ -153,7 +153,7 @@ def build_notebook() -> dict:
             'metadata': {},
             'outputs': [],
             'source': [
-                '# 3. Install zstd + Ollama + Qwen2.5-VL-7B and run all 1,995 pairs (~35-40 min, resume-safe every 50)\n',
+                '# 3. Install zstd + Ollama + Qwen2.5-VL-7B and run all 1,792 pairs (~35-40 min, resume-safe every 50)\n',
                 '!apt-get update -qq && apt-get install -y -qq zstd\n',
                 '!curl -fsSL https://ollama.com/install.sh | sh\n',
                 'import base64, json, subprocess, time, urllib.request, zipfile\n',
@@ -177,7 +177,7 @@ def build_notebook() -> dict:
                 '\n',
                 '# Warmup call on image 0 (not recorded) so model is resident in L4 VRAM\n',
                 'warm_b64 = base64.b64encode((PACK / meta["items"][0]["image"]).read_bytes()).decode()\n',
-                'warm_req = urllib.request.Request("http://127.0.0.1:11434/api/chat", data=json.dumps({"model": "qwen25vl:7b-q4_K_M", "stream": False, "format": "json", "options": {"num_predict": 40, "temperature": 0}, "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": USER, "images": [warm_b64]}]}).encode(), headers={"Content-Type": "application/json"})\n',
+                'warm_req = urllib.request.Request("http://127.0.0.1:11434/api/chat", data=json.dumps({"model": "qwen2.5vl:7b-q4_K_M", "stream": False, "format": "json", "options": {"num_ctx": 2048, "num_predict": 40, "temperature": 0}, "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": USER, "images": [warm_b64]}]}).encode(), headers={"Content-Type": "application/json"})\n',
                 'try:\n',
                 '    with urllib.request.urlopen(warm_req, timeout=120) as resp: resp.read()\n',
                 '    print("Warmup complete!", flush=True)\n',
@@ -190,7 +190,7 @@ def build_notebook() -> dict:
                 '        if pid in done:\n',
                 '            continue\n',
                 '        img_b64 = base64.b64encode((PACK / item["image"]).read_bytes()).decode()\n',
-                '        payload = {"model": "qwen25vl:7b-q4_K_M", "stream": False, "format": "json", "options": {"num_predict": 80, "temperature": 0}, "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": USER, "images": [img_b64]}]}\n',
+                '        payload = {"model": "qwen2.5vl:7b-q4_K_M", "stream": False, "format": "json", "options": {"num_ctx": 2048, "num_predict": 80, "temperature": 0}, "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": USER, "images": [img_b64]}]}\n',
                 '        t0 = time.perf_counter()\n',
                 '        req = urllib.request.Request("http://127.0.0.1:11434/api/chat", data=json.dumps(payload).encode(), headers={"Content-Type": "application/json"})\n',
                 '        try:\n',
