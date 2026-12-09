@@ -10,8 +10,8 @@
   });
   const mainCount = pages.filter(p => !p.classList.contains('v8-appendix')).length;
   const lastMainIdx = pages.findLastIndex(p => !p.classList.contains('v8-appendix'));
-  const closingIdx = byId.S22 ?? lastMainIdx;
-  const pageAliases = { search: 'S02', demo: 'S06', conclusion: 'S22', qa: 'S24', 'q&a': 'S24', appendix: 'AIDX' };
+  const closingIdx = byId.S19 ?? lastMainIdx;
+  const pageAliases = { search: 'S05', demo: 'S17', conclusion: 'S19', qa: 'S20', 'q&a': 'S20', appendix: 'AIDX' };
   let idx = 0, step = 0;
   let activePage = null, lastStep = 0, lastAnim = false;
   const params = new URLSearchParams(location.search);
