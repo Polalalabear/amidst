@@ -1,7 +1,9 @@
 import copy
+import json
 
 import pytest
 
+from report.data import build_cross_model as model
 from report.data.build_cross_model import decision_breakdown, integrated_verdict
 
 
@@ -35,10 +37,8 @@ def test_partition_and_paired_denominators_are_checked_separately():
         with pytest.raises(ValueError):
             decision_breakdown(bad)
 
-def test_offline_sources_are_complete_and_match_registered_bytes():
-    import json
-    from report.data import build_cross_model as model
 
+def test_offline_sources_are_complete_and_match_registered_bytes():
     index = json.loads(model.INDEX.read_text(encoding="utf-8"))
     data = model.read_sources(index, None, False)
     assert len(data) == len(index["sources"]) == 20
@@ -46,9 +46,6 @@ def test_offline_sources_are_complete_and_match_registered_bytes():
 
 
 def test_offline_read_rejects_wrong_digest():
-    import json
-    from report.data import build_cross_model as model
-
     index = json.loads(model.INDEX.read_text(encoding="utf-8"))
     index["sources"]["colab160"]["sha256"] = "0" * 64
     with pytest.raises(ValueError, match="source bytes differ"):
@@ -56,9 +53,6 @@ def test_offline_read_rejects_wrong_digest():
 
 
 def test_offline_read_rejects_paths_outside_the_project():
-    import json
-    from report.data import build_cross_model as model
-
     index = json.loads(model.INDEX.read_text(encoding="utf-8"))
     index["sources"]["colab160"]["path"] = "../other-project.json"
     with pytest.raises(ValueError, match="invalid project source path"):
