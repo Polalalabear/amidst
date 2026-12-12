@@ -1024,6 +1024,11 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 | `docs/operations/e8-visual-patrol/README.md` | `docs/evaluation/e8-visual-patrol/README.md` |
 | `docs/specs/LIVE_MODE_AB_V1.md` | `docs/live-mode/LIVE_MODE_AB_V1.md` |
 | `docs/specs/LIVE_MODE_RELOCK_V1.md` | `docs/live-mode/LIVE_MODE_RELOCK_V1.md` |
+| `docs/engineering/OPENAI_FULL_950.md` | `docs/evaluation/OPENAI_FULL_950.md` |
+| `docs/engineering/Q1Q5_RESEARCH_ACCEPTANCE_20261205.md` | `docs/evaluation/Q1Q5_RESEARCH_ACCEPTANCE_20261205.md` |
+| `docs/agents/TRACKER_REDESIGN_AND_LIVE_AUDIT_20261205.md` | `docs/evaluation/TRACKER_REDESIGN_AND_LIVE_AUDIT_20261205.md` |
+
+綁定特定提交的引用（GitHub `blob/<SHA>/` 連結、`路徑@<SHA>`）保留舊路徑。
 
 留在原路徑的候選（不含 Phase 1 整組）：
 
