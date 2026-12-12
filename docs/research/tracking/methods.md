@@ -4,6 +4,12 @@
 
 [2026 模型與分流技術](model-selection.md)涵蓋多模態檢索、人物再識別、分散式追蹤及合成場景轉移。
 
+## 分數如何進入追蹤器？
+
+[SigLIP 2](https://huggingface.co/google/siglip2-base-patch16-224) 以影像向量比較兩張裁切。[Qwen3-VL-Embedding](https://huggingface.co/Qwen/Qwen3-VL-Embedding-2B/blob/main/scripts/qwen3_vl_embedding.py) 取最後一個有效符號的表示，計算餘弦相似度。[Qwen3-VL-Reranker](https://huggingface.co/Qwen/Qwen3-VL-Reranker-2B/blob/main/scripts/qwen3_vl_reranker.py) 則將查詢和候選放入同一次推論，取肯定與否定的分數差。[Qwen3.5-2B](https://huggingface.co/Qwen/Qwen3.5-2B) 沿用二選一讀出，另比較加入相對位置、時間與鏡頭關係的效果。
+
+同一模型在[衣著條件檢索](text-retrieval.md)和[兩張裁切是否同人](evidence-role.md)面對不同問題。檢索允許多個正確畫面，同人排序要分開服裝相似的不同人。追蹤器對每款模型各自估計似然比，再按回答抵達時間更新路徑。
+
 ## 影像進來後，每秒能處理幾格？
 
 Zhao 等人提出 RT-DETR，將不同尺度的特徵交給混合編碼器處理，並可藉由改變解碼層數調整推論速度。見 [DETRs Beat YOLOs on Real-time Object Detection，CVPR 2024](https://openaccess.thecvf.com/content/CVPR2024/papers/Zhao_DETRs_Beat_YOLOs_on_Real-time_Object_Detection_CVPR_2024_paper.pdf)。

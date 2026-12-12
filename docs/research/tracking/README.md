@@ -1,8 +1,16 @@
 # 追蹤研究與方法比較
 
+[原追蹤器與目前方法](compute.md) · [CUDA、解析度與成像品質](cuda-resolution.md) · [實景與合成影像差距](../../deployment/field-gaps.md)
+
+在同一批 28 段合成影片中，[外觀與動向確認](motion.md)採用首框外觀、地面移動方向及最多兩格的換鏡確認。相較 Baseline，召回率從 75.34% 增至 88.40%，鎖定錯誤率從 17.53% 降至 0.89%，誤報率從 36.44% 降至 0.62%。相符換鏡且追對人從 11/32 增至 28/32。兩組影片的召回率相差 22.64 個百分點。
+
 [研究配置與選擇依據](configuration.md) · [2026 模型選擇](model-selection.md) · [Laya 初篩](laya-cascade.md) · [近年方法與文獻](methods.md) · [資料與重現](../../reproduction/full-guide.md) · [現場情境模擬](../../deployment/field-simulation.md)
 
 **模型的角色會改變追蹤結果。** 在 16 段困難情境中，讓模型直接選人縮短了失聯時間，卻增加選錯人或鏡頭的時間。在另一組 28 段回放中，讓模型提供外觀證據，再結合空間資訊決定是否顯示，三個模型組的誤報率都低於規則基準（Baseline）。
+
+### 新的比較結果
+
+[逐對辨識與系統瓶頸](evidence-role.md)分開量測同色人物排序、模型回答與追蹤結果。[追蹤決策對照](tracker-policy.md)比較 30 組設定，並列出定位、換鏡和重取之間的取捨。[回溯和停等的時限比較](policy-deadlines.md)另測 14 組設定。另有三個環節的獨立實驗，分別是[人物偵測](detectors.md)、[文字查找](text-retrieval.md)與[多格外觀](appearance-memory.md)。
 
 ### 查找要看多少影片
 
