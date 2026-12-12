@@ -101,6 +101,18 @@ def test_focused_scope_path_selection_and_base_fallback(history, changed, workbe
     ]
 
 
+def test_focused_scope_runs_both_groups_after_history_replacement(history):
+    before = git(history, "rev-parse", "HEAD")
+    # Recreate the same tree as an independent root. A tree diff would be empty.
+    checkout = git(history, "commit-tree", "HEAD^{tree}", "-m", "new root")
+    output = history / "scope.txt"
+    subprocess.run(
+        ["bash", REPO / "scripts/ci_focused_scope.sh", before, checkout, history / "paths.txt"],
+        cwd=history, env={**os.environ, "GITHUB_OUTPUT": str(output)}, check=True,
+    )
+    assert output.read_text().splitlines() == ["workbench=true", "product=true"]
+
+
 def doc_advisory(repo, base, head):
     return subprocess.run(
         [sys.executable, REPO / "scripts/ci_doc_sync.py", base, head],
