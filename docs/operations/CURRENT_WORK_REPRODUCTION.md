@@ -23,7 +23,7 @@
 | 01–03 | 範圍接續、accuracy-v2調查接入、認證評估／比較 | [人物調查與展示庫](../engineering/WORKBENCH_INVESTIGATION_GALLERY.md)；原Python3222／Node183／HTTP86請求939斷言 |
 | 04／06 | 單一既有E0流程的新run、stop、來源綁定比較；固定任務manual／assisted排演評分 | [04／06契約](../engineering/WORKBENCH_RUN_STUDY.md)；原Python3325／Node213／HTTP147請求2881斷言。04未泛化；06為PREPARATION_REHEARSAL，非15操作員验收 |
 | 05／09／10／11／12 A＋B＋C | 本機模型、真PG、合成診斷、區域出入／持續停留及研究框架已整合 | [ABC契約](../engineering/PHASE2_LOCAL_BATCH_ABC.md)；原Python3436、共享Node230／owned225；05／11品質未過 |
-| Blender展示與人審 | Office雙鏡頭0–9.8秒K3、基線、曲線、影片；Classroom走廊50來源／0投影；Office20／Classroom15共35人審差異 | [demo指南](../engineering/DEMO_V1.md)及[checkpoint](../history/BLENDER_REVIEW_CHECKPOINT_20261013.md)。38物理checks仍UNKNOWN、硬排除0；Auditorium未開始人審 |
+| Blender展示與人審 | Office雙鏡頭0–9.8秒K3、基線、曲線、影片；Classroom走廊50來源／0投影；Office20／Classroom15共35人審差異 | [demo指南](../engineering/DEMO_V1.md)及[checkpoint](https://github.com/Polalalabear/amidst/blob/2b9c94134edd00fcddd4fde8a26481d6162dbb33/docs/history/BLENDER_REVIEW_CHECKPOINT_20261013.md)。38物理checks仍UNKNOWN、硬排除0；Auditorium未開始人審 |
 | demo主流程 | 五段核心5/5；含Saved Agent加映5/6，約83%操作就緒 | E1 TRACE19工具、69替代、10證據、1衝突，保存重開與HTML已通過；新origin未恢復舊Agent，90秒影片未製作 |
 | 11現行工程 | runtime734／typed.evidence.v4，Python3736／Ruff／mypy235／HTTP68 PASS | HTTP23 SCRIPTED、0真模型。最新實際demo FAILED：1call75.660秒／0tools，AGENT_GOAL_FIELD_UNAVAILABLE |
 | 11完整實測 | R2全48題：常規12/40，中文7/20、英文5/20；417 literal核對錯誤0、DETAIL完整性誤報4 | 安全邊界8/8，乾淨拒絕2/8，澄清完成0/8；新48回放未開始，品質門檻未過 |
@@ -288,7 +288,7 @@ uv run --offline --no-sync python -m amidst.local_agent.benchmark run \
 
 main只已合併驗證R1與必要deps；後續11品質達標後按原merge授權準備最小code／docs／小release及exactmerge-tree驗證。不要merge整個engineering、private66、foreign158d74c、formal043或大型raw／failure pack。舊promotion審查拒絕未執行，不用文件PASS冒充品質解除。
 
-只刪使用者指定finalization工作樹的前提：共享11實際驗收结束→精確code／public receipts發布與lsremote核對→必要7B唯一權重、E0/E1原輸入、人審／Agent／accuracy／study／PG狀態完整保留→其他dirty／formal／clean consumers確認→僅退役該tree的owned服務→新鮮quiescence核對→受限git worktree remove。原[`PHASE1_ARTIFACT_CLEANUP`](PHASE1_ARTIFACT_CLEANUP.md)及私人minimalretention plan是計畫／歷史，不能直接執行舊PID或過時release names。
+只刪使用者指定finalization工作樹的前提：共享11實際驗收结束→精確code／public receipts發布與lsremote核對→必要7B唯一權重、E0/E1原輸入、人審／Agent／accuracy／study／PG狀態完整保留→其他dirty／formal／clean consumers確認→僅退役該tree的owned服務→新鮮quiescence核對→受限git worktree remove。原[`PHASE1_ARTIFACT_CLEANUP`](https://github.com/Polalalabear/amidst/blob/2b9c94134edd00fcddd4fde8a26481d6162dbb33/docs/operations/PHASE1_ARTIFACT_CLEANUP.md)及私人minimalretention plan是計畫／歷史，不能直接執行舊PID或過時release names。
 
 本輪只新增必要小型交接原件与一致狀態；模型／媒體仍在原工程樹，`.venv`與formal/clean產物仍保留，完整dependency move與工作樹刪除尚未執行。凍結絕對locator在刪樹後會offline，重新使用需顯式版本化rebind；目前main freshclone不是完整portable demo包。不要因handoff已寫好就刪現場。
 

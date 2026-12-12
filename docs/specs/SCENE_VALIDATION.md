@@ -151,7 +151,7 @@ doorway protection。Policy 不需要再次人工選值；剩餘 review 是未�
 可核准的 local island 須完整檢查限定域 source geometry，離開域就拒絕 validation；
 partial collider pruning 只排除已知 violation。Global `physical_complete=false` gate
 仍拒絕全域 collision-free／topology／physical-metric 認證。
-[Geometry contract](GEOMETRY_PROVIDER.md) 與 [experiment record](../history/EXPERIMENT_LOG.md) 詳列
+[Geometry contract](GEOMETRY_PROVIDER.md) 與 [experiment record](https://github.com/Polalalabear/amidst/blob/2b9c94134edd00fcddd4fde8a26481d6162dbb33/docs/history/EXPERIMENT_LOG.md) 詳列
 scope semantics；本輪不是正式 Case 1–3 benchmark，也不開始 Agent。
 
 ### 報告與續作
@@ -252,7 +252,7 @@ Local certificates require complete source screening within a restricted footpoi
 validation outside it is refused. Partial collision pruning only rejects known violations.
 Global `physical_complete=false` still refuses global collision-free, topology and physical
 metric certification. See [provider documentation](GEOMETRY_PROVIDER.md) and the bilingual
-[experiment record](../history/EXPERIMENT_LOG.md). No formal Case 1–3 benchmark or Agent work starts here.
+[experiment record](https://github.com/Polalalabear/amidst/blob/2b9c94134edd00fcddd4fde8a26481d6162dbb33/docs/history/EXPERIMENT_LOG.md). No formal Case 1–3 benchmark or Agent work starts here.
 
 Explicit portal normals and the stair custom properties listed above provide diagnostic
 evidence. The validator does not infer an ordered stair path or certify body clearance, slab

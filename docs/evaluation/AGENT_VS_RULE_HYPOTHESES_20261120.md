@@ -6,7 +6,7 @@
 
    | 假設 | 問題 | 證據 |
    | --- | --- | --- |
-   | H1 | 困難時刻由 Agent 換鏡，能否減少錯人秒並維持跟對率？ | [E3 F4](../operations/F4_E3_REPORT_658.md) |
+   | H1 | 困難時刻由 Agent 換鏡，能否減少錯人秒並維持召回率？ | [E3 F4](../operations/F4_E3_REPORT_658.md) |
    | H2 | 看圖能否分辨遮擋／漏偵測與離場？ | [W1](W1_FRAME_EVAL_20261120.md)、[E3 F4](../operations/F4_E3_REPORT_658.md) |
    | H3 | 把決定性閘門改成提示，會否選錯目標？ | [W2](agent-versus-rules/README.md#w2-主動決策與快取)、[E3 F4](../operations/F4_E3_REPORT_658.md) |
    | H4 | 場景空間資訊能否改善下一鏡排名和接回？ | [E3 F4](../operations/F4_E3_REPORT_658.md) |

@@ -3,7 +3,7 @@
 - 日期：v1 2026-11-17；v2 2026-11-18；**v2.1 2026-11-18**（D282：C-5 補定義，見變更紀錄）。狀態：**v2：§11 已由使用者決定（D279），吸收 Codex 契約審閱（[#566 留言](https://github.com/Polalalabear/amidst/issues/566#issuecomment-6953407249)）**。工作拆成板上的子 issue（見 §9.3）。
 - 依據：[#93](https://github.com/Polalalabear/amidst/issues/93) 的 D275、D276（使用者定義完整驗收的 LIVE 操作）、D279（§11 的決定）。
 - 實作：Codex，分支 `codex/feat-live-ab`（一個 Draft PR 分階段交，D248）。規格：Claude，分支 `claude/feat-live-ab`。
-- 相關文件：[LIVE_MODE_GAME_DESIGN_V1](../design/LIVE_MODE_GAME_DESIGN_V1.md)、[V2](../design/LIVE_MODE_GAME_DESIGN_V2.md)、[LIVE_MODE_LLM_DECISION_V1](../design/LIVE_MODE_LLM_DECISION_V1.md)、[NL_QUERY_PARSE_V1](../contracts/NL_QUERY_PARSE_V1.md)、[交接 20261116](../operations/LIVE_MODE_HANDOFF_20261116.md)（§13 是 #551 的 HUD）。
+- 相關文件：[LIVE_MODE_GAME_DESIGN_V1](https://github.com/Polalalabear/amidst/blob/e07f44cca185e176ed81d7653d38d3ebf517489f/docs/design/LIVE_MODE_GAME_DESIGN_V1.md)、[V2](../design/LIVE_MODE_GAME_DESIGN_V2.md)、[LIVE_MODE_LLM_DECISION_V1](../design/LIVE_MODE_LLM_DECISION_V1.md)、[NL_QUERY_PARSE_V1](../contracts/NL_QUERY_PARSE_V1.md)、[交接 20261116](https://github.com/Polalalabear/amidst/blob/85b37f2f1f3eea64215b0a642978586460920ca8/docs/operations/LIVE_MODE_HANDOFF_20261116.md)（§13 是 #551 的 HUD）。
 - 本文只寫行為和介面，**不含實作程式碼**。尺寸、秒數、半徑是預設值，集中放在一個設定物件，測試可以覆寫。
 
 ## 變更紀錄
@@ -378,9 +378,9 @@ A 的 log 需要**每個 actor** 的 `gt_visible`，因為 B 可以選任何腳�
      - **跟錯**：`TRACKING` 但 `est_xy` 離 `target_gt` 超過 1.5 m，且在 1.5 m 內有別的實體（更靠近別人）；
      - **UNMATCHED**：`TRACKING` 但 `est_xy` 離**所有**實體都超過 1.5 m（補足 v1 沒有覆蓋的分類）；
      - **失聯**：`state = LOST`、或 `lost_ticks > 0`、或沒有 `est_xy`。
-   - 目標任何鏡頭都看不到時：**不計入跟對率**，另外回報此時系統是否正確宣告離開視野／失聯（`TARGET_OUT_OF_VIEW`、`LOST`）。
+   - 目標任何鏡頭都看不到時：**不計入召回率**，另外回報此時系統是否正確宣告離開視野／失聯（`TARGET_OUT_OF_VIEW`、`LOST`）。
 3. 報表（JSON，另可輸出一張表）：每段追蹤的 `target_gt`／`MISPICK`／`AMBIGUOUS_PICK`、跟對／跟錯／`UNMATCHED`／失聯 tick 數與比例、跟錯的連續區段數（連續 ≥ 2 tick 算一次身分交換）、失聯次數與每次秒數、切鏡次數、**延遲分開列兩組**：(a) 原始 `t_resp − t_capture` 的 p50／p95，(b) #551 HUD 的「最近 1 秒中位數」序列的 p50／p95（兩者不混）、玩家穿模次數（與原始數）、`forced_overlap` 次數（依 `cause` 分列：`script`、`player_phase_shift`；`chain:true` 為 `player_phase_shift` 的子集，另列一欄）、`spawn_adjusted`、`block_wait` 腳本人物被擋住的總秒數，以及 `unknown_reasons`。
-4. 閾值：**不設跟對率硬閾值**（§11-6 已決定：不訂目標，只出報表；既有的 0.45–0.62 是另一個定義的「作用中鏡頭看得到目標」比例，見交接 §8）。這份報表是展示紀錄。
+4. 閾值：**不設召回率硬閾值**（§11-6 已決定：不訂目標，只出報表；既有的 0.45–0.62 是另一個定義的「作用中鏡頭看得到目標」比例，見交接 §8）。這份報表是展示紀錄。
 
 ### 7.2 GT 隔離（不可變弱）
 
@@ -536,7 +536,7 @@ HEADLESS=1 LIVE_AB_BROWSER=1 node --test frontend/live-mode/test/ab_flow.test.mj
 | 3 | 玩家擋住腳本人物 | **改為一直等**：`wait_max_player_s` 無上限；玩家不動時被擋的人持續等、不記 player 的 `forced_overlap`，其他人物與模擬照常前進、沒有死結；腳本人物互擋 3 s 規則不變 | §3.1、§3.4、C-6 |
 | 4 | 滑鼠 | **改為加滑鼠轉視角**（pointer lock 或拖曳） | §1.3、A-5 |
 | 5 | B 的句子 | **改為接 Q3 解析器** `nl_query_parse.py`（不花錢的 RULES 預設）；LLM 只走 #563 已合併的開關（預設關），付費呼叫另外核准，不用 WP5 的 USD 46 | §4.2、§5.4、F-11 |
-| 6 | 跟對率目標 | **照預設**：不訂，只出報表 | §7.1 |
+| 6 | 召回率目標 | **照預設**：不訂，只出報表 | §7.1 |
 | 7 | 兩個 variant 的衣色 | **照預設**：不改資產，使用現有 scenario | §10 |
 
 ## 12. 實際產出 / Actual output

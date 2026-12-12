@@ -11,7 +11,7 @@ HANDOFF = "[文件對照與後續交接 #983](https://github.com/Polalalabear/am
 DEMO_GUIDE = "docs/operations/RECORDED_DEMO_UPGRADE_20261205.md"
 API_GUIDE = "docs/operations/PAID_API_G7_20261120.md"
 E8_GUIDE = "docs/operations/E8_REPRO_20261128.md"
-CLAUDE_ENTRY = "docs/operations/ORAL_PRESENTATION.md"  # D529: v19 oral handbook replaces CLAUDE_SLIDES_START_HERE.md
+RESEARCH_ENTRY = "report/README.md"
 FOLLOW_UP = "docs/engineering/Q1Q5_FOLLOW_UP.md"
 GROUPS = (
     ("錄製 Demo／UI", (
@@ -43,10 +43,10 @@ GROUPS = (
         "tests/q1q5/test_q1_search.py", "tests/q1q5/test_q3_parse.py",
     ), ("docs/evaluation/Q1Q3_SEARCH_EFFICIENCY_20261205.md",)),
     ("研究證據與交付", (
-        "docs/evaluation/*", "docs/engineering/Q1Q5_RESEARCH_ACCEPTANCE_20261205.md", CLAUDE_ENTRY,
+        "docs/evaluation/*", "docs/engineering/Q1Q5_RESEARCH_ACCEPTANCE_20261205.md", RESEARCH_ENTRY,
         "src/amidst/evaluation/tracker_*", "scripts/evaluation/tracker_*",
         "tests/evaluation/test_tracker_*", "notebooks/*", "report/*",
-    ), (CLAUDE_ENTRY, "docs/evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md")),
+    ), (RESEARCH_ENTRY, "docs/evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md")),
     ("CI 與環境重現", (
         ".github/workflows/*", ".github/ci-*", ".node-version", ".python-version",
         "pyproject.toml", "uv.lock", "scripts/ci_*", "scripts/ensure_env.py",

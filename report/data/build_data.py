@@ -328,7 +328,7 @@ def build_e6_components():
     out = []
     for hyp in ("P1", "P2"):
         c, ln = row(E6REC, hyp, after="### R1.1")
-        for comp, v in zip(("C1 錯人秒差（s）", "C2 跟對率差", "C3 決策點正確率差", "C4 盲區誤鎖秒差（s）"), c[2:6]):
+        for comp, v in zip(("C1 錯人秒差（s）", "C2 召回率差", "C3 決策點正確率差", "C4 誤報秒差（s）"), c[2:6]):
             out.append({"hypothesis": hyp, "comparison": c[1], "component": comp, "estimate": num(v),
                         "source_path": E6REC, "source_line": ln})
             SOURCES.append({"key": f"E6.{hyp}.{comp.split()[0]}", "value": num(v), "path": E6REC, "line": ln,
@@ -360,8 +360,8 @@ def build_hypotheses():
     boot = "段群集 bootstrap 95% 區間；McNemar（決策點）"
     h("E3", NAME_E3, "H1", "A2 − B1（離線）", "錯人秒差", "+129.8 s", "[36.2, 218.5]", "McNemar p = 0.648",
       boot, "不成立", F4, "錯人秒差（A2 − B1）= +129.8 s，95% 區間 [36.2, 218.5]")
-    h("E3", NAME_E3, "H1", "A2 − B1（離線）", "跟對率差", "−0.094", "[−0.232, 0.032]", "", boot, "不成立", F4,
-      "跟對率差 −0.094 [−0.232, 0.032]")
+    h("E3", NAME_E3, "H1", "A2 − B1（離線）", "召回率差", "−0.094", "[−0.232, 0.032]", "", boot, "不成立", F4,
+      "−0.094 [−0.232, 0.032]")
     h("E3", NAME_E3, "H1-secondary", "A3 − B1（模擬即時，9 段）", "錯人秒差", "+4.3 s", "[−12.4, 23.6]",
       "McNemar p = 1.0", boot, "探索性", F4, "錯人秒差 +4.3 s [−12.4, 23.6]")
     h("E3", NAME_E3, "H2", "A1 − B1", "錯人秒差", "+145.1 s", "[58.7, 233.7]", "", boot, "不成立", F4,
@@ -370,23 +370,23 @@ def build_hypotheses():
       "不成立", F4, "A2 top-1 = 3/111")
     h("E5", NAME_E5, "H8a", "AO − B1", "錯人秒差", "+129.1 s", "[55.2, 193.1]", "McNemar p = 0.019（偏向規則）",
       boot, "不成立", E5, "錯人秒差 +129.1 s，95% 區間 [55.2, 193.1]")
-    h("E5", NAME_E5, "H8a", "AO − B1", "跟對率差", "−0.107", "[−0.200, −0.003]", "", boot, "不成立", E5,
-      "跟對率差 −0.107 [−0.200, −0.003]")
-    h("E5", NAME_E5, "H8b", "AO − B1", "盲區誤鎖秒差", "+65.5 s", "[39.7, 91.3]", "", boot, "不成立", E5,
-      "盲區誤鎖秒差 +65.5 s [39.7, 91.3]")
+    h("E5", NAME_E5, "H8a", "AO − B1", "召回率差", "−0.107", "[−0.200, −0.003]", "", boot, "不成立", E5,
+      "−0.107 [−0.200, −0.003]")
+    h("E5", NAME_E5, "H8b", "AO − B1", "誤報秒差", "+65.5 s", "[39.7, 91.3]", "", boot, "不成立", E5,
+      "+65.5 s [39.7, 91.3]")
     h("E5", NAME_E5, "H8c", "AO vs B1", "top-1 命中率差", "+0.009", "[−0.157, +0.172]", "", boot, "無法判斷", E5,
       "差 +0.009，區間 [−0.157, +0.172]")
-    h("E5", NAME_E5, "H8d", "AO-L − B1（K=1）", "跟對率差", "−0.511", "[−0.617, −0.420]",
-      "McNemar p = 4.8e-7（偏向規則）", boot, "不成立", E5, "跟對率差 −0.511，95% 區間 [−0.617, −0.420]")
+    h("E5", NAME_E5, "H8d", "AO-L − B1（K=1）", "召回率差", "−0.511", "[−0.617, −0.420]",
+      "McNemar p = 4.8e-7（偏向規則）", boot, "不成立", E5, "−0.511，95% 區間 [−0.617, −0.420]")
     iut = "四元件單尾符號翻轉、交集－聯集檢定取 max p；Holm（0.0125／0.025）"
     h("E6", NAME_E6, "P1", "DEANCHOR − AO_ORIG", "p_h（IUT max）", "0.75", "", "p_neg = 1.0", iut, "無法判斷", E6REC,
       "| P1 | DEANCHOR − AO_ORIG | −3.600 | −0.013 | −0.021 | −0.400 | 0.75 | 1.0 |")
     h("E6", NAME_E6, "P2", "DEANCHOR_HIST_SUM − B1", "p_h（IUT max）", "0.9990234375", "",
       "p_neg = 0.009765625", iut, "不成立", E6REC,
       "| P2 | DEANCHOR_HIST_SUM − B1 | 4.067 | −0.131 | −0.333 | 22.867 | 0.9990234375 | 0.009765625 |")
-    h("E8", NAME_E8, "H2", "B1+laya_typed@L2 − B1（非劣性，探索性）", "跟對率差（家族平均）", "−11.81 個百分點",
+    h("E8", NAME_E8, "H2", "B1+laya_typed@L2 − B1（非劣性，探索性）", "召回率差（家族平均）", "−11.81 個百分點",
       "容許 −5 個百分點", "Holm 調整後 p = 0.9750", "三元件平移容許值後單尾符號翻轉；Holm m=5",
-      "L2 探索性；設計主組 L1 未檢定", E8R, "SELECTED 跟對率差為 −11.81 個百分點")
+      "L2 探索性；設計主組 L1 未檢定", E8R, "−11.81 個百分點，錯人秒 +300.8")
     h("E8", NAME_E8, "H1a–d", "模型@L2/L3 − FIRST_RED（單點）", "Holm 調整後 p", "0.8767／0.2325／0.8767／0.8767", "",
       "", "家族層級符號翻轉；Holm m=5", "無法判斷", E8R, "調整後 p 依序為 0.8767、0.2325、0.8767、0.8767")
     h("E8", NAME_E8, "S2", "laya_typed@L2 − NEAREST_RED（單點）", "多數決正確差", "+0.86 個百分點", "",
@@ -395,7 +395,7 @@ def build_hypotheses():
 
 
 # ---------------------------------------------------------------- visual patrol (Vega)
-EXPANSION_CHECKS = (("wrong_camera_fewer", "錯鏡秒少於同時點 B1"), ("follow_rate_not_lower", "跟對率不低於 B1"),
+EXPANSION_CHECKS = (("wrong_camera_fewer", "錯鏡秒少於同時點 B1"), ("follow_rate_not_lower", "召回率不低於 B1"),
                     ("lost_not_more", "失聯秒不多於 B1"), ("latency_p95_le_1s", "端到端暖機 p95 ≤ 1 s"))
 VEGA_CASE_COLS = ["run", "segment", "group", "follow_rate", "wrong_camera_s", "wrong_person_only_s", "lost_s",
                   "false_lock_s", "visible_s", "correct_samples", "visible_samples", "source_path", "source_line"]
@@ -558,7 +558,7 @@ def build_e8b_hypotheses(H: list) -> None:
             ok = jcite(f"E8B.{key}.expansion.{chk}", VEGA_RESULT, f"{base}/expansion/checks/{chk}")
             add("擴跑門檻", f"{label} − B1（同時點，3 段合計）", name, "通過" if ok else "未通過", "", "",
                 "四項都通過才擴跑到 28 段；" + ("Vega r2 偵測端暖機 p95＋OpenAI API p95（API 樣本未排除暖機）" if key == "OAI" and chk == "latency_p95_le_1s"
-                else "延遲為同 GPU 實測" if chk == "latency_p95_le_1s" else "跟對率、錯鏡、失聯取假設即時的離線評分"),
+                else "延遲為同 GPU 實測" if chk == "latency_p95_le_1s" else "召回率、錯鏡、失聯取假設即時的離線評分"),
                 "通過" if ok else "未通過",
                 f"{base}/expansion/checks/{chk}")
         jcite(f"E8B.{key}.expand_to_28", VEGA_RESULT, f"{base}/expansion/expand_to_28")
@@ -722,7 +722,7 @@ def build_misc():
     cite("e5.ao.calls", 1848, E5, "| 呼叫 | 1848（全部有效；套用 1834） |")
     cite("e5.ao.select", 1633, E5, "SELECT 1633、OWN_BOX 132、NOT_VISIBLE 74")
     cite("e5.ao.not_visible", 74, E5, "SELECT 1633、OWN_BOX 132、NOT_VISIBLE 74")
-    cite("e5.aol.zero.follow_gain", 0.3260, RUN732, "跟對率 +0.3260")
+    cite("e5.aol.zero.follow_gain", 0.3260, RUN732, "+0.3260、跟丟 −294.60 s")
     cite("e6.ans.box_on_target", "1036/1765", E6ANS, "**1036/1765**")
     cite("e6.ans.self_continue", "254/304", E6ANS, "**254/304**")
     cite("e6.full_dp.B1", 0.7083, RUN732, "B1 0.7083、AO_ORIG 0.375、DEANCHOR 0.3542、DEANCHOR_HIST_SUM 0.375")
@@ -760,7 +760,7 @@ def build_misc():
     cite("min_score", 0.15, "scripts/evaluation/e3_f4_run.py", "'min_score': .15")
     cite("tick_us", 200000, "scripts/evaluation/e3_f4_run.py", "TICK_US = 200_000")
     cite("e6.tol.wp", 14.0, E8D, "錯人秒差總和 ≤ +14.0 s")
-    cite("e8.tol.fl", 5.0, E8D, "盲區誤鎖秒差總和 ≤ +5.0 s（同 E6 C4）")
+    cite("e8.tol.fl", 5.0, E8D, "≤ +5.0 s（同 E6 C4）")
     cite("e7.snap.total", 5120, E7, "| 正確數（共 5,120） |")
     cite("e8.s2.pp_over_nearest", 0.86, E8R, "多 0.86 個百分點，S2 的 Holm 調整後 p=1.000")
     cite("e8.s2.holm_p", "1.000", E8R, "多 0.86 個百分點，S2 的 Holm 調整後 p=1.000")
@@ -785,8 +785,8 @@ def build_tracking():
     # stage 0: where the rule method B1 goes wrong, and the perfect-answer upper bound
     cite("trk.s0.wp_total_s", 45.8, STAGE0, "**同鏡頭錯人 45.8 s**")
     cite("trk.s0.same_color_share", 97.8, STAGE0, "**同色混淆 97.8%**")
-    cite("trk.s0.fl_total_s", 117.2, STAGE0, "**盲區誤鎖 117.2 s**")
-    cite("trk.s0.fl_same_color_share", 92.3, STAGE0, "盲區誤鎖 92.3% 是鎖在同色的 A 或 B")
+    cite("trk.s0.fl_total_s", 117.2, STAGE0, "117.2 s**（`breakdown.false_lock`")
+    cite("trk.s0.fl_same_color_share", 92.3, STAGE0, "92.3% 是鎖在同色的 A 或 B")
     cite("trk.s0.fl_from_prior_error_share", 58.0, STAGE0, "58.0% 是從前一個錯誤延續過來的")
     cite("trk.s0.wc_total_s", 84.4, STAGE0, "**錯鏡 84.4 s**")
     cite("trk.s0.wc_toofast_share", 2.6, STAGE0, "| `TOO_FAST` | 2.2 | 2.6% |")
@@ -803,7 +803,7 @@ def build_tracking():
     # appearance / re-identification / pairwise comparison: single-point separability
     cite("trk.thr.auc", 0.80, N6DOC, "AUC(T 對 A) ≥ 0.80")
     cite("trk.thr.wp_ratio", 0.80, N6DOC, "錯人秒 ≤ 0.80 × B1")
-    cite("trk.thr.follow_pp", 2.0, N6DOC, "跟對率 ≥ B1 − 2.0 個百分點")
+    cite("trk.thr.follow_pp", 2.0, N6DOC, "≥ B1 − 2.0 個百分點")
     cite("trk.thr.ece", 0.10, N6DOC, "ECE ≤ 0.10")
     cite("trk.thr.high_acc", 0.85, N6DOC, "`HIGH` 準確率 ≥ 0.85")
     cite("trk.asks", 632, N6DOC, "全部觸發：632 次詢問")
@@ -989,7 +989,7 @@ SCORING = {
         "WRONG_PERSON": "顯示的鏡頭看得到目標，框沒有命中目標（不一定在別人身上）；即時模式位置估計在別人 1.5 m 內",
         "WRONG_CAMERA": "顯示的鏡頭看不到目標，別台看得到",
         "LOST": "目標可見，卻沒有顯示",
-        "FALSE_LOCK": "目標在所有鏡頭都不可見，系統仍顯示（盲區誤鎖，分母外）",
+        "FALSE_LOCK": "目標在所有鏡頭都不可見，系統仍顯示（誤報，計入鎖定錯誤率與誤報率的分子）",
         "MISLOCALIZED": "鏡頭對、框中心在目標上但 IoU < 0.3（只在 IoU 準則），或即時模式位置估計不在目標與別人 1.5 m 內；主準則下只有後者",
         "BLIND_OK": "目標在所有鏡頭都不可見，系統沒有顯示（分母外，不算錯）",
         "BLIND_HOLD": "目標在所有鏡頭都不可見，系統因偵測閃斷只保留鏡頭、沒有框，且該鏡頭 ±0.6 s 內看得到目標（分母外，不算錯；否則為 FALSE_LOCK）",
@@ -998,9 +998,11 @@ SCORING = {
     "denominator": "GT 可見 tick＝目標至少在一台鏡頭可見的 tick＝CORRECT＋MISLOCALIZED＋WRONG_PERSON＋WRONG_CAMERA＋LOST；"
                    "盲區（所有鏡頭都不可見）與 GT_UNKNOWN 不計入；多段合併以可見 tick 加權",
     "metrics": {
-        "follow_rate": "CORRECT tick ÷ GT 可見 tick；100% 表示目標在任一鏡頭可見的每一刻，系統都在一台看得到目標的鏡頭上框對它",
+        "all_wrong_lock_pct": "鎖定錯誤率＝（可見時選錯人或選錯鏡頭的格數＋誤報格數）÷ 全部可評分格數，以百分比表示",
+        "blind_false_lock_pct": "誤報率＝誤報格數 ÷ 目標不可見格數，以百分比表示",
+        "follow_rate": "召回率＝CORRECT tick ÷ GT 可見 tick；100% 表示目標在任一鏡頭可見的每一刻，系統都在一台看得到目標的鏡頭上框對它",
         "wrong_person_s": "錯人秒＝WRONG_PERSON＋WRONG_CAMERA（主指標）；wrong_camera_s 為其中錯鏡頭部分",
-        "lost_s": "目標可見但沒有顯示的秒數（不是錯誤顯示，但直接壓低跟對率）",
+        "lost_s": "目標可見但沒有顯示的秒數，計入召回率分母",
         "same_color_s": "同色混淆秒＝同鏡頭錯人（WRONG_PERSON）中框落在與目標同色系角色上的秒數，不含錯鏡頭",
         "blind_false_lock_s": "目標哪裡都不可見時仍顯示的秒數",
         "dp_correct": "決策點評估窗內至少一個 CORRECT tick，且沒有錯人或錯鏡頭 tick；Agent 組 K=3 取多數決",

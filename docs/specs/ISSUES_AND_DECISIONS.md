@@ -110,7 +110,7 @@ components do not approve their complete obstacle object; approved supported sub
 not approve whole-floor geometry. Unclassified source geometry may block certification but
 never gains a semantic role from names or proximity. The
 [current evidence](../../data/scene_audit/phase1_physical_policy_approval_20261006/manifest.json)
-and [experiment record](../history/EXPERIMENT_LOG.md) retain exact source/face IDs and unresolved reviews.
+and [experiment record](https://github.com/Polalalabear/amidst/blob/2b9c94134edd00fcddd4fde8a26481d6162dbb33/docs/history/EXPERIMENT_LOG.md) retain exact source/face IDs and unresolved reviews.
 
 決策：closed component 與 supported 子域分別核准，不擴成 whole obstacle／whole floor。
 未知 geometry 可以阻擋認證，但不能因需要 collider 而從名稱／鄰近關係升級。

@@ -8,7 +8,7 @@
 
 舊 worktree archive、10/06–10/07 review 副本及過期工程 probe／reproduction 實體依最新授權退役，
 文件與雜湊紀錄保留於 canonical `docs/history/storage_cleanup_20261014/`。
-實際刪除以[清理紀錄](../docs/history/LOCAL_STORAGE_CLEANUP_20261014.md)為準。
+實際刪除以[清理紀錄](https://github.com/Polalalabear/amidst/blob/2b9c94134edd00fcddd4fde8a26481d6162dbb33/docs/history/LOCAL_STORAGE_CLEANUP_20261014.md)為準。
 現行工程 final/certified、共用 local-camera source、Blender source/media、human review、
 模型權重、PG 與 demo 資料仍保留；以下舊盤點的實體路徑不可直接視為目前仍存在。
 
@@ -175,7 +175,7 @@ clean-checkout regeneration, source/protected hashes and curated artifact invent
 [current checkpoint](finalization/reviewed_corridor_scope_checkpoint_v1/checkpoint.json).
 Historical proposal/strict-preview/V5 packets retain their pre-approval bytes. No new corridor
 simulation dataset, all-case benchmark or Rerun demo is claimed by this physical checkpoint;
-Phase1 full Exit remains BLOCKED. See [release continuation](../docs/operations/PHASE1_RESEARCH_RELEASE_HANDOFF.md).
+Phase1 full Exit remains BLOCKED. See [release continuation](https://github.com/Polalalabear/amidst/blob/2b9c94134edd00fcddd4fde8a26481d6162dbb33/docs/operations/PHASE1_RESEARCH_RELEASE_HANDOFF.md).
 
 精確 corridor scope 已核准並套用六個 cells 的原數值證明，完整 union certificate 已物化；
 獨立重建證據另存 current checkpoint。原 review 與 committed 歷史證據保留；bulk raw 目前可用性見上方 recovery inventory。下一對話完成

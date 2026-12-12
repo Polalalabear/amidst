@@ -288,7 +288,7 @@ z
    </g>
    <g id="text_1">
     <!-- 合成場景 -->
-    <g style="fill: #0b0b0b" transform="translate(54.377953 176.245039) scale(0.21 -0.21)">
+    <g style="fill: #0b0b0b" transform="translate(54.377953 176.287696) scale(0.21 -0.21)">
      <defs>
       <path id="PingFangTC-Semibold-773" d="M 2957 5274
 C 2214 4429 1286 3718 166 3149
@@ -505,7 +505,7 @@ z
    </g>
    <g id="text_2">
     <!-- 8 台固定鏡頭 -->
-    <g style="fill: #33322f" transform="translate(51.880687 198.565039) scale(0.15 -0.15)">
+    <g style="fill: #33322f" transform="translate(51.880687 198.572071) scale(0.15 -0.15)">
      <defs>
       <path id="PingFangTC-Regular-1b" d="M 1920 4659
 C 1440 4659 1069 4538 800 4288
@@ -1126,7 +1126,7 @@ z
    </g>
    <g id="text_4">
     <!-- Three.js -->
-    <g style="fill: #33322f" transform="translate(68.73225 238.930274) scale(0.15 -0.15)">
+    <g style="fill: #33322f" transform="translate(68.73225 237.940039) scale(0.15 -0.15)">
      <defs>
       <path id="PingFangTC-Regular-37" d="M 109 4570
 L 109 4115
@@ -1228,7 +1228,7 @@ z
    </g>
    <g id="text_5">
     <!-- WebGL 重播 -->
-    <g style="fill: #33322f" transform="translate(53.329125 259.765039) scale(0.15 -0.15)">
+    <g style="fill: #33322f" transform="translate(53.329125 259.713477) scale(0.15 -0.15)">
      <defs>
       <path id="PingFangTC-Regular-3a" d="M 32 4570
 L 1344 0
@@ -1479,7 +1479,7 @@ z
    </g>
    <g id="text_6">
     <!-- 每秒 5 格 -->
-    <g style="fill: #33322f" transform="translate(64.383422 280.165039) scale(0.15 -0.15)">
+    <g style="fill: #33322f" transform="translate(64.383422 280.195508) scale(0.15 -0.15)">
      <defs>
       <path id="PingFangTC-Regular-faf" d="M 1664 4237
 L 5856 4237
@@ -1689,7 +1689,7 @@ z
    </g>
    <g id="text_7">
     <!-- RT-DETR -->
-    <g style="fill: #0b0b0b" transform="translate(275.821346 110.164409) scale(0.2 -0.2)">
+    <g style="fill: #0b0b0b" transform="translate(275.821346 110.105034) scale(0.2 -0.2)">
      <defs>
       <path id="PingFangTC-Semibold-35" d="M 448 4570
 L 448 0
@@ -1785,7 +1785,7 @@ z
    </g>
    <g id="text_8">
     <!-- 人物偵測 -->
-    <g style="fill: #33322f" transform="translate(289.732283 133.204409) scale(0.16 -0.16)">
+    <g style="fill: #33322f" transform="translate(289.732283 133.188159) scale(0.16 -0.16)">
      <defs>
       <path id="PingFangTC-Regular-548" d="M 3430 5216
 L 2963 5216
@@ -1987,7 +1987,7 @@ z
    </g>
    <g id="text_9">
     <!-- PyTorch -->
-    <g style="fill: #33322f" transform="translate(291.244783 154.500659) scale(0.16 -0.16)">
+    <g style="fill: #33322f" transform="translate(291.244783 153.444409) scale(0.16 -0.16)">
      <defs>
       <path id="PingFangTC-Regular-33" d="M 461 4570
 L 461 0
@@ -2072,7 +2072,7 @@ z
    </g>
    <g id="text_10">
     <!-- 外觀與位置 -->
-    <g style="fill: #0b0b0b" transform="translate(274.232283 301.425669) scale(0.19 -0.19)">
+    <g style="fill: #0b0b0b" transform="translate(274.232283 301.453872) scale(0.19 -0.19)">
      <defs>
       <path id="PingFangTC-Semibold-958" d="M 3968 5248
 L 3968 -666
@@ -2417,7 +2417,7 @@ z
    </g>
    <g id="text_11">
     <!-- HSV 衣著顏色 -->
-    <g style="fill: #33322f" transform="translate(274.301815 323.105669) scale(0.15 -0.15)">
+    <g style="fill: #33322f" transform="translate(274.301815 323.127935) scale(0.15 -0.15)">
      <defs>
       <path id="PingFangTC-Regular-2b" d="M 461 4570
 L 461 0
@@ -2737,7 +2737,7 @@ z
    </g>
    <g id="text_12">
     <!-- 地面投影・連通圖 -->
-    <g style="fill: #33322f" transform="translate(263.732283 342.985669) scale(0.145 -0.145)">
+    <g style="fill: #33322f" transform="translate(263.732283 342.934693) scale(0.145 -0.145)">
      <defs>
       <path id="PingFangTC-Regular-747f" d="M 4109 5229
 L 4109 3603
@@ -4197,7 +4197,7 @@ z
    </g>
    <g id="text_15">
     <!-- Python 追蹤器 -->
-    <g style="fill: #33322f" transform="translate(526.630431 131.75155) scale(0.13 -0.13)">
+    <g style="fill: #33322f" transform="translate(526.630431 131.530143) scale(0.13 -0.13)">
      <defs>
       <path id="PingFangTC-Regular-57" d="M 1280 4378
 L 774 4166
@@ -4460,7 +4460,7 @@ z
    </g>
    <g id="text_16">
     <!-- 位置連續＋換鏡規則 -->
-    <g style="fill: #33322f" transform="translate(510.555118 149.808346) scale(0.13 -0.13)">
+    <g style="fill: #33322f" transform="translate(510.555118 149.795143) scale(0.13 -0.13)">
      <defs>
       <path id="PingFangTC-Regular-596" d="M 1722 5267
 C 1408 4275 909 3398 230 2630
@@ -4918,7 +4918,7 @@ z
    </g>
    <g id="text_17">
     <!-- 不呼叫模型 -->
-    <g style="fill: #33322f" transform="translate(536.555118 167.488346) scale(0.13 -0.13)">
+    <g style="fill: #33322f" transform="translate(536.555118 167.42944) scale(0.13 -0.13)">
      <defs>
       <path id="PingFangTC-Regular-728b" d="M 461 4890
 L 461 4442
@@ -5182,7 +5182,7 @@ z
    </g>
    <g id="text_18">
     <!-- API Agent -->
-    <g style="fill: #0b0b0b" transform="translate(744.647895 112.378073) scale(0.175 -0.175)">
+    <g style="fill: #0b0b0b" transform="translate(744.647895 111.10112) scale(0.175 -0.175)">
      <defs>
       <path id="PingFangTC-Semibold-24" d="M 1747 4570
 L 0 0
@@ -5333,7 +5333,7 @@ z
    </g>
    <g id="text_19">
     <!-- OpenAI API -->
-    <g style="fill: #33322f" transform="translate(750.901996 131.75155) scale(0.13 -0.13)">
+    <g style="fill: #33322f" transform="translate(750.901996 130.893346) scale(0.13 -0.13)">
      <defs>
       <path id="PingFangTC-Semibold-32" d="M 2477 4659
 C 1773 4659 1222 4435 826 3974
@@ -5396,7 +5396,7 @@ z
    </g>
    <g id="text_20">
     <!-- gpt-6.1-terra -->
-    <g style="fill: #33322f" transform="translate(745.566918 149.340143) scale(0.13 -0.13)">
+    <g style="fill: #33322f" transform="translate(745.566918 148.48194) scale(0.13 -0.13)">
      <defs>
       <path id="PingFangTC-Regular-4a" d="M 1760 3398
 C 1299 3398 934 3238 666 2912
@@ -5550,7 +5550,7 @@ z
    </g>
    <g id="text_21">
     <!-- 看圖＋場景資訊 -->
-    <g style="fill: #33322f" transform="translate(740.405512 167.488346) scale(0.13 -0.13)">
+    <g style="fill: #33322f" transform="translate(740.405512 167.46194) scale(0.13 -0.13)">
      <defs>
       <path id="PingFangTC-Regular-1361" d="M 781 4051
 L 781 3654
@@ -5811,7 +5811,7 @@ z
    </g>
    <g id="text_22">
     <!-- Qwen 系列 -->
-    <g style="fill: #0b0b0b" transform="translate(525.016642 290.173701) scale(0.175 -0.175)">
+    <g style="fill: #0b0b0b" transform="translate(525.016642 290.252998) scale(0.175 -0.175)">
      <defs>
       <path id="PingFangTC-Semibold-34" d="M 2477 4659
 C 1773 4659 1222 4435 826 3974
@@ -5956,7 +5956,7 @@ z
    </g>
    <g id="text_23">
     <!-- 本機 VLM -->
-    <g style="fill: #33322f" transform="translate(539.889415 309.293701) scale(0.13 -0.13)">
+    <g style="fill: #33322f" transform="translate(539.889415 309.267295) scale(0.13 -0.13)">
      <defs>
       <path id="PingFangTC-Semibold-e5c" d="M 429 4154
 L 429 3507
@@ -6284,7 +6284,7 @@ z
    </g>
    <g id="text_25">
     <!-- 雲端 GPU 推論 -->
-    <g style="fill: #33322f" transform="translate(525.050118 344.653701) scale(0.13 -0.13)">
+    <g style="fill: #33322f" transform="translate(525.050118 344.621201) scale(0.13 -0.13)">
      <defs>
       <path id="PingFangTC-Regular-8947" d="M 960 2131
 L 960 1734
@@ -6636,7 +6636,7 @@ z
    </g>
    <g id="text_26">
     <!-- Laya -->
-    <g style="fill: #0b0b0b" transform="translate(766.112738 289.666474) scale(0.175 -0.175)">
+    <g style="fill: #0b0b0b" transform="translate(766.112738 288.389521) scale(0.175 -0.175)">
      <defs>
       <path id="PingFangTC-Semibold-44" d="M 1888 3398
 C 1466 3398 1133 3328 890 3174
@@ -6689,7 +6689,7 @@ z
    </g>
    <g id="text_27">
     <!-- 文字版：ModernBERT -->
-    <g style="fill: #33322f" transform="translate(719.143402 309.293701) scale(0.13 -0.13)">
+    <g style="fill: #33322f" transform="translate(719.143402 309.30081) scale(0.13 -0.13)">
      <defs>
       <path id="PingFangTC-Semibold-dc8" d="M 365 4250
 L 365 3584
@@ -6912,7 +6912,7 @@ z
    </g>
    <g id="text_28">
     <!-- 影像版：Vega -->
-    <g style="fill: #33322f" transform="translate(744.304496 326.505498) scale(0.13 -0.13)">
+    <g style="fill: #33322f" transform="translate(744.304496 326.316591) scale(0.13 -0.13)">
      <defs>
       <path id="PingFangTC-Semibold-b7d" d="M 602 5062
 L 602 3238
@@ -7332,7 +7332,7 @@ z
    </g>
    <g id="text_30">
     <!-- 切換與顯示 -->
-    <g style="fill: #0b0b0b" transform="translate(981.476378 111.844409) scale(0.19 -0.19)">
+    <g style="fill: #0b0b0b" transform="translate(981.476378 111.777613) scale(0.19 -0.19)">
      <defs>
       <path id="PingFangTC-Semibold-7365" d="M 3738 4262
 L 3738 3757
@@ -7543,7 +7543,7 @@ z
    </g>
    <g id="text_31">
     <!-- Workbench 網頁 -->
-    <g style="fill: #33322f" transform="translate(974.268331 133.004409) scale(0.145 -0.145)">
+    <g style="fill: #33322f" transform="translate(974.268331 133.011206) scale(0.145 -0.145)">
      <defs>
       <path id="PingFangTC-Regular-4e" d="M 397 4659
 L 397 0
@@ -7711,7 +7711,7 @@ z
    </g>
    <g id="text_32">
     <!-- 2D／3D 畫面 -->
-    <g style="fill: #33322f" transform="translate(985.876261 152.724409) scale(0.145 -0.145)">
+    <g style="fill: #33322f" transform="translate(985.876261 152.709683) scale(0.145 -0.145)">
      <defs>
       <path id="PingFangTC-Regular-27" d="M 461 4570
 L 461 0
@@ -8199,7 +8199,7 @@ z
    </g>
    <g id="text_34">
     <!-- 時間・鏡頭・版本 -->
-    <g style="fill: #33322f" transform="translate(970.976378 322.925669) scale(0.145 -0.145)">
+    <g style="fill: #33322f" transform="translate(970.976378 322.874693) scale(0.145 -0.145)">
      <defs>
       <path id="PingFangTC-Regular-78bb" d="M 4128 5203
 L 4128 4538
@@ -8454,7 +8454,7 @@ z
    </g>
    <g id="text_36">
     <!-- 評分端 -->
-    <g style="fill: #b3261e" transform="translate(28.523622 481.341732) scale(0.15 -0.15)">
+    <g style="fill: #b3261e" transform="translate(28.523622 481.319467) scale(0.15 -0.15)">
      <defs>
       <path id="PingFangTC-Semibold-623a" d="M 301 4512
 L 301 3910
@@ -8854,7 +8854,7 @@ z
    </g>
    <g id="text_38">
     <!-- Ground Truth：軌跡・可見性 -->
-    <g style="fill: #b3261e" transform="translate(205.106024 491.901732) scale(0.16 -0.16)">
+    <g style="fill: #b3261e" transform="translate(205.106024 491.845482) scale(0.16 -0.16)">
      <defs>
       <path id="PingFangTC-Semibold-2a" d="M 2432 4659
 C 1754 4659 1216 4429 819 3955
@@ -9217,7 +9217,7 @@ z
    </g>
    <g id="text_39">
     <!-- 固定版評分器 -->
-    <g style="fill: #b3261e" transform="translate(598.299213 491.901732) scale(0.16 -0.16)">
+    <g style="fill: #b3261e" transform="translate(598.299213 491.909232) scale(0.16 -0.16)">
      <defs>
       <path id="PingFangTC-Semibold-8b4" d="M 1421 3616
 L 1421 2989
@@ -9387,151 +9387,69 @@ z
     </g>
    </g>
    <g id="text_40">
-    <!-- 跟對率・錯人／錯鏡／失聯秒 -->
-    <g style="fill: #b3261e" transform="translate(866.694882 491.361732) scale(0.145 -0.145)">
+    <!-- 召回率・錯人／錯鏡／失聯秒 -->
+    <g style="fill: #b3261e" transform="translate(866.694882 491.368529) scale(0.145 -0.145)">
      <defs>
-      <path id="PingFangTC-Semibold-86a4" d="M 3584 3309
-L 5126 3309
-L 5126 2758
-L 3584 2758
-L 3584 3309
+      <path id="PingFangTC-Semibold-75f" d="M 1843 -454
+L 4864 -454
+L 4864 -666
+L 5523 -666
+L 5523 2099
+L 1184 2099
+L 1184 -666
+L 1843 -666
+L 1843 -454
 z
-M 5126 3885
-L 3584 3885
-L 3584 4448
-L 5126 4448
-L 5126 3885
+M 4864 198
+L 1843 198
+L 1843 1485
+L 4864 1485
+L 4864 198
 z
-M 5664 1978
-C 5440 1683 5203 1459 4947 1293
-C 4838 1485 4742 1696 4659 1920
-L 4147 1632
-C 4499 614 5062 -134 5830 -614
-L 6221 -45
-C 5850 173 5523 461 5254 826
-C 5562 1005 5837 1248 6080 1562
-L 5664 1978
-z
-M 3584 2163
-L 5773 2163
-L 5773 5050
-L 2931 5050
-L 2931 243
-C 2931 134 2867 58 2739 6
-L 2886 -557
-C 3597 -378 4186 -192 4659 0
-L 4506 608
-C 4205 467 3898 346 3584 250
-L 3584 2163
-z
-M 474 5050
-L 474 2874
-L 1389 2874
-L 1389 339
-C 1286 314 1178 288 1069 262
-L 1069 2330
-L 480 2330
-L 480 128
-C 397 115 314 96 224 77
-L 410 -563
-C 1254 -371 2003 -160 2656 58
-L 2656 704
-C 2451 640 2234 570 2010 506
-L 2010 1421
-L 2605 1421
-L 2605 2035
-L 2010 2035
-L 2010 2874
-L 2579 2874
-L 2579 5050
-L 474 5050
-z
-M 1946 3488
-L 1114 3488
-L 1114 4435
-L 1946 4435
-L 1946 3488
+M 5664 4992
+L 704 4992
+L 704 4390
+L 2246 4390
+C 2029 3430 1389 2829 314 2586
+L 589 1990
+C 1894 2304 2669 3104 2925 4390
+L 4986 4390
+C 4986 4032 4966 3693 4934 3386
+C 4896 3085 4749 2925 4486 2912
+C 4230 2912 3942 2931 3629 2970
+L 3808 2336
+C 4000 2317 4237 2304 4525 2304
+C 4954 2304 5254 2464 5421 2771
+C 5581 3091 5664 3834 5664 4992
 z
 " transform="scale(0.015625)"/>
-      <path id="PingFangTC-Semibold-4318" d="M 1190 5222
-L 1190 3718
-L 333 3718
-L 333 3091
-L 877 3091
-L 1043 2470
-L 467 2470
-L 467 1888
-L 1613 1888
-L 1613 1370
-L 627 1370
-L 627 787
-L 1613 787
-L 1613 154
-C 1229 134 806 115 352 102
-L 448 -525
-C 1856 -448 2842 -365 3411 -262
-L 3411 326
-C 3091 282 2707 237 2272 198
-L 2272 787
-L 3258 787
-L 3258 1370
-L 2272 1370
-L 2272 1888
-L 3379 1888
-L 3379 2470
-L 2810 2470
-L 3008 3091
-L 3437 3091
-L 3437 3718
-L 2701 3718
-L 2701 5222
-L 2099 5222
-L 2099 3718
-L 1786 3718
-L 1786 5222
-L 1190 5222
+      <path id="PingFangTC-Semibold-8a7" d="M 1907 3501
+L 1907 1101
+L 4499 1101
+L 4499 3501
+L 1907 3501
 z
-M 1658 2470
-L 1491 3091
-L 2400 3091
-L 2195 2470
-L 1658 2470
+M 3872 1658
+L 2528 1658
+L 2528 2944
+L 3872 2944
+L 3872 1658
 z
-M 3098 5030
-C 3002 4621 2886 4288 2752 4026
-L 3270 3834
-C 3424 4141 3546 4486 3648 4877
-L 3098 5030
+M 5843 4909
+L 557 4909
+L 557 -538
+L 1203 -538
+L 1203 -333
+L 5197 -333
+L 5197 -538
+L 5843 -538
+L 5843 4909
 z
-M 749 4992
-L 230 4819
-C 371 4531 499 4198 621 3827
-L 1114 4045
-C 1005 4390 883 4704 749 4992
-z
-M 3597 4006
-L 3597 3366
-L 4966 3366
-L 4966 205
-C 4966 38 4883 -51 4723 -51
-C 4499 -51 4256 -32 4000 -6
-L 4147 -646
-L 4954 -646
-C 5395 -646 5619 -416 5619 32
-L 5619 3366
-L 6138 3366
-L 6138 4006
-L 5619 4006
-L 5619 5254
-L 4966 5254
-L 4966 4006
-L 3597 4006
-z
-M 4090 2790
-L 3520 2605
-C 3744 2144 3949 1613 4128 1011
-L 4691 1261
-C 4518 1805 4320 2317 4090 2790
+M 1203 256
+L 1203 4320
+L 5197 4320
+L 5197 256
+L 1203 256
 z
 " transform="scale(0.015625)"/>
       <path id="PingFangTC-Semibold-1232" d="M 403 4774
@@ -9896,8 +9814,8 @@ L 352 3635
 z
 " transform="scale(0.015625)"/>
      </defs>
-     <use xlink:href="#PingFangTC-Semibold-86a4"/>
-     <use xlink:href="#PingFangTC-Semibold-4318" transform="translate(100 0)"/>
+     <use xlink:href="#PingFangTC-Semibold-75f"/>
+     <use xlink:href="#PingFangTC-Semibold-8a7" transform="translate(100 0)"/>
      <use xlink:href="#PingFangTC-Semibold-1232" transform="translate(200 0)"/>
      <use xlink:href="#PingFangTC-Semibold-72ec" transform="translate(300 0)"/>
      <use xlink:href="#PingFangTC-Semibold-688a" transform="translate(400 0)"/>

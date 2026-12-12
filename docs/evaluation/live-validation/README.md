@@ -8,7 +8,7 @@
 原檔：docs/evaluation/LIVE_DETECTION_20261117.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
 
 1. 固定 RGB 比較 ENTRY 0.05／0.15。
-2. A4 跟錯率差 0.010526、跟對率差 0，通過 0.02 容許值，預設沿用 0.05。
+2. A4 跟錯率差 0.010526、召回率差 0，通過 0.02 容許值，預設沿用 0.05。
 3. 非 ENTRY 影格的偵測批次差 0；B4 錄製無 ENTRY，作不變對照。
 4. 後續 [R-4／R-5 重播](../../engineering/live-relock/README.md#adaptive-entry-補掃) 為不同驗證。
 
@@ -16,7 +16,7 @@
 原檔：docs/evaluation/LIVE_DETECTION_SCHEDULE_D273_20261118.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
 
 1. 近期候選保留 2 s，現行鍵名 `recent_candidate_s`。
-2. 固定 RGB 下 A4／B4 跟對率為 0.705263／0.966667，調整前後相同。
+2. 固定 RGB 下 A4／B4 召回率為 0.705263／0.966667，調整前後相同。
 3. 當輪兩臂的 ENTRY 自動正確起鎖均為 `null`。
 4. D282 接受排程。後續 #808 的 R-4／R-5 均未過，#809 實機為 `PARTIAL/MISPICK`。 [D422 收據](../../operations/LIVE_AB_HANDOFF_20261118.md)
 

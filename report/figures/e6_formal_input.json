@@ -648,7 +648,7 @@
     "identity_status": "UNCONFIRMED",
     "demo_policy": "Demo 維持純規則 B1 為預設（D416 / D422）",
     "d424_ruling": "D424 第 5 點：依預登設計 §2.2 把 8 個 NO_SEED 點計為錯，主組為 laya_typed@L1（55/116）；#785 評分器未套用此規則，記為偏離。r1 沒有 L1 閉迴路，設計主組的 H2 未檢定；L2 閉迴路為探索性。",
-    "conclusion_wording": "這個題目設計下，設計主組 laya_typed@L1 的 H2 未檢定；探索性 L2 閉迴路（原 INCONCLUSIVE 只適用於 L2）28 段 B1 跟對率 75.34% 優於立即套用 laya_typed@L2（53.89%，錯人 +300.8 s、錯鏡 +228.0 s）。",
+    "conclusion_wording": "這個題目設計下，設計主組 laya_typed@L1 的 H2 未檢定；探索性 L2 閉迴路（原 INCONCLUSIVE 只適用於 L2）28 段 B1 召回率 75.34% 優於立即套用 laya_typed@L2（53.89%，錯人 +300.8 s、錯鏡 +228.0 s）。",
     "part1_single_point": {
       "n_decision_points": 116,
       "strata": {
