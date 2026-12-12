@@ -25,10 +25,13 @@ def shortlist(
     policy: str,
     *,
     system_one: Callable | None = None,
+    ratio: float = 4.0,
 ) -> tuple[int, ...]:
     """Return original indices for the second stage. Invalid decisions keep all options."""
-    if policy not in {"all", "tracker", "reid", "reid2", "laya", "reversed", "stable"}:
+    if policy not in {"all", "tracker", "reid", "reid2", "adaptive", "laya", "reversed", "stable"}:
         raise ValueError("unknown screening policy")
+    if policy == "adaptive" and (not isfinite(ratio) or ratio <= 1):
+        raise ValueError("expected a finite margin greater than one")
     indices = tuple(range(len(candidates)))
     if len(indices) > 3:
         raise ValueError("expected at most three tracker candidates")
@@ -36,9 +39,15 @@ def shortlist(
         return indices
     if policy == "tracker":
         return (max(indices, key=lambda i: candidates[i].probability),)
-    if policy in ("reid", "reid2"):
+    if policy in ("reid", "reid2", "adaptive"):
         ranked = sorted(indices, key=lambda i: -candidates[i].appearance_lr)
-        return tuple(ranked[:2 if policy == "reid2" else 1])
+        if policy == "adaptive":
+            first, second = (candidates[i].appearance_lr for i in ranked[:2])
+            # Missing separation or a zero denominator always sends both contenders.
+            if first > second > 0 and first >= ratio * second:
+                return (ranked[0],)
+            return tuple(ranked[:2])
+        return tuple(ranked[:2] if policy == "reid2" else ranked[:1])
     if system_one is None:
         raise ValueError("Laya policy requires a typed decision function")
 

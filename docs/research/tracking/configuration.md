@@ -2,7 +2,7 @@
 
 **以本機外觀特徵維持追蹤，加入數位孿生的移動限制，由 Qwen2.5-VL 7B 提供校準過的外觀證據，顯示門檻先用 0.20。** 在相同的 28 段合成影片和門檻下，這組的召回率最高，鎖定錯誤率及誤報率最低。它仍有 10 次漏切，在遮擋與跨樓層交接時應保留失聯提示。預錄工作台的預設路徑為 Baseline。
 
-[方法比較](README.md) · [Laya 初篩](laya-cascade.md) · [研究依據](methods.md) · [100 路部署案例](../../deployment/campus-sizing.md)
+[2026 模型選擇](model-selection.md) · [方法比較](README.md) · [Laya 初篩](laya-cascade.md) · [研究依據](methods.md) · [100 路部署案例](../../deployment/campus-sizing.md)
 
 ## 可重現的研究設定
 

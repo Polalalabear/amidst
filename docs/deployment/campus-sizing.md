@@ -95,3 +95,17 @@ CPU、記憶體、磁碟與模型服務規格是試點起點。先在本機外�
 ```bash
 python scripts/simulation/campus_capacity.py --cameras 100 --fps-per-gpu 150 --days 30
 ```
+
+## 7　另一種架構的 100 路實驗
+
+Hernandez 等人的 [MV3DT 研究第 4.5 節與表 4](https://arxiv.org/pdf/2606.13127#page=13)以 AI City 2024 合成倉庫的 100 路、6 分鐘影片，分配給兩張 H100 NVL，每卡 50 路。相鄰鏡頭交換追蹤訊息，透過校準後的空間位置關聯同一人。[DeepStream 的多視角追蹤文件](https://docs.nvidia.com/metropolis/deepstream/dev-guide/text/DS_MV3DT.html)說明了校準檔與節點配對方式。
+
+| 相同倉庫資料的設定 | 每路 fps | IDF1 | HOTA |
+| --- | ---: | ---: | ---: |
+| PeopleNet 2.6.3，同步 | 30.0 | 79.5 | 68.6 |
+| PeopleNet 2.6.3，解除同步壓力測試 | 44.5 | 72.8 | 68.3 |
+| PeopleNet Transformer 1.1 | 15.6 | 82.7 | 71.1 |
+
+解除同步後，吞吐增加 14.5 fps，身分關聯的 IDF1 下降 6.7 點。原文同步條件下 GPU 平均使用率 95%，鏡頭間訊息延遲 p95 為 12 毫秒。這段時間只涵蓋訊息傳遞。IDF1 結合身分精確率和召回率，HOTA 衡量偵測與關聯，兩者均無法直接換算目標人物的錯鎖秒數。
+
+此配置可作為高吞吐的外部對照。校園另有樓層間無共同視角、歷史片段查詢、模型複判與操作端播放成本。兩卡數字只對應該論文的軟硬體條件。若採用分散式方案，先在視野重疊的樓層內融合，跨樓層交接另行檢查通行時間與外觀一致性。

@@ -22,7 +22,7 @@ flowchart LR
 | --- | --- |
 | 了解系統 | [架構與資料流](docs/architecture/README.md) · [功能與原始碼對照](docs/index/README.md) |
 | 操作工作台 | [查詢到換鏡](docs/operations/workbench.md) · [預錄環境](docs/reproduction/full-guide.md#預錄展示) |
-| 選擇追蹤方法 | [推薦配置](docs/research/tracking/configuration.md) · [研究比較與指標](docs/research/tracking/README.md) · [方法與文獻](docs/research/tracking/methods.md) |
+| 選擇追蹤方法 | [推薦配置](docs/research/tracking/configuration.md) · [研究比較與指標](docs/research/tracking/README.md) · [2026 模型選擇](docs/research/tracking/model-selection.md) · [方法與文獻](docs/research/tracking/methods.md) |
 | 重現研究 | [Linux 與 Windows 離線工具](docs/reproduction/README.md) · [完整指南](docs/reproduction/full-guide.md) · [研究索引](report/README.md) |
 | 模擬使用情境 | [錯誤時間、誤差與系統回報](docs/deployment/field-simulation.md) |
 | 規劃實地試點 | [100 路校園案例](docs/deployment/campus-sizing.md) · [場景建置](docs/deployment/digital-twin.md) · [硬體容量](docs/deployment/hardware.md) · [片段索引](docs/deployment/segments.md) |

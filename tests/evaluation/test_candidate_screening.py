@@ -41,3 +41,13 @@ def test_abstention_keeps_the_candidate_pool():
 def test_malformed_candidates(values):
     with pytest.raises(ValueError):
         Candidate(*values)
+
+
+def test_adaptive_shortlist_threshold_ties_and_zero():
+    assert shortlist(GROUP, "adaptive", ratio=4) == (1,)
+    assert shortlist(GROUP, "adaptive", ratio=4.01) == (1, 2)
+    assert shortlist((GROUP[2], GROUP[2]), "adaptive") == (0, 1)
+    assert shortlist((Candidate(.5, 0, 1), GROUP[2]), "adaptive") == (1, 0)
+    for invalid in (1, float("nan"), float("inf")):
+        with pytest.raises(ValueError):
+            shortlist(GROUP, "adaptive", ratio=invalid)

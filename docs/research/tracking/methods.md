@@ -2,6 +2,8 @@
 
 縮短首次查找、在一秒內更新畫面、減少十分鐘內的錯鎖時間，分別涉及檢索、顯示延遲和持續追蹤。以下依系統的決策順序整理四篇 2024 至 2025 年研究，分開說明論文方法、現有設計與下一個可驗證的假設。
 
+[2026 模型與分流技術](model-selection.md)涵蓋多模態檢索、人物再識別、分散式追蹤及合成場景轉移。
+
 ## 影像進來後，每秒能處理幾格？
 
 Zhao 等人提出 RT-DETR，將不同尺度的特徵交給混合編碼器處理，並可藉由改變解碼層數調整推論速度。見 [DETRs Beat YOLOs on Real-time Object Detection，CVPR 2024](https://openaccess.thecvf.com/content/CVPR2024/papers/Zhao_DETRs_Beat_YOLOs_on_Real-time_Object_Detection_CVPR_2024_paper.pdf)。
