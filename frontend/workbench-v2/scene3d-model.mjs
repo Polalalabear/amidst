@@ -4,6 +4,7 @@
 // input carrying the keys the inference guard forbids makes the estimate UNKNOWN. Coordinates: Blender metres (x, y) for ground
 // points; three world (Y-up) for camera poses straight from cameras.three.json.
 import { hasForbiddenKeys } from './topdown-model.mjs';
+import { GAP_TEXT } from './ui-present.mjs';
 
 export const SCENE3D_UNKNOWN = 'UNKNOWN';
 export const SCENE3D_LEGEND = Object.freeze({
@@ -18,12 +19,14 @@ export const ESTIMATE_REASON_TEXT = Object.freeze({
   CALIBRATION_MISSING: '無對應校正，無法估計位置',
   NO_PROJECTABLE_SELECTED_OBSERVATION: '目前時間點之前沒有被選中的觀測，無法估計位置',
   AMBIGUOUS_SELECTED_OBSERVATIONS: '最新時間點有多個可投影的已選觀測，無法決定唯一位置',
-  FOOT_TRUNCATED_AT_FRAME_BOTTOM: '腳點被畫面底邊截斷，無法估計位置',
+  FOOT_TRUNCATED_AT_FRAME_BOTTOM: '用於本次估計的最新觀測框貼近畫面底邊，無法可靠定位',
   GROUND_PROJECTION_UNDEFINED: '地面投影無定義（框座標或投影結果不是有限數），無法估計位置',
 });
 export function estimateUnknownText(reason, showReasonCodes = true) {
   if (reason == null || reason === 'ESTIMATE_SOURCE_MISSING') return SCENE3D_LEGEND.estimateAbsent;
   const displayReasons = {
+    ESTIMATE_TIME_MISMATCH: '此播放時點沒有對應的估計快照',
+    ESTIMATE_SOURCE_UNBOUND: '估計來源與目前錄影無法對應',
     LAST_OBSERVED_US_INVALID: '最後觀測時間缺少或無效',
     CURRENT_TIME_INVALID: '播放時間缺少或無效',
     ESTIMATE_IN_FUTURE: '播放時間早於最後觀測時間',
@@ -122,7 +125,7 @@ export function readTransitions(transitions, currentTUs) {
 
 export function scene3dStateText(view) {
   if (view?.status === 'NO_SIGHTING') return '目前沒有觀測紀錄';
-  return ({ON_CAMERA: '追蹤中', GAP: '盲區（未見目標）', LOST: '目標遺失', PENDING: '目標尚未出現'})[view?.singleView?.segmentKind] ?? '追蹤狀態 UNKNOWN';
+  return ({ON_CAMERA: '追蹤中', GAP: GAP_TEXT, LOST: '目標遺失', PENDING: '目標尚未出現'})[view?.singleView?.segmentKind] ?? '追蹤狀態 UNKNOWN';
 }
 
 export function estimateSummaryText(estimate, showReasonCodes) {
@@ -136,8 +139,11 @@ export function buildScene3dModel({ view = null, cameraAsset = null, estimate = 
   const currentTUs = Number.isFinite(view?.currentTUs) ? view.currentTUs : 0;
   const kind = single.segmentKind ?? SCENE3D_UNKNOWN;
   const { switches, blind } = readTransitions(single.transitions, currentTUs);
-  const topdownReason = view?.topdown?.estimate_reason;
-  const raw = estimate ?? view?.topdown?.estimate ?? null;
+  const snapshotUs = view?.topdown?.estimate_snapshot_us;
+  const snapshotMatches = Number.isSafeInteger(snapshotUs) && snapshotUs === view?.currentTUs;
+  const snapshotMismatch = Number.isSafeInteger(snapshotUs) && !snapshotMatches;
+  const topdownReason = snapshotMismatch ? 'ESTIMATE_TIME_MISMATCH' : view?.topdown?.estimate_reason;
+  const raw = snapshotMismatch ? null : estimate ?? view?.topdown?.estimate ?? null;
   const est = raw == null && typeof topdownReason === 'string' && topdownReason
     ? { status: SCENE3D_UNKNOWN, reason: topdownReason, xy: null, uncertaintyM: null, track: [], wallSegments: [] }
     : readEstimate(raw, view?.currentTUs, view?.runClockId);
@@ -157,7 +163,9 @@ export function buildScene3dModel({ view = null, cameraAsset = null, estimate = 
     currentTUs,
     segmentKind: kind,
     stateText: scene3dStateText(view),
-    estimateText: estimateSummaryText(est, showReasonCodes),
+    estimateText: snapshotMatches
+      ? `估計快照（來源 ${snapshotUs / 1e6} s） · ${estimateSummaryText(est, showReasonCodes)}`
+      : estimateSummaryText(est, showReasonCodes),
     activeCameraId: single.activeCameraId ?? null,
     lastObservedCameraId: single.lastObservedCameraId ?? null,
     cameras,

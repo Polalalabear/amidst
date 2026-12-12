@@ -2,6 +2,8 @@
 // Everything here derives from the existing API responses / view models; a number with no measured source is
 // reported as null so the view can print 尚未量測 (never an example value).
 
+import { GAP_TEXT } from './ui-present.mjs';
+
 export const SETTINGS_KEY = 'amidst.ui.settings.v1';
 export const SNAPSHOT_KEY = 'amidst.ui.snapshot.v1';
 export const EVENTLOG_KEY = 'amidst.ui.eventlog.v1';
@@ -10,7 +12,7 @@ export const NOT_MEASURED = '尚未量測';
 
 export const CASES = Object.freeze([
   Object.freeze({ id: 'case1', no: 'case 1', title: '查找', blurb: '指定時間，再加上地點或特徵，找出出現過的畫面。' }),
-  Object.freeze({ id: 'case2', no: 'case 2', title: '追蹤', blurb: '鎖定目標後鏡頭自動切換，盲區在俯視圖畫出推測路線。' }),
+  Object.freeze({ id: 'case2', no: 'case 2', title: '追蹤', blurb: '鎖定目標後鏡頭自動切換，追蹤中斷時可在俯視圖查看可用的推測路線。' }),
   Object.freeze({ id: 'case3', no: 'case 3', title: '查看', blurb: '回放整段事件，同時看所有鏡頭與時間軸。' }),
 ]);
 export const CASE_IDS = Object.freeze(CASES.map(c => c.id));
@@ -271,7 +273,7 @@ export function firstObservedSegmentUs(singleView, { startUs = 0, asOfUs = 0 } =
     .map(s => Math.max(startUs, s.range_us[0]));
   return firsts.length ? Math.min(...firsts) : null;
 }
-// Share of the tracked window with no camera seeing the target (GAP + LOST); null when there is no timeline.
+// Share of the returned timeline outside ON_CAMERA; null when there is no timeline.
 export function blindShare(singleView) {
   const list = (Array.isArray(singleView) ? singleView : []).filter(s => Array.isArray(s.range_us));
   const total = list.reduce((n, s) => n + (s.range_us[1] - s.range_us[0]), 0);
@@ -353,7 +355,7 @@ export function trackJournal(singleView, clockMapping) {
   list.forEach((s, i) => {
     const t = wallClockText(clockMapping, s.range_us?.[0]) ?? `${((s.range_us?.[0] ?? 0) / 1e6).toFixed(2)} s`;
     if (s.kind === 'ON_CAMERA') rows.push({ t, text: i === 0 ? `鎖定於 ${s.camera_id}` : `出現於 ${s.camera_id}`, tone: 'observed', state: 'OBSERVED' });
-    else if (s.kind === 'GAP') rows.push({ t, text: '離開畫面，盲區', tone: 'inferred', state: 'INFERRED' });
+    else if (s.kind === 'GAP') rows.push({ t, text: GAP_TEXT, tone: 'inferred', state: 'INFERRED' });
     else if (s.kind === 'LOST') rows.push({ t, text: '目標遺失', tone: 'missing', state: 'MISSING' });
   });
   return rows;
