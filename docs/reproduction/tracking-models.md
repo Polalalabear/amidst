@@ -123,3 +123,25 @@ python scripts/evaluation/tracker_pair_score.py "$B/size" "$B/size-summary.json"
 ```
 
 按情境家族配對重抽時，先依家族名稱排序，將 28 段各組的正確格、錯鎖格、可見格與總格數加總至 16 個家族。以 Python `random.Random(1213)` 的 `choices` 每輪等機率有放回抽取 16 個家族，兩款模型共用抽樣結果。每輪計算合併分母後的 4B 與 2B 比率差。將 10,000 個差值排序後，取第 250 和第 9,750 個值。
+
+## 7　外觀與動向確認
+
+使用相同的固定觀測包、首框、每格 OSNet-AIN 原始餘弦相似度及 320×180 RGB 影格。推論只提取當格特徵。重現需要本機保存的影像和輸入資料，公開程式提供[判斷規則](../../scripts/evaluation/tracker_motion.py)與獨立評分。以專案根目錄為工作目錄，使用兩個尚未存在的輸出目錄。Linux 和 macOS 可用下列命令。
+
+```sh
+export PYTHONPATH=.:src
+uv run python scripts/evaluation/tracker_motion_replay.py local/evidence/motion-replay
+uv run python scripts/evaluation/tracker_motion_score.py local/evidence/motion-replay local/evidence/motion-score
+```
+
+Windows PowerShell 先設 `$env:PYTHONPATH = ".;src"`，再執行同兩行 `uv run`。測試資料可用 `uv run pytest -q tests/evaluation/test_tracker_motion.py` 檢查確認計時、輸出完整性及分母。跨系統一致性仍待實機核對。
+
+先產生八組顯示序列，記錄輸入、影格、程式與各組顯示的 SHA-256。評分端先核對來源與記錄，再開啟標註，輸出彙總、逐段、事件與成對延遲。每輪使用新的目錄。比較兩輪時排除實際經過時間，逐一比對八個顯示摘要與四份評分結果。
+
+| 組別 | 改變的條件 |
+| --- | --- |
+| `immediate`、`cap1`、`cap2`、`cap3` | 需要確認時額外等待上限為 0、1、2、3 格 |
+| `no_direction`、`no_history` | 在兩格組分別取消中斷後的方向懲罰或同鏡歷史要求 |
+| `no_colour`、`no_reid` | 在兩格組分別移除下半身色彩比較或原始外觀相似度，保留首框衣色篩選 |
+
+兩格組解壓後顯示紀錄的 SHA-256 為 `f47390013b2ee2b3d77c0746d22d5c4a13fecb287aa8e344807712272f0fb163`。對照[實驗結果與分組差異](../research/tracking/motion.md)，應有 4,818 個正確格、63 格錯鎖、579 格失聯和 28 次正確換鏡。
