@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" role="img" aria-labelledby="title desc">
+<title id="title">Terra 分流回放 · 七種時限對照</title>
+<desc id="desc">28 段影片。比較即時回溯與非即時停等的召回率、鎖定錯誤率、誤報率和共同成功換鏡的含停等 p95。兩秒時後者分別為 0.4 與 2.4 秒。</desc>
+<rect width="1000" height="640" rx="12" fill="#f5f8f9"/>
+<g font-family="PingFang TC, Microsoft JhengHei, Noto Sans CJK TC, sans-serif" fill="#143244" font-size="17">
+<text x="29" y="42" text-anchor="start" font-size="24" font-weight="650" fill="#143244">Terra 分流 · 28 段影片</text>
+<polyline points="646.00,36.00 684.00,36.00" stroke="#00756c" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+<circle cx="646" cy="36.00" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="684" cy="36.00" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<text x="698" y="42" text-anchor="start" font-size="17" font-weight="650" fill="#00756c">即時回溯</text>
+<polyline points="801.00,36.00 839.00,36.00" stroke="#b84917" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<rect x="795" y="30.00" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="833" y="30.00" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<text x="853" y="42" text-anchor="start" font-size="17" font-weight="650" fill="#b84917">非即時停等</text>
+<rect x="20" y="66" width="472" height="242" rx="8" fill="#fff" stroke="#dee7e9"/>
+<text x="37" y="99" text-anchor="start" font-size="20" font-weight="650" fill="#143244">召回率（%）</text>
+<rect x="189" y="118" width="34" height="149" rx="5" fill="#e5f2f0"/>
+<text x="66" y="268.0" text-anchor="end" font-size="16" font-weight="400" fill="#4c6375">74</text>
+<path d="M78 263.0h384" stroke="#d4dfe3"/>
+<text x="66" y="232.75" text-anchor="end" font-size="16" font-weight="400" fill="#4c6375">75</text>
+<path d="M78 227.75h384" stroke="#d4dfe3"/>
+<text x="66" y="197.5" text-anchor="end" font-size="16" font-weight="400" fill="#4c6375">76</text>
+<path d="M78 192.5h384" stroke="#d4dfe3"/>
+<text x="66" y="162.25" text-anchor="end" font-size="16" font-weight="400" fill="#4c6375">77</text>
+<path d="M78 157.25h384" stroke="#d4dfe3"/>
+<text x="66" y="127.0" text-anchor="end" font-size="16" font-weight="400" fill="#4c6375">78</text>
+<path d="M78 122.0h384" stroke="#d4dfe3"/>
+<text x="78" y="291" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">0.2</text>
+<text x="142" y="291" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">1</text>
+<text x="206" y="291" text-anchor="middle" font-size="16" font-weight="650" fill="#143244">2</text>
+<text x="270" y="291" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">3</text>
+<text x="334" y="291" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">5</text>
+<text x="398" y="291" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">10</text>
+<text x="462" y="291" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">30</text>
+<polyline points="78.00,135.58 142.00,135.58 206.00,167.92 270.00,174.39 334.00,228.07 398.00,228.07 462.00,228.07" stroke="#b84917" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<rect x="72" y="129.58" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="136" y="129.58" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="200" y="161.92" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="264" y="168.39" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="328" y="222.07" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="392" y="222.07" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="456" y="222.07" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<polyline points="78.00,135.58 142.00,135.58 206.00,158.87 270.00,141.40 334.00,171.80 398.00,171.80 462.00,171.80" stroke="#00756c" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+<circle cx="78" cy="135.58" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="142" cy="135.58" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="206" cy="158.87" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="270" cy="141.40" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="334" cy="171.80" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="398" cy="171.80" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="462" cy="171.80" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<rect x="508" y="66" width="472" height="242" rx="8" fill="#fff" stroke="#dee7e9"/>
+<text x="525" y="99" text-anchor="start" font-size="20" font-weight="650" fill="#143244">鎖定錯誤率（%）</text>
+<rect x="677" y="118" width="34" height="149" rx="5" fill="#e5f2f0"/>
+<text x="554" y="268.0" text-anchor="end" font-size="16" font-weight="400" fill="#4c6375">9</text>
+<path d="M566 263.0h384" stroke="#d4dfe3"/>
+<text x="554" y="232.75" text-anchor="end" font-size="16" font-weight="400" fill="#4c6375">10</text>
+<path d="M566 227.75h384" stroke="#d4dfe3"/>
+<text x="554" y="197.5" text-anchor="end" font-size="16" font-weight="400" fill="#4c6375">11</text>
+<path d="M566 192.5h384" stroke="#d4dfe3"/>
+<text x="554" y="162.25" text-anchor="end" font-size="16" font-weight="400" fill="#4c6375">12</text>
+<path d="M566 157.25h384" stroke="#d4dfe3"/>
+<text x="554" y="127.0" text-anchor="end" font-size="16" font-weight="400" fill="#4c6375">13</text>
+<path d="M566 122.0h384" stroke="#d4dfe3"/>
+<text x="566" y="291" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">0.2</text>
+<text x="630" y="291" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">1</text>
+<text x="694" y="291" text-anchor="middle" font-size="16" font-weight="650" fill="#143244">2</text>
+<text x="758" y="291" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">3</text>
+<text x="822" y="291" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">5</text>
+<text x="886" y="291" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">10</text>
+<text x="950" y="291" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">30</text>
+<polyline points="566.00,165.22 630.00,165.22 694.00,220.16 758.00,215.16 822.00,149.74 886.00,149.74 950.00,149.74" stroke="#b84917" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<rect x="560" y="159.22" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="624" y="159.22" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="688" y="214.16" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="752" y="209.16" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="816" y="143.74" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="880" y="143.74" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="944" y="143.74" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<polyline points="566.00,165.22 630.00,165.22 694.00,228.65 758.00,234.14 822.00,183.70 886.00,183.70 950.00,183.70" stroke="#00756c" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+<circle cx="566" cy="165.22" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="630" cy="165.22" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="694" cy="228.65" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="758" cy="234.14" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="822" cy="183.70" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="886" cy="183.70" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="950" cy="183.70" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<rect x="20" y="323" width="472" height="242" rx="8" fill="#fff" stroke="#dee7e9"/>
+<text x="37" y="356" text-anchor="start" font-size="20" font-weight="650" fill="#143244">誤報率（%）</text>
+<rect x="189" y="375" width="34" height="149" rx="5" fill="#e5f2f0"/>
+<text x="66" y="525.0" text-anchor="end" font-size="16" font-weight="400" fill="#4c6375">16</text>
+<path d="M78 520.0h384" stroke="#d4dfe3"/>
+<text x="66" y="489.75" text-anchor="end" font-size="16" font-weight="400" fill="#4c6375">18</text>
+<path d="M78 484.75h384" stroke="#d4dfe3"/>
+<text x="66" y="454.5" text-anchor="end" font-size="16" font-weight="400" fill="#4c6375">20</text>
+<path d="M78 449.5h384" stroke="#d4dfe3"/>
+<text x="66" y="419.25" text-anchor="end" font-size="16" font-weight="400" fill="#4c6375">22</text>
+<path d="M78 414.25h384" stroke="#d4dfe3"/>
+<text x="66" y="384.0" text-anchor="end" font-size="16" font-weight="400" fill="#4c6375">24</text>
+<path d="M78 379.0h384" stroke="#d4dfe3"/>
+<text x="78" y="548" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">0.2</text>
+<text x="142" y="548" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">1</text>
+<text x="206" y="548" text-anchor="middle" font-size="16" font-weight="650" fill="#143244">2</text>
+<text x="270" y="548" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">3</text>
+<text x="334" y="548" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">5</text>
+<text x="398" y="548" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">10</text>
+<text x="462" y="548" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">30</text>
+<polyline points="78.00,409.60 142.00,409.60 206.00,497.29 270.00,487.42 334.00,431.52 398.00,431.52 462.00,431.52" stroke="#b84917" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<rect x="72" y="403.60" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="136" y="403.60" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="200" y="491.29" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="264" y="481.42" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="328" y="425.52" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="392" y="425.52" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="456" y="425.52" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<polyline points="78.00,409.60 142.00,409.60 206.00,504.96 270.00,501.67 334.00,446.87 398.00,446.87 462.00,446.87" stroke="#00756c" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+<circle cx="78" cy="409.60" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="142" cy="409.60" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="206" cy="504.96" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="270" cy="501.67" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="334" cy="446.87" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="398" cy="446.87" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="462" cy="446.87" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<rect x="508" y="323" width="472" height="242" rx="8" fill="#fff" stroke="#dee7e9"/>
+<text x="525" y="356" text-anchor="start" font-size="20" font-weight="650" fill="#143244">共同成功換鏡 · 含停等 p95（秒）</text>
+<rect x="677" y="375" width="34" height="149" rx="5" fill="#e5f2f0"/>
+<text x="554" y="525.0" text-anchor="end" font-size="16" font-weight="400" fill="#4c6375">0</text>
+<path d="M566 520.0h384" stroke="#d4dfe3"/>
+<text x="554" y="478.0" text-anchor="end" font-size="16" font-weight="400" fill="#4c6375">1</text>
+<path d="M566 473.0h384" stroke="#d4dfe3"/>
+<text x="554" y="431.0" text-anchor="end" font-size="16" font-weight="400" fill="#4c6375">2</text>
+<path d="M566 426.0h384" stroke="#d4dfe3"/>
+<text x="554" y="384.0" text-anchor="end" font-size="16" font-weight="400" fill="#4c6375">3</text>
+<path d="M566 379.0h384" stroke="#d4dfe3"/>
+<text x="566" y="548" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">0.2</text>
+<text x="630" y="548" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">1</text>
+<text x="694" y="548" text-anchor="middle" font-size="16" font-weight="650" fill="#143244">2</text>
+<text x="758" y="548" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">3</text>
+<text x="822" y="548" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">5</text>
+<text x="886" y="548" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">10</text>
+<text x="950" y="548" text-anchor="middle" font-size="16" font-weight="400" fill="#143244">30</text>
+<polyline points="566.00,491.80 630.00,454.20 694.00,407.20 758.00,444.78 822.00,444.78 886.00,444.78 950.00,444.78" stroke="#b84917" stroke-width="3.5" fill="none" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<rect x="560" y="485.80" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="624" y="448.20" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="688" y="401.20" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="752" y="438.78" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="816" y="438.78" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="880" y="438.78" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<rect x="944" y="438.78" width="12" height="12" fill="none" stroke="#b84917" stroke-width="2.5"/>
+<polyline points="566.00,501.20 630.00,501.20 694.00,501.20 758.00,473.00 822.00,473.00 886.00,473.00 950.00,473.00" stroke="#00756c" stroke-width="3.5" fill="none" stroke-linejoin="round"/>
+<circle cx="566" cy="501.20" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="630" cy="501.20" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="694" cy="501.20" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="758" cy="473.00" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="822" cy="473.00" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="886" cy="473.00" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<circle cx="950" cy="473.00" r="5" fill="#00756c" stroke="#fff" stroke-width="1.1"/>
+<text x="30" y="594" text-anchor="start" font-size="17" font-weight="650" fill="#143244">橫軸為時限（秒），七個測試條件等距排列。底色標出 2 秒。</text>
+<text x="30" y="621" text-anchor="start" font-size="16" font-weight="400" fill="#405868">各時限下兩種模式共同成功的交接事件依序為 11、11、10、8、7、7、7 次。</text>
+</g></svg>

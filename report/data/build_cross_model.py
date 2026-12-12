@@ -16,7 +16,7 @@ HERE = Path(__file__).resolve().parent
 INDEX = HERE / "cross_model_sources.json"
 # Retrieval uses the snapshot containing every verified input. The index retains
 # each item's original commit, length and SHA-256 for provenance.
-FETCH_REVISION = "33d8485fa772fc98f6f9aff331ac5b2f1b5d91a8"
+FETCH_REVISION = "773c39fa6fe5fa9b7386888c5d83de10f7a40d6c"
 METRICS = (
     "follow_pct",
     "wrong_pct_of_vis",

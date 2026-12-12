@@ -335,7 +335,7 @@ def check(repo, base, config_dir, allowed=()):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--repo', type=Path, default=Path.cwd())
-    parser.add_argument('--base', default='f4b570e20160a6671459cbc81b5e0f369529983f',
+    parser.add_argument('--base', default='f95722ae603983bb66097e77a84f2560cbd5e2a5',
                         help='Base revision for the architecture diff (default: %(default)s)')
     parser.add_argument('--config-dir', type=Path)
     parser.add_argument('--allow', action='append', default=[], metavar='REPOSITORY_PATH',

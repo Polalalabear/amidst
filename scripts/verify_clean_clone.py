@@ -208,7 +208,7 @@ def run_node_tests(repo: Path, quick: bool = False) -> dict[str, Any]:
 
 
 # Same baseline as the push guard, also available in a single-branch clone.
-DEFAULT_ARCHITECTURE_BASE = "f4b570e20160a6671459cbc81b5e0f369529983f"
+DEFAULT_ARCHITECTURE_BASE = "f95722ae603983bb66097e77a84f2560cbd5e2a5"
 
 
 def run_clean_clone_verification(

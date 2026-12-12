@@ -137,7 +137,7 @@
       "sha256": "0fd1ef68c4c83443e8311723224b76f103c142dd018275e7c1596f917e85d9f2",
       "status": "現行；**v1 一個 byte 都不改**",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306",
-      "superseded_by_commit": "de16daf159dbd48654f3aafb3ec6f9c1dc0b0861"
+      "superseded_by_commit": "804940810f8179dc9bca4cb56ba85c474b9e482f"
     },
     {
       "id": "A15",
@@ -250,7 +250,7 @@
       "sha256": "97564e401cb7d70a7cc22113a008477b447974536ae207aabc230868e8b6d3dc",
       "status": "D100(b) exception only after #305 fixed head is in HEAD history",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306#issuecomment-6556611277",
-      "requires_commit": "de16daf159dbd48654f3aafb3ec6f9c1dc0b0861"
+      "requires_commit": "804940810f8179dc9bca4cb56ba85c474b9e482f"
     },
     {
       "id": "D100(b)",
@@ -259,7 +259,7 @@
       "sha256": "9b64798bb62f323e1dcf9516ec439419a526e148b59befcde235b87e5c3d0df0",
       "status": "D100(b) exception only after #305 fixed head is in HEAD history",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306#issuecomment-6556611277",
-      "requires_commit": "de16daf159dbd48654f3aafb3ec6f9c1dc0b0861"
+      "requires_commit": "804940810f8179dc9bca4cb56ba85c474b9e482f"
     },
     {
       "id": "D112-2(c)",
@@ -268,8 +268,8 @@
       "sha256": "56faf4e2737ec6b13293f9cfce0995287a0d5c51425bc3746b9053554b5672ab",
       "status": "Historical only while unchanged from staging and rc5 absent from HEAD history",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306",
-      "unchanged_since_commit": "041f1af27f6765c98866bde607b1b5870bd62eeb",
-      "superseded_by_commit": "b38f6ba7602b4ea5849683adb5db2be281a64383"
+      "unchanged_since_commit": "a57678a30cf8fa7c771b5c1cb9169a93acf92f79",
+      "superseded_by_commit": "47569b2fb7d4c2fb3cfc22cced176a58e5fb7872"
     },
     {
       "id": "D112-2(c)",
@@ -278,8 +278,8 @@
       "sha256": "3b705ae93f399de5d3fc11fddaeaaab6a2f2a19bae40ad66efeb1aa9b4633093",
       "status": "Historical only while unchanged from staging and rc5 absent from HEAD history",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306",
-      "unchanged_since_commit": "041f1af27f6765c98866bde607b1b5870bd62eeb",
-      "superseded_by_commit": "b38f6ba7602b4ea5849683adb5db2be281a64383"
+      "unchanged_since_commit": "a57678a30cf8fa7c771b5c1cb9169a93acf92f79",
+      "superseded_by_commit": "47569b2fb7d4c2fb3cfc22cced176a58e5fb7872"
     },
     {
       "id": "D218-A2",
@@ -1094,805 +1094,805 @@
     {
       "path": "docs/contracts/Q1Q5_D86_G4_RECEIPT_PROPOSAL_20261027.md",
       "sha256": "c697ae8890a4777b06ec60e3fcd375d7096115b2a1ff291726a36a5c6d3cc8d8",
-      "requires_commit": "c7d867ce4dcf47b80738c7bd46f38a8b4c27472a",
+      "requires_commit": "6f126e534d48f30ff13948fb0c2e23c716f5b908",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/279#issuecomment-6584089278",
       "reason": "FEAT-6 prescribed #260/#278/#305/#127 merges; A6 double-prime/A7/A8/A14 and D100(b), #373 merge plan 6556605282."
     },
     {
       "path": "docs/contracts/Q1_Q2_FIRST_DEMO_V1.md",
       "sha256": "51df697727349c88ead6471f5a79432b162b42409305ec26901e88239b1ee667",
-      "requires_commit": "c7d867ce4dcf47b80738c7bd46f38a8b4c27472a",
+      "requires_commit": "6f126e534d48f30ff13948fb0c2e23c716f5b908",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/279#issuecomment-6584089278",
       "reason": "FEAT-6 prescribed #260/#278/#305/#127 merges; A6 double-prime/A7/A8/A14 and D100(b), #373 merge plan 6556605282."
     },
     {
       "path": "docs/contracts/Q1Q5_RESPONSE_V2_D92_20261027.md",
       "sha256": "c0de64c286cd6e21c3f82d2e02ddf69ac22b3ba2053fcad636018ad69253f824",
-      "requires_commit": "379fab6dd5370eb822f3db310f6ca9c9b1db87fb",
+      "requires_commit": "8d9bbaa39bdd83ea8d5eaf5a0732a2d9797f352e",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/279#issuecomment-6584089278",
       "reason": "FEAT-6 prescribed #260/#278/#305/#127 merges; A6 double-prime/A7/A8/A14 and D100(b), #373 merge plan 6556605282."
     },
     {
       "path": "docs/evaluation/Q1Q5_CONFORMANCE_KIT.md",
       "sha256": "9645b26e6c04f8245c05a632f584242ff79cc48ae98c287c19ff230cab7e42c0",
-      "requires_commit": "b38f6ba7602b4ea5849683adb5db2be281a64383",
+      "requires_commit": "47569b2fb7d4c2fb3cfc22cced176a58e5fb7872",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/279#issuecomment-6584089278",
       "reason": "FEAT-6 prescribed #260/#278/#305/#127 merges; A6 double-prime/A7/A8/A14 and D100(b), #373 merge plan 6556605282."
     },
     {
       "path": "src/amidst/evaluation/q1q5_conformance.py",
       "sha256": "df0e5c62e97ce23950514eda0ddcabd2962bb8450e70edd3d4416c31aac39459",
-      "requires_commit": "b38f6ba7602b4ea5849683adb5db2be281a64383",
+      "requires_commit": "47569b2fb7d4c2fb3cfc22cced176a58e5fb7872",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/279#issuecomment-6584089278",
       "reason": "FEAT-6 prescribed #260/#278/#305/#127 merges; A6 double-prime/A7/A8/A14 and D100(b), #373 merge plan 6556605282."
     },
     {
       "path": "src/amidst/evaluation/q5_switch_eval.py",
       "sha256": "97564e401cb7d70a7cc22113a008477b447974536ae207aabc230868e8b6d3dc",
-      "requires_commit": "de16daf159dbd48654f3aafb3ec6f9c1dc0b0861",
+      "requires_commit": "804940810f8179dc9bca4cb56ba85c474b9e482f",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/279#issuecomment-6584089278",
       "reason": "FEAT-6 prescribed #260/#278/#305/#127 merges; A6 double-prime/A7/A8/A14 and D100(b), #373 merge plan 6556605282."
     },
     {
       "path": "tests/unit/test_q5_switch_eval.py",
       "sha256": "9b64798bb62f323e1dcf9516ec439419a526e148b59befcde235b87e5c3d0df0",
-      "requires_commit": "de16daf159dbd48654f3aafb3ec6f9c1dc0b0861",
+      "requires_commit": "804940810f8179dc9bca4cb56ba85c474b9e482f",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/279#issuecomment-6584089278",
       "reason": "FEAT-6 prescribed #260/#278/#305/#127 merges; A6 double-prime/A7/A8/A14 and D100(b), #373 merge plan 6556605282."
     },
     {
       "path": "configs/q1q5/graphs/r004/camera_graph_v3_1.json",
       "sha256": "e250413a0d0a2aeb61bd98bb1763236b1e39127f919cee1ee3ca3bd906b78409",
-      "requires_commit": "7f2eccbb6297377a14385e2feab112a26ecd50e2",
+      "requires_commit": "9442c4b2b7ffe1526eaf302bf4312a6bd882d560",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/279#issuecomment-6584089278",
       "reason": "FEAT-1 D104/D105 merge plan 6556603824 expressly requires unchanged #294/#254 bytes; #306 A16/A17. Graph remains PROPOSED; no G4 product-purpose permission."
     },
     {
       "path": "configs/q1q5/graphs/r004/region_graph_v3_1.json",
       "sha256": "a2f737805cf5446c6ba01fa4bebfddd2186d040cbd94314cf573c082191b24e1",
-      "requires_commit": "7f2eccbb6297377a14385e2feab112a26ecd50e2",
+      "requires_commit": "9442c4b2b7ffe1526eaf302bf4312a6bd882d560",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/279#issuecomment-6584089278",
       "reason": "FEAT-1 D104/D105 merge plan 6556603824 expressly requires unchanged #294/#254 bytes; #306 A16/A17. Graph remains PROPOSED; no G4 product-purpose permission."
     },
     {
       "path": "src/amidst/evaluation/q5_script_adapter.py",
       "sha256": "dc6f3756420a5fb8632235edb3083d853102d95ce8b9c221be94a93b05dba757",
-      "requires_commit": "dfa9b21e29bb69968197be5209d1e55ac6db11b3",
+      "requires_commit": "c97c429e080b528815697cd34ca6de17ce7488c3",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/279#issuecomment-6584089278",
       "reason": "FEAT-1 D104/D105 merge plan 6556603824 expressly requires unchanged #294/#254 bytes; #306 A16/A17. Graph remains PROPOSED; no G4 product-purpose permission."
     },
     {
       "path": "docs/evaluation/Q5_SWITCH_EVAL_V1.md",
       "sha256": "8457b2849b926b8534b1e43f71c98729f92ccd0320c2c73a89a78fe7ba6008cf",
-      "requires_commit": "041f1af27f6765c98866bde607b1b5870bd62eeb",
+      "requires_commit": "a57678a30cf8fa7c771b5c1cb9169a93acf92f79",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93#issuecomment-6594612124",
       "reason": "D122-3 registers unchanged inherited staging bytes against the D122-1 mainline batch base; #306 A15 identifies this exact staging snapshot as current and requires v1 document bytes unchanged. No scorer-rule or product-purpose change."
     },
     {
       "path": "docs/operations/Q1Q5_PORTABLE_PACKAGE_20261026.md",
       "sha256": "ad4293b18b54938be7a396420ef5903c34e980da17070c8ec299171cdc423088",
-      "requires_commit": "041f1af27f6765c98866bde607b1b5870bd62eeb",
+      "requires_commit": "a57678a30cf8fa7c771b5c1cb9169a93acf92f79",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93#issuecomment-6594612124",
       "reason": "D122-3 registers unchanged inherited staging bytes against the D122-1 mainline batch base; #306 A18 identifies this exact staging snapshot as current for P1 engineering only. No package, acceptance, or authority change."
     },
     {
       "path": "scripts/check_q1q5_conformance.py",
       "sha256": "0fe55c1329f11d48a87a6e15f816727c7c084623dd92e5388b35137cef72dfca",
-      "requires_commit": "b38f6ba7602b4ea5849683adb5db2be281a64383",
+      "requires_commit": "47569b2fb7d4c2fb3cfc22cced176a58e5fb7872",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93#issuecomment-6594612124",
       "reason": "D122-3 completes registration of the prescribed FEAT-6 #127 rc5 integration in #373 merge plan 6556605282; #306 A14 pins these exact script bytes, unchanged from staging. No conformance-check relaxation."
     },
     {
       "path": "AGENTS.md",
       "sha256": "145f06d7e0c53d92ed413dada1c630ce53c0ae0d16eb63ccf4f5ef81a7533099",
-      "requires_commit": "e85624fda856ec4f9a6bae399197e643cfe01925",
+      "requires_commit": "5234370d3595914236dfba96c643c52ff1ba936b",
       "issue_ref": "#486",
       "reason": "大掃除收尾 (#486): integration branch main (D200/D214), D216 one-branch-per-feature, D218 single ~/amidst folder with scratchpad clones. Text only; no rule weakened (GT isolation, no-delete, merge-commit-only unchanged)."
     },
     {
       "path": "CLAUDE.md",
       "sha256": "82e1c2820302a6fe7281b24e230494f94075366ef6d6a1e509d55fa23f8be0df",
-      "requires_commit": "e85624fda856ec4f9a6bae399197e643cfe01925",
+      "requires_commit": "5234370d3595914236dfba96c643c52ff1ba936b",
       "issue_ref": "#486",
       "reason": "大掃除收尾 (#486): integration branch main (D200/D214), D216 one-branch-per-feature, D218 single ~/amidst folder with scratchpad clones. Text only; no rule weakened (GT isolation, no-delete, merge-commit-only unchanged)."
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "35917da59579eedec9a74c13b2b99f9424b1b64cd33800cf69d0eca0ca7446df",
-      "requires_commit": "319a5be5417e3ddaa4c566e567310ce676992539",
+      "requires_commit": "1b9f395909d837a543133fdca0fbc502c971f95b",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306#issuecomment-6900168102",
       "reason": "進度導覽批次補列 #306–#548（D91-4），只改導覽內容，沒有放寬任何規則"
     },
     {
       "path": "AGENTS.md",
       "sha256": "52c688048671624e35ac1d3785fc23155e0ac17693cc80b216b992003bb3f57a",
-      "requires_commit": "0e7567f0da24d7c1a1e626fff217c9a0d3b32de4",
+      "requires_commit": "9b17ca3e9db6ba705c956f4eab280822de3926d1",
       "issue_ref": "#93",
       "reason": "D242/D245/D248 流程規則（2026-11-16/17）：分支只給大 feature、gh 存取 GitHub、使用者執行合併與刪除、分段 commit/push、ApiGuard 先 dry-run 且額度不跨用途、交接改 11-16 版。只加規則，沒有放寬任何規則"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "efe06f6b7d560e9aa1cc9de5d674ed9299ccad97d3a020c9c27a8843ae01756b",
-      "requires_commit": "0e7567f0da24d7c1a1e626fff217c9a0d3b32de4",
+      "requires_commit": "9b17ca3e9db6ba705c956f4eab280822de3926d1",
       "issue_ref": "#93",
       "reason": "交接改 COORDINATOR_HANDOFF_20261116、Writing sessions 分支說明對齊 D248。只改文字，沒有放寬任何規則；模型表未動"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "d0bbdc34cf1816a6bdd737efee41b3df6a7a0035866e6e044fce307b277ff9bc",
-      "requires_commit": "5bbd430061e4bb4da2c867558a29d0d435f5c117",
+      "requires_commit": "6567a64f256cdea52be86de579446c855c8ff76a",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306",
       "reason": "進度導覽批次補列到 #557（D91-4），只改導覽內容，沒有放寬任何規則"
     },
     {
       "path": "AGENTS.md",
       "sha256": "49a2c67eb8a1ad3600e1ea51b3cc459fc0cb989c7be72fb4b76c3c559605630a",
-      "requires_commit": "f07f339b7d81932782cfaa0c550289fa082e70f9",
+      "requires_commit": "b8a3f94c1213b7ae56fcfb4d0cf8425d252ad966",
       "issue_ref": "#93",
       "reason": "D249-2：已被取代的分支不打 tag 直接刪（使用者 2026-11-17）。只加規則，沒有放寬任何規則"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "970590665cc96939ae9fc6f6acb2c3550cd7371f18a286abb45df1c49306426f",
-      "requires_commit": "a5310f08539dd96de73d40a4add82f9041f2b861",
+      "requires_commit": "7f878acd25b03b1c241b8c60d54f834f4c8698d6",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306",
       "reason": "#490 列註明設計稿已搬進 main、#93 列更新到 D250（D250、D91-4），只改導覽內容"
     },
     {
       "path": "AGENTS.md",
       "sha256": "8532f3fc7e787e289c13460265b87858d0559e0369fdbc668602862f7e3facc1",
-      "requires_commit": "0f346d62f8c5307d5ce9051eae04afd14f26ae0f",
+      "requires_commit": "2858af4dafdcafe9dbe8c1413c929b346769d394",
       "issue_ref": "#93",
       "reason": "交接連結改 COORDINATOR_HANDOFF_20261117（D255）。只改連結，沒有放寬任何規則"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "0109546faee369c76330d1295483fcad2ce5c67cda2f6894af4ad8cf87b6fb3e",
-      "requires_commit": "0f346d62f8c5307d5ce9051eae04afd14f26ae0f",
+      "requires_commit": "2858af4dafdcafe9dbe8c1413c929b346769d394",
       "issue_ref": "#93",
       "reason": "D255 交接規則（使用者 2026-11-17）：依類型整理所有工作、交接文件進 GitHub、新協調者用繁體中文；讀取順序改 11-17 交接。只加規則，沒有放寬任何規則"
     },
     {
       "path": "AGENTS.md",
       "sha256": "a8bf0e613b417b939a4c65cc2ea57d33cf53030e0bc63b57d34844df64eb2adb",
-      "requires_commit": "a3a183b33a483175845aeba99cedadebe842046a",
+      "requires_commit": "10bf15bb2f3e7c2a1dfdf8740569295fd77bbd1e",
       "issue_ref": "#93",
       "reason": "使用者 2026-11-17 決定舊工作台下線（D268）：primary UI 由 frontend/workbench/ 改為 frontend/workbench-v2/，並註明舊工作台下線中。只改 UI 路徑，沒有放寬任何規則"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "a6b1921f91f7d4894cb4a5db2617ddbc31bad1a31f8ae446fcc7bdfee26a946e",
-      "requires_commit": "a3a183b33a483175845aeba99cedadebe842046a",
+      "requires_commit": "10bf15bb2f3e7c2a1dfdf8740569295fd77bbd1e",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306",
       "reason": "協調者批次補列到 #564、更新數量與快照日期（D91-4），只改導覽內容"
     },
     {
       "path": "AGENTS.md",
       "sha256": "4adfea2d3086b2e8612c6ec4cb904c384289b45ba26cad7fe653004baa664000",
-      "requires_commit": "cb2acc4250d5114140ee8b16c70d8fe86dcad8f4",
+      "requires_commit": "f76dc488b3090077889ffc3f184eb8a86ab015f2",
       "issue_ref": "#93",
       "reason": "D281：加一句工作清單指向 #93 本文（唯一來源）；派工、取工、更新在 issue 上做。只加規則，沒有放寬任何規則"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "c5cc9ea2777b191d0b770e208e4b3ffd8423c930281946fa9dfc3f90ad1d5ef9",
-      "requires_commit": "cb2acc4250d5114140ee8b16c70d8fe86dcad8f4",
+      "requires_commit": "f76dc488b3090077889ffc3f184eb8a86ab015f2",
       "issue_ref": "#93",
       "reason": "D281：加一句工作清單指向 #93 本文（唯一來源）。只加規則，沒有放寬任何規則"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "15aecdbf669cc9541a659292db2b588258b5fe878c5cd418289e49e6745e3d05",
-      "requires_commit": "cb2acc4250d5114140ee8b16c70d8fe86dcad8f4",
+      "requires_commit": "f76dc488b3090077889ffc3f184eb8a86ab015f2",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306",
       "reason": "協調者批次補列到 #585、已合併列移到已完成、更新數量與快照日期（D91-4、#580），只改導覽內容"
     },
     {
       "path": "AGENTS.md",
       "sha256": "b2cb0579a28c9cac7704b970bb1c497209341c0be36a3aaf9f584343871af7b1",
-      "requires_commit": "855bb3f0cd889f0bf05599b0e8e4fa253d6ee0da",
+      "requires_commit": "90d3cd451e1dd6a19b86090ab2ac66e45b3fd105",
       "issue_ref": "#93",
       "reason": "交接文件連結從 11-17 改成 11-18（D308 交接），只改一個連結，沒有放寬任何規則"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "66804514c01b4424ade23045cbe0866e2a0305ff7deebbfdc069271084d35563",
-      "requires_commit": "855bb3f0cd889f0bf05599b0e8e4fa253d6ee0da",
+      "requires_commit": "90d3cd451e1dd6a19b86090ab2ac66e45b3fd105",
       "issue_ref": "#93",
       "reason": "交接文件連結從 11-17 改成 11-18（D308 交接），只改一個連結，沒有放寬任何規則"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "c41a6f0bedf9d5af2264b5a68cea4350dc2a09ded57af08386181e6d05199852",
-      "requires_commit": "48de8cc8e00ee39cd93c9d619dc4210653ef91f9",
+      "requires_commit": "0fb72ef3c02a3a3450b5eaa8fddbcc007bd71c95",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306",
       "reason": "進度導覽批次補列到 #613（D311–D318，D91-4），只改導覽內容，沒有放寬任何規則"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "895da1603ed887b2f7e0ad1f9fae9bba47d332089e0f49eca9f9cb263cc33b95",
-      "requires_commit": "b5fdf5c78e6224d6a928afda0f51a4224b8c803c",
+      "requires_commit": "b67effea6a9dc6d8b2b7f505992c698c2246b98b",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/306",
       "reason": "進度導覽批次補列到 #620（D332 晚間交接，D91-4），只改導覽內容，沒有放寬任何規則"
     },
     {
       "path": "AGENTS.md",
       "sha256": "78a65d785320b722640b68e4b447bebd99645b8a9d2452ea736e300ca35891d7",
-      "requires_commit": "b380351e6422678c2cd20d69327dcd9cbb496fb6",
+      "requires_commit": "1643f3a91b2340014d04b415f8370d87c4a8f2d9",
       "issue_ref": "#93",
       "reason": "D334 協作規範（使用者 2026-11-19 在對話中授權）：瀏覽器測試預設無頭、每項工作有 issue 且以 PR 交付、相近工作共用 feature branch、工作狀態隨時更新在 issue 上。只加規則，沒有放寬任何規則"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "c65c5e4e0aa3d04677606930a3087ccd95c83d552d03753f5b1148ee5000520c",
-      "requires_commit": "b380351e6422678c2cd20d69327dcd9cbb496fb6",
+      "requires_commit": "1643f3a91b2340014d04b415f8370d87c4a8f2d9",
       "issue_ref": "#93",
       "reason": "D334 協作規範（使用者 2026-11-19 在對話中授權）：瀏覽器測試預設無頭、每項工作有 issue 且以 PR 交付、相近工作共用 feature branch、工作狀態隨時更新在 issue 上。只加規則，沒有放寬任何規則"
     },
     {
       "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
       "sha256": "adcb281917cbf34a4a16ae663cea2eb036ac9ede4b04a0ac1df062ceea76098d",
-      "requires_commit": "e63017cd38bc78b8e506b59283343c0c3dec34d3",
+      "requires_commit": "62aad7bbf62ffa90ec1c195728226de1e05de100",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/631",
       "reason": "D338（使用者要求依 D319 檢索紀錄直接更新規格）：只轉述既有決策與現況（LIVE、預錄 Agent 開關、3D 視圖、鏡頭數、決策索引、整合分支），關閉兩個已不成立的 UNKNOWN；沒有放寬任何規則"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "2f63c396877be1d36d2a8990cb31fc85ba66f34ebe1a29ea1265818354d3f964",
-      "requires_commit": "210a7579e5126d2c14d6a17b2134e780f69bd70f",
+      "requires_commit": "df128b3e5a280c717f3b5669e6459dc705f90a26",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/631",
       "reason": "D338：「分類方式」一句加註整合分支為 main（D200），只改導覽內容，沒有放寬任何規則"
     },
     {
       "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
       "sha256": "170b3d9b69dc7e04f40280a287d0d96959c470218cf438e157c5a2262a2f8eeb",
-      "requires_commit": "512451e3e45a396d450f9ff066ea04cfcc54a2bb",
+      "requires_commit": "21be7e9265d4dfbbe5b814a7a42714e770255b39",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/641",
       "reason": "D340（使用者 2026-11-20 在對話中核准，#93 issuecomment-7016410023）：Agent 模式可看渲染影格、從所有偵測選人、回答仍在／不在／下一台、讀圖的邊與核定等級，規則閘門改成給 Agent 的資訊；GT 隔離、ApiGuard、付費核准、身分未確認、格式驗證照舊硬擋。這是放寬規則，已經使用者核准"
     },
     {
       "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
       "sha256": "aea1d1bf4b76c89179bd221c394e76d5378830158b59867f4d23b33bcc84756f",
-      "requires_commit": "aeddc41591f5703f8e1ecaa8e1335199cde1024e",
+      "requires_commit": "954ecbae893d2491fb12fff05b73fe216f99a2f2",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/641",
       "reason": "D340 補充（使用者 2026-11-20 原話：Agent 本來就該知道場景連通性和鏡頭圖關係）：場景上下文是 Agent 的必要輸入，來源只限已提交設定檔與標定資料，不可用渲染真值、GT、visibility、depth；沒有放寬 GT 隔離"
     },
     {
       "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
       "sha256": "5049798acec3d512265ce04969f97a5d08581cceb7c01a0f8c9e82e2a40f7fd2",
-      "requires_commit": "559b93c13c93f58155a7a1b6ec2d08e8cf2c9bd7",
+      "requires_commit": "07156fe2a2f1f1521689e7e00bb79644421e6881",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/649",
       "reason": "#649 研究紀錄更正（使用者要求把錯誤的實驗分析更新成正確的）：只在 §4.3 D325 摘要加更正註記與來源（#637 merge 3cdbbfc9、#647），沒有改動任何規則或數字"
     },
     {
       "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
       "sha256": "59d9775de5db691568b2e61c392c2b55febef0a5186d4374d0dae20f662f5587",
-      "requires_commit": "495d2258722ce994eda4807ea7c47f8bf1a1ad06",
+      "requires_commit": "7734fb583f22c0a2d85dfe755bf8f42f245ff4b5",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/645",
       "reason": "W2（#645）：在 §4.3 記載 D340 已核准的 Agent 請求結構（三層請求、場景上下文欄位、回答類型），只描述已實作介面，沒有放寬任何規則或 GT 隔離"
     },
     {
       "path": "AGENTS.md",
       "sha256": "bcd54ab057c0e4e0267dbb96231783400d32a8afab9b1e39edf751b176f97765",
-      "requires_commit": "5fac8f8f080fd34a3b988a4a0b361a297b3544a4",
+      "requires_commit": "16fff78281ad96db15611d801748e6209304b71f",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D342 全面文件同步（#648 合併後，協調者派工）：規則連結改到 docs/specs/DEVELOPMENT_RULES.md；轉述既有決策 D340（Agent 模式）、D339（OpenAI 額度）與 ApiGuard 路徑，列出未解缺口 G7；來源文件清單加入假設計畫、W1／W2、接線檢查、索引。沒有放寬任何規則"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "9d2849cea3e95d5439fd4d5a744c6bc48ce7b261185eb4d9676d69b85bd85f76",
-      "requires_commit": "5fac8f8f080fd34a3b988a4a0b361a297b3544a4",
+      "requires_commit": "16fff78281ad96db15611d801748e6209304b71f",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D342 全面文件同步（#648 合併後，協調者派工）：批次補列 #621–#650 與狀態有變的 #489、#597、#619、#620（D91-4），更新總數與快照。只改導覽內容"
     },
     {
       "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
       "sha256": "6603f8252df9c78c9efa27d4b00c31bfaf699c5479fc9a27493d54474e2f969c",
-      "requires_commit": "5fac8f8f080fd34a3b988a4a0b361a297b3544a4",
+      "requires_commit": "16fff78281ad96db15611d801748e6209304b71f",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D342 全面文件同步（#648 合併後，協調者派工）：轉述 #648 已合併的介面（agent_service、scene_context、camera_projection、ApiGuard 路徑）與資料流，列出未解缺口 G7（U-18），關閉 U-9，記 H1–H6 目前證據。只轉述既有決策與文件，沒有放寬 GT 隔離或任何規則"
     },
     {
       "path": "docs/specs/DEVELOPMENT_RULES.md",
       "sha256": "493329c72c0fd58c646e7da93a68f9b861f66b629348fb0f630692c3e5d90621",
-      "requires_commit": "aeddc41591f5703f8e1ecaa8e1335199cde1024e",
+      "requires_commit": "954ecbae893d2491fb12fff05b73fe216f99a2f2",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/641",
       "reason": "D340（使用者 2026-11-20 在對話中核准，#93 issuecomment-7016410023；場景上下文補充 issuecomment-7016519527）：Agent 模式放寬，取代 D64。D342 補登 pin D342-R1 後，從較早 base 起算的 diff 會把這次改寫算成改動，這筆收據綁定 9401493b 的位元組。GT 隔離、ApiGuard、身分未確認、回應驗證照舊硬擋"
     },
     {
       "path": "AGENTS.md",
       "sha256": "2e57a1915812503ab69705e0e53198d91ce120c2d8f7fa238a4e6a6d2e858814",
-      "requires_commit": "294e712edc6fc9aba2773dd4e0f494467c9ab80f",
+      "requires_commit": "f182d2c28bb408935460cd42dabbd8ad530d9128",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D342 修正輪（#653 Sonnet NEEDS_CHANGES）：G7 已由 #655 修正（4f665d55），改寫為「已修正：所有付費呼叫經 ApiGuard」；補 #608（cfbfe4e9）、#617（1742ed06）現況與 PROGRESS #651–#655。只改文件敘述，規則不變"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "731e52d861207bce89f2b7465c352d17613817df0f64bf254a5166ba2f1ee7ed",
-      "requires_commit": "294e712edc6fc9aba2773dd4e0f494467c9ab80f",
+      "requires_commit": "f182d2c28bb408935460cd42dabbd8ad530d9128",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D342 修正輪（#653 Sonnet NEEDS_CHANGES）：G7 已由 #655 修正（4f665d55），改寫為「已修正：所有付費呼叫經 ApiGuard」；補 #608（cfbfe4e9）、#617（1742ed06）現況與 PROGRESS #651–#655。只改文件敘述，規則不變"
     },
     {
       "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
       "sha256": "f8ba8c96321378188102962d67fb71f20f0f1d4b8e9cbc326e3e55c2fa9c7914",
-      "requires_commit": "294e712edc6fc9aba2773dd4e0f494467c9ab80f",
+      "requires_commit": "f182d2c28bb408935460cd42dabbd8ad530d9128",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D342 修正輪（#653 Sonnet NEEDS_CHANGES）：G7 已由 #655 修正（4f665d55），改寫為「已修正：所有付費呼叫經 ApiGuard」；補 #608（cfbfe4e9）、#617（1742ed06）現況與 PROGRESS #651–#655。只改文件敘述，規則不變"
     },
     {
       "path": "docs/evaluation/R004_SCENE_GEOMETRY_2D_V1.json",
       "sha256": "f654c9935c1aed58c2215dfadddc92590dec554f81fce453ad9e7c84f9269342",
-      "requires_commit": "3539d500577ada09febc6fbc110eb2d465638d6c",
+      "requires_commit": "ebcd0ff29eb47d595a3b43c61120221c70ca7f91",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93#issuecomment-7074936803",
       "reason": "D346: must_not_enter_exceptions for occluders_full_height + door_openings into scene_context (coordinator decision 2026-11-22); wall projection check passed (F2 #656, PR #664)."
     },
     {
       "path": "AGENTS.md",
       "sha256": "7acd89732eaed8220b98e189b0ed704290dd5582f54a33b34fdb640078c8db4f",
-      "requires_commit": "01a22802f726163aff080b9d5e5b36782b9f5b5a",
+      "requires_commit": "a027144fb2314ad8eb3c539d9f54de53dd970caa",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D358 引用更新：交接指向 COORDINATOR_HANDOFF_20261123；來源文件清單加 F4 E3 報告（#678 3c436357）。只改文件敘述，規則不變"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "143c41321259a2c8bc54d7861db056de5b4e47b8dca917ceb7ff8c40fe5ae3ea",
-      "requires_commit": "01a22802f726163aff080b9d5e5b36782b9f5b5a",
+      "requires_commit": "a027144fb2314ad8eb3c539d9f54de53dd970caa",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D358 引用更新：交接指向 COORDINATOR_HANDOFF_20261123（快照 2026-11-23）。只改文件敘述，規則不變"
     },
     {
       "path": "AGENTS.md",
       "sha256": "4a44278da62ba224e9cdd4b06a1e05a1dd0ae792cfb2e1bfb29cd06b8dd6dca1",
-      "requires_commit": "df8750b6ae2c871c5acd29413a39e08be800e44e",
+      "requires_commit": "f27ac460b706b8a1f6893b03116a25a83fff8688",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "交接指向改成 COORDINATOR_HANDOFF_20261123c（PR #697）。只改文件敘述，規則不變"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "3e49cb0976de43dd519aeaa3829ab4b1e269cf8d38bce29267532eac400250df",
-      "requires_commit": "df8750b6ae2c871c5acd29413a39e08be800e44e",
+      "requires_commit": "f27ac460b706b8a1f6893b03116a25a83fff8688",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "交接指向改成 COORDINATOR_HANDOFF_20261123c（PR #697）。只改文件敘述，規則不變"
     },
     {
       "path": "AGENTS.md",
       "sha256": "0d6f050340b6ba75564823989eec81db3f26a2454a406cf4551fca1cc35a6f02",
-      "requires_commit": "2329ec7eed1c17836622138be83c40af957623e7",
+      "requires_commit": "4f515051a5f6dd0338adf1bcb5a385f3abdb3e9e",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "交接指向改成 COORDINATOR_HANDOFF_20261124（PR #715，使用者交接：文件 PR 更新交接指向）。只改文件敘述，規則不變；登記不等於核准"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "8cd3518de3b067de5dc16d8b458ab1fe654e29c572d74d433476737b51e0ede7",
-      "requires_commit": "2329ec7eed1c17836622138be83c40af957623e7",
+      "requires_commit": "4f515051a5f6dd0338adf1bcb5a385f3abdb3e9e",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "交接指向改成 COORDINATOR_HANDOFF_20261124（PR #715，使用者交接：文件 PR 更新交接指向）。只改文件敘述，規則不變；登記不等於核准"
     },
     {
       "path": "AGENTS.md",
       "sha256": "92fe7b00862b9299db56d37cc3b472e64abdac6ec4e818cccad6f82d69fde356",
-      "requires_commit": "343838d4e3ddcbd771094944dacb5f17267cc9bc",
+      "requires_commit": "08d34c9b10d3490b85ccf4e403de7b311f1ff0d0",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "交接指向改成 COORDINATOR_HANDOFF_20261124b，來源文件清單加 E6 計畫（PR #722，D377）。只改文件敘述，規則不變；登記不等於核准"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "64067b392df16f6126f547aa8682d34b1f06c90ef7f99dbe384aeb756dcfd2a0",
-      "requires_commit": "343838d4e3ddcbd771094944dacb5f17267cc9bc",
+      "requires_commit": "08d34c9b10d3490b85ccf4e403de7b311f1ff0d0",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "交接指向改成 COORDINATOR_HANDOFF_20261124b（PR #722）。只改文件敘述，規則不變；登記不等於核准"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "c33dc6dc1ea96d46405ebedf52ae646c1f44ebab8e1c0dfd10421ca7ba537f3d",
-      "requires_commit": "343838d4e3ddcbd771094944dacb5f17267cc9bc",
+      "requires_commit": "08d34c9b10d3490b85ccf4e403de7b311f1ff0d0",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "進度導覽補到 #722（PR #722，D91-4）。登記不等於核准"
     },
     {
       "path": "AGENTS.md",
       "sha256": "0566d5b3817c498e55e7841127cf9252b41a17f64be06eeae0706912033c7590",
-      "requires_commit": "aba6e86a6d5ed37fb33391b9472b4ec29819cf12",
+      "requires_commit": "94feb58cefd056c29efb625a0e6daf4a9e583bc3",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "交接指向改成 COORDINATOR_HANDOFF_20261126（PR #722）。只改文件敘述，規則不變；登記不等於核准"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "1fea449690a0cef3ddac9cb081a47df73a1cb6cd7cc60040f25d6ed5598c9050",
-      "requires_commit": "aba6e86a6d5ed37fb33391b9472b4ec29819cf12",
+      "requires_commit": "94feb58cefd056c29efb625a0e6daf4a9e583bc3",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "交接指向改成 COORDINATOR_HANDOFF_20261126（PR #722）。只改文件敘述，規則不變；登記不等於核准"
     },
     {
       "path": "AGENTS.md",
       "sha256": "2c079b43b751fe3dac0eb1110187acfe06fe5bc923689d6eab27bac90c8283d1",
-      "requires_commit": "9fd170ebdb9ea20538b19106e00b80318e437f0a",
+      "requires_commit": "f21f2ca25203be764acad0bf8eb7ddac3fd38818",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "交接指向 COORDINATOR_HANDOFF_20261127b（PR #755，D407）。只改文件敘述，規則不變；登記不等於核准"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "43e8bec6dd1b981d095c1852684ab6aee239a1e4f527996e02d4f14d76fee494",
-      "requires_commit": "9fd170ebdb9ea20538b19106e00b80318e437f0a",
+      "requires_commit": "f21f2ca25203be764acad0bf8eb7ddac3fd38818",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "交接指向 COORDINATOR_HANDOFF_20261127b（PR #755，D407）。只改文件敘述，規則不變；登記不等於核准"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "2f6216c3157591edb0d0b53f9b2fbf05fa851cf023675d70331d8fac0ab7115d",
-      "requires_commit": "9fd170ebdb9ea20538b19106e00b80318e437f0a",
+      "requires_commit": "f21f2ca25203be764acad0bf8eb7ddac3fd38818",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "進度導覽補到 #755（D91-4，PR #755，D407）。只改文件敘述，規則不變；登記不等於核准"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "4497009dfbdb73671981924fdf83bec7c184eb8689841d83cee0d8a5daf5f7a5",
-      "requires_commit": "ff4fb518f4e64cfbb5236ed31fcdb6b999431f4b",
+      "requires_commit": "bd992136793afef4b87ae3dbbaa35ffa9a852629",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "Office 計畫路徑改為 docs/archive/office/OFFICE_DEMO_PLAN_20261101.md（D408，#756）。只改文件敘述，規則不變；登記不等於核准"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "d01f9e62a94a69d9ea933f58c25f43cf8e0d4c16e9641fbc2454d3eeb7936cb4",
-      "requires_commit": "ff4fb518f4e64cfbb5236ed31fcdb6b999431f4b",
+      "requires_commit": "bd992136793afef4b87ae3dbbaa35ffa9a852629",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "10-25 交接連結改指向 docs/history 合併文件（D408，#756）。只改文件敘述，規則不變；登記不等於核准"
     },
     {
       "path": "docs/agents/COORDINATOR_HANDOFF_20261027.md",
       "sha256": "855a0f5d30a4ecd71fd84c2928855e10912112cb8288057fc1e92a4e9d15b54b",
-      "requires_commit": "ff4fb518f4e64cfbb5236ed31fcdb6b999431f4b",
+      "requires_commit": "bd992136793afef4b87ae3dbbaa35ffa9a852629",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "連到已刪除的 10-25、10-26 交接的三個連結改指向 docs/history 合併文件錨點（D408，#756）；只改連結。只改文件敘述，規則不變；登記不等於核准"
     },
     {
       "path": "AGENTS.md",
       "sha256": "a8bb615aab07d63c0622424896d9ec1a5976e5da1bc563c65d05965dbcc9fc18",
-      "requires_commit": "333bdfe026b1dd1d327c9ef50c8c35ab24d10d90",
+      "requires_commit": "09581e9341fe12a768f66b4b2ee7fc934215c86f",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "來源文件清單加整理總帳連結（D409）。只改文件敘述，規則不變；登記不等於核准"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "3f90bf4514f76f4d9bfe3cb554d8ab58bd56702eefba350326ef9e86e704c6a5",
-      "requires_commit": "2da306c7b590d2b2474d4d47af41a8893cbd856a",
+      "requires_commit": "10945e724fc35d063e34412d65b6739c96e9ac93",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/774",
       "reason": "進度導覽補到 #774（D91-4，D411，#774）。只改文件敘述，規則不變；登記不等於核准"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "6b3ab22d748a5b1426a98879b49d131afc3e6da44850d20220e4d5066c37b4b1",
-      "requires_commit": "c0d804c62adcb1a9af416aafc6276ca809d53165",
+      "requires_commit": "bdb67af3b38c009748388f75ac0c65b683bf313b",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "進度導覽補到 #783（D91-4，D416–D419）。只改文件敘述，規則不變；登記不等於核准"
     },
     {
       "path": "docs/agents/Q1Q5_BASELINE_ACCEPTANCE_PLAN.md",
       "sha256": "6e38f03b4984861328dd7cce2ba8da8ecced1acac36d6cf52945139f6b1ba5ca",
-      "requires_commit": "c0d804c62adcb1a9af416aafc6276ca809d53165",
+      "requires_commit": "bdb67af3b38c009748388f75ac0c65b683bf313b",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "AC7 條文加 D419。只改文件敘述，規則不變；登記不等於核准"
     },
     {
       "path": "AGENTS.md",
       "sha256": "58315bd203297c1389c9541ee6b3ddcd8ce3b0d38b7d9cb9540fddac0c0f85f1",
-      "requires_commit": "a93ad81a60a3f1ead0f4c27ff583d71e0b5a0dab",
+      "requires_commit": "51b50248485a455bcff5aac8694c5523e58311db",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "Shared rules 加開工前先分析規則（D420）。登記不等於核准"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "f7177918017b6161084f277721651b9401334abea7d487ccc055cc21a9e6351c",
-      "requires_commit": "a93ad81a60a3f1ead0f4c27ff583d71e0b5a0dab",
+      "requires_commit": "51b50248485a455bcff5aac8694c5523e58311db",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "加用量與交接節奏小節（D420）。登記不等於核准"
     },
     {
       "path": "docs/agents/Q1Q5_BASELINE_ACCEPTANCE_PLAN.md",
       "sha256": "419dcdfdb192d7ff0c7d35e04a400c76323c8589771cb72e9940ad51977c7f6e",
-      "requires_commit": "449b766d6cd1011d15e122b833141e9d9b6e5190",
+      "requires_commit": "4e529199366a3c8cf6e5a068dfb000da28d63444",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/771",
       "reason": "AC3／AC6 判定寫入目標框（#771）與 v1 審核決策檢視（#772）。只改文件敘述，規則不變；登記不等於核准"
     },
     {
       "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
       "sha256": "614bef82554bfee8abf28dd3d9ffa0d47fe21b503fab4f96f7539441e9531331",
-      "requires_commit": "449b766d6cd1011d15e122b833141e9d9b6e5190",
+      "requires_commit": "4e529199366a3c8cf6e5a068dfb000da28d63444",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/771",
       "reason": "加 q_track_boxes 唯讀端點說明（#771）。只改文件敘述，規則不變；登記不等於核准"
     },
     {
       "path": "AGENTS.md",
       "sha256": "5ab301f0889c8560ea0d61ae746b19d5f2010d241afb207404bdc8eec9320f42",
-      "requires_commit": "4f5d81c0087b5bc4fb96e94e6729734bc08c2fe2",
+      "requires_commit": "ca1ecee86f3a174291a3a5ebc105bac8e57c61c9",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "Source-of-truth 加 REPORT_DELIVERABLE_SPEC（D424 第 3 點），交接指向更新。登記不等於核准"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "6a4ff3691c8a9aa28f74bd6d956a160a0e169def522f279caee48deffc6fadaf",
-      "requires_commit": "4f5d81c0087b5bc4fb96e94e6729734bc08c2fe2",
+      "requires_commit": "ca1ecee86f3a174291a3a5ebc105bac8e57c61c9",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "交接指向更新為 20261128（D424）。登記不等於核准"
     },
     {
       "path": "AGENTS.md",
       "sha256": "c50fa6d7766afa23504d8286d5be453ba578a924cd4fe5d54268b862af76c794",
-      "requires_commit": "0c72f295d93d4af366c81ae319d6e7def165b606",
+      "requires_commit": "e0779fa8b827086f61ad40a963f1abc49fd708d8",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D429：CLAUDE.md 記錄 Neon／agy 用法；AGENTS.md、CLAUDE.md 交接指向 20261129b（#829）"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "961b4300ca5df34b1d90888e73537ca7b8ebe3083eb12825779ffaac401c92fb",
-      "requires_commit": "0c72f295d93d4af366c81ae319d6e7def165b606",
+      "requires_commit": "e0779fa8b827086f61ad40a963f1abc49fd708d8",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D429：CLAUDE.md 記錄 Neon／agy 用法；AGENTS.md、CLAUDE.md 交接指向 20261129b（#829）"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "e9a556986f7fefd31c35240fc2007d774e3a90ea3600063548e5a9d3e6f974e3",
-      "requires_commit": "7aa7243b3c49f704aa5aae8134beebf1222246b6",
+      "requires_commit": "65b1096cca829a0f11be4dcd7ded75d039ec148b",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "2026-11-29 批次補列 #784–#834（D91-4）；PR #835"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "92f0eb40487bf252224a775f2f3286a44dc9853ac2023106bf34585ff202ee78",
-      "requires_commit": "a537b321b8e0aa325673fea886839b2b50e80408",
+      "requires_commit": "3ae6744f99ec869e827a1cfcbcdffc7fa3bf85b6",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "2026-11-29 晚批次補列 #835–#838，更新 #825、#826、#834、#836 狀態（D91-4）；PR #835"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "6e394fe44fc7d1616c22d812195bef1ffe2a15a64f0ac0a14c02caaffba7e37b",
-      "requires_commit": "6ae3f9b04712cb3de9b8ac81599bfe10d0282eb4",
+      "requires_commit": "1c7abf19d00dc369d8fd80c44364bb5b240c75af",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/840",
       "reason": "D446：CLAUDE.md 記錄 Claude 直接調用 Codex CLI 的規則（#840，PR #841）"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "66c3ee0553cc2557e3193ed3bc0c859d0cb0bdfa9a400dd3a8172f1074909d7e",
-      "requires_commit": "68e4bccdf241d54668e46c10d96cb3345241e27a",
+      "requires_commit": "7d29fe9df2943ff45f0512f8c50a76bf76f32a25",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D445：協調者交接 2026-11-30、PROGRESS 汰舊批次、AGENTS.md／CLAUDE.md 交接指向 20261130"
     },
     {
       "path": "AGENTS.md",
       "sha256": "6a5b7b3b54c06f3e0460b19162d44a0c676ff8da9c33c3a87b97e7da511edad8",
-      "requires_commit": "68e4bccdf241d54668e46c10d96cb3345241e27a",
+      "requires_commit": "7d29fe9df2943ff45f0512f8c50a76bf76f32a25",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D445：協調者交接 2026-11-30、PROGRESS 汰舊批次、AGENTS.md／CLAUDE.md 交接指向 20261130"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "6c7c5a57f075775148636d3170c9825cd9e8f77842b33bbaebf3db7ee00d71d0",
-      "requires_commit": "68e4bccdf241d54668e46c10d96cb3345241e27a",
+      "requires_commit": "7d29fe9df2943ff45f0512f8c50a76bf76f32a25",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D445：協調者交接 2026-11-30、PROGRESS 汰舊批次、AGENTS.md／CLAUDE.md 交接指向 20261130"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "a2634aad2a3ece1cfac7e06c121915330eefae0c3a38d4667b30c1d695418dfd",
-      "requires_commit": "d54858cb5b4a9ab6619c7300782851846ba63270",
+      "requires_commit": "bb1fe8b9b250adc2fcc5ebc28f3c70efc508d121",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D445：#839 Codex 審查修正（關閉日期採 UTC、#734／#735 備註同步）"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "895c3b5af0dd927dbd55f67eec972773d47d77b75cc1ee4d5f0c9a2a66b58f1e",
-      "requires_commit": "0d3f0d088d7b12daa0c72c600e10724af79b8a07",
+      "requires_commit": "c2502b041f6751d0945e204dd9ba4c95097bb977",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D445：#839 併入 main（#841 D446）後的版本"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "53be9055b9b68b10900b30f17acc139f39a3d99c46ef495ec90bac852b9a33a9",
-      "requires_commit": "0d3f0d088d7b12daa0c72c600e10724af79b8a07",
+      "requires_commit": "c2502b041f6751d0945e204dd9ba4c95097bb977",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D445：#839 併入 main（#841 D446）後的版本"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "0c8f0c26429664e9e2713961bca74ca2a6d316045810cc8d004ce748dfccff1f",
-      "requires_commit": "307286824e1b53555271af3870ff22635fb7e86a",
+      "requires_commit": "ca73fd609a82a72c3852560ba89209186232d5ab",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "協調者派工（#93 D452 後續）：PROGRESS 補列 #839–#851 並更新已關閉項目（D91-4）"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "20d6b8ddec691ad113adfc61ca8b6318337a36b40c6e0f13433841db48ea90a8",
-      "requires_commit": "c59d918344b682944e6cb72bcfe95de6628b5a5f",
+      "requires_commit": "e749ef88c8ff14875a0ce50393592f0e1c6c6333",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "PR #853 審查修正：#734 重開中列進行中，總覽計數同步"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "8f52d3d930ce5e59839ad2543f7427760558685105832619adc17ac34923b454",
-      "requires_commit": "e8335f343669f8c295a2184283424e963fefb393",
+      "requires_commit": "eab0851b465e7c29c7d21eeac053294b43270f46",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "PR #853 併入 main 後更新 #845–#847 狀態"
     },
     {
       "path": "AGENTS.md",
       "sha256": "2973396f24d387dee9b6caaa27318ab543ec62c22b8d296feeb1e488b1addb7b",
-      "requires_commit": "62bb15a50a029c2ef46e852fadf8e686453fc0a8",
+      "requires_commit": "8f04099ed94eb0ed01c6e515a51916cabb36c115",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D457：2026-11-30 合併後文件同步（#854，PR #855）：AGENTS.md 加追蹤架構核心文件與 8785 pin 指向"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "da61534c1e455a990b60598d62b94e722392eb15f27d5378852aad1b81557c48",
-      "requires_commit": "62bb15a50a029c2ef46e852fadf8e686453fc0a8",
+      "requires_commit": "8f04099ed94eb0ed01c6e515a51916cabb36c115",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D457：2026-11-30 合併後文件同步（#854，PR #855）：CLAUDE.md 加註 D450 期間審查改用 Codex CLI"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "5f11ae685b849295c07c2389aa5a12d92867f0fdd2c7f86aa3f5ac5eccdf7079",
-      "requires_commit": "62bb15a50a029c2ef46e852fadf8e686453fc0a8",
+      "requires_commit": "8f04099ed94eb0ed01c6e515a51916cabb36c115",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D457：2026-11-30 合併後文件同步（#854，PR #855）：PROGRESS 補列 #852–#855（D91-4）"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "c8e3b21805559bc08a0245e14450c2fe260dbec60fa910d59e11a13a4a42bd74",
-      "requires_commit": "6507633dc0ece87daff8810b267487737668fe32",
+      "requires_commit": "060176b623046b88248c810bf79665aec9e665c6",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/865",
       "reason": "D458：上個帳號遺留雜務收尾（#865）：PROGRESS 補列 #856–#866（D91-4）"
     },
     {
       "path": "AGENTS.md",
       "sha256": "0f34200a6b047894d518e1f0f614a966fe073896341170e1b3122ac5d12ab580",
-      "requires_commit": "6fa9184b418616401a9db262786570c5ee1c277b",
+      "requires_commit": "f5a225f2e66263bfbd0be2265c33a1516bbc8da7",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "協調交接 2026-11-30b（#856，PR #857；使用者在對話同意）：AGENTS.md 最新交接指向改到 2026-11-30b"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "94df8f4153c9a8b2ad2a0ac847f3db52215823fa3b9c9a21343c63f2446c96d6",
-      "requires_commit": "6fa9184b418616401a9db262786570c5ee1c277b",
+      "requires_commit": "f5a225f2e66263bfbd0be2265c33a1516bbc8da7",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "協調交接 2026-11-30b（#856，PR #857；使用者在對話同意）：CLAUDE.md「Read in this order」第 1 點改指向 2026-11-30b"
     },
     {
       "path": "AGENTS.md",
       "sha256": "18b0fe334b2d75b56f5e2d170ae79740a67f853239ab6dbcd4a655ce483fcb46",
-      "requires_commit": "46cdc34a46bcc6dd87d8ed9ecabb6bb410f38c95",
+      "requires_commit": "e678f7a61b8700e3bd4ff5576382f4b009ebeb57",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "協調交接 2026-11-30c（#868；合併待使用者在對話同意）：AGENTS.md 最新交接指向改到 2026-11-30c"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "477f54f2ff8ca38026245e53967c5329ab27fa471493610bb0fa00c31faefc35",
-      "requires_commit": "46cdc34a46bcc6dd87d8ed9ecabb6bb410f38c95",
+      "requires_commit": "e678f7a61b8700e3bd4ff5576382f4b009ebeb57",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "協調交接 2026-11-30c（#868；合併待使用者在對話同意）：CLAUDE.md「Read in this order」第 1 點改指向 2026-11-30c"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "8e8333ad0778f954c7a4696407b002bab25f85fc071ff31f8eee494168d8b7d3",
-      "requires_commit": "68c8a30be3f48529fcd4aa64ee92f93bc667bff1",
+      "requires_commit": "97c3cc0459e9c4f32d3aad537bd0e3c1fc0b9cf6",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D465：協調者批次補列（#872 CI 修正）：PROGRESS 補列 #867–#873，#865／#866 移到已完成（D91-4）"
     },
     {
       "path": "AGENTS.md",
       "sha256": "d754f0dea418479ae0c7085d5ba5476db128e739fad69e9751f848aa721a878a",
-      "requires_commit": "96bcd24b81b29da52927cbf61a87e75a707d82a7",
+      "requires_commit": "1fed0e3ea53bc3e86a7c501290bb9d7961f4ca1e",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "協調交接 2026-12-01（#881；合併待使用者在對話同意）：AGENTS.md 最新交接指向改到 2026-12-01"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "0678c1e9c6b8ab5f5beb738b84c40b02b01e951cbba5cebde61f8f1437b92fb0",
-      "requires_commit": "96bcd24b81b29da52927cbf61a87e75a707d82a7",
+      "requires_commit": "1fed0e3ea53bc3e86a7c501290bb9d7961f4ca1e",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "協調交接 2026-12-01（#881；合併待使用者在對話同意）：CLAUDE.md「Read in this order」第 1 點改指向 2026-12-01"
     },
     {
       "path": "AGENTS.md",
       "sha256": "8e4961bb1a628849b00d8efd4c3febdc6bea45756f5336e3daf1f579534d5656",
-      "requires_commit": "7906baf32826093d637f7e1b4580305546bdd540",
+      "requires_commit": "c5431553fc5a21ce06cf300430b1ce4cb2a22d19",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "協調交接 2026-12-01b（#892；合併待使用者在對話同意）：AGENTS.md 最新交接指向改到 2026-12-01b"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "d2e21f76bd65df5f0cb4a67167316c33051e736753b54b4374544223fd9a3afa",
-      "requires_commit": "7906baf32826093d637f7e1b4580305546bdd540",
+      "requires_commit": "c5431553fc5a21ce06cf300430b1ce4cb2a22d19",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "協調交接 2026-12-01b（#892；合併待使用者在對話同意）：CLAUDE.md「Read in this order」第 1 點改指向 2026-12-01b"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "8c2a4d5b98d0e23feebbc15c75d47c1d08a7d787dc37ec724f81820a398c8a9b",
-      "requires_commit": "4d88d2ee6c526b3efb175b5d4a45257cf041e1dc",
+      "requires_commit": "1c27a5865c1aba6a299fb7a144d7f3dd2bad2dd4",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "D494：PROGRESS 補列 #874–#897（#898）：總覽 897 項，#882、#890 移到已完成（#898 authority pin 修正）"
     },
     {
       "path": "AGENTS.md",
       "sha256": "e5c67501a21bf6a9021dce95ac49e62a1ae98c35c01c000015df33a8afb97ae2",
-      "requires_commit": "ff806ff887ecc4e844e6b9f58d6f73a0913217a1",
+      "requires_commit": "91ba8f43af00ed4eda8f39783513fce2202fc860",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "repo 整理第一批（#889、D504；合併待使用者在對話同意）：AGENTS.md 交接指向改到 2026-12-02，舊交接已刪除。只改文件敘述，規則不變"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "9bfd11f49f7d15360799bd9bc66dbf2db8afb24ed70ea234fb78003d7c266dba",
-      "requires_commit": "ff806ff887ecc4e844e6b9f58d6f73a0913217a1",
+      "requires_commit": "91ba8f43af00ed4eda8f39783513fce2202fc860",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "repo 整理第一批（#889、D504；合併待使用者在對話同意）：CLAUDE.md 交接指向改到 2026-12-02，舊交接已刪除。只改文件敘述，規則不變"
     },
     {
       "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
       "sha256": "6ee66c7b51c2adf212935eae00e102bdb771f95c351cd91702fc9c2b7f2f22ed",
-      "requires_commit": "52ffa8c6706ec3988a73866c3e399f9a00210789",
+      "requires_commit": "72500da23653ff2e04df32f30647ec8479a46068",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "repo 整理（#889、D506；合併待使用者在對話同意）：啟動腳本路徑改為 launchers/。只改文件敘述，規則不變"
     },
     {
       "path": "AGENTS.md",
       "sha256": "2feb4ad32d72ce09644eed03e7c603d85a00f86c82025699f1b711a35ab3971c",
-      "requires_commit": "813b7a84f3c39ab73c5debd74cfeb7efdad4418b",
+      "requires_commit": "33bbafbab710b7b2d1f60d39b5c735fee3e00630",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "協調者交接 2026-12-02b（合併待使用者在對話同意）：AGENTS.md 交接指向改到 COORDINATOR_HANDOFF_20261202b。只改文件敘述，規則不變"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "8adf1720588dcb55aa15f5c4cc83cb39b33a5cf96962d9b73b239f85701d5f3b",
-      "requires_commit": "813b7a84f3c39ab73c5debd74cfeb7efdad4418b",
+      "requires_commit": "33bbafbab710b7b2d1f60d39b5c735fee3e00630",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "協調者交接 2026-12-02b（合併待使用者在對話同意）：CLAUDE.md 交接指向改到 COORDINATOR_HANDOFF_20261202b。只改文件敘述，規則不變"
     },
     {
       "path": "AGENTS.md",
       "sha256": "756449a87dfeae5621fc1a87a133e4f96b6ed9090b6f50f810f14dc475e1c353",
-      "requires_commit": "27d36ad70050594d9c1dd04bde0ff61c1ec678a8",
+      "requires_commit": "93740b94d449db3d5d0a7e80dd9302955ffa3074",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "repo 整理第二批（#889、D507–D509、D514；合併待使用者在對話同意）：導覽改指新位置（已刪的 E6 計畫、封存索引、W2 等）。只改文件敘述，規則不變"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "60dc0b991f73c1be0a55132e747ffdc7a0a0beaf0f1e9309c4ba0df6560d1c3a",
-      "requires_commit": "27d36ad70050594d9c1dd04bde0ff61c1ec678a8",
+      "requires_commit": "93740b94d449db3d5d0a7e80dd9302955ffa3074",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "repo 整理第二批（#889、D507–D509、D514；合併待使用者在對話同意）：導覽改指新位置（清理帳本、recorded-demo）。只改文件敘述，規則不變"
     },
     {
       "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
       "sha256": "04f1b100802575650246ed6ac6c1c27bbf94a38b597fce1e9f169230a7996054",
-      "requires_commit": "27d36ad70050594d9c1dd04bde0ff61c1ec678a8",
+      "requires_commit": "93740b94d449db3d5d0a7e80dd9302955ffa3074",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "repo 整理第二批（#889、D507–D509、D514；合併待使用者在對話同意）：已刪文件的連結改指新位置或清理帳本。只改文件敘述，規則不變"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "0abad5f91848bca9325f7197fc71fc3db9dc5b044a8ae25e05a9d24e23633854",
-      "requires_commit": "27d36ad70050594d9c1dd04bde0ff61c1ec678a8",
+      "requires_commit": "93740b94d449db3d5d0a7e80dd9302955ffa3074",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "repo 整理第二批（#889、D507–D509、D514；合併待使用者在對話同意）：補列 #898–#905、#889 改進行中。只改文件敘述，規則不變"
     },
     {
       "path": "AGENTS.md",
       "sha256": "277002e8b1192b3e4361e5f35bb898befe92a62ca16aca4c9e89594f9a351f5b",
-      "requires_commit": "28287fbfdad3b9e65d04e3f3511955488dc9434e",
+      "requires_commit": "a6051ab5470703c2a42188a9a5160b9f168c3a81",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "協調者交接 2026-12-06b（使用者已在對話同意合併）：交接指向改到 COORDINATOR_HANDOFF_20261206b。只改文件敘述，規則不變"
     },
     {
       "path": "CLAUDE.md",
       "sha256": "be0c81f00ecd12b427b91b1e2842b4ff5263c8895a85086c4c465c514780d042",
-      "requires_commit": "28287fbfdad3b9e65d04e3f3511955488dc9434e",
+      "requires_commit": "a6051ab5470703c2a42188a9a5160b9f168c3a81",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/93",
       "reason": "協調者交接 2026-12-06b（使用者已在對話同意合併）：CLAUDE.md 交接指向改到 COORDINATOR_HANDOFF_20261206b。只改文件敘述，規則不變"
     },
     {
       "path": "docs/operations/Q1Q5_PROGRESS.md",
       "sha256": "aab9f72a15fd027267af0f609e333c9fba81c80ecb81b8ecaa1aa931cb03b903",
-      "requires_commit": "a038d23f1925e6a1ebf1b492d75ec504d0f4de68",
+      "requires_commit": "fedd31062cbedc5d07c2fc7a053a2b567fc88f15",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/953",
       "reason": "使用者在對話授權本次精確版本登記（#953）。12/05 進度導覽 #1–#957 和狀態核對。"
     }
