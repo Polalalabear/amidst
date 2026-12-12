@@ -48,8 +48,8 @@ Vega,DT 診斷,"28段，5,450可見格。特定子集見結果",校準召回率 
 P1/P3,錯併,28段,P1、P13 錯併 12.1% > 10%，HARMFUL。獨立 P3 +0.02 百分點,docs/evaluation/TRACKER_P1P3_RESULTS_20261201.md,6-9,docs/evaluation/tracker_p1p3_20261201/results.json,可核對現有表，重評條件待補,需固定來源、同版程式及評分輸入，未逐檔驗完整性
 通道 .5,證據組合,409 次，99 格,1 格通過,docs/evaluation/TRACKER_EVIDENCE_CHANNEL_SWEEP_20261202.md,7-8,docs/evaluation/tracker_evidence_channel_sweep_20261202/cells.json,可核對現有表，重評條件待補,需固定來源、同版程式及評分輸入，未逐檔驗完整性
 通道 .2,K 組,45 格,7 格通過，6 格安全可行,docs/evaluation/TRACKER_EVIDENCE_CHANNEL_SWEEP_20261202.md,54-56,docs/evaluation/tracker_evidence_channel_sweep_20261202/cells_tau0.2.json,可核對現有表，重評條件待補,需固定來源、同版程式及評分輸入，未逐檔驗完整性
-跨模型先導,L4,每組 160 對,Qwen 有效 158、錯誤 2。Vega 160 筆 INVALID,report/data/README.md,15,report/data/cross_model_tracking.csv,可核對現有表，重評條件待補,彙整重建需 20 件歷史輸入，4 件需另取
-整合 v2,延遲縮放,28 段,召回率 79.03%，鎖定錯誤率 9.63%，C2 未驗,docs/evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md,41-42,report/data/cross_model_tracking.csv,可核對現有表，重評條件待補,彙整重建需 20 件歷史輸入，4 件需另取
+跨模型先導,L4,每組 160 對,Qwen 有效 158、錯誤 2。Vega 160 筆 INVALID,report/data/README.md,15,report/data/cross_model_tracking.csv,可核對現有表，重評條件待補,彙整所需 20 份輸入均已隨附
+整合 v2,延遲縮放,28 段,召回率 79.03%，鎖定錯誤率 9.63%，C2 未驗,docs/evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md,41-42,report/data/cross_model_tracking.csv,可核對現有表，重評條件待補,彙整所需 20 份輸入均已隨附
 歷史比較,對人題,36 題,Sol、Astra 33/36，Terra 29/36，Qwen 21/36、20/36。Llama 0/72 為請求失敗,docs/evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md,19-21,docs/evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md,可核對現有表，重評條件待補,需固定來源、同版程式及評分輸入，未逐檔驗完整性
 先導,候選數,34 次,32/34 至多一個候選,docs/evaluation/agent-versus-rules/README.md,69-73,docs/evaluation/agent-versus-rules/README.md,可核對現有表，重評條件待補,需固定來源、同版程式及評分輸入，未逐檔驗完整性
 先導,看圖,2 段，K=3,失聯 2.6→0.8、4.2→1.2 秒,docs/evaluation/agent-versus-rules/README.md,86-89,docs/evaluation/agent-versus-rules/README.md,可核對現有表，重評條件待補,需固定來源、同版程式及評分輸入，未逐檔驗完整性
@@ -60,12 +60,12 @@ Phase 2,區域鏡頭,條件式下一鏡頭,8/8 與 21/21,docs/research/LOCAL_CAM
 LIVE,H1–H5,早期規劃,僅見方案，後續結果需按原設計另對照,docs/evaluation/live-validation/README.md,3,docs/evaluation/live-validation/README.md,僅規劃,需固定來源、同版程式及評分輸入，未逐檔驗完整性
 LIVE,早期回放,A4/B4,0.705263、0.966667，評分定義見來源,docs/evaluation/live-validation/README.md,19,docs/evaluation/live-validation/README.md,可核對現有表，重評條件待補,需固定來源、同版程式及評分輸入，未逐檔驗完整性
 Q5,換鏡回查,6 組，32 次換鏡，53 次重取得,N3-L 相符 12/32，重取得 30/53,docs/operations/TRACKER_Q5_EVENT_AUDIT_20261205.md,9-25,report/tracker/data/q5-events/event_audit.json,可核對現有表，重評條件待補,需固定來源、同版程式及評分輸入，未逐檔驗完整性
-OpenAI,校準＋DT τ=.2,"1,792 答，三分母 5,450、7,058、1,608 格",召回率、鎖定錯誤率、誤報率（%）依序為 76.57、11.28、20.21,docs/evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md,44-46,report/tracker/data/openai-full-950/summary.json,彙整需 20 件輸入，另取 4 件,逐答需另取。逐格重播需另外取得凍結包及評分資料
-Qwen,校準＋DT τ=.2,"1,792 答，三分母 5,450、7,058、1,608 格",召回率、鎖定錯誤率、誤報率（%）依序為 78.50、9.51、16.48,docs/evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md,44-46,report/tracker/data/calibrated-open-vlm-qwen25vl/summary.json,彙整需 20 件輸入，另取 4 件,主線有逐答。逐格重播需另外取得凍結包及評分資料
-Vega,校準＋DT τ=.2,"1,792 答，三分母 5,450、7,058、1,608 格",召回率、鎖定錯誤率、誤報率（%）依序為 74.24、11.75、21.58,docs/evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md,44-46,report/tracker/data/calibrated-open-vlm-vega-u/summary.json,彙整需 20 件輸入，另取 4 件,主線有逐答。逐格重播需另外取得凍結包及評分資料
+OpenAI,校準＋DT τ=.2,"1,792 答，三分母 5,450、7,058、1,608 格",召回率、鎖定錯誤率、誤報率（%）依序為 76.57、11.28、20.21,docs/evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md,44-46,report/tracker/data/openai-full-950/summary.json,已隨附 20 份彙整輸入,逐答需另取。逐格重播需另外取得凍結包及評分資料
+Qwen,校準＋DT τ=.2,"1,792 答，三分母 5,450、7,058、1,608 格",召回率、鎖定錯誤率、誤報率（%）依序為 78.50、9.51、16.48,docs/evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md,44-46,report/tracker/data/calibrated-open-vlm-qwen25vl/summary.json,已隨附 20 份彙整輸入,主線有逐答。逐格重播需另外取得凍結包及評分資料
+Vega,校準＋DT τ=.2,"1,792 答，三分母 5,450、7,058、1,608 格",召回率、鎖定錯誤率、誤報率（%）依序為 74.24、11.75、21.58,docs/evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md,44-46,report/tracker/data/calibrated-open-vlm-vega-u/summary.json,已隨附 20 份彙整輸入,主線有逐答。逐格重播需另外取得凍結包及評分資料
 LIVE,實機同局,A/B 11 與 10 格,7 格未知，B 端缺兩筆顯示時戳。實機為 PARTIAL/MISPICK,docs/operations/LIVE_AB_HANDOFF_20261118.md,6-14,docs/operations/LIVE_AB_HANDOFF_20261118.md,可核對現有表，重評條件待補,需同局完整匯出與時戳
 Q3,早期候選題,8 題,此版本正式 0 列，無準確率,docs/evaluation/Q3_MINIMUM_V1_REVIEW.md,3-14,docs/evaluation/Q3_MINIMUM_V1_REVIEW.md,候選題,需獨立審查及核對評分答案
 Q5,早期正式腳本評分,決策窗 v1,此版本記為 NOT_RUN，三秒事件窗另列,docs/evaluation/Q5_SWITCH_EVAL_V1.md,3-10,docs/evaluation/Q5_DECISION_WINDOW_D79.md,無正式結果,需相符腳本與控制器輸出
 M1,發問排程,設計草案,排程升級尚未找到獨立正式結果，軌跡試驗另列,docs/agents/TRACKER_REDESIGN_AND_LIVE_AUDIT_20261205.md,4-14,docs/agents/TRACKER_REDESIGN_AND_LIVE_AUDIT_20261205.md,規劃,需確認版本、參數及正式結果
-混合回放,Proposal B,160 對替換，其他延遲縮放,τ=.2 召回率 76.72%，鎖定錯誤率 10.29%,docs/evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md,41,report/data/cross_model_tracking.csv,彙整需 20 件輸入，另取 4 件,混合時序與實測時序分開
+混合回放,Proposal B,160 對替換，其他延遲縮放,τ=.2 召回率 76.72%，鎖定錯誤率 10.29%,docs/evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md,41,report/data/cross_model_tracking.csv,已隨附 20 份彙整輸入,混合時序與實測時序分開
 B1,規則參照,28 段，16 家族,"召回率 4,106/5,450，鎖定錯誤率 1,237/7,058，誤報率 586/1,608",report/data/cross_model_tracking.csv,2,report/data/cross_model_tracking.csv,可核對現有表，重評條件待補,逐格重建需凍結包及同版標註
