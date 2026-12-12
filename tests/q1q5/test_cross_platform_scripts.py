@@ -285,8 +285,6 @@ def test_verify_clean_clone_cli() -> None:
         str(REPO_ROOT / "scripts" / "verify_clean_clone.py"),
         "--repo",
         str(REPO_ROOT),
-        "--base",
-        "origin/mainline/q1q5",
         "--quick",
         "--skip-tests",
         "--json",
@@ -299,6 +297,8 @@ def test_verify_clean_clone_cli() -> None:
     assert "checks" in receipt
     assert "git_diff_check" in receipt["checks"]
     assert "architecture_guard" in receipt["checks"]
+    assert receipt["base"] == verify_clean_clone.DEFAULT_ARCHITECTURE_BASE
+    assert receipt["checks"]["architecture_guard"]["status"] == "PASS"
 
 
 # ---------------------------------------------------------------------------
