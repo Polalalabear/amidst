@@ -1,0 +1,52 @@
+name: Offline reproduction
+on:
+  push:
+    paths:
+      - '.github/workflows/offline-reproduction.yml'
+      - 'scripts/reproduce/**'
+      - 'tests/reproduce/**'
+      - 'report/data/cross_model*'
+  pull_request:
+    paths:
+      - '.github/workflows/offline-reproduction.yml'
+      - 'scripts/reproduce/**'
+      - 'tests/reproduce/**'
+      - 'report/data/cross_model*'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  offline:
+    name: Offline charts and evidence (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            scripts/reproduce
+            tests/reproduce
+            report/data
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify synthetic fixtures
+        run: python -I -B -X utf8 tests/reproduce/test_reproduce.py
+      - name: Check committed summary tables on Linux
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          export AMIDST_PYTHON="$(command -v python)"
+          sh scripts/reproduce/run.sh
+      - name: Check committed summary tables on Windows
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $env:AMIDST_PYTHON = (Get-Command python.exe).Source
+          & .\scripts\reproduce\run.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

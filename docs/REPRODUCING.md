@@ -145,3 +145,5 @@ PYTHONPATH=src uv run --offline --no-project \
 ```
 
 若有 `local/demo-pin.json`，提交須與固定版本一致且工作目錄乾淨。缺少固定版本檔時，檢查只提示尚未設定。開啟 `http://localhost:8785/workbench-v2/`，選擇 B4-1-8CAM 與規則模式。依[紅衣範例](operations/recorded-demo/README.md)查找來源第 0 至 10 秒，核對鏡頭、人物框與來源時間。正式展示紀錄中，第一張結果卡從 CAM_W2 的 0.4 秒開始，於 2.4 秒切至 CAM_W1。其他版本需分開記錄觀測結果。
+
+若要使用 Linux 或 Windows 原生啟動器，請從[離線實驗核對與圖表重建](reproduction/README.md)開始。Python 3.12 的標準函式庫即可執行。
