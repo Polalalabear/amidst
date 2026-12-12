@@ -33,4 +33,4 @@
 
 ## 不在這裡的研究文件
 
-標為凍結的文件，以及凍結文件引用的文件，依 [處理清單 §4](../index/DOC_PLACEMENT_RULES.md#4-凍結文件) 留在原路徑。OpenAI 全量實答在 [`docs/evaluation/OPENAI_FULL_950.md`](OPENAI_FULL_950.md)；即時模式驗證在 [`docs/live-mode/`](../live-mode/README.md)。
+標為凍結的文件，以及凍結文件引用的文件，依 [處理清單 §4](../index/DOC_PLACEMENT_RULES.md#4-凍結文件) 留在原路徑。即時模式驗證在 [`docs/live-mode/`](../live-mode/README.md)。
