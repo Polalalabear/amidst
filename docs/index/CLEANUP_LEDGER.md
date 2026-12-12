@@ -11,6 +11,8 @@
 
 | 舊路徑 | 現在位置 | 動作 | 依據 |
 | --- | --- | --- | --- |
+| 舊版書面、投影片、海報、影片製作、追蹤附件、早期實驗紀錄、歷史及交接文件共 190 檔 | 本機封存包 `local/archive/2026-12-12/一次驗收/核定清單/移出前原檔-3575e32b.zip` 保存原相對路徑，修訂版由 `local/目前交付/一次驗收.html` 進入 | 移出並保留 | §3.11 |
+| 測試快取、驗證副本、6 份已同步工作副本及原展示虛擬環境共 35 處 | `local/archive/2026-12-12/一次驗收/執行驗證/已清理.csv` 逐項登錄，原始輸入、現行環境與可還原備份保留 | 本機清理 | §3.11 |
 | `docs/agents/COORDINATOR_HANDOFF_<日期>.md`（20261025、20261026、20261115、20261116、20261117、20261118、20261122、20261123、20261123b、20261123c、20261124、20261124b、20261126、20261127，共 14 份） | [`docs/history/COORDINATOR_HANDOFFS_20261025_20261127.md`](https://github.com/Polalalabear/amidst/blob/5800c020be374516182b4aa99a6d8e985ccabf6b/docs/history/COORDINATOR_HANDOFFS_20261025_20261127.md) 的 `#h<日期>` 段落（全文） | 合併後刪除原檔 | D408，[#757](https://github.com/Polalalabear/amidst/pull/757) `ba7f74f6` |
 | `docs/agents/COORDINATOR_HANDOFF_20261027.md` | 原位（authority pin A5），只把連到 10-25、10-26 的連結改指向合併文件，pin 已重新登記 | 更新 | D408，#757 |
 | `docs/agents/{OFFICE_DEMO_MVP,OFFICE_DEMO_PLAN_20261101,OFFICE_DEMO_SCRIPT,OFFICE_DEMO_TASKS,K1_BLOCKERS_DECISION_20261016}.md` | `docs/archive/office/` 同名 | 搬移 | D408，#757 |
@@ -30,6 +32,7 @@ D91 時期（2026-10-27）的封存是**原地加檔頭、不搬**，清單在 [
 
 | 日期 | 決策 | PR／commit | 動作 | 內容與證據 |
 | --- | --- | --- | --- | --- |
+| 2026-12-12 | 使用者核定 A、B | 本機 `2d5bbbd3` | 清理本機副本與移出舊交付 | 190 份逐檔核對封存內容，精簡後 3,051 份。35 個本機路徑已清理。保留原始研究資料、實驗來源與 Git 完整備份。遠端維持原狀。 |
 | 2026-12-06 | [#995](https://github.com/Polalalabear/amidst/issues/995) | [#954](https://github.com/Polalalabear/amidst/pull/954)、[#944](https://github.com/Polalalabear/amidst/pull/944) | 盤點＋回件入口校正 | Qwen 成功、失敗兩件各自保留，WP5 舊 ZIP 備份。§3.9 記實際路徑、SHA-256 和新候選，預覽後使用者已清掉 8 個副本與 3 個工作目錄。D521 由 [#994 §9](https://github.com/Polalalabear/amidst/blob/005f44bcfda714291a5e0f1f100d295f08a71fdd/docs/index/CLEANUP_LEDGER.md#9-2026-12-06-d521-刪除977) 記錄，11 個 LOCAL 已核對不在原位，兩個 Git 路徑以 #994 的變更為準。 |
 | 2026-12-05 | [#973](https://github.com/Polalalabear/amidst/issues/973) | [#954](https://github.com/Polalalabear/amidst/pull/954) | 唯讀盤點＋導覽更新 | §3.8 記核定 checkout、四個工作副本與 LOCAL 分區的用途、依賴、可重建快取和待交接項；§4 記後續核對條件。文件首頁按系列連到既有導覽、CSV／JSON。此次未刪除、搬移或換 pin。 |
 | 2026-12-05 | 使用者指定同步 CI 與索引 | [#954](https://github.com/Polalalabear/amidst/pull/954) | 盤點＋更新 | 核對開放清單、修正進度導覽並連結研究入口。CI 依 PR 當前提交查核，快照放 #93。暫存 clone 優先沿用同一分支的乾淨副本及既有環境，核對遠端提交、未提交檔與唯一證據後再列為可回收。此次未刪除檔案、分支、凍結依賴或原始資產。 |
@@ -278,6 +281,12 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 | R004 建置預覽 `local/data/r004-build-20261021/preview45`、`local/data/r004-build-v2-20261021/preview45` | 預覽子目錄分別配置 22,592／24,344 KiB，合計約 45.84 MiB；兩個父目錄共約 54.88 MiB，含來源及控制資料。目錄 SHA 不適用。兩組預覽為不同的歷史建置，尚未證明可逐位元重建。先由 R004 owner 核對 [path map](../../configs/local_path_map_v1.json)、固定建置版本、預覽產生方式與現行引用，確認來源、控制資料、校正和原始素材留在原位。歷史人審 pre-review 兩版位於 `local/evidence/`，是另外的工作目錄，兩版均有 RETURN 目錄並整組保留。§3.8 的 `safe_bundle` 同樣保留。 |
 | `local/evidence/colab-995/q2-ci` 與隔離驗收收據 | 保留整份。快照 `fa1ba71b` 有 3 個未提交的 tracked 變更，3,169 檔配置 189,636,608 B，目錄 SHA 不適用。[組合收據](https://github.com/Polalalabear/amidst/issues/960#issuecomment-7452037396) 固定 `db0daddc`；gate RESULT SHA-256 `f2594bccdd43b4a3815cbc24bf16dc6d95134f130635bb14002f6faa3516f33b`。QA owner 核對變更與收據後再判斷是否可個別重建。先前隔離 gate 與正式恢復收據亦保留。 |
 | #955 計時候選、真人回件與正式 pin | 保留 [#955](https://github.com/Polalalabear/amidst/issues/955) 固定 `f8381a10`、隔離入口 54808、匿名回件與正式 8785 的 pin、來源及復原資料。計時匯入與標註仍由真人流程 owner 驗收，本輪不量測該副本或回件。 |
+
+### 3.11 2026-12-12 本機整理
+
+- 專案由 `ce585372` 移出 180 份主線檔與 10 份本機檔。移出後的樹與精簡預覽完全一致。封存 ZIP 的 SHA-256 為 `cdbabd9863e4340e67de476bdfcab323ee7f9e6d5d940dc1b5e117494c9ad57b`。完整 Git 備份與還原工具位於 `local/archive/2026-12-12/保存驗證/`。
+- 35 處包含 19 處測試暫存、9 份可還原副本、6 份乾淨的工作副本與 1 份舊環境，共 29,314 個非目錄項目。核心環境使用獨立的 Python 3.12.12。影像、校正、權重、標註、人工回傳及凍結輸入保留。
+- 26 份原始實驗來源中，15 份在原位、1 份有同內容副本、10 份於清理前已缺。核對碼與補件條件見 `local/archive/2026-12-12/一次驗收/核定清單/缺少原件.csv`。
 
 ## 4. 待辦（不屬於 §3 大整理、已經知道要做的）
 
