@@ -1,195 +1,55 @@
-# Agent AI驅動之智慧監控數位孿生系統
+# Amidst｜多鏡頭人物追蹤與跨鏡交接
 
-**口試簡報 v19（暫定）** · [下載公開播放包](report/slides/Amidst-oral-v19.zip) · [閱讀 PDF](report/slides/amidst_oral_slides.pdf) · [使用、大綱與手動修改](docs/operations/ORAL_PRESENTATION.md)
+Amidst 是一套用合成影像研究多鏡頭追蹤的系統。使用者可以用時間、地點和衣著查找畫面，從候選人物開始追蹤，再沿時間軸回看系統何時切換鏡頭、何時失去目標。
 
-[自己改簡報或交給其他助理](docs/operations/ORAL_HANDOFF.md) · 含可複製的交接指令、私人筆記備份和驗收清單。
+[安裝與復現](docs/REPRODUCING.md) · [系統規格](docs/specs/Q1Q5_PRODUCT_SPEC.md) · [研究結果與資料](report/README.md) · [參與開發](CONTRIBUTING.md)
 
-[檔案目錄](docs/index/README.md) · [簡報資料夾](report/slides/README.md) · 手動修改請完整解壓後開啟 `editor.html`。
+## 從一句查詢到跨鏡追蹤
 
-解壓後用 Chrome 開啟 `index.html`，按 Shift+P 開講者窗。共 59 頁（主線 21 頁、附錄與目錄 38 頁），公開版講稿欄留白。要改動請先看[使用與修改手冊](docs/operations/ORAL_PRESENTATION.md)。
+在預錄的八鏡頭場景中輸入「找紅衣的人 14:10:00 到 14:10:10」。確認條件後，選取結果中的人物框。工作台會顯示來源影像、時間和後續鏡頭，讓使用者從每一步的紀錄回到原畫面核對。
 
-**多攝影機監控畫面的調查輔助原型：用條件「查找」畫面，選定目標後跨鏡頭「追蹤」，目標離開所有鏡頭時標出推測路線；每個答案都能追溯到來源證據。**
-
-[繁體中文](#繁體中文) | [English](#english)
-
-> **狀態（2026-12-02）：** 研究原型，全部資料來自合成的受控場景（Blender 渲染與 LIVE WebGL 引擎），不是部署系統，也不是身分辨識或實體安全的驗收。
-> 下方系統與研究概況的快照為 `main` @ `61fa735c`。[協調者交接](docs/agents/COORDINATOR_HANDOFF_20261206b.md) · [展示版本](docs/operations/DEMO_8785_PIN.md)。現行工作與版本請從[用途導覽](#用途導覽)查詢。
-
-## 繁體中文
-
-### 這個專案在做什麼
-
-大樓裡的攝影機很多，調查人員常常要一支一支回看。本專案問的是：**在不確定的畫面裡，系統能多可靠地幫人找到目標？** 它把問題拆成五件事（Q1–Q5）：
-
-| 代號 | 問題 | 系統的回答 |
-| --- | --- | --- |
-| **Q1** | 哪些鏡頭符合這個條件（時段、地點、人物特徵）？ | 符合條件的鏡頭與畫面，排成結果牆 |
-| **Q2** | 這個人在影片裡的哪裡？ | 目標在各鏡頭出現的片段與框 |
-| **Q3** | 使用者問句的意思是什麼？ | 把句子解析成查詢選項，使用者確認後才執行 |
-| **Q4** | 這一格裡有沒有目標？ | 有／沒有／無法判斷，附證據 |
-| **Q5** | 目標離開時，何時換鏡頭、換到哪一台？ | 切換決策與紀錄；全部鏡頭都看不到時，在俯視圖畫出盲區的推測路線 |
-
-這是**合成場景上的研究原型**：畫面是 Blender 渲染或 WebGL 引擎產生的，沒有任何真實人物。系統是輔助，目的是讓使用者快速知道目標大概在哪，不追求精確。三條原則貫穿所有輸出：
-
-- **身分一律 `UNCONFIRMED`：** 串起來的片段是「條件相符的候選」，不代表同一個人。
-- **證據不足回 `UNKNOWN`：** 不用猜測補上。`OBSERVED`（看到）、`INFERRED`（推測）、`MISSING`、`UNKNOWN` 在資料層分開保存，不合併。
-- **盲區路線是推測（`INFERRED`）：** 實體是否走得通是 `UNKNOWN`。
-
-### 系統架構
-
-資料流（細節見[產品規格 §2](docs/specs/Q1Q5_PRODUCT_SPEC.md)，程式在 `src/amidst/q1q5/`）：
-
-```text
-來源 RGB 畫面（渲染或 LIVE，綁定來源、時鐘與 hash）
-        │  RT-DETR 物件偵測、人物上半身 HSV 顏色（detection_index.py、hsv_color.py）
-        ▼
-   偵測索引 ──▶ 兩層鏡頭圖與場景設定（graphs.py、scene_graphs.py）
-        │
-        ├─ 查找（Q1／Q2）：q1_search.py、core_query.py
-        ├─ 追蹤與換鏡（Q4／Q5）：service_core_track.py、q5_controller.py、linker.py
-        └─ 問句解析（Q3）：q3_parse.py、nl_query_parse.py
-        ▼
-   HTTP API（api.py）──▶ workbench-v2 前端（frontend/workbench-v2/）
-```
-
-- **規則模式是預設和退路；Agent 模式預設關（D340）。** Agent 模式可以看渲染畫面、從所有偵測中選人，回答「選這個框」「自己畫框」「仍在這台但被遮住」或「不在畫面，下一台看哪台」。每個請求都附場景上下文（區域連通、鏡頭圖、鏡頭位置／朝向／視角、由標定投影的涵蓋範圍），內容只來自已提交的設定與標定。模型逾時、格式錯誤或被拒絕時，退回規則答案。程式：`agent_service.py`、`scene_context.py`、`camera_projection.py`，介面見[產品規格 §4.3](docs/specs/Q1Q5_PRODUCT_SPEC.md)。
-- **付費模型呼叫一律經 `ApiGuard`（`api_budget.py`）：** 預設關閉、預算 0 美元，伺服端明確開啟並設上限才會呼叫；被拒絕不會報錯，而是退回規則。
-- **Ground Truth 隔離：** GT、渲染軌跡、可見性、深度圖不進推論、排序或重建；帶這些欄位的請求會被拒絕。這是架構守門（`scripts/check_architecture_guard.py`）與測試共同把關。
-- 規則、資產與不確定性的完整規定見[開發規則](docs/specs/DEVELOPMENT_RULES.md)。
-
-### 畫面
-
-前端在 `frontend/workbench-v2/`（純靜態 ES 模組，由 `scripts/serve_demo_integration.py` 提供，預設埠 8785）：
-
-| 頁面 | 檔案 | 內容 |
-| --- | --- | --- |
-| 工作台 | `index.html` | 封面（WebGL shader 背景）→ 選擇入口 → 三個前台畫面：**查找**（查詢窗、進度、結果牆、放大檢視）、**追蹤**（單畫面或多畫面播放、自動切鏡、俯視圖的盲區路線、追蹤紀錄）、**查看**（依事件同時看各鏡頭）。側欄可切換「規則（預設）／Agent」 |
-| 後台 | `admin.html` | 概況、鏡頭播放、紀錄、設定 |
-| Q5 雙模式比較 | `event-modes.html` | 規則與 Agent 的切換決策並排（工程檢視） |
-| 長時間檢視 | `long-timeline.html` | 多鏡頭長時間線 |
-| 核心畫面展示 | `core-screens-demo.html` | 以合成資料展示查找與追蹤畫面（`SYNTHETIC`） |
-
-前台預設只顯示事件名稱與白話狀態，技術標籤收在 ⓘ；後台顯示全部欄位。舊的 `frontend/workbench/` 已下線（D268）。另有 `frontend/live-mode/`（即時模式，WebGL 引擎，獨立埠，預設 8791）、`frontend/event-viewer/`、`frontend/product/`；`frontend/phase2/` 只有型別與契約檔，不是 UI。
-
-### 研究現況與結論
-
-所有實驗都在合成場景上做，每個實驗先寫預先登記（假設與判定門檻）再算；數字只引用結果文件，不外推到真實影像。判定措辭沿用專案慣例：「不成立」是有檢定且沒過，「無法判斷」不等於「沒有差異」。
-
-**一句話：在這些困難情境（目標走出畫面、被遮住、旁邊有同色衣服的人）下，規則方法整體最可靠；看圖模型常在目標不在畫面時硬選一個人、選錯鏡頭，雲端模型還有延遲問題。** 於是研究轉向「追蹤器為主、模型當證據」。
-
-| 系列 | 問了什麼 | 結論（白話） | 結果文件 |
-| --- | --- | --- | --- |
-| **W1／H5** | 看圖模型逐格判斷畫面有沒有目標，能不能比規則好？ | 有條件成立：目標在畫面時明顯較好，目標不在時不比規則好 | [W1](docs/evaluation/W1_FRAME_EVAL_20261120.md)、[假設計畫 §0](docs/evaluation/AGENT_VS_RULE_HYPOTHESES_20261120.md) |
-| **E3／E5** | 讓模型在關鍵時刻介入（E3）或全權決定（E5），16 段困難劇本會更好嗎？ | 都不成立：外觀相似或目標不在時會認錯人；E5 的 H8c 無法判斷 | [E3 報告](docs/operations/F4_E3_REPORT_658.md)、[E5 報告](docs/operations/E5_REPORT_20261123.md) |
-| **E6** | 去掉「被自己上一次答案綁住」並加歷史摘要，12 段新劇本能追上規則嗎？ | P1 無法判斷、P2 不成立（改良後仍未證實優於規則） | [E6 執行紀錄](docs/evaluation/E6_EXECUTION_RECORD_V1.md) |
-| **E7／E8／E8b** | 本機小模型、視覺輪巡、換雲端看圖模型 | 本機模型在這個題目設計下輸給規則（D416：LIVE demo 只用規則）；雲端模型單次選人可用，但閉迴路能否勝過規則未驗證 | [E7](docs/evaluation/E7_LAYA_ANALYSIS_20261128.md)、[E8 r1](docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md)、[E8 設計](docs/evaluation/E8_DESIGN_V1.md) |
-| **N 系列**（Line 2，#845） | 以世界座標信念為核心的追蹤器，加上模型證據，能不能同時降低錯人與盲區誤鎖？ | 同一批合成場景的探索性結果，依報告各組的評分條件判讀 | [N 系列報告](report/tracker/README.md) |
-
-同鏡頭去重與答案延續的實驗已結案（#887／#903）；證據通道掃描見 #884，預取與價值導向發問見 #897。Demo 預設仍是規則 B1。其他研究與來源見[文件導覽](docs/README.md)。
-
-### 快速開始
-
-需要 [`uv`](https://docs.astral.sh/uv/) 與 Node.js（Python 3.12，見 `.python-version`；Node 版本見 `.node-version`）。
-
-```bash
-git clone https://github.com/Polalalabear/amidst.git
-cd amidst
-scripts/setup_env.sh            # 建立 .venv，照鎖定檔安裝 Python 與 node 依賴
-.venv/bin/pytest tests/q1q5     # 後端聚焦測試
-AMIDST_REQUIRE_IMPL=1 node --test frontend/workbench-v2/*.test.mjs frontend/event-viewer/*.test.mjs
-```
-
-**跑 workbench-v2 demo。** clone 只含程式、設定與文件。渲染畫面、模型權重與偵測索引另存於 Git 忽略的本機目錄。預設位置為 `local/data/demo-owned-v1`，可用 `AMIDST_DEMO_HOME` 指定。目錄內容依安裝而異，單一雜湊不適用，重現時請核對各項素材的收據。資料夾備妥後：
-
-```bash
-export AMIDST_DEMO_HOME="${AMIDST_DEMO_HOME:-$PWD/local/data/demo-owned-v1}"
-PYTHONPATH=src uv run --offline --no-project \
-  --python "$AMIDST_DEMO_HOME/runtime/python/bin/python3.12" \
-  python -B scripts/setup_owned_demo.py        # 第一次，或鎖定檔變了之後才需要
-./launchers/start_445_demo.command --port 8785
-```
-
-然後開 `http://localhost:8785/workbench-v2/`（後台 `…/workbench-v2/admin.html`）。`launchers/start_445_demo.command` 會呼叫 `scripts/serve_demo_integration.py`，需要 checkout 自有的 `.venv`；若存在 `local/demo-pin.json`，會要求 HEAD 等於 pin 且工作樹乾淨（見 [8785 pin](docs/operations/DEMO_8785_PIN.md)）。細節見[錄製 demo 操作說明（依賴、驗收與事件）](docs/operations/recorded-demo/README.md)。目前只驗證過 macOS（darwin-arm64）。
-
-其他入口（啟動腳本都在 [`launchers/`](launchers/)）：`launchers/start_live_mode.command`／`.ps1`（即時模式，預設埠 8791，不可用 8785，advisor 關閉、不讀 API key）、`launchers/start_agent_gateway.command`（錄製 demo 的 OpenAI Agent 閘道，需自行設定金鑰與預算）。舊的 `start_all_demo`／`start_demo` 已刪除（見[清理帳本](docs/index/CLEANUP_LEDGER.md) §7）；pinned replay 改用 `python3 scripts/start_q1q5_demo.py`（見 [錄製 demo 啟動與驗收](docs/operations/recorded-demo/README.md)）。
-
-### 目錄導覽
-
-| 路徑 | 內容 |
+| 問題 | 系統如何回答 |
 | --- | --- |
-| `src/amidst/q1q5/` | Q1–Q5 主程式：偵測索引、查找、追蹤與換鏡、Agent 服務、場景上下文、API、`ApiGuard` |
-| `src/amidst/live_mode/` | 即時模式後端（追蹤器、候選、換鏡、relock、LLM 建議者） |
-| `src/amidst/`（其餘） | 早期 Phase 1／2 的幾何、物理授權、盲區假設、重建、評估等模組（Line 0 歷史與共用工具） |
-| `frontend/` | 前端：`workbench-v2/`（主 UI）、`live-mode/`、`event-viewer/`、`product/`、`phase2/`（型別契約） |
-| `scripts/` | 啟動、建索引、評分、評估與檢查腳本；`scripts/evaluation/` 是 E 系列與 N 系列的實驗程式 |
-| `configs/` | pinned 設定：鏡頭圖、時鐘、參數、評估與架構守門設定（`configs/q1q5/` 是 Q1–Q5 現行設定） |
-| `tests/` | pytest 測試（`tests/q1q5/`、`tests/evaluation/`、`tests/report/` 等）；前端測試在 `frontend/*/` 內 |
-| `docs/` | 文件，入口見 [docs/README.md](docs/README.md) |
-| `report/slides/` | [口試簡報下載區](report/slides/README.md) · [大綱、風格、操作與修改手冊](docs/operations/ORAL_PRESENTATION.md) |
-| `report/` | 交付物：海報、簡報、書面報告（docx＋LaTeX/PDF）、實驗數據資料包與共用圖，見 [report/README.md](report/README.md)  |
-| `notebooks/` | E7／E8 的 Colab 評估 notebook |
-| `human_review/` | Phase 1 人工審查紀錄與核准（歷史） |
-| `data/` | [早期工程資料與收據](data/README.md) |
-| `local/`（不在 git） | 本機資料、證據與封存。程式經 `amidst.paths` 定位，文件以相對路徑加 SHA-256 引用。見[本機資產規則](docs/operations/LOCAL_ASSET_POLICY.md) |
-| `.github/` | CI（`checks`） |
+| Q1 哪些鏡頭符合條件？ | 依時間、區域和人物特徵篩選鏡頭與片段。 |
+| Q2 畫面中的人在哪裡出現？ | 顯示候選人物框及相應的來源時間。 |
+| Q3 如何理解查詢？ | 將文字轉成可確認的條件，並把時鐘時間換算成影片時間。 |
+| Q4 目前畫面中有目標嗎？ | 根據觀測判斷是否顯示人物框，證據不足時保留未知狀態。 |
+| Q5 何時該切換到哪台鏡頭？ | 以位置和鏡頭關係判斷接續畫面，記錄切換與追蹤中斷。 |
 
-### 用途導覽
+查詢區域限制起始鏡頭，後續可跨區換鏡。人物關聯維持「身分未確認」。目標離開所有鏡頭後，俯視圖上的推測路線會與已觀測的位置分開標示。
 
-| 我要找 | 從這裡開始 |
-| --- | --- |
-| 工程規格、契約與程式入口 | [文件導覽](docs/README.md)、[程式碼與文件索引](docs/index/README.md) |
-| 正式預錄展示、操作與分支候選 | [8785 pin 手冊](docs/operations/DEMO_8785_PIN.md)、[Demo 與操作導覽](docs/README.md#demo-與操作) |
-| HTML 簡報開發 | 其他 HTML 簡報可參考[獨立講者控制台接用手冊](docs/operations/ORAL_SLIDES_PRESENTER_CONSOLE_20261206.md)。口試版已內建 Shift+P。 |
-| 口試簡報 v19 | [播放包與 PDF](report/slides/README.md)、[風格、大綱、Shift+P 與手動修改](docs/operations/ORAL_PRESENTATION.md) |
-| 報告、簡報入口與實驗數字 | [交付導覽](report/README.md)、[簡報版本與來源](docs/README.md#交付與歷史)、[數字來源表](report/data/number_sources.csv)、[N 系列報告](report/tracker/README.md) |
-| 本機來源、原始證據與雜湊 | [本機資料與證據導覽](docs/README.md#本機資料與證據) |
-| 早期工程收據、舊位置與退役紀錄 | [歷史資料盤點](data/README.md)、[清理帳本](docs/index/CLEANUP_LEDGER.md) |
-| 工作、決策與協作 | [任務板 #93](https://github.com/Polalalabear/amidst/issues/93)、[進度導覽（12 月 5 日快照）](docs/operations/Q1Q5_PROGRESS.md)、[AGENTS.md](AGENTS.md)、[CLAUDE.md](CLAUDE.md) |
+## 系統架構
 
-整合分支為 `main`，PR 使用 merge commit。`mainline/q1q5` 已凍結，供歷史查閱。
+1. **建立索引。** RT-DETR 提供人物框，系統擷取上半身衣服顏色，並用攝影機校正資料將位置投影到共同的地面座標。[偵測索引](src/amidst/q1q5/detection_index.py) · [鏡頭圖](configs/q1q5/graphs/r004/)
+2. **搜尋與追蹤。** [查詢解析](src/amidst/q1q5/nl_query_parse.py)與[候選檢索](src/amidst/q1q5/core_query.py)找出起點。[追蹤服務](src/amidst/q1q5/service_core_track.py)與[換鏡控制器](src/amidst/q1q5/q5_controller.py)接續判斷。預錄展示預設使用規則基準 B1。啟用模型輔助後，遇到逾時或無效回答會沿用規則結果。
+3. **回查證據。** [HTTP 介面](src/amidst/q1q5/api.py)把鏡頭、人物框與來源時鐘交給[工作台](frontend/workbench-v2/)。標準答案只用於獨立評分。
 
-## English
+## 快速開始
 
-### What it is
-
-**An investigation-aid prototype for multi-camera surveillance footage:** *search* frames by a condition, *track* a chosen target across cameras, and mark an inferred route when the target leaves every camera. Every answer traces back to source evidence. All data is synthetic (Blender renders and a WebGL engine); this is a research prototype, not a deployed system, and not an identity or physical-safety acceptance.
-
-The work is organized around five questions: **Q1** which cameras match a condition; **Q2** where the person is in the footage; **Q3** what the user's question means (parsed into options the user confirms); **Q4** whether a frame contains the target; **Q5** when to switch cameras as the target leaves, and to which one.
-
-Principles: identity is always `UNCONFIRMED`; missing evidence yields `UNKNOWN`; `OBSERVED`, `INFERRED`, `MISSING` and `UNKNOWN` stay separate in the data layer; blind-interval routes are `INFERRED` and physical walkability is `UNKNOWN`. Ground Truth never enters inference, ranking or reconstruction.
-
-### Architecture
-
-Source frames → RT-DETR detections and upper-body HSV colour → a detection index bound to source, clock and hash → search (`q1_search.py`, `core_query.py`), tracking and camera switching (`service_core_track.py`, `q5_controller.py`, `linker.py`) and question parsing (`q3_parse.py`) → HTTP API (`api.py`) → the workbench-v2 front end. Code is in `src/amidst/q1q5/`; the data flow is in the [product specification](docs/specs/Q1Q5_PRODUCT_SPEC.md) §2.
-
-**Rule mode is the default and the fallback; Agent mode is off by default (D340).** In Agent mode the model may look at rendered frames and choose among all detections; every request carries the scene context (region connectivity, camera graph, camera position/heading/FOV and calibration-projected coverage). On timeout, a malformed answer or a refusal, the rule answer stands. Every paid model call goes through `ApiGuard` (`api_budget.py`): off by default with a USD 0 budget, and a denial falls back to rules instead of raising.
-
-### Screens
-
-`frontend/workbench-v2/` (static ES modules served by `scripts/serve_demo_integration.py`, default port 8785): `index.html` (cover → search, track and view screens, with a rules/Agent switch), `admin.html` (overview, camera playback, logs, settings), `event-modes.html` (rule vs Agent switching side by side), `long-timeline.html`, and `core-screens-demo.html` (synthetic demo of search and track). Live mode (`frontend/live-mode/`, WebGL engine) runs on a separate port, default 8791.
-
-### Research status
-
-All experiments are on synthetic scenes with preregistered hypotheses and thresholds; numbers come from the linked result documents and are not extrapolated to real footage. **In the hard cases tested (target leaves the frame, is occluded, or a similarly dressed person is nearby), the rule method is the most reliable overall.** Vision models often pick someone when the target is absent or choose the wrong camera, and cloud models add latency.
-
-- **W1:** frame-level recognition holds with conditions ([W1](docs/evaluation/W1_FRAME_EVAL_20261120.md)).
-- **E3 / E5 / E6:** model-assisted and open Agent integrations are not supported on the 16 hard scenarios; E6 P1 inconclusive, P2 not supported ([E3](docs/operations/F4_E3_REPORT_658.md), [E5](docs/operations/E5_REPORT_20261123.md), [E6](docs/evaluation/E6_EXECUTION_RECORD_V1.md)).
-- **E7 / E8 / E8b:** local small models lose to the rules (D416: the live demo uses rules only); a cloud vision model is usable for single-shot selection, closed-loop benefit unverified ([E7](docs/evaluation/E7_LAYA_ANALYSIS_20261128.md), [E8 r1](docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md)).
-- **N series (Line 2, #845):** exploratory evaluation of a world-coordinate belief tracker with model evidence on the same set of simulated scenes. See the [N-series report](report/tracker/README.md) for each arm and its scoring conditions. The same-camera deduplication and answer continuation study is complete (#887 / #903). Evidence-channel profiling is tracked in #884 and prefetching and value-driven queries in #897. The demo still defaults to rule-based B1. See the [documentation guide](docs/README.md) for other studies and their sources.
-
-### Quick start
-
-Requires [`uv`](https://docs.astral.sh/uv/) and Node.js (Python 3.12).
+使用 Git、GitHub CLI、uv、Python 3.12 和 Node.js 26.0.0。下列步驟適用於 macOS 和 Linux 的新目錄，可先檢查程式環境與實驗數據資料包。
 
 ```bash
-git clone https://github.com/Polalalabear/amidst.git
-cd amidst
-scripts/setup_env.sh
-.venv/bin/pytest tests/q1q5
+gh repo clone Polalalabear/amidst amidst-core -- --branch main
+cd amidst-core
+uv sync --frozen --all-groups --python 3.12
+.venv/bin/python scripts/ensure_env.py --profile core --json
+.venv/bin/python report/data/build_data.py --check
+.venv/bin/python report/data/build_cross_model.py --check
 ```
 
-A clone has code, configuration and documents only. Rendered frames, weights and the detection index live in a Git-ignored directory. Set `AMIDST_DEMO_HOME` to override the default `local/data/demo-owned-v1`. Contents vary by installation, so a single directory hash is not applicable. Verify each asset against its receipt. With that folder in place, run `scripts/setup_owned_demo.py` once as shown in the Chinese section, then `./launchers/start_445_demo.command --port 8785` and open `http://localhost:8785/workbench-v2/`. Only macOS (darwin-arm64) has been verified.
+要核對比較表、重建追蹤結果，或操作預錄展示，請按手上的資料選擇[復現流程](docs/REPRODUCING.md)。預錄展示另用獨立目錄與 macOS arm64 專用執行環境。原始影片、模型權重及評分標註由資料保管人分開管理。缺少這些資料時，仍可依[資料表核對步驟](docs/REPRODUCING.md#研究數字)查證研究結果。
 
-### Where to look
+## 研究發現
 
-The [navigation table](#用途導覽) links to engineering documents, the approved demo, reports and experiment data, local evidence, historical receipts, and the task board. The integration branch is `main` and PRs use merge commits.
+在 [16 段困難情境](report/data/group_results.csv)中，讓模型直接選人並立即採用回答，目標可見時的失聯時間從 85.0 秒降至 32.8 秒，選錯人或鏡頭的時間則從 114.0 秒增至 243.8 秒。
+
+另一項研究讓模型比較兩張人物影像，再由追蹤器結合校準後的比對結果和數位孿生空間資訊決定是否顯示目標。下表取自 [28 段離線回放](report/data/cross_model_tracking.csv)，模型組使用實測回答延遲，探索性顯示門檻為 0.2。
+
+| 追蹤方法 | 召回率 | 鎖定錯誤率 | 誤報率 |
+| --- | ---: | ---: | ---: |
+| 規則基準 B1 | 75.34% | 17.53% | 36.44% |
+| Qwen2.5-VL 7B 校準後結合空間資訊 | 78.50% | 9.51% | 16.48% |
+
+模型組的誤報率低了 19.96 個百分點。以 16 個情境家族配對估計，差值的 [95% 信賴區間](report/data/cross_model_evidence.json)為 −25.29 至 −3.77 個百分點。召回率與鎖定錯誤率的差值區間均涵蓋零。三項指標分別以可評分影格中目標可見的格數、全部可評分格數及可評分影格中目標不可見的格數為分母。
+
+研究報告 PDF 與原始檔規劃隨正式版本提供。發布狀態請見 [GitHub Releases](https://github.com/Polalalabear/amidst/releases)。

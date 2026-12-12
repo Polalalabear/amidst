@@ -333,18 +333,18 @@ E8.single.FIRST_RED,46,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,34,`FIRS
 E8.single.NEAREST_RED,56,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,34,`NEAREST_RED` 為 56/116,
 E8.single.laya_typed.L1.noseed,55,docs/specs/report-delivery/README.md,12,主組改為 `laya_typed@L1`（55/116）,
 E3.H1.錯人秒差,+129.8 s,docs/operations/F4_E3_REPORT_658.md,9,"錯人秒差（A2 − B1）= +129.8 s，95% 區間 [36.2, 218.5]",不成立
-E3.H1.跟對率差,−0.094,docs/operations/F4_E3_REPORT_658.md,9,"跟對率差 −0.094 [−0.232, 0.032]",不成立
+E3.H1.召回率差,−0.094,docs/operations/F4_E3_REPORT_658.md,9,"−0.094 [−0.232, 0.032]",不成立
 E3.H1-secondary.錯人秒差,+4.3 s,docs/operations/F4_E3_REPORT_658.md,10,"錯人秒差 +4.3 s [−12.4, 23.6]",探索性
 E3.H2.錯人秒差,+145.1 s,docs/operations/F4_E3_REPORT_658.md,11,"A1 − B1：+145.1 s [58.7, 233.7]",不成立
 E3.H4.A2 top-1,3/111,docs/operations/F4_E3_REPORT_658.md,12,A2 top-1 = 3/111,不成立
 E5.H8a.錯人秒差,+129.1 s,docs/operations/E5_REPORT_20261123.md,13,"錯人秒差 +129.1 s，95% 區間 [55.2, 193.1]",不成立
-E5.H8a.跟對率差,−0.107,docs/operations/E5_REPORT_20261123.md,13,"跟對率差 −0.107 [−0.200, −0.003]",不成立
-E5.H8b.盲區誤鎖秒差,+65.5 s,docs/operations/E5_REPORT_20261123.md,14,"盲區誤鎖秒差 +65.5 s [39.7, 91.3]",不成立
+E5.H8a.召回率差,−0.107,docs/operations/E5_REPORT_20261123.md,13,"−0.107 [−0.200, −0.003]",不成立
+E5.H8b.誤報秒差,+65.5 s,docs/operations/E5_REPORT_20261123.md,14,"+65.5 s [39.7, 91.3]",不成立
 E5.H8c.top-1 命中率差,+0.009,docs/operations/E5_REPORT_20261123.md,15,"差 +0.009，區間 [−0.157, +0.172]",無法判斷
-E5.H8d.跟對率差,−0.511,docs/operations/E5_REPORT_20261123.md,16,"跟對率差 −0.511，95% 區間 [−0.617, −0.420]",不成立
+E5.H8d.召回率差,−0.511,docs/operations/E5_REPORT_20261123.md,16,"−0.511，95% 區間 [−0.617, −0.420]",不成立
 E6.P1.p_h（IUT max）,0.75,docs/evaluation/E6_EXECUTION_RECORD_V1.md,83,| P1 | DEANCHOR − AO_ORIG | −3.600 | −0.013 | −0.021 | −0.400 | 0.75 | 1.0 |,無法判斷
 E6.P2.p_h（IUT max）,0.9990234375,docs/evaluation/E6_EXECUTION_RECORD_V1.md,84,| P2 | DEANCHOR_HIST_SUM − B1 | 4.067 | −0.131 | −0.333 | 22.867 | 0.9990234375 | 0.009765625 |,不成立
-E8.H2.跟對率差（家族平均）,−11.81 個百分點,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,54,SELECTED 跟對率差為 −11.81 個百分點,L2 探索性；設計主組 L1 未檢定
+E8.H2.召回率差（家族平均）,−11.81 個百分點,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,54,−11.81 個百分點，錯人秒 +300.8,L2 探索性；設計主組 L1 未檢定
 E8.H1a–d.Holm 調整後 p,0.8767／0.2325／0.8767／0.8767,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,34,調整後 p 依序為 0.8767、0.2325、0.8767、0.8767,無法判斷
 E8.S2.多數決正確差,+0.86 個百分點,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,34,多 0.86 個百分點，S2 的 Holm 調整後 p=1.000,無法判斷
 E6.P1.C1,-3.6,docs/evaluation/E6_EXECUTION_RECORD_V1.md,83,table row,
@@ -406,7 +406,7 @@ e3.a2_cap_code,73.4,docs/operations/F4_E3_REPORT_658.md,195,總量 **73.4 s**,
 e5.ao.calls,1848,docs/operations/E5_REPORT_20261123.md,37,| 呼叫 | 1848（全部有效；套用 1834） |,
 e5.ao.select,1633,docs/operations/E5_REPORT_20261123.md,42,SELECT 1633、OWN_BOX 132、NOT_VISIBLE 74,
 e5.ao.not_visible,74,docs/operations/E5_REPORT_20261123.md,42,SELECT 1633、OWN_BOX 132、NOT_VISIBLE 74,
-e5.aol.zero.follow_gain,0.326,docs/operations/EXP_RUN_732_20261127.md,13,跟對率 +0.3260,
+e5.aol.zero.follow_gain,0.326,docs/operations/EXP_RUN_732_20261127.md,13,+0.3260、跟丟 −294.60 s,
 e6.ans.box_on_target,1036/1765,docs/evaluation/agent-versus-rules/README.md,41,**1036/1765**,
 e6.ans.self_continue,254/304,docs/evaluation/agent-versus-rules/README.md,41,**254/304**,
 e6.full_dp.B1,0.7083,docs/operations/EXP_RUN_732_20261127.md,16,B1 0.7083、AO_ORIG 0.375、DEANCHOR 0.3542、DEANCHOR_HIST_SUM 0.375,
@@ -443,7 +443,7 @@ gate_m,4.0,scripts/evaluation/e3_f4_run.py,40,'gate_m': 4.0,
 min_score,0.15,scripts/evaluation/e3_f4_run.py,40,'min_score': .15,
 tick_us,200000,scripts/evaluation/e3_f4_run.py,38,TICK_US = 200_000,
 e6.tol.wp,14.0,docs/evaluation/E8_DESIGN_V1.md,273,錯人秒差總和 ≤ +14.0 s,
-e8.tol.fl,5.0,docs/evaluation/E8_DESIGN_V1.md,273,盲區誤鎖秒差總和 ≤ +5.0 s（同 E6 C4）,
+e8.tol.fl,5.0,docs/evaluation/E8_DESIGN_V1.md,273,≤ +5.0 s（同 E6 C4）,
 e7.snap.total,5120,docs/evaluation/E7_LAYA_ANALYSIS_20261128.md,49,"| 正確數（共 5,120） |",
 e8.s2.pp_over_nearest,0.86,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,34,多 0.86 個百分點，S2 的 Holm 調整後 p=1.000,
 e8.s2.holm_p,1.000,docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,34,多 0.86 個百分點，S2 的 Holm 調整後 p=1.000,
@@ -455,8 +455,8 @@ e5.poll_s,2.0,docs/operations/E5_REPORT_20261123.md,18,poll 2.0 s、`E5_EXTRA` �
 e5.aol.latency_p50_ms,4784,docs/operations/E5_REPORT_20261123.md,123,模型延遲 p50／p95 = 4784／10524 ms,
 trk.s0.wp_total_s,45.8,docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md,235,**同鏡頭錯人 45.8 s**,
 trk.s0.same_color_share,97.8,docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md,235,**同色混淆 97.8%**,
-trk.s0.fl_total_s,117.2,docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md,237,**盲區誤鎖 117.2 s**,
-trk.s0.fl_same_color_share,92.3,docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md,247,盲區誤鎖 92.3% 是鎖在同色的 A 或 B,
+trk.s0.fl_total_s,117.2,docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md,237,117.2 s**（`breakdown.false_lock`,
+trk.s0.fl_same_color_share,92.3,docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md,247,92.3% 是鎖在同色的 A 或 B,
 trk.s0.fl_from_prior_error_share,58.0,docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md,247,58.0% 是從前一個錯誤延續過來的,
 trk.s0.wc_total_s,84.4,docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md,214,**錯鏡 84.4 s**,
 trk.s0.wc_toofast_share,2.6,docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md,220,| `TOO_FAST` | 2.2 | 2.6% |,
@@ -473,7 +473,7 @@ trk.s0.oracle.ci_lo_pct,62.6,docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md,
 trk.s0.oracle.ci_hi_pct,88.0,docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md,254,table row,
 trk.thr.auc,0.8,docs/evaluation/TRACKER_N6_N5_20261130.md,173,AUC(T 對 A) ≥ 0.80,
 trk.thr.wp_ratio,0.8,docs/evaluation/TRACKER_N6_N5_20261130.md,174,錯人秒 ≤ 0.80 × B1,
-trk.thr.follow_pp,2.0,docs/evaluation/TRACKER_N6_N5_20261130.md,174,跟對率 ≥ B1 − 2.0 個百分點,
+trk.thr.follow_pp,2.0,docs/evaluation/TRACKER_N6_N5_20261130.md,174,≥ B1 − 2.0 個百分點,
 trk.thr.ece,0.1,docs/evaluation/TRACKER_N6_N5_20261130.md,176,ECE ≤ 0.10,
 trk.thr.high_acc,0.85,docs/evaluation/TRACKER_N6_N5_20261130.md,176,`HIGH` 準確率 ≥ 0.85,
 trk.asks,632,docs/evaluation/TRACKER_N6_N5_20261130.md,213,全部觸發：632 次詢問,

@@ -127,7 +127,7 @@ contact 不算 obstacle contact，但不允許穿入 support。WALKABLE 是原�
 WALKABLE／STAIR 外禁止 navigation，這項 permission rule 不會把其餘空間變成 WALL 或 occluder。
 
 本輪 [source-bound evidence bundle](../../data/scene_audit/phase1_physical_policy_approval_20261006/manifest.json)
-與 [experiment record](../history/EXPERIMENT_LOG.md) 區分 policy approval、局部 geometry evidence 與全域完整性：
+與 [experiment record](https://github.com/Polalalabear/amidst/blob/2b9c94134edd00fcddd4fde8a26481d6162dbb33/docs/history/EXPERIMENT_LOG.md) 區分 policy approval、局部 geometry evidence 與全域完整性：
 
 | Scope | 本輪結果／限制 |
 | --- | --- |
@@ -299,7 +299,7 @@ global collision-free certificate. Local certificates independently bind a restr
 footpoint domain and its complete source screening; outside-domain validation is refused.
 The school snapshot remains `physical_complete=false`, so global validation remains blocked.
 Policy approval does not approve formal physical metrics or start Case 1–3 benchmarks.
-See the bilingual [experiment record](../history/EXPERIMENT_LOG.md) for remaining review and the
+See the bilingual [experiment record](https://github.com/Polalalabear/amidst/blob/2b9c94134edd00fcddd4fde8a26481d6162dbb33/docs/history/EXPERIMENT_LOG.md) for remaining review and the
 [materialization contract](../operations/PHYSICAL_EVIDENCE_MATERIALIZATION.md) for rebuilding the excluded
 raw evidence before loading/replay. Consumers never silently generate or download artifacts.
 

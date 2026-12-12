@@ -287,7 +287,7 @@ def architecture(layout: str = "poster", vega_state: str = "（實驗中）") ->
         y += h4 + gap
         c.layer(y, h5, "評估層", edge=GT_EDGE, fill="#fbf1f0", dashed=True, color=GT_EDGE)
         ew = (inner - 2 * 12) / 3
-        for i, (title, sub) in enumerate((("Ground Truth", "軌跡・可見性"), ("固定版評分器", "Python"), ("跟對時間比例", "錯人・錯鏡・失聯秒"))):
+        for i, (title, sub) in enumerate((("Ground Truth", "軌跡・可見性"), ("固定版評分器", "Python"), ("召回率", "錯人・錯鏡・失聯秒"))):
             ex = x0 + i * (ew + 12)
             c.node(ex, y + 6, ew, h5 - 12, [L(title, 28, GT_EDGE, 600), L(sub, 22, INK2 if i < 2 else GT_EDGE, 400)],
                    fill=TINT["gt"], edge=GT_EDGE)
@@ -314,7 +314,7 @@ def architecture(layout: str = "poster", vega_state: str = "（實驗中）") ->
     c.stack(17, 170.5, [L("評分端", 15, GT_EDGE, 600), L("（隔離）", 15, GT_EDGE, 600)])
     c.node(40, 156, 138, 29, [L("Ground Truth：軌跡・可見性", 16, GT_EDGE, 600)], fill=TINT["gt"], edge=GT_EDGE)
     c.node(188, 156, 78, 29, [L("固定版評分器", 16, GT_EDGE, 600)], fill=TINT["gt"], edge=GT_EDGE)
-    c.node(276, 156, 124, 29, [L("跟對率・錯人／錯鏡／失聯秒", 14.5, GT_EDGE, 600)], fill=TINT["gt"], edge=GT_EDGE)
+    c.node(276, 156, 124, 29, [L("召回率・錯人／錯鏡／失聯秒", 14.5, GT_EDGE, 600)], fill=TINT["gt"], edge=GT_EDGE)
     c.arrow([(178, 170.5), (188, 170.5)], color=GT_EDGE, head=3)
     c.arrow([(266, 170.5), (276, 170.5)], color=GT_EDGE, head=3)
     return c
@@ -562,7 +562,7 @@ def load_vega(path: Path | None) -> dict[str, Any] | None:
 
 
 METRICS = (
-    ("follow_rate", "跟對率", "越高越好 ↑"),
+    ("follow_rate", "召回率", "越高越好 ↑"),
     ("wrong_person_s", "錯人秒", "越低越好 ↓"),
     ("wrong_camera_s", "其中錯鏡秒", "越低越好 ↓"),
     ("lost_s", "失聯秒", "越低越好 ↓"),
@@ -621,7 +621,7 @@ def rule_gap_chart(data: dict[str, Any], vega: dict[str, Any] | None) -> Canvas:
         return c.ax.transData.inverted().transform((artist.get_window_extent().x1, 0))[0]
 
     c.ax.add_patch(Circle((3.5, 5.0), 2.6, facecolor=FAMILY["neutral"], edgecolor="none", zorder=4))
-    pos = end_of(c.text(8.5, 5.0, "跟對時間比例（目標可見時，%）", 18.5, color=INK2)) + 6.0
+    pos = end_of(c.text(8.5, 5.0, "召回率（目標可見時，%）", 18.5, color=INK2)) + 6.0
     c.ax.add_patch(Rectangle((pos, 1.4), 2.2, 7.2, facecolor=FAMILY["rule"], edgecolor="none", zorder=4))
     pos = end_of(c.text(pos + 5.0, 5.0, "規則基準（同批劇本）", 18.5, color=INK2)) + 6.0
     c.ax.add_patch(Circle((pos + 2.6, 5.0), 2.6, facecolor=SURFACE, edgecolor=FAMILY["neutral"], linewidth=1.8, zorder=4))

@@ -123,17 +123,17 @@ def build_dt_architecture() -> str:
   <rect x="1040" y="236" width="506" height="92" rx="10" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.8"/>
   <text x="1062" y="266" font-family="{FONT}" font-size="17" font-weight="700" fill="#312e81">1. 世界座標信念追蹤器（N1 骨架）</text>
   <text x="1062" y="292" font-family="{FONT}" font-size="14" fill="#334155">跨鏡頭統一至世界地面座標、多人互斥指派、明確「不在任何畫面」狀態</text>
-  <text x="1062" y="314" font-family="{FONT}" font-size="13" fill="#4f46e5">不確定時拒絕誤鎖，單靠結構約束即大幅壓低盲區誤鎖</text>
+  <text x="1062" y="314" font-family="{FONT}" font-size="13" fill="#4f46e5">不確定時拒絕誤鎖，單靠結構約束即大幅壓低誤報</text>
 
   <rect x="1040" y="344" width="506" height="92" rx="10" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.8"/>
   <text x="1062" y="374" font-family="{FONT}" font-size="17" font-weight="700" fill="#312e81">2. 本機 Re-ID 暫時證據（N6 / OSNet-AIN）</text>
   <text x="1062" y="400" font-family="{FONT}" font-size="14" fill="#334155">等待雲端期間即時提供外觀似然比（Mac M3 實測 91–239 ms）</text>
-  <text x="1062" y="422" font-family="{FONT}" font-size="13" fill="#4f46e5">拉升覆蓋與跟對率（+24.1 pp），雲端到達後自動取代不疊加</text>
+  <text x="1062" y="422" font-family="{FONT}" font-size="13" fill="#4f46e5">拉升覆蓋與召回率（+24.1 pp），雲端到達後自動取代不疊加</text>
 
   <rect x="1040" y="452" width="506" height="86" rx="10" fill="#ffffff" stroke="#4338ca" stroke-width="2"/>
   <text x="1062" y="482" font-family="{FONT}" font-size="17" font-weight="700" fill="#312e81">3. 雲端 VLM 非同步似然比＋晚到回溯（N3-L）</text>
   <text x="1062" y="508" font-family="{FONT}" font-size="14" fill="#334155">兩兩比對校準似然比回溯更新信念（不改寫已輸出之即時紀錄）</text>
-  <text x="1062" y="528" font-family="{FONT}" font-size="13" fill="#1d4ed8">同覆蓋率下顯示正確率 82.2% vs B1 76.8%，盲區誤鎖大幅下降</text>
+  <text x="1062" y="528" font-family="{FONT}" font-size="13" fill="#1d4ed8">同覆蓋率下顯示正確率 82.2% vs B1 76.8%，誤報大幅下降</text>
 
   <!-- Arrow from Agent Evolution to Research Prototype -->
   <line x1="946" y1="494" x2="1036" y2="494" stroke="#1d4ed8" stroke-width="2.8" marker-end="url(#arr-blue)"/>
@@ -142,7 +142,7 @@ def build_dt_architecture() -> str:
   <line x1="30" y1="590" x2="1570" y2="590" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="10 6"/>
   <rect x="30" y="610" width="1540" height="126" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
   <text x="56" y="644" font-family="{FONT}" font-size="20" font-weight="700" fill="#991b1b">隔離評分端（Ground Truth 僅在此層讀取；架構守門 CI 強制檢查）</text>
-  <text x="56" y="676" font-family="{FONT}" font-size="16" fill="#7f1d1d">• 統一評分器（e3_scoring.py）：逐 0.2 s tick 計算跟對率、錯人秒、同色混淆秒、盲區誤鎖秒、失聯秒</text>
+  <text x="56" y="676" font-family="{FONT}" font-size="16" fill="#7f1d1d">• 統一評分器（e3_scoring.py）：逐 0.2 s tick 計算召回率、錯人秒、同色混淆秒、誤報秒、失聯秒</text>
   <text x="56" y="706" font-family="{FONT}" font-size="16" fill="#7f1d1d">• 統計與可追溯：16 家族 Cluster Bootstrap 95% 信賴區間、預先登記假設與判準（C1–C5）、輸入與結果雜湊鎖定</text>
 </svg>"""
 
@@ -161,7 +161,7 @@ def build_delay_propagation() -> str:
 
   <!-- Panel 1: Latency Timeline -->
   <rect x="32" y="24" width="1536" height="304" rx="14" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
-  <text x="60" y="62" font-family="{FONT}" font-size="23" font-weight="700" fill="#9a3412">瓶頸一：雲端回應延遲時間軸（E5 模擬即時：98 / 186 筆答案過期，跟對率 65.1% → 24.8%）</text>
+  <text x="60" y="62" font-family="{FONT}" font-size="23" font-weight="700" fill="#9a3412">瓶頸一：雲端回應延遲時間軸（E5 模擬即時：98 / 186 筆答案過期，召回率 65.1% → 24.8%）</text>
 
   <!-- Timeline axis -->
   <line x1="90" y1="162" x2="1490" y2="162" stroke="#334155" stroke-width="3" marker-end="url(#a1)"/>
@@ -197,7 +197,7 @@ def build_delay_propagation() -> str:
   <rect x="570" y="74" width="340" height="30" rx="6" fill="#dc2626"/>
   <text x="740" y="95" text-anchor="middle" font-family="{FONT}" font-size="15" font-weight="700" fill="#ffffff">雲端 API 延遲：p50 ≈ 4.8 s，p95 ≈ 10.5 s</text>
 
-  <text x="60" y="302" font-family="{FONT}" font-size="16" font-weight="600" fill="#7c2d12">實證補充：即使事後把延遲歸零近似重算，E5 AO-L 跟對率也僅 57.4%（仍低於 B1 75.9%）→ 延遲不是唯一原因。</text>
+  <text x="60" y="302" font-family="{FONT}" font-size="16" font-weight="600" fill="#7c2d12">實證補充：即使事後把延遲歸零近似重算，E5 AO-L 召回率也僅 57.4%（仍低於 B1 75.9%）→ 延遲不是唯一原因。</text>
 
   <!-- Panel 2: Direct Overwrite & Error Propagation -->
   <rect x="32" y="352" width="1536" height="304" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
@@ -317,7 +317,7 @@ def build_world_tracker_mech() -> str:
 
   <rect x="1202" y="326" width="344" height="84" rx="10" fill="#065f46"/>
   <text x="1374" y="356" text-anchor="middle" font-family="{FONT}" font-size="15" font-weight="700" fill="#ffffff">本專題實證效果（28 段探索性）</text>
-  <text x="1374" y="382" text-anchor="middle" font-family="{FONT}" font-size="14" fill="#a7f3d0">τ=0.5 錯誤 −60.1%；τ=0.2 跟對 76.86%</text>
+  <text x="1374" y="382" text-anchor="middle" font-family="{FONT}" font-size="14" fill="#a7f3d0">τ=0.5 錯誤 −60.1%；τ=0.2 召回率 76.86%</text>
 
   <!-- Bottom: Implemented vs Full Design Scope -->
   <rect x="30" y="460" width="1540" height="232" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>

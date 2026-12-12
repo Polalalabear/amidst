@@ -660,7 +660,7 @@ z
    </g>
    <g id="text_2">
     <!-- 3 段 -->
-    <g style="fill: #2a78d6" transform="translate(115.896435 66.344882) scale(0.15 -0.15)">
+    <g style="fill: #2a78d6" transform="translate(115.896435 66.278085) scale(0.15 -0.15)">
      <defs>
       <path id="PingFangTC-Semibold-16" d="M 1965 4659
 C 1517 4659 1146 4538 858 4282
@@ -762,7 +762,7 @@ z
    </g>
    <g id="text_3">
     <!-- 同色的人近距離交會 -->
-    <g style="fill: #33322f" transform="translate(60.643701 264.950079) scale(0.155 -0.155)">
+    <g style="fill: #33322f" transform="translate(60.643701 264.958555) scale(0.155 -0.155)">
      <defs>
       <path id="PingFangTC-Regular-776" d="M 5210 -614
 C 5581 -614 5766 -403 5766 13
@@ -1236,7 +1236,7 @@ z
    </g>
    <g id="text_4">
     <!-- 誰是誰？ -->
-    <g style="fill: #0b0b0b" transform="translate(148.582677 164.140157) scale(0.15 -0.15)">
+    <g style="fill: #0b0b0b" transform="translate(148.582677 164.177657) scale(0.15 -0.15)">
      <defs>
       <path id="PingFangTC-Semibold-6291" d="M 3782 2304
 L 4557 2304
@@ -1411,7 +1411,7 @@ z
    </g>
    <g id="text_5">
     <!-- 長盲區後重現 -->
-    <g style="fill: #0b0b0b" transform="translate(342.685039 36.60378) scale(0.19 -0.19)">
+    <g style="fill: #0b0b0b" transform="translate(342.685039 36.61417) scale(0.19 -0.19)">
      <defs>
       <path id="PingFangTC-Semibold-88fe" d="M 2022 3552
 L 5024 3552
@@ -1751,7 +1751,7 @@ z
    </g>
    <g id="text_6">
     <!-- 5 段 -->
-    <g style="fill: #2a78d6" transform="translate(385.187774 66.344882) scale(0.15 -0.15)">
+    <g style="fill: #2a78d6" transform="translate(385.187774 66.278085) scale(0.15 -0.15)">
      <defs>
       <path id="PingFangTC-Semibold-18" d="M 589 4570
 L 339 1997
@@ -1788,7 +1788,7 @@ z
    </g>
    <g id="text_7">
     <!-- 全部鏡頭消失 3–10 秒 -->
-    <g style="fill: #33322f" transform="translate(321.480274 264.950079) scale(0.155 -0.155)">
+    <g style="fill: #33322f" transform="translate(321.480274 264.927071) scale(0.155 -0.155)">
      <defs>
       <path id="PingFangTC-Regular-734a" d="M 1440 3072
 L 1440 2733
@@ -2308,7 +2308,7 @@ z
    </g>
    <g id="text_9">
     <!-- 多出口分支 -->
-    <g style="fill: #0b0b0b" transform="translate(621.476378 36.60378) scale(0.19 -0.19)">
+    <g style="fill: #0b0b0b" transform="translate(621.476378 36.56667) scale(0.19 -0.19)">
      <defs>
       <path id="PingFangTC-Semibold-95a" d="M 3085 5293
 C 2534 4717 1690 4326 563 4122
@@ -2473,7 +2473,7 @@ z
    </g>
    <g id="text_10">
     <!-- 6 段 -->
-    <g style="fill: #2a78d6" transform="translate(654.479112 66.344882) scale(0.15 -0.15)">
+    <g style="fill: #2a78d6" transform="translate(654.479112 66.278085) scale(0.15 -0.15)">
      <defs>
       <path id="PingFangTC-Semibold-19" d="M 1984 4659
 C 1453 4659 1030 4429 723 3968
@@ -2513,7 +2513,7 @@ z
    </g>
    <g id="text_11">
     <!-- 下一台鏡頭有多種可能 -->
-    <g style="fill: #33322f" transform="translate(591.476378 264.950079) scale(0.155 -0.155)">
+    <g style="fill: #33322f" transform="translate(591.476378 264.934337) scale(0.155 -0.155)">
      <defs>
       <path id="PingFangTC-Regular-4e5" d="M 352 4890
 L 352 4435
@@ -3407,7 +3407,7 @@ z
    </g>
    <g id="text_14">
     <!-- 2 段 -->
-    <g style="fill: #2a78d6" transform="translate(923.770451 66.344882) scale(0.15 -0.15)">
+    <g style="fill: #2a78d6" transform="translate(923.770451 66.278085) scale(0.15 -0.15)">
      <defs>
       <path id="PingFangTC-Semibold-15" d="M 1990 4659
 C 1498 4659 1101 4493 800 4160
@@ -3439,7 +3439,7 @@ z
    </g>
    <g id="text_15">
     <!-- 被擋住，還是真的走了 -->
-    <g style="fill: #33322f" transform="translate(860.767717 264.950079) scale(0.155 -0.155)">
+    <g style="fill: #33322f" transform="translate(860.767717 264.934337) scale(0.155 -0.155)">
      <defs>
       <path id="PingFangTC-Regular-1929" d="M 1043 1869
 L 1043 -646
@@ -4079,7 +4079,7 @@ z
    </g>
    <g id="text_17">
     <!-- 走出場景 -->
-    <g style="fill: #0b0b0b" transform="translate(907.433071 226.142362) scale(0.14 -0.14)">
+    <g style="fill: #0b0b0b" transform="translate(907.433071 226.156581) scale(0.14 -0.14)">
      <defs>
       <path id="PingFangTC-Regular-bfb3" d="M 4934 3002
 L 3437 3002

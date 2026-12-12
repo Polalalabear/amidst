@@ -1,7 +1,7 @@
 [project]
 name = "amidst"
 version = "0.1.0"
-description = "Phase 1 research prototype for physically feasible blind-gap trajectory reconstruction"
+description = "Multi-camera person search, tracking, and handoff evaluation in synthetic scenes"
 authors = [
     { name = "Polalalabear", email = "polalalabear@gmail.com" }
 ]

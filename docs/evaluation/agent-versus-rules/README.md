@@ -12,7 +12,7 @@
 
 1. 主準則為中心落框或 IoU ≥ 0.3，另報純 IoU；定義在 [E3 預登](../E3_PREREGISTRATION_20261122.md) §4–5。
 2. 舊評分器的「續顯」規則在偵測不到目標的 tick 也記 CORRECT（分子多算）：A4-1 226/233 → 220/233（6 tick）、B4-1 184/203 → 182/203（2 tick）；改用 GT 可見分母後的分母變動另計。
-3. 新主準則下 A4-1／B4-1 規則跟對率為 0.904／0.889，失聯為 4.8／4.6 s。
+3. 新主準則下 A4-1／B4-1 規則召回率為 0.904／0.889，失聯為 4.8／4.6 s。
 4. W1 的 422 格用純 IoU 評分時，看圖 F1 0.887、規則 0.518。
 5. 以 `.venv/bin/python scripts/e3_recompute_frozen.py` 重算凍結輸入，無 API 呼叫。LOCAL `local/evidence/e3-scorer-20261122/recompute.json`（215,953 bytes），SHA-256 `3d3065927adcce921b62ca16fa63d753c405ffec494fd5416815e9f1a31087f0`。
 
@@ -20,8 +20,8 @@
 原檔：docs/evaluation/E5_NUMBERS_TABLE_20261124.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
 
 1. AO 離線 K=3、AO-L 模擬即時 K=1，均為 16 段／68 個主決策點。
-2. AO-L 跟對率 0.248、失聯 510.6 s、錯人 110.2 s。
-3. AO-L 對 B1 的跟對率差 −0.5106；決策點 McNemar 不一致格 0／22，p 約 4.77×10⁻⁷。
+2. AO-L 召回率 0.248、失聯 510.6 s、錯人 110.2 s。
+3. AO-L 對 B1 的召回率差 −0.5106；決策點 McNemar 不一致格 0／22，p 約 4.77×10⁻⁷。
 4. 正文用 [E5 正式報告](../../operations/E5_REPORT_20261123.md)。LOCAL S1 `local/evidence/e5-20261123/report.json`（65,229 bytes），SHA-256 `f000830e7023e5e8beb3338d230386967e3e700b3e54c93dd38ff012812c1bee`；S4 `local/evidence/e5-aol-20261124/report.json`（81,901 bytes），SHA-256 `edf988df08ac48c421086fa1c37394b285a4c34335e2aa23c0091a0e5439f3ad`。逐段查 `per_case`，組合計查 `per_arm`，比較查 `comparisons`。
 
 ## E6 舊 16 段的答案診斷
@@ -30,7 +30,7 @@
 1. 舊 16 段可見分母 825.6 s，全段 1044.6 s。
 2. 錯人秒含錯鏡。以下為舊劇本的獨立描述性重算。
 
-| 組 | 錯人秒 s | 盲區誤鎖 s | 可見時 LOST s | 跟對率 |
+| 組 | 錯人秒 s | 誤報 s | 可見時 LOST s | 召回率 |
 |---|---:|---:|---:|---:|
 | B1 | 114.0000 | 109.4000 | 85.0000 | 0.758721 |
 | A2 | 243.8000 | 167.6000 | 32.8000 | 0.664971 |
@@ -86,12 +86,12 @@
 1. 合成預錄事件 n=2、K=3；按當時評分尺 A4／B4 離線失聯為 2.6→0.8／4.2→1.2 s。
 2. 同文字、不給圖的對照無改善，120 答有 119–120 答「不在」。
 3. 模擬即時下各組與規則相同。
-4. 舊版大於 1 的跟對率已更正。LOCAL `local/evidence/vision-agent-20261120/` 約 2.0 MB、27 檔，`SHA256SUMS` 的 SHA-256 為 `79f82d6f7e2b3e270e46d8ab9ebeb6ee9be19a2b418cd6bc816e18340ca4e38b`。
+4. 舊版大於 1 的召回率已更正。LOCAL `local/evidence/vision-agent-20261120/` 約 2.0 MB、27 檔，`SHA256SUMS` 的 SHA-256 為 `79f82d6f7e2b3e270e46d8ab9ebeb6ee9be19a2b418cd6bc816e18340ca4e38b`。
 
 ## W2 主動決策與快取
 原檔：docs/evaluation/W2_ACTIVE_AGENT_20261120.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
 
-1. 統一評分後，B4-1 離線跟對率 0.889→0.981，A4-1 0.904→0.960。 [重算](#f1-統一評分器重算)
+1. 統一評分後，B4-1 離線召回率 0.889→0.981，A4-1 0.904→0.960。 [重算](#f1-統一評分器重算)
 2. 模擬即時無增益；模型 API p50／p95 約 4.3／6.2 s。
 3. B4-1 top-3 有／無場景資訊為 37/40／9/40，差異來自第三名；有場景資訊的 top-2 為 8/40。
 4. 前綴快取從 USD 0.0085 降至 0.0049／點，命中率 58%；觀察到的延遲差未達可靠程度。

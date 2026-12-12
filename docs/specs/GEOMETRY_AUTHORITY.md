@@ -7,7 +7,7 @@
 ## 繁體中文
 
 本文件保留 `phase1/geometry-authority` 的原始分類 checkpoint。最新物理政策與
-受限核准見 [EXPERIMENT_LOG](../history/EXPERIMENT_LOG.md)：整體已 **PARTIAL_APPROVED**，
+受限核准見 [EXPERIMENT_LOG](https://github.com/Polalalabear/amidst/blob/2b9c94134edd00fcddd4fde8a26481d6162dbb33/docs/history/EXPERIMENT_LOG.md)：整體已 **PARTIAL_APPROVED**，
 不等於 73 HIGH_CONFIDENCE WALL 或整棟 collider completeness 已核准。下列
 PROVISIONAL 與 pending 描述是當時紀錄；source、threshold 與歷史 artifacts 保留。
 
@@ -129,7 +129,7 @@ source、content、authorization scope 不相符即拒絕；approval ID 不是�
 ## English
 
 This document retains the original `phase1/geometry-authority` classification checkpoint.
-Current policy and restricted approval are in [EXPERIMENT_LOG](../history/EXPERIMENT_LOG.md): overall
+Current policy and restricted approval are in [EXPERIMENT_LOG](https://github.com/Polalalabear/amidst/blob/2b9c94134edd00fcddd4fde8a26481d6162dbb33/docs/history/EXPERIMENT_LOG.md): overall
 **PARTIAL_APPROVED**, without approving all walls or building collider completeness.
 PROVISIONAL/pending statements below describe that historical checkpoint; its source,
 thresholds and artifacts remain unchanged.

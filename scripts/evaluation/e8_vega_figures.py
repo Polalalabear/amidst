@@ -29,7 +29,7 @@ INK, INK2, GRID = '#1f1f1e', '#5f5e5a', '#e4e3de'
 B1, VEGA = '#2a78d6', '#c94f7c'                      # report families: rule blue, Vega magenta (poster_figures.FAMILY)
 CLASS_COLOR = {'CORRECT': '#1baf7a', 'WRONG_CAMERA': '#eb6834', 'WRONG_PERSON': '#eda100', 'LOST': '#8a8983',
                'FALSE_LOCK': '#e87ba4', 'BLIND_OK': '#d9d8d2', 'BLIND_HOLD': '#d9d8d2', 'MISLOCALIZED': '#6d5bd0'}
-CLASS_ZH = {'CORRECT': '跟對', 'WRONG_CAMERA': '錯鏡', 'WRONG_PERSON': '同鏡錯人', 'LOST': '失聯', 'FALSE_LOCK': '盲區誤鎖',
+CLASS_ZH = {'CORRECT': '跟對', 'WRONG_CAMERA': '錯鏡', 'WRONG_PERSON': '同鏡錯人', 'LOST': '失聯', 'FALSE_LOCK': '誤報',
             'BLIND_OK': '盲區正確無框', 'BLIND_HOLD': '盲區沿用', 'MISLOCALIZED': '位置偏'}
 STATUS_COLOR = {'OK': '#2a78d6', 'NOT_VISIBLE': '#8a8983', 'ABSTAIN': '#f4f3ee', 'INVALID_ID': '#e34948', 'ERROR': '#e34948',
                 'EXPIRED': '#e34948'}
@@ -63,7 +63,7 @@ def foot(fig, text: str) -> None:
 def fig_cases(res: dict, out: Path, note: str) -> list[Path]:
     cases = list(res['per_case'])
     fig, axes = plt.subplots(1, 2, figsize=(9.6, 3.4))
-    panels = (('follow_rate', '跟對率（1 Hz，目標可見樣本）', lambda v: f'{v:.2f}'),
+    panels = (('follow_rate', '召回率（1 Hz，目標可見樣本）', lambda v: f'{v:.2f}'),
               ('wrong_camera_s', '錯鏡秒數（1 Hz，每樣本 1 s）', lambda v: f'{v:.0f}'))
     for ax, (key, title, fmt) in zip(axes, panels):
         y = range(len(cases))

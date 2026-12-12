@@ -1,4 +1,4 @@
-"""Focused tests for Track C (#734 / #730) report/ skeleton and figure pipeline."""
+"""Check shared figures, report data and the original evidence records."""
 
 from __future__ import annotations
 
@@ -14,8 +14,6 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 REPORT_DIR = REPO_ROOT / "report"
 FIGURES_DIR = REPORT_DIR / "figures"
-SLIDES_DIR = REPORT_DIR / "slides"
-POSTER_DIR = REPORT_DIR / "poster"
 DATA_DIR = REPORT_DIR / "data"
 BUILD_SCRIPT = FIGURES_DIR / "build_figures.py"
 
@@ -39,13 +37,6 @@ POSTER_FIGURE_STEMS = (
 def test_report_directory_structure() -> None:
     expected_paths = [
         REPORT_DIR / "README.md",
-        POSTER_DIR / "poster_a1.html",
-        POSTER_DIR / "poster_a1.pdf",
-        POSTER_DIR / "README.md",
-        SLIDES_DIR / "package.json",
-        SLIDES_DIR / "README.md",
-        SLIDES_DIR / "amidst_q1q5_slides.pdf",
-        SLIDES_DIR / "slides" / "amidst-q1q5" / "index.tsx",
         FIGURES_DIR / "README.md",
         BUILD_SCRIPT,
         E6_FORMAL_INPUT,
@@ -55,62 +46,9 @@ def test_report_directory_structure() -> None:
         DATA_DIR / "costs.csv",
         FIGURES_DIR / "poster_figures.py",
         FIGURES_DIR / "hard_case_summary_input.json",
-        SLIDES_DIR / "build_print.py",
-        SLIDES_DIR / "slides" / "amidst-q1q5" / "content.json",
-        SLIDES_DIR / "slides" / "amidst-q1q5" / "assets" / "deck.css",
     ]
     for path in expected_paths:
         assert path.is_file(), f"Missing required report file: {path}"
-
-
-def test_slides_package_json_pins_open_slide_cli_exact_version() -> None:
-    pkg = json.loads((SLIDES_DIR / "package.json").read_text(encoding="utf-8"))
-    deps = {**pkg.get("dependencies", {}), **pkg.get("devDependencies", {})}
-    assert "@open-slide/cli" in deps, "@open-slide/cli must be declared in package.json"
-    version = deps["@open-slide/cli"]
-    assert re.fullmatch(r"\d+\.\d+\.\d+", version), (
-        f"@open-slide/cli must be pinned to an exact semver (no ^, ~, *, latest); got {version!r}"
-    )
-
-    scripts = pkg.get("scripts", {})
-    assert "build_print.py --pdf" in scripts["export:pdf"]
-    # @open-slide/core 2.0.0 has no export subcommand
-    assert not any("open-slide export" in command for command in scripts.values())
-
-
-def test_slides_have_speaker_notes_transitions_and_reveals() -> None:
-    deck_dir = SLIDES_DIR / "slides" / "amidst-q1q5"
-    deck_src = (deck_dir / "index.tsx").read_text(encoding="utf-8")
-    content = json.loads((deck_dir / "content.json").read_text(encoding="utf-8"))
-
-    # Storyline: question -> architecture -> decision flow -> design -> results -> conclusions
-    kickers = [page["kicker"] for page in content["pages"]]
-    wanted = ["問題", "系統架構", "決策流程", "實驗設計", "結果", "結論與限制"]
-    assert [k for k in kickers if k in wanted] == wanted
-    for page in content["pages"]:
-        assert page.get("notes", "").strip(), f"slide {page['kicker']} is missing speaker notes"
-
-    # open-slide 2.0.0 module shape: default Page[], index-aligned notes, WAAPI SlideTransition, Steps/Step
-    assert "export default pagesData.map(makePage)" in deck_src
-    assert "export const notes: (string | undefined)[]" in deck_src
-    assert re.search(r"export const transition: SlideTransition = \{\s*duration: \d+,\s*enter: \{\s*keyframes:", deck_src)
-    assert "<Steps>" in deck_src and "<Step " in deck_src, "Deck must use progressive reveal (<Steps>/<Step>)"
-    for page in content["pages"]:
-        if page.get("figure"):
-            assert f"from './assets/{page['figure']}'" in deck_src, f"deck must import {page['figure']}"
-
-
-def test_poster_is_a1_portrait_and_shares_figures() -> None:
-    poster_html = (POSTER_DIR / "poster_a1.html").read_text(encoding="utf-8")
-    assert "@page" in poster_html
-    assert "594mm 841mm" in poster_html, "Poster must target A1 portrait (594mm 841mm)"
-    for stem in POSTER_FIGURE_STEMS:
-        assert f"../figures/{stem}.svg" in poster_html, f"Poster must reference ../figures/{stem}.svg"
-    assert poster_html.count('<div class="frame">QR</div>') == 2
-    assert "展示影片" in poster_html and "GitHub" in poster_html
-    assert poster_html.count('<div class="column">') == 2
-    assert poster_html.count("<section class=\"card") == 6, "three blocks on the left, three on the right"
-    assert "UNCONFIRMED" in poster_html
 
 
 @pytest.fixture
@@ -447,44 +385,3 @@ def test_paper_datapack_is_current_and_includes_vega() -> None:
     values = json.loads((DATA_DIR / "datapack.json").read_text(encoding="utf-8"))["values"]
     assert values["E8_VEGA.stop.verdict"]["value"] == vega[run]["stop_rule"]["verdict"]
     assert values["E8_VEGA.choice.vega_choice_hits"]["source"].startswith("report/data/e8_vega_results.json:/")
-
-
-PAPER_DIR = REPORT_DIR / "paper"
-PAPER_DOCX = PAPER_DIR / "amidst_q1q5_report.docx"
-PAPER_TEX = PAPER_DIR / "latex" / "amidst_q1q5_report.tex"
-PAPER_PDF = PAPER_DIR / "latex" / "amidst_q1q5_report.pdf"
-HEADING_NUMBER = re.compile(r"^(第[一二三四五六七八九十]+章|\d+(?:\.\d+)+)　")
-
-
-def _docx_headings(path: Path) -> list[str]:
-    import html
-    import zipfile
-
-    xml = zipfile.ZipFile(path).read("word/document.xml").decode("utf-8")
-    heads = []
-    for para in re.findall(r"<w:p[ >].*?</w:p>", xml, re.S):
-        if re.search(r'<w:pStyle w:val="Heading[123]"/>', para):
-            text = html.unescape("".join(re.findall(r"<w:t(?: [^>]*)?>([^<]*)</w:t>", para)))
-            heads.append(HEADING_NUMBER.sub("", text))
-    return heads
-
-
-def _tex_headings(text: str) -> list[str]:
-    heads = re.findall(r"^\\(?:chapter|section|subsection)\*?\{(.*?)\}(?:\\label\{[^}]*\})?$", text, re.M)
-    return [re.sub(r"\\allowbreak\{\}", "", h).replace("\\_", "_").replace("\\&", "&") for h in heads]
-
-
-def test_paper_latex_matches_docx_headings_without_placeholders() -> None:
-    """The LaTeX report (build_latex.py) has the same chapters and sections as the .docx; no xelatex here."""
-    assert PAPER_TEX.is_file() and PAPER_PDF.is_file()
-    text = PAPER_TEX.read_text(encoding="utf-8")
-    docx_heads = _docx_headings(PAPER_DOCX)
-    assert len(docx_heads) > 40
-    assert _tex_headings(text) == docx_heads
-    assert "【待填" not in text
-    assert "{P." not in text and "{P." not in PAPER_DOCX.read_bytes().decode("latin-1")
-    for macro in ("SchoolName", "DepartmentName", "AdvisorName", "StudentName", "StudentID", "ReportDate",
-                  "AckNameOne", "AckNameTwo", "AckNameThree"):
-        assert f"\\newcommand{{\\{macro}}}" in text
-    figures = re.findall(r"\\includegraphics\[[^]]*\]\{([^}]*)\}", text)
-    assert figures and all(f.startswith("../figures/") and (PAPER_TEX.parent / f).is_file() for f in figures)

@@ -77,7 +77,7 @@
 
   <rect x="1202" y="326" width="344" height="84" rx="10" fill="#065f46"/>
   <text x="1374" y="356" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="15" font-weight="700" fill="#ffffff">本專題實證效果（28 段探索性）</text>
-  <text x="1374" y="382" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#a7f3d0">τ=0.5 錯誤 −60.1%；τ=0.2 跟對 76.86%</text>
+  <text x="1374" y="382" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#a7f3d0">τ=0.5 錯誤 −60.1%；τ=0.2 召回率 76.86%</text>
 
   <!-- Bottom: Implemented vs Full Design Scope -->
   <rect x="30" y="460" width="1540" height="232" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>

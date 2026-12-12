@@ -1,7 +1,7 @@
 {
   "schema_version": "unified_analysis_v1",
   "input_file": "report/figures/e6_formal_input.json",
-  "input_sha256": "43372b29da0d8a1e9e39a1934fda9f9c0fc01601c2fe54a05254b2f357d69b4f",
+  "input_sha256": "5202fb917a5720bb9bcf3040fe1d5632ab66c34ca49ffa81475a8496bef5a57a",
   "git_commit": "f29d5bc2",
   "datapack_manifest_sha256": "4eee05ba92ac954d4916f3000bd0d7c011297a75253ffe860605e74bca881b98",
   "identity_status": "UNCONFIRMED",
@@ -37,14 +37,14 @@
     {
       "filename": "fig9_system_architecture.svg",
       "format": "svg",
-      "bytes": 174881,
-      "sha256": "7409b686eb5e4e5a14bc603bbdf6ba3ea66ad46de46a8816071bcf3042aaac3e"
+      "bytes": 171547,
+      "sha256": "04b037e8e114c36321bdf7413583fe9ebc8e2f05df79242ab35c221592065321"
     },
     {
       "filename": "fig9_system_architecture_wide.svg",
       "format": "svg",
-      "bytes": 195547,
-      "sha256": "0a3b15db74cf3009256e9ba1d2f0848861a2f5e8384efae86b8b43ea377a2859"
+      "bytes": 194358,
+      "sha256": "14828d1e1fe0596b0c6387159c2f60e34e01622e5ef8464fcafea3336928cf04"
     },
     {
       "filename": "fig10_decision_flow.svg",
@@ -55,26 +55,26 @@
     {
       "filename": "fig10_decision_flow_wide.svg",
       "format": "svg",
-      "bytes": 177024,
-      "sha256": "186cc54c49620a9de003d39706510f887efecb85bd42df6b71a334139ee22018"
+      "bytes": 177022,
+      "sha256": "dcf848f40382952a047268263b3086fcb934ed3671547584cedf471fc8d7b0d5"
     },
     {
       "filename": "fig11_scenario_types.svg",
       "format": "svg",
       "bytes": 85410,
-      "sha256": "1a771a5a0981d048cf39228b52b3d7088e41b2a09f4fa9033e274be911a6cb30"
+      "sha256": "68cfb8511143575d54d412d212bbc181989e955f49a96ac25ea0d69d94e3ba3b"
     },
     {
       "filename": "fig12_hard_case_summary.svg",
       "format": "svg",
-      "bytes": 142118,
-      "sha256": "2a4d0caf502eb3fd5e307748cb267ae92171466495aed9a0c224eaea297ceb0f"
+      "bytes": 140063,
+      "sha256": "9f48f1c3eeb6adae4f479ad3abbfbda8a36a96494998a0da259dae3baef430f5"
     },
     {
       "filename": "fig12_hard_case_summary_wide.svg",
       "format": "svg",
-      "bytes": 275920,
-      "sha256": "fb6ded6dc1f44302a4bb042743aba5c6d268d83331af015bdb12e688a43ddf76"
+      "bytes": 274721,
+      "sha256": "1fc05a038024f0db161e2d180c16b2ade288a05e19467bd51f5e547365f900c2"
     }
   ]
 }

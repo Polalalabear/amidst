@@ -28,7 +28,7 @@ cat ~/amidst/local/demo-pin.json
 
 ### 2.1 準備候選 checkout
 
-若正式 HEAD 與遠端 main 分歧，先在隔離副本驗候選的樹與祖先關係。[D522 整合預演](D522_INTEGRATION_PREVIEW_20261206.md)記錄 #963／#919 的兩種順序、候選如何承接正式歷史，以及何時能照本節快轉。
+若正式 HEAD 與遠端 main 分歧，先在隔離副本驗候選的樹與祖先關係。[D522 整合預演](https://github.com/Polalalabear/amidst/blob/2b9c94134edd00fcddd4fde8a26481d6162dbb33/docs/operations/D522_INTEGRATION_PREVIEW_20261206.md)記錄 #963／#919 的兩種順序、候選如何承接正式歷史，以及何時能照本節快轉。
 
 磁碟可用空間要在 8 GiB 以上（8785 伺服器、B-05 播放器和依賴檢查都有這個保護值）。先設定後面各步沿用的變數：`SCRATCH` 是自己的 scratchpad 目錄，`TARGET_SHA` 是目標 commit 的完整 SHA，`DEMO_HOME` 是 8785 使用的 owned 套件（gate、停機前預檢和啟動**三處要用同一個值**），目前 pin 從本機 pin 檔讀。本流程需要已有 pin；第一次建立 pin 不在範圍內。
 

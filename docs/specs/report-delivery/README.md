@@ -4,7 +4,7 @@
 原檔：docs/specs/REPORT_DELIVERABLE_SPEC.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
 
 1. 正式題目為「Agent AI驅動之智慧監控數位孿生系統」。
-2. A1 雙欄海報左三右二，16:9 簡報；[海報](../../../report/poster/)、[簡報](../../../report/slides/)、[書面](../../../report/paper/)、[影片](../../../report/video/) 和 [追蹤研究](../../../report/tracker/)。
+2. 研究報告另附 PDF 與可編輯原始檔。[研究結果及資料](../../../report/README.md)保留各組比較與數據來源。
 3. 五章順次為緒論、相關文獻回顧、論文主體、實證分析、結論與建議。標楷體＋Times New Roman，上下 2.54 cm、左右 3.17 cm；前置頁含封面、誌謝、摘要和三種目錄，後附參考文獻及附錄。 [D424 逐字排版](https://github.com/Polalalabear/amidst/blob/5800c020be374516182b4aa99a6d8e985ccabf6b/docs/specs/REPORT_DELIVERABLE_SPEC.md#2-報告格式d424-第-2-點逐字)
 4. 每個數字須能追到檔案及行號或 JSON 欄位。共用圖由結果資料產製，LOCAL 原始資料僅留路徑及 SHA。 [資料包](../../../report/data/README.md)
 5. D424 第 5 點裁定如下。

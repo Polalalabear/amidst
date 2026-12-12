@@ -60,7 +60,7 @@ new union application to those old CLIs is insufficient.
 
 中文：精確局部 scope 已核准、六個 cells 原數值 application 全通過；尚未完成 Case2、
 Case3 detour-growth 與新的三項交付。原因／解法、交付驗收、既有證據與可貼上 prompt
-見 [研究成果續作交接](../operations/PHASE1_RESEARCH_RELEASE_HANDOFF.md)。不重問已核准政策，不建 freeze tag。
+見 [研究成果續作交接](https://github.com/Polalalabear/amidst/blob/2b9c94134edd00fcddd4fde8a26481d6162dbb33/docs/operations/PHASE1_RESEARCH_RELEASE_HANDOFF.md)。不重問已核准政策，不建 freeze tag。
 
 ## Historical pre-approval 2026-10-08 — Source scope preparation / 核准前範圍準備
 
@@ -89,7 +89,7 @@ route proofs retain lower-bound status, N/A recall and false readiness.
 中文：已實作新範圍準備與嚴格驗證能力，具體 proposal 已提交局部語意審閱；尚未套用新
 人工 receipt 或簽發 certificate。核准後仍須補 same-camera／exhaustive inventory 接入，
 再固定新 config 並做 fresh 正式執行。原研究條件與已核准 reference policy 保留。
-Implementation and validation: [new scope capability](PHASE1_NEW_SCOPE_IMPLEMENTATION.md),
+Implementation and validation: [new scope capability](https://github.com/Polalalabear/amidst/blob/2b9c94134edd00fcddd4fde8a26481d6162dbb33/docs/research/PHASE1_NEW_SCOPE_IMPLEMENTATION.md),
 [exact review packet](../../data/finalization/reviewed_branch_scope_review_v2/proposal.json).
 An independent clean checkout at source commit `d8b94a6` reproduced actual inspection and
 strict preview with identical proposal/preview bytes and ten tested source/test files;
@@ -125,7 +125,7 @@ uncommitted scope modules or extend the all-case Exit status.
 scope 尚在來源幾何／鏡頭核對，Case2 與 Case3 detour-growth 未完成。沒有 freeze tag。
 獨立乾淨 8cb0df3 checkout 的完整 collision delivery 比對 PASS；錯誤版本的早期 raw export
 明確排除，未 commit 的新 scope modules 與整體 Exit 不在此證據範圍。
-Details: [collision checkpoint](../history/PHASE1_COLLISION_CONSUMER_CHECKPOINT.md),
+Details: [collision checkpoint](https://github.com/Polalalabear/amidst/blob/2b9c94134edd00fcddd4fde8a26481d6162dbb33/docs/history/PHASE1_COLLISION_CONSUMER_CHECKPOINT.md),
 [curated V7 receipts and ablations](../../data/finalization/reviewed_checkpoint_v3/manifest.json),
 [independent fresh receipt](../../data/finalization/reviewed_checkpoint_v4/manifest.json).
 
@@ -361,7 +361,7 @@ PNG 已產出，GT 是預設隱藏的獨立 layer。Demo 有校準 cameras、obs
 method/confidence、configured Top-K/timings 與 provisional scope。沒有完整 school mesh 或
 正式 collision-pruned example，**不宣稱已完成 formal Case demo**。
 Runtime/RRD container metadata 非 deterministic；canonical inference/presentation/evaluation
-hashes 未排除任何研究結果。見 [reproduction](PHASE1_REPRODUCTION.md)、[demo](PHASE1_DEMO.md)、
+hashes 未排除任何研究結果。見 [reproduction](PHASE1_REPRODUCTION.md)、[demo](https://github.com/Polalalabear/amidst/blob/2b9c94134edd00fcddd4fde8a26481d6162dbb33/docs/research/PHASE1_DEMO.md)、
 [repro evidence](../../data/finalization/checkpoint/reproducibility.json)。
 
 完整 `pytest --require-physical-evidence`：**1532 passed、5 skipped**，skip 全為歷史
@@ -370,7 +370,7 @@ Source changes 驗證後建立 milestone；後續僅補 report/docs/curated summ
 
 Raw datasets、RRD、PNG 和 drafts 另持久保存在 canonical repo 的 ignored
 `data/pilot/phase1_finalization_20261006/`；大型 scene/evidence 保持本機。
-[Cleanup inventory](../operations/PHASE1_ARTIFACT_CLEANUP.md) 只分類 KEEP/ARCHIVE/REGENERABLE，
+[Cleanup inventory](https://github.com/Polalalabear/amidst/blob/2b9c94134edd00fcddd4fde8a26481d6162dbb33/docs/operations/PHASE1_ARTIFACT_CLEANUP.md) 只分類 KEEP/ARCHIVE/REGENERABLE，
 DELETE_CANDIDATE 尚未選取，**沒有刪除**。Published blocked checkpoint 保存 source/config/tests/docs、
 logs、summaries 和 hashes；不建立 `phase1-frozen-20261006`。
 

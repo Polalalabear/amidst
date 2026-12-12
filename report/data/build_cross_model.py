@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the cross-model tracking report from the pinned GitHub source index."""
+"""Build the cross-model tracking report from verified project files or pinned inputs."""
 
 from __future__ import annotations
 
@@ -34,9 +34,14 @@ def read_sources(index, inputs, fetch):
                 ["gh", "api", "-H", "Accept: application/vnd.github.raw+json", endpoint]
             )
         else:
-            raw = subprocess.check_output(
-                ["git", "-C", str(HERE), "show", f"{pin['commit']}:{pin['path']}"]
-            )
+            # The project snapshot includes every registered input. Check both length
+            # and digest below even when history is unavailable or a file is edited.
+            rel = Path(pin["path"])
+            root = HERE.parents[1].resolve()
+            path = (root / rel).resolve()
+            if rel.is_absolute() or ".." in rel.parts or not path.is_relative_to(root):
+                raise ValueError(f"{source_id}: invalid project source path")
+            raw = path.read_bytes()
         if len(raw) != pin["size_bytes"] or sha256(raw).hexdigest() != pin["sha256"]:
             raise ValueError(f"{source_id}: source bytes differ from the registered pin")
         if pin["file"].endswith(".jsonl"):

@@ -1,6 +1,6 @@
 # School semantic integration gate / 場景語意接入條件
 
-Current physical-policy update: [experiment record](../../docs/history/EXPERIMENT_LOG.md) and
+Current physical-policy update: [experiment record](https://github.com/Polalalabear/amidst/blob/2b9c94134edd00fcddd4fde8a26481d6162dbb33/docs/history/EXPERIMENT_LOG.md) and
 [active authority](phase1_physical_policy_approval_20261006/physical_authority.json) record
 **PARTIAL_APPROVED** source-bound policy/support/component scopes. Complete building
 physics, portals, stairs and formal benchmark readiness remain unapproved. The source
