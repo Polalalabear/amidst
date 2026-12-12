@@ -4,6 +4,8 @@
 
 | 查閱目的 | 直接入口 |
 | --- | --- |
+| 複判和追蹤決策 | [同色排序與系統瓶頸](../docs/research/tracking/evidence-role.md) · [30 組策略](../docs/research/tracking/tracker-policy.md) · [七個時限](../docs/research/tracking/policy-deadlines.md) |
+| 前端與外觀 | [人物偵測](../docs/research/tracking/detectors.md) · [文字查找](../docs/research/tracking/text-retrieval.md) · [多格外觀記憶](../docs/research/tracking/appearance-memory.md) |
 | 查找效率 | [題組與回傳時間](../docs/evaluation/Q1Q3_SEARCH_EFFICIENCY_20261205.md) |
 | 追蹤與換鏡 | [追蹤資料](tracker/README.md) · [事件與分母](tracker/data/q5-events/seed_and_openai.json) |
 | 實地試點 | [數位孿生建置](../docs/deployment/digital-twin.md) · [容量與延遲定義](../docs/deployment/README.md) · [片段檢索實驗](../docs/deployment/segments.md) |
