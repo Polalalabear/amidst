@@ -1088,6 +1088,22 @@
       "sha256": "aab9f72a15fd027267af0f609e333c9fba81c80ecb81b8ecaa1aa931cb03b903",
       "status": "12/05 進度導覽快照（#1–#957）；精確版本登記",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/953"
+    },
+    {
+      "id": "CLEANUP-889C-AGENTS",
+      "path": "AGENTS.md",
+      "ref": "claude/feat-repo-cleanup-c@c2c4cb3af11e1f643f134575e3222bdb17e018b1",
+      "sha256": "705a7cd591102dd0b9b2c626bfcf76b1056a62d11c1265ddbb6f5fe8c2bdb601",
+      "status": "現行；來源文件清單加入文件新增與修改處理清單，連結隨 #889 第三批歸位改寫；登記不等於核准",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/889"
+    },
+    {
+      "id": "CLEANUP-889C-SPEC",
+      "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
+      "ref": "claude/feat-repo-cleanup-c@c2c4cb3af11e1f643f134575e3222bdb17e018b1",
+      "sha256": "99a510577eff4215be38cf210c9151436d389c47680322e5f36299ec86ad589f",
+      "status": "現行；即時模式連結隨 #889 第三批歸位改寫，規格內容不變；登記不等於核准",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/889"
     }
   ],
   "authorized_changes": [
@@ -1895,6 +1911,20 @@
       "requires_commit": "c65c1a1177cb9883860b978a87a838c67313c708",
       "issue_ref": "https://github.com/Polalalabear/amidst/issues/953",
       "reason": "使用者在對話授權本次精確版本登記（#953）。12/05 進度導覽 #1–#957 和狀態核對。"
+    },
+    {
+      "path": "AGENTS.md",
+      "sha256": "705a7cd591102dd0b9b2c626bfcf76b1056a62d11c1265ddbb6f5fe8c2bdb601",
+      "requires_commit": "c2c4cb3af11e1f643f134575e3222bdb17e018b1",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/889",
+      "reason": "使用者 2026-12-12 在對話要求把文件放到對應位置並整理文件新增修改處理清單（#889 第三批）：來源文件清單加入處理清單，連結隨歸位改寫。只改文件敘述，規則不變"
+    },
+    {
+      "path": "docs/specs/Q1Q5_PRODUCT_SPEC.md",
+      "sha256": "99a510577eff4215be38cf210c9151436d389c47680322e5f36299ec86ad589f",
+      "requires_commit": "c2c4cb3af11e1f643f134575e3222bdb17e018b1",
+      "issue_ref": "https://github.com/Polalalabear/amidst/issues/889",
+      "reason": "使用者 2026-12-12 在對話要求把文件放到對應位置（#889 第三批）：即時模式連結隨歸位改寫。只改連結，規格內容不變"
     }
   ]
 }
