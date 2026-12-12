@@ -107,9 +107,21 @@ def test_matched_events_exclude_misses():
     miss = dict(event="m", person_correct=False, seconds=None)
     stats = score.paired(
         dict(
-            cap2=[event, miss],
+            cap2=[event, dict(miss, person_correct=True, seconds=2)],
+            cap3=[event, dict(miss, person_correct=True, seconds=3)],
+            cap1=[event, miss],
             immediate=[dict(event, seconds=0), dict(miss, person_correct=True, seconds=1)],
         )
     )
-    assert stats["cap2_n"] == stats["immediate_n"] == 1
+    assert stats["cap2_n"] == stats["cap3_n"] == stats["cap1_n"] == stats["immediate_n"] == 1
     assert stats["cap2_p95"] == 0.4 and stats["immediate_p95"] == 0
+
+
+def test_paired_events_reject_shifted_identity():
+    events = {
+        arm: [dict(event="a", person_correct=False)]
+        for arm in ("immediate", "cap1", "cap2", "cap3")
+    }
+    events["cap3"][0]["event"] = "b"
+    with pytest.raises(ValueError, match="event mismatch"):
+        score.paired(events)

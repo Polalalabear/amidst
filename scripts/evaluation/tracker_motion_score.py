@@ -37,17 +37,19 @@ def duration(counts):
 
 
 def paired(events):
-    left, right = (events[a] for a in ("cap2", "immediate"))
-    matched = []
-    for a, b in zip(left, right, strict=True):
-        if a["event"] != b["event"]:
+    """Report latency on the intersection of successful handoffs at all four caps."""
+    arms = ("immediate", "cap1", "cap2", "cap3")
+    times = {arm: [] for arm in arms}
+    for group in zip(*(events[arm] for arm in arms), strict=True):
+        if len({item["event"] for item in group}) != 1:
             raise ValueError("event mismatch")
-        if a["person_correct"] and b["person_correct"]:
-            matched.append((a["seconds"], b["seconds"]))
-    return {
-        **scoring.distribution("cap2", [x for x, _ in matched]),
-        **scoring.distribution("immediate", [y for _, y in matched]),
-    }
+        if all(item["person_correct"] for item in group):
+            for arm, item in zip(arms, group, strict=True):
+                times[arm].append(item["seconds"])
+    summary = {}
+    for arm in arms:
+        summary.update(scoring.distribution(arm, times[arm]))
+    return summary
 
 
 def audit_origins(events, rows, labels):
