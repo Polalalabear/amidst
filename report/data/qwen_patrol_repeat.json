@@ -1,0 +1,119 @@
+{
+  "sha256": "e8c8436ea3363bdcf1258bc87e2dd5faf9e8c403039eb9e6dbd1a2afa4b58406",
+  "inputs": "b2bf71190417e861fa08e02411911ae909a93dca9438d75eab15c6268649c657",
+  "scope": "1 Hz Qwen replay, E3 rebuilt + E6 formal, no latency or periodic replay",
+  "p1": {
+    "rounds_2plus": 119,
+    "hits": 46,
+    "hit_rate": 0.3866,
+    "uniform_expected": 43.15,
+    "p_one_tailed": 0.2977078862426313,
+    "always_first_option_hits": 58,
+    "rounds_with_qualifying_box": 117,
+    "hits_with_qualifying_box": 46,
+    "statuses": {
+      "OK": 119
+    }
+  },
+  "per_case": {
+    "E3-C1": {
+      "rounds_2plus": 60,
+      "hits": 28,
+      "hit_rate": 0.4667,
+      "uniform_expected": 18.22,
+      "p_one_tailed": 0.0015962624540438164,
+      "always_first_option_hits": 30,
+      "rounds_with_qualifying_box": 58,
+      "hits_with_qualifying_box": 28,
+      "statuses": {
+        "OK": 60
+      }
+    },
+    "E3-C2": {
+      "rounds_2plus": 40,
+      "hits": 5,
+      "hit_rate": 0.125,
+      "uniform_expected": 14.59,
+      "p_one_tailed": 0.9999760456909897,
+      "always_first_option_hits": 16,
+      "rounds_with_qualifying_box": 40,
+      "hits_with_qualifying_box": 5,
+      "statuses": {
+        "OK": 40
+      }
+    },
+    "E6-S03": {
+      "rounds_2plus": 19,
+      "hits": 13,
+      "hit_rate": 0.6842,
+      "uniform_expected": 10.33,
+      "p_one_tailed": 0.12549475594421583,
+      "always_first_option_hits": 12,
+      "rounds_with_qualifying_box": 19,
+      "hits_with_qualifying_box": 13,
+      "statuses": {
+        "OK": 19
+      }
+    }
+  },
+  "position": {
+    "position_bound": false,
+    "triggered": []
+  },
+  "check": {
+    "verdict": "CONTINUE",
+    "triggered": [],
+    "rates": {
+      "first_option_rate": 0.3949579831932773,
+      "probe_new_first_rate": 0.17647058823529413,
+      "abstain_rate": 0.0
+    },
+    "thresholds": {
+      "first_option_rate": 0.9,
+      "probe_new_first_rate": 0.8,
+      "abstain_rate": 0.9
+    },
+    "counts": {
+      "rounds_2plus": 119,
+      "chose_first_option": 47,
+      "probes": 119,
+      "probe_chose_new_first_option": 21,
+      "probe_same_choice": 84,
+      "abstain": 0
+    }
+  },
+  "quality_call_timing": {
+    "start": "request_mono",
+    "end": "validate_mono",
+    "n": 129,
+    "unit": "s",
+    "percentile": "nearest rank",
+    "exclude": "reversed, diagnostic, mosaic, detector, playback",
+    "p50": 1.966848798000001,
+    "p95": 2.0389872539999487
+  },
+  "hardware": {
+    "gpu_name": "NVIDIA L4",
+    "python": "3.13.18"
+  },
+  "reader_provenance": {
+    "adapter": "e8b_vispatrol_adapter_v1",
+    "git_commit": "d0ae8a188c383b7b6599fca7de6932149911cf25",
+    "gpu": "NVIDIA L4",
+    "input": "fa87372c950d1cb9a45b49abea15bf4a98dbd4f4df7a376ac5cd49bf3df6503f",
+    "reader": "Qwen/Qwen2.5-VL-7B-Instruct@cc594898137f460bfe9f0759e9844b3ce807cfb5",
+    "run_label": "quality-retest-20261212",
+    "smoke": false,
+    "version": {
+      "accelerate": "1.8.1",
+      "huggingface_hub": "0.33.4",
+      "pillow": "12.3.0",
+      "pydantic": "2.14.4",
+      "safetensors": "0.5.3",
+      "torch": "2.7.1",
+      "torchvision": "0.22.1",
+      "transformers": "4.53.3"
+    }
+  },
+  "explanation": "Offline 1 Hz replay with immediate application, 129 primary requests, 119 reversed probes and one diagnostic. Label source = rebuilt E3 and formal E6. Timing uses main requests only. No periodic or end-to-end run."
+}

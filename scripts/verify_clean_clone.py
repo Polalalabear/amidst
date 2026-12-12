@@ -207,9 +207,13 @@ def run_node_tests(repo: Path, quick: bool = False) -> dict[str, Any]:
         }
 
 
+# Same baseline as the push guard, also available in a single-branch clone.
+DEFAULT_ARCHITECTURE_BASE = "f4b570e20160a6671459cbc81b5e0f369529983f"
+
+
 def run_clean_clone_verification(
     repo: Path | str = Path.cwd(),
-    base: str = "origin/mainline/q1q5",
+    base: str = DEFAULT_ARCHITECTURE_BASE,
     quick: bool = False,
     skip_tests: bool = False,
     min_free_gib: float = 8.0,
@@ -279,8 +283,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument(
         "--base",
-        default="origin/mainline/q1q5",
-        help="Base git reference for architecture guard (default: origin/mainline/q1q5)",
+        default=DEFAULT_ARCHITECTURE_BASE,
+        help="Base git reference for architecture guard (default: %(default)s)",
     )
     parser.add_argument(
         "--min-free-gib",

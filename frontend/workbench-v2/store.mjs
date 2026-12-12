@@ -163,7 +163,9 @@ export function reduce(state,action) {
     const [start,end]=bounds;
     const playing=action.type==='PLAY'||action.type==='TOGGLE_PLAY'&&!state.playing;
     if(!end||(playing&&!canPlay(state)))return state;
-    const tUs=playing&&state.tUs>=end?start:state.tUs;return {...state,playing,tUs,tMs:tUs/1000};
+    const tUs=playing&&state.tUs>=end?start:state.tUs;
+    if(tUs!==state.tUs&&state.coreTrackResponse)return {...reduce(state,{type:'SET_T_US',tUs}),playing};
+    return {...state,playing,tUs,tMs:tUs/1000};
   }
   switch(action.type) {
     case 'SET_TASK':return MODES.includes(action.task)?{...state,task:action.task}:state;
@@ -177,7 +179,7 @@ export function reduce(state,action) {
           speed:next.speed??1,
           cameraGraph:next.cameraGraph,
           displayPositions:next.displayPositions,
-          runClockId:next.activeRun?.clock_mapping?.clock_id??next.activeRun?.clock_id??null,
+          sourceRun: next.activeRun,
         });
       }
       return next;
@@ -209,7 +211,7 @@ export function reduce(state,action) {
           speed:next.speed??1,
           cameraGraph:next.cameraGraph,
           displayPositions:next.displayPositions,
-          runClockId:next.activeRun?.clock_mapping?.clock_id??next.activeRun?.clock_id??null,
+          sourceRun: next.activeRun,
         });
       }
       return next;
@@ -229,7 +231,7 @@ export function reduce(state,action) {
           speed:next.speed??1,
           cameraGraph:next.cameraGraph,
           displayPositions:next.displayPositions,
-          runClockId:next.activeRun?.clock_mapping?.clock_id??next.activeRun?.clock_id??null,
+          sourceRun: next.activeRun,
         });
       }
       return next!==state&&next.tMs!==state.tMs?{...next,tUs:Math.round(next.tMs*1000)}:next;

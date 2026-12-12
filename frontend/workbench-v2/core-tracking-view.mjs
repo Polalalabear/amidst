@@ -186,7 +186,7 @@ export function mountCoreTrackingView({
       if (model.singleView.segmentKind === 'ON_CAMERA') {
         captionText = `[${model.singleView.activeCameraId}] ${synthetic?'SYNTHETIC · 影像示意':'MISSING · 來源 RGB 未取得'} · OBSERVED 證據`;
       } else if (model.singleView.segmentKind === 'GAP') {
-        captionText = `盲區間隔 · 前次鏡頭: ${model.singleView.lastObservedCameraId ?? '無'}`;
+        captionText = `追蹤中斷 · 前次鏡頭: ${model.singleView.lastObservedCameraId ?? '無'}`;
       } else if (model.singleView.segmentKind === 'LOST') {
         captionText = '目標遺失（LOST）';
       } else {
@@ -411,7 +411,7 @@ export function mountCoreTrackingView({
       speed: s.speed,
       cameraGraph: s.cameraGraph,
       displayPositions: s.displayPositions,
-      runClockId: s.activeRun?.clock_mapping?.clock_id ?? s.activeRun?.clock_id ?? null,
+      sourceRun: s.activeRun,
     }) : null);
     render(model);
 
@@ -424,7 +424,7 @@ export function mountCoreTrackingView({
         speed: state.speed,
         cameraGraph: state.cameraGraph,
         displayPositions: state.displayPositions,
-        runClockId: state.activeRun?.clock_mapping?.clock_id ?? state.activeRun?.clock_id ?? null,
+        sourceRun: state.activeRun,
       }) : null);
       render(nextModel);
     });

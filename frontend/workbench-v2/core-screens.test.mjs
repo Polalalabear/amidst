@@ -294,7 +294,7 @@ test('tracking view model evaluates single-view switching across time segments',
   assert.equal(t11.singleView.segmentKind, 'GAP');
   assert.equal(t11.singleView.activeCameraId, null);
   assert.equal(t11.singleView.evidenceState, 'UNKNOWN');
-  assert.equal(t11.singleView.badge, '盲區間隔（未見目標）');
+  assert.equal(t11.singleView.badge, '追蹤中斷（GAP）');
   assert.equal(t11.singleView.lastObservedCameraId, 'CAM_W1');
   assert.equal(t11.singleView.nextSwitchUs, 15000000);
 
@@ -858,20 +858,22 @@ test('DOM: t=1s NO_SIGHTING is not labelled tracking in the shared 3D HUD (#710)
   } finally { view?.destroy(); tearDownDoc(); }
 });
 
-test('DOM: legacy 3D clears a future estimate and exposes the shared time/clock reason in its HUD', async () => {
+test('DOM: legacy 3D clears a mismatched snapshot and exposes the shared time/clock reason in its HUD', async () => {
   setupDoc(); let view;
   try {
     const host = new MockElement('div'), updates = [];
     view = mountCoreTrackingView({container: host, scene3dFactory: () => ({ready: Promise.resolve(),
       cameraAsset: () => ({cameras: []}), destroy() {}, update(m) {updates.push(m);}})});
-    const response = {...SYNTHETIC_TRACK_RESPONSE, as_of_us: 5e6,
-      display_estimate: {est_xy: [1,2], uncertainty_m: 1, last_observed_us: 5e6, source_clock_id: 'C'}};
-    const model = (tUs, runClockId = 'C') => buildCoreTrackingViewModel(response, {tUs, runClockId});
+    const response = boundEstimateResponse(5e6, {
+      est_xy: [1,2], uncertainty_m: 1, last_observed_us: 5e6, source_clock_id: 'C',
+      source_index_sha256: ESTIMATE_RUN.detection_index_sha256,
+    });
+    const model = (tUs, runClockId = 'C') => buildCoreTrackingViewModel(response, {tUs, runClockId, sourceRun: ESTIMATE_RUN});
     view.update(model(5e6));
     findByClass(host, 'q-topdown-mode-btn').find(b => b.dataset.mode === '3d').click();
     await new Promise(resolve => setTimeout(resolve, 0));
     assert.deepEqual(updates.at(-1).estimate.xy, [1,2]);
-    for (const [tUs, clock, reason] of [[1e6, 'C', 'ESTIMATE_IN_FUTURE'], [5e6, 'OTHER', 'SOURCE_CLOCK_MISMATCH']]) {
+    for (const [tUs, clock, reason] of [[1e6, 'C', 'ESTIMATE_TIME_MISMATCH'], [5e6, 'OTHER', 'SOURCE_CLOCK_MISMATCH']]) {
       view.update(model(tUs, clock));
       assert.equal(updates.at(-1).estimate.xy, null);
       assert.equal(updates.at(-1).estimate.uncertaintyM, null);
@@ -920,7 +922,7 @@ test('DOM: tracking single-view renders active camera, ON_CAMERA / GAP / LOST st
     const m2 = buildCoreTrackingViewModel(SYNTHETIC_TRACK_RESPONSE, { tUs: 12000000 });
     view.update(m2);
     const badge2 = findByClass(host, 'q-core-segment-badge')[0];
-    assert.equal(badge2.textContent, '盲區間隔（未見目標）');
+    assert.equal(badge2.textContent, '追蹤中斷（GAP）');
     assert.equal(badge2.dataset.kind, 'GAP');
     const frame2 = findByClass(host, 'q-core-frame-display')[0];
     assert.ok(frame2.textContent.includes('CAM_W1'));
@@ -1201,7 +1203,7 @@ test('DOM: tracking single-view and multi-view render actual <img> elements with
     assert.ok(img2);
     assert.ok(img2.src.startsWith('data:image/svg+xml'));
     const caption2 = findByClass(frameSlot2, 'q-core-frame-caption')[0];
-    assert.ok(caption2.textContent.includes('盲區間隔'));
+    assert.ok(caption2.textContent.includes('追蹤中斷'));
 
     // Multi-view at t = 5s
     const mMulti = buildCoreTrackingViewModel(SYNTHETIC_TRACK_RESPONSE, { tUs: 5000000, playbackMode: 'multi' });
@@ -1587,13 +1589,74 @@ test('workbench, event viewer and index code never reference the #442 receipt or
 });
 
 
+const ESTIMATE_RUN = {
+  scene_id: 'SYNTHETIC_ESTIMATE_SCENE',
+  run_id: 'SYNTHETIC_ESTIMATE_RUN',
+  detection_index_sha256: 'a'.repeat(64),
+  clock_mapping: {clock_id: 'C', content_sha256: 'b'.repeat(64)},
+};
+
+function boundEstimateResponse(asOfUs, estimate) {
+  return {
+    ...SYNTHETIC_TRACK_RESPONSE,
+    as_of_us: asOfUs,
+    resolved_scope: {
+      scene_id: ESTIMATE_RUN.scene_id, run_id: ESTIMATE_RUN.run_id,
+      detection_index_sha256: ESTIMATE_RUN.detection_index_sha256,
+      clock_mapping_sha256: ESTIMATE_RUN.clock_mapping.content_sha256,
+    },
+    resolved_time: {clock_mapping_sha256: ESTIMATE_RUN.clock_mapping.content_sha256},
+    display_estimate: estimate,
+  };
+}
+
 test('tracking model consumes display_estimate independently of blind.estimate', () => {
-  const display = { schema_version: 'q-core.display-estimate.v1', est_xy: [1, 2], uncertainty_m: 0.8, last_observed_us: 5e6, source_clock_id: 'C' };
-  const response = { ...SYNTHETIC_TRACK_RESPONSE, display_estimate: display };
-  const model = buildCoreTrackingViewModel(response, { tUs: 5000000, runClockId: 'C' });
+  const display = {schema_version: 'q-core.display-estimate.v1', est_xy: [1, 2], uncertainty_m: 0.8,
+    last_observed_us: 5e6, source_clock_id: 'C', source_index_sha256: ESTIMATE_RUN.detection_index_sha256};
+  const response = boundEstimateResponse(5e6, display);
+  const model = buildCoreTrackingViewModel(response, {tUs: 5e6, sourceRun: ESTIMATE_RUN});
   assert.deepEqual(model.topdown.est_xy, [1, 2]);
   assert.equal(model.topdown.estimate, display);
   assert.equal(response.blind, SYNTHETIC_TRACK_RESPONSE.blind);
   const legacy = buildCoreTrackingViewModel({ ...SYNTHETIC_TRACK_RESPONSE, estimate: display }, { tUs: 5000000 });
   assert.equal(legacy.topdown.est_xy, 'UNKNOWN');
+});
+
+
+test('on rewind neither the response-end location nor its failure reason is reused', () => {
+  const failure = {est_xy: 'UNKNOWN', uncertainty_m: 'UNKNOWN', reason: 'FOOT_TRUNCATED_AT_FRAME_BOTTOM'};
+  const location = {est_xy: [1,2], uncertainty_m: 5, last_observed_us: 2e6, source_clock_id: 'C',
+    source_index_sha256: ESTIMATE_RUN.detection_index_sha256};
+
+  for (const estimate of [failure, location]) {
+    const response = boundEstimateResponse(42e6, estimate);
+    const model = buildCoreTrackingViewModel(response, {tUs: 12e6, sourceRun: ESTIMATE_RUN});
+    assert.equal(model.singleView.segmentKind, 'GAP');
+    assert.equal(model.topdown.estimate_reason, 'ESTIMATE_TIME_MISMATCH');
+    assert.equal(model.topdown.est_xy, 'UNKNOWN');
+    assert.equal(model.topdown.uncertainty_m, 'UNKNOWN');
+    assert.equal(model.topdown.estimate, null);
+    assert.equal(model.topdown.estimate_marker, null);
+  }
+
+  const response = boundEstimateResponse(42e6, failure);
+  const matching = buildCoreTrackingViewModel(response, {tUs: 42e6, sourceRun: ESTIMATE_RUN});
+  assert.equal(matching.topdown.estimate_reason, 'FOOT_TRUNCATED_AT_FRAME_BOTTOM');
+  assert.equal(matching.topdown.estimate_snapshot_us, 42e6);
+  for (const sourceRun of [null, {...ESTIMATE_RUN, run_id: 'OTHER_RUN'},
+    {...ESTIMATE_RUN, detection_index_sha256: 'c'.repeat(64)},
+    {...ESTIMATE_RUN, clock_mapping: {clock_id: 'C', content_sha256: 'd'.repeat(64)}}]) {
+    const unbound = buildCoreTrackingViewModel(response, {tUs: 42e6, sourceRun});
+    assert.equal(unbound.topdown.estimate_reason, 'ESTIMATE_SOURCE_UNBOUND');
+  }
+
+  const wrongClock = boundEstimateResponse(42e6, {...failure, source_clock_id: 'OTHER'});
+  const wrongClockView = buildCoreTrackingViewModel(wrongClock, {tUs: 42e6, sourceRun: ESTIMATE_RUN});
+  assert.equal(wrongClockView.topdown.estimate_reason, 'SOURCE_CLOCK_MISMATCH');
+  assert.equal(wrongClockView.topdown.estimate_snapshot_us, null);
+
+  const wrongIndex = boundEstimateResponse(42e6, {...location, source_index_sha256: 'c'.repeat(64)});
+  const unbound = buildCoreTrackingViewModel(wrongIndex, {tUs: 42e6, sourceRun: ESTIMATE_RUN});
+  assert.equal(unbound.topdown.estimate_reason, 'ESTIMATE_SOURCE_UNBOUND');
+  assert.equal(unbound.topdown.estimate, null);
 });

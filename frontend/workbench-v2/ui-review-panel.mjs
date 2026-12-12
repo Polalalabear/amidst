@@ -1,15 +1,37 @@
 // Read-only step-by-step decision view opened from the front desk or ?mode=review.
-// Every value is copied from the tracking response the screen already holds (association_audit, sightings, agent, provenance);
-// nothing is inferred, no request is made, only the fixed FIELDS below are ever shown (so no other key of an audit row can leak), and a field the response does not carry is shown as UNKNOWN. Never mounted in presentation mode.
+// Read the tracking response already held by this screen. The collapsed row explains the decision;
+// the expanded row keeps the verbatim values from the allowlist. Never mounted in presentation mode.
+
+import {cameraName} from './place-names.mjs';
 
 const READ_FLAG = 'g' + 't_read';   // the response's own "no reference data read" flag, printed as is
 const FIELDS = [
-  ['reason', '決策／原因'], ['decision_source', '決策來源'], ['decided_by', '決定者'], ['link_kind', '連結種類'],
+  ['from_camera_id', '來源鏡頭'], ['to_camera_id', '候選鏡頭'], ['reason', '決策／原因碼'], ['decision_source', '決策來源'], ['decided_by', '決定者'], ['link_kind', '連結種類'],
   ['evidence_state', '證據狀態'], ['confidence', '信心'], ['gap_us', '空檔 (µs)'], ['candidate_tracks', '候選'],
   ['adopted_track_ref', '採用'], ['rule_answer', '規則答案'], ['fallback_reason', 'fallback 原因'], ['rule_override', '規則覆寫'],
   ['model', '模型'], ['detections', '偵測數'], ['frames_attached', '附影格數'], ['identity_verdict', '身分'],
 ];
 const val = v => v === null || v === undefined ? 'UNKNOWN' : typeof v === 'object' ? JSON.stringify(v) : String(v);
+
+const DECISION_COPY = Object.freeze({
+  OPERATOR_SELECTION: '操作員選定候選',
+  CURRENT_CAMERA_STILL_OBSERVED: '原鏡頭仍有追蹤觀測',
+  DEMO_ASSOCIATION_HYPOTHESIS: '規則採用候選關聯',
+  AGENT_ASSOCIATION_HYPOTHESIS: '採用 Agent 的候選關聯',
+  AMBIGUOUS_FIRST_SEED: '有數個起始候選，尚未選定',
+  AMBIGUOUS_HANDOFF: '候選關聯不明，這筆未採用',
+  WAITING_FOR_LOCAL_TRACK: '等待原鏡頭恢復追蹤',
+  SAME_CAMERA_DISPLACEMENT_EXCEEDED: '同鏡候選位移過大，這筆未採用',
+});
+
+function decisionTitle(row) {
+  const label = Object.hasOwn(DECISION_COPY, row.reason)
+    ? DECISION_COPY[row.reason] : row.reason == null ? '決策原因未提供' : '其他決策紀錄';
+  const cameras = [];
+  if (row.from_camera_id) cameras.push(`來源 ${cameraName(row.from_camera_id)}`);
+  if (row.to_camera_id) cameras.push(`候選 ${cameraName(row.to_camera_id)}`);
+  return cameras.length ? `${label}（${cameras.join('、')}）` : label;
+}
 
 // One row per association_audit entry, oldest first. `fields` keeps only the response's own values, in a fixed order.
 export function decisionRows(response) {
@@ -25,7 +47,7 @@ export function decisionRows(response) {
     return {
       timestamp_us: a.timestamp_us ?? null,
       from: a.from_camera_id ?? null, to: a.to_camera_id ?? null,
-      title: `${a.from_camera_id ?? '—'} → ${a.to_camera_id ?? '—'} · ${val(a.reason)}`,
+      title: decisionTitle(a),
       fields,
       evidence: {count: evidence.length, first: evidence[0] ?? null, last: evidence.at(-1) ?? null},
       hasMissing: !Object.hasOwn(a, 'decision_source') && !Object.hasOwn(a, 'decided_by'),

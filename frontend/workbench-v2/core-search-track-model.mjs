@@ -1,6 +1,8 @@
 // Pure model helpers for Q_CORE_SEARCH_TRACK_V1 §5.
 // Pure functions only; no DOM, no inference inputs.
 
+import { GAP_TEXT } from './ui-present.mjs';
+
 export function regionOptions(regionGraph) {
   if (!regionGraph?.regions || !Array.isArray(regionGraph.regions)) return [];
   return regionGraph.regions.map(r => ({
@@ -434,7 +436,7 @@ export const SEARCH_RESULTS_STATUS_TEXT = Object.freeze({
 
 export const TRACKING_STATUS_TEXT = Object.freeze({
   TRACKING: '目標追蹤中',
-  LOST: '目標離開畫面／已遺失（LOST）',
+  LOST: '追蹤失聯（LOST）',
   NO_SIGHTING: '時間窗內無觀測紀錄',
   UNSUPPORTED: '不支援此目標類別追蹤',
   PARTIAL: '追蹤時間範圍僅部分涵蓋',
@@ -598,7 +600,8 @@ export function buildCoreTrackingViewModel(trackResponse, {
   speed = 1,
   cameraGraph = null,
   displayPositions = null,
-  runClockId = null,
+  sourceRun = null,
+  runClockId = sourceRun?.clock_mapping?.clock_id ?? sourceRun?.clock_id ?? null,
 } = {}) {
   if (trackResponse && hasForbiddenKeys(trackResponse)) {
     throw new Error('FORBIDDEN_INFERENCE_INPUT');
@@ -664,7 +667,7 @@ export function buildCoreTrackingViewModel(trackResponse, {
   if (segmentKind === 'ON_CAMERA') {
     badge = 'OBSERVED 追蹤中';
   } else if (segmentKind === 'GAP') {
-    badge = '盲區間隔（未見目標）';
+    badge = `${GAP_TEXT}（GAP）`;
   } else if (segmentKind === 'LOST') {
     badge = '目標遺失（LOST）';
   } else if (segmentKind === 'PENDING') {
@@ -735,6 +738,7 @@ export function buildCoreTrackingViewModel(trackResponse, {
     asOfUs,
   });
 
+  const {estimate, snapshotUs} = estimateAtPlayback(trackResponse, currentTUs, sourceRun, runClockId);
   return {
     status,
     statusText,
@@ -760,10 +764,38 @@ export function buildCoreTrackingViewModel(trackResponse, {
     multiView: {
       cameras: multiCameras,
     },
-    topdown: {...projectTopdown(topdown, cameraPositions, activeCameraId, trackResponse.display_estimate ?? null,
-      {currentTUs, runClockId, calibratedPositions}), display_note: cameraGraph?.display_note ?? null},
+    topdown: {...projectTopdown(topdown, cameraPositions, activeCameraId, estimate,
+      {currentTUs, runClockId, calibratedPositions}), estimate_snapshot_us: snapshotUs, display_note: cameraGraph?.display_note ?? null},
     reasons: Array.isArray(trackResponse.reasons) ? trackResponse.reasons : [],
   };
+}
+
+// A response supplies one estimate at as_of_us, with uncertainty extending to that instant.
+function estimateAtPlayback(response, currentTUs, run, runClockId) {
+  const estimate = response.display_estimate;
+  if (estimate == null) return {estimate: null, snapshotUs: null};
+  if (!Number.isSafeInteger(response.as_of_us) || response.as_of_us < 0 || currentTUs !== response.as_of_us) {
+    return {estimate: {reason: 'ESTIMATE_TIME_MISMATCH'}, snapshotUs: null};
+  }
+  const scope = response.resolved_scope;
+  const clock = run?.clock_mapping?.content_sha256;
+  const index = run?.detection_index_sha256;
+  const estimateIndex = estimate.source_index_sha256;
+  // An UNKNOWN estimate has no separate pins. Bind it by its enclosing response.
+  if (!run?.scene_id || !run.run_id || !clock || !index ||
+      scope?.scene_id !== run.scene_id || scope.run_id !== run.run_id ||
+      scope.detection_index_sha256 !== index || scope.clock_mapping_sha256 !== clock ||
+      response.resolved_time?.clock_mapping_sha256 !== clock ||
+      ((Array.isArray(estimate.est_xy) || estimateIndex != null) && estimateIndex !== index)) {
+    return {estimate: {reason: 'ESTIMATE_SOURCE_UNBOUND'}, snapshotUs: null};
+  }
+  if (typeof runClockId !== 'string' || !runClockId.trim()) {
+    return {estimate: {reason: 'RUN_CLOCK_MISSING'}, snapshotUs: null};
+  }
+  if (estimate.source_clock_id != null && estimate.source_clock_id !== runClockId) {
+    return {estimate: {reason: 'SOURCE_CLOCK_MISMATCH'}, snapshotUs: null};
+  }
+  return {estimate, snapshotUs: response.as_of_us};
 }
 
 // Projects camera display positions and the blind-interval curve (INFERRED, LOW) into the 0..100 SVG box the
@@ -771,14 +803,13 @@ export function buildCoreTrackingViewModel(trackResponse, {
 // `display_estimate` (optional response field, display only): { est_xy:[x,y] Blender m, uncertainty_m, track?, wall_segments_xy? }.
 // Missing or malformed -> est_xy / uncertainty_m = 'UNKNOWN'; never filled from Ground Truth or any renderer-side source (#605).
 export function projectTopdown(topdown, cameraPositions, activeCameraId = null, estimate = null, context = {}) {
-  const ok = estimate && typeof estimate === 'object' && !hasForbiddenKeys(estimate) && Array.isArray(estimate.est_xy) && estimate.est_xy.length === 2 && estimate.est_xy.every(Number.isFinite);
   const resolved = readEstimate(estimate, context.currentTUs, context.runClockId);
   const inferred = resolved.status === 'INFERRED';
   const est = {
     est_xy: inferred ? resolved.xy : 'UNKNOWN',
     uncertainty_m: inferred ? resolved.uncertaintyM : 'UNKNOWN',
-    estimate: ok ? estimate : null,
-    // display_estimate present but UNKNOWN: carry its reason code (raw string) for the UI; absent field -> null (older backend).
+    estimate: inferred ? estimate : null,
+    // Retain the resolved display reason when present; older backends may omit the field.
     estimate_reason: estimate == null ? null : resolved.reason,
   };
   const metric = Object.keys(context.calibratedPositions ?? {}).length > 0;
@@ -851,7 +882,7 @@ export function coreSearchTrackReducer(state, action) {
           speed: state.speed ?? 1,
           cameraGraph: action.cameraGraph ?? state.cameraGraph,
           displayPositions: action.displayPositions ?? state.displayPositions,
-          runClockId: state.activeRun?.clock_mapping?.clock_id ?? state.activeRun?.clock_id ?? null,
+          sourceRun: state.activeRun,
         }),
       };
 

@@ -14,6 +14,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 INDEX = HERE / "cross_model_sources.json"
+# Retrieval uses the snapshot containing every verified input. The index retains
+# each item's original commit, length and SHA-256 for provenance.
+FETCH_REVISION = "33d8485fa772fc98f6f9aff331ac5b2f1b5d91a8"
 METRICS = (
     "follow_pct",
     "wrong_pct_of_vis",
@@ -29,7 +32,7 @@ def read_sources(index, inputs, fetch):
         if inputs is not None:
             raw = (inputs / pin["file"]).read_bytes()
         elif fetch:
-            endpoint = f"repos/{index['repository']}/contents/{pin['path']}?ref={pin['commit']}"
+            endpoint = f"repos/{index['repository']}/contents/{pin['path']}?ref={FETCH_REVISION}"
             raw = subprocess.check_output(
                 ["gh", "api", "-H", "Accept: application/vnd.github.raw+json", endpoint]
             )

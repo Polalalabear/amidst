@@ -8,8 +8,8 @@ paths_file="${3:?provide the changed paths output file}"
 workbench=false
 product=false
 
-# A new branch or unavailable push base has no usable before-tree. Run both groups.
-if git cat-file -e "$base^{commit}" 2>/dev/null &&
+# A missing or rewritten push base cannot bound this checkout. Run both groups.
+if git merge-base --is-ancestor "$base" "$checkout" 2>/dev/null &&
    git diff --no-renames --name-only -z "$base" "$checkout" > "$paths_file"; then
   while IFS= read -r -d '' path; do
     case "$path" in

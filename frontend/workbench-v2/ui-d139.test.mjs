@@ -76,7 +76,7 @@ test('D139-3: plain wording; the four evidence states stay distinct', () => {
   assert.equal(PLAIN_STATE.MISSING, '此時段沒有畫面');
   assert.equal(plainState('whatever'), PLAIN_STATE.UNKNOWN);
   assert.equal(planHeadText('LOW'), '推測路線 · 信心低');
-  assert.match(gapNote('CAM_A'), /此時段沒有畫面/);
+  assert.match(gapNote('CAM_A'), /追蹤中斷 · 來源畫面未取得/);
   const tech = techSummary(['自動種子', {text: 'GRAPH_NOT_APPROVED'}, '自動種子', 'ASSOCIATION_IDENTITY_UNCONFIRMED']);
   assert.equal(tech, '自動種子 · GRAPH_NOT_APPROVED · ASSOCIATION_IDENTITY_UNCONFIRMED');
   for (const plain of Object.values(PLAIN)) for (const code of ['DEMO_DEFAULT', 'GRAPH_NOT_APPROVED', 'UNKNOWN', 'ACTUAL_BLENDER', 'D124', 'MISSING']) assert.ok(!plain.includes(code), `${plain} leaks ${code}`);

@@ -53,7 +53,7 @@ node --version
 ```
 
 ```bash
-# 透過 gh api 讀取指定版本
+# 透過 gh api 讀取收齊 20 份輸入的固定版本
 .venv/bin/python report/data/build_cross_model.py --fetch --check
 ```
 
@@ -62,7 +62,7 @@ node --version
 .venv/bin/python report/data/build_cross_model.py --inputs "${SOURCE_DIR:?請先設定離線來源目錄}" --check
 ```
 
-預期核對 20 份輸入及 2 個輸出。預設按索引的 path 欄在專案內取檔，包含早期版本的四份輸入。使用外部離線包時，按 file 欄命名。各來源都須通過大小與 SHA-256 核對。
+預期核對 20 份輸入及 2 個輸出。索引保留各組原始出處。舊網址與整理後的提交可能不同，查閱方式見[歷史網址對照表](index/HISTORICAL_LINKS.md)。線上核對使用建表程式的 `FETCH_REVISION`，逐件核對原始長度與 SHA-256。預設按索引的 path 欄在專案內取檔，包含早期版本的四份輸入。使用外部離線包時，按 file 欄命名。各來源都須通過大小與 SHA-256 核對。
 
 在[比較表](../report/data/cross_model_tracking.csv)找 `frozen_reference` 的 B1 列及 `full_ek_measured` 的 `calibrated-dt`、`tau=0.2` 列。28 段影片分屬 16 個情境家族，每格 0.2 秒。先加總各段計數，再除以各自分母。下表以 B1 為例。
 

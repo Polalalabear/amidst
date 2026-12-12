@@ -2,7 +2,7 @@
 
 Amidst 是一套用合成影像研究多鏡頭追蹤的系統。使用者可以用時間、地點和衣著查找畫面，從候選人物開始追蹤，再沿時間軸回看系統何時切換鏡頭、何時失去目標。
 
-[安裝與復現](docs/REPRODUCING.md) · [系統規格](docs/specs/Q1Q5_PRODUCT_SPEC.md) · [研究結果與資料](report/README.md) · [參與開發](CONTRIBUTING.md)
+[安裝與復現](docs/REPRODUCING.md) · [系統規格](docs/specs/Q1Q5_PRODUCT_SPEC.md) · [數位孿生與實地部署](docs/deployment/README.md) · [研究結果與資料](report/README.md) · [參與開發](CONTRIBUTING.md)
 
 ## 從一句查詢到跨鏡追蹤
 
@@ -52,4 +52,4 @@ uv sync --frozen --all-groups --python 3.12
 
 模型組的誤報率低了 19.96 個百分點。以 16 個情境家族配對估計，差值的 [95% 信賴區間](report/data/cross_model_evidence.json)為 −25.29 至 −3.77 個百分點。召回率與鎖定錯誤率的差值區間均涵蓋零。三項指標分別以可評分影格中目標可見的格數、全部可評分格數及可評分影格中目標不可見的格數為分母。
 
-研究報告 PDF 與原始檔規劃隨正式版本提供。發布狀態請見 [GitHub Releases](https://github.com/Polalalabear/amidst/releases)。
+研究報告與附件請見 [Amidst v1.0](https://github.com/Polalalabear/amidst/releases/tag/v1.0)。如需查閱舊文件引用的版本，請使用[歷史網址對照表](docs/index/HISTORICAL_LINKS.md)。

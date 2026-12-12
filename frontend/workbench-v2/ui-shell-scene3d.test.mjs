@@ -41,10 +41,12 @@ const asset={cameras:[{camera_id:'CAM_A',width:960,height:540,cy:270,fy:625,came
 test('mountUi at the default URL uses the new floor panel: estimate/UNKNOWN, toggle and route teardown', async t => {
   t.mock.method(globalThis,'setInterval',()=>0);t.mock.method(globalThis,'clearInterval',()=>{});
   const {doc,host}=documentFixture();
-  const run={run_id:'A4',scene_id:'S',camera_ids:['CAM_A'],camera_map:{layout:'NODE_GRAPH',display_note:'示意圖，非實際座標',cameras:[{camera_id:'CAM_A',display_position:{status:'CALIBRATED_STATIC',xy_m:[0,0]}},{camera_id:'CAM_B',display_position:{status:'CALIBRATED_STATIC',xy_m:[4,4]}}]},clock_mapping:{clock_id:'C',wall_origin:'2026-11-24T00:00:00+08:00',t0_us:0,rate:1,source_duration_us:5e6}};
-  const response={status:'TRACKING',as_of_us:5e6,output_sha256:'synthetic',single_view:[{kind:'ON_CAMERA',camera_id:'CAM_A',range_us:[0,5e6]}],sightings:[],display_estimate:{est_xy:[2,1],uncertainty_m:0.8,last_observed_us:1e6,source_clock_id:'C'}};
+  const run={run_id:'A4',scene_id:'S',detection_index_sha256:'a'.repeat(64),camera_ids:['CAM_A'],camera_map:{layout:'NODE_GRAPH',display_note:'示意圖，非實際座標',cameras:[{camera_id:'CAM_A',display_position:{status:'CALIBRATED_STATIC',xy_m:[0,0]}},{camera_id:'CAM_B',display_position:{status:'CALIBRATED_STATIC',xy_m:[4,4]}}]},clock_mapping:{clock_id:'C',content_sha256:'b'.repeat(64),wall_origin:'2026-11-24T00:00:00+08:00',t0_us:0,rate:1,source_duration_us:5e6}};
+  const response={status:'TRACKING',as_of_us:5e6,output_sha256:'synthetic',
+    resolved_scope:{run_id:run.run_id,scene_id:run.scene_id,detection_index_sha256:run.detection_index_sha256,clock_mapping_sha256:run.clock_mapping.content_sha256},
+    resolved_time:{clock_mapping_sha256:run.clock_mapping.content_sha256},single_view:[{kind:'ON_CAMERA',camera_id:'CAM_A',range_us:[0,5e6]}],sightings:[],display_estimate:{est_xy:[2,1],uncertainty_m:0.8,last_observed_us:1e6,source_clock_id:'C',source_index_sha256:run.detection_index_sha256}};
   const store=createStore(initialState({activeRun:run,bootstrap:{runs:[run]},coreTrackResponse:response,
-    coreTrackingView:buildCoreTrackingViewModel(response,{tUs:1e6,cameraGraph:run.camera_map,runClockId:'C'}),cameraGraph:run.camera_map,tUs:1e6}));
+    coreTrackingView:buildCoreTrackingViewModel(response,{tUs:5e6,cameraGraph:run.camera_map,sourceRun:run}),cameraGraph:run.camera_map,tUs:5e6}));
   let disposals=0, mounts=0; const updates=[];
   const ui=mountUi({root:doc,store,url:doc.baseURI,coreCatalog:()=>({regions:[],classes:['person'],colors:[],aliases:{},run}),
     scene3dFactory:()=>{mounts++;return {ready:Promise.resolve(),cameraAsset:()=>asset,update(m){updates.push(m);},destroy(){disposals++;}};}});
@@ -59,17 +61,19 @@ test('mountUi at the default URL uses the new floor panel: estimate/UNKNOWN, tog
     assert.equal(plan.dataset.mode,'3d');assert.equal(mounts,1);
     store.dispatch({type:'SET_T_US',tUs:0.5e6});
     assert.equal(updates.at(-1).estimate.xy,null);assert.equal(updates.at(-1).estimate.uncertaintyM,null);
-    assert.match(plan.querySelector('.ui-estimate-summary').textContent,/播放時間早於最後觀測時間/);
-    assert.doesNotMatch(plan.querySelector('.ui-estimate-summary').textContent,/ESTIMATE_IN_FUTURE/);
+    assert.match(plan.querySelector('.ui-estimate-summary').textContent,/此播放時點沒有對應的估計快照/);
+    assert.doesNotMatch(plan.querySelector('.ui-estimate-summary').textContent,/ESTIMATE_TIME_MISMATCH/);
     assert.match(plan.querySelector('.ui-scene3d-hud').textContent,/估計位置：UNKNOWN/);
     plan.querySelector('[data-mode="2d"]').click();
     assert.equal(plan.querySelectorAll('.ui-estimate-point').length,0);assert.equal(plan.querySelectorAll('.ui-estimate-range').length,0);
-    store.dispatch({type:'SET_T_US',tUs:1e6});
+    store.dispatch({type:'SET_T_US',tUs:5e6});
     assert.equal(plan.querySelectorAll('.ui-estimate-point').length,1);
+    assert.match(plan.textContent,/估計快照（來源 5 s）/);
     ui.go('case1');assert.equal(disposals,1);ui.go('case2');
     assert.equal(host.querySelector('#ui-floorplan').dataset.mode,'2d');
     const unknown={...response,status:'NO_SIGHTING',single_view:[],output_sha256:'unknown',display_estimate:{est_xy:'UNKNOWN',uncertainty_m:'UNKNOWN',reason:'NO_PROJECTABLE_SELECTED_OBSERVATION'}};
     store.dispatch({type:'SET_CORE_TRACK_RESPONSE',response:unknown,displayPositions:{CAM_A:[0,0]}});
+    store.dispatch({type:'SET_T_US',tUs:5e6});
     const next=host.querySelector('#ui-floorplan');assert.equal(next.querySelectorAll('.ui-estimate-point').length,0);
     assert.equal(next.querySelectorAll('.ui-estimate-range').length,0);
     assert.match(next.textContent,/目前沒有觀測紀錄/);assert.match(next.textContent,/目前時間點之前沒有被選中的觀測/);
@@ -98,4 +102,43 @@ test('B-05: the entire #ui-floorplan is hidden without usable camera positions, 
     store.dispatch({type:'SET_T_US',tUs:2e6});assert.equal(plan.hidden,true);
     assert.equal(mounts,0);
   } finally {ui.destroy();}
+});
+
+test('GAP title reports tracking only and the frame note follows source loss and recovery', async t => {
+  t.mock.method(globalThis, 'setInterval', () => 0);
+  t.mock.method(globalThis, 'clearInterval', () => {});
+  const previous = globalThis.Image;
+  globalThis.Image = class { set src(value) { this.onload(); } };
+  t.after(() => { if (previous === undefined) delete globalThis.Image; else globalThis.Image = previous; });
+  const {doc, host} = documentFixture();
+  const run = {run_id: 'A4', scene_id: 'S', camera_ids: ['CAM_W1'], camera_map: {cameras: []},
+    clock_mapping: {clock_id: 'C', t0_us: 0, rate: 1, source_duration_us: 5e6}};
+  const response = {status: 'TRACKING', as_of_us: 5e6, output_sha256: 'synthetic', sightings: [],
+    single_view: [{kind: 'ON_CAMERA', camera_id: 'CAM_W1', range_us: [0, 2e6]},
+      {kind: 'GAP', camera_id: null, range_us: [2e6, 5e6]}]};
+  const store = createStore(initialState({activeRun: run, bootstrap: {runs: [run]}, coreTrackResponse: response,
+    coreTrackingView: buildCoreTrackingViewModel(response, {tUs: 2e6, cameraGraph: run.camera_map, sourceRun: run}),
+    cameraGraph: run.camera_map, tUs: 2e6}));
+  const ui = mountUi({root: doc, store, url: doc.baseURI,
+    coreCatalog: () => ({regions: [], classes: ['person'], colors: [], aliases: {}, run}),
+    mediaResolver: async ({currentTUs}) => currentTUs === 3e6 ? '/api/controlled_scene_media?token=' + 'a'.repeat(43) : null});
+  try {
+    ui.go('case2');
+    for (const tUs of [2e6, 3e6, 4e6, 3e6]) {
+      store.dispatch({type: 'SET_T_US', tUs});
+      await new Promise(resolve => setImmediate(resolve));
+      const title = host.querySelector('.ui-track-title');
+      assert.equal(title.textContent, '目標 · 追蹤中斷');
+      assert.equal(title.title, title.textContent);
+      const missing = tUs !== 3e6;
+      const live = host.querySelector('.ui-live-note'), empty = host.querySelector('.ui-stage-empty');
+      assert.equal(live.hidden, missing);
+      assert.equal(empty.hidden, !missing);
+      assert.equal(host.querySelector('.ui-stage-img').hidden, missing);
+      if (missing) assert.match(empty.textContent, /來源畫面未取得/);
+      else assert.match(live.textContent, /持續播放 走廊（門廳端） 鏡頭/);
+    }
+    store.dispatch({type: 'SET_T_US', tUs: 1e6});
+    assert.equal(host.querySelector('.ui-track-title').textContent, '目標 · 已鎖定');
+  } finally { ui.destroy(); }
 });

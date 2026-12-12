@@ -57,3 +57,22 @@ def test_offline_read_rejects_paths_outside_the_project():
     index["sources"]["colab160"]["path"] = "../other-project.json"
     with pytest.raises(ValueError, match="invalid project source path"):
         model.read_sources(index, None, False)
+
+
+def test_fetch_uses_the_same_revision_for_all_pinned_inputs(monkeypatch):
+    index = json.loads(model.INDEX.read_text(encoding="utf-8"))
+    calls = []
+
+    def offline_response(command):
+        endpoint = command[-1]
+        assert command[:-1] == ["gh", "api", "-H", "Accept: application/vnd.github.raw+json"]
+        source = endpoint.removeprefix(f"repos/{index['repository']}/contents/")
+        assert source != endpoint
+        path, revision = source.split("?ref=")
+        assert revision == model.FETCH_REVISION
+        calls.append(path)
+        return (model.HERE.parents[1] / path).read_bytes()
+
+    monkeypatch.setattr(model.subprocess, "check_output", offline_response)
+    assert model.read_sources(index, None, True) == model.read_sources(index, None, False)
+    assert sorted(calls) == sorted(p["path"] for p in index["sources"].values())

@@ -30,7 +30,8 @@ export const PLAIN = Object.freeze({
 });
 // Readable camera name from the shared table (place-names.mjs); cameras without a sourced name keep the short code.
 export const cameraName = id => { const n = readableCamera(id); return n && n !== id ? n : String(id ?? '').replace(/^CAM_/, ''); };
-export const gapNote = last => `此時段沒有畫面（目標在盲區${last ? `，上一個鏡頭 ${cameraName(last)}` : ''}）`;
+export const GAP_TEXT = '追蹤中斷';
+export const gapNote = last => `${GAP_TEXT} · 來源畫面未取得${last ? `（上一個鏡頭 ${cameraName(last)}）` : ''}`;
 export const lostNote = last => last ? `目標已跟丟 · 最後出現在 ${cameraName(last)} 鏡頭` : '目標尚未出現 · 此時段沒有畫面';
 export const pendingNote = '目標尚未出現 · 此時段沒有畫面';
 export const planHeadText = confidence => `推測路線 · 信心${confidenceText(confidence)}`;
@@ -49,7 +50,7 @@ export function techSummary(tags) {
   return out.join(' · ');
 }
 
-// D146: the stage keeps playing the live picture of one camera while the target is out of view.
-export const gapLiveNote = cam => `目標暫時不在畫面中，持續播放 ${cameraName(cam)} 鏡頭`;
+// D146: keep playing the previous camera when the tracker has no current selected observation.
+export const gapLiveNote = cam => `${GAP_TEXT}，持續播放 ${cameraName(cam)} 鏡頭`;
 export const lostLiveNote = cam => `目標已跟丟，持續播放 ${cameraName(cam)} 鏡頭`;
 export const pendingLiveNote = '目標尚未出現';
