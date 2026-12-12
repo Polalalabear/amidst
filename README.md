@@ -2,7 +2,7 @@
 
 Amidst 是一套用合成影像研究多鏡頭追蹤的系統。使用者可以用時間、地點和衣著查找畫面，從候選人物開始追蹤，再沿時間軸回看系統何時切換鏡頭、何時失去目標。
 
-[安裝與復現](docs/REPRODUCING.md) · [系統規格](docs/specs/Q1Q5_PRODUCT_SPEC.md) · [研究結果與資料](report/README.md) · [參與開發](CONTRIBUTING.md)
+[安裝與復現](docs/REPRODUCING.md) · [系統規格](docs/specs/Q1Q5_PRODUCT_SPEC.md) · [數位孿生與實地部署](docs/deployment/README.md) · [研究結果與資料](report/README.md) · [參與開發](CONTRIBUTING.md)
 
 ## 從一句查詢到跨鏡追蹤
 
