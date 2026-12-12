@@ -256,7 +256,7 @@ def test_verify_clean_clone_diff_check() -> None:
 
 
 def test_verify_clean_clone_architecture_guard() -> None:
-    arch_res = check_architecture(REPO_ROOT, base=os.environ.get("AMIDST_ARCHITECTURE_BASE", "46835218c600d99b8c973e52f62e8dd95e79ff15"))
+    arch_res = check_architecture(REPO_ROOT, base=os.environ.get("AMIDST_ARCHITECTURE_BASE", "f4b570e20160a6671459cbc81b5e0f369529983f"))
     assert arch_res["status"] == "PASS"
     assert arch_res["returncode"] == 0
 
@@ -264,13 +264,13 @@ def test_verify_clean_clone_architecture_guard() -> None:
 def test_verify_clean_clone_quick_skip_tests() -> None:
     receipt = run_clean_clone_verification(
         repo=REPO_ROOT,
-        base=os.environ.get("AMIDST_ARCHITECTURE_BASE", "46835218c600d99b8c973e52f62e8dd95e79ff15"),
+        base=os.environ.get("AMIDST_ARCHITECTURE_BASE", "f4b570e20160a6671459cbc81b5e0f369529983f"),
         quick=True,
         skip_tests=True,
         min_free_gib=0.001,
     )
     assert receipt["repo"] == str(REPO_ROOT)
-    assert receipt["base"] == os.environ.get("AMIDST_ARCHITECTURE_BASE", "46835218c600d99b8c973e52f62e8dd95e79ff15")
+    assert receipt["base"] == os.environ.get("AMIDST_ARCHITECTURE_BASE", "f4b570e20160a6671459cbc81b5e0f369529983f")
     assert receipt["quick"] is True
     assert receipt["skip_tests"] is True
     assert "environment" in receipt["checks"]
