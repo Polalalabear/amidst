@@ -1,4 +1,4 @@
-"""Image adjudication for live mode (docs/design/LIVE_MODE_LLM_DECISION_V1.md, sections 0A.4 and 0D).
+"""Image adjudication for live mode (docs/live-mode/LIVE_MODE_LLM_DECISION_V1.md, sections 0A.4 and 0D).
 
 When the rule tracker must disambiguate or has lost the target, the advisor uses candidates matching the session's
 selected target color. One camera frame with numbered boxes and a reference crop (the target at first lock) go to a

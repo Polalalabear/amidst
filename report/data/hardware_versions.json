@@ -10,7 +10,7 @@
     "resolution": "320×180",
     "rate": "5 Hz（tick 200 ms）",
     "cameras": 8,
-    "source": "docs/operations/e3-corpus/README.md:7"
+    "source": "docs/evaluation/e3-corpus/README.md:7"
   },
   "scorer": {
     "file": "src/amidst/evaluation/e3_scoring.py",
@@ -54,7 +54,7 @@
       "models": [
         "Laya Vega 預設 0.8B reader nandakishorm/vega-U（vegaml[vision]==0.20.1）"
       ],
-      "source": "docs/operations/e8-visual-patrol/README.md:6",
+      "source": "docs/evaluation/e8-visual-patrol/README.md:6",
       "hardware": "NVIDIA L4（Colab，同程序 RT-DETR＋Vega）",
       "notebook": "2026-11-29-vega-r2",
       "inference_commit": "7ffa2c2b89277afde17937468d9f0c5cd2f81aa9",

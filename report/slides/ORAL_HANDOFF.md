@@ -4,7 +4,7 @@
 
 目前採用 v19，共 21 頁主線及 38 頁附錄與目錄（2026-12-09 新增附錄五「模型、硬體與校準」A24–A29）。若你已另存新版，以你最後驗收的完整資料夾為準。先寫下版本、日期與資料夾名稱，讓下一位接得上。
 
-[完整手冊與大綱](https://github.com/Polalalabear/amidst/blob/main/docs/operations/ORAL_PRESENTATION.md) · [公開來源](https://github.com/Polalalabear/amidst/tree/main/report/slides/oral) · [下載公開 ZIP](https://github.com/Polalalabear/amidst/raw/refs/heads/main/report/slides/Amidst-oral-v19.zip)
+[完整手冊與大綱](https://github.com/Polalalabear/amidst/blob/main/report/slides/ORAL_PRESENTATION.md) · [公開來源](https://github.com/Polalalabear/amidst/tree/main/report/slides/oral) · [下載公開 ZIP](https://github.com/Polalalabear/amidst/raw/refs/heads/main/report/slides/Amidst-oral-v19.zip)
 
 ## 先找對那一份
 
@@ -42,7 +42,7 @@
 請接手 Amidst 口試簡報。基準版本與資料夾是［填入］。
 這次要改［頁碼＋標題或原句］，希望聽眾理解［目的］。
 允許改［投影／版面／提供口述建議］。其他頁與原版保留。
-先讀 docs/operations/ORAL_PRESENTATION.md 和 docs/operations/ORAL_HANDOFF.md。
+先讀 report/slides/ORAL_PRESENTATION.md 和 report/slides/ORAL_HANDOFF.md。
 沒有儲存庫時，請依我附的手冊和公開播放包工作。
 先確認能否讀寫檔案。若只能提供文字，逐頁列出原句、替換句、理由及我該貼到哪裡。
 能改檔時另存完整副本，同步播放、列印及必要連結，不覆寫基準版本。

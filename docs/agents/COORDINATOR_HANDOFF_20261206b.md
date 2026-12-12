@@ -1,6 +1,6 @@
 # 協調者交接（2026-12-06b）
 
-接手的協調對話全程用**繁體中文**回覆（D255）。本文件取代 [COORDINATOR_HANDOFF_20261206.md](COORDINATOR_HANDOFF_20261206.md)，成為最新快照。決策與工作清單仍以 [#93](https://github.com/Polalalabear/amidst/issues/93) 為準，下一個決策編號是 **D522**。
+接手的協調對話全程用**繁體中文**回覆（D255）。本文件取代 [COORDINATOR_HANDOFF_20261206.md](../history/coordinator-handoffs/COORDINATOR_HANDOFF_20261206.md)，成為最新快照。決策與工作清單仍以 [#93](https://github.com/Polalalabear/amidst/issues/93) 為準，下一個決策編號是 **D522**。
 
 ## 0. 現況快照（2026-12-06 約 10:40）
 

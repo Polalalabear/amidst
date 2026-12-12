@@ -1,6 +1,6 @@
 """Agent decision WP3: JSONL recording writer and offline REPLAY provider.
 
-Design: docs/design/AGENT_DECISION_V1.md (§3.3, §6.1, §7 WP3).
+Design: docs/live-mode/AGENT_DECISION_V1.md (§3.3, §6.1, §7 WP3).
 Canonical JSON follows agent_decision.canonical() (sort_keys=True, compact separators,
 ensure_ascii=True). Replay looks up responses by order-independent request_sha256 and
 never touches the network or charges live budget caps.

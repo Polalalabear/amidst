@@ -1,6 +1,6 @@
 # T3｜Vega-U DT 退化診斷資料清單
 
-讀法與重現命令見 [T3 手冊](../../../../docs/operations/TRACKER_VEGA_DT_DIAGNOSIS_20261205.md)。T3 讀取凍結輸入與既有模型回答，重播費用 USD 0。
+讀法與重現命令見 [T3 手冊](../../../../docs/evaluation/TRACKER_VEGA_DT_DIAGNOSIS_20261205.md)。T3 讀取凍結輸入與既有模型回答，重播費用 USD 0。
 
 ## 來源提交及輸出
 
@@ -13,7 +13,7 @@
 | OpenAI DT 追蹤模組 `tracker_dt_softprior_pilot.py` | `3c7c5d19bdb1851d87f58bbabb615a1c03c51224` | OpenAI DT 固定摘要的 `inputs_sha256` |
 | 本次可重建輸出 `summary.json` | `e83f3028031e6189fd3efe7cafbd62e8446805bc` | `37f2b67a602b3e141e0c443eef3ccbdda1ed9a207192714bdfe09327aec398e9` |
 
-上列五個輸入檔按[手冊的相對路徑](../../../../docs/operations/TRACKER_VEGA_DT_DIAGNOSIS_20261205.md#重現)備妥，再用 `--pins` 指定目錄。兩案固定程式、鏡頭圖與評分端雜湊都寫在來源摘要或本次 `summary.json`。逐段輸出在記錄後驗前逐列重播，評分端另行打開 GT 並對齊 tick。
+上列五個輸入檔按[手冊的相對路徑](../../../../docs/evaluation/TRACKER_VEGA_DT_DIAGNOSIS_20261205.md#重現)備妥，再用 `--pins` 指定目錄。兩案固定程式、鏡頭圖與評分端雜湊都寫在來源摘要或本次 `summary.json`。逐段輸出在記錄後驗前逐列重播，評分端另行打開 GT 並對齊 tick。
 
 ## LOCAL 輸入
 

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "q-core.agent-decision-params.v1",
   "title": "q-core Agent decision parameter set v1",
-  "description": "Layered call caps for the Agent decision (D165/D166, design docs/design/AGENT_DECISION_V1.md §2.3). Validator: src/amidst/q1q5/agent_decision.py validate_params. The FORMAL group and the EXPLORATORY group are separate files and must never be reported together. budget_usd is enforced only when price_table (with date and source) is present; until then the call and token caps are the hard limits. A stage with approved=false cannot make live calls.",
+  "description": "Layered call caps for the Agent decision (D165/D166, design docs/live-mode/AGENT_DECISION_V1.md §2.3). Validator: src/amidst/q1q5/agent_decision.py validate_params. The FORMAL group and the EXPLORATORY group are separate files and must never be reported together. budget_usd is enforced only when price_table (with date and source) is present; until then the call and token caps are the hard limits. A stage with approved=false cannot make live calls.",
   "status": "V1",
   "$defs": {
     "positive_int": {"type": "integer", "minimum": 1},

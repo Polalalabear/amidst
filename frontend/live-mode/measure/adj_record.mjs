@@ -1,4 +1,4 @@
-// Adjudication question harvest (docs/design/LIVE_MODE_LLM_DECISION_V1.md): like t1_record.mjs, and additionally keeps a
+// Adjudication question harvest (docs/live-mode/LIVE_MODE_LLM_DECISION_V1.md): like t1_record.mjs, and additionally keeps a
 // 960x540 capture of every enabled camera for the ticks where a decision could be needed (>= 2 red detections in one
 // camera) and for the first lock (reference crop). The tracker is unchanged; the extra captures are not sent to the backend.
 // node measure/adj_record.mjs <label> "<operator query>" <seconds>

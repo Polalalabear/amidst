@@ -189,11 +189,11 @@ GT／visibility／depth 只在評分端（gt_scoring_r004.py 等評估腳本）�
 
 | 文件 | 內容 |
 | --- | --- |
-| [`LIVE_MODE_AB_V1.md`](LIVE_MODE_AB_V1.md)（v2.1） | A/B 雙畫面、角色、腳本人物、不碰撞、B 選目標、A↔B 協定與 GT 隔離、評分、子 issue |
-| [`LIVE_MODE_RELOCK_V1.md`](LIVE_MODE_RELOCK_V1.md)（v1） | 重新取得（relock）R1 分段門檻契約 |
-| [`LIVE_MODE_GAME_DESIGN_V2.md`](../design/LIVE_MODE_GAME_DESIGN_V2.md)、[`LIVE_MODE_LLM_DECISION_V1.md`](../design/LIVE_MODE_LLM_DECISION_V1.md) | 遊戲設計、LLM 決策設計 |
-| [`LIVE_HARDSET_V1.md`](../evaluation/live-validation/README.md)、`LIVE_HARDSET_COMPARE_V1.md`（已刪，見[清理帳本 §8](../index/CLEANUP_LEDGER.md)） | 難題集事件／答案表、規則 vs LLM 比較工具 |
-| `LIVE_MODE_SPIKE_20261115.md`（已刪，見[清理帳本 §8](../index/CLEANUP_LEDGER.md)）、[`LIVE_AB_HANDOFF_20261118.md`](../operations/LIVE_AB_HANDOFF_20261118.md)、[`LIVE_MODE_LLM_TOGGLE_20261117.md`](../operations/LIVE_MODE_LLM_TOGGLE_20261117.md) | spike 報告、A/B 交接、LLM 開關操作 |
+| [`LIVE_MODE_AB_V1.md`](../live-mode/LIVE_MODE_AB_V1.md)（v2.1） | A/B 雙畫面、角色、腳本人物、不碰撞、B 選目標、A↔B 協定與 GT 隔離、評分、子 issue |
+| [`LIVE_MODE_RELOCK_V1.md`](../live-mode/LIVE_MODE_RELOCK_V1.md)（v1） | 重新取得（relock）R1 分段門檻契約 |
+| [`LIVE_MODE_GAME_DESIGN_V2.md`](../live-mode/LIVE_MODE_GAME_DESIGN_V2.md)、[`LIVE_MODE_LLM_DECISION_V1.md`](../live-mode/LIVE_MODE_LLM_DECISION_V1.md) | 遊戲設計、LLM 決策設計 |
+| [`LIVE_HARDSET_V1.md`](../live-mode/validation/README.md)、`LIVE_HARDSET_COMPARE_V1.md`（已刪，見[清理帳本 §8](../index/CLEANUP_LEDGER.md)） | 難題集事件／答案表、規則 vs LLM 比較工具 |
+| `LIVE_MODE_SPIKE_20261115.md`（已刪，見[清理帳本 §8](../index/CLEANUP_LEDGER.md)）、[`LIVE_AB_HANDOFF_20261118.md`](../live-mode/LIVE_AB_HANDOFF_20261118.md)、[`LIVE_MODE_LLM_TOGGLE_20261117.md`](../live-mode/LIVE_MODE_LLM_TOGGLE_20261117.md) | spike 報告、A/B 交接、LLM 開關操作 |
 
 **目的與範圍。**D210 第 3 項：和工作台分開的即時展示，畫面一操作人物、畫面二是系統端；**系統端不得收到操作者的人物 ID 或座標**（要有測試）。D276：這個模式只用來展示即時追蹤。D304：LIVE 也是評估 LLM 價值的場景（製造難題、錄影重播比較）。正式版預計上雲，本機只是展示（D210）。
 

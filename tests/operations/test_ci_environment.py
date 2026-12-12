@@ -175,7 +175,7 @@ def test_doc_advisory_leaves_unrelated_pr_and_invalid_base_nonblocking(history):
     ("src/amidst/evaluation/tracker_runtime.py", "研究證據與交付", "ORAL_PRESENTATION.md"),
     ("scripts/evaluation/tracker_runtime.py", "研究證據與交付", "ORAL_PRESENTATION.md"),
     ("tests/evaluation/test_tracker_runtime.py", "研究證據與交付", "ORAL_PRESENTATION.md"),
-    ("docs/operations/ORAL_PRESENTATION.md", "研究證據與交付", "Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md"),
+    ("report/slides/ORAL_PRESENTATION.md", "研究證據與交付", "Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md"),
     ("docs/engineering/Q1Q5_FOLLOW_UP.md", "儲存庫索引與導覽", "Q1Q5_FOLLOW_UP.md"),
     (".github/pull_request_template.md", "儲存庫索引與導覽", "Q1Q5_FOLLOW_UP.md"),
     ("tests/q1q5/test_cross_platform_scripts.py", "CI 與環境重現", "docs/engineering/README.md"),

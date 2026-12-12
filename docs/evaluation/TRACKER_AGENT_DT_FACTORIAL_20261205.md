@@ -78,7 +78,7 @@
 
 #937 的實測樣本與 T2 固定表重疊 **140/1,375** 對，其中 **106** 對在 T2 的 N5 時序段內到達。覆蓋原 N5 快取支援範圍還差 **889** 對，覆蓋全部固定詢問則還差 **1235** 對。全量補跑由 #950 另行追蹤。
 
-[N5 實測紀錄](../evaluation/TRACKER_N5_CLOUD_20261201.md) · [#937 Proposal B 實測](https://github.com/Polalalabear/amidst/pull/937) · [#940 Integrated v2](https://github.com/Polalalabear/amidst/pull/940) · [#950 全量補跑](https://github.com/Polalalabear/amidst/issues/950)
+[N5 實測紀錄](TRACKER_N5_CLOUD_20261201.md) · [#937 Proposal B 實測](https://github.com/Polalalabear/amidst/pull/937) · [#940 Integrated v2](https://github.com/Polalalabear/amidst/pull/940) · [#950 全量補跑](https://github.com/Polalalabear/amidst/issues/950)
 
 ## 方法
 

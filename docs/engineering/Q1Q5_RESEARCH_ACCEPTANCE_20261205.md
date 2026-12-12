@@ -2,7 +2,7 @@
 
 2026-12-05 整合快照。從 [#93 任務板](https://github.com/Polalalabear/amidst/issues/93) 與 main `ecf6caf1`（#908）核對。研究、部署與正式驗收各有自己的證據。此處串接來源與目前的驗收缺口，後續狀態以各 issue、PR 與權威 pin 為準。
 
-口試維護者請改用 [口試簡報手冊（v19）](../operations/ORAL_PRESENTATION.md) 與 [口試交接](../operations/ORAL_HANDOFF.md)（取代舊 12 分鐘逐頁修訂稿）。
+口試維護者請改用 [口試簡報手冊（v19）](../../report/slides/ORAL_PRESENTATION.md) 與 [口試交接](../../report/slides/ORAL_HANDOFF.md)（取代舊 12 分鐘逐頁修訂稿）。
 
 接續修正、研究複核或正式驗收時，開啟 [Q1–Q5 驗收後續交接](Q1Q5_FOLLOW_UP.md)，按責任、前置決策與收據接工。 [12 月 6 日正式 8785 啟用與冒煙](https://github.com/Polalalabear/amidst/issues/998#issuecomment-7452892399)
 
@@ -17,11 +17,11 @@
 | 產品、LIVE 與 Demo（4） | #919 提交時間軸定位修正，#931 的 LIVE `target_color` 獨立模組 41 個聚焦案例通過，紅衣逐 tick 相同，8791 服務尚未接線。#961 交 Q1–Q3 離線題組、回放與部分時窗修正及人工計時工具。D522 已將 #963 與 #919 的受驗組合啟用於正式 8785。真人節時、首正順位及漏查待計時與盲標，真實場域本輪不做。 | [#919](https://github.com/Polalalabear/amidst/pull/919) · [#931](https://github.com/Polalalabear/amidst/pull/931) · [#961](https://github.com/Polalalabear/amidst/pull/961) · [#963](https://github.com/Polalalabear/amidst/pull/963) |
 | 架構、盤點、文件與 CI（5） | 固定 main 盤點列齊 2,945 個路徑，查驗層級見既有 CSV。#974 交 CI 受測版本、E6／E8 離線診斷與 #984 文件摘要提示。#976 交產物隔離、Git 狀態探針和共同帳本回歸，原子保留設計待審。#983 交常設接工頁及 PR 模板。#977 仍有 13 項待複核，本輪零刪移。 | [#921](https://github.com/Polalalabear/amidst/pull/921) · [#944](https://github.com/Polalalabear/amidst/pull/944) · [#954](https://github.com/Polalalabear/amidst/pull/954) · [#974](https://github.com/Polalalabear/amidst/pull/974) · [#976](https://github.com/Polalalabear/amidst/pull/976) |
 
-做簡報先使用[口試簡報手冊](../operations/ORAL_PRESENTATION.md)。驗收或維護從[盤點的未結案順序](REPOSITORY_AUDIT_20261205.md#未結案項目的優先順序)查原 owner 與現有 PR。 [#983 接工與文件同步](https://github.com/Polalalabear/amidst/issues/983) · [#984 非阻斷提示](https://github.com/Polalalabear/amidst/issues/984) · [#977 清理複核](https://github.com/Polalalabear/amidst/issues/977)
+做簡報先使用[口試簡報手冊](../../report/slides/ORAL_PRESENTATION.md)。驗收或維護從[盤點的未結案順序](REPOSITORY_AUDIT_20261205.md#未結案項目的優先順序)查原 owner 與現有 PR。 [#983 接工與文件同步](https://github.com/Polalalabear/amidst/issues/983) · [#984 非阻斷提示](https://github.com/Polalalabear/amidst/issues/984) · [#977 清理複核](https://github.com/Polalalabear/amidst/issues/977)
 
 [主線整合與工單結案順序](Q1Q5_FOLLOW_UP.md)另列。量測解碼、區域首播及 Q4 回件的合成案例見[盤點續記](REPOSITORY_AUDIT_20261205.md)。三案均未重算下表研究結果。
 
-研究三的四格共同使用 N3-L 和本機 Re-ID。口試時分開說明 Agent 與 DT，Qwen 的兩種配對區間見[口試交接](../operations/ORAL_HANDOFF.md)。評分輸入、分母及凍結結果未變。
+研究三的四格共同使用 N3-L 和本機 Re-ID。口試時分開說明 Agent 與 DT，Qwen 的兩種配對區間見[口試交接](../../report/slides/ORAL_HANDOFF.md)。評分輸入、分母及凍結結果未變。
 
 ## 六項驗收
 
@@ -31,10 +31,10 @@
 | 2. 原始 Q1–Q5 | [逐題證據](../evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md#原始-q1q5-功能證據) · [第一版驗收計畫](../agents/Q1Q5_BASELINE_ACCEPTANCE_PLAN.md) | 舊規則 API 的 Q1 4/4、Q2 種子 3/3 及 Q3 原預期 14/20 有獨立分母。Q4 的 W1 單格結果、#826／#828 的紅衣回查和 Q5 事件證據各自對應。新版端到端題組、操作效益和 D79 正式窗仍須補齊。 |
 | 3. Agent × DT | [固定時序 2×2 #957](https://github.com/Polalalabear/amidst/pull/957) · [資料與圖](https://github.com/Polalalabear/amidst/tree/35fbc9169f83d3057f5eb3f720287d9cc6fa9373/report/tracker/data/agent-dt-factorial) | 固定追蹤器、OSNet-AIN、候選和 OpenAI N5 到達。τ＝0.2 雙開 76.44% 跟對／10.05% 全片錯鎖，τ＝0.5 為 68.48%／7.06%。兩項指標的交互作用區間均涵蓋零。[#965](https://github.com/Polalalabear/amidst/blob/14d88b3b68d8f74e36eb168513e257f1fba20ebe/docs/operations/TRACKER_COVERAGE_CEILING_20261205.md) 另拆 #951 校準＋DT 的 1,277 個未跟對格，其中 917 格已有正確觀測。 |
 | 4. 模型選擇 | [模型與同批比較](../evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md#模型輸入與時序) · [#951 真實 OpenAI](https://github.com/Polalalabear/amidst/pull/951) · [#956 Vega 退化](https://github.com/Polalalabear/amidst/pull/956) | 型號、硬體、題型、回覆覆蓋與延遲先對齊。單格、兩兩比對、巡檢和整段追蹤各有分母。工程上保持核定 B1，研究組須完成同條件對照與未見場景，既有 Qwen 歷史與新結果分開。 |
-| 5. 換鏡與重新取得 | [#958 錨點評分](https://github.com/Polalalabear/amidst/pull/958) · [D79 決策窗](../evaluation/Q5_DECISION_WINDOW_D79.md) · [#826](https://github.com/Polalalabear/amidst/pull/826) | #958 的 32 個換鏡及 53 個重新取得屬 E3/E6 探索性觀察窗，包含正確鏡頭、相符切鏡、多切與重取得。[#966](https://github.com/Polalalabear/amidst/blob/f191d7351019f817ba0af2c96310dd83dcf781d4/docs/operations/TRACKER_Q5_SEED_AND_OPENAI_20261205.md) 的 OpenAI 校準＋DT 為 32/53 重取得與 8/32 相符換鏡，B1 為 24/53、11/32。 [#968](https://github.com/Polalalabear/amidst/blob/7eb45b37ffbfd1863a90b3ad7d12bff2a1f00e5b/docs/operations/TRACKER_Q5_DISPLAY_CONFIRMATION_20261205.md) 九個顯示確認組均未過五項事前判準。r004 正式 D79 與 LIVE A/B 各需收據。 |
+| 5. 換鏡與重新取得 | [#958 錨點評分](https://github.com/Polalalabear/amidst/pull/958) · [D79 決策窗](../evaluation/Q5_DECISION_WINDOW_D79.md) · [#826](https://github.com/Polalalabear/amidst/pull/826) | #958 的 32 個換鏡及 53 個重新取得屬 E3/E6 探索性觀察窗，包含正確鏡頭、相符切鏡、多切與重取得。[#966](https://github.com/Polalalabear/amidst/blob/f191d7351019f817ba0af2c96310dd83dcf781d4/docs/evaluation/TRACKER_Q5_SEED_AND_OPENAI_20261205.md) 的 OpenAI 校準＋DT 為 32/53 重取得與 8/32 相符換鏡，B1 為 24/53、11/32。 [#968](https://github.com/Polalalabear/amidst/blob/7eb45b37ffbfd1863a90b3ad7d12bff2a1f00e5b/docs/evaluation/TRACKER_Q5_DISPLAY_CONFIRMATION_20261205.md) 九個顯示確認組均未過五項事前判準。r004 正式 D79 與 LIVE A/B 各需收據。 |
 | 6. 重現 | [重現次序](#重現次序) · [#954 索引](https://github.com/Polalalabear/amidst/pull/954) · [E8 獨立核對](../operations/E8_R1_INDEPENDENT_20261129.md) | 請求輸入、凍結回覆、時鐘、baseline 輸出、評分版與 manifest 各有來源。CI 的 clean-clone 重現與本機完整影像、活服務、模型再呼叫是不同驗收。D448 清理後的歷史缺檔按原頁紀錄查回。 |
 
-**12 月 6 日追蹤診斷補充。** 固定 #951 的 OpenAI 校準＋DT 組中，#965 原有的 917 個「已有正確觀測但未跟對」格，依第一個可驗的決策差異分成顯示門檻 480、觀測排名 375、勝出觀測內選錯成員 62。#989 另把診斷的完整追溯檔 SHA 納入交接核對。原凍結結果、1,277 格分母及盲區誤鎖分開引用，候選修法仍需獨立驗證。 [#989 診斷](https://github.com/Polalalabear/amidst/blob/dda3c8f328514338691aa59dd971dc8f92695975/docs/operations/TRACKER_DECISION_DIAGNOSIS_989.md) · [固定聚合收據](https://github.com/Polalalabear/amidst/blob/dda3c8f328514338691aa59dd971dc8f92695975/report/tracker/data/decision-diagnosis-989/summary.json)
+**12 月 6 日追蹤診斷補充。** 固定 #951 的 OpenAI 校準＋DT 組中，#965 原有的 917 個「已有正確觀測但未跟對」格，依第一個可驗的決策差異分成顯示門檻 480、觀測排名 375、勝出觀測內選錯成員 62。#989 另把診斷的完整追溯檔 SHA 納入交接核對。原凍結結果、1,277 格分母及盲區誤鎖分開引用，候選修法仍需獨立驗證。 [#989 診斷](https://github.com/Polalalabear/amidst/blob/dda3c8f328514338691aa59dd971dc8f92695975/docs/evaluation/TRACKER_DECISION_DIAGNOSIS_989.md) · [固定聚合收據](https://github.com/Polalalabear/amidst/blob/dda3c8f328514338691aa59dd971dc8f92695975/report/tracker/data/decision-diagnosis-989/summary.json)
 
 ## 本輪分支與入口
 

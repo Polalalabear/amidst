@@ -986,3 +986,57 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 | --- | --- | --- |
 | `docs/engineering/CLAUDE_SLIDES_START_HERE.md` | `32dfbcc0` | 被口試簡報 v19 取代（D529） |
 | `docs/engineering/ORAL_DEFENSE_REVISION_20261205.md` | `facef3ea` | 被口試簡報 v19 取代（D529） |
+
+## 11. 2026-12-12 文件歸位（#889 第三批）
+
+依[文件新增與修改處理清單](DOC_PLACEMENT_RULES.md)集中同主題文件：研究紀錄從 `docs/operations/` 收進 `docs/evaluation/`，即時模式集中到 `docs/live-mode/`，口試簡報手冊放進 `report/slides/`，舊交接移到 `docs/history/coordinator-handoffs/`。全部用 `git mv`，引用同步改寫；凍結檔案（SHA-256 被其他檔案記錄者，含 `data/`、`configs/` 與程式碼）位元組不變。Phase 1 文件被 `data/finalization/` provenance、`configs/benchmarks/protocol_v1.json` 與程式碼引用，整組留在原路徑，入口集中在 [`docs/history/phase1/README.md`](../history/phase1/README.md)。`docs/engineering/data/repository_audit_coverage.csv` 是 2026-12-05 盤點快照，保留當時路徑。
+
+| 舊路徑 | 新路徑 |
+| --- | --- |
+| `docs/agents/COORDINATOR_HANDOFF_20261202b.md` | `docs/history/coordinator-handoffs/COORDINATOR_HANDOFF_20261202b.md` |
+| `docs/agents/COORDINATOR_HANDOFF_20261206.md` | `docs/history/coordinator-handoffs/COORDINATOR_HANDOFF_20261206.md` |
+| `docs/design/LIVE_MODE_GAME_DESIGN_V2.md` | `docs/live-mode/LIVE_MODE_GAME_DESIGN_V2.md` |
+| `docs/design/LIVE_MODE_LLM_DECISION_V1.md` | `docs/live-mode/LIVE_MODE_LLM_DECISION_V1.md` |
+| `docs/engineering/LIVE_TARGET_COLOR_DECOUPLING_20261205.md` | `docs/live-mode/LIVE_TARGET_COLOR_DECOUPLING_20261205.md` |
+| `docs/engineering/live-relock/README.md` | `docs/live-mode/relock-receipts/README.md` |
+| `docs/engineering/live_mode_spike_data/capsule_320x180.summary.json` | `docs/live-mode/spike-data/capsule_320x180.summary.json` |
+| `docs/engineering/live_mode_spike_data/capsule_480x270.summary.json` | `docs/live-mode/spike-data/capsule_480x270.summary.json` |
+| `docs/engineering/live_mode_spike_data/capsule_640x360.summary.json` | `docs/live-mode/spike-data/capsule_640x360.summary.json` |
+| `docs/engineering/live_mode_spike_data/glb_320x180.summary.json` | `docs/live-mode/spike-data/glb_320x180.summary.json` |
+| `docs/engineering/live_mode_spike_data/glb_480x270.summary.json` | `docs/live-mode/spike-data/glb_480x270.summary.json` |
+| `docs/engineering/live_mode_spike_data/glb_640x360.summary.json` | `docs/live-mode/spike-data/glb_640x360.summary.json` |
+| `docs/evaluation/live-validation/README.md` | `docs/live-mode/validation/README.md` |
+| `docs/operations/E3_REAPPEARANCES_INPUTS_20261122.json` | `docs/evaluation/E3_REAPPEARANCES_INPUTS_20261122.json` |
+| `docs/operations/F4_RERUN_LIST_665_20261122.json` | `docs/evaluation/F4_RERUN_LIST_665_20261122.json` |
+| `docs/operations/LIVE_AB_HANDOFF_20261118.md` | `docs/live-mode/LIVE_AB_HANDOFF_20261118.md` |
+| `docs/operations/LIVE_MODE_LLM_TOGGLE_20261117.md` | `docs/live-mode/LIVE_MODE_LLM_TOGGLE_20261117.md` |
+| `docs/operations/ORAL_HANDOFF.md` | `report/slides/ORAL_HANDOFF.md` |
+| `docs/operations/ORAL_PRESENTATION.md` | `report/slides/ORAL_PRESENTATION.md` |
+| `docs/operations/ORAL_SLIDES_PRESENTER_CONSOLE_20261206.md` | `report/slides/ORAL_SLIDES_PRESENTER_CONSOLE_20261206.md` |
+| `docs/operations/TRACKER_AGENT_DT_FACTORIAL_20261205.md` | `docs/evaluation/TRACKER_AGENT_DT_FACTORIAL_20261205.md` |
+| `docs/operations/TRACKER_CONSERVATIVE_DISPLAY_969_RESULTS.md` | `docs/evaluation/TRACKER_CONSERVATIVE_DISPLAY_969_RESULTS.md` |
+| `docs/operations/TRACKER_DECISION_DIAGNOSIS_989.md` | `docs/evaluation/TRACKER_DECISION_DIAGNOSIS_989.md` |
+| `docs/operations/TRACKER_Q5_DISPLAY_CONFIRMATION_20261205.md` | `docs/evaluation/TRACKER_Q5_DISPLAY_CONFIRMATION_20261205.md` |
+| `docs/operations/TRACKER_Q5_EVENT_AUDIT_20261205.md` | `docs/evaluation/TRACKER_Q5_EVENT_AUDIT_20261205.md` |
+| `docs/operations/TRACKER_Q5_SEED_AND_OPENAI_20261205.md` | `docs/evaluation/TRACKER_Q5_SEED_AND_OPENAI_20261205.md` |
+| `docs/operations/TRACKER_VEGA_DT_DIAGNOSIS_20261205.md` | `docs/evaluation/TRACKER_VEGA_DT_DIAGNOSIS_20261205.md` |
+| `docs/operations/e3-corpus/README.md` | `docs/evaluation/e3-corpus/README.md` |
+| `docs/operations/e8-visual-patrol/README.md` | `docs/evaluation/e8-visual-patrol/README.md` |
+| `docs/specs/LIVE_MODE_AB_V1.md` | `docs/live-mode/LIVE_MODE_AB_V1.md` |
+| `docs/specs/LIVE_MODE_RELOCK_V1.md` | `docs/live-mode/LIVE_MODE_RELOCK_V1.md` |
+
+留在原路徑的候選（不含 Phase 1 整組）：
+
+| 路徑 | 原因 |
+| --- | --- |
+| `docs/engineering/QWEN3_UNTRUNCATED_DIAGNOSTIC_20261025.md` | 凍結（SHA-256 被其他檔案記錄） |
+| `docs/operations/E3_INPUTS_20261122.json` | 凍結（SHA-256 被其他檔案記錄） |
+| `docs/operations/E5_REPORT_20261123.md` | 凍結（SHA-256 被其他檔案記錄） |
+| `docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md` | 凍結（SHA-256 被其他檔案記錄） |
+| `docs/operations/E8_R1_INDEPENDENT_20261129.md` | 被凍結檔案 `docs/operations/E8_REPRO_20261128.md` 引用 |
+| `docs/operations/E8_REPRO_20261128.md` | 被凍結檔案 `docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md` 引用 |
+| `docs/operations/EXP_RUN_732_20261127.md` | 被凍結檔案 `docs/evaluation/E6_EXECUTION_RECORD_V1.md` 引用 |
+| `docs/operations/F4_E3_REPORT_658.md` | 凍結（SHA-256 被其他檔案記錄） |
+| `docs/operations/F4_RERUN_LIST_FORMAL_20261122.json` | 被凍結檔案 `docs/operations/F4_E3_REPORT_658.md` 引用 |
+| `docs/operations/TRACKER_CONSERVATIVE_DISPLAY_969_PREREG.md` | 凍結（SHA-256 被其他檔案記錄） |
+| `docs/operations/TRACKER_COVERAGE_CEILING_20261205.md` | 被凍結檔案 `docs/operations/TRACKER_CONSERVATIVE_DISPLAY_969_PREREG.md` 引用 |

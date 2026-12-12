@@ -1,6 +1,6 @@
 """Agent decision WP1: contract validators, rule decider, call budget and fallback machine.
 
-Design: docs/design/AGENT_DECISION_V1.md (§2, §3.3, §7 WP1). Contract:
+Design: docs/live-mode/AGENT_DECISION_V1.md (§2, §3.3, §7 WP1). Contract:
 docs/contracts/schemas/q-core.agent-decision.v1.schema.json and
 q-core.agent-decision-params.v1.schema.json.
 

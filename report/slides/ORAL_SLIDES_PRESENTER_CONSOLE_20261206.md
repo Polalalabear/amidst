@@ -1,10 +1,10 @@
 # 在其他 HTML 簡報接用 Shift+P
 
-口試請直接使用[口試簡報下載區](../../report/slides/README.md)。[口試手冊](ORAL_PRESENTATION.md)包含風格、內容、大綱、手動修改與發布流程。v18.1 已有自己的控制台，這裡的修改不會更新口試包。
+口試請直接使用[口試簡報下載區](README.md)。[口試手冊](ORAL_PRESENTATION.md)包含風格、內容、大綱、手動修改與發布流程。v18.1 已有自己的控制台，這裡的修改不會更新口試包。
 
 ## 取得與接線
 
-1. 在 GitHub 使用 Code → Download ZIP 並解壓，或使用已同步的儲存庫。取出整個 [presenter_console](../../report/slides/presenter_console/) 資料夾，和自己的簡報資料夾並排。
+1. 在 GitHub 使用 Code → Download ZIP 並解壓，或使用已同步的儲存庫。取出整個 [presenter_console](presenter_console/) 資料夾，和自己的簡報資料夾並排。
 2. 在簡報的 index.html 載入原播放器後，於 body 結尾加入下列兩行。請只接用信任的本機檔案或同源網頁。
 
 ```html

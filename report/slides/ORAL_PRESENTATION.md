@@ -4,9 +4,9 @@
 
 [自己改簡報或交給其他助理](ORAL_HANDOFF.md) · 含可複製的交接指令、私人筆記備份和驗收清單。
 
-[下載區](../../report/slides/) · [公開播放包 ZIP](../../report/slides/Amidst-oral-v19.zip) · [備援 PDF](../../report/slides/amidst_oral_slides.pdf) · [可編輯網頁檔案](../../report/slides/oral/)
+[下載區](./) · [公開播放包 ZIP](Amidst-oral-v19.zip) · [備援 PDF](amidst_oral_slides.pdf) · [可編輯網頁檔案](oral/)
 
-從[專案首頁](../../README.md)或[檔案目錄](../index/README.md)找到「口試簡報」即可回到這份手冊。只想改字或講稿，可直接看[手動修改步驟](#自己修改不需要寫程式)。
+從[專案首頁](../../README.md)或[檔案目錄](../../docs/index/README.md)找到「口試簡報」即可回到這份手冊。只想改字或講稿，可直接看[手動修改步驟](#自己修改不需要寫程式)。
 
 ## 第一次使用
 

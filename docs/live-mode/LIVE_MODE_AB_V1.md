@@ -3,7 +3,7 @@
 - 日期：v1 2026-11-17；v2 2026-11-18；**v2.1 2026-11-18**（D282：C-5 補定義，見變更紀錄）。狀態：**v2：§11 已由使用者決定（D279），吸收 Codex 契約審閱（[#566 留言](https://github.com/Polalalabear/amidst/issues/566#issuecomment-6953407249)）**。工作拆成板上的子 issue（見 §9.3）。
 - 依據：[#93](https://github.com/Polalalabear/amidst/issues/93) 的 D275、D276（使用者定義完整驗收的 LIVE 操作）、D279（§11 的決定）。
 - 實作：Codex，分支 `codex/feat-live-ab`（一個 Draft PR 分階段交，D248）。規格：Claude，分支 `claude/feat-live-ab`。
-- 相關文件：[LIVE_MODE_GAME_DESIGN_V1](../design/LIVE_MODE_GAME_DESIGN_V1.md)、[V2](../design/LIVE_MODE_GAME_DESIGN_V2.md)、[LIVE_MODE_LLM_DECISION_V1](../design/LIVE_MODE_LLM_DECISION_V1.md)、[NL_QUERY_PARSE_V1](../contracts/NL_QUERY_PARSE_V1.md)、[交接 20261116](../operations/LIVE_MODE_HANDOFF_20261116.md)（§13 是 #551 的 HUD）。
+- 相關文件：[LIVE_MODE_GAME_DESIGN_V1](LIVE_MODE_GAME_DESIGN_V1.md)、[V2](LIVE_MODE_GAME_DESIGN_V2.md)、[LIVE_MODE_LLM_DECISION_V1](LIVE_MODE_LLM_DECISION_V1.md)、[NL_QUERY_PARSE_V1](../contracts/NL_QUERY_PARSE_V1.md)、[交接 20261116](../operations/LIVE_MODE_HANDOFF_20261116.md)（§13 是 #551 的 HUD）。
 - 本文只寫行為和介面，**不含實作程式碼**。尺寸、秒數、半徑是預設值，集中放在一個設定物件，測試可以覆寫。
 
 ## 變更紀錄

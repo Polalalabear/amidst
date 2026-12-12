@@ -1,6 +1,6 @@
 """Agent decision WP3: OpenAI and Ollama loopback provider adapters.
 
-Design: docs/design/AGENT_DECISION_V1.md (§2.2, §2.3, §3.3, §6.1, §7 WP3).
+Design: docs/live-mode/AGENT_DECISION_V1.md (§2.2, §2.3, §3.3, §6.1, §7 WP3).
 Supplies call(request, *, timeout_ms, max_output_tokens) -> Attempt callables for
 WP1's decide() and WP2's AgentDecider. Standard library only; no external SDKs.
 OPENAI_API_KEY is read from the environment only at the moment a live HTTP request

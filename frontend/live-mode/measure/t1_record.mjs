@@ -1,4 +1,4 @@
-// T1 (docs/design/LIVE_MODE_LLM_DECISION_V1.md §4): record what the rule-only tracker sees and decides on a
+// T1 (docs/live-mode/LIVE_MODE_LLM_DECISION_V1.md §4): record what the rule-only tracker sees and decides on a
 // scripted route, without changing the tracker. node measure/t1_record.mjs <label> "<operator query>" <seconds>
 // Wraps fetch in the operator page to keep every /infer response (pixel-derived detections + tracking), and
 // reads the operator's own evaluation-only state (target position, ground-truth visibility). Nothing here

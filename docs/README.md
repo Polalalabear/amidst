@@ -1,6 +1,6 @@
 # Amidst 文件導覽
 
-**口試簡報 v19** · [使用與手動修改手冊](operations/ORAL_PRESENTATION.md) · [下載播放包](../report/slides/Amidst-oral-v19.zip) · [閱讀 PDF](../report/slides/amidst_oral_slides.pdf) · [簡報檔案目錄](../report/slides/README.md)
+**口試簡報 v19** · [使用與手動修改手冊](../report/slides/ORAL_PRESENTATION.md) · [下載播放包](../report/slides/Amidst-oral-v19.zip) · [閱讀 PDF](../report/slides/amidst_oral_slides.pdf) · [簡報檔案目錄](../report/slides/README.md)
 
 完整解壓後，用 Chrome 開 `index.html` 播放、按 Shift+P 開講者窗，或開 `editor.html` 修改。私人講稿只留本機。
 
@@ -14,7 +14,7 @@
 ## Demo 與操作
 
 1. 正式預錄展示從 8785 的 `/workbench-v2/` 開啟，使用規則 B1。現場版本讀 `local/demo-pin.json`。隨 checkout 版控的手冊 §1 可能落後於現場，依[8785 pin 手冊](operations/DEMO_8785_PIN.md)查流程、[D522 正式收據](https://github.com/Polalalabear/amidst/issues/998#issuecomment-7452892399)查本次核准及驗收，操作見[預錄展示](operations/recorded-demo/README.md)。
-2. 預錄 B1 與研究重播的分支測試見[原 PR #963](https://github.com/Polalalabear/amidst/pull/963)。[D124 來源收據](engineering/R004_D124_RERENDER_RECEIPT.json)與 [8CAM 來源收據](operations/WORKBENCH_8CAM_D302_20261118.md)各自綁定資料版本。8791 LIVE 展示延後，技術驗證見 [LIVE 收據與限制](engineering/live-relock/README.md)。
+2. 預錄 B1 與研究重播的分支測試見[原 PR #963](https://github.com/Polalalabear/amidst/pull/963)。[D124 來源收據](engineering/R004_D124_RERENDER_RECEIPT.json)與 [8CAM 來源收據](operations/WORKBENCH_8CAM_D302_20261118.md)各自綁定資料版本。8791 LIVE 展示延後，技術驗證見 [LIVE 收據與限制](live-mode/relock-receipts/README.md)。
 
 ## E 系列實驗
 
@@ -27,11 +27,15 @@
 
 ## 交付與歷史
 
-口試請從[播放包與 PDF](../report/slides/README.md)下載。要修改內容，請看[手動修改步驟](operations/ORAL_PRESENTATION.md#自己修改不需要寫程式)。
+口試請從[播放包與 PDF](../report/slides/README.md)下載。要修改內容，請看[手動修改步驟](../report/slides/ORAL_PRESENTATION.md#自己修改不需要寫程式)。
 
 1. 書面、海報與影片從[交付導覽](../report/README.md)依版本找檔，[交付規格](specs/report-delivery/README.md)記錄格式。報告數字可在[資料來源表](../report/data/number_sources.csv)反查原文。
-2. [口試簡報手冊](operations/ORAL_PRESENTATION.md)列 v19 簡報、研究圖表和證據。[簡報版本說明](../report/slides/README.md)與[早期實驗紀錄](../report/experiment-record/README.md)各有交付範圍與版本。
+2. [口試簡報手冊](../report/slides/ORAL_PRESENTATION.md)列 v19 簡報、研究圖表和證據。[簡報版本說明](../report/slides/README.md)與[早期實驗紀錄](../report/experiment-record/README.md)各有交付範圍與版本。
 3. 現行工作見[進度導覽（12 月 5 日快照）](operations/Q1Q5_PROGRESS.md)與[任務板 #93](https://github.com/Polalalabear/amidst/issues/93)。[歷史資料盤點](../data/README.md)按收據日期閱讀，已搬移或退役的文件從[整理總帳 §8](index/CLEANUP_LEDGER.md#8-2026-12-03-repo-整理第二批d507d509d514889)查最後提交。
+
+## 文件放置
+
+新增、修改、搬移或刪除文件前先看[文件新增與修改處理清單](index/DOC_PLACEMENT_RULES.md)。研究紀錄索引在 [`evaluation/`](evaluation/README.md)，即時模式在 [`live-mode/`](live-mode/README.md)，Phase 1 入口在 [`history/phase1/`](history/phase1/README.md)。
 
 ## 本機資料與證據
 

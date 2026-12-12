@@ -1,4 +1,4 @@
-"""The workbench's "LLM decision" switch for live mode (docs/design/LIVE_MODE_LLM_DECISION_V1.md, A6, D242).
+"""The workbench's "LLM decision" switch for live mode (docs/live-mode/LIVE_MODE_LLM_DECISION_V1.md, A6, D242).
 
 The switch only *requests* a mode (off / review / lead). This module decides what the backend actually does:
 

@@ -3,7 +3,7 @@
 - 日期：2026-11-18。狀態：**v1 草案，等 Codex 實作與量測**（尚無程式碼、無實測數字）。**範圍追加（D302 第 3 點，2026-11-18）**：不花錢備援（LLM_DECISION_V1 §0F.4 第 1 項的 T2 免費部分）併入本契約：失聯時主動接回（§2，本契約原本就是）、候選名單與連續性改用速度預測（§2.5、§3.4）、用重播驗收（§4.7、R-11～R-15）。同一個 tracker 改動、同一個 Codex 實作 issue。
 - 依據：[#93](https://github.com/Polalalabear/amidst/issues/93) 的 D254-3（協調者建議「分段門檻」）、D282（使用者決定採用；#559 先合併，重鎖另案）；issue [#585](https://github.com/Polalalabear/amidst/issues/585)、[#552](https://github.com/Polalalabear/amidst/issues/552)（排程，ENTRY 重鎖轉本契約）。
 - 實作：Codex（`owner:codex`，分支 `codex/feat-live-relock`）。規格：Claude（`claude/feat-live-relock`）。
-- 相關文件：[LIVE_MODE_AB_V1](LIVE_MODE_AB_V1.md)（§5.4 `reselect`、§7.1 評分、§9.3 子 issue）、[LIVE_MODE_LLM_DECISION_V1](../design/LIVE_MODE_LLM_DECISION_V1.md)（§0A.5 第 4、5 項：外觀特徵、失聯時主動重新鎖定）、[#559 的 D273 報告](https://github.com/Polalalabear/amidst/blob/6843d8f36919ae29e2f0040dc8c2e38b8a041627/docs/evaluation/LIVE_DETECTION_SCHEDULE_D273_20261118.md)（@`6843d8f3`）。
+- 相關文件：[LIVE_MODE_AB_V1](LIVE_MODE_AB_V1.md)（§5.4 `reselect`、§7.1 評分、§9.3 子 issue）、[LIVE_MODE_LLM_DECISION_V1](LIVE_MODE_LLM_DECISION_V1.md)（§0A.5 第 4、5 項：外觀特徵、失聯時主動重新鎖定）、[#559 的 D273 報告](https://github.com/Polalalabear/amidst/blob/6843d8f36919ae29e2f0040dc8c2e38b8a041627/docs/evaluation/LIVE_DETECTION_SCHEDULE_D273_20261118.md)（@`6843d8f3`）。
 - 本文只寫行為、介面和量測方法，**不含實作程式碼，也不訂門檻數字**：門檻秒數、速度、外觀距離都由重播量出來（§4）。量不出來時有明確的退回行為（§4.5），不憑感覺填。
 
 ## 0. 為什麼需要

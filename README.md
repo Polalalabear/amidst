@@ -1,12 +1,12 @@
 # Agent AI驅動之智慧監控數位孿生系統
 
-**口試簡報 v19（暫定）** · [下載公開播放包](report/slides/Amidst-oral-v19.zip) · [閱讀 PDF](report/slides/amidst_oral_slides.pdf) · [使用、大綱與手動修改](docs/operations/ORAL_PRESENTATION.md)
+**口試簡報 v19（暫定）** · [下載公開播放包](report/slides/Amidst-oral-v19.zip) · [閱讀 PDF](report/slides/amidst_oral_slides.pdf) · [使用、大綱與手動修改](report/slides/ORAL_PRESENTATION.md)
 
-[自己改簡報或交給其他助理](docs/operations/ORAL_HANDOFF.md) · 含可複製的交接指令、私人筆記備份和驗收清單。
+[自己改簡報或交給其他助理](report/slides/ORAL_HANDOFF.md) · 含可複製的交接指令、私人筆記備份和驗收清單。
 
 [檔案目錄](docs/index/README.md) · [簡報資料夾](report/slides/README.md) · 手動修改請完整解壓後開啟 `editor.html`。
 
-解壓後用 Chrome 開啟 `index.html`，按 Shift+P 開講者窗。共 59 頁（主線 21 頁、附錄與目錄 38 頁），公開版講稿欄留白。要改動請先看[使用與修改手冊](docs/operations/ORAL_PRESENTATION.md)。
+解壓後用 Chrome 開啟 `index.html`，按 Shift+P 開講者窗。共 59 頁（主線 21 頁、附錄與目錄 38 頁），公開版講稿欄留白。要改動請先看[使用與修改手冊](report/slides/ORAL_PRESENTATION.md)。
 
 **多攝影機監控畫面的調查輔助原型：用條件「查找」畫面，選定目標後跨鏡頭「追蹤」，目標離開所有鏡頭時標出推測路線；每個答案都能追溯到來源證據。**
 
@@ -87,8 +87,8 @@
 | **E7／E8／E8b** | 本機小模型、視覺輪巡與雲端模型表現 | 本機小模型遜於規則（D416 決議 LIVE demo 只用規則）；雲端模型單次選人可用，閉迴路效益未驗證 | [E7](docs/evaluation/E7_LAYA_ANALYSIS_20261128.md)、[E8 r1](docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md)、[E8 設計](docs/evaluation/E8_DESIGN_V1.md) |
 | **N 系列**（Line 2，#845） | 世界座標信念追蹤器加上模型證據的表現 | 同批合成場景的探索性比較，各組須依報告條件判讀 | [N 系列報告](report/tracker/README.md) |
 | **OpenAI 全量實答**（#950） | 28 段 1,792/1,792 對實答與實測延遲下，校準＋數位孿生空間先驗（DT）相對 B1 如何？ | 預先登記 `tau=0.5`：跟對 **68.77% vs B1 75.34%**（−6.57 pp，95% CI [−22.67, −0.32]），盲區誤鎖 **14.37% vs 36.44%**（−22.08 pp，[−29.51, −6.56]），可見時失聯 +11.65 pp（[+6.30, +24.08]）。探索性 `tau=0.2`：跟對 **76.57%**（與 B1 差 +1.23 pp，95% CI [−12.10, +6.07]，區間涵蓋零），盲區誤鎖 20.21%（−16.23 pp，[−23.79, −3.30]） | [OpenAI 全量實答](docs/engineering/OPENAI_FULL_950.md) |
-| **Agent × DT 2×2 消融**（#948） | 固定發問排程與實測 OpenAI（N5）回覆時序下，Agent 與 DT 的各自表現與交互作用？ | 同批 28 段探索比較：`tau=0.2` 下五項指標交互作用區間皆涵蓋零（有 Agent 加 DT 跟對 76.44% vs 無 DT 76.86%，條件異於 #929 動態重選發問的 79.69%）；`tau=0.5` 僅可見時失聯交互作用未跨零（−2.90 pp，95% CI [−6.03, −0.72]） | [Agent × DT 消融](docs/operations/TRACKER_AGENT_DT_FACTORIAL_20261205.md) |
-| **Vega-U 校準與 DT 診斷**（#947） | 開源模型 Vega-U 自監督校準與加 DT 的閉迴路比較 | 同批 28 段探索重播（`tau=0.2`）：留一家族自監督校準組跟對 78.97%（裸接 71.72%，差 +7.25 pp，95% CI [+0.63, +13.05]）；再加 DT 組跟對 74.24%（差 −4.73 pp，[−7.96, −2.34]）、可見時失聯 16.92%（無 DT 12.06%，差 +4.86 pp，[+1.27, +7.73]）。退化集中在五段，與位移降權、歷史信念偏離、anchor 更新及詢問分流同時出現 | [Vega-U 與 DT 診斷](docs/operations/TRACKER_VEGA_DT_DIAGNOSIS_20261205.md) |
+| **Agent × DT 2×2 消融**（#948） | 固定發問排程與實測 OpenAI（N5）回覆時序下，Agent 與 DT 的各自表現與交互作用？ | 同批 28 段探索比較：`tau=0.2` 下五項指標交互作用區間皆涵蓋零（有 Agent 加 DT 跟對 76.44% vs 無 DT 76.86%，條件異於 #929 動態重選發問的 79.69%）；`tau=0.5` 僅可見時失聯交互作用未跨零（−2.90 pp，95% CI [−6.03, −0.72]） | [Agent × DT 消融](docs/evaluation/TRACKER_AGENT_DT_FACTORIAL_20261205.md) |
+| **Vega-U 校準與 DT 診斷**（#947） | 開源模型 Vega-U 自監督校準與加 DT 的閉迴路比較 | 同批 28 段探索重播（`tau=0.2`）：留一家族自監督校準組跟對 78.97%（裸接 71.72%，差 +7.25 pp，95% CI [+0.63, +13.05]）；再加 DT 組跟對 74.24%（差 −4.73 pp，[−7.96, −2.34]）、可見時失聯 16.92%（無 DT 12.06%，差 +4.86 pp，[+1.27, +7.73]）。退化集中在五段，與位移降權、歷史信念偏離、anchor 更新及詢問分流同時出現 | [Vega-U 與 DT 診斷](docs/evaluation/TRACKER_VEGA_DT_DIAGNOSIS_20261205.md) |
 | **Qwen2.5-VL-7B 校準與 DT**（#946） | 開源模型 Qwen2.5-VL-7B 在同批 28 段的表現 | 同批 28 段探索重播：跟對 **78.50%**（分母 5,450 可見格，B1 75.34%）、全片錯鎖 **9.51%**（分母 7,058 全部格，B1 17.53%）、盲區誤鎖 **16.48%**（分母 1,608 盲區格，B1 36.44%） | [PR #946](https://github.com/Polalalabear/amidst/pull/946) |
 
 其餘相關紀錄：同鏡頭去重與答案延續（#887／#903）、證據通道掃描（#884）、預取與價值導向發問（#897）、覆蓋與觀測上限（[覆蓋上限分析](docs/operations/TRACKER_COVERAGE_CEILING_20261205.md)），以及歷史延遲縮放重播（#940）與動態 DT 先導（#929）。更多研究入口見[文件導覽](docs/README.md)與[程式碼與文件索引](docs/index/README.md)。
@@ -131,7 +131,7 @@ PYTHONPATH=src uv run --offline --no-project \
 | `configs/` | pinned 設定：鏡頭圖、時鐘、參數、評估與架構守門設定（`configs/q1q5/` 是 Q1–Q5 現行設定） |
 | `tests/` | pytest 測試（`tests/q1q5/`、`tests/evaluation/`、`tests/report/` 等）；前端測試在 `frontend/*/` 內 |
 | `docs/` | 文件，入口見 [docs/README.md](docs/README.md) |
-| `report/slides/` | [口試簡報下載區](report/slides/README.md) · [大綱、風格、操作與修改手冊](docs/operations/ORAL_PRESENTATION.md) |
+| `report/slides/` | [口試簡報下載區](report/slides/README.md) · [大綱、風格、操作與修改手冊](report/slides/ORAL_PRESENTATION.md) |
 | `report/` | 交付物：海報、簡報、書面報告（docx＋LaTeX/PDF）、實驗數據資料包與共用圖，見 [report/README.md](report/README.md)  |
 | `notebooks/` | E7／E8 的 Colab 評估 notebook |
 | `human_review/` | Phase 1 人工審查紀錄與核准（歷史） |
@@ -145,9 +145,9 @@ PYTHONPATH=src uv run --offline --no-project \
 | --- | --- |
 | 工程規格、契約與程式入口 | [文件導覽](docs/README.md)、[程式碼與文件索引](docs/index/README.md) |
 | 正式預錄展示、操作與分支候選 | [8785 pin 手冊](docs/operations/DEMO_8785_PIN.md)、[Demo 與操作導覽](docs/README.md#demo-與操作) |
-| HTML 簡報開發 | 其他 HTML 簡報可參考[獨立講者控制台接用手冊](docs/operations/ORAL_SLIDES_PRESENTER_CONSOLE_20261206.md)。口試版已內建 Shift+P。 |
-| 口試簡報 v19 | [播放包與 PDF](report/slides/README.md)、[風格、大綱、Shift+P 與手動修改](docs/operations/ORAL_PRESENTATION.md) |
-| 報告、簡報入口與實驗數字 | [交付導覽](report/README.md)、[簡報版本與來源](docs/README.md#交付與歷史)、[數字來源表](report/data/number_sources.csv)、[N 系列報告](report/tracker/README.md)、[OpenAI 全量實答](docs/engineering/OPENAI_FULL_950.md)、[Agent × DT 消融](docs/operations/TRACKER_AGENT_DT_FACTORIAL_20261205.md)、[Vega-U 與 DT 診斷](docs/operations/TRACKER_VEGA_DT_DIAGNOSIS_20261205.md)、[覆蓋上限分析](docs/operations/TRACKER_COVERAGE_CEILING_20261205.md) |
+| HTML 簡報開發 | 其他 HTML 簡報可參考[獨立講者控制台接用手冊](report/slides/ORAL_SLIDES_PRESENTER_CONSOLE_20261206.md)。口試版已內建 Shift+P。 |
+| 口試簡報 v19 | [播放包與 PDF](report/slides/README.md)、[風格、大綱、Shift+P 與手動修改](report/slides/ORAL_PRESENTATION.md) |
+| 報告、簡報入口與實驗數字 | [交付導覽](report/README.md)、[簡報版本與來源](docs/README.md#交付與歷史)、[數字來源表](report/data/number_sources.csv)、[N 系列報告](report/tracker/README.md)、[OpenAI 全量實答](docs/engineering/OPENAI_FULL_950.md)、[Agent × DT 消融](docs/evaluation/TRACKER_AGENT_DT_FACTORIAL_20261205.md)、[Vega-U 與 DT 診斷](docs/evaluation/TRACKER_VEGA_DT_DIAGNOSIS_20261205.md)、[覆蓋上限分析](docs/operations/TRACKER_COVERAGE_CEILING_20261205.md) |
 | 本機來源、原始證據與雜湊 | [本機資料與證據導覽](docs/README.md#本機資料與證據) |
 | 早期工程收據、舊位置與退役紀錄 | [歷史資料盤點](data/README.md)、[清理帳本](docs/index/CLEANUP_LEDGER.md) |
 | 工作、決策與協作 | [任務板 #93](https://github.com/Polalalabear/amidst/issues/93)、[進度導覽（12 月 5 日快照）](docs/operations/Q1Q5_PROGRESS.md)、[AGENTS.md](AGENTS.md)、[CLAUDE.md](CLAUDE.md) |
@@ -187,8 +187,8 @@ All experiments use synthetic scenes; numbers come only from linked reports and 
 - **E7 / E8 / E8b** — local small models underperform rules (D416 keeps live demo rules-only); cloud single-shot selection is usable, while closed-loop gain over rules is unverified ([E7](docs/evaluation/E7_LAYA_ANALYSIS_20261128.md), [E8 r1](docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md)).
 - **N series (Line 2, #845)** — exploratory belief-tracker evaluations with model evidence on the same synthetic scenes ([N-series report](report/tracker/README.md)); deduplication/continuation (#887/#903), evidence profiling (#884), and prefetching/value queries (#897) are documented separately.
 - **OpenAI full replay (#950)** — 1,792/1,792 real answer pairs with measured latency on the 28 clips ([OpenAI full replay report](docs/engineering/OPENAI_FULL_950.md)). For calibrated + digital-twin spatial prior (DT) vs B1: at preregistered `tau=0.5`, follow is **68.77% vs 75.34%** (−6.57 pp, 95% CI [−22.67, −0.32]), blind false locks are **14.37% vs 36.44%** (−22.08 pp, [−29.51, −6.56]), and visible lost is +11.65 pp ([+6.30, +24.08]). At exploratory `tau=0.2`, follow is **76.57%** (+1.23 pp vs B1, 95% CI [−12.10, +6.07], difference interval includes zero) and blind false locks are 20.21% (−16.23 pp, [−23.79, −3.30]).
-- **Agent × DT 2×2 ablation (#948)** — fixed-schedule exploratory replay with measured OpenAI (N5) reply timing on the 28 clips ([Agent × DT ablation report](docs/operations/TRACKER_AGENT_DT_FACTORIAL_20261205.md)): at `tau=0.2`, all five Agent × DT interaction CIs include zero (Agent+DT follow 76.44% vs Agent-only 76.86%, distinct from dynamic re-querying 79.69% in #929); at `tau=0.5`, only visible lost has an interaction CI excluding zero (−2.90 pp, 95% CI [−6.03, −0.72]).
-- **Vega-U calibration & DT diagnosis (#947)** — closed-loop exploratory 28-clip replay of open-source Vega-U at `tau=0.2` ([Vega-U & DT diagnosis report](docs/operations/TRACKER_VEGA_DT_DIAGNOSIS_20261205.md)): leave-one-family-out self-supervised calibration records 78.97% follow vs 71.72% raw (+7.25 pp, 95% CI [+0.63, +13.05]); with DT added, follow is 74.24% (−4.73 pp, [−7.96, −2.34]) and visible lost is 16.92% vs 12.06% (+4.86 pp, [+1.27, +7.73]). The degradation is concentrated in five clips alongside displacement down-weighting, belief drift, anchor updates, and query divergence.
+- **Agent × DT 2×2 ablation (#948)** — fixed-schedule exploratory replay with measured OpenAI (N5) reply timing on the 28 clips ([Agent × DT ablation report](docs/evaluation/TRACKER_AGENT_DT_FACTORIAL_20261205.md)): at `tau=0.2`, all five Agent × DT interaction CIs include zero (Agent+DT follow 76.44% vs Agent-only 76.86%, distinct from dynamic re-querying 79.69% in #929); at `tau=0.5`, only visible lost has an interaction CI excluding zero (−2.90 pp, 95% CI [−6.03, −0.72]).
+- **Vega-U calibration & DT diagnosis (#947)** — closed-loop exploratory 28-clip replay of open-source Vega-U at `tau=0.2` ([Vega-U & DT diagnosis report](docs/evaluation/TRACKER_VEGA_DT_DIAGNOSIS_20261205.md)): leave-one-family-out self-supervised calibration records 78.97% follow vs 71.72% raw (+7.25 pp, 95% CI [+0.63, +13.05]); with DT added, follow is 74.24% (−4.73 pp, [−7.96, −2.34]) and visible lost is 16.92% vs 12.06% (+4.86 pp, [+1.27, +7.73]). The degradation is concentrated in five clips alongside displacement down-weighting, belief drift, anchor updates, and query divergence.
 - **Qwen2.5-VL-7B (#946)** — exploratory 28-clip replay ([PR #946](https://github.com/Polalalabear/amidst/pull/946)): follow **78.50%** (5,450 visible ticks, vs B1 75.34%), overall false lock **9.51%** (7,058 total ticks, vs B1 17.53%), and blind false lock **16.48%** (1,608 blind ticks, vs B1 36.44%).
 
 See [coverage ceiling analysis](docs/operations/TRACKER_COVERAGE_CEILING_20261205.md) for the 28-clip detection and observation bounds. Historical latency-scaled (#940) and dynamic DT pilot (#929) runs remain under their own conditions; the demo defaults to B1. More studies: [documentation guide](docs/README.md) and [code & doc index](docs/index/README.md).
@@ -208,4 +208,4 @@ A clone has code, configuration and documents only. Rendered frames, weights and
 
 ### Where to look
 
-The [navigation table](#用途導覽) links to engineering documents, the approved demo, reports and experiment data, local evidence, historical receipts, and the task board. Oral slides guides: [usage, outline & manual editing](docs/operations/ORAL_PRESENTATION.md) and [slide editing & handoff](docs/operations/ORAL_HANDOFF.md). The integration branch is `main` and PRs use merge commits.
+The [navigation table](#用途導覽) links to engineering documents, the approved demo, reports and experiment data, local evidence, historical receipts, and the task board. Oral slides guides: [usage, outline & manual editing](report/slides/ORAL_PRESENTATION.md) and [slide editing & handoff](report/slides/ORAL_HANDOFF.md). The integration branch is `main` and PRs use merge commits.

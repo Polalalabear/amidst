@@ -11,4 +11,4 @@
 
    > **#810 裁定（Opus）**：以預登設計為準。單點部分依設計 §2.2 把 8 個 `NO_SEED` 點計為錯，主組改為 `laya_typed@L1`（55/116）；#785 評分器未套用此規則記為偏離。r1 沒有 L1 閉迴路，因此設計主組的 H2 記為「未檢定」；已實跑的 L2 閉迴路指標保留，標為探索性（原 INCONCLUSIVE 只適用於 L2）。L1 閉迴路補跑延後（D423 算力優先 Vega）。凍結檔不改。
 
-6. Vega r2 為 `COMPLETE`（STOP）；E8b 為同三段及 1 Hz 的補充離線單點結果。 [評分與範圍](../../operations/e8-visual-patrol/README.md)
+6. Vega r2 為 `COMPLETE`（STOP）；E8b 為同三段及 1 Hz 的補充離線單點結果。 [評分與範圍](../../evaluation/e8-visual-patrol/README.md)

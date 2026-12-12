@@ -2,7 +2,7 @@
 
 [#989](https://github.com/Polalalabear/amidst/issues/989) · [Draft #957](https://github.com/Polalalabear/amidst/pull/957) · [聚合收據](../../report/tracker/data/decision-diagnosis-989/summary.json) · [來源與 SHA-256](../../report/tracker/data/decision-diagnosis-989/MANIFEST.md)
 
-固定 #951 的 OpenAI 回覆、到達時間、B1 種子、合併觀測、Re-ID、DT 及顯示門檻 τ=.2。28 段、16 家族、7,058 格中有 5,450 個可見格，4,173 格跟對（76.57%）。可見時未跟對的 1,277 格包括 246 格無種子或在種子前、114 格缺可計正確的偵測／觀測成員，以及本次拆解的 917 格。原結果另有 325/1,608 個盲區誤鎖格。 [#951](https://github.com/Polalalabear/amidst/pull/951) · [#965 覆蓋分解](TRACKER_COVERAGE_CEILING_20261205.md)
+固定 #951 的 OpenAI 回覆、到達時間、B1 種子、合併觀測、Re-ID、DT 及顯示門檻 τ=.2。28 段、16 家族、7,058 格中有 5,450 個可見格，4,173 格跟對（76.57%）。可見時未跟對的 1,277 格包括 246 格無種子或在種子前、114 格缺可計正確的偵測／觀測成員，以及本次拆解的 917 格。原結果另有 325/1,608 個盲區誤鎖格。 [#951](https://github.com/Polalalabear/amidst/pull/951) · [#965 覆蓋分解](../operations/TRACKER_COVERAGE_CEILING_20261205.md)
 
 ## 917 格的互斥主因
 
@@ -41,7 +41,7 @@
 
 ## 離線重現
 
-依 #965 重現步驟準備同一 `E` 與 `P`，將 `TICKS` 設為 #965 產生的 `ticks.csv` 路徑。此處的 `P` 只需三個 #951 依賴 Python 檔，`OUT` 是 #989 的新輸出目錄。乾淨的證據目錄先執行 #969 `infer`，在 #989 讀取的固定路徑寫出 replay，並核對下方列出的預期 SHA-256。若該檔已存在，直接核對同一雜湊即可。兩個 `infer` 階段均在 GT 隔離下執行。#989 `infer` 逐場核對 #951 的輸出、#969 的信念與完整問答紀錄。`score` 先核對完整追溯檔和 #965 逐格稽核，再開固定評分 sidecars，按場次與格號接合並核對每格相機與框。影子分數從同一更新前信念求值。 [#965 重現步驟](TRACKER_COVERAGE_CEILING_20261205.md#稽核與重現)
+依 #965 重現步驟準備同一 `E` 與 `P`，將 `TICKS` 設為 #965 產生的 `ticks.csv` 路徑。此處的 `P` 只需三個 #951 依賴 Python 檔，`OUT` 是 #989 的新輸出目錄。乾淨的證據目錄先執行 #969 `infer`，在 #989 讀取的固定路徑寫出 replay，並核對下方列出的預期 SHA-256。若該檔已存在，直接核對同一雜湊即可。兩個 `infer` 階段均在 GT 隔離下執行。#989 `infer` 逐場核對 #951 的輸出、#969 的信念與完整問答紀錄。`score` 先核對完整追溯檔和 #965 逐格稽核，再開固定評分 sidecars，按場次與格號接合並核對每格相機與框。影子分數從同一更新前信念求值。 [#965 重現步驟](../operations/TRACKER_COVERAGE_CEILING_20261205.md#稽核與重現)
 
 ```sh
 set -eu

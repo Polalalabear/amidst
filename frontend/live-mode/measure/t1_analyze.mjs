@@ -1,4 +1,4 @@
-// T1 analysis (docs/design/LIVE_MODE_LLM_DECISION_V1.md §4). node measure/t1_analyze.mjs <dir with *.t1raw.json> <scenario.json>
+// T1 analysis (docs/live-mode/LIVE_MODE_LLM_DECISION_V1.md §4). node measure/t1_analyze.mjs <dir with *.t1raw.json> <scenario.json>
 // Two kinds of numbers, kept apart:
 //  - pixel-only: what the backend itself could know (red detections, their ground points, tracker state);
 //  - evaluation-only: uses the scripted actor positions (ground truth) to say who the tracker is following.

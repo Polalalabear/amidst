@@ -3,7 +3,7 @@
 > 寫入者：Claude Opus 5.5（協調對話，2026-12-02 D501 接手者）。使用者 2026-12-02 因 context 將滿要求交接。**新的協調對話全程用繁體中文回覆**（D255）。
 > 下一個決策號：**D511**。D501–D510 都在 [#93](https://github.com/Polalalabear/amidst/issues/93) 留言；更新紀錄追加到 #674。
 > 快照：`main` @ `10f2df26`（#904）；8785 pin `a4888754`（`~/amidst` 停在此 commit，工作樹乾淨）。
-> 上一份：[`COORDINATOR_HANDOFF_20261202.md`](COORDINATOR_HANDOFF_20261202.md)。
+> 上一份：[`COORDINATOR_HANDOFF_20261202.md`](../../agents/COORDINATOR_HANDOFF_20261202.md)。
 
 ## 0. 先讀
 
@@ -83,7 +83,7 @@ pin `a4888754`，啟動仍用根目錄 `./start_445_demo.command`（該 commit �
 傳訊範本：
 
 ```text
-協調者已交接給新的協調對話（docs/agents/COORDINATOR_HANDOFF_20261202b.md）。之後的報告與需要裁定的事項請改向本對話回報（回覆本訊息的 from 即可）。任務範圍不變；審查照 D481；push 或開 PR 前先問。請先簡短回報目前狀態。
+協調者已交接給新的協調對話（docs/history/coordinator-handoffs/COORDINATOR_HANDOFF_20261202b.md）。之後的報告與需要裁定的事項請改向本對話回報（回覆本訊息的 from 即可）。任務範圍不變；審查照 D481；push 或開 PR 前先問。請先簡短回報目前狀態。
 ```
 
 ## 4. 待使用者決定
@@ -101,7 +101,7 @@ pin `a4888754`，啟動仍用根目錄 `./start_445_demo.command`（該 commit �
 你是 Amidst Q1–Q5 第一版 demo 的新協調者。全程用繁體中文回覆（D255）。
 
 先讀：
-1. docs/agents/COORDINATOR_HANDOFF_20261202b.md（PR 未合併時用 gh api 讀分支 claude/docs-handoff-20261202b）
+1. docs/history/coordinator-handoffs/COORDINATOR_HANDOFF_20261202b.md（PR 未合併時用 gh api 讀分支 claude/docs-handoff-20261202b）
 2. #93 留言 D501–D510（下一個決策號 D511）
 3. CLAUDE.md「Codex through the codex CLI」（D446）；D450 仍有效；codex exec 結尾加 < /dev/null
 

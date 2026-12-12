@@ -61,7 +61,7 @@
 2. 依附整合的 H1／H2／H4 不成立；A3 是 9 段的探索性比較。
 3. A1−B1 錯人 +145.133333 s［58.733333, 233.733333］；決策點 McNemar 8／16，p=0.151589632。
 4. A2−B1 採純 IoU 準則仍多錯人 122.2 s；H4 有 102/111 點 A2 無排名。
-5. 重算使用 #678 `b4e6a07f` 的 F4 第二版（SHA-256 `080d6c6e7319e0f5c6f9249ab3b454fe2e95fe1925cacb89b4214de762ef6dff`）及兩批凍結語料。LOCAL `local/evidence/cx-f4-recompute-20261123/MANIFEST.json` SHA-256 `e7ea7357aac3858b4904ffcf64c1750f74b78721eb8f90237c655c7fad5d57ac`。D448 後原語料與原 GT 缺失。 [評分入口](../../../scripts/verification/f4_independent_recompute.py) [兩批語料 manifest](../../operations/e3-corpus/README.md)
+5. 重算使用 #678 `b4e6a07f` 的 F4 第二版（SHA-256 `080d6c6e7319e0f5c6f9249ab3b454fe2e95fe1925cacb89b4214de762ef6dff`）及兩批凍結語料。LOCAL `local/evidence/cx-f4-recompute-20261123/MANIFEST.json` SHA-256 `e7ea7357aac3858b4904ffcf64c1750f74b78721eb8f90237c655c7fad5d57ac`。D448 後原語料與原 GT 缺失。 [評分入口](../../../scripts/verification/f4_independent_recompute.py) [兩批語料 manifest](../e3-corpus/README.md)
 
 ## 規則候選覆核的預錄與 LIVE 診斷
 原檔：docs/evaluation/RULE_VS_LLM_RECORDED_AND_LIVE_20261120.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
@@ -70,7 +70,7 @@
 2. 共 35 筆請求，其中 1 筆重複。
 3. 按當時評分尺，A4-1／B4-1 失聯 2.6／4.2 s，無候選片段占 1.8／3.6 s；覆核最多可補 B4-1 的 0.4 s。
 4. 單次呼叫 p50 約 4.3–5.5 s，適用於當時只覆核規則候選、不看圖的架構。
-5. 修正 A4 的替身目標比對容差後，0/38 段變差；LIVE 實機結果見 [D422 A/B](../../operations/LIVE_AB_HANDOFF_20261118.md)。
+5. 修正 A4 的替身目標比對容差後，0/38 段變差；LIVE 實機結果見 [D422 A/B](../../live-mode/LIVE_AB_HANDOFF_20261118.md)。
 
 ## 預錄覆核重算收據
 原檔：docs/evaluation/rule_vs_llm_20261120/recorded_stats.json（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）

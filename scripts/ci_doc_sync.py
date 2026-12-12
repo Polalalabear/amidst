@@ -11,7 +11,7 @@ HANDOFF = "[文件對照與後續交接 #983](https://github.com/Polalalabear/am
 DEMO_GUIDE = "docs/operations/RECORDED_DEMO_UPGRADE_20261205.md"
 API_GUIDE = "docs/operations/PAID_API_G7_20261120.md"
 E8_GUIDE = "docs/operations/E8_REPRO_20261128.md"
-CLAUDE_ENTRY = "docs/operations/ORAL_PRESENTATION.md"  # D529: v19 oral handbook replaces CLAUDE_SLIDES_START_HERE.md
+CLAUDE_ENTRY = "report/slides/ORAL_PRESENTATION.md"  # D529: v19 oral handbook replaces CLAUDE_SLIDES_START_HERE.md
 FOLLOW_UP = "docs/engineering/Q1Q5_FOLLOW_UP.md"
 GROUPS = (
     ("錄製 Demo／UI", (

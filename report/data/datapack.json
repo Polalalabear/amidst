@@ -1563,15 +1563,15 @@
   },
   "corpus.cameras": {
    "value": 8,
-   "source": "docs/operations/e3-corpus/README.md:7"
+   "source": "docs/evaluation/e3-corpus/README.md:7"
   },
   "corpus.fps": {
    "value": 5,
-   "source": "docs/operations/e3-corpus/README.md:7"
+   "source": "docs/evaluation/e3-corpus/README.md:7"
   },
   "corpus.first9.seconds": {
    "value": 419.6,
-   "source": "docs/operations/e3-corpus/README.md:6"
+   "source": "docs/evaluation/e3-corpus/README.md:6"
   },
   "e3.a2.calls": {
    "value": 1684,
@@ -2211,15 +2211,15 @@
   },
   "trk.relock.speed_p50": {
    "value": 0.6615,
-   "source": "docs/engineering/live-relock/README.md:24"
+   "source": "docs/live-mode/relock-receipts/README.md:24"
   },
   "trk.relock.speed_p95": {
    "value": 2.4494,
-   "source": "docs/engineering/live-relock/README.md:24"
+   "source": "docs/live-mode/relock-receipts/README.md:24"
   },
   "trk.relock.speed_n": {
    "value": 150,
-   "source": "docs/engineering/live-relock/README.md:24"
+   "source": "docs/live-mode/relock-receipts/README.md:24"
   },
   "trk.gate.class_default_m": {
    "value": 3.0,
@@ -2639,51 +2639,51 @@
   },
   "E8_VEGA.design.rounds": {
    "value": 129,
-   "source": "docs/operations/e8-visual-patrol/README.md:6"
+   "source": "docs/evaluation/e8-visual-patrol/README.md:6"
   },
   "E8_VEGA.design.rounds_per_case": {
    "value": "60／40／29",
-   "source": "docs/operations/e8-visual-patrol/README.md:6"
+   "source": "docs/evaluation/e8-visual-patrol/README.md:6"
   },
   "E8_VEGA.design.crop": {
    "value": "64×128",
-   "source": "docs/operations/e8-visual-patrol/README.md:6"
+   "source": "docs/evaluation/e8-visual-patrol/README.md:6"
   },
   "E8_VEGA.design.mosaic_width_px": {
    "value": 1280,
-   "source": "docs/operations/e8-visual-patrol/README.md:6"
+   "source": "docs/evaluation/e8-visual-patrol/README.md:6"
   },
   "E8_VEGA.design.reader": {
    "value": "0.8B",
-   "source": "docs/operations/e8-visual-patrol/README.md:6"
+   "source": "docs/evaluation/e8-visual-patrol/README.md:6"
   },
   "E8_VEGA.design.package": {
    "value": "vegaml[vision]==0.20.1",
-   "source": "docs/operations/e8-visual-patrol/README.md:6"
+   "source": "docs/evaluation/e8-visual-patrol/README.md:6"
   },
   "E8_VEGA.r1.token_limit": {
    "value": 256,
-   "source": "docs/operations/e8-visual-patrol/README.md:7"
+   "source": "docs/evaluation/e8-visual-patrol/README.md:7"
   },
   "E8_VEGA.r1.prompt_chars": {
    "value": "1,055–2,138",
-   "source": "docs/operations/e8-visual-patrol/README.md:7"
+   "source": "docs/evaluation/e8-visual-patrol/README.md:7"
   },
   "E8_VEGA.r1.question_token_min": {
    "value": 369,
-   "source": "docs/operations/e8-visual-patrol/README.md:7"
+   "source": "docs/evaluation/e8-visual-patrol/README.md:7"
   },
   "E8_VEGA.r2.prompt_tokens": {
    "value": "157–159",
-   "source": "docs/operations/e8-visual-patrol/README.md:7"
+   "source": "docs/evaluation/e8-visual-patrol/README.md:7"
   },
   "E8_VEGA.r2.reject_tokens": {
    "value": 200,
-   "source": "docs/operations/e8-visual-patrol/README.md:7"
+   "source": "docs/evaluation/e8-visual-patrol/README.md:7"
   },
   "E8_VEGA.gate.p95_s": {
    "value": 1,
-   "source": "docs/operations/e8-visual-patrol/README.md:8"
+   "source": "docs/evaluation/e8-visual-patrol/README.md:8"
   },
   "E8_VEGA.latency.end_to_end_warm_p50_s": {
    "value": 0.4893165654999905,

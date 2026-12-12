@@ -20,7 +20,7 @@
 ### 讀判準和失誤分類
 
 - `integrated_v2_scaled` 六列沿用 [#940](https://github.com/Polalalabear/amidst/pull/940) 凍結計數。讀取 `verdict` 的程式請改認 `C1_C3_C4_C5_PASS_C2_UNASSESSED` 和 `C1_C3_C4_C5_FAIL_C2_UNASSESSED`。原欄位名稱含 C1–C5，實際只評四項，C2 同色混淆未驗。5 秒、τ＝0.5 未過 C3。此限制同樣適用 [#936](https://github.com/Polalalabear/amidst/pull/936) 的留一家族結果。
-- [#957 配對收據](https://github.com/Polalalabear/amidst/blob/95871f88be678af1331a8d8947a3c09b72644542/docs/operations/TRACKER_DECISION_DIAGNOSIS_989.md)已納入 `decision_diagnosis_917_ticks`。看輸出結果用 `classes`，看決策在哪一步未跟對用 `primary_decision_counts`。兩者都各分完同一批 917 格，不能相加。完整移除 DT 的另一臂逐格配對見 `without_dt_arm_pairing`。這些轉對格只涵蓋原本失敗的子集，整體效果另看全片。
+- [#957 配對收據](https://github.com/Polalalabear/amidst/blob/95871f88be678af1331a8d8947a3c09b72644542/docs/evaluation/TRACKER_DECISION_DIAGNOSIS_989.md)已納入 `decision_diagnosis_917_ticks`。看輸出結果用 `classes`，看決策在哪一步未跟對用 `primary_decision_counts`。兩者都各分完同一批 917 格，不能相加。完整移除 DT 的另一臂逐格配對見 `without_dt_arm_pairing`。這些轉對格只涵蓋原本失敗的子集，整體效果另看全片。
 
 ### 28 段全量回放摘要
 
@@ -116,7 +116,7 @@ python report/paper/build_paper.py         # 重建資料包、報告圖與 .doc
 4. E7 當時的設計下 laya_text／laya_typed 跟對率為 49.3%／54.1%。 [錯誤拆分](../../docs/evaluation/E7_LAYA_ANALYSIS_20261128.md#1-錯誤秒數拆分e3-16-段可見-8256-s)
 5. E8 設計指定 L1 為 55/116；該組未跑閉迴路，H2 未檢定。 [D424 裁定](../../docs/specs/report-delivery/README.md)
 6. Vega r2 觸發事前停止準則（STOP）。 [Vega 結果](e8_vega_results.json)
-7. E8b 雲端 102/119、本機 46/119，為三段 1 Hz 離線單點評分。 [E8b 與硬體](../../docs/operations/e8-visual-patrol/README.md#e8b-模型對照與重評)
+7. E8b 雲端 102/119、本機 46/119，為三段 1 Hz 離線單點評分。 [E8b 與硬體](../../docs/evaluation/e8-visual-patrol/README.md#e8b-模型對照與重評)
 
 ## F5 草稿中可引用的 E3 與 E5 結果
 原檔：report/agent-versus-rules/F5_PAPER_DRAFT.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
@@ -124,7 +124,7 @@ python report/paper/build_paper.py         # 重建資料包、報告圖與 .doc
 1. E3 有 16 段、68 決策點；B1 跟對率 75.9%、A2 66.5%，錯人 114.0→243.8 s。 [F4](../../docs/operations/F4_E3_REPORT_658.md)
 2. E5 AO 65.1%、AO-L 24.8%，AO-L 98/186 答案過期。 [E5](../../docs/operations/E5_REPORT_20261123.md)
 3. AO-L 歸零近似重播跟對率 57.41%。 [#732](../../docs/operations/EXP_RUN_732_20261127.md)
-4. H4 的 33 點來自擴充語料和圖材宣告，37 點來自 F4 計分與 E5 預登；兩者逐點對應 `UNKNOWN`。 [語料](../../docs/operations/e3-corpus/README.md) [F4](../../docs/operations/F4_E3_REPORT_658.md) [E5 預登](../../docs/evaluation/E5_PREREGISTRATION_20261123.md)
+4. H4 的 33 點來自擴充語料和圖材宣告，37 點來自 F4 計分與 E5 預登；兩者逐點對應 `UNKNOWN`。 [語料](../../docs/evaluation/e3-corpus/README.md) [F4](../../docs/operations/F4_E3_REPORT_658.md) [E5 預登](../../docs/evaluation/E5_PREREGISTRATION_20261123.md)
 5. E5 H8a／H8b／H8d 不成立、H8c 無法判斷。
 
 ## E6 正式組 CSV 對照

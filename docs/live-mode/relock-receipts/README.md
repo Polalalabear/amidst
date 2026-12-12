@@ -25,5 +25,5 @@
 
 2. D308 的 B4 跟對由 58/60 降至 23/60。
 3. D331 固定觀測的 R-6 跟對恢復至 A4 67/95、B4 58/60。
-4. R-5a 是 D326 的兩個固定／受控來源所定窄閘門，已接受。後續重播集的整體 R-5 自動錯接條件仍未過。 [D422](../../operations/LIVE_AB_HANDOFF_20261118.md)
+4. R-5a 是 D326 的兩個固定／受控來源所定窄閘門，已接受。後續重播集的整體 R-5 自動錯接條件仍未過。 [D422](../LIVE_AB_HANDOFF_20261118.md)
 5. relock 預設關閉，`t_short_s` 與外觀閾值仍 `UNKNOWN`。使用 `python -B scripts/live_mode/replay_relock.py` 讀凍結輸入；完整參數照 [原重播收據](https://github.com/Polalalabear/amidst/blob/5800c020be374516182b4aa99a6d8e985ccabf6b/docs/engineering/LIVE_MODE_RELOCK_R1_20261118.md)。D331 LOCAL `local/evidence/cx588-d331-20261118/MANIFEST.json` 涵蓋 433 檔／55,723,922 bytes，SHA-256 `b8a9e5dd46ef583cef44ffb78a4728412a96240e5d93c90cd0d93990a77a65ad`。

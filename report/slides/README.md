@@ -1,10 +1,10 @@
 # 口試簡報 v19（暫定）
 
-[下載 ZIP](Amidst-oral-v19.zip) · [備援 PDF](amidst_oral_slides.pdf) · [完整使用與修改手冊](../../docs/operations/ORAL_PRESENTATION.md) · [公開來源](oral/)
+[下載 ZIP](Amidst-oral-v19.zip) · [備援 PDF](amidst_oral_slides.pdf) · [完整使用與修改手冊](ORAL_PRESENTATION.md) · [公開來源](oral/)
 
-[自己改簡報或交給其他助理](../../docs/operations/ORAL_HANDOFF.md) · 含可複製的交接指令、私人筆記備份和驗收清單。
+[自己改簡報或交給其他助理](ORAL_HANDOFF.md) · 含可複製的交接指令、私人筆記備份和驗收清單。
 
-其他 HTML 簡報可參考[獨立講者控制台接用手冊](../../docs/operations/ORAL_SLIDES_PRESENTER_CONSOLE_20261206.md)。口試版已內建 Shift+P。
+其他 HTML 簡報可參考[獨立講者控制台接用手冊](ORAL_SLIDES_PRESENTER_CONSOLE_20261206.md)。口試版已內建 Shift+P。
 
 在 ZIP 頁按 Download raw file，解壓後用 Chrome 開 `index.html`。Shift+P 開講者窗，`editor.html` 可另存修改版，`print.html` 可列印。主線 21 頁、附錄 38 頁。公開版保留控制台與代號，私人講稿和追問只留本機。
 

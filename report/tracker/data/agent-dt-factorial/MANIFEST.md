@@ -2,7 +2,7 @@
 
 - 基線程式分支點 `ecf6caf1`（#908）。DT 直接載入 #929 `3c7c5d19bdb1851d87f58bbabb615a1c03c51224` 的單檔並核對 SHA-256。
 - 場景成員列表、輸入與程式 SHA、回覆排程 SHA、模型及帳本資訊、每格列雜湊均收於 `summary.json`。
-- [方法與重現指令](../../../../docs/operations/TRACKER_AGENT_DT_FACTORIAL_20261205.md)
+- [方法與重現指令](../../../../docs/evaluation/TRACKER_AGENT_DT_FACTORIAL_20261205.md)
 
 ## Git 成果
 

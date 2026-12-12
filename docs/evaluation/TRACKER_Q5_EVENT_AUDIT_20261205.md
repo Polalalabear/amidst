@@ -55,7 +55,7 @@ git diff --check
 | LOCAL 輸入 | 檔數／大小 | SHA-256／重現來源 |
 | --- | ---: | --- |
 | `local/evidence/e8-pack-20261128/pack/part2/`、同包 MANIFEST 與 `mac_index.json` | 61／18,341,695 | 包 MANIFEST `e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be`；index `403718ac45cb4f3b804cae79aa6cbd0eb195c1ad5e69a679b0f05d4178548e7a`。沿用 E8 r1 凍結包。 |
-| `local/evidence/e3-gt-rebuilt-20261130/gt-boxes/` 及 `local/evidence/e6-formal-20261127/gt-boxes/` | 16／4,547,351 與 12／742,022 | 合併清單 `d29f30614cbf9c65d424715fce03ede8d892c3517b0df65bffc505104d1bfb69`。E3 依 [Stage 0 §7.7](../evaluation/TRACKER_FIRST_REDESIGN_20261130.md) 重建，E6 沿用原始凍結 GT。 |
+| `local/evidence/e3-gt-rebuilt-20261130/gt-boxes/` 及 `local/evidence/e6-formal-20261127/gt-boxes/` | 16／4,547,351 與 12／742,022 | 合併清單 `d29f30614cbf9c65d424715fce03ede8d892c3517b0df65bffc505104d1bfb69`。E3 依 [Stage 0 §7.7](TRACKER_FIRST_REDESIGN_20261130.md) 重建，E6 沿用原始凍結 GT。 |
 | `local/evidence/f4-658-20261122/report.json` | 1／275,769 | `90edd70194db3fc9127286a5a8aadb8774588ad42feba11b1bc731049b31825c`。沿用 F4 凍結評分。 |
 | `local/evidence/tracker-n3-tau-20261201/arms/` 四組逐格輸出 | 112／8,359,969 | [逐檔清單](../../report/tracker/data/tau-sweep/tau_report.json) `44a7155b53147f98105071a5484e44992369caac481387f37bac719d65a9a07a`。依 [#894](https://github.com/Polalalabear/amidst/pull/894) 的設定與既有快取離線重播。 |
 | `local/evidence/tracker-n3-reid-20261201/arms/N3-L/` | 28／2,111,218 | [逐檔清單](../../report/tracker/data/n3-l/arms_report.json) `2f855a8fc9dea8e73ae22134e9fb86d14bb89a14c7d5e86a8e31115762138b13`。依 [#890](https://github.com/Polalalabear/amidst/pull/890) 的設定、既有快取與 Re-ID 分數離線重播。 |

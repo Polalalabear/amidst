@@ -5,7 +5,7 @@
 - **新增檔案**：
   - `src/amidst/live_mode/target_spec.py`
   - `tests/live_mode/test_target_spec.py`
-  - `docs/engineering/LIVE_TARGET_COLOR_DECOUPLING_20261205.md`
+  - `docs/live-mode/LIVE_TARGET_COLOR_DECOUPLING_20261205.md`
 
 ---
 

@@ -10,7 +10,7 @@
 原檔：docs/operations/E3_REAPPEARANCES_20261122.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
 
 3. 補錄 7 段有 25,000 索引影格；發布 50,176 檔／874,503,221 bytes。LOCAL `local/evidence/e3-reappearances-20261122/MANIFEST.json` SHA-256 `5eac93379533485e754f29ebf54f409e7992bd551db822ab6aeea2022aa78517`。
-4. 語料宣告的 H4 返回點為 33；[F4 正式計分](../F4_E3_REPORT_658.md) 為 37，各自使用原來源定義。
+4. 語料宣告的 H4 返回點為 33；[F4 正式計分](../../operations/F4_E3_REPORT_658.md) 為 37，各自使用原來源定義。
 
 ## 代表性決策點圖材
 原檔：docs/operations/E3_FIGURES_20261123.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）

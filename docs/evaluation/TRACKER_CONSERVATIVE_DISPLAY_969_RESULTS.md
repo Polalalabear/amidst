@@ -1,6 +1,6 @@
 # 保守補顯只回收 11 個候選支持的失聯 ticks
 
-[#969](https://github.com/Polalalabear/amidst/issues/969) · [預先登記](TRACKER_CONSERVATIVE_DISPLAY_969_PREREG.md) · [聚合數據](../../report/tracker/data/conservative-display-969/summary.json) · [來源清單](../../report/tracker/data/conservative-display-969/MANIFEST.md)
+[#969](https://github.com/Polalalabear/amidst/issues/969) · [預先登記](../operations/TRACKER_CONSERVATIVE_DISPLAY_969_PREREG.md) · [聚合數據](../../report/tracker/data/conservative-display-969/summary.json) · [來源清單](../../report/tracker/data/conservative-display-969/MANIFEST.md)
 
 沿用 #951 的 28 段、16 家族、既有 OpenAI 回覆與實際延遲，固定種子、觀測、DT、信念、詢問和答案。只有原 τ=.2 會棄答、當下最大指派機率在 [.10, .20) 且通過三格連續觀測支持時，才考慮補顯。這一條件在全批只出現 24 次。
 
@@ -21,7 +21,7 @@
 
 先寫出推論重播列，確認兩個固定門檻均符合 #951 原發布的 28 場逐場輸出 SHA-256。四組的 28 場信念摘要、問題與實際到達、候選連續性收據皆逐場等同。重播階段只讀觀測、推論快取及凍結收據。計分端先比對程式固定的整份 `replay.json` SHA-256 `39a175f2554f937bb7cd6dd3aa7afdbb36f6d85054dd49698f77e79a5ecb0f75`，涵蓋四組輸出、逐場收據與 16 折取參紀錄。核對通過後才開啟同一 E3 重建與 E6 原凍結標註，並逐 tick 對回 #965 已核對的 480 個候選支持失聯。沒有新的模型呼叫、媒體處理或費用。身分 `UNCONFIRMED`，實體可通行性 `UNKNOWN`。
 
-先按 [#965 重現](TRACKER_COVERAGE_CEILING_20261205.md#稽核與重現) 準備凍結依賴 `P` 和 baseline tick 稽核 `TICKS`。以下 `OUT` 為可寫目錄，其中的兩個輸出檔名須未使用。
+先按 [#965 重現](../operations/TRACKER_COVERAGE_CEILING_20261205.md#稽核與重現) 準備凍結依賴 `P` 和 baseline tick 稽核 `TICKS`。以下 `OUT` 為可寫目錄，其中的兩個輸出檔名須未使用。
 
 ```sh
 set -eu
