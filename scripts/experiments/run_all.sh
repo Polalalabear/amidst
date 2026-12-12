@@ -330,7 +330,7 @@ echo "==> [Stage 2: E6 Diagnostic -> Auto-Select -> 12-Segment Formal]  phase=${
 case "$E6_PHASE" in none|diag|detect|select|formal|verdict|ablation|all) ;; *) echo "bad --e6-phase: ${E6_PHASE}" >&2; exit 2 ;; esac
 
 if e6_phase_has diag; then
-  # 2a. B1 and AO_ORIG diagnostic records already exist (f4-658 runs-final-9, e5-20261123 runs-9): not rerun.
+  # 2a. Baseline and AO_ORIG diagnostic records already exist (f4-658 runs-final-9, e5-20261123 runs-9): not rerun.
   # R-N is deterministic and free; e6_rule_neutral.py replays the old 16 corpora only (its output dir must not exist).
   if [[ "$DRY_RUN" != "1" ]] && e6_complete "${E6_RN_OLD}"; then
     echo "==> [Stage 2a: R-N old 16] complete (resume), skipped: ${E6_RN_OLD}"
@@ -390,7 +390,7 @@ if e6_phase_has select; then
       "$PYTHON_BIN" -B scripts/evaluation/e5_run.py --root "${E6_FORMAL_ROOT}" --cameras "${CAMERA_CATALOG}" \
         --out "${E6_FREEZE_DIR}/_unused_ao_out" --usage-dir "${E6_FREEZE_DIR}/_unused_ao_ledger" \
         --cases "${E6_FORMAL_CASES[@]}" --k 3 --mode offline --budget-usd 45 --dry-run
-    # B1 / AO_ORIG / R-N records are shown for information only; the rule picks among the three DEANCHOR groups.
+    # Baseline / AO_ORIG / R-N records are shown for information only; the rule picks among the three DEANCHOR groups.
     e6_step "Stage 2b: select group (hard gate + ordered rule) and write the batch-3 freeze receipt" \
       "$PYTHON_BIN" -B scripts/evaluation/e6_select_arm.py select \
         "${E6_SOURCES[@]}" \
@@ -447,24 +447,24 @@ if e6_phase_has formal; then
     AO_BUDGET="$(json_get "${E6_FREEZE_DIR}/formal_gate.json" per_group_budget_usd.AO_ORIG)"
     ARMS_BUDGET="$(json_get "${E6_FREEZE_DIR}/formal_gate.json" agent_arms_budget_usd)"
   fi
-  # Free groups first. B1 = the E3 replay script on the new recording's detection index (skips existing outputs).
+  # Free groups first. Baseline = the E3 replay script on the new recording's detection index (skips existing outputs).
   if [[ "$DRY_RUN" != "1" ]] && e6_complete "${E6_FORMAL_OUT}/b1"; then
-    echo "==> [Stage 2c: B1] complete (resume), skipped"
+    echo "==> [Stage 2c: Baseline] complete (resume), skipped"
   else
     [[ "$DRY_RUN" == "1" ]] || e6_quarantine_bad_json "${E6_FORMAL_OUT}/b1"
-    e6_step "Stage 2c: B1 on the formal recording (0 USD, K=1)" \
+    e6_step "Stage 2c: Baseline on the formal recording (0 USD, K=1)" \
       "$PYTHON_BIN" -B scripts/evaluation/e3_f4_run.py --root "${E6_FORMAL_ROOT}" --cameras "${CAMERA_CATALOG}" \
-        --out "${E6_FORMAL_OUT}/b1" --cases "${E6_FORMAL_CASES[@]}" --arms B1
-    [[ "$DRY_RUN" == "1" ]] || e6_require_count "${E6_FORMAL_OUT}/b1" 'B1.k1.json' "${#E6_FORMAL_CASES[@]}" "B1"
+        --out "${E6_FORMAL_OUT}/b1" --cases "${E6_FORMAL_CASES[@]}" --arms Baseline
+    [[ "$DRY_RUN" == "1" ]] || e6_require_count "${E6_FORMAL_OUT}/b1" 'B1.k1.json' "${#E6_FORMAL_CASES[@]}" "Baseline"
     e6_mark_complete "${E6_FORMAL_OUT}/b1"
   fi
-  # R-N (zero cost): same frozen detections, seed = first ACQUIRE of the B1 run above (nothing else crosses). Output dir must not exist.
+  # R-N (zero cost): same frozen detections, seed = first ACQUIRE of the Baseline run above (nothing else crosses). Output dir must not exist.
   if [[ "$DRY_RUN" != "1" ]] && e6_complete "${E6_FORMAL_OUT}/rn"; then
     echo "==> [Stage 2c: R-N formal] complete (resume), skipped"
   else
     [[ "$DRY_RUN" == "1" ]] || e6_set_aside "${E6_FORMAL_OUT}/rn"           # e6_rule_neutral.py refuses an existing output dir
     e6_step "Stage 2c: R-N on the formal recording (0 USD, RN_U + RN_N)" \
-      "$PYTHON_BIN" -B scripts/evaluation/e6_rule_neutral.py --root "${E6_FORMAL_ROOT}" --b1-runs "${E6_FORMAL_OUT}/b1" \
+      "$PYTHON_BIN" -B scripts/evaluation/e6_rule_neutral.py --root "${E6_FORMAL_ROOT}" --baseline-runs "${E6_FORMAL_OUT}/b1" \
         --cases "${E6_FORMAL_CASES[@]}" --cameras "${CAMERA_CATALOG}" --out "${E6_FORMAL_OUT}/rn"
     [[ "$DRY_RUN" == "1" ]] || e6_require_count "${E6_FORMAL_OUT}/rn" '*.json' $(( ${#E6_FORMAL_CASES[@]} * 2 )) "R-N"
     e6_mark_complete "${E6_FORMAL_OUT}/rn"

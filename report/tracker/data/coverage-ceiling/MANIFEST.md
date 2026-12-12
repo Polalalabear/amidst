@@ -2,15 +2,15 @@
 
 - [方法、數字與重現指令](../../../../docs/operations/TRACKER_COVERAGE_CEILING_20261205.md)
 - 指標 JSON 保存每場的種子時鐘、來源雜湊、全段分桶、主評分類別、上界及臂別輸出 SHA-256。逐 tick 評分稽核 CSV 留 LOCAL。
-- E8 來源和 B1 聚合以 F4 凍結 16 場及 E8 整批數字核對。#929 和 #951 分別逐場以自己的原始 SHA-256 收據核對，共 252 筆。歷史 N3-L 凍結列另核對 28 筆。
+- E8 來源和 Baseline 聚合以 F4 凍結 16 場及 E8 整批數字核對。#929 和 #951 分別逐場以自己的原始 SHA-256 收據核對，共 252 筆。歷史 N3-L 凍結列另核對 28 筆。
 
 ## Git 成果
 
 | 路徑 | Bytes | SHA-256 |
 | --- | ---: | --- |
 | `report/tracker/data/coverage-ceiling/summary.json` | 797,941 | `0d3467330938da422317e37cc4771eb1aee9945e902c048ff544b88b025d1801` |
-| `report/figures/fig_tracker_coverage_ceiling.png` | 196,511 | `89d0311346f97989d94a20c037022685fd1abef9b38aff893dbd20674a57293b` |
-| `report/figures/fig_tracker_coverage_ceiling.svg` | 122,335 | `393f4ac2c6aae40522db6839511efc4b0b9797953885cdf002de13962af52cbe` |
+| `report/figures/fig_tracker_coverage_ceiling.png` | 198,801 | `3588cfa3102e5f0987c1f9eb4e3a591988edf33a592509f71a95cb66fd995edc` |
+| `report/figures/fig_tracker_coverage_ceiling.svg` | 123,752 | `91b4421709cd5a826919d236501cc15f62b041f3ff30097547410e018a743524` |
 
 ## LOCAL 輸入與逐 tick 稽核
 

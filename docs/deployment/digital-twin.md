@@ -28,7 +28,7 @@
 
 ### 先用現有資料核對幾何
 
-從專案根目錄依[復現手冊](../REPRODUCING.md)建立 Python 環境。下列離線命令使用專案內的場景、圖與牆面驗證結果。輸出的相機位置取自相機到世界矩陣的平移欄，單位為公尺。
+從專案根目錄依[復現手冊](../reproduction/full-guide.md)建立 Python 環境。下列離線命令使用專案內的場景、圖與牆面驗證結果。輸出的相機位置取自相機到世界矩陣的平移欄，單位為公尺。
 
 ~~~bash
 .venv/bin/python - <<'PY'
@@ -253,4 +253,4 @@ CHECK=$(mktemp -d "$PWD/local/evidence/graph.XXXXXX")
 - [ ] 場景製作資料、真值、渲染軌跡、可見性、深度及人工答案均與推論、排序及重建隔離。跨鏡人物關聯保留 `UNCONFIRMED`，未確認的物理可通行性與碰撞狀態保留 `UNKNOWN`。
 - [ ] 留存可重播版本、固定參數、資料分組、檢查命令、逐事件結果與排除清單。分列合成測試、原場景重現及現場驗收結果。
 
-相關規範見[開發規則](../specs/DEVELOPMENT_RULES.md)、[產品規格](../specs/Q1Q5_PRODUCT_SPEC.md)與[資料復現流程](../REPRODUCING.md)。
+相關規範見[開發規則](../specs/DEVELOPMENT_RULES.md)、[產品規格](../specs/Q1Q5_PRODUCT_SPEC.md)與[資料復現流程](../reproduction/full-guide.md)。

@@ -59,7 +59,7 @@ def test_source_hashes_match_committed_records() -> None:
 
 @pytest.mark.parametrize(
     "arm_id,row",
-    [("rule", "B1 規則"), ("api_simlive", "AOL（GPT，約 4.8 s 延遲）"), ("laya_a", "laya_text"), ("laya_b", "laya_typed")],
+    [("rule", "Baseline 規則"), ("api_simlive", "AOL（GPT，約 4.8 s 延遲）"), ("laya_a", "laya_text"), ("laya_b", "laya_typed")],
 )
 def test_sixteen_segment_error_split_matches_record(arm_id: str, row: str) -> None:
     cells = table_row("local16", "## 1. 錯誤秒數拆分", row)
@@ -84,8 +84,8 @@ def test_sixteen_segment_api_totals_match_record(arm_id: str, source: str, headi
 
 @pytest.mark.parametrize(
     "arm_id,row",
-    [("rule", "B1"), ("laya_a", "B1 + laya_text@L2"), ("laya_b", "B1 + laya_typed@L2（SELECTED）"),
-     ("qwen3b", "B1 + Qwen 3B@L2"), ("qwen7b", "B1 + Qwen 7B@L3")],
+    [("rule", "Baseline"), ("laya_a", "Baseline + laya_text@L2"), ("laya_b", "Baseline + laya_typed@L2（SELECTED）"),
+     ("qwen3b", "Baseline + Qwen 3B@L2"), ("qwen7b", "Baseline + Qwen 7B@L3")],
 )
 def test_twenty_eight_segment_numbers_match_record(arm_id: str, row: str) -> None:
     cells = table_row("fair28", "## 完整追蹤與切鏡", row)

@@ -1,11 +1,11 @@
 # 預錄工作台 Demo 升級候選
 
-正式 8785 依 [D522](https://github.com/Polalalabear/amidst/issues/93#issuecomment-7452835233)及 [#998](https://github.com/Polalalabear/amidst/issues/998)啟用固定組合，預設 B1，供查詢、追蹤、換鏡與證據回查。部署版本、啟動入口與正式收據見 [8785 pin](DEMO_8785_PIN.md#1-目前-pin)。以下是 [#960](https://github.com/Polalalabear/amidst/issues/960) 的獨立候選操作。研究重播用同一段合成錄影比較 B1 與研究組，並提供返回工作台的連結。
+正式 8785 依 [D522](https://github.com/Polalalabear/amidst/issues/93#issuecomment-7452835233)及 [#998](https://github.com/Polalalabear/amidst/issues/998)啟用固定組合，預設 Baseline，供查詢、追蹤、換鏡與證據回查。部署版本、啟動入口與正式收據見 [8785 pin](DEMO_8785_PIN.md#1-目前-pin)。以下是 [#960](https://github.com/Polalalabear/amidst/issues/960) 的獨立候選操作。研究重播用同一段合成錄影比較 Baseline 與研究組，並提供返回工作台的連結。
 
 | 入口 | 操作與來源 |
 | --- | --- |
-| `/workbench-v2/?run=r004-4actor-natural-walk-eightcam-20261114-b4-1&screen=case1` | B4-1-8CAM，規則 B1 預設。供 [#955](https://github.com/Polalalabear/amidst/issues/955) 的同條件人工計時。計時使用 54808、固定候選 `f8381a10b29126a69732560097c23c294e2bd85b`。查詢「找紅衣的人 14:10:00 到 14:10:10」，選相同命中格，再走工作台追蹤及回看證據。計時記候選完整 commit、工作台 run ID、bootstrap 時鐘與來源 SHA。 |
-| `/workbench-v2/research-replay.html` | E6-S03，來源時鐘 `live-E6-S03-5hz-v1`，5 Hz、150 個顯示格、8 個相機。用同步播放頭及顯示變化清單比對研究組與同資料的凍結 B1。切換組別保留來源時間，點紀錄可回到該格，並顯示來源影格、追蹤框、時鐘及 SHA。 |
+| `/workbench-v2/?run=r004-4actor-natural-walk-eightcam-20261114-b4-1&screen=case1` | B4-1-8CAM，規則 Baseline 預設。供 [#955](https://github.com/Polalalabear/amidst/issues/955) 的同條件人工計時。計時使用 54808、固定候選 `f8381a10b29126a69732560097c23c294e2bd85b`。查詢「找紅衣的人 14:10:00 到 14:10:10」，選相同命中格，再走工作台追蹤及回看證據。計時記候選完整 commit、工作台 run ID、bootstrap 時鐘與來源 SHA。 |
+| `/workbench-v2/research-replay.html` | E6-S03，來源時鐘 `live-E6-S03-5hz-v1`，5 Hz、150 個顯示格、8 個相機。用同步播放頭及顯示變化清單比對研究組與同資料的凍結 Baseline。切換組別保留來源時間，點紀錄可回到該格，並顯示來源影格、追蹤框、時鐘及 SHA。 |
 
 研究對照使用 [N3-L #890](https://github.com/Polalalabear/amidst/pull/890) 的 N5 實答量測時序，及 [#951](https://github.com/Polalalabear/amidst/pull/951) `b740f506fb193aa53119eb19dd5daabb58f38652` 的低細節 `gpt-6.1-terra` 實答量測時序。#951 的兩組畫面使用已匯出的 `calibrated-tau0.2`、`calibrated-dt-tau0.2`。以 `b740f506` 重現整檔，因較新 `7451957d` 匯出的逐格結果一致，但檔頭的產生程式 SHA 改變，整檔雜湊不同。頁面標示實答資料屬於過去採集與離線閉迴路重播。所顯示的 `N1_JOINT` 是凍結列的追蹤器決策來源，維持身分 `UNCONFIRMED`。個別格只有在同一來源 JPEG 解碼完成後才一起更新圖像和框。顯示變化清單會記錄同鏡頭框的出現與消失。來源影格缺失另有狀態。#940 的縮放時序與 #941 新 Qwen 另有研究紀錄。
 
@@ -14,7 +14,7 @@
 這次歷史對照固定 A4-1-8CAM 與 B4-1-8CAM，完整時段查詢「人物」，不指定顏色或手選起點。正式基準為 `9031c2cc`。研究三的 E6-S03 凍結重播另有入口，Qwen 全量與 917 格研究診斷也不作為 B4 的答案。
 
 - **A4 畫面。** 在 1280×900、1440×900 的瀏覽器，按相同時鐘檢查開頭 0–8 秒的 41 格。原標題兩行變一行會讓鏡頭上緣移動 40.59 CSS px。隔離候選將狀態留在一行、把操作提示放在可用鍵盤開啟的說明，鏡頭上緣位移 0 px。
-- **A4 研究工具列。** 研究入口與查詢進度同時出現時，原候選在 1280 px 的畫面上緣會移動 7.69 CSS px。含研究入口的桌面工具列採 8 px 控件間距和 48 px 進度刻度，並至少保留 104 px 給來源選單。無頭 Chromium 在 1280、1360、1361、1440、1920 px 的同一 0.4 秒來源格，進度提示出現前後的工具列及畫面上緣位移均為 0 px。1280 px 在進度顯示時的來源選單為 114.1 px，可聚焦並改選 B4，仍停在追蹤頁。預設 B1 另驗 1280 和 1440 px。
+- **A4 研究工具列。** 研究入口與查詢進度同時出現時，原候選在 1280 px 的畫面上緣會移動 7.69 CSS px。含研究入口的桌面工具列採 8 px 控件間距和 48 px 進度刻度，並至少保留 104 px 給來源選單。無頭 Chromium 在 1280、1360、1361、1440、1920 px 的同一 0.4 秒來源格，進度提示出現前後的工具列及畫面上緣位移均為 0 px。1280 px 在進度顯示時的來源選單為 114.1 px，可聚焦並改選 B4，仍停在追蹤頁。預設 Baseline 另驗 1280 和 1440 px。
 - **B4 首次錯鎖。** 第 33 格（從 0 起算，6.6 秒）原版從 W1 改追 W2 的同色干擾者 A。6.4、6.6 秒目標框分數低於原有 0.4 連結門檻，同一時刻 W1 仍觀測到另一人，其地面投影與 W2 候選重疊。候選版在這種投影不支持原目標趕到、卻支持另一人的情況下暫緩接手，維持原門檻。
 - **B4 第 33 秒。** 30.4 秒的 R101_IN → W2 是兩台鏡頭同時看見目標。32.6 秒原版用失聯經過時間擴大容許距離，把相距約 8.32 m 的 WIDE 干擾者 B 接進來。前一筆 W2 觀測不在通往轉角的出口區。候選版只有在前一筆足點符合該路線出口時才使用額外距離，擋下這次錯接，33.0 秒於 R101_IN 接回目標一格；33.2 秒後仍未持續跟上。
 - **同段成績。** [逐項結果與輸入雜湊](../../report/data/recorded-b4-993/summary.json)比較正式版本 `9031c2cc` 與隔離候選 `a74ca415`。同一個 42 秒查詢共 210 格，跟對為 **61/197 → 62/197**（30.96% → 31.47%），錯人框為 **15.2 → 8.2 秒**（占全片 36.19% → 19.52%）。可見但無框 **13.2 → 20.0 秒**，其中顯示 `LOST` **1.2 → 8.8 秒**。原來 6.6 秒的錯人已擋下，候選版首個剩餘錯人在 **11.8 秒**（W1 的 A）。未達可見門檻時框到干擾者仍為 1.2 秒。
@@ -83,13 +83,13 @@ UI_QA_BASE_URL="$BASE_URL" UI_QA_OUTPUT="$QA/query" \
 
 ## 正式啟用與回退
 
-[D522](https://github.com/Polalalabear/amidst/issues/93#issuecomment-7452835233) 核准的正式 8785 已換至下節的固定組合。工作台及 bootstrap 各 HTTP 200，六個 run、8CAM `READY`，預設 `RULE_ONLY`。組合重建與精確 SHA 見[原冊流程](https://github.com/Polalalabear/amidst/blob/0510e13109e27b3accdb4e9f7cd0391a28e5a0b7/docs/engineering/REPOSITORY_AUDIT_20261205.md#工具列與時間軸組合驗收)，正式操作與冒煙見 [#998](https://github.com/Polalalabear/amidst/issues/998#issuecomment-7452892399)。 正式無頭 Red B1 21/21，8 次規則請求均為 HTTP 200。A4 在 1280、1440 px 的四個來源樣點位移 0 px；B4 在 1440、900 px 的時間軸點擊、拖曳、鍵盤操作及 28.8 秒的 `CAM_R101_IN` 第 144 格皆通過。研究入口依預設關閉，研究五寬測試沿用本節所連的隔離組合收據。
+[D522](https://github.com/Polalalabear/amidst/issues/93#issuecomment-7452835233) 核准的正式 8785 已換至下節的固定組合。工作台及 bootstrap 各 HTTP 200，六個 run、8CAM `READY`，預設 `RULE_ONLY`。組合重建與精確 SHA 見[原冊流程](https://github.com/Polalalabear/amidst/blob/0510e13109e27b3accdb4e9f7cd0391a28e5a0b7/docs/engineering/REPOSITORY_AUDIT_20261205.md#工具列與時間軸組合驗收)，正式操作與冒煙見 [#998](https://github.com/Polalalabear/amidst/issues/998#issuecomment-7452892399)。 正式無頭 Red Baseline 21/21，8 次規則請求均為 HTTP 200。A4 在 1280、1440 px 的四個來源樣點位移 0 px；B4 在 1440、900 px 的時間軸點擊、拖曳、鍵盤操作及 28.8 秒的 `CAM_R101_IN` 第 144 格皆通過。研究入口依預設關閉，研究五寬測試沿用本節所連的隔離組合收據。
 
-前次 [#991](https://github.com/Polalalabear/amidst/issues/991) 的 `9031c2cc` 正式啟動與 G1 皆通過。該版工作台和 bootstrap 回 HTTP 200，載入六個 run，8CAM `READY`，切鏡模式 `RULE_ONLY`。正式 Red B1 無頭瀏覽器另通過 21/21，其中 8 次規則請求均回 HTTP 200。該次啟動採 [pin §2.4 的預設命令](DEMO_8785_PIN.md#24-重啟與驗證)，研究頁及四臂回放的驗證屬 [#990](https://github.com/Polalalabear/amidst/issues/990#issuecomment-7441971393) 的隔離附加檢查。
+前次 [#991](https://github.com/Polalalabear/amidst/issues/991) 的 `9031c2cc` 正式啟動與 G1 皆通過。該版工作台和 bootstrap 回 HTTP 200，載入六個 run，8CAM `READY`，切鏡模式 `RULE_ONLY`。正式 Red Baseline 無頭瀏覽器另通過 21/21，其中 8 次規則請求均回 HTTP 200。該次啟動採 [pin §2.4 的預設命令](DEMO_8785_PIN.md#24-重啟與驗證)，研究頁及四臂回放的驗證屬 [#990](https://github.com/Polalalabear/amidst/issues/990#issuecomment-7441971393) 的隔離附加檢查。
 
-擬換 pin 的同一個乾淨 commit 先在正式 checkout 外跑 [`demo_gate.py`](DEMO_8785_PIN.md#22-跑-gate)。預設 gate 不帶研究旗標，涵蓋產品 B1、六個 run 和 8CAM、既有 browser suites 及回放。在相同候選 SHA 另用上述 QA 命令明確帶 `--research-evidence`，確認 B1／研究頁 HTTP 200、bootstrap 的來源時鐘與臂名、15 項研究回歸及 `#919` 的時間軸檢查。對應的正式 gate `RESULT.txt` 和附加研究收據各自封存並記在評審紀錄，使用者核准時一起看。兩份 PR 有後續變更時，固定新來源頭並重建預定組合，在隔離 checkout 用同一精確 SHA 驗實際頁面及重新封存 gate。
+擬換 pin 的同一個乾淨 commit 先在正式 checkout 外跑 [`demo_gate.py`](DEMO_8785_PIN.md#22-跑-gate)。預設 gate 不帶研究旗標，涵蓋產品 Baseline、六個 run 和 8CAM、既有 browser suites 及回放。在相同候選 SHA 另用上述 QA 命令明確帶 `--research-evidence`，確認 Baseline／研究頁 HTTP 200、bootstrap 的來源時鐘與臂名、15 項研究回歸及 `#919` 的時間軸檢查。對應的正式 gate `RESULT.txt` 和附加研究收據各自封存並記在評審紀錄，使用者核准時一起看。兩份 PR 有後續變更時，固定新來源頭並重建預定組合，在隔離 checkout 用同一精確 SHA 驗實際頁面及重新封存 gate。
 
-正式驗收預設維持 B1。只有在使用者依 [pin 流程](DEMO_8785_PIN.md#23-核准並更新-amidst) 核准精確 commit 與下表來源、需要在該次啟用研究重播時，將核對過的 `ROOT_8CAM`、`AMIDST_ARTIFACTS` 傳給正式 launcher。研究重播的運行輸入是下表凍結的逐格結果與合成 RGB 檔案，沒有即時推論或新模型呼叫。
+正式驗收預設維持 Baseline。只有在使用者依 [pin 流程](DEMO_8785_PIN.md#23-核准並更新-amidst) 核准精確 commit 與下表來源、需要在該次啟用研究重播時，將核對過的 `ROOT_8CAM`、`AMIDST_ARTIFACTS` 傳給正式 launcher。研究重播的運行輸入是下表凍結的逐格結果與合成 RGB 檔案，沒有即時推論或新模型呼叫。
 
 ```bash
 env -u AMIDST_ROOT -u AMIDST_RECORDED_AGENT -u AMIDST_DEMO_ALLOW_UNPINNED \
@@ -97,7 +97,7 @@ env -u AMIDST_ROOT -u AMIDST_RECORDED_AGENT -u AMIDST_DEMO_ALLOW_UNPINNED \
   --port 8785 --root-8cam "$ROOT_8CAM" --research-evidence "$AMIDST_ARTIFACTS"
 ```
 
-旗標由 launcher 傳給 `serve_demo_integration.py`，原有 pin 檢查仍先執行。來源不符會拒絕該次啟用。使用同一個已核准的 commit 與原 launcher，省略 `--research-evidence` 便可回到 B1 預設。研究頁仍可用既有 N3-L 時，會明示低延遲 OpenAI 匯出未就緒。回退到舊 commit 依 [pin §2.3](DEMO_8785_PIN.md#23-核准並更新-amidst) 由使用者核准。
+旗標由 launcher 傳給 `serve_demo_integration.py`，原有 pin 檢查仍先執行。來源不符會拒絕該次啟用。使用同一個已核准的 commit 與原 launcher，省略 `--research-evidence` 便可回到 Baseline 預設。研究頁仍可用既有 N3-L 時，會明示低延遲 OpenAI 匯出未就緒。回退到舊 commit 依 [pin §2.3](DEMO_8785_PIN.md#23-核准並更新-amidst) 由使用者核准。
 
 ## 時間軸修正的獨立組合
 
@@ -126,8 +126,8 @@ B4-1-8CAM 的來源時間 28.8 s 顯示 `CAM_R101_IN`、目標框和 `ON_CAMERA`
 
 ## 驗收紀錄
 
-- D522 組合的隔離 24/24 與附加 18/18 見 [#960](https://github.com/Polalalabear/amidst/issues/960#issuecomment-7452037396)。正式 G1 與 Red B1 收據見 [#998](https://github.com/Polalalabear/amidst/issues/998#issuecomment-7452892399)及[現行 pin](DEMO_8785_PIN.md#1-目前-pin)。
-- 候選瀏覽器的既有預錄流程 91 項通過，包含原 A4-1／B4-1、兩個 8CAM run 和 B-05。時間查詢與預錄回歸 24 項通過。研究重播 15 項通過，涵蓋 B1 預設、兩種實答來源標示、同格定位、RGB 與追蹤來源 SHA、返回產品 B1，以及 B1 tick 72 和 115 在同一鏡頭顯示來源影像、保留無框狀態。
+- D522 組合的隔離 24/24 與附加 18/18 見 [#960](https://github.com/Polalalabear/amidst/issues/960#issuecomment-7452037396)。正式 G1 與 Red Baseline 收據見 [#998](https://github.com/Polalalabear/amidst/issues/998#issuecomment-7452892399)及[現行 pin](DEMO_8785_PIN.md#1-目前-pin)。
+- 候選瀏覽器的既有預錄流程 91 項通過，包含原 A4-1／B4-1、兩個 8CAM run 和 B-05。時間查詢與預錄回歸 24 項通過。研究重播 15 項通過，涵蓋 Baseline 預設、兩種實答來源標示、同格定位、RGB 與追蹤來源 SHA、返回產品 Baseline，以及 Baseline tick 72 和 115 在同一鏡頭顯示來源影像、保留無框狀態。
 - Python 11、Node 7 項 focused tests 通過。本次 headless 候選啟動列出六個 run，8CAM `READY`，獨立研究瀏覽器網路隔離記錄僅 `GUARD_ACTIVE`。模型新呼叫 0、0 USD。
 - 隔離 gate 與研究收據見 [#990](https://github.com/Polalalabear/amidst/issues/990#issuecomment-7441971393)。正式服務切換與 G1 收據見 [#991 G1 紀錄](https://github.com/Polalalabear/amidst/issues/991#issuecomment-7442244794)。AC1–AC8 人工走查與 [#955](https://github.com/Polalalabear/amidst/issues/955) 的固定合成錄影計時待驗。
 

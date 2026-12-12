@@ -23,7 +23,7 @@ Qwen 7B,L1,47,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_
 Qwen 7B,L2,52,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,32
 Qwen 7B,L3,54,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,32
 Qwen 7B,L4,50,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,32
-B1 (KEEP),rule,54,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,34
+Baseline (KEEP),rule,54,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,34
 FIRST_RED,rule,46,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,34
 NEAREST_RED,rule,56,116,,E8 Mac scorer (NO_SEED not applied),docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md,34
 laya_typed,L1,55,116,design-rule rescoring: 8 NO_SEED points counted wrong; primary group per ruling,E8 design §2.2 (NO_SEED counted wrong),docs/specs/report-delivery/README.md,12

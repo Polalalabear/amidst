@@ -2,9 +2,9 @@
 
 Replays recorded E7 answers (checkpoint ``accelerated.records`` + their measured latency) through the unchanged E5 AO-L machinery
 (``e7_replay.ReplayAOpenDecider`` over ``AOpenDecider`` simlive) on the frozen E3 detections, then scores the per-tick result with
-``e3_f4_score.run_scores`` (pinned E3 scorer) exactly as E5 does, and lists the frozen B1 / AO / AOL numbers next to it.
+``e3_f4_score.run_scores`` (pinned E3 scorer) exactly as E5 does, and lists the frozen Baseline / AO / AOL numbers next to it.
 
-Reads: E7 checkpoint + request jsonl (inference side), frozen E3 roots (detections, frames for the B1 colour judge) and, ONLY inside
+Reads: E7 checkpoint + request jsonl (inference side), frozen E3 roots (detections, frames for the Baseline colour judge) and, ONLY inside
 ``score_case``, the GT sidecars. Frames given to the decider are blank stubs (the reference crop is never sent anywhere).
 
 Usage (see the PR for the exact command and SHA-256s):
@@ -50,7 +50,7 @@ def replay_case(case_data, scene, snapshots, catalog, chain_start, *, projector)
                            call_cap=cap, timeout_s=TIMEOUT_S)
     blank = {cam: Image.new('RGB', SIZE) for cam in case_data['cameras']}   # stub: only cropped to seed the unused reference
     import copy
-    sidecar = E5R.make_sidecar(catalog)   # fresh B1 sidecar per run, as e5_run.main does (its tracker state must not leak between runs)
+    sidecar = E5R.make_sidecar(catalog)   # fresh Baseline sidecar per run, as e5_run.main does (its tracker state must not leak between runs)
     rows, prev = [], None
     for tick, frozen_dets, _paths in ticks:
         if prev is not None and tick != prev + 1:
@@ -96,7 +96,7 @@ def main(argv=None):
     ap.add_argument('--requests', type=Path, required=True)
     ap.add_argument('--cameras', type=Path, required=True)
     ap.add_argument('--scorer', type=Path, required=True)
-    ap.add_argument('--baseline', type=Path, required=True, help='frozen E5 report.json (per_arm B1 / AO / AOL)')
+    ap.add_argument('--baseline', type=Path, required=True, help='frozen E5 report.json (per_arm Baseline / AO / AOL)')
     ap.add_argument('--source', nargs=2, action='append', required=True, metavar=('ROOT', 'CATALOG'))
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--name', default='e7_replay_20261127.json')

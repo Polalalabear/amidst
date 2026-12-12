@@ -6,8 +6,8 @@ no GT, no recomputation of metrics.
       --out local/evidence/e8-vega-20261129/figures-r1 --label r1 --validity 部分有效
 
 Writes per figure an SVG (glyph outlines) and a PNG:
-- fig_e8v_cases: per-case follow rate and wrong-camera seconds, Vega 1 Hz vs B1 at the same samples (two panels, one axis each);
-- fig_e8v_e3c2_timeline: E3-C2 at 1 Hz, the displayed box's class for B1 and Vega plus Vega's reply status;
+- fig_e8v_cases: per-case follow rate and wrong-camera seconds, Vega 1 Hz vs Baseline at the same samples (two panels, one axis each);
+- fig_e8v_e3c2_timeline: E3-C2 at 1 Hz, the displayed box's class for Baseline and Vega plus Vega's reply status;
 - fig_e8v_latency: warm pipeline segments (p50 bar, p95 tick) and the end-to-end total.
 """
 from __future__ import annotations
@@ -26,7 +26,7 @@ from matplotlib.patches import Patch  # noqa: E402
 
 FONT_CANDIDATES = ['Noto Sans CJK TC', 'Noto Sans TC', 'PingFang TC', 'Heiti TC', 'Arial Unicode MS', 'DejaVu Sans']
 INK, INK2, GRID = '#1f1f1e', '#5f5e5a', '#e4e3de'
-B1, VEGA = '#2a78d6', '#c94f7c'                      # report families: rule blue, Vega magenta (poster_figures.FAMILY)
+BASELINE, VEGA = '#2a78d6', '#c94f7c'                      # report families: rule blue, Vega magenta (poster_figures.FAMILY)
 CLASS_COLOR = {'CORRECT': '#1baf7a', 'WRONG_CAMERA': '#eb6834', 'WRONG_PERSON': '#eda100', 'LOST': '#8a8983',
                'FALSE_LOCK': '#e87ba4', 'BLIND_OK': '#d9d8d2', 'BLIND_HOLD': '#d9d8d2', 'MISLOCALIZED': '#6d5bd0'}
 CLASS_ZH = {'CORRECT': '跟對', 'WRONG_CAMERA': '錯鏡', 'WRONG_PERSON': '同鏡錯人', 'LOST': '失聯', 'FALSE_LOCK': '誤報',
@@ -67,7 +67,7 @@ def fig_cases(res: dict, out: Path, note: str) -> list[Path]:
               ('wrong_camera_s', '錯鏡秒數（1 Hz，每樣本 1 s）', lambda v: f'{v:.0f}'))
     for ax, (key, title, fmt) in zip(axes, panels):
         y = range(len(cases))
-        for k, (g, color, lab) in enumerate((('B1_1HZ', B1, 'B1（同時點）'), ('VEGA_1HZ', VEGA, 'Vega'))):
+        for k, (g, color, lab) in enumerate((('B1_1HZ', BASELINE, 'Baseline（同時點）'), ('VEGA_1HZ', VEGA, 'Vega'))):
             vals = [res['per_case'][c]['scores'][g][key] for c in cases]
             pos = [i + (k - 0.5) * 0.36 for i in y]
             ax.barh(pos, vals, height=0.32, color=color, label=lab, edgecolor='white', linewidth=2)
@@ -90,7 +90,7 @@ def fig_cases(res: dict, out: Path, note: str) -> list[Path]:
 def fig_timeline(rows: list[dict], out: Path, note: str) -> list[Path]:
     t = [float(r['t_s']) for r in rows]
     fig, ax = plt.subplots(figsize=(9.6, 2.6))
-    tracks = (('B1（同時點）', 'b1_class', CLASS_COLOR), ('Vega 顯示', 'vega_class', CLASS_COLOR),
+    tracks = (('Baseline（同時點）', 'b1_class', CLASS_COLOR), ('Vega 顯示', 'vega_class', CLASS_COLOR),
               ('Vega 回覆', 'vega_status', STATUS_COLOR))
     for i, (lab, key, cmap) in enumerate(tracks):
         for x, r in zip(t, rows):
@@ -123,7 +123,7 @@ def fig_latency(res: dict, out: Path, note: str) -> list[Path]:
     labels = [SEG_ZH[k] for k in keys] + ['端到端']
     fig, ax = plt.subplots(figsize=(8.4, 0.42 * len(labels) + 1.2))
     y = range(len(labels))
-    colors = [VEGA if k == 'vega_s' else B1 for k in keys] + [INK2]
+    colors = [VEGA if k == 'vega_s' else BASELINE for k in keys] + [INK2]
     ax.barh(list(y), p50, height=0.55, color=colors, edgecolor='white', linewidth=2)
     ax.scatter(p95, list(y), marker='|', s=260, color=INK, linewidths=2, zorder=3)
     for i, (a, b) in enumerate(zip(p50, p95)):

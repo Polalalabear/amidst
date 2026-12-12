@@ -2,7 +2,7 @@
 
 研究原型以合成影像測量人物追蹤與換鏡。現場試點的第一個問題是，能否根據一段已知路線，在正確時刻取回正確鏡頭的原始畫面，並指出中間缺少哪些證據。建議先用兩台固定相機走通一條交接路線，擴到八路後再評估長時間運行與多場址。
 
-[現場建置與幾何校正](digital-twin.md) · [片段索引實驗](segments.md) · [研究結果](../../report/README.md) · [系統架構](../index/README.md)
+[100 路校園案例](campus-sizing.md) · [異常與回復模擬](field-simulation.md) · [現場建置與幾何校正](digital-twin.md) · [片段索引實驗](segments.md) · [研究結果](../../report/README.md) · [系統架構](../index/README.md)
 
 ## 現場要補齊的能力
 

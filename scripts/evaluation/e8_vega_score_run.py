@@ -162,7 +162,7 @@ def render_md(r: dict) -> str:
     if e:
         L += ['## 擴跑判斷', '', VS.table_md(['項目', '結果'], [[k, v] for k, v in e['checks'].items()]), '',
               f"Vega 1 Hz：跟對率 {e['vega']['follow_rate']}、錯鏡 {e['vega']['wrong_camera_s']} s、失聯 {e['vega']['lost_s']} s；"
-              f"同時點 B1：{e['b1']['follow_rate']}、{e['b1']['wrong_camera_s']} s、{e['b1']['lost_s']} s。"
+              f"同時點 Baseline：{e['b1']['follow_rate']}、{e['b1']['wrong_camera_s']} s、{e['b1']['lost_s']} s。"
               f"端到端暖機 p95 {e['end_to_end_p95_s']} s。**是否擴跑 28 段：{'是' if e['expand_to_28'] else '否'}**", '']
     sr = r.get('stop_rule')
     if sr:
@@ -176,10 +176,10 @@ def render_md(r: dict) -> str:
         for g in VS.GROUPS:
             s = c['scores'].get(g)
             if s:
-                rows.append([cid, g, s['follow_rate'], s['wrong_camera_s'], s['wrong_person_only_s'], s['lost_s'], s['false_lock_s'],
+                rows.append([cid, F4.arm_label(g), s['follow_rate'], s['wrong_camera_s'], s['wrong_person_only_s'], s['lost_s'], s['false_lock_s'],
                              s['visible_s']])
     for g, s in r['pooled'].items():
-        rows.append(['合計', g, s['follow_rate'], s['wrong_camera_s'], s['wrong_person_only_s'], s['lost_s'], s['false_lock_s'],
+        rows.append(['合計', F4.arm_label(g), s['follow_rate'], s['wrong_camera_s'], s['wrong_person_only_s'], s['lost_s'], s['false_lock_s'],
                      s['visible_s']])
     L += ['## 逐案分數', '', '1 Hz 組每個樣本代表 1 s；5 Hz 組每 tick 0.2 s。', '',
           VS.table_md(['段', '組', '跟對率', '錯鏡 s', '錯人 s', '失聯 s', '盲區誤鎖 s', '可見 s'], rows), '']

@@ -1,11 +1,11 @@
-# 數據清單：第 0 階段（B1 錯誤來源拆解與完美答案上限）
+# 數據清單：第 0 階段（Baseline 錯誤來源拆解與完美答案上限）
 
 - 狀態：**已搬入**（v1.0）。結果檔由 `docs/evaluation/` 以 `git mv` 搬到本資料夾，內容未改，SHA-256 與搬入前相同。
 - 規則：數字只從下列結果檔抄錄；LOCAL 產物只列 `local/…` 相對路徑與 SHA-256，不進 git。
 
 ## 文件（repo；預登與結果的完整紀錄，留在原處）
 
-- `docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md`（SHA-256 `2fd5da66ede35a2ae76090615ab4d75b03de23879e9d61edb05fff4581614e32`）
+- `docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md`（SHA-256 `a535b0d7d825708b981e4f9826df51d0600c88964a9ef5be33039955916c79c4`）
 
 ## 結果檔
 

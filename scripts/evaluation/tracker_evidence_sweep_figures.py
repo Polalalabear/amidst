@@ -74,7 +74,7 @@ def make_figures(out: Path, summary: dict, cells: dict) -> list[str]:
             if j == 0:
                 top.set_ylabel('跟對率 %（含 16 家族 95% 區間）')
                 bot.set_ylabel('錯人＋盲區誤鎖（秒）')
-        handles = [plt.Line2D([], [], color='k', lw=1, label=f'B1 {B1_FOLLOW}%'), plt.Line2D([], [], color='k', lw=0.8, ls=':', label=f'C3 門檻 {C3_LINE}%')]
+        handles = [plt.Line2D([], [], color='k', lw=1, label=f'Baseline {B1_FOLLOW}%'), plt.Line2D([], [], color='k', lw=0.8, ls=':', label=f'C3 門檻 {C3_LINE}%')]
         handles += [plt.Line2D([], [], color=c, lw=0.8, ls='--', label=f'{n} {v}%（已發布）') for n, v, c in REF]
         handles += [plt.Line2D([], [], marker='*', ls='', color='#2a9d3a', ms=11, label='安全可行'), plt.Line2D([], [], marker='o', ls='', color='#2a9d3a', label='可行'),
                     plt.Line2D([], [], marker='o', ls='', mfc='white', color='#555', ms=5, label='未過')]
@@ -106,6 +106,6 @@ def make_figures(out: Path, summary: dict, cells: dict) -> list[str]:
         ax.set_ylabel(LABEL.get(m['y'], m['y']))
         fixed = '，'.join(f"{LABEL.get(k, k)}={v}" for k, v in m['fixed'].items())
         ax.set_title(f"地圖 {name}：跟對率 %（粗紅框＝可行，雙框＝安全可行，† 覆蓋<0.5，斜線＝INFEASIBLE）\n固定：{fixed}｜{DISCLAIMER}", fontsize=9)
-        fig.colorbar(im, ax=ax, label=f'跟對率 %（B1 {B1_FOLLOW}%）')
+        fig.colorbar(im, ax=ax, label=f'跟對率 %（Baseline {B1_FOLLOW}%）')
         save(fig, f'map_{name}')
     return files

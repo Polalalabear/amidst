@@ -10,9 +10,9 @@ trackers (``tracker_n1`` / ``tracker_n3``, frozen) never see GT and never learn 
 
 Entries:
   fit     fit the generator's knobs on the synthetic sample (§2.4, G6); writes ``fit.json`` before any replay
-  gates   LOCAL gates G0-G8 (§6.2), stage-0 style; writes ``gates.json`` (+ B1 / N1 per-case tick counts); no effect number is looked at
+  gates   LOCAL gates G0-G8 (§6.2), stage-0 style; writes ``gates.json`` (+ Baseline / N1 per-case tick counts); no effect number is looked at
   sweep   every (cell, repetition) replay of the 28 segments, ``--workers`` processes; one JSON per replay in the LOCAL folder; resumable
-  report  aggregate: C1-C5 vs B1 per cell (repeat-mean and every repeat), 16-family bootstrap, operating range, summary, figures
+  report  aggregate: C1-C5 vs Baseline per cell (repeat-mean and every repeat), 16-family bootstrap, operating range, summary, figures
 
   PYTHONPATH=src python scripts/evaluation/tracker_evidence_sweep.py --entry fit --out <docs dir>
   PYTHONPATH=src python scripts/evaluation/tracker_evidence_sweep.py --entry gates --pack <pack> --mac-index <idx> --gt-dir <e3> --gt-dir <e6> \
@@ -755,7 +755,7 @@ def scaled_b1(b1_total: dict, n: int) -> dict:
 
 
 def cell_verdict(rep_totals: list[dict], b1_total: dict) -> dict:
-    """§4.1: the frozen ``N1E.verdict`` on the repeat-mean (exact: sums of n repeats against n x B1) and on each repeat."""
+    """§4.1: the frozen ``N1E.verdict`` on the repeat-mean (exact: sums of n repeats against n x Baseline) and on each repeat."""
     n = len(rep_totals)
     summed = {k: sum(t[k] for t in rep_totals) for k in COUNT_KEYS}
     mean_v = N1E.verdict(summed, scaled_b1(b1_total, n))
@@ -771,7 +771,7 @@ def mean_cases(rep_cases: list[dict]) -> dict:
 
 def intervals(S, families: dict, arm_cases: dict, b1_cases: dict, sp: dict = SWEEP_PARAMS) -> dict:
     """§4.2: 16-family cluster bootstrap 95 % (seed 660, 2000) of the follow rate, wrong / false-lock / (wrong + false-lock) seconds and
-    the difference to B1; cluster values are the repeat-mean counts of the family's segments."""
+    the difference to Baseline; cluster values are the repeat-mean counts of the family's segments."""
     cl: dict = {}
     for cid, fam in families.items():
         a, b = arm_cases[cid], b1_cases[cid]
@@ -796,7 +796,7 @@ def intervals(S, families: dict, arm_cases: dict, b1_cases: dict, sp: dict = SWE
 
 def classify(verdict: dict, ci: dict) -> dict:
     """§4.3: feasible = EFFECTIVE on the repeat-mean and in every repeat; safe = feasible and the upper bound of (wrong + false-lock) minus
-    B1 <= 0."""
+    Baseline <= 0."""
     feasible = verdict['mean']['verdict'] == 'EFFECTIVE' and verdict['all_repeats_effective']
     hi = (ci['wrong_plus_false_lock_minus_b1_s'] or [None, None])[1]
     return {'feasible': feasible, 'safe_feasible': feasible and hi is not None and hi <= 0}

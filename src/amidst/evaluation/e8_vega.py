@@ -1,7 +1,7 @@
 """E8 Vega visual patrol (#811; decision docs/operations/E8_VEGA_VISUAL_PATROL_DECISION_20261129.md). INFERENCE SIDE.
 
 Runs on Colab (real RT-DETR + Vega) and in the Mac SMOKE (mock Vega). It never reads Ground Truth, renderer trajectories,
-visibility or depth, and never sees HSV colour labels, rule recommendations, cross-camera merges or B1 output: the model input
+visibility or depth, and never sees HSV colour labels, rule recommendations, cross-camera merges or Baseline output: the model input
 is the round's raw RT-DETR person boxes (camera, bbox, score, ground position), the source RGB, the fixed reference crop of the
 tick-0 start box and the camera adjacency. Identity stays ``UNCONFIRMED``.
 
@@ -55,7 +55,7 @@ _TOKEN_RE = re.compile(r'\d|[A-Za-z]+|[^\sA-Za-z\d]')
 STATUSES = ('OK', 'NOT_VISIBLE', 'ABSTAIN', 'INVALID_ID', 'ERROR', 'EXPIRED')
 FAIL_STATUSES = ('ABSTAIN', 'INVALID_ID', 'ERROR', 'EXPIRED')
 CANDIDATE_KEYS = ('id', 'camera_id', 'box', 'score', 'ground_xy')
-# rule-side or colour-side key names that must never reach the model (HSV labels, qualification hints, rule ranking, merges, B1)
+# rule-side or colour-side key names that must never reach the model (HSV labels, qualification hints, rule ranking, merges, Baseline)
 FORBIDDEN_INPUT_KEY = re.compile(r'(?i)(colou?r|hsv|qualif|recommend|rank|merge|member|rule|b1|hint|advice|tracking)')
 
 # mosaic geometry (pixels)
@@ -106,7 +106,7 @@ def candidates_from_detections(dets: dict[str, list[dict]], order: list[str], gr
                                size: tuple = FRAME_SIZE) -> list[dict]:
     """Every person box that passes the frozen threshold gets a round-unique ID (P01, P02, ... in camera order, then detector
     order). Only bbox and score are read from a detection: HSV fields of the frozen index never pass. ``ground(cam, u, v, w, h)``
-    is ``tracker.Projector.ground`` on the raw box bottom centre (the point B1 projects); None when unavailable."""
+    is ``tracker.Projector.ground`` on the raw box bottom centre (the point Baseline projects); None when unavailable."""
     camera_min = CAMERA_MIN_SCORES if camera_min is None else camera_min
     out = []
     for cam in order:

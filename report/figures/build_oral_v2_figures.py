@@ -71,7 +71,7 @@ def build_dt_architecture() -> str:
   <line x1="244" y1="288" x2="288" y2="288" stroke="#475569" stroke-width="2.2" marker-end="url(#arr)"/>
 
   <rect x="292" y="236" width="210" height="104" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
-  <text x="397" y="266" text-anchor="middle" font-family="{FONT}" font-size="17" font-weight="700" fill="#0f766e">規則基準 B1（預設）</text>
+  <text x="397" y="266" text-anchor="middle" font-family="{FONT}" font-size="17" font-weight="700" fill="#0f766e">Baseline（預設規則）</text>
   <text x="397" y="292" text-anchor="middle" font-family="{FONT}" font-size="14" fill="#334155">4 m 地面連續性</text>
   <text x="397" y="314" text-anchor="middle" font-family="{FONT}" font-size="14" fill="#334155">0.4 s 切最高框換鏡</text>
   <text x="397" y="332" text-anchor="middle" font-family="{FONT}" font-size="12" fill="#0f766e">確定性退路（Fallback）</text>
@@ -133,7 +133,7 @@ def build_dt_architecture() -> str:
   <rect x="1040" y="452" width="506" height="86" rx="10" fill="#ffffff" stroke="#4338ca" stroke-width="2"/>
   <text x="1062" y="482" font-family="{FONT}" font-size="17" font-weight="700" fill="#312e81">3. 雲端 VLM 非同步似然比＋晚到回溯（N3-L）</text>
   <text x="1062" y="508" font-family="{FONT}" font-size="14" fill="#334155">兩兩比對校準似然比回溯更新信念（不改寫已輸出之即時紀錄）</text>
-  <text x="1062" y="528" font-family="{FONT}" font-size="13" fill="#1d4ed8">同覆蓋率下顯示正確率 82.2% vs B1 76.8%，誤報大幅下降</text>
+  <text x="1062" y="528" font-family="{FONT}" font-size="13" fill="#1d4ed8">同覆蓋率下顯示正確率 82.2%，Baseline 為 76.8%</text>
 
   <!-- Arrow from Agent Evolution to Research Prototype -->
   <line x1="946" y1="494" x2="1036" y2="494" stroke="#1d4ed8" stroke-width="2.8" marker-end="url(#arr-blue)"/>
@@ -197,7 +197,7 @@ def build_delay_propagation() -> str:
   <rect x="570" y="74" width="340" height="30" rx="6" fill="#dc2626"/>
   <text x="740" y="95" text-anchor="middle" font-family="{FONT}" font-size="15" font-weight="700" fill="#ffffff">雲端 API 延遲：p50 ≈ 4.8 s，p95 ≈ 10.5 s</text>
 
-  <text x="60" y="302" font-family="{FONT}" font-size="16" font-weight="600" fill="#7c2d12">實證補充：即使事後把延遲歸零近似重算，E5 AO-L 召回率也僅 57.4%（仍低於 B1 75.9%）→ 延遲不是唯一原因。</text>
+  <text x="60" y="302" font-family="{FONT}" font-size="16" font-weight="600" fill="#7c2d12">E5 AO-L 將延遲歸零後，估計召回率為 57.4%，低於 Baseline 的 75.9%。</text>
 
   <!-- Panel 2: Direct Overwrite & Error Propagation -->
   <rect x="32" y="352" width="1536" height="304" rx="14" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>

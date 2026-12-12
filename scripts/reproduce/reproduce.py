@@ -13,7 +13,8 @@ from pathlib import Path
 from statistics import median
 
 PROJECT = Path(__file__).resolve().parents[2]
-INDEX = "ef23a5dfa543ac22e3c14e43cd9b1c8137cda12b5604dd6e9eaecf7c8b50d5a2"
+INDEX = "ea0f90896ceeb7493362661d8f059ec1bee62c9b78f9fd7038ceeee427b7ce67"
+LEGACY_INDEX = "ef23a5dfa543ac22e3c14e43cd9b1c8137cda12b5604dd6e9eaecf7c8b50d5a2"
 SOURCE = "f7e1c6a7c8be0584e92dd359925dcc78dcd0c3a12d98586de22ee71092599173"
 LIMITS = ("0.2", "1", "2", "3", "5", "10", "30")
 GROUPS = {5: ("Terra", "Sol", "Astra"), 28: ("全問", "分流")}
@@ -79,9 +80,10 @@ def check_report(root):
     return len(rows)
 
 
-def verify(read, expected=INDEX):
+def verify(read, expected=None):
     raw = read("SHA256SUMS")
-    require(digest(raw) == expected, "Unexpected SHA256SUMS identity")
+    allowed = (INDEX, LEGACY_INDEX) if expected is None else (expected,)
+    require(digest(raw) in allowed, "Unexpected SHA256SUMS identity")
     files = {}
     for line in raw.decode("utf-8").splitlines():
         checksum, sep, name = line.partition("  ")

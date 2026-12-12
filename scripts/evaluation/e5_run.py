@@ -5,7 +5,7 @@ Usage (Claude runs only after review; no pilot or paid call is part of Codex del
       --out <runs> --cases E3-A1 --k 3 --mode offline --budget-usd 25 --usage-dir <ledger> --dry-run
 Drop --dry-run for an authorized run, with that process's own ledger and approved budget.
 Export E5_EXTRA for the frozen preregistration appendix with --print-prompt (no other args required).
-Never loads scoring inputs. Existing outputs are skipped, never overwritten. B1 is a private
+Never loads scoring inputs. Existing outputs are skipped, never overwritten. Baseline is a private
 sidecar, not a fallback; the only bridge to AO is the first reference crop/time and rule information.
 """
 from __future__ import annotations
@@ -94,7 +94,7 @@ def replay(case, catalog, scene, transport, *, mode='offline', k=1, poll_s=2.0, 
         if previous_tick is not None and tick != previous_tick + 1:
             raise ValueError('NONCONTIGUOUS_TICKS')
         previous_tick = tick
-        dets = copy.deepcopy(frozen_dets)  # _infer_tracking projects this private B1 copy in place
+        dets = copy.deepcopy(frozen_dets)  # _infer_tracking projects this private Baseline copy in place
         rule = state._infer_tracking(tick, tick * TICK_US / 1e6, dets, {}, SIZE)
         frames = {}
         try:
@@ -103,7 +103,7 @@ def replay(case, catalog, scene, transport, *, mode='offline', k=1, poll_s=2.0, 
                     if image.size != SIZE:
                         raise ValueError('E5_FRAME_SIZE')
                     frames[cam] = image.convert('RGB')
-            # Decider sees a separate observation copy, not B1 selection/tracker objects.
+            # Decider sees a separate observation copy, not Baseline selection/tracker objects.
             rows.append(d.step(tick, copy.deepcopy(dets), frames, copy.deepcopy(rule)))
         finally:
             for image in frames.values():

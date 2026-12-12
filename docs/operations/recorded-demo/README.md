@@ -1,6 +1,6 @@
 # 8785 預錄展示
 
-正式 8785 預設走 B1，依 [現行 pin 與啟動入口](../DEMO_8785_PIN.md#1-目前-pin) 核對。[#955](https://github.com/Polalalabear/amidst/issues/955) 的固定候選使用 54808，研究重播操作及隔離收據見 [候選 runbook](../RECORDED_DEMO_UPGRADE_20261205.md)。
+正式 8785 預設走 Baseline，依 [現行 pin 與啟動入口](../DEMO_8785_PIN.md#1-目前-pin) 核對。[#955](https://github.com/Polalalabear/amidst/issues/955) 的固定候選使用 54808，研究重播操作及隔離收據見 [候選 runbook](../RECORDED_DEMO_UPGRADE_20261205.md)。
 
 A4 研究工具列與 B4 時間軸的部署來源由兩份固定 PR 合成，來源、重建方式和同版隔離驗收見[工具列與時間軸組合](../RECORDED_DEMO_UPGRADE_20261205.md#時間軸修正的獨立組合)。
 

@@ -76,3 +76,20 @@ def test_fetch_uses_the_same_revision_for_all_pinned_inputs(monkeypatch):
     monkeypatch.setattr(model.subprocess, "check_output", offline_response)
     assert model.read_sources(index, None, True) == model.read_sources(index, None, False)
     assert sorted(calls) == sorted(p["path"] for p in index["sources"].values())
+
+
+def test_published_baseline_names_keep_frozen_pointers_and_counts():
+    index = model.INDEX.read_bytes()
+    frozen = model.read_sources(json.loads(index), None, False)
+    outputs = model.payloads(frozen, model.sha256(index).hexdigest())
+    evidence = json.loads(outputs["cross_model_evidence.json"])
+    row, = [r for r in evidence["tracking_rows"] if r["policy"] == "rule"]
+    assert row["model"] == "Baseline"
+    assert row["json_pointer"] == "/b1/ticks"
+    assert row["correct_ticks"] == frozen["n3l"]["b1"]["ticks"]["correct"]
+    assert row["visible_other_ticks"] == 1
+    assert "Baseline" in evidence["paired_95pct_ci_pp_tau_0_2"]["qwen/calibrated-dt-tau0.2"]
+    events = evidence["q5_events"]
+    assert "Baseline" in events["arms"]
+    assert "Baseline/confirm-2" in events["display_confirmation"]["policies"]
+    assert b"B1" not in outputs["cross_model_tracking.csv"]

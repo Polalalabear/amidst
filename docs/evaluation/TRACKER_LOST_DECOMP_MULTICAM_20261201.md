@@ -102,7 +102,7 @@ GT 有 ≥ 2 台可見的 3,934 tick 中：
 
 每個 `LOST` tick，依固定順序取第一個成立的分桶。腳本會斷言：各分桶的 tick 加總等於評分器的 `LOST` 計數。
 
-1. `PRE_ACQUIRE`：追蹤器還沒有目標（第一個 B1 `ACQUIRE` 之前，或整段沒有取得）。
+1. `PRE_ACQUIRE`：追蹤器還沒有目標（第一個 Baseline `ACQUIRE` 之前，或整段沒有取得）。
 2. `NOT_DETECTED`：沒有任何偵測框落在目標上。
 3. `NOT_OBSERVED`：有框，但沒有進任何觀測。
 4. `NO_REFERENCE`：該段沒有參考圖，不發問。本批為 0：沒有參考圖的 E6-S04、S07 也沒有取得，已歸入第 1 項。

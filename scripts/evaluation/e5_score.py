@@ -1,11 +1,11 @@
-"""E5 (#684) scoring wrapper for the A-open arms (AO offline, AOL simulated live) against B1/B2 (E3 runs, not rerun).
+"""E5 (#684) scoring wrapper for the A-open arms (AO offline, AOL simulated live) against Baseline/B2 (E3 runs, not rerun).
 
 Scoring side only. Reads ``e5.b-log.v1`` files from ``e5_run.py`` (contract docs/contracts/E5_AOPEN_INTERFACE_V1.md §7) and the E3
 B logs, plus the private GT sidecars exactly as ``e3_f4_score`` does. Tracking is scored by ``e3_f4_score.run_scores`` (imported, never
 modified; it reads ``rows[].tracking`` and ``rows[].ranking`` only, an empty ranking is a miss for H8c). The E5 API categories of
 contract §7 are normalised here, because ``e3_f4_score.api_breakdown`` knows only the E3 reasons (it would count OCCLUDED_NO_TARGET
 as an error). Verdicts follow preregistration §5 (docs/evaluation/E5_PREREGISTRATION_20261123.md): H8a = ``verdict_h1`` of the pinned
-scorer, H8b / H8c as written there, H8d = AOL vs B1 judged apart (K=1). No threshold is invented here; what the preregistration does
+scorer, H8b / H8c as written there, H8d = AOL vs Baseline judged apart (K=1). No threshold is invented here; what the preregistration does
 not define is reported as UNKNOWN. Identity stays UNCONFIRMED.
 """
 from __future__ import annotations
@@ -101,7 +101,7 @@ def mean(xs):
 
 
 def verdict_h8b(fl_diff_ci, S):
-    """Preregistration H8b: supported when the AO - B1 blind-lock-seconds interval is wholly below 0, not supported when wholly above."""
+    """Preregistration H8b: supported when the AO - Baseline blind-lock-seconds interval is wholly below 0, not supported when wholly above."""
     s = fl_diff_ci and S.side(fl_diff_ci)
     v = None if fl_diff_ci is None else {'below': 'SUPPORTED', 'above': 'NOT_SUPPORTED'}.get(s, 'INCONCLUSIVE')
     return _v(v, {'false_lock_diff_side': s, 'ci': fl_diff_ci})
@@ -282,14 +282,14 @@ def render_md(report):
             L.append(f"| {h} | {v['verdict_zh']}（{v['verdict']}） | {json.dumps(v.get('reasons'), ensure_ascii=False, default=list)}{'；' + v['note'] if v.get('note') else ''} |")
     L += ['', '## 組別合計', '', '| 組 | 段數 | 錯人秒 | 跟對率 | 失聯秒 | 盲區誤鎖秒 | 決策點對 | top-1 | top-3 | 有排名點 | 延遲 p50／p95 ms | 輸入／輸出 token |', '|---|---|---|---|---|---|---|---|---|---|---|---|']
     for arm, a in report['per_arm'].items():
-        L.append(f"| {arm} | {len(a['segments'])} | {f(a['wrong_person_s'])} | {f(a['follow_rate'], 3)} | {f(a['lost_s'])} | {f(a['false_lock_s'])} | {a['dp_correct']}/{a['dp_total']} | "
+        L.append(f"| {F.arm_label(arm)} | {len(a['segments'])} | {f(a['wrong_person_s'])} | {f(a['follow_rate'], 3)} | {f(a['lost_s'])} | {f(a['false_lock_s'])} | {a['dp_correct']}/{a['dp_total']} | "
                  f"{a['top1'][0]}/{a['top1'][1]} | {a['top3'][0]}/{a['top3'][1]} | {a['ranked_points']} | {f(a['latency_ms_p50'], 0)}／{f(a['latency_ms_p95'], 0)} | {a['input_tokens']}／{a['output_tokens']} |")
     L += ['', '## 呼叫分類（契約 §7）', '', '| 組 | 呼叫 | 有效 | 套用 | provider 錯誤（逾時／其他） | 錯誤率 | 格式退回 | 退回率 | 預算拒絕 | EXPIRED | OCCLUDED_NO_TARGET | CALL_CAP_REACHED | 回答分佈 |',
           '|---|---|---|---|---|---|---|---|---|---|---|---|---|']
     for arm, a in report['per_arm'].items():
         e = a.get('e5_calls')
         if e:
-            L.append(f"| {arm} | {e['calls']} | {e['valid_calls']} | {e['applied']} | {e['provider_errors']}（{e['provider_timeout']}／{e['provider_error']}） | {e['provider_error_rate']:.4f} | "
+            L.append(f"| {F.arm_label(arm)} | {e['calls']} | {e['valid_calls']} | {e['applied']} | {e['provider_errors']}（{e['provider_timeout']}／{e['provider_error']}） | {e['provider_error_rate']:.4f} | "
                      f"{e['format_rejected']} | {e['format_return_rate']:.4f} | {e['budget_denied']} | {e['expired']} | {e['occluded_no_target']} | {e['call_cap_reached']} | {json.dumps(e['answer_counts'], ensure_ascii=False)} |")
     s = report['stop']
     L += ['', '## 停止旗標', '', f"- provider 錯誤 > 10%（D352，缺漏資料，不排除、不重跑）：{len(s['provider_error_runs'])} 個執行 {json.dumps(s['provider_error_runs'], ensure_ascii=False)}",
@@ -303,14 +303,14 @@ def render_md(report):
         p = pc['primary'] or {}
         fr = p['correct'] / p['visible'] if p.get('visible') else None
         cap = sum(e['call_cap_reached'] for e in pc['e5_calls']) if pc['e5_calls'] else '—'
-        L.append(f"| {cid} | {arm} | {pc['k']} | {f(p.get('wp_s'))} | {f(fr, 3)} | {f(p.get('lost_s'))} | {f(p.get('false_lock_s'))} | {sum(pc['dp_majority'])}/{len(pc['dp_majority'])} | {cap} |")
+        L.append(f"| {cid} | {F.arm_label(arm)} | {pc['k']} | {f(p.get('wp_s'))} | {f(fr, 3)} | {f(p.get('lost_s'))} | {f(p.get('false_lock_s'))} | {sum(pc['dp_majority'])}/{len(pc['dp_majority'])} | {cap} |")
     return '\n'.join(L) + '\n'
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--source', nargs=3, action='append', required=True, metavar=('ROOT', 'CATALOG', 'RUNS'),
-                    help='E3 root, its case catalog and a runs folder (<runs>/<case>/*.json); repeat for the E3 B1/B2 runs and the E5 runs')
+                    help='E3 root, its case catalog and a runs folder (<runs>/<case>/*.json); repeat for the E3 Baseline/B2 runs and the E5 runs')
     ap.add_argument('--scorer', type=Path, required=True)
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--md', type=Path, default=None, help='Markdown skeleton for docs/operations/E5_REPORT_*.md')
@@ -345,7 +345,7 @@ def main():
     a.out.write_text(json.dumps(report, ensure_ascii=False, indent=1, default=list))
     if a.md:
         a.md.write_text(render_md(report))
-    print('WROTE', a.out, 'segments', len(cases), 'arms', report['arms'], 'stop', json.dumps({k: len(v) for k, v in report['stop'].items()}))
+    print('WROTE', a.out, 'segments', len(cases), 'arms', [F.arm_label(arm) for arm in report['arms']], 'stop', json.dumps({k: len(v) for k, v in report['stop'].items()}))
 
 
 if __name__ == '__main__':

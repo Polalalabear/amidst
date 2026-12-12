@@ -1,4 +1,4 @@
-"""Synthetic E5 replay through the actual B1 sidecar and both frozen/E5 score readers.
+"""Synthetic E5 replay through the actual Baseline sidecar and both frozen/E5 score readers.
 
 Only fabricated images, detections, camera calibration and scoring annotations; no local dataset.
 """
@@ -71,7 +71,7 @@ def test_generated_log_is_read_by_e3_and_e5_score(synthetic, mode, kind):
         responses.append(body)
         return reply(kind, latency=.4 if mode == 'simlive' else 0)
     doc = RUN.replay(case, catalog, scene, transport, mode=mode)
-    # Real B1 sidecar acquires red W2; AO freely chooses blue CAM_B and has no red fallback.
+    # Real Baseline sidecar acquires red W2; AO freely chooses blue CAM_B and has no red fallback.
     assert doc['seed_tick'] == 0 and doc['calls'][0]['request']['rule_state']['active_cam'] == 'CAM_W2'
     assert doc['rows'][0]['tracking']['state'] == 'LOST'
     apply_tick = 1 if mode == 'offline' else 3
@@ -81,7 +81,7 @@ def test_generated_log_is_read_by_e3_and_e5_score(synthetic, mode, kind):
     assert doc['schema_version'] == 'e5.b-log.v1' and doc['identity'] == 'UNCONFIRMED'
     assert doc['config']['call_cap_per_segment'] == 4 and len(doc['prompt_extra_sha256']) == 64
     assert doc['source_sha256']['scripts/evaluation/e3_f4_run.py']
-    assert case == original  # B1 projection did not modify frozen observation objects
+    assert case == original  # Baseline projection did not modify frozen observation objects
     assert len(responses) == len(doc['calls'])
     c, annotation = score_fixture(case)
     roundtrip = json.loads(json.dumps(doc, allow_nan=False))

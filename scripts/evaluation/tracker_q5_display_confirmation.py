@@ -1,4 +1,4 @@
-"""Test causal display confirmation on fixed #951 and B1 tracking rows."""
+"""Test causal display confirmation on fixed #951 and Baseline tracking rows."""
 from __future__ import annotations
 
 import argparse

@@ -37,7 +37,7 @@ class RuleNeutral:
         if no_candidate not in ("UNCERTAIN", "NOT_VISIBLE"):
             raise ValueError("BAD_NO_CANDIDATE")
         self.neutral = NeutralTracker(projector)
-        # seed_tick None = B1 never acquired the target (D405): R-N never starts, same as an Agent group with seed_tick=None.
+        # seed_tick None = Baseline never acquired the target (D405): R-N never starts, same as an Agent group with seed_tick=None.
         self.seed_tick = seed_tick
         self.last_xy, self.last_xy_tick = (None if seed_xy is None else list(seed_xy)), seed_tick
         self.cap = math.ceil(duration_s / 2 * 1.5)
@@ -180,7 +180,7 @@ def observations(root, cid, source_hashes):
 
 def seed_from_b1(path):
     """Only first ACQUIRE/time/position may cross this bridge; no selected box is returned.
-    A B1 run without any ACQUIRE has no seed: tick/xy are None and ``status`` is NO_B1_ACQUIRE (D405)."""
+    A Baseline run without any ACQUIRE has no seed: tick/xy are None and ``status`` is NO_B1_ACQUIRE (D405)."""
     b1 = json.loads(path.read_text())
     seed = next((r for r in b1["rows"] if any(e["type"] == "ACQUIRE" for e in r["events"])), None)
     if seed is None:
@@ -202,12 +202,12 @@ def seed_from_b1(path):
 
 
 def replay_case(projector, cameras, root, b1_runs, cid, out):
-    """One case: seed from its B1 run, replay RN_U and RN_N on the frozen detections, write ``<out>/<cid>/<arm>.json``."""
+    """One case: seed from its Baseline run, replay RN_U and RN_N on the frozen detections, write ``<out>/<cid>/<arm>.json``."""
     seed = seed_from_b1(b1_runs / cid / "B1.k1.json")
     if digest(cameras.read_bytes()) != seed["camera_catalog_sha256"]:
         raise ValueError("CALIBRATION_PIN")
     versions = {
-        arm: RuleNeutral(projector, seed["tick"], seed["xy"], seed["duration_s"], answer)  # tick/xy None when B1 never acquired
+        arm: RuleNeutral(projector, seed["tick"], seed["xy"], seed["duration_s"], answer)  # tick/xy None when Baseline never acquired
         for arm, answer in [("RN_U", "UNCERTAIN"), ("RN_N", "NOT_VISIBLE")]
     }
     rows, hashes = {arm: [] for arm in versions}, {}
@@ -244,8 +244,8 @@ def replay_case(projector, cameras, root, b1_runs, cid, out):
 
 
 def jobs_for(a):
-    """(root, B1 runs dir, case ids). Old layout (``--evidence``): the two E3 corpora, every ``E3-*`` case, as before.
-    New layout (``--root`` + ``--b1-runs``): one root, ``--cases`` or every case dir under ``indexes/`` (E6 formal recording)."""
+    """(root, Baseline runs dir, case ids). Old layout (``--evidence``): the two E3 corpora, every ``E3-*`` case, as before.
+    New layout (``--root`` + ``--baseline-runs``): one root, ``--cases`` or every case dir under ``indexes/`` (E6 formal recording)."""
     if a.evidence is not None:
         out = []
         for corpus, folder in [
@@ -264,15 +264,16 @@ def jobs_for(a):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--evidence", type=Path, help="old layout: local/evidence with the two E3 corpora and f4-658 B1 runs")
+    p.add_argument("--evidence", type=Path, help="old layout: local/evidence with the two E3 corpora and f4-658 Baseline runs")
     p.add_argument("--root", type=Path, help="one recording root (indexes/, rgb/), e.g. local/evidence/e6-formal-20261127")
-    p.add_argument("--b1-runs", type=Path, help="with --root: folder holding <case>/B1.k1.json (B1 run on that recording; seed only)")
+    p.add_argument("--baseline-runs", dest="b1_runs", type=Path, metavar="DIR", help="with --root: folder of frozen Baseline runs for that recording (seed only)")
     p.add_argument("--cases", nargs="+", help="with --root: case ids (default: every case under indexes/)")
     p.add_argument("--cameras", required=True, type=Path)
     p.add_argument("--out", required=True, type=Path)
+    p.add_argument("--b1-runs", dest="b1_runs", type=Path, help=argparse.SUPPRESS)
     a = p.parse_args(argv)
     if (a.evidence is None) == (a.root is None) or (a.root is not None and a.b1_runs is None) or (a.evidence is not None and (a.b1_runs or a.cases)):
-        p.error("use either --evidence, or --root with --b1-runs (and optionally --cases)")
+        p.error("use either --evidence, or --root with --baseline-runs (and optionally --cases)")
     if a.out.exists():
         raise ValueError("OUTPUT_EXISTS")
     projector = Projector(load_cameras(str(a.cameras)))

@@ -1,7 +1,7 @@
-"""E8 (#780): Part 2 projector arithmetic in the Colab notebook (B1 gate stop on Colab, 2026-11-28; design §6.3.2).
+"""E8 (#780): Part 2 projector arithmetic in the Colab notebook (Baseline gate stop on Colab, 2026-11-28; design §6.3.2).
 
 Cell 8 swaps tracker.Projector.ground for ``ground_ieee``: the same maths with one fixed, plain-Python summation order,
-so the B1 replay is bit-identical on arm64 (where B1 was frozen) and x86_64 (Colab). The gate itself stays exact.
+so the Baseline replay is bit-identical on arm64 (where Baseline was frozen) and x86_64 (Colab). The gate itself stays exact.
 """
 
 from __future__ import annotations

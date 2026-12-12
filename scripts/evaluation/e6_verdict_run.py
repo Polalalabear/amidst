@@ -4,7 +4,7 @@
       --gt-root <formal recording root> --runs <b1 runs> <ao_orig runs> <arms runs> --selected-agent <GROUP | --receipt BATCH3_FREEZE.json> \
       --out <dir>
 
-``--runs`` takes one or more run roots laid out as ``<root>/<case>/<anything>.json`` (e3_f4_run B1 logs, e5_run AO logs, e6_arms_run logs);
+``--runs`` takes one or more run roots laid out as ``<root>/<case>/<anything>.json`` (e3_f4_run Baseline logs, e5_run AO logs, e6_arms_run logs);
 each log's ``arm`` names its group (``AO`` -> AO_ORIG). The pinned scorer (e3_scoring.py, SHA-256 acacce39...) is loaded through
 e3_f4_score.load_scorer; GT files are checked against the frozen spec's gt_sha256. Per segment: wrong-person s, blind false-lock s
 (= scorer false_lock_s), lost s, follow rate; per decision point: the prereg 3.2 full-tracking window (15 ticks = 3.0 s from the decision

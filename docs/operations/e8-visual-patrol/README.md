@@ -22,7 +22,7 @@
 ## Vega 評分與版本
 原檔：docs/operations/E8_VEGA_REPRO_20261129.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
 
-4. r2 同時點 1 Hz 品質為 Vega 跟對 24/120，B1 79/120。Vega／B1 的錯鏡 84／27 s、失聯 0／11 s、誤報 5／1 s。Vega 沿用起始框的時間計入此重播結果。r2 是最終輪（`COMPLETE`、`STOP`）；LOCAL `local/evidence/e8-vega-20261129/score-r2/E8_VEGA_RESULTS.json` SHA-256 `524f7f42092cefc73091924f26948ade0058e83385e09dcb4c679a36f154405f`。
+4. r2 同時點 1 Hz 品質為 Vega 跟對 24/120，Baseline 79/120。Vega／Baseline 的錯鏡 84／27 s、失聯 0／11 s、誤報 5／1 s。Vega 沿用起始框的時間計入此重播結果。r2 是最終輪（`COMPLETE`、`STOP`）；LOCAL `local/evidence/e8-vega-20261129/score-r2/E8_VEGA_RESULTS.json` SHA-256 `524f7f42092cefc73091924f26948ade0058e83385e09dcb4c679a36f154405f`。
 
 ## E8b 模型對照與重評
 原檔：docs/operations/E8B_VISPATROL_REPRO_20261129.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）

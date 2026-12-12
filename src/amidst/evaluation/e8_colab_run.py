@@ -162,7 +162,7 @@ def baseline_ask(policy: str) -> Callable:
 
 
 def b1_gate(pack: dict, graph: dict) -> dict[str, dict]:
-    """V2 / G1: B1 reproduced on every case; the caller stops on any failure (no case is skipped)."""
+    """V2 / G1: Baseline reproduced on every case; the caller stops on any failure (no case is skipped)."""
     out = {}
     for cid, meta in pack['cases'].items():
         rows = _rows(pack, cid)

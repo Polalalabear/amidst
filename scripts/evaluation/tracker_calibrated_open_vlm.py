@@ -316,14 +316,17 @@ class DTTracker(N3L.N3LTracker):
 
 
 def replay_arm(
-    inp: dict, source: AnswerCache, reid, lr_field: str, tau: float, hops: dict | None = None
+    inp: dict, source: AnswerCache, reid, lr_field: str, tau: float, hops: dict | None = None,
+    *, dt_factory=None,
 ) -> dict:
+    if dt_factory is not None and hops is None:
+        raise ValueError("A custom DT tracker requires camera hops")
+    tracker_type = N3L.N3LTracker if hops is None else (dt_factory or DTTracker)
+    options = {} if hops is None else {"hops": hops}
     parameters = dict(N.PARAMS, tau_show=tau)
     out = {}
     for cid, meta in sorted(inp["cases"].items()):
         ticks, b1 = inp["ticks"][cid], inp["b1"][cid]
-        tracker_type = N3L.N3LTracker if hops is None else DTTracker
-        options = {} if hops is None else {"hops": hops}
         tracker = tracker_type(
             cid,
             meta["cameras"],

@@ -27,7 +27,7 @@
   - 規則追蹤當下的狀態（`state`、`active_cam`、`lost_ticks`），只當資訊；
   - A-open 目前的狀態：顯示中的鏡頭和框、中性追蹤器的狀態（`FOLLOWING`／`COASTING`／`LOST`）、上次的排序；
   - 參考截圖。
-- 候選框：E3 凍結偵測索引的人物框，分數 ≥ 0.15（`CAM_ENTRY` ≥ 0.05），和 B1 的輸入相同（`e3_f4_run.load_case`）。
+- 候選框：E3 凍結偵測索引的人物框，分數 ≥ 0.15（`CAM_ENTRY` ≥ 0.05），和 Baseline 的輸入相同（`e3_f4_run.load_case`）。
 - `E5_EXTRA` 至少要寫明：影像的實際像素大小（E3 劇本是 320×180），OWN_BOX 的座標以這個大小為準，取代 `SYSTEM_TEXT` 裡的「960x540 px」；可以選任何框，也可以自畫框；選中的框直接成為目標；每次回答都要給 `next_camera_ranking`；看不出來就回答 `UNCERTAIN`；目標不在任何畫面就回答 `NOT_VISIBLE`。提示全文由 Codex 寫，會進預登的附錄，**跑之前寫死**。
 
 ## 3. Agent 回應格式
@@ -109,7 +109,7 @@ python -B scripts/evaluation/e5_run.py --root <E3 root> --cameras <cameras.catal
   --cases E3-A1 ... --k 3 --mode offline --budget-usd <cap> --usage-dir <ledger>
 ```
 
-- 載入：`e3_f4_run.load_case`（凍結 PNG、偵測索引、tick 序列、擷取順序），`e3_f4_run.live_scene_context`（scene context）。規則追蹤用 `State._infer_tracking` 跑 B1 同一條路徑（同 `e3_f4_run.replay`，advisor off），只為了取得參考截圖的時刻和請求裡的規則資訊，不影響 AO 的顯示。
+- 載入：`e3_f4_run.load_case`（凍結 PNG、偵測索引、tick 序列、擷取順序），`e3_f4_run.live_scene_context`（scene context）。規則追蹤用 `State._infer_tracking` 跑 Baseline 同一條路徑（同 `e3_f4_run.replay`，advisor off），只為了取得參考截圖的時刻和請求裡的規則資訊，不影響 AO 的顯示。
 - 輸出：`<out>/<case_id>/<ARM>.k<n>.json`，`ARM` = `AO`（offline）或 `AOL`（simlive）。已經存在的檔案跳過。
 - 檔案格式 `e5.b-log.v1`，必須能被 `e3_f4_score.run_scores` 直接讀：
 
@@ -158,8 +158,8 @@ python -B scripts/evaluation/e5_run.py --root <E3 root> --cameras <cameras.catal
 
 ## 8. 不能動的檔案
 
-- E3 和 B1：`scripts/evaluation/e3_f4_run.py`、`scripts/evaluation/e3_f4_score.py`、`src/amidst/evaluation/e3_scoring.py`（評分器 `acacce39…`）。
-- 規則路徑：`src/amidst/live_mode/tracker.py`、`src/amidst/live_mode/people.py`，以及 `src/amidst/live_mode/server.py` 的 `_infer_tracking`／`_new_tracker`。B1 要固定在 E3 版本（#676 等 E5 結束後才合併）。
+- E3 和 Baseline：`scripts/evaluation/e3_f4_run.py`、`scripts/evaluation/e3_f4_score.py`、`src/amidst/evaluation/e3_scoring.py`（評分器 `acacce39…`）。
+- 規則路徑：`src/amidst/live_mode/tracker.py`、`src/amidst/live_mode/people.py`，以及 `src/amidst/live_mode/server.py` 的 `_infer_tracking`／`_new_tracker`。Baseline 要固定在 E3 版本（#676 等 E5 結束後才合併）。
 - 共用的 Agent 程式：`src/amidst/q1q5/agent_service.py`、`src/amidst/q1q5/scene_context.py`、`src/amidst/live_mode/service_decider.py`。E5 要用自己的模組；需要擴充時，以子類或包裝的方式做（像 E4 的 `E5_EXTRA`）。
 - E3 和 E4 的資料只讀：`local/evidence/f4-658-20261122/`（MANIFEST.sha256 SHA-256 `86899282f5e1d14a17a998c933d8f1407cc165042e0997b0d5ca414b66bc13a5`）、`local/evidence/e4-681-20261123/`（MANIFEST.sha256 SHA-256 `cbcc9c12b72409ee69d08c15fe41587303dcd2f40fb0d68af582618c5d1a6c60`）、`local/evidence/e3-*`（E3 案例輸入，SHA 見 F4 報告 §10）。
 - 預登和本契約：要改的話，回報 Claude。
@@ -183,7 +183,7 @@ python -B scripts/evaluation/e5_run.py --root <E3 root> --cameras <cameras.catal
 Codex 對原本四個問題的回覆，協調者全部接受（#685）：
 
 1. §1 的路徑：照 Codex 的回覆。
-2. 規則資訊和參考截圖時刻由一份**獨立的 B1 sidecar 狀態**提供，不和 AO 狀態耦合。
+2. 規則資訊和參考截圖時刻由一份**獨立的 Baseline sidecar 狀態**提供，不和 AO 狀態耦合。
 3. OWN_BOX 用請求影像的實際像素（320×180），不用 `SYSTEM_TEXT` 的 960×540；`E5_EXTRA` 要覆寫這一句。E3 的 OWN_BOX 只記錄、不套用，所以這個不一致在 E3 沒有影響。
 4. AO-L 同一時間只有一個在途問題。
 

@@ -8,7 +8,7 @@ const READ_FLAG = 'g' + 't_read';   // the response's own "no reference data rea
 const FIELDS = [
   ['from_camera_id', '來源鏡頭'], ['to_camera_id', '候選鏡頭'], ['reason', '決策／原因碼'], ['decision_source', '決策來源'], ['decided_by', '決定者'], ['link_kind', '連結種類'],
   ['evidence_state', '證據狀態'], ['confidence', '信心'], ['gap_us', '空檔 (µs)'], ['candidate_tracks', '候選'],
-  ['adopted_track_ref', '採用'], ['rule_answer', '規則答案'], ['fallback_reason', 'fallback 原因'], ['rule_override', '規則覆寫'],
+  ['adopted_track_ref', '採用'], ['rule_answer', 'Baseline 答案'], ['fallback_reason', 'fallback 原因'], ['rule_override', '覆寫 Baseline'],
   ['model', '模型'], ['detections', '偵測數'], ['frames_attached', '附影格數'], ['identity_verdict', '身分'],
 ];
 const val = v => v === null || v === undefined ? 'UNKNOWN' : typeof v === 'object' ? JSON.stringify(v) : String(v);
@@ -16,7 +16,7 @@ const val = v => v === null || v === undefined ? 'UNKNOWN' : typeof v === 'objec
 const DECISION_COPY = Object.freeze({
   OPERATOR_SELECTION: '操作員選定候選',
   CURRENT_CAMERA_STILL_OBSERVED: '原鏡頭仍有追蹤觀測',
-  DEMO_ASSOCIATION_HYPOTHESIS: '規則採用候選關聯',
+  DEMO_ASSOCIATION_HYPOTHESIS: 'Baseline 採用候選關聯',
   AGENT_ASSOCIATION_HYPOTHESIS: '採用 Agent 的候選關聯',
   AMBIGUOUS_FIRST_SEED: '有數個起始候選，尚未選定',
   AMBIGUOUS_HANDOFF: '候選關聯不明，這筆未採用',
@@ -88,7 +88,7 @@ export function mountReviewPanel({doc, host, store, onSeek}) {
     head.append(el('p', `來源 ${sum.producer} · 參考資料讀取旗標 ${sum.read_flag} · 參數 ${sum.parameter_mode} · 正式資格 ${sum.formal_eligible}`, 'ui-mono ui-small'));
     if (s.lastRequest?.schema_version === 'q-core.track-request.v1') {
       const rule = (s.lastRequest.switch_mode ?? 'RULE_ONLY') === 'RULE_ONLY';
-      head.append(el('p', rule ? '這次追蹤請求使用規則（B1）' : '這次追蹤請求使用 Agent', 'ui-small'));
+      head.append(el('p', rule ? '這次追蹤請求使用 Baseline' : '這次追蹤請求使用 Agent', 'ui-small'));
     }
     if (sum.agent) head.append(el('p', `Agent ${sum.agent.switch_mode} · 可用 ${sum.agent.available} · 決策 ${sum.agent.decisions} · 採用 ${sum.agent.adopted} · fallback ${sum.agent.fallbacks} · 實際使用 ${sum.agent.agent_used}${sum.agent.unavailable_reason !== 'UNKNOWN' ? ' · ' + sum.agent.unavailable_reason : ''}`, 'ui-mono ui-small'));
     head.append(el('p', '身分未確認 · 物理通行與碰撞 UNKNOWN', 'ui-mono ui-small'));

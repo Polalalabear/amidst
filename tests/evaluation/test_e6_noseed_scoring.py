@@ -1,4 +1,4 @@
-"""D405: groups that never start (B1 without ACQUIRE -> R-N seed null, Agent seed_tick None) are scored, never dropped.
+"""D405: groups that never start (Baseline without ACQUIRE -> R-N seed null, Agent seed_tick None) are scored, never dropped.
 
 Synthetic GT and run logs only; the REAL pinned scorer (e3_f4_score.run_scores) and the real verdict code run on them.
 """
@@ -63,7 +63,7 @@ def build(tmp_path):
         cases.append({'case_id': cid, 'family_id': f'E6-F{i:02d}', 'gt_path': f'gt-boxes/{cid}.a-log.json', 'gt_sha256': hashlib.sha256(raw).hexdigest(),
                       'actual_decision_points': [{'dp_id': f'{cid}-DP{j + 1}', 'type': 'X', 'tick': t, 'gt_regime': r} for j, (t, r) in enumerate(DPS)]})
         ns = cid in NO_SEED_CASES
-        docs = [('b1', doc('B1', cid, 'needs_pick' if ns else 'wrong')),                                   # B1 stayed in NEEDS_PICK on S04/S07
+        docs = [('b1', doc('B1', cid, 'needs_pick' if ns else 'wrong')),                                   # Baseline stayed in NEEDS_PICK on S04/S07
                 ('rn', doc('RN_U', cid, 'never_started' if ns else 'wrong')),
                 ('rn', doc('RN_N', cid, 'never_started' if ns else 'wrong'))]
         docs += [('ao', doc('AO', cid, 'never_started' if ns else 'wrong', k)) for k in (1, 2, 3)]

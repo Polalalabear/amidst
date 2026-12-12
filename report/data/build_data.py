@@ -163,10 +163,10 @@ NAME_VEGA = "視覺輪巡實驗"
 
 
 def build_groups():
-    desc = {"B1": "規則追蹤與換鏡（基準）", "B2": "規則＋空間排序（只改搜尋排序）",
+    desc = {"Baseline": "規則追蹤與換鏡（基準）", "B2": "規則＋空間排序（只改搜尋排序）",
             "A1": "看圖 Agent，無場景資訊（離線，K=3）", "A2": "看圖 Agent＋場景資訊（離線，K=3）",
             "A3": "看圖 Agent＋場景資訊（模擬即時，K=3；9 段）"}
-    for g in ("B1", "B2", "A1", "A2", "A3"):
+    for g in ("Baseline", "B2", "A1", "A2", "A3"):
         c, ln = row(F4, g, after="## 2. 各組合計")
         dp, dpt = frac(c[6]); t1, t1n = frac(c[7]); t3, _ = frac(c[8])
         add_group("E3", NAME_E3, HARD16, g, desc[g], "FORMAL" if g != "A3" else "EXPLORATORY", F4, ln,
@@ -188,7 +188,7 @@ def build_groups():
         c, ln = row(E6ANS, first)
         add_group("E6", NAME_E6, HARD16 + "，事後描述", g, d, "DESCRIPTIVE", E6ANS, ln, n_segments=16, k=1,
                   wrong_person_s=num(c[1]), blind_false_lock_s=num(c[2]), lost_s=num(c[3]), follow_rate=num(c[4]))
-    e6desc = {"B1": "規則追蹤與換鏡（基準）", "AO_ORIG": "原版開放 Agent", "DEANCHOR": "去錨定 Agent",
+    e6desc = {"Baseline": "規則追蹤與換鏡（基準）", "AO_ORIG": "原版開放 Agent", "DEANCHOR": "去錨定 Agent",
               "DEANCHOR_HIST_SUM": "去錨定＋結構化歷史＋來源摘要（選定組）",
               "＋NO_IMAGE（探索性）": "選定組去掉影像（消融，探索性）",
               "＋NO_SPATIAL（探索性）": "選定組去掉空間資訊（消融，探索性）",
@@ -201,7 +201,7 @@ def build_groups():
         st = "EXPLORATORY" if "探索" in first else ("SENSITIVITY" if "敏感" in first else "FORMAL")
         dp_acc = num(c[5])
         add_group("E6", NAME_E6, "新劇本 12 段（48 個決策點）", g, d, st, E6REC, ln, n_segments=12,
-                  k=1 if g == "B1" else 3, follow_rate=num(c[1]), wrong_person_s=num(c[2]), lost_s=num(c[3]),
+                  k=1 if g == "Baseline" else 3, follow_rate=num(c[1]), wrong_person_s=num(c[2]), lost_s=num(c[3]),
                   blind_false_lock_s=num(c[4]), dp_correct=round(dp_acc * 48), dp_total=48,
                   full_track_dp_acc=dp_acc)
         GROUPS[-1].update(in_holm=str(st == "FORMAL").lower(), single_dp_acc="未執行（X12，#765）")
@@ -211,7 +211,7 @@ def build_groups():
             GROUPS[-1].update(rates)
             table_cite(f"E6.{g}", E6REC, stratified_ln, rates)
     visible_s = cite("E7.visible_s", 825.6, E7, "可見 825.6 s")
-    for first, g, d in [("B1 規則", "B1", "規則追蹤與換鏡（基準）"),
+    for first, g, d in [("Baseline 規則", "Baseline", "規則追蹤與換鏡（基準）"),
                         ("AOL（GPT，約 4.8 s 延遲）", "AO-L", "完全開放 Agent 模擬即時（雲端 API）"),
                         ("laya_text", "laya_text", "本機決策器 laya（文字版），每 2 s 詢問"),
                         ("laya_typed", "laya_typed", "本機決策器 laya（typed 版），每 2 s 詢問")]:
@@ -228,22 +228,22 @@ def build_groups():
         add_group("E7", NAME_E7, HARD16 + "，合成答案基準", g, d, "EXPLORATORY", E7, ln, n_segments=16,
                   follow_rate=num(c[1]), wrong_person_s=num(c[2]), blind_false_lock_s=num(c[3]),
                   dp_correct=num(c[4].split("/")[0]), dp_total=68)
-    e8 = [("B1", "B1", "規則追蹤與換鏡（基準）", "FORMAL"),
-          ("B1 + FIRST_RED", "B1+FIRST_RED", "交接點改用規則底線：第一個紅色", "EXPLORATORY"),
-          ("B1 + NEAREST_RED", "B1+NEAREST_RED", "交接點改用規則底線：最近的紅色", "EXPLORATORY"),
-          ("B1 + laya_text@L2", "B1+laya_text@L2", "交接點詢問 laya（文字版），資訊 L2", "EXPLORATORY"),
-          ("B1 + laya_typed@L2（SELECTED）", "B1+laya_typed@L2", "交接點詢問 laya（typed 版），資訊 L2，立即採用", "EXPLORATORY"),
-          ("B1 + laya_typed@L2（實測延遲）", "B1+laya_typed@L2_measured", "同上，以實測延遲套用", "EXPLORATORY"),
-          ("B1 + Qwen 3B@L2", "B1+Qwen3B@L2", "交接點詢問 Qwen2.5-VL-3B，資訊 L2", "EXPLORATORY"),
-          ("B1 + Qwen 7B@L3", "B1+Qwen7B@L3", "交接點詢問 Qwen2.5-VL-7B，資訊 L3", "EXPLORATORY")]
+    e8 = [("Baseline", "Baseline", "規則追蹤與換鏡（基準）", "FORMAL"),
+          ("Baseline + FIRST_RED", "Baseline+FIRST_RED", "交接點改用規則底線：第一個紅色", "EXPLORATORY"),
+          ("Baseline + NEAREST_RED", "Baseline+NEAREST_RED", "交接點改用規則底線：最近的紅色", "EXPLORATORY"),
+          ("Baseline + laya_text@L2", "Baseline+laya_text@L2", "交接點詢問 laya（文字版），資訊 L2", "EXPLORATORY"),
+          ("Baseline + laya_typed@L2（SELECTED）", "Baseline+laya_typed@L2", "交接點詢問 laya（typed 版），資訊 L2，立即採用", "EXPLORATORY"),
+          ("Baseline + laya_typed@L2（實測延遲）", "Baseline+laya_typed@L2_measured", "同上，以實測延遲套用", "EXPLORATORY"),
+          ("Baseline + Qwen 3B@L2", "Baseline+Qwen3B@L2", "交接點詢問 Qwen2.5-VL-3B，資訊 L2", "EXPLORATORY"),
+          ("Baseline + Qwen 7B@L3", "Baseline+Qwen7B@L3", "交接點詢問 Qwen2.5-VL-7B，資訊 L3", "EXPLORATORY")]
     for first, g, d, st in e8:
         c, ln = row(E8R, first, after="## 完整追蹤與切鏡")
         add_group("E8", NAME_E8, "困難劇本 16 段＋新劇本 12 段（28 段，116 個決策點）", g, d, st, E8R, ln,
                   n_segments=28, follow_rate=round(num(c[1]) / 100, 4), wrong_person_s=num(c[2]),
                   wrong_camera_s=num(c[3]), lost_s=num(c[4]), blind_false_lock_s=num(c[5]),
                   dp_correct=num(c[6]), dp_total=116)
-    vega_groups = [("B1_same_time", "B1", "規則追蹤與換鏡，與 Vega 同時點（1 Hz）取樣"),
-                   ("B1_5Hz", "B1_5Hz", "規則追蹤與換鏡，原 5 Hz（展示參照）"),
+    vega_groups = [("B1_same_time", "Baseline", "規則追蹤與換鏡，與 Vega 同時點（1 Hz）取樣"),
+                   ("B1_5Hz", "Baseline_5Hz", "規則追蹤與換鏡，原 5 Hz（展示參照）"),
                    ("VEGA", "VEGA", "Laya Vega 視覺輪巡，1 Hz 品質重播"),
                    ("VEGA_PERIOD", "VEGA_PERIOD", "Laya Vega 視覺輪巡，以實測 0.6 s 週期重播")]
     for key, g, d in vega_groups:
@@ -309,11 +309,11 @@ def build_single_point():
             if val is not None:
                 SOURCES.append({"key": f"E8.single.{first}.{lv}", "value": val, "path": E8R, "line": ln,
                                 "evidence": "table row", "note": ""})
-    ln = find(E8R, "B1 為 54/116")
-    for name, v in (("B1 (KEEP)", 54), ("FIRST_RED", 46), ("NEAREST_RED", 56)):
+    ln = find(E8R, "Baseline 為 54/116")
+    for name, v in (("Baseline (KEEP)", 54), ("FIRST_RED", 46), ("NEAREST_RED", 56)):
         out.append({"model": name, "level": "rule", "correct_majority": v, "total": 116, "note": "",
                     "scoring": "E8 Mac scorer (NO_SEED not applied)", "source_path": E8R, "source_line": ln})
-    cite("E8.single.B1", 54, E8R, "B1 為 54/116")
+    cite("E8.single.Baseline", 54, E8R, "Baseline 為 54/116")
     cite("E8.single.FIRST_RED", 46, E8R, "`FIRST_RED` 為 46/116")
     cite("E8.single.NEAREST_RED", 56, E8R, "`NEAREST_RED` 為 56/116")
     ln = find(SPEC, "主組改為 `laya_typed@L1`（55/116）")
@@ -358,33 +358,33 @@ def build_hypotheses():
                         "note": verdict})
 
     boot = "段群集 bootstrap 95% 區間；McNemar（決策點）"
-    h("E3", NAME_E3, "H1", "A2 − B1（離線）", "錯人秒差", "+129.8 s", "[36.2, 218.5]", "McNemar p = 0.648",
-      boot, "不成立", F4, "錯人秒差（A2 − B1）= +129.8 s，95% 區間 [36.2, 218.5]")
-    h("E3", NAME_E3, "H1", "A2 − B1（離線）", "召回率差", "−0.094", "[−0.232, 0.032]", "", boot, "不成立", F4,
+    h("E3", NAME_E3, "H1", "A2 − Baseline（離線）", "錯人秒差", "+129.8 s", "[36.2, 218.5]", "McNemar p = 0.648",
+      boot, "不成立", F4, "錯人秒差（A2 − Baseline）= +129.8 s，95% 區間 [36.2, 218.5]")
+    h("E3", NAME_E3, "H1", "A2 − Baseline（離線）", "召回率差", "−0.094", "[−0.232, 0.032]", "", boot, "不成立", F4,
       "−0.094 [−0.232, 0.032]")
-    h("E3", NAME_E3, "H1-secondary", "A3 − B1（模擬即時，9 段）", "錯人秒差", "+4.3 s", "[−12.4, 23.6]",
+    h("E3", NAME_E3, "H1-secondary", "A3 − Baseline（模擬即時，9 段）", "錯人秒差", "+4.3 s", "[−12.4, 23.6]",
       "McNemar p = 1.0", boot, "探索性", F4, "錯人秒差 +4.3 s [−12.4, 23.6]")
-    h("E3", NAME_E3, "H2", "A1 − B1", "錯人秒差", "+145.1 s", "[58.7, 233.7]", "", boot, "不成立", F4,
-      "A1 − B1：+145.1 s [58.7, 233.7]")
+    h("E3", NAME_E3, "H2", "A1 − Baseline", "錯人秒差", "+145.1 s", "[58.7, 233.7]", "", boot, "不成立", F4,
+      "A1 − Baseline：+145.1 s [58.7, 233.7]")
     h("E3", NAME_E3, "H4", "A2 vs A1（重新出現點 top-1）", "A2 top-1", "3/111", "", "", "隨機期望 0.125",
       "不成立", F4, "A2 top-1 = 3/111")
-    h("E5", NAME_E5, "H8a", "AO − B1", "錯人秒差", "+129.1 s", "[55.2, 193.1]", "McNemar p = 0.019（偏向規則）",
+    h("E5", NAME_E5, "H8a", "AO − Baseline", "錯人秒差", "+129.1 s", "[55.2, 193.1]", "McNemar p = 0.019（偏向規則）",
       boot, "不成立", E5, "錯人秒差 +129.1 s，95% 區間 [55.2, 193.1]")
-    h("E5", NAME_E5, "H8a", "AO − B1", "召回率差", "−0.107", "[−0.200, −0.003]", "", boot, "不成立", E5,
+    h("E5", NAME_E5, "H8a", "AO − Baseline", "召回率差", "−0.107", "[−0.200, −0.003]", "", boot, "不成立", E5,
       "−0.107 [−0.200, −0.003]")
-    h("E5", NAME_E5, "H8b", "AO − B1", "誤報秒差", "+65.5 s", "[39.7, 91.3]", "", boot, "不成立", E5,
+    h("E5", NAME_E5, "H8b", "AO − Baseline", "誤報秒差", "+65.5 s", "[39.7, 91.3]", "", boot, "不成立", E5,
       "+65.5 s [39.7, 91.3]")
-    h("E5", NAME_E5, "H8c", "AO vs B1", "top-1 命中率差", "+0.009", "[−0.157, +0.172]", "", boot, "無法判斷", E5,
+    h("E5", NAME_E5, "H8c", "AO vs Baseline", "top-1 命中率差", "+0.009", "[−0.157, +0.172]", "", boot, "無法判斷", E5,
       "差 +0.009，區間 [−0.157, +0.172]")
-    h("E5", NAME_E5, "H8d", "AO-L − B1（K=1）", "召回率差", "−0.511", "[−0.617, −0.420]",
+    h("E5", NAME_E5, "H8d", "AO-L − Baseline（K=1）", "召回率差", "−0.511", "[−0.617, −0.420]",
       "McNemar p = 4.8e-7（偏向規則）", boot, "不成立", E5, "−0.511，95% 區間 [−0.617, −0.420]")
     iut = "四元件單尾符號翻轉、交集－聯集檢定取 max p；Holm（0.0125／0.025）"
     h("E6", NAME_E6, "P1", "DEANCHOR − AO_ORIG", "p_h（IUT max）", "0.75", "", "p_neg = 1.0", iut, "無法判斷", E6REC,
       "| P1 | DEANCHOR − AO_ORIG | −3.600 | −0.013 | −0.021 | −0.400 | 0.75 | 1.0 |")
-    h("E6", NAME_E6, "P2", "DEANCHOR_HIST_SUM − B1", "p_h（IUT max）", "0.9990234375", "",
+    h("E6", NAME_E6, "P2", "DEANCHOR_HIST_SUM − Baseline", "p_h（IUT max）", "0.9990234375", "",
       "p_neg = 0.009765625", iut, "不成立", E6REC,
-      "| P2 | DEANCHOR_HIST_SUM − B1 | 4.067 | −0.131 | −0.333 | 22.867 | 0.9990234375 | 0.009765625 |")
-    h("E8", NAME_E8, "H2", "B1+laya_typed@L2 − B1（非劣性，探索性）", "召回率差（家族平均）", "−11.81 個百分點",
+      "| P2 | DEANCHOR_HIST_SUM − Baseline | 4.067 | −0.131 | −0.333 | 22.867 | 0.9990234375 | 0.009765625 |")
+    h("E8", NAME_E8, "H2", "Baseline+laya_typed@L2 − Baseline（非劣性，探索性）", "召回率差（家族平均）", "−11.81 個百分點",
       "容許 −5 個百分點", "Holm 調整後 p = 0.9750", "三元件平移容許值後單尾符號翻轉；Holm m=5",
       "L2 探索性；設計主組 L1 未檢定", E8R, "−11.81 個百分點，錯人秒 +300.8")
     h("E8", NAME_E8, "H1a–d", "模型@L2/L3 − FIRST_RED（單點）", "Holm 調整後 p", "0.8767／0.2325／0.8767／0.8767", "",
@@ -395,8 +395,8 @@ def build_hypotheses():
 
 
 # ---------------------------------------------------------------- visual patrol (Vega)
-EXPANSION_CHECKS = (("wrong_camera_fewer", "錯鏡秒少於同時點 B1"), ("follow_rate_not_lower", "召回率不低於 B1"),
-                    ("lost_not_more", "失聯秒不多於 B1"), ("latency_p95_le_1s", "端到端暖機 p95 ≤ 1 s"))
+EXPANSION_CHECKS = (("wrong_camera_fewer", "錯鏡秒少於同時點 Baseline"), ("follow_rate_not_lower", "召回率不低於 Baseline"),
+                    ("lost_not_more", "失聯秒不多於 Baseline"), ("latency_p95_le_1s", "端到端暖機 p95 ≤ 1 s"))
 VEGA_CASE_COLS = ["run", "segment", "group", "follow_rate", "wrong_camera_s", "wrong_person_only_s", "lost_s",
                   "false_lock_s", "visible_s", "correct_samples", "visible_samples", "source_path", "source_line"]
 
@@ -409,14 +409,15 @@ def build_vega(H: list, L: list, E: list, C: list) -> list[dict]:
     rows = []
     for seg in jget(VEGA_RESULT, "/segments"):
         for grp in ("B1_1HZ", "B1_5HZ", "VEGA_1HZ", "VEGA_PERIOD"):
+            label = grp.replace("B1_", "Baseline_")
             ptr = f"/{run}/per_case/{seg}/scores/{grp}"
             sc = jget(VEGA_RESULT, ptr)
-            rows.append({"run": run, "segment": seg, "group": grp, **{k: sc.get(k, "") for k in VEGA_CASE_COLS[3:9]},
+            rows.append({"run": run, "segment": seg, "group": label, **{k: sc.get(k, "") for k in VEGA_CASE_COLS[3:9]},
                          "source_path": VEGA_RESULT, "source_line": ptr})
             for k in ("follow_rate", "wrong_camera_s"):
-                SOURCES.append({"key": f"E8_VEGA.{seg}.{grp}.{k}", "value": sc[k], "path": VEGA_RESULT, "line": ptr,
+                SOURCES.append({"key": f"E8_VEGA.{seg}.{label}.{k}", "value": sc[k], "path": VEGA_RESULT, "line": ptr,
                                 "evidence": "JSON pointer", "note": ""})
-    for grp, label in (("B1_same_time", "B1_1HZ"), ("B1_5Hz", "B1_5HZ"), ("VEGA", "VEGA_1HZ"),
+    for grp, label in (("B1_same_time", "Baseline_1HZ"), ("B1_5Hz", "Baseline_5HZ"), ("VEGA", "VEGA_1HZ"),
                        ("VEGA_PERIOD", "VEGA_PERIOD")):
         ptr = f"/{run}/groups/{grp}"
         g = jget(VEGA_RESULT, ptr)
@@ -424,8 +425,9 @@ def build_vega(H: list, L: list, E: list, C: list) -> list[dict]:
                      **{k: g.get(k, "") for k in ("follow_rate", "wrong_camera_s", "wrong_person_only_s", "lost_s",
                                                   "visible_s", "correct_samples", "visible_samples")},
                      "false_lock_s": g["blind_false_lock_s"], "source_path": VEGA_RESULT, "source_line": ptr})
-        jcite(f"E8_VEGA.{grp}.correct_samples", VEGA_RESULT, f"{ptr}/correct_samples")
-        jcite(f"E8_VEGA.{grp}.visible_samples", VEGA_RESULT, f"{ptr}/visible_samples")
+        name = grp.replace("B1_", "Baseline_")
+        jcite(f"E8_VEGA.{name}.correct_samples", VEGA_RESULT, f"{ptr}/correct_samples")
+        jcite(f"E8_VEGA.{name}.visible_samples", VEGA_RESULT, f"{ptr}/visible_samples")
 
     # stop rule and expansion gate (pre-declared), as verdict rows
     sr = f"/{run}/stop_rule"
@@ -446,7 +448,7 @@ def build_vega(H: list, L: list, E: list, C: list) -> list[dict]:
     ex = f"/{run}/expansion/checks"
     for chk, label in EXPANSION_CHECKS:
         ok = jcite(f"E8_VEGA.expansion.{chk}", VEGA_RESULT, f"{ex}/{chk}")
-        H.append(dict(zip(HYP_COLS, ["E8_VEGA", NAME_VEGA, "擴跑門檻", "Vega − B1（同時點，3 段合計）", label,
+        H.append(dict(zip(HYP_COLS, ["E8_VEGA", NAME_VEGA, "擴跑門檻", "Vega − Baseline（同時點，3 段合計）", label,
                                      "通過" if ok else "未通過", "", "", "四項都通過才擴跑到 28 段",
                                      "通過" if ok else "未通過", VEGA_RESULT, f"{ex}/{chk}"])))
     jcite("E8_VEGA.expand_to_28", VEGA_RESULT, f"/{run}/expansion/expand_to_28")
@@ -556,7 +558,7 @@ def build_e8b_hypotheses(H: list) -> None:
             if key == "OAI" and chk == "latency_p95_le_1s":  # not a warm-up-excluded measurement
                 name = "端到端 p95 ≤ 1 s（跨硬體估計）"
             ok = jcite(f"E8B.{key}.expansion.{chk}", VEGA_RESULT, f"{base}/expansion/checks/{chk}")
-            add("擴跑門檻", f"{label} − B1（同時點，3 段合計）", name, "通過" if ok else "未通過", "", "",
+            add("擴跑門檻", f"{label} − Baseline（同時點，3 段合計）", name, "通過" if ok else "未通過", "", "",
                 "四項都通過才擴跑到 28 段；" + ("Vega r2 偵測端暖機 p95＋OpenAI API p95（API 樣本未排除暖機）" if key == "OAI" and chk == "latency_p95_le_1s"
                 else "延遲為同 GPU 實測" if chk == "latency_p95_le_1s" else "召回率、錯鏡、失聯取假設即時的離線評分"),
                 "通過" if ok else "未通過",
@@ -712,11 +714,11 @@ def build_misc():
     cite("e3.a2.adopted", 1423, F4, "A2 1423/1684")
     cite("e3.a2.wrongcam_select", 478, F4, "約 **478 次（34%）**")
     cite("e3.a2.not_visible", 62, F4, "只有 62 次是 `NOT_VISIBLE`")
-    cite("e3.wrong_switch.B1", 19.0, F4, "B1 19.0／150.0")
+    cite("e3.wrong_switch.Baseline", 19.0, F4, "Baseline 19.0／150.0")
     cite("e3.wrong_switch.A2", 79.7, F4, "A2 79.7／296.3")
     cite("w1.f1.agent", 0.887, F4, "IoU 準則 F1 0.887，規則 0.518")
     cite("w1.f1.rule", 0.518, F4, "IoU 準則 F1 0.887，規則 0.518")
-    cite("e3.c_wrong.B1", 67.6, F4, "C 類錯人秒大增（67.6 → 151.3）")
+    cite("e3.c_wrong.Baseline", 67.6, F4, "C 類錯人秒大增（67.6 → 151.3）")
     cite("e3.c_wrong.A2", 151.3, F4, "C 類錯人秒大增（67.6 → 151.3）")
     cite("e3.a2_cap_code", 73.4, F4, "總量 **73.4 s**")
     cite("e5.ao.calls", 1848, E5, "| 呼叫 | 1848（全部有效；套用 1834） |")
@@ -725,7 +727,7 @@ def build_misc():
     cite("e5.aol.zero.follow_gain", 0.3260, RUN732, "+0.3260、跟丟 −294.60 s")
     cite("e6.ans.box_on_target", "1036/1765", E6ANS, "**1036/1765**")
     cite("e6.ans.self_continue", "254/304", E6ANS, "**254/304**")
-    cite("e6.full_dp.B1", 0.7083, RUN732, "B1 0.7083、AO_ORIG 0.375、DEANCHOR 0.3542、DEANCHOR_HIST_SUM 0.375")
+    cite("e6.full_dp.Baseline", 0.7083, RUN732, "Baseline 0.7083、AO_ORIG 0.375、DEANCHOR 0.3542、DEANCHOR_HIST_SUM 0.375")
     cite("e6.selected", "DEANCHOR_HIST_SUM", E6REC, "| SELECTED_AGENT | `DEANCHOR_HIST_SUM`")
     cite("e6.diag.wp.DEANCHOR_HIST_SUM", 11.6, E6REC, "選組在第 1 層（錯人秒，容許差 1.0 s）就結束：最低值 11.6")
     cite("e6.no_seed_segments", "S04/S07", E6REC, "S04／S07 所有組無種子")
@@ -735,16 +737,16 @@ def build_misc():
     cite("e7.snap.correct.typed", 2161, E7, "| 正確數（共 5,120） | 2,058 | 2,161 | 2,037 | 2,516 |")
     cite("e7.snap.correct.first", 2037, E7, "| 正確數（共 5,120） | 2,058 | 2,161 | 2,037 | 2,516 |")
     cite("e7.snap.correct.first_red", 2516, E7, "| 正確數（共 5,120） | 2,058 | 2,161 | 2,037 | 2,516 |")
-    cite("e7.extra_wrong.text", 261.2, E7, "laya_text 比 B1 多錯 261.2 s，其中 207.0 s（79%）是錯鏡頭")
-    cite("e7.extra_wrongcam_share.text", "79%", E7, "laya_text 比 B1 多錯 261.2 s，其中 207.0 s（79%）是錯鏡頭")
+    cite("e7.extra_wrong.text", 261.2, E7, "laya_text 比 Baseline 多錯 261.2 s，其中 207.0 s（79%）是錯鏡頭")
+    cite("e7.extra_wrongcam_share.text", "79%", E7, "laya_text 比 Baseline 多錯 261.2 s，其中 207.0 s（79%）是錯鏡頭")
     cite("e7.extra_wrongcam_share.typed", "86%", E7, "laya_typed 多錯 209.8 s，其中 180.2 s（86%）是錯鏡頭")
     cite("e7.blind_selected", "982/993", E7, "laya 在 982／993 個裡選了人")
     cite("e7.requests", 5223, E7, "5,223 筆逐 tick 請求的 `image_paths` 全是空的")
     cite("e7.multi_red", 4817, E7, "5,223 個快照中有 4,817 個有 ≥2 個紅色候選")
     cite("e8.r1.answers", 7424, E8R, "64 個單點 checkpoint 共 7,424 筆作答")
     cite("e8.r1.hardware", "NVIDIA L4, bf16", E8R, "執行紀錄是 NVIDIA L4、bf16")
-    cite("e8.extra_wrongcam", 228.0, E8R, "比 B1 多 **300.8 秒錯人、228.0 秒錯鏡**")
-    cite("e8.extra_wrong", 300.8, E8R, "比 B1 多 **300.8 秒錯人、228.0 秒錯鏡**")
+    cite("e8.extra_wrongcam", 228.0, E8R, "比 Baseline 多 **300.8 秒錯人、228.0 秒錯鏡**")
+    cite("e8.extra_wrong", 300.8, E8R, "比 Baseline 多 **300.8 秒錯人、228.0 秒錯鏡**")
     cite("e8.wrongcam_share", "75.8%", E8R, "選錯鏡頭佔 SELECTED 新增錯人秒的 75.8%")
     cite("e8.qwen3b.not_visible", "520/634", E8R, "634 次介入中有 520 次回答 `NOT_VISIBLE`")
     cite("e8.qwen3b.visible_nv_L0c", "321/327", E8R, "**321/327 筆可見情境**")
@@ -782,7 +784,7 @@ def build_tracking():
 
     Prefix ``trk.``. Table cells are parsed from the committed result documents; prose numbers need an exact fragment.
     """
-    # stage 0: where the rule method B1 goes wrong, and the perfect-answer upper bound
+    # stage 0: where the rule method Baseline goes wrong, and the perfect-answer upper bound
     cite("trk.s0.wp_total_s", 45.8, STAGE0, "**同鏡頭錯人 45.8 s**")
     cite("trk.s0.same_color_share", 97.8, STAGE0, "**同色混淆 97.8%**")
     cite("trk.s0.fl_total_s", 117.2, STAGE0, "117.2 s**（`breakdown.false_lock`")
@@ -802,19 +804,19 @@ def build_tracking():
 
     # appearance / re-identification / pairwise comparison: single-point separability
     cite("trk.thr.auc", 0.80, N6DOC, "AUC(T 對 A) ≥ 0.80")
-    cite("trk.thr.wp_ratio", 0.80, N6DOC, "錯人秒 ≤ 0.80 × B1")
-    cite("trk.thr.follow_pp", 2.0, N6DOC, "≥ B1 − 2.0 個百分點")
+    cite("trk.thr.wp_ratio", 0.80, N6DOC, "錯人秒 ≤ 0.80 × Baseline")
+    cite("trk.thr.follow_pp", 2.0, N6DOC, "≥ Baseline − 2.0 個百分點")
     cite("trk.thr.ece", 0.10, N6DOC, "ECE ≤ 0.10")
     cite("trk.thr.high_acc", 0.85, N6DOC, "`HIGH` 準確率 ≥ 0.85")
     cite("trk.asks", 632, N6DOC, "全部觸發：632 次詢問")
     for key, first in (("attr", "N6a"), ("reid", "N6b"), ("both", "N6a+N6b")):
         c, ln = row(N6DOC, first, after="## 11. 單點結果")
         table_cite(f"trk.single.{key}", N6DOC, ln, {"auc_vs_a": num(c[1]), "auc_vs_b": num(c[2]), "top1": num(c[5])})
-    cite("trk.single.b1_shown_correct", 0.681, N6DOC, "B1 當下顯示正確 0.681")
+    cite("trk.single.b1_shown_correct", 0.681, N6DOC, "Baseline 當下顯示正確 0.681")
     cite("trk.single.random_red", 0.553, N6DOC, "紅色選項中隨機的期望值 0.553")
 
     # closed loop
-    arms = (("b1", "B1"), ("attr", "B1+N6a"), ("reid", "B1+N6b"), ("both", "B1+N6a+N6b"), ("pair", "B1+N5"),
+    arms = (("b1", "Baseline"), ("attr", "Baseline+N6a"), ("reid", "Baseline+N6b"), ("both", "Baseline+N6a+N6b"), ("pair", "Baseline+N5"),
             ("oracle", "參照：完美 oracle"))
     for key, first in arms:
         c, ln = row(N6DOC, first, after="## 12. 閉迴路結果")
@@ -824,9 +826,9 @@ def build_tracking():
             rr = [_signed(x) for x in re.findall(r"[−-]?\d+(?:\.\d+)?", c[8])]
             f.update(reduction_pct=rr[0], ci_lo_pct=rr[1], ci_hi_pct=rr[2])
         table_cite(f"trk.closed.{key}", N6DOC, ln, f)
-    cite("trk.closed.b1.wp_plus_fl_s", 247.4, N6DOC, "B1 247.4、`B1+N6b` 274.8、`B1+N6a+N6b` 286.4")
-    cite("trk.closed.both.wp_plus_fl_s", 286.4, N6DOC, "B1 247.4、`B1+N6b` 274.8、`B1+N6a+N6b` 286.4")
-    cite("trk.closed.pair.wp_plus_fl_s", 277.2, N6DOC, "`B1+N5` 277.2、oracle 101.2 s")
+    cite("trk.closed.b1.wp_plus_fl_s", 247.4, N6DOC, "Baseline 247.4、`Baseline+N6b` 274.8、`Baseline+N6a+N6b` 286.4")
+    cite("trk.closed.both.wp_plus_fl_s", 286.4, N6DOC, "Baseline 247.4、`Baseline+N6b` 274.8、`Baseline+N6a+N6b` 286.4")
+    cite("trk.closed.pair.wp_plus_fl_s", 277.2, N6DOC, "`Baseline+N5` 277.2、oracle 101.2 s")
 
     # pairwise comparison and confidence
     c, ln = row(N6DOC, "ECE", after="### 13.1" if False else "## 13. N5 與判定")

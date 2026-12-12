@@ -226,7 +226,7 @@ def load_scoring(evidence):
         or bad
         or any(b1["totals"][key] != result for key, result in stage.E8_B1.items())
     ):
-        raise ValueError("Frozen F4 or E8 B1 scores differ")
+        raise ValueError("Frozen F4 or E8 Baseline scores differ")
     sources = {
         "pack_manifest_sha256": stage.PACK_MANIFEST_SHA,
         "mac_index_sha256": stage.MAC_INDEX_SHA,
@@ -348,7 +348,7 @@ def analyze_case(scorer, gt, cid, arm, rows, frames, seed_tick, writer):
     ]:
         raise ValueError(f"Tick alignment differs {cid}, {arm}")
     if (n1.first_acquire(rows) or [None])[0] != seed_tick:
-        raise ValueError(f"Acquisition differs from B1 {cid}, {arm}")
+        raise ValueError(f"Acquisition differs from Baseline {cid}, {arm}")
     counts = Counter()
     prev = None
     for frame, row, scored_tick in zip(frames, rows, scored, strict=True):

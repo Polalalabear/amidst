@@ -12,7 +12,7 @@
   "tracking_rows": [
     {
       "comparison": "frozen_reference",
-      "model": "B1",
+      "model": "Baseline",
       "policy": "rule",
       "tau": null,
       "source": "n3l",
@@ -1120,7 +1120,7 @@
   ],
   "paired_95pct_ci_pp_tau_0_2": {
     "openai/raw-tau0.2": {
-      "B1": {
+      "Baseline": {
         "follow_pct": {
           "ci95_pp": [
             -9.54356846473029,
@@ -1145,7 +1145,7 @@
       }
     },
     "openai/calibrated-tau0.2": {
-      "B1": {
+      "Baseline": {
         "follow_pct": {
           "ci95_pp": [
             -10.605326876513317,
@@ -1193,7 +1193,7 @@
       }
     },
     "openai/calibrated-dt-tau0.2": {
-      "B1": {
+      "Baseline": {
         "follow_pct": {
           "ci95_pp": [
             -12.09563994374121,
@@ -1264,7 +1264,7 @@
       }
     },
     "qwen/raw-tau0.2": {
-      "B1": {
+      "Baseline": {
         "follow_pct": {
           "ci95_pp": [
             -8.246828143021915,
@@ -1289,7 +1289,7 @@
       }
     },
     "qwen/calibrated-tau0.2": {
-      "B1": {
+      "Baseline": {
         "follow_pct": {
           "ci95_pp": [
             -9.05004495055439,
@@ -1337,7 +1337,7 @@
       }
     },
     "qwen/calibrated-dt-tau0.2": {
-      "B1": {
+      "Baseline": {
         "follow_pct": {
           "ci95_pp": [
             -14.641148325358852,
@@ -1408,7 +1408,7 @@
       }
     },
     "vega/raw-tau0.2": {
-      "B1": {
+      "Baseline": {
         "follow_pct": {
           "ci95_pp": [
             -10.67257349979863,
@@ -1433,7 +1433,7 @@
       }
     },
     "vega/calibrated-tau0.2": {
-      "B1": {
+      "Baseline": {
         "follow_pct": {
           "ci95_pp": [
             -5.027230833682447,
@@ -1481,7 +1481,7 @@
       }
     },
     "vega/calibrated-dt-tau0.2": {
-      "B1": {
+      "Baseline": {
         "follow_pct": {
           "ci95_pp": [
             -12.331701346389229,
@@ -1917,7 +1917,7 @@
       "reappearances": 53
     },
     "arms": {
-      "B1": {
+      "Baseline": {
         "source": "q5",
         "camera_hits": 21,
         "matched_switches": 11,
@@ -1942,7 +1942,7 @@
     "display_confirmation": {
       "source": "q5confirm",
       "policies": {
-        "B1/confirm-2": {
+        "Baseline/confirm-2": {
           "camera_hits": 21,
           "matched_switches": 16,
           "reacquisitions": 24,
@@ -1951,7 +1951,7 @@
           "follow_pct": 73.926606,
           "full_wrong_lock_pct": 16.916974
         },
-        "B1/confirm-2-gap-2": {
+        "Baseline/confirm-2-gap-2": {
           "camera_hits": 21,
           "matched_switches": 13,
           "reacquisitions": 24,
@@ -1960,7 +1960,7 @@
           "follow_pct": 74.110092,
           "full_wrong_lock_pct": 17.143667
         },
-        "B1/confirm-3": {
+        "Baseline/confirm-3": {
           "camera_hits": 20,
           "matched_switches": 14,
           "reacquisitions": 24,

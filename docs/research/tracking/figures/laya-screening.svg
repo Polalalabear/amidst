@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="945" viewBox="0 0 1440 945" role="img" aria-labelledby="title desc">
+<title id="title">不同初篩方式與 Qwen 複判結果</title>
+<desc id="desc">同樣送出 136 組配對時，外觀比對、追蹤機率和 Laya 各有 93、72 和 71 個時點在複判後至少一個正確配對被接受。送出所有 308 對時有 99 個時點。</desc>
+<rect width="1440" height="945" fill="white"/>
+<g font-family="Arial, PingFang TC, Microsoft JhengHei, Noto Sans CJK TC, sans-serif">
+<text x="48" y="60" font-size="39" fill="#112f4b" text-anchor="start" font-weight="700">先選一名或兩名候選人，能保留多少正解？</text>
+<text x="48" y="107" font-size="23" fill="#465e71" text-anchor="start" font-weight="400">25 段合成影片  ·  136 個多候選時點  ·  308 對人物  ·  其中 110 個時點有可辨識的正確候選人</text>
+<path d="M48 138L1392 138" stroke-width="2" stroke="#112f4b" fill="none"/>
+<text x="48" y="186" font-size="23" fill="#112f4b" text-anchor="start" font-weight="700">初篩方式</text>
+<text x="315" y="186" font-size="22" fill="#112f4b" text-anchor="middle" font-weight="700">送交 Qwen</text>
+<circle cx="432" cy="178" r="7" fill="#205990" stroke="white" stroke-width="1.5"/>
+<text x="450" y="186" font-size="22" fill="#205990" text-anchor="start" font-weight="700">初篩保留</text>
+<circle cx="604" cy="178" r="7" fill="#006e68" stroke="white" stroke-width="1.5"/>
+<text x="622" y="186" font-size="22" fill="#006e68" text-anchor="start" font-weight="700">複判命中</text>
+<text x="824" y="185" font-size="19" fill="#465e71" text-anchor="start" font-weight="400">（時點數）</text>
+<text x="1022" y="186" font-size="22" fill="#112f4b" text-anchor="middle" font-weight="700">漏篩</text>
+<text x="1256" y="185" font-size="21" fill="#112f4b" text-anchor="middle" font-weight="700">序列耗時 p50／p95</text>
+<text x="315" y="221" font-size="18" fill="#465e71" text-anchor="middle" font-weight="400">配對數</text>
+<text x="1022" y="221" font-size="18" fill="#465e71" text-anchor="middle" font-weight="400">時點數</text>
+<text x="1256" y="221" font-size="18" fill="#465e71" text-anchor="middle" font-weight="400">每個時點，秒</text>
+<text x="432.0" y="224" font-size="18" fill="#465e71" text-anchor="middle" font-weight="400">60</text>
+<path d="M432.0 244L432.0 668" stroke-width="1.5" stroke="#e8eef3" fill="none"/>
+<text x="521.0" y="224" font-size="18" fill="#465e71" text-anchor="middle" font-weight="400">70</text>
+<path d="M521.0 244L521.0 668" stroke-width="1.5" stroke="#e8eef3" fill="none"/>
+<text x="610.0" y="224" font-size="18" fill="#465e71" text-anchor="middle" font-weight="400">80</text>
+<path d="M610.0 244L610.0 668" stroke-width="1.5" stroke="#e8eef3" fill="none"/>
+<text x="699.0" y="224" font-size="18" fill="#465e71" text-anchor="middle" font-weight="400">90</text>
+<path d="M699.0 244L699.0 668" stroke-width="1.5" stroke="#e8eef3" fill="none"/>
+<text x="788.0" y="224" font-size="18" fill="#465e71" text-anchor="middle" font-weight="400">100</text>
+<path d="M788.0 244L788.0 668" stroke-width="1.5" stroke="#e8eef3" fill="none"/>
+<text x="877.0" y="224" font-size="18" fill="#465e71" text-anchor="middle" font-weight="400">110</text>
+<path d="M877.0 244L877.0 668" stroke-width="1.5" stroke="#e8eef3" fill="none"/>
+<path d="M48 244L1392 244" stroke-width="1.8" stroke="#e8eef3" fill="none"/>
+<text x="48" y="293" font-size="23" fill="#112f4b" text-anchor="start" font-weight="400">全送</text>
+<text x="315" y="293" font-size="24" fill="#112f4b" text-anchor="middle" font-weight="700">308</text>
+<path d="M779.0999999999999 285L877.0 285" stroke-width="4" stroke="#7799ad" fill="none"/>
+<circle cx="779.0999999999999" cy="285" r="7" fill="#006e68" stroke="white" stroke-width="1.5"/>
+<circle cx="877.0" cy="285" r="7" fill="#205990" stroke="white" stroke-width="1.5"/>
+<text x="766.0999999999999" y="292" font-size="21" fill="#006e68" text-anchor="end" font-weight="700">99</text>
+<text x="890.0" y="292" font-size="21" fill="#205990" text-anchor="start" font-weight="700">110</text>
+<text x="1022" y="293" font-size="23" fill="#9a3b24" text-anchor="middle" font-weight="700">0</text>
+<text x="1256" y="293" font-size="23" fill="#112f4b" text-anchor="middle" font-weight="400">5.197  /  7.962</text>
+<path d="M48 328L1392 328" stroke-width="1.8" stroke="#e8eef3" fill="none"/>
+<text x="48" y="378" font-size="23" fill="#112f4b" text-anchor="start" font-weight="400">追蹤機率第一名</text>
+<text x="315" y="378" font-size="24" fill="#112f4b" text-anchor="middle" font-weight="700">136</text>
+<path d="M538.8 370L627.8 370" stroke-width="4" stroke="#7799ad" fill="none"/>
+<circle cx="538.8" cy="370" r="7" fill="#006e68" stroke="white" stroke-width="1.5"/>
+<circle cx="627.8" cy="370" r="7" fill="#205990" stroke="white" stroke-width="1.5"/>
+<text x="525.8" y="377" font-size="21" fill="#006e68" text-anchor="end" font-weight="700">72</text>
+<text x="640.8" y="377" font-size="21" fill="#205990" text-anchor="start" font-weight="700">82</text>
+<text x="1022" y="378" font-size="23" fill="#9a3b24" text-anchor="middle" font-weight="700">28</text>
+<text x="1256" y="378" font-size="23" fill="#112f4b" text-anchor="middle" font-weight="400">2.575  /  2.676</text>
+<path d="M48 413L1392 413" stroke-width="1.8" stroke="#e8eef3" fill="none"/>
+<text x="48" y="463" font-size="23" fill="#112f4b" text-anchor="start" font-weight="400">Laya 初篩</text>
+<text x="315" y="463" font-size="24" fill="#112f4b" text-anchor="middle" font-weight="700">136</text>
+<path d="M529.9 455L618.9000000000001 455" stroke-width="4" stroke="#7799ad" fill="none"/>
+<circle cx="529.9" cy="455" r="7" fill="#006e68" stroke="white" stroke-width="1.5"/>
+<circle cx="618.9000000000001" cy="455" r="7" fill="#205990" stroke="white" stroke-width="1.5"/>
+<text x="516.9" y="462" font-size="21" fill="#006e68" text-anchor="end" font-weight="700">71</text>
+<text x="631.9000000000001" y="462" font-size="21" fill="#205990" text-anchor="start" font-weight="700">81</text>
+<text x="1022" y="463" font-size="23" fill="#9a3b24" text-anchor="middle" font-weight="700">29</text>
+<text x="1256" y="463" font-size="23" fill="#112f4b" text-anchor="middle" font-weight="400">2.607  /  2.708</text>
+<path d="M48 498L1392 498" stroke-width="1.8" stroke="#e8eef3" fill="none"/>
+<text x="48" y="548" font-size="23" fill="#112f4b" text-anchor="start" font-weight="700">外觀比對第一名</text>
+<text x="315" y="548" font-size="24" fill="#112f4b" text-anchor="middle" font-weight="700">136</text>
+<path d="M725.7 540L823.5999999999999 540" stroke-width="4" stroke="#7799ad" fill="none"/>
+<circle cx="725.7" cy="540" r="7" fill="#006e68" stroke="white" stroke-width="1.5"/>
+<circle cx="823.5999999999999" cy="540" r="7" fill="#205990" stroke="white" stroke-width="1.5"/>
+<text x="712.7" y="547" font-size="21" fill="#006e68" text-anchor="end" font-weight="700">93</text>
+<text x="836.5999999999999" y="547" font-size="21" fill="#205990" text-anchor="start" font-weight="700">104</text>
+<text x="1022" y="548" font-size="23" fill="#9a3b24" text-anchor="middle" font-weight="700">6</text>
+<text x="1256" y="548" font-size="23" fill="#112f4b" text-anchor="middle" font-weight="400">2.581  /  2.667</text>
+<path d="M48 583L1392 583" stroke-width="1.8" stroke="#e8eef3" fill="none"/>
+<text x="48" y="633" font-size="23" fill="#112f4b" text-anchor="start" font-weight="400">外觀比對前二名</text>
+<text x="315" y="633" font-size="24" fill="#112f4b" text-anchor="middle" font-weight="700">272</text>
+<path d="M770.2 625L877.0 625" stroke-width="4" stroke="#7799ad" fill="none"/>
+<circle cx="770.2" cy="625" r="7" fill="#006e68" stroke="white" stroke-width="1.5"/>
+<circle cx="877.0" cy="625" r="7" fill="#205990" stroke="white" stroke-width="1.5"/>
+<text x="757.2" y="632" font-size="21" fill="#006e68" text-anchor="end" font-weight="700">98</text>
+<text x="890.0" y="632" font-size="21" fill="#205990" text-anchor="start" font-weight="700">110</text>
+<text x="1022" y="633" font-size="23" fill="#9a3b24" text-anchor="middle" font-weight="700">0</text>
+<text x="1256" y="633" font-size="23" fill="#112f4b" text-anchor="middle" font-weight="400">5.166  /  5.333</text>
+<path d="M48 668L1392 668" stroke-width="1.8" stroke="#e8eef3" fill="none"/>
+<text x="48" y="727" font-size="23" fill="#006e68" text-anchor="start" font-weight="700">外觀比對只送第一名，複判次數減少 55.84%，命中 93 個時點。送前二名則減少 11.69%，命中 98 個時點。</text>
+<text x="48" y="777" font-size="20" fill="#465e71" text-anchor="start" font-weight="400">初篩保留指送出的候選中至少一人是目標。複判命中另要求 Qwen 將該目標與參考人物判為同一人。兩者均按時點計數。</text>
+<text x="48" y="819" font-size="20" fill="#465e71" text-anchor="start" font-weight="400">Laya 在 NVIDIA L4 上以匿名數字初篩。將候選順序反轉後，136 個時點的選擇均改變。表中採原順序，依追蹤機率遞減排列。</text>
+<text x="48" y="861" font-size="20" fill="#465e71" text-anchor="start" font-weight="400">耗時按同一時點逐筆處理估算，包含 Laya 初篩與歷史 T4 上的 Qwen 服務時間。本機排序與畫面顯示另計。</text>
+<text x="48" y="903" font-size="20" fill="#465e71" text-anchor="start" font-weight="400">比較固定在相同候選上，反映初篩造成的漏失。影片中的跨鏡追蹤與換鏡須另行回放。</text>
+</g></svg>

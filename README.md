@@ -1,260 +1,34 @@
-# Amidst｜多鏡頭人物追蹤與跨鏡交接
+# Amidst｜多鏡頭人物搜尋與跨鏡追蹤
 
-Amidst 讓使用者從一句查詢找到候選畫面，選取人物後跨鏡追蹤，再沿時間軸回查每次換鏡的依據。研究環境用八個視角重現人物被遮擋、離開視野與再次出現的過程。
+Amidst 將自然語言查詢、人物搜尋與跨鏡追蹤整合到同一個工作台。使用者從候選片段選取人物，即可跟隨鏡頭切換，沿時間軸回看每次判斷所依據的畫面。
 
-**何時該沿用本機判斷，何時值得等模型回答？**
-
-[快速開始](#快速開始) · [操作範例](#操作範例) · [系統架構](#系統架構) · [研究發現](#研究發現) · [分流與時限](#分流與時限) · [專案導覽](#專案導覽) · [實地部署](#實地部署) · [參與開發](CONTRIBUTING.md)
-
-> **試一個查詢**　在預錄工作台輸入「找紅衣的人 14:10:00 到 14:10:10」，確認時段，點選人物框。畫面跟隨人物換鏡，點選時間軸上的事件可回到當時的來源影格。
-
-| 我想做什麼 | 從這裡開始 | 需要準備 |
-| --- | --- | --- |
-| 看研究結果與資料 | [實驗總表](report/README.md) · [匿名報告與附件](https://github.com/Polalalabear/amidst/releases/tag/v1.0) | 瀏覽器 |
-| 在本機核對數字 | [Linux 與 Windows](docs/reproduction/README.md) · [完整復現指南](docs/REPRODUCING.md) | 專案原始碼、Python 3.12 |
-| 操作八鏡頭展示 | [預錄展示](docs/REPRODUCING.md#預錄展示) · [系統規格](docs/specs/Q1Q5_PRODUCT_SPEC.md) | macOS arm64、獨立環境、授權錄製資料 |
-| 重建追蹤與換鏡結果 | [追蹤回放](docs/REPRODUCING.md#追蹤回放) · [事件與評分](report/tracker/README.md) | 相應版本的偵測、外觀分數、模型回答與評分資料 |
-| 規劃現場試點 | [數位孿生與實地部署](docs/deployment/README.md) · [硬體選型](docs/deployment/hardware.md) | 場地授權、相機配置、負載與延遲目標 |
-
-## 快速開始
-
-### 離線核對研究數字
-
-從專案根目錄選一個入口，預設核對內建的 [`report/data`](report/data/README.md)。這條路徑使用已保存的輸入，不需模型金鑰或原始影片。
-
-**Linux** · [Shell 腳本](scripts/reproduce/run.sh)
-
-```bash
-sh scripts/reproduce/run.sh
-```
-
-**Windows** · [PowerShell 腳本](scripts/reproduce/run.ps1)
-
-```powershell
-powershell -NoProfile -File .\scripts\reproduce\run.ps1
-```
-
-也可使用 [Python 入口](scripts/reproduce/reproduce.py)。持有授權實驗包時，加上 `--bundle` 和 `--output`。輸入可為 ZIP 或解壓根目錄，輸出指向專案與資料包以外的新目錄。
-
-```bash
-python -I -B -X utf8 scripts/reproduce/reproduce.py
-```
-
-### 安裝開發環境
-
-macOS 與 Linux 使用 Git、已登入的 GitHub CLI、uv、Python 3.12 與 Node.js 26.0.0。從新目錄開始，依 [`uv.lock`](uv.lock) 安裝。
-
-```bash
-gh repo clone Polalalabear/amidst amidst-core -- --branch main
-cd amidst-core
-uv sync --frozen --all-groups --python 3.12
-.venv/bin/python scripts/ensure_env.py --profile core --json
-.venv/bin/python report/data/build_data.py --check
-.venv/bin/python report/data/build_cross_model.py --check
-```
-
-最後兩步分別核對 13 個輸出與 695 筆[數字來源](report/data/number_sources.csv)，以及跨模型比較的 20 份輸入與 2 個輸出。若有差異，先比對提交版本與[資料表核對步驟](docs/REPRODUCING.md#研究數字)。
-
-## 操作範例
-
-按照[展示啟動步驟](docs/REPRODUCING.md#預錄展示)開啟 `http://localhost:8785/workbench-v2/`，選取 `B4-1-8CAM`。這段錄影每路 960 × 540、每秒 5 格。
-
-1. 在 Spotlight 輸入上方查詢。**Q3 解析條件**，將時鐘時間換成影片第 0 至 10 秒。送出前核對地點、顏色與時段。
-2. **Q1 找鏡頭，Q2 找人物**。展開候選片段，點選第一個紅衣人物框作為追蹤起點。區域條件限制起始鏡頭，後續可跨區。
-3. **Q4 判斷目標是否可見，Q5 決定是否換鏡**。依[預錄案例](docs/operations/recorded-demo/README.md)核對第 0.4 秒的 `CAM_W2` 與第 2.4 秒的 `CAM_W1`，再由時間軸回查兩個來源畫面。
+[操作範例](docs/operations/workbench.md) · [系統架構](docs/architecture/README.md) · [專案導覽](docs/index/README.md) · [文件總覽](docs/README.md)
 
 ```mermaid
-flowchart TD
-    A["輸入文字與確認條件 · Q3"] --> B["篩選鏡頭與候選片段 · Q1"]
-    B --> C["選取人物框 · Q2"]
-    C --> D["下一格是否觀測到目標 · Q4"]
-    D -->|可見| E["維持鏡頭或切換至接續視角 · Q5"]
-    D -->|證據不足| F["記錄失聯或未知狀態"]
-    E --> G["更新時間軸與來源時碼"]
-    F --> G
-    G -->|繼續追蹤| D
-    G -->|回查| H["開啟原鏡頭與影格"]
+flowchart LR
+    A["數位孿生與多視角錄影"] --> B["人物偵測與時間索引"]
+    B --> C["查詢與候選片段"]
+    C --> D["選取人物"]
+    D --> E["追蹤與跨鏡交接"]
+    E --> F["工作台與時間軸"]
+    F -->|回查| B
 ```
 
-工作台把已觀測位置與推測路徑分開顯示。人物關聯維持「身分未確認」。缺少影像時可從時間軸辨識資料空檔。
+預錄工作台預設使用 **Baseline** 規則追蹤。研究環境進一步比較本機外觀特徵、數位孿生空間資訊與模型回答，用來研究遮擋、錯鎖、換鏡和延遲。
 
-## 系統架構
+## 從這裡開始
 
-```mermaid
-flowchart TD
-    A["Blender · 場景、角色與相機"] --> B["Three.js 與 WebGL · 八視角影像"]
-    B --> C["錄製資料與來源時鐘"]
-    C --> D["RT-DETR · 偵測人物框"]
-    K["相機校準與鏡頭關係圖"] --> E["偵測索引 · 衣著特徵與地面位置"]
-    D --> E
-    E --> F["查詢與候選檢索"]
-    E --> G["追蹤服務與換鏡控制器"]
-    F -->|人物起點| G
-    H["規則 B1 或選配 Agent"] --> G
-    F --> I["HTTP 介面"]
-    G --> I
-    I --> J["工作台 · 影像、俯視圖與時間軸"]
-    C -->|原畫面| J
-```
+| 目的 | 入口 |
+| --- | --- |
+| 了解系統 | [架構與資料流](docs/architecture/README.md) · [功能與原始碼對照](docs/index/README.md) |
+| 操作工作台 | [查詢到換鏡](docs/operations/workbench.md) · [預錄環境](docs/reproduction/full-guide.md#預錄展示) |
+| 選擇追蹤方法 | [推薦配置](docs/research/tracking/configuration.md) · [研究比較與指標](docs/research/tracking/README.md) · [2026 模型選擇](docs/research/tracking/model-selection.md) · [方法與文獻](docs/research/tracking/methods.md) |
+| 重現研究 | [Linux 與 Windows 離線工具](docs/reproduction/README.md) · [完整指南](docs/reproduction/full-guide.md) · [研究索引](report/README.md) |
+| 模擬使用情境 | [錯誤時間、誤差與系統回報](docs/deployment/field-simulation.md) |
+| 規劃實地試點 | [100 路校園案例](docs/deployment/campus-sizing.md) · [場景建置](docs/deployment/digital-twin.md) · [硬體容量](docs/deployment/hardware.md) · [片段索引](docs/deployment/segments.md) |
 
-- **場景與觀測**　以 Blender 製作場景與角色，匯出[模型與相機參數](scripts/export_n6_live_assets.py)。[Three.js](frontend/live-mode/src/setup.mjs) 透過 WebGL [擷取各視角影像](frontend/live-mode/src/capture.mjs)。[偵測索引](src/amidst/q1q5/detection_index.py)擷取上半身衣著顏色，依相機校準投影至共同地面座標。
-- **搜尋與追蹤**　[查詢解析](src/amidst/q1q5/nl_query_parse.py)與[候選檢索](src/amidst/q1q5/core_query.py)提供起點。[追蹤服務](src/amidst/q1q5/service_core_track.py)結合[鏡頭圖](configs/q1q5/graphs/r004/)與[換鏡控制器](src/amidst/q1q5/q5_controller.py)接續追蹤。預錄展示預設使用 B1。選配 Agent 在授權後啟用，逾時或回答無效時沿用規則結果。
-- **回查**　[HTTP 介面](src/amidst/q1q5/api.py)把鏡頭、人物框與來源時碼交給[工作台](frontend/workbench-v2/)。[時鐘對照](src/amidst/q1q5/clock_mapping.py)保留查詢時間和影片時間的關係。
+## 資料與開發
 
-## 研究發現
+模型權重、原始影像、逐題回答與評分標註由持有人另行保管。離線範例可使用合成情境和既有彙整表。重建追蹤軌跡的輸入與版本要求見[資料準備](docs/reproduction/full-guide.md#私有資料)。
 
-**模型的角色會改變追蹤結果。** 在 16 段困難情境中，讓模型直接選人縮短了失聯時間，卻增加選錯人或鏡頭的時間。在另一組 28 段回放中，讓模型提供外觀證據，再結合空間資訊決定是否顯示，三個模型組的誤報率都低於規則基準。
-
-### 查找要看多少影片
-
-[兩段八鏡頭錄影的查找實驗](docs/evaluation/Q1Q3_SEARCH_EFFICIENCY_20261205.md)以各路在指定時間內的影片長度總和計量。5 題 Q1 從 648.0 鏡頭秒縮至 200.8，減少 69.01%。3 題 Q2 從 320.0 鏡頭秒縮至 99.8，減少 68.81%。Q3 的 9 組配對有 8 組與結構式表單送出相同請求。候選影片量和人工查閱耗時需分開量測。
-
-### 直接選人能否減少失聯
-
-[16 段困難情境](report/data/group_results.csv)共有 68 個決策點。規則組執行一次，A1 與 A2 各執行三次，離線比較在決策當格套用回答。下表按原實驗彙整，時間單位為秒。
-
-| 方法 | 召回率 | 可見時失聯 | 可見時選錯人或鏡頭 | 不可見時仍鎖定 |
-| --- | ---: | ---: | ---: | ---: |
-| B1 規則 | 75.9% | 85.0 | 114.0 | 109.4 |
-| A1 看圖選人 | 64.5% | 33.9 | 259.1 | 166.1 |
-| A2 看圖並參考場景 | 66.5% | 32.8 | 243.8 | 167.6 |
-
-相較 B1，A2 少失聯 **52.2 秒**，同時多選錯 **129.8 秒**。A2 從建立模型請求到解析回答的[實測時間](report/data/latency.csv)中位數為 4.9 秒，p95 為 10.7 秒。表內結果採立即套用的條件，等待成本另行分析。
-
-### 將模型改作外觀比對
-
-[28 段離線回放](report/data/cross_model_tracking.csv)涵蓋 16 個情境家族。模型比較參考人物與候選人的影像。追蹤器整合校準後的回答、本機外觀特徵與數位孿生空間資訊，依各模型實測回答時間更新判斷。下表選用 `calibrated-dt` 與探索性顯示門檻 `τ = 0.2`，每格相隔 0.2 秒。
-
-| 方法 | 召回率 | 鎖定錯誤率 | 誤報率 | 誤報率相對 B1 的差值及 95% 信賴區間（百分點） |
-| --- | ---: | ---: | ---: | ---: |
-| B1 規則 | 75.34% | 17.53% | 36.44% | 基準 |
-| GPT-6.1 Terra | 76.57% | 11.28% | 20.21% | −16.23［−23.79，−3.30］ |
-| Qwen2.5-VL 7B | 78.50% | 9.51% | 16.48% | −19.96［−25.29，−3.77］ |
-| Vega-U 0.8B | 74.24% | 11.75% | 21.58% | −14.86［−25.32，−2.63］ |
-
-依情境家族配對重抽樣，三組誤報率的[差值區間](report/data/cross_model_evidence.json)均低於零。召回率與鎖定錯誤率的差值區間均涵蓋零。提高門檻也有代價，例如 Qwen 在 `τ = 0.5` 時誤報率降至 9.70%，召回率降至 70.39%。
-
-### 指標與延遲怎麼讀
-
-28 段合計 7,058 個可評分格。各段先加總計數，再依指標計算比例。兩批影片部分重疊，採用的標註與彙整方法各異，效果比較以同一實驗內的基準為準。
-
-| 指標 | 計算方式 | B1 範例 |
-| --- | --- | ---: |
-| 召回率 | 正確追蹤格數 ÷ 目標可見格數 | 4,106 / 5,450 |
-| 鎖定錯誤率 | 可見時選錯人或鏡頭，加上不可見時仍鎖定，除以全部可評分格數 | (651 + 586) / 7,058 |
-| 誤報率 | 不可見時仍鎖定的格數 ÷ 目標不可見格數 | 586 / 1,608 |
-| 相符換鏡延遲 | 標註交接開始至首次從指定來源切到當格可見目標的指定目的鏡頭 | 成功 11 / 32 次，中位數 0.2 秒 |
-
-[換鏡事件](report/tracker/data/q5-events/seed_and_openai.json)按影片時鐘計算，最長觀察 3 秒，遇下一事件或片尾提早結束。32 次交接中，B1 成功 11 次、已在目的鏡頭 8 次、漏切 13 次。Terra 成功 8 次、已在目的鏡頭 9 次、漏切 15 次。延遲只統計各組成功事件，B1 與 Terra 的 p95 分別為 0.6、1.0 秒。Terra 中位數為 0 秒，表示同一採樣格完成換鏡。
-
-## 分流與時限
-
-以下為獨立探索實驗。N3-L 以本機人物再識別（ReID）與空間資訊接續追蹤。`local` 全程用本機，`all` 詢問所有符合條件的候選，`split` 依畫面穩定度分流。這三種設定用來比較模型介入時機，工作台預設仍為 B1。
-
-```mermaid
-flowchart TD
-    A["固定偵測、外觀特徵與相機幾何"] --> B["System 1 · 本機追蹤"]
-    B -->|純本機或分流時穩定| C["沿用本機外觀證據"]
-    B -->|全問或分流時不穩定| D["System 2 · 比對參考圖與候選圖"]
-    D -->|有相符回答且在時限內| E["依回答時間更新追蹤狀態"]
-    D -->|缺答或逾時| C
-    C --> F["保存實際顯示的框與鏡頭"]
-    E --> F
-    F --> G["逐格評分與交接事件比對"]
-    H["獨立標註"] --> G
-```
-
-分流時，前兩格都在同一鏡頭顯示人物框，且本格最佳候選仍在該鏡頭、機率至少 0.90，便由 System 1 接續。其餘情況交給 System 2。回放按候選影像精確匹配既有回答，缺答時保留本機結果。
-
-### 28 段校準後的 Terra 分流
-
-| 原生即時回放 | 模擬提問 / 採納 | 召回率 | 鎖定錯誤率 | 誤報率 | 相符換鏡 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 純本機 | 0 / 0 | 77.61% | 11.77% | 22.26% | 11 / 32 |
-| 全問 | 1,292 / 911 | 76.57% | 11.28% | 20.21% | 8 / 32 |
-| 分流 | 763 / 564 | 76.59% | 11.25% | 20.15% | 8 / 32 |
-
-分流少問 **529 題（40.94%）**，三項比率與全問相差最多 0.06 個百分點。兩組分別有 323、157 題缺少匹配回答。提問數取自回放，實際服務成本還取決於每次請求的影像與文字量。
-
-### 5 段未校準的三模型比較
-
-同一組 105 題各交給三個模型，實際送出 315 次請求，314 次取得有效回答，Terra 有一次讀取逾時。三者共同有效 104 題，當中 97 題可評分，56 題三者都給出明確判斷。服務時間從組好請求、開始傳送前量到完整回答解析與格式檢查完成，按 104 題計算。
-
-| 原生即時回放 | 共同可評分答對 | 共同明確答對 | 服務時間中位數 / p95（秒） | 召回率 | 相符換鏡 |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| 純本機 | — | — | — | 517 / 536（96.46%） | 3 / 7 |
-| Terra | 64 / 97 | 52 / 56 | 2.596 / 4.127 | 488 / 536（91.04%） | 4 / 7 |
-| Sol | 67 / 97 | 54 / 56 | 1.512 / 1.865 | 492 / 536（91.79%） | 4 / 7 |
-| Astra | 58 / 97 | 51 / 56 | 2.488 / 4.315 | 489 / 536（91.23%） | 4 / 7 |
-
-四組鎖定錯誤率同為 8 / 847（0.94%），誤報率同為 5 / 311（1.61%）。純本機有 4 次已在目的鏡頭，模型組各 3 次，其餘都成功換鏡。三個共同成功事件的延遲均為 0、0、0.4 秒。這批影片採用未校準回答，適合在五段內比較模型。
-
-### 同一時限下，立即顯示或停下來等
-
-兩批實驗在 **0.2、1、2、3、5、10、30 秒**逐一配對。五段三模型共 49 組，28 段全問與分流共 33 組，合計 82 組。扣除兩組純本機及十組非即時附加分析，共有 35 對同批次、同模型或策略、同時限的比較。
-
-- **即時回放**　每 0.2 秒先輸出本機判斷。回答抵達後，從原證據格重算至當格，保留已顯示的歷史畫面。原生回溯上限為 150 格（30 秒），其餘時限用於敏感度分析。
-- **非即時回放**　停在提問格，同批請求並行，以最慢回答或截止時間計入等待，再輸出該格。另測 60 秒與等完整回答，後者仍受服務讀取逾時限制。缺少對應紀錄時直接使用本機結果。
-
-以 28 段 Terra 分流為例，影片合計長 1,411.6 秒。表內停等為全批累計，使用實測回答時間推算。比較兩種模式的延遲時，另取兩者皆成功的同一事件配對，將播放停頓計入經過時間。
-
-![28 段 Terra 分流七種時限的召回率、鎖定錯誤率、誤報率與共同成功換鏡 p95 折線圖](docs/reproduction/terra-deadlines.svg)
-
-| 時限 | 模式 | 召回率 | 鎖定錯誤率 | 誤報率 | 相符換鏡 | 額外停等（秒） |
-| --- | --- | ---: | ---: | ---: | ---: | ---: |
-| 2 秒 | 即時 | 76.95% | 9.97% | 16.85% | 11 / 32 | 0 |
-| 2 秒 | 非即時 | 76.70% | 10.22% | 17.29% | 10 / 32 | 799.3 |
-| 3 秒 | 即時 | 77.45% | 9.82% | 17.04% | 9 / 32 | 0 |
-| 3 秒 | 非即時 | 76.51% | 10.36% | 17.85% | 8 / 32 | 935.6 |
-| 30 秒 | 即時（原生） | 76.59% | 11.25% | 20.15% | 8 / 32 | 0 |
-| 30 秒 | 非即時 | 74.99% | 12.21% | 21.02% | 7 / 32 | 983.2 |
-
-在這批分流回放中，2 秒即時組比 3 秒即時組多完成兩次換鏡，召回率低 0.50 個百分點。五段未校準試驗則有不同結果，2 秒即時組的 Terra 和 Astra 各比純本機多鎖錯 27 格。時限選擇需同時看場景、校準方式與等待成本。
-
-2 秒組有 10 次交接在兩種模式下都成功。從交接開始到目的鏡頭首次正確顯示，計入停等後的 p95 為即時 **0.4 秒**、非即時 **2.4 秒**。兩組成功總數和共同成功的樣本數分列，方便同時判讀漏切與等待。
-
-### 人物框要多接近才算命中
-
-[逐格評分](src/amidst/evaluation/e3_scoring.py)先核對鏡頭，人物框中心落在標註框內或兩框交並比（IoU）達 0.30 即計為正確。另對全部 82 組套用相同的三個 IoU 門檻。IoU 是兩框交集面積除以聯集面積。定位命中率以所有可見格為分母，失聯與錯鏡頭均計為未命中。
-
-| 28 段，共 5,450 個可見格 | 主評分正確格數 | IoU ≥ 0.30 | IoU ≥ 0.50 | IoU ≥ 0.75 |
-| --- | ---: | ---: | ---: | ---: |
-| 純本機 | 4,230 | 4,182 | 3,349 | 1,096 |
-| Terra 分流，即時 3 秒 | 4,221 | 4,182 | 3,376 | 1,198 |
-
-兩組在 0.30 門檻下命中數相同。門檻提高至 0.75 時，分流多命中 102 格。主評分同時採用中心點條件，分流在該規則下少 9 格。
-
-## 專案導覽
-
-| 位置 | 職責 | 建議從這裡讀 |
-| --- | --- | --- |
-| [`src/amidst/q1q5/`](src/amidst/q1q5/) | 解析查詢、建立索引、追蹤及換鏡 | [服務介面](src/amidst/q1q5/api.py) → [追蹤邏輯](src/amidst/q1q5/service_core_track.py) |
-| [`frontend/workbench-v2/`](frontend/workbench-v2/) | 搜尋、播放、畫面切換與事件回查 | [搜尋與追蹤測試](frontend/workbench-v2/core-search-track.test.mjs) |
-| [`frontend/live-mode/`](frontend/live-mode/) | 合成場景、相機與取像 | [場景初始化](frontend/live-mode/src/setup.mjs) → [案例錄製](scripts/evaluation/e3_cases/record.mjs) |
-| [`configs/`](configs/) | 鏡頭拓撲、查詢設定和架構規則 | [相機關係](configs/q1q5/graphs/r004/) · [架構設定](configs/architecture/) |
-| [`scripts/evaluation/`](scripts/evaluation/) | 回放追蹤器、套用模型證據、評分 | [校準與空間資訊](scripts/evaluation/tracker_calibrated_open_vlm.py) · [交接事件](scripts/evaluation/tracker_q5_events.py) |
-| [`report/`](report/) | 研究結果、來源與分母 | [實驗總表](report/results.csv) · [比較表說明](report/data/README.md) |
-| [`scripts/reproduce/`](scripts/reproduce/) | 離線核對與授權資料包重建 | [復現工具說明](docs/reproduction/README.md) |
-| [`tests/`](tests/) | 後端、研究工具與復現測試 | [換鏡控制器測試](tests/q1q5/test_q5_controller.py) |
-| [`docs/`](docs/) | 系統規格、操作、研究與部署 | [文件索引](docs/index/README.md) · [歷史網址對照表](docs/index/HISTORICAL_LINKS.md) |
-
-## 實地部署
-
-1. 依[數位孿生建置指南](docs/deployment/digital-twin.md)取得場地及影像使用授權，量測控制點、校準鏡頭與時鐘，實走交接路徑並檢查遮擋。
-2. 依[硬體規格與容量](docs/deployment/hardware.md)拆算錄影、解碼、偵測及保存需求。例如八路 1920 × 1280、30 fps、每路平均 4 Mbit/s 的錄影，每兩秒合計約 8 MB，每日約 345.6 GB，另計索引與備份。
-3. 依[片段索引與檢索](docs/deployment/segments.md)以校時後 UTC 建立左閉右開時窗 `[開始, 結束)`。確認影片可讀後發布索引，斷流保留空檔，遲到資料以新版本補入。
-4. 依[負載驗收方法](docs/deployment/README.md)分別計時。即時顯示從相機取像量到使用者看見畫面，查詢首幀從送出查詢量到第一格可播放影像出現。同步記錄遺失率、排隊時間與復原結果。
-
-## 資料範圍與參與開發
-
-[Amidst v1.0](https://github.com/Polalalabear/amidst/releases/tag/v1.0) 收錄該版匿名研究報告及七份彙整表。上述 82 組探索實驗另列於本頁，重建完整比較圖需另備授權資料包。原始影像、模型權重、逐題回答、評分標註與憑證由持有人分開保管。請依[私有資料核對程序](docs/REPRODUCING.md#私有資料)驗證版本與雜湊。追蹤器先保存逐格輸出，評分階段才讀取標準答案。
-
-安裝開發環境後，可先測試換鏡決策與前端搜尋流程。
-
-```bash
-.venv/bin/python -m pytest -q tests/q1q5/test_q5_controller.py
-AMIDST_REQUIRE_IMPL=1 node --test frontend/workbench-v2/core-search-track.test.mjs
-git diff --check
-```
-
-提交變更前請閱讀[貢獻指南](CONTRIBUTING.md)與[開發規範](docs/specs/DEVELOPMENT_RULES.md)。附上可重現的合成案例、執行環境、預期與實際行為、測試結果及略過項目。修改研究方法時，請一併說明資料版本、分母與計時起訖。
+[發行版本](https://github.com/Polalalabear/amidst/releases) · [參與開發](CONTRIBUTING.md) · [歷史文件查閱](docs/index/HISTORICAL_LINKS.md)

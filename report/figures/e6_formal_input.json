@@ -111,7 +111,7 @@
       },
       {
         "party_id": "b1_rule",
-        "label": "B1 Rule (E3/E5/E7)",
+        "label": "Baseline Rule (E3/E5/E7)",
         "category": "rule",
         "status": "AVAILABLE",
         "acceleration": "cpu",
@@ -136,7 +136,7 @@
         "secondary_provenance_source_ids": [
           "e5_report_md"
         ],
-        "notes": "Frozen E3/E5 rule baseline verified in #767 D416 (28/68 DP; wrong_cam 73.8s, right_cam_wrong_person 40.2s, lost 85.0s; CPU rule latency N/A). D416: LIVE demo uses B1 only."
+        "notes": "Frozen E3/E5 rule baseline verified in #767 D416 (28/68 DP; wrong_cam 73.8s, right_cam_wrong_person 40.2s, lost 85.0s; CPU rule latency N/A). D416: LIVE demo uses Baseline only."
       },
       {
         "party_id": "api_ao",
@@ -246,7 +246,7 @@
         "secondary_provenance_source_ids": [
           "e7_replay_laya_pertick_json"
         ],
-        "notes": "Per-field provenance: error breakdown & DP from e7_coord_recheck_json (#767 comment 7224614486); expired_rate 55/601 (0.0915, 9.2%) & format_fallback_rate 0.0 from e7_replay_laya_pertick_json (#767 comment 7220740583). 79% of extra error vs B1 is wrong camera; 72% SELECT picks first candidate. 這個題目設計下，本機模型輸給規則。Colab Pro latency != local demo latency."
+        "notes": "Per-field provenance: error breakdown & DP from e7_coord_recheck_json (#767 comment 7224614486); expired_rate 55/601 (0.0915, 9.2%) & format_fallback_rate 0.0 from e7_replay_laya_pertick_json (#767 comment 7220740583). 79% of extra error vs Baseline is wrong camera; 72% SELECT picks first candidate. 這個題目設計下，本機模型輸給規則。Colab Pro latency != local demo latency."
       },
       {
         "party_id": "laya_typed",
@@ -277,7 +277,7 @@
         "secondary_provenance_source_ids": [
           "e7_replay_laya_pertick_json"
         ],
-        "notes": "Per-field provenance: error breakdown & DP from e7_coord_recheck_json (#767 comment 7224614486); expired_rate 50/602 (0.0831, 8.3%) & format_fallback_rate 0.0 from e7_replay_laya_pertick_json (#767 comment 7220740583). 86% of extra error vs B1 is wrong camera; 65% SELECT picks first candidate. 這個題目設計下，本機模型輸給規則。Colab Pro latency != local demo latency."
+        "notes": "Per-field provenance: error breakdown & DP from e7_coord_recheck_json (#767 comment 7224614486); expired_rate 50/602 (0.0831, 8.3%) & format_fallback_rate 0.0 from e7_replay_laya_pertick_json (#767 comment 7220740583). 86% of extra error vs Baseline is wrong camera; 65% SELECT picks first candidate. 這個題目設計下，本機模型輸給規則。Colab Pro latency != local demo latency."
       },
       {
         "party_id": "qwen_vl",
@@ -306,7 +306,7 @@
   "e7_error_breakdown": {
     "status": "AVAILABLE",
     "decision": "D416",
-    "demo_policy": "laya 不進 LIVE demo，demo 只用規則 B1（D416）",
+    "demo_policy": "laya 不進 LIVE demo，demo 只用規則 Baseline（D416）",
     "conclusion_wording": "這個題目設計下，本機模型輸給規則",
     "n_segments": 16,
     "visible_s_total": 825.6,
@@ -488,8 +488,8 @@
         "source_lines": "R1.1 :83, :96"
       },
       "P2": {
-        "comparison": "DEANCHOR_HIST_SUM − B1",
-        "direction_note": "差值＝Agent 組 − B1，+WP/+BlindFL 為較差、−Follow/−DP 為較差，B1 較好",
+        "comparison": "DEANCHOR_HIST_SUM − Baseline",
+        "direction_note": "差值＝Agent 組 − Baseline，+WP/+BlindFL 為較差、−Follow/−DP 為較差，Baseline 較好",
         "delta_wrong_person_s": 4.067,
         "delta_follow_rate": -0.131,
         "delta_dp_acc": -0.333,
@@ -524,7 +524,7 @@
     "primary_arms": [
       {
         "arm_id": "B1",
-        "label": "B1 Rule",
+        "label": "Baseline Rule",
         "follow_rate": 0.737,
         "wrong_person_s": 16.2,
         "lost_s": 53.4,
@@ -646,9 +646,9 @@
     "source_results_path": "local/evidence/e8-run-20261128-r1-codex/score/E8_RESULTS_20261128.json",
     "source_results_sha256": "5111298bd48c33cc67f88810fc86fb4b84176c549f602eab523a359e9716f55e",
     "identity_status": "UNCONFIRMED",
-    "demo_policy": "Demo 維持純規則 B1 為預設（D416 / D422）",
+    "demo_policy": "Demo 維持純規則 Baseline 為預設（D416 / D422）",
     "d424_ruling": "D424 第 5 點：依預登設計 §2.2 把 8 個 NO_SEED 點計為錯，主組為 laya_typed@L1（55/116）；#785 評分器未套用此規則，記為偏離。r1 沒有 L1 閉迴路，設計主組的 H2 未檢定；L2 閉迴路為探索性。",
-    "conclusion_wording": "這個題目設計下，設計主組 laya_typed@L1 的 H2 未檢定；探索性 L2 閉迴路（原 INCONCLUSIVE 只適用於 L2）28 段 B1 召回率 75.34% 優於立即套用 laya_typed@L2（53.89%，錯人 +300.8 s、錯鏡 +228.0 s）。",
+    "conclusion_wording": "這個題目設計下，設計主組 laya_typed@L1 的 H2 未檢定；探索性 L2 閉迴路（原 INCONCLUSIVE 只適用於 L2）28 段 Baseline 召回率 75.34% 優於立即套用 laya_typed@L2（53.89%，錯人 +300.8 s、錯鏡 +228.0 s）。",
     "part1_single_point": {
       "n_decision_points": 116,
       "strata": {
@@ -733,7 +733,7 @@
       },
       "groups": [
         {
-          "group": "B1",
+          "group": "Baseline",
           "follow_rate": 0.7534,
           "wrong_target_s": 130.2,
           "wrong_cam_s": 84.4,
@@ -743,7 +743,7 @@
           "dp_total": 116
         },
         {
-          "group": "B1 + FIRST_RED",
+          "group": "Baseline + FIRST_RED",
           "follow_rate": 0.6365,
           "wrong_target_s": 320.6,
           "wrong_cam_s": 241.6,
@@ -753,7 +753,7 @@
           "dp_total": 116
         },
         {
-          "group": "B1 + NEAREST_RED",
+          "group": "Baseline + NEAREST_RED",
           "follow_rate": 0.7461,
           "wrong_target_s": 199.6,
           "wrong_cam_s": 115.0,
@@ -763,7 +763,7 @@
           "dp_total": 116
         },
         {
-          "group": "B1 + laya_text@L2",
+          "group": "Baseline + laya_text@L2",
           "follow_rate": 0.5699,
           "wrong_target_s": 382.6,
           "wrong_cam_s": 305.8,
@@ -773,7 +773,7 @@
           "dp_total": 116
         },
         {
-          "group": "B1 + laya_typed@L2 (EXPLORATORY)",
+          "group": "Baseline + laya_typed@L2 (EXPLORATORY)",
           "follow_rate": 0.5389,
           "wrong_target_s": 431.0,
           "wrong_cam_s": 312.4,
@@ -783,7 +783,7 @@
           "dp_total": 116
         },
         {
-          "group": "B1 + laya_typed@L2 (實測延遲)",
+          "group": "Baseline + laya_typed@L2 (實測延遲)",
           "follow_rate": 0.5413,
           "wrong_target_s": 420.2,
           "wrong_cam_s": 294.0,
@@ -793,7 +793,7 @@
           "dp_total": 116
         },
         {
-          "group": "B1 + Qwen 3B@L2",
+          "group": "Baseline + Qwen 3B@L2",
           "follow_rate": 0.5617,
           "wrong_target_s": 111.6,
           "wrong_cam_s": 77.6,
@@ -803,7 +803,7 @@
           "dp_total": 116
         },
         {
-          "group": "B1 + Qwen 7B@L3",
+          "group": "Baseline + Qwen 7B@L3",
           "follow_rate": 0.598,
           "wrong_target_s": 366.4,
           "wrong_cam_s": 259.2,

@@ -3,10 +3,10 @@
 Layout written to --out:
   requests/e8_part1.jsonl                     e8_level_request_v1 rows (decision point x level x order); no GT
   part1/frames/<case>/t<tick>/<cam>_<perm>.jpg  L4 frames, option letters drawn on the boxes (service_decider._jpeg)
-  part1/ref/<case>.jpg                        reference crop of B1's first displayed box after ACQUIRE (advisor.crop_jpeg)
-  part2/cases.json                            per case: camera order, scene sha, B1 file
+  part1/ref/<case>.jpg                        reference crop of Baseline's first displayed box after ACQUIRE (advisor.crop_jpeg)
+  part2/cases.json                            per case: camera order, scene sha, Baseline file
   part2/ticks/<case>.jsonl                    per tick: tracker detections (bbox, score, HSV colour) + candidates with ground_xy
-  part2/b1_frozen/<case>.json                 frozen B1 b-log (expected rows of the reproduction gate V2)
+  part2/b1_frozen/<case>.json                 frozen Baseline b-log (expected rows of the reproduction gate V2)
   part2/scene/<sha16>.json, part2/cameras.catalog.json
   scoring_only/answer_table.json              label-only answers per decision point, written ONLY by write_colab_answer_table
   PACK_INFO.json, MANIFEST.sha256
@@ -15,7 +15,7 @@ Mac-only, OUTSIDE the pack (--mac-index): decision-point type, family, E6 gt_reg
 GT (``gt-boxes/<case>.a-log.json``) is read here and only here, reduced to expected_answer / cameras / detection ids by
 ``build_e7_colab_pack.expected_for_tick`` and never copied into any other pack file. Every pack JSON passes
 ``_scan_forbidden_gt_fields`` and ``arms.reject_forbidden``; ``verify_colab_pack_pre_upload`` must pass, or the whole pack is deleted.
-Snapshots come from the frozen B1 b-log row T-1 (design §2.2), never from a replay.
+Snapshots come from the frozen Baseline b-log row T-1 (design §2.2), never from a replay.
 """
 from __future__ import annotations
 
@@ -59,7 +59,7 @@ def with_ground(dets: dict, order: list[str], projector) -> list[dict]:
 
 
 def keep_display(row_t: dict | None, dets_t: dict) -> dict | None:
-    """B1's displayed box at T -> (camera, D id). The b-log box is the raw detection bbox; match it exactly (design §2.3, G3)."""
+    """Baseline's displayed box at T -> (camera, D id). The b-log box is the raw detection bbox; match it exactly (design §2.3, G3)."""
     tr = (row_t or {}).get('tracking') or {}
     box, cam = tr.get('box'), tr.get('active_cam')
     if box is None:
@@ -71,7 +71,7 @@ def keep_display(row_t: dict | None, dets_t: dict) -> dict | None:
 
 
 def reference_of(b1_rows: list[dict]) -> dict | None:
-    """First displayed B1 box at or after the first ACQUIRE event: the seed reference (design §2.2)."""
+    """First displayed Baseline box at or after the first ACQUIRE event: the seed reference (design §2.2)."""
     acq = next((r['tick'] for r in b1_rows if any(e.get('type') == 'ACQUIRE' for e in r.get('events') or [])), None)
     if acq is None:
         return None
@@ -268,7 +268,7 @@ def build_e8_pack(out: Path, points: list[dict], catalog: Path, *, mac_index: Pa
                 'frame_size': list(SIZE), 'l4_frame_scale': FRAME_SCALE, 'camera_catalog_sha256': E7.sha256_file(Path(catalog)), 'source_git_commit': source_commit,
                 'identity': 'UNCONFIRMED', 'answer_table_sha256': answer_sha,
                 'created_utc': (now or dt.datetime.now(dt.timezone.utc)).strftime('%Y-%m-%dT%H:%M:%SZ'),
-                'notes': 'B1 T-1 snapshots from frozen b-logs; label-only answer table (D385/D392); Part-2 has no GT'}
+                'notes': 'Baseline T-1 snapshots from frozen b-logs; label-only answer table (D385/D392); Part-2 has no GT'}
         _write_json(out / 'PACK_INFO.json', info, 'PACK_INFO.json')
         manifest_sha = E7.write_manifest(out)
         gate = verify_colab_pack_pre_upload(out)
@@ -285,8 +285,8 @@ def build_e8_pack(out: Path, points: list[dict], catalog: Path, *, mac_index: Pa
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--e3', nargs=2, action='append', default=[], metavar=('CORPUS_JSON', 'B1_RUNS_DIR'))
-    ap.add_argument('--e6', nargs=4, metavar=('FROZEN_JSON', 'DET_ROOT', 'GT_ROOT', 'B1_DIR'))
+    ap.add_argument('--e3', nargs=2, action='append', default=[], metavar=('CORPUS_JSON', 'BASELINE_RUNS_DIR'))
+    ap.add_argument('--e6', nargs=4, metavar=('FROZEN_JSON', 'DET_ROOT', 'GT_ROOT', 'BASELINE_DIR'))
     ap.add_argument('--cameras', type=Path, required=True)
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--mac-index', type=Path, required=True, help='Mac-only decision-point index (outside the pack)')

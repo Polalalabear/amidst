@@ -428,6 +428,6 @@ export function manualCandidates(singleView, sightings, t) {
 // One line for the journal: what the Agent did on this response (doc.agent from q_core_track).
 export function agentSummaryText(agent) {
   if (!agent || agent.switch_mode !== 'AGENT_SEQUENTIAL') return null;
-  if (!agent.available) return agent.unavailable_reason === 'MAIN_SCREEN_AGENT_D124_RUNS_ONLY' ? 'Agent 模式：此場景的主畫面尚未接 Agent，以規則結果顯示' : `Agent 模式：Agent 不可用（${agent.unavailable_reason ?? 'UNKNOWN'}），以規則結果顯示`;
-  return `Agent 模式：決策 ${agent.decisions} 次、採用 ${agent.adopted} 次、退回規則 ${agent.fallbacks} 次`;
+  if (!agent.available) return agent.unavailable_reason === 'MAIN_SCREEN_AGENT_D124_RUNS_ONLY' ? 'Agent 模式：此場景的主畫面尚未接 Agent，顯示 Baseline 結果' : `Agent 模式：Agent 不可用（${agent.unavailable_reason ?? 'UNKNOWN'}），顯示 Baseline 結果`;
+  return `Agent 模式：決策 ${agent.decisions} 次、採用 ${agent.adopted} 次、退回 Baseline ${agent.fallbacks} 次`;
 }

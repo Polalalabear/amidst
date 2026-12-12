@@ -257,7 +257,7 @@ def load_scoring(evidence, vega, wanted):
     scorer = stage.load_scorer()
     regime = stage.regimes(inputs)
     b1 = stage.score_group(scorer, inputs, inputs["b1"], regime)
-    verify({k: b1["totals"][k] for k in stage.E8_B1}, stage.E8_B1, "B1 score")
+    verify({k: b1["totals"][k] for k in stage.E8_B1}, stage.E8_B1, "Baseline score")
     f4_path = evidence / "f4-658-20261122/report.json"
     f4 = json.loads(vega.read_pinned(f4_path, stage.F4_REPORT_SHA))
     verify(stage.f4_case_differences(b1["per_case"], f4), (16, []), "F4 E3 scores")

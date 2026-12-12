@@ -3,7 +3,7 @@
 
 The only producer is ``scripts/evaluation/e3_cases/index.py`` (E3 #652: wire receipts + camera JPEGs -> rgb/<case> PNGs ->
 RT-DETR R18 letterbox person index, upper-HSV colour, score floor 0.05). It is called unchanged. Nothing new is detected per arm later:
-B1, R-N, AO_ORIG and the E6 arms all read this one output.
+Baseline, R-N, AO_ORIG and the E6 arms all read this one output.
 
 Isolation: the output root is a fresh folder that holds only copies (APFS clone on macOS, reflink/plain copy elsewhere; the receipt records the modes) of ``<case>.replay1.wire.json`` and ``pixels/<case>/``
 from the recording (the recording folder itself is never written). Case/GT/a-log/scenario files are never copied, so the

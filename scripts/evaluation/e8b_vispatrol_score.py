@@ -5,7 +5,7 @@
       --mac-index local/evidence/e8-pack-20261128/mac_index.json --out local/evidence/e8b-oai-<date>/score-r1 \
       [--other-p QWEN7B=<p or none>]
 
-Runs ``e8_vega_score_run.score`` unchanged (per-case and pooled 1 Hz scores against the same-time B1, points, stop-rule rates), then
+Runs ``e8_vega_score_run.score`` unchanged (per-case and pooled 1 Hz scores against the same-time Baseline, points, stop-rule rates), then
 adds P1 (selection hit vs the uniform guess, exact Poisson-binomial, Holm over OAI and QWEN7B), the position-bound check, the
 verdict, and the secondary numbers read from the run records (API latency, confidence, cost). Writes E8B_RESULTS.json / .md and
 the scorer's own E8_VEGA_RESULTS.json in --out. The run is incomplete for the Vega layout (no latency / period for OAI), so the

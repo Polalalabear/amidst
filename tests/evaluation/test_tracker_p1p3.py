@@ -751,7 +751,7 @@ def test_format_gates_fail_for_a2_a3_a6_samples():
     r3['CASE']['rows'][2]['tracking']['state'] = 'BOGUS'                                          # A3: not a known state
     assert any('A3' in x for x in P.format_gates(inp, r3)['A2_A7_format_failures']['CASE'])
     r6 = copy.deepcopy(res)
-    r6['CASE']['rows'][0]['events'] = []                                                          # A6: no ACQUIRE where B1 has one
+    r6['CASE']['rows'][0]['events'] = []                                                          # A6: no ACQUIRE where Baseline has one
     assert any('A6' in x for x in P.format_gates(inp, r6)['A2_A7_format_failures']['CASE'])
 
 

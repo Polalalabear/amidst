@@ -3,13 +3,13 @@
   "identity_status": "UNCONFIRMED",
   "note": "Reader-facing summary for the poster and slides. Every number is transcribed from a result record committed on main; tests/report/test_poster_figures.py parses those records and checks each value.",
   "sources": [
-    {"id": "attached", "path": "docs/operations/F4_E3_REPORT_658.md", "section": "§2 各組合計（主準則）, rows B1 and A2", "sha256": "080d6c6e7319e0f5c6f9249ab3b454fe2e95fe1925cacb89b4214de762ef6dff"},
-    {"id": "takeover", "path": "docs/operations/E5_REPORT_20261123.md", "section": "§2 組別合計 row AO; §9 AO-L", "sha256": "4833adb7f608973194f24da9e54ea20742f3b6be31c208cf8bec024c638828eb"},
-    {"id": "local16", "path": "docs/evaluation/E7_LAYA_ANALYSIS_20261128.md", "section": "§1 錯誤秒數拆分", "sha256": "0f076e374f20c72e64c9d434e837c185554aa4281edcee554e918ad4322389fd"},
-    {"id": "fair28", "path": "docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md", "section": "完整追蹤與切鏡", "sha256": "fbc40de65c3f28a5175a05c34b4599454ad65b21d0d309298c66b89d92472a34"},
+    {"id": "attached", "path": "docs/operations/F4_E3_REPORT_658.md", "section": "§2 各組合計（主準則）, rows Baseline and A2", "sha256": "b633f7cc4f412a21e1d57f6f85852371c94a51ad71da81ab05a09137e0ffaea9"},
+    {"id": "takeover", "path": "docs/operations/E5_REPORT_20261123.md", "section": "§2 組別合計 row AO; §9 AO-L", "sha256": "dae4858e678791bc3f7e156e463bdf4bef0c62df99258ec044894f635edcf8b9"},
+    {"id": "local16", "path": "docs/evaluation/E7_LAYA_ANALYSIS_20261128.md", "section": "§1 錯誤秒數拆分", "sha256": "b14dda2a62ce1f97f5d3bd200675e3f5a3208fd464f11433c56afc1a2038a64b"},
+    {"id": "fair28", "path": "docs/operations/E8_COLAB_R1_ANALYSIS_20261128.md", "section": "完整追蹤與切鏡", "sha256": "16fdc4c5c4bfb062e054106adf7822774134d49df65dab67f6dccdc811ec6c66"},
     {"id": "scenarios", "path": "docs/operations/E3_CASES_20261122.md; docs/operations/E3_REAPPEARANCES_20261122.md", "section": "frozen corpus (16 clips, 68 primary points)"},
     {"id": "zero_latency", "path": "report/figures/e6_formal_input.json", "section": "latency_breakdown.aol_zero_latency_approx (PR #737 approximation)"},
-    {"id": "deanchor", "path": "docs/evaluation/E6_EXECUTION_RECORD_V1.md", "section": "Part 2, R1.1", "sha256": "d995bad3e9310bba0bd7fde977ed5e0d28257b8293dc6ce1e0c90cb4a470cb7a"}
+    {"id": "deanchor", "path": "docs/evaluation/E6_EXECUTION_RECORD_V1.md", "section": "Part 2, R1.1", "sha256": "8d14c83ad93431666c3524243c94609e00054a7fe8d596ea68b05ebff53159c3"}
   ],
   "scenarios": [
     {"id": "similar_clothing", "label": "相似衣著交錯", "segments": 3, "challenge": "同色的人近距離交會"},

@@ -61,7 +61,7 @@ def main():
                job_path=owned_path(root, config['cross_camera_job']), job_pin=config['cross_camera_job_sha256'],
                owned_root=root, eightcam=eight, agent_queue=out / 'queue' if args.paid else None)
     if args.mock or args.replay_source:
-        from amidst.q1q5.service_agent_q5 import ServiceAgentFactory
+        from amidst.q1q5.agents.camera_handoff import ServiceAgentFactory
         from amidst.q1q5.scene_graphs import load_scene_graphs
         _, _, settings, catalog, _, _ = eight.load()
         service = app.agent_service(load_scene_graphs('r004'), {(settings['scene_id'], settings['run_id']): (catalog, settings['catalog_sha256'])})
@@ -71,7 +71,7 @@ def main():
             answer = {'answer': 'SELECT', 'camera_id': candidates[0][0], 'detection_id': candidates[0][1], 'reason_codes': ['MOCK_QA'], 'reason': 'MOCK: first person; no model called', 'confidence': 'low'} if candidates else {'answer': 'NOT_VISIBLE', 'reason_codes': ['MOCK_QA'], 'reason': 'MOCK: no person; no model called'}
             return {'text': json.dumps(answer)}
         if args.replay_source:
-            from amidst.q1q5.service_agent_q5 import body_sha256
+            from amidst.q1q5.agents.evidence import body_sha256
             records = {}
             for name in ('A4-1-8CAM-agent.json', 'B-05-agent.json'):
                 document = json.loads((args.replay_source / name).read_bytes())

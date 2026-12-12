@@ -63,7 +63,7 @@ def replay(arm, case, catalog, scene, transport, *, k=1, ablation='none', poll_s
             stopped = {'tick': tick, 'reason': d.calls[-1].get('error') or d.calls[-1].get('fallback_reason')}
             break
         dets = copy.deepcopy(frozen_dets)
-        rule = state._infer_tracking(tick, tick * TICK_US / 1e6, dets, {}, SIZE)   # B1 sidecar: seed time only
+        rule = state._infer_tracking(tick, tick * TICK_US / 1e6, dets, {}, SIZE)   # Baseline sidecar: seed time only
         frames = {}
         try:
             for cam, path in paths.items():

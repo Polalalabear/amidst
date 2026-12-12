@@ -7,8 +7,8 @@
 | `summary.json` | 36114 | `5154e42e92ef9cd4100188472675be39bf431bb73cfefd50229cb8af6aca3476` |
 | `tau_sweep.json` | 281262 | `93fa8d4066c7faaf5dffb95554a67781bfe0b45701c80ff2c111a6741d85713e` |
 | `latency_bench.json` | 4314 | `f534e9b4cb02203f9140ef1b28e44a47f19c58deba2ee431d1e73d7513679ad3` |
-| `fig_pareto_n3l.svg` | 95990 | `89f4b99c79bf00be752283e493804566e026f224f8cc1d7e17abb06dde193feb` |
-| `fig_pareto_n3l.png` | 347944 | `68334145fc3b625c0ec2dc0cccf03faf1779327dd2c8f199166ebeedc24cf681` |
+| `fig_pareto_n3l.svg` | 96458 | `207ebce669b1e2b40c49002470df5453be07a7e18fa6773016e00156541ee978` |
+| `fig_pareto_n3l.png` | 350550 | `83184e8ccdf62c17ba5a81010c124cd2cee8d9851896561055f49279870bb897` |
 
 圖與掃描可由凍結輸入重產。重新量測的 wall-clock 時間會浮動。
 

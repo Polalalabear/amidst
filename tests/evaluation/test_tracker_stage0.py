@@ -184,7 +184,7 @@ def test_closed_loop_oracle_and_breakdown_are_exhaustive_and_deterministic():
     inp, graph = synthetic()
     first = T.analyze(S, inp, graph, graph)
     b1, arms = first['b1']['totals'], first['arms']
-    assert b1['wrong_person_s'] + b1['false_lock_s'] > 0                      # B1 follows the same-colour person
+    assert b1['wrong_person_s'] + b1['false_lock_s'] > 0                      # Baseline follows the same-colour person
     parts = first['breakdown']
     assert parts['wrong_camera']['seconds'] == b1['wrong_camera_s']
     assert parts['wrong_person']['seconds'] == b1['wrong_person_only_s']

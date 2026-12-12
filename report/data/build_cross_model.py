@@ -76,7 +76,7 @@ def replay_row(group, model, policy, tau, source, pointer, counts, cohort, verdi
     full, visible, blind = (cohort[k] for k in ("all_ticks", "visible_ticks", "blind_ticks"))
     visible_other = visible - correct - wrong - lost
     check_match(
-        visible_other, 1 if model == "B1" else 0, f"{group}/{model}/{policy} visible residual"
+        visible_other, 1 if model == "Baseline" else 0, f"{group}/{model}/{policy} visible residual"
     )
     check_match(visible + blind, full, "full partition")
     if min(correct, wrong, lost, false) < 0 or false > blind:
@@ -187,7 +187,7 @@ def build_tracking(data):
 
     rows = [
         replay_row(
-            "frozen_reference", "B1", "rule", None, "n3l", "/b1/ticks", n3l["b1"]["ticks"], cohort
+            "frozen_reference", "Baseline", "rule", None, "n3l", "/b1/ticks", n3l["b1"]["ticks"], cohort
         ),
         replay_row(
             "frozen_reference",
@@ -239,7 +239,7 @@ def build_tracking(data):
                 rows.append(row)
                 if tau == 0.2:
                     paired_ci[f"{source}/{arm}"] = {
-                        other: select_ci(value)
+                        ("Baseline" if other == "B1" else other): select_ci(value)
                         for other, value in sorted(frozen["comparisons"].items())
                         if other in ("B1", "raw-tau0.2", "calibrated-tau0.2")
                     }
@@ -322,7 +322,7 @@ def build_tracking(data):
         rows.append(row)
     for key, arm in data["reid"]["arms"].items():
         if key == "B1":
-            check_match(arm["ticks"], n3l["b1"]["ticks"], "Re-ID frozen B1")
+            check_match(arm["ticks"], n3l["b1"]["ticks"], "Re-ID frozen Baseline")
         else:
             rows.append(
                 replay_row(
@@ -483,7 +483,7 @@ def other_evidence(data):
     for obj in (q5openai, confirm):
         check_match(obj["scope"], events, "Q5 event population")
     q5_rows = {
-        "B1": {"source": "q5", **event_metrics(q5["arms"]["B1"])},
+        "Baseline": {"source": "q5", **event_metrics(q5["arms"]["B1"])},
         "N3-L": {"source": "q5", **event_metrics(q5["arms"]["N3-L"])},
         "OpenAI-calibrated-dt-tau0.2": {
             "source": "q5openai",
@@ -493,7 +493,7 @@ def other_evidence(data):
     confirmation = {}
     for key, outcome in confirm["outcomes"].items():
         tracking = confirm["tracking"][key]
-        confirmation[key] = {
+        confirmation[key.replace("B1/", "Baseline/")] = {
             **event_metrics(confirm["event_summaries"][key]),
             "meets_all": outcome["meets_all"],
             "follow_pct": ratio(tracking["correct_ticks"], tracking["visible_ticks"]),

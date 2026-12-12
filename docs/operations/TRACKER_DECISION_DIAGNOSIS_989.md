@@ -2,7 +2,7 @@
 
 [#989](https://github.com/Polalalabear/amidst/issues/989) · [Draft #957](https://github.com/Polalalabear/amidst/pull/957) · [聚合收據](../../report/tracker/data/decision-diagnosis-989/summary.json) · [來源與 SHA-256](../../report/tracker/data/decision-diagnosis-989/MANIFEST.md)
 
-固定 #951 的 OpenAI 回覆、到達時間、B1 種子、合併觀測、Re-ID、DT 及顯示門檻 τ=.2。28 段、16 家族、7,058 格中有 5,450 個可見格，4,173 格跟對（76.57%）。可見時未跟對的 1,277 格包括 246 格無種子或在種子前、114 格缺可計正確的偵測／觀測成員，以及本次拆解的 917 格。原結果另有 325/1,608 個誤報格。 [#951](https://github.com/Polalalabear/amidst/pull/951) · [#965 覆蓋分解](TRACKER_COVERAGE_CEILING_20261205.md)
+固定 #951 的 OpenAI 回覆、到達時間、Baseline 種子、合併觀測、Re-ID、DT 及顯示門檻 τ=.2。28 段、16 家族、7,058 格中有 5,450 個可見格，4,173 格跟對（76.57%）。可見時未跟對的 1,277 格包括 246 格無種子或在種子前、114 格缺可計正確的偵測／觀測成員，以及本次拆解的 917 格。原結果另有 325/1,608 個誤報格。 [#951](https://github.com/Polalalabear/amidst/pull/951) · [#965 覆蓋分解](TRACKER_COVERAGE_CEILING_20261205.md)
 
 ## 917 格的互斥主因
 

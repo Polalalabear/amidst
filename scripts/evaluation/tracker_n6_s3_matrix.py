@@ -1,4 +1,4 @@
-"""#912 Experiment D. Replay the frozen N6 appearance scores on B1 at zero latency.
+"""#912 Experiment D. Replay the frozen N6 appearance scores on Baseline at zero latency.
 
 The replay reads only pinned detections, camera/scene inputs and appearance
 scores. The scoring phase opens GT after replay and checks the frozen N6
@@ -46,7 +46,7 @@ CODE_FILES = (*N6.CODE_FILES, 'scripts/evaluation/tracker_n6_s3_matrix.py',
 
 
 def load_replay_inputs(pack: T.PinnedPack) -> dict:
-    """Read verified Part-2 wire inputs only. No B1 log, GT, or DP metadata."""
+    """Read verified Part-2 wire inputs only. No Baseline log, GT, or DP metadata."""
     cases = json.loads(pack.read('part2/cases.json'))
     return {
         'cases': {cid: {k: meta[k] for k in ('dataset_group', 'cameras')} for cid, meta in cases.items()},
@@ -61,7 +61,7 @@ def load_replay_inputs(pack: T.PinnedPack) -> dict:
 
 
 def run_replays(wire: dict, graph: dict, scores: N6.Scores) -> tuple[dict, dict]:
-    """Eight B1-path replays and an independent bare B1 reproduction control."""
+    """Eight Baseline-path replays and an independent bare Baseline reproduction control."""
     def keep_of(_cid):
         return N6.keep_policy
 
@@ -92,7 +92,7 @@ def score_replays(S, inp: dict, bare: dict, replays: dict, frozen: dict, f4: dic
         'seconds': N6.seconds_of(b1_counts['total']),
         'per_case_ticks': b1_counts['per_case'],
     }, frozen['b1'])
-    require_match('E8 B1', {k: b1['totals'][k] for k in T.E8_B1}, T.E8_B1)
+    require_match('E8 Baseline', {k: b1['totals'][k] for k in T.E8_B1}, T.E8_B1)
     compared, bad = T.f4_case_differences(b1['per_case'], f4)
     if bad or compared != sum(s == 'rebuilt' for s in inp['gt_source_by_case'].values()):
         raise SystemExit(f'F4_REBUILT_B1_MISMATCH {compared} {bad}')
@@ -315,11 +315,11 @@ def format_report(summary: dict, matrix: dict, outputs: dict) -> str:
     lines = [
         '# 實驗 D｜N6 S3 歧義介入矩陣',
         '',
-        f"這是探索性、零美元的 B1 路徑敏感度分析，涵蓋 28 段、16 個劇本家族和 {base['dp_n']} 個決策點。",
+        f"這是探索性、零美元的 Baseline 路徑敏感度分析，涵蓋 28 段、16 個劇本家族和 {base['dp_n']} 個決策點。",
         'GT 僅在評分端讀取，其中 16 段 E3 使用重建 GT，12 段 E6 使用原始釘選 GT。',
         f"只在歧義時介入，OSNet 與合併外觀的凍結報表跟對率分別為 {pct(osnet['frozen_n6_follow_rate'])} 和 "
-        f"{pct(combo['frozen_n6_follow_rate'])}，B1 為 {pct(base['follow_rate'])}，兩組的 95% 家族 bootstrap 跟對率差區間都跨 0。",
-        f"兩組相對 B1 分別減少 {-osnet['delta_vs_b1']['wrong_plus_blind_false_lock_s']:.1f} 和 "
+        f"{pct(combo['frozen_n6_follow_rate'])}，Baseline 為 {pct(base['follow_rate'])}，兩組的 95% 家族 bootstrap 跟對率差區間都跨 0。",
+        f"兩組相對 Baseline 分別減少 {-osnet['delta_vs_b1']['wrong_plus_blind_false_lock_s']:.1f} 和 "
         f"{-combo['delta_vs_b1']['wrong_plus_blind_false_lock_s']:.1f} 秒錯人加盲區誤鎖，同時增加 "
         f"{osnet['delta_vs_b1']['lost_s']:.1f} 和 {combo['delta_vs_b1']['lost_s']:.1f} 秒失聯。",
         f"兩組跟對率分別在 {os_follow['improved']} 和 {combo_follow['improved']} 個家族上升，"
@@ -328,13 +328,13 @@ def format_report(summary: dict, matrix: dict, outputs: dict) -> str:
         '',
         '## 重現門檻與量測',
         '',
-        '裸 B1 與兩個只回 `KEEP` 的控制組逐 tick 重現凍結 B1 的追蹤與相機排序。'
+        '裸 Baseline 與兩個只回 `KEEP` 的控制組逐 tick 重現凍結 Baseline 的追蹤與相機排序。'
         '六個外觀組與凍結 N6 的整體及逐段分數、詢問、回答與套用次數完全相同。'
-        'E3 的 16 段 B1 評分通過既有 F4 重建驗證。身分為 `UNCONFIRMED`。',
+        'E3 的 16 段 Baseline 評分通過既有 F4 重建驗證。身分為 `UNCONFIRMED`。',
         '',
-        '所有組共用 B1 追蹤器與凍結輸入。原觸發策略允許 `LOST`、`SWITCH`、`AMBIGUOUS`；'
+        '所有組共用 Baseline 追蹤器與凍結輸入。原觸發策略允許 `LOST`、`SWITCH`、`AMBIGUOUS`；'
         'S3 沿用原 N6 的 `AMBIGUOUS` 判斷，忽略可搶占該 tick 的切鏡事件。'
-        '閉迴路回覆可改變後續追蹤狀態及詢問時點，外觀分數沿用凍結的 B1 參考框與跨家族校準。',
+        '閉迴路回覆可改變後續追蹤狀態及詢問時點，外觀分數沿用凍結的 Baseline 參考框與跨家族校準。',
         '',
         '跟對率以可見 tick 加權。每 tick 為 0.2 秒，錯人含錯鏡，同色是同鏡頭錯鎖 A 或 B，'
         '盲區誤鎖指目標在所有鏡頭不可見時仍顯示，失聯指目標可見但沒有顯示。'
@@ -401,15 +401,15 @@ def format_report(summary: dict, matrix: dict, outputs: dict) -> str:
         lines.extend([table((label, '難度' if group_key == 'by_segment' else '段數', '可見 tick', 'DP 數',
                              'Δ跟對率百分點', 'Δ錯人 s', 'Δ盲區誤鎖 s', 'Δ合計 s', 'Δ失聯 s', 'ΔDP'), rows), ''])
         if group_key == 'by_family':
-            lines.extend(['各差值欄均為 S3 OSNet／S3 合併外觀，兩者均與 B1 比較。', ''])
+            lines.extend(['各差值欄均為 S3 OSNet／S3 合併外觀，兩者均與 Baseline 比較。', ''])
     lines.extend([
         '### 改善集中度',
         '',
         '改善總量只加總方向有利的組別。移除前三大貢獻組後的淨差仍包含所有其餘改善與退步。'
         '跟對的貢獻以新增正確 tick 計算，錯誤以減少的 tick 計算。',
         '',
-        '移除各組跟對率貢獻最大的三段後，兩組都比 B1 少跟對。'
-        '移除各自錯人改善最大的三段後，兩組的錯人秒仍低於 B1。E3-A、E3-B、E3-C 貢獻最多錯人改善。',
+        '移除各組跟對率貢獻最大的三段後，兩組都比 Baseline 少跟對。'
+        '移除各自錯人改善最大的三段後，兩組的錯人秒仍低於 Baseline。E3-A、E3-B、E3-C 貢獻最多錯人改善。',
         '',
         table(('S3 外觀', '單位', '指標', '改善／持平／退步', '前三貢獻組', '占改善總量',
                '淨改善 tick', '移除前三後淨改善 tick'), [

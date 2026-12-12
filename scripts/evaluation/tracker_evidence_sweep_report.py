@@ -96,7 +96,7 @@ def sentence(rec: dict) -> str:
     p = rec['params']
     word = {'EFFECTIVE': '有效', 'PARTIAL': '部分', 'NOT_EFFECTIVE': '無效'}[rec['verdict']['mean']['verdict']]
     q = f"AUC={p['auc']}，ECE={p['ece']}，順序一致率={p['consistency']}，κ={p['kappa']}"
-    return (f"在模擬證據通道〔品質＝{q}，覆蓋＝{p['coverage']}，延遲 p50＝{p['lat_p50_s']} s〕下，追蹤器對 B1 判準〔{word}〕；"
+    return (f"在模擬證據通道〔品質＝{q}，覆蓋＝{p['coverage']}，延遲 p50＝{p['lat_p50_s']} s〕下，追蹤器對 Baseline 判準〔{word}〕；"
             f"這不代表任何實際模型通過。")
 
 

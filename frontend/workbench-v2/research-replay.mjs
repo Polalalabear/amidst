@@ -1,4 +1,4 @@
-const DECISION = {RULE_ONLY: '規則', N1_JOINT: '追蹤器聯合判斷', UNKNOWN: '未知'};
+const DECISION = {RULE_ONLY: 'Baseline', N1_JOINT: '追蹤器聯合判斷', UNKNOWN: '未知'};
 const DISPLAY_STATE = {BOX: '有追蹤框', NO_BOX: '無追蹤框', NO_OUTPUT: '無追蹤輸出'};
 
 export function matchesTick(value, scope, tick) {

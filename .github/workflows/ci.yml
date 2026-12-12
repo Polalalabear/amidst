@@ -84,7 +84,7 @@ jobs:
 
           DESEL=()
           while IFS= read -r id; do DESEL+=(--deselect "$id"); done < <(grep -v '^#' .github/ci-linux-deselect.txt | grep -v '^$')
-          .venv/bin/pytest tests/q1q5 tests/evaluation tests/operations tests/unit/test_paths.py tests/live_mode "${DESEL[@]}" -rfs --tb=short > "$OUT/pytest.log" 2>&1
+          .venv/bin/pytest tests/q1q5 tests/evaluation tests/operations tests/unit/test_paths.py tests/live_mode tests/simulation tests/reproduce "${DESEL[@]}" -rfs --tb=short > "$OUT/pytest.log" 2>&1
           p=$?; [ $p -ne 0 ] && fail=1
 
           WSGI=SKIPPED
@@ -136,7 +136,7 @@ jobs:
             echo "| architecture guard | $G | $guard_status |"
             echo "| node --test (workbench-v2, event-viewer) | $N | pass ${node_pass:-?} / fail ${node_fail:-?} / skipped ${node_skip:-?} |"
             echo "| node --test (frontend/live-mode) | $NL | pass ${nl_pass:-?} / fail ${nl_fail:-?} / skipped ${nl_skip:-?} |"
-            echo "| pytest tests/q1q5 tests/evaluation tests/operations tests/unit/test_paths.py tests/live_mode | $P | $py_line |"
+            echo "| pytest tests/q1q5 tests/evaluation tests/operations tests/unit/test_paths.py tests/live_mode tests/simulation tests/reproduce | $P | $py_line |"
             echo "| WSGI + provenance boundary (offline) | $WSGI | ${boundary_line:-Outside changed-path scope} |"
             echo "| product timeline Python + Node (offline) | $PRODUCT | ${product_py_line:-Outside changed-path scope} ${product_node_line% / } |"
             echo "| git diff --check | $D | exit $d |"

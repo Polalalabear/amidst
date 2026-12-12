@@ -114,7 +114,7 @@ class ResearchReplay:
                 and b1['tick_us'] == TICK_US and tuple(b1['size']) == SIZE, 'RESEARCH_OUTPUT_SCOPE')
         require(b1['inputs']['rgb_index_sha256'] == RGB_INDEX_SHA, 'RESEARCH_RGB_BINDING')
         self.arms = {
-            'b1': ({'label': 'B1 規則', 'timing': '既有規則凍結輸出', 'source_sha256': B1_SHA}, project(b1['rows'])),
+            'b1': ({'label': 'Baseline', 'timing': '既有規則凍結輸出', 'source_sha256': B1_SHA}, project(b1['rows'])),
             'n3-l': ({'label': 'N3-L', 'timing': 'OpenAI N5 實答／量測到達時序／離線閉迴路重播',
                       'source_sha256': REID_SHA}, project(reid['rows'])),
         }

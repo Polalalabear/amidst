@@ -5,4 +5,4 @@
 - [實驗、樣本、結果與判定](../results.csv)包含 N1–N6、外觀比對、門檻及不同延遲條件的研究。按各列分母解讀。
 - [分析資料](data/)保留每組的彙總及已登錄的原始答案。[固定輸入](../data/cross_model_sources.json)列出跨模型比較需用的 20 個檔案及雜湊。
 - [事件計分](data/q5-events/seed_and_openai.json)將 53 次重現和 32 次換鏡分開計算。兩類事件可能重疊。
-- [離線核對與復現](../../docs/REPRODUCING.md)說明如何核對彙總表和使用另存的私人資料。
+- [離線核對與復現](../../docs/reproduction/full-guide.md)說明如何核對彙總表和使用另存的私人資料。

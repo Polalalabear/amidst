@@ -1,7 +1,7 @@
 """#882 / #845: score N3-L against Ground Truth. SCORING SIDE.
 
 Reads the rows ``tracker_n3_reid.py --entry arms`` wrote (read-only; nothing is fed back) and applies the preregistered criteria of #882
-§3 (confirmed D473): C1-C5 against B1 (as N3 §4.1, with D459), E1 / E2 against N3, and the D459 wording. E2 judges the point estimate of
+§3 (confirmed D473): C1-C5 against Baseline (as N3 §4.1, with D459), E1 / E2 against N3, and the D459 wording. E2 judges the point estimate of
 the (wrong + false lock) change only; its 95 % upper bound is reported, and the text claims "no increase" only when that upper bound is
 <= 0 (D473). N3 and N3-0lat rows are reproduced by the inference side and must hash-equal the #879 arms report. The oracle reference arms
 are produced here (``tracker_n3_eval.OracleSource``). Same stage-0 gates G0a-G0d. E3 GT is the rebuilt set (``gt_pinned_to_e8_r1:
