@@ -1,6 +1,6 @@
 # OpenAI 全量 E/K 實答與重播清單
 
-重現命令及統計口徑見 [交付文件](../../../../docs/engineering/OPENAI_FULL_950.md)。
+重現命令及統計口徑見 [交付文件](../../../../docs/evaluation/OPENAI_FULL_950.md)。
 本目錄 [summary.json](summary.json) 為追蹤、來源及成本彙整，SHA-256 `56599c39df9bf7afb55e4fc6328a2e3f42cddb074b333760d8c784ad0f71294f`。
 
 ## 本次 LOCAL 輸出

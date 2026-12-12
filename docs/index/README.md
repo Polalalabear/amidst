@@ -27,10 +27,10 @@
 
 - [進度導覽（12 月 5 日快照）](../operations/Q1Q5_PROGRESS.md)按主題收錄 issue 和 PR。最新分工與 CI 快照見[工作板](https://github.com/Polalalabear/amidst/issues/93)，逐次交件見[更新紀錄](https://github.com/Polalalabear/amidst/issues/674)。核對合併前請開啟各 PR 的 Checks，確認最新提交。
 - [B1 百分比與 Q1–Q5](https://github.com/Polalalabear/amidst/pull/944)、[模型與驗收證據](https://github.com/Polalalabear/amidst/issues/949)說明評分分母和證據範圍。
-- 比較模型時分開閱讀[延遲縮放重播](https://github.com/Polalalabear/amidst/pull/940)、[開源模型校準](https://github.com/Polalalabear/amidst/issues/941)與[OpenAI 全量實答](../engineering/OPENAI_FULL_950.md)。另見 [Agent 與空間先驗消融](../evaluation/TRACKER_AGENT_DT_FACTORIAL_20261205.md)（數位孿生空間先驗，DT）、[Vega-U 與 DT 退化診斷](../evaluation/TRACKER_VEGA_DT_DIAGNOSIS_20261205.md)、[追蹤覆蓋與觀測上限](../operations/TRACKER_COVERAGE_CEILING_20261205.md)（盤點 28 段凍結偵測與觀測上限、兩段無種子缺口 246 ticks 及各組錯誤分桶）及[換鏡事件評估](https://github.com/Polalalabear/amidst/issues/952)。
+- 比較模型時分開閱讀[延遲縮放重播](https://github.com/Polalalabear/amidst/pull/940)、[開源模型校準](https://github.com/Polalalabear/amidst/issues/941)與[OpenAI 全量實答](../evaluation/OPENAI_FULL_950.md)。另見 [Agent 與空間先驗消融](../evaluation/TRACKER_AGENT_DT_FACTORIAL_20261205.md)（數位孿生空間先驗，DT）、[Vega-U 與 DT 退化診斷](../evaluation/TRACKER_VEGA_DT_DIAGNOSIS_20261205.md)、[追蹤覆蓋與觀測上限](../operations/TRACKER_COVERAGE_CEILING_20261205.md)（盤點 28 段凍結偵測與觀測上限、兩段無種子缺口 246 ticks 及各組錯誤分桶）及[換鏡事件評估](https://github.com/Polalalabear/amidst/issues/952)。
 - **預設與範圍**：系統與正式展示預設仍為規則 B1（Agent 模式預設關閉，版本以本頁 pin 文件為準）。上述追蹤器與模型結果屬同批 28 段合成影像（16 家族）的離線比較，混有預先登記門檻（如 #950 的 `tau=0.5`）與探索性分析，不外推至真實影像或未見場景。
 - **近期 28 段重播摘要**（完整 95% CI 見[專案總覽](../../README.md#研究現況與結論)與各報告）：
-  - [OpenAI 全量實答](../engineering/OPENAI_FULL_950.md)（1,792/1,792 對實答）：校準＋DT 相對 B1 於預先登記 `tau=0.5` 跟對 **68.77% vs 75.34%**（盲區誤鎖 14.37% vs 36.44%、可見時失聯 +11.65 pp）；探索性 `tau=0.2` 跟對 **76.57%**（與 B1 差 +1.23 pp，區間涵蓋零；盲區誤鎖 20.21%）。
+  - [OpenAI 全量實答](../evaluation/OPENAI_FULL_950.md)（1,792/1,792 對實答）：校準＋DT 相對 B1 於預先登記 `tau=0.5` 跟對 **68.77% vs 75.34%**（盲區誤鎖 14.37% vs 36.44%、可見時失聯 +11.65 pp）；探索性 `tau=0.2` 跟對 **76.57%**（與 B1 差 +1.23 pp，區間涵蓋零；盲區誤鎖 20.21%）。
   - [Agent 與空間先驗消融](../evaluation/TRACKER_AGENT_DT_FACTORIAL_20261205.md)（固定發問與實測 OpenAI N5 時序）：`tau=0.2` 五項交互作用區間皆涵蓋零；`tau=0.5` 僅可見時失聯未跨零（−2.90 pp）。
   - [Vega-U 與 DT 退化診斷](../evaluation/TRACKER_VEGA_DT_DIAGNOSIS_20261205.md)（`tau=0.2`）：留一家族自監督校準跟對 78.97%（裸接 71.72%）；再加 DT 後跟對 74.24%（−4.73 pp）、可見時失聯 16.92%（無 DT 12.06%，+4.86 pp）。
   - [Qwen2.5-VL-7B](https://github.com/Polalalabear/amidst/pull/946)（PR #946）：跟對 **78.50%**（5,450 可見格，B1 75.34%）、全片錯鎖 **9.51%**（7,058 全部格，B1 17.53%）、盲區誤鎖 **16.48%**（1,608 盲區格，B1 36.44%）。

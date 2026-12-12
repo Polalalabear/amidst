@@ -1,6 +1,6 @@
 # 文件新增與修改處理清單
 
-新增、修改、搬移或刪除 repo 內文件時照這份清單做。Claude、Codex、Neon 共用。來源規則：D409（整理總帳）、D453（8785 pin）、D478（一主題一資料夾，#889）、D424（報告交付）、AGENTS.md「Handoff documents go on GitHub」與「LOCAL artifacts」。
+新增、修改、搬移或刪除 repo 內文件時照這份清單做。Claude、Codex、Neon 共用。依 D478（使用者 2026-12-01，一主題一資料夾），本清單取代 `docs/specs/DEVELOPMENT_RULES.md` 文件分工一節的「五個資料夾、不另建分類 README」。來源規則：D409（整理總帳）、D453（8785 pin）、D478（一主題一資料夾，#889）、D424（報告交付）、AGENTS.md「Handoff documents go on GitHub」與「LOCAL artifacts」。
 
 ## 1. 放哪裡
 
@@ -54,10 +54,11 @@
 ## 5. 搬移與改名
 
 1. 用 `git mv`，保留歷史。
-2. 同一個 PR 更新所有引用：Markdown 相對連結、程式與測試裡的 repo 路徑、`configs/`、`report/data/number_sources.csv`、MANIFEST、`scripts/ci_doc_sync.py`。
-3. 凍結檔案和被凍結檔案引用的文件都不搬（第 4 節）；搬不動的文件在主題 README 列入口。
-4. 搬完比對壞連結數，不可增加；跑受影響的測試與 `git diff --check`。
-5. 在 `docs/index/CLEANUP_LEDGER.md` 新增一節，列「舊路徑 → 新路徑」。
+2. 綁定特定提交的引用保留舊路徑：GitHub `blob/<SHA>/…` 連結、`路徑@<SHA>` 來源表、`git show <SHA>:路徑`。
+3. 同一個 PR 更新其他所有引用：Markdown 相對連結、程式與測試裡的 repo 路徑、`configs/`、`report/data/number_sources.csv`、MANIFEST、`scripts/ci_doc_sync.py`。
+4. 凍結檔案和被凍結檔案引用的文件都不搬（第 4 節）；搬不動的文件在主題 README 列入口。
+5. 搬完比對壞連結數，不可增加；跑受影響的測試、`scripts/check_architecture_guard.py` 與 `git diff --check`。
+6. 在 `docs/index/CLEANUP_LEDGER.md` 新增一節，列「舊路徑 → 新路徑」。
 
 ## 6. 刪除
 
@@ -69,7 +70,7 @@
 ## 7. 提交與同步
 
 1. 每項文件工作都要有 issue，交付是連到該 issue 的 PR（base `main`、merge commit、CI `checks` 綠燈）。
-2. 相近的文件整理共用同一個 `claude/feat-<line>` 分支。
+2. 相近的文件整理共用同一個 `<agent>/feat-<line>` 分支（`claude/`、`codex/`、`neon/`）。
 3. PR 描述與 issue 留言都附「實際產出」紀錄（AGENTS.md 範本）。
 4. 決策記入 #93，更新紀錄追加到 #674；PROGRESS 由協調者批次更新（D91-4）。
 5. 報告素材追加到 #479。

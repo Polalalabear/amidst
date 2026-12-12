@@ -20,7 +20,7 @@
 ### 讀判準和失誤分類
 
 - `integrated_v2_scaled` 六列沿用 [#940](https://github.com/Polalalabear/amidst/pull/940) 凍結計數。讀取 `verdict` 的程式請改認 `C1_C3_C4_C5_PASS_C2_UNASSESSED` 和 `C1_C3_C4_C5_FAIL_C2_UNASSESSED`。原欄位名稱含 C1–C5，實際只評四項，C2 同色混淆未驗。5 秒、τ＝0.5 未過 C3。此限制同樣適用 [#936](https://github.com/Polalalabear/amidst/pull/936) 的留一家族結果。
-- [#957 配對收據](https://github.com/Polalalabear/amidst/blob/95871f88be678af1331a8d8947a3c09b72644542/docs/evaluation/TRACKER_DECISION_DIAGNOSIS_989.md)已納入 `decision_diagnosis_917_ticks`。看輸出結果用 `classes`，看決策在哪一步未跟對用 `primary_decision_counts`。兩者都各分完同一批 917 格，不能相加。完整移除 DT 的另一臂逐格配對見 `without_dt_arm_pairing`。這些轉對格只涵蓋原本失敗的子集，整體效果另看全片。
+- [#957 配對收據](https://github.com/Polalalabear/amidst/blob/95871f88be678af1331a8d8947a3c09b72644542/docs/operations/TRACKER_DECISION_DIAGNOSIS_989.md)已納入 `decision_diagnosis_917_ticks`。看輸出結果用 `classes`，看決策在哪一步未跟對用 `primary_decision_counts`。兩者都各分完同一批 917 格，不能相加。完整移除 DT 的另一臂逐格配對見 `without_dt_arm_pairing`。這些轉對格只涵蓋原本失敗的子集，整體效果另看全片。
 
 ### 28 段全量回放摘要
 

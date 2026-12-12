@@ -1,6 +1,6 @@
 # Q1–Q5 驗收後續交接
 
-先從 [#93 任務板](https://github.com/Polalalabear/amidst/issues/93) 查 `owner:*`、認領狀態與審查門檻，再對照工作 issue 的實際產出、Draft PR 的當前提交和該提交的 CI／驗收收據。做簡報從 [口試簡報手冊](../../report/slides/ORAL_PRESENTATION.md) 開始。查證結論與分母用 [研究與驗收總入口](Q1Q5_RESEARCH_ACCEPTANCE_20261205.md)。
+先從 [#93 任務板](https://github.com/Polalalabear/amidst/issues/93) 查 `owner:*`、認領狀態與審查門檻，再對照工作 issue 的實際產出、Draft PR 的當前提交和該提交的 CI／驗收收據。做簡報從 [口試簡報手冊](../../report/slides/ORAL_PRESENTATION.md) 開始。查證結論與分母用 [研究與驗收總入口](../evaluation/Q1Q5_RESEARCH_ACCEPTANCE_20261205.md)。
 
 ## 12 月 6 日後如何合入 main
 
@@ -42,7 +42,7 @@ D522 已啟用[受驗組合](REPOSITORY_AUDIT_20261205.md#工具列與時間軸�
 | Q1–Q3 真人計時｜#955 評估維護者、主持人與兩位獨立標註者。[Draft #961](https://github.com/Polalalabear/amidst/pull/961) · [#955](https://github.com/Polalalabear/amidst/issues/955) | 依 #961 的評估文件核對固定隔離候選、候選提交與各題錄製，收齊四份匿名計時和兩份盲標 JSON 後凍結答案簿。交付首正順位、漏查率、用時、分母與技術無效件。真人試跑限固定合成錄影，真實場域不在本輪範圍。 |
 | 回件與研究資料｜各實驗維護者。[#995](https://github.com/Polalalabear/amidst/issues/995) | 從[資料入口](../../report/data/README.md)重建比較表。補跑時分開封存每批原件，逐一核對 ZIP、解壓內容、配對 ID、原始狀態和證據來源，再更新索引、表格與受影響的口試頁。 |
 | 清理複核｜使用者決定是否執行。[#977 實際紀錄](https://github.com/Polalalabear/amidst/issues/977#issuecomment-7449750251) | D521 已移除 11 項 LOCAL，2 個 Git 路徑見 [#994](https://github.com/Polalalabear/amidst/pull/994)。#994 已合併。#995 已核對 8 個副本、3 個工作目錄清完。[整理總帳](https://github.com/Polalalabear/amidst/pull/954)與[口試、紙本及後續清理交接](../../report/slides/ORAL_HANDOFF.md)已更新。 |
-| 研究與全專案盤點｜#944 維護者統整，各功能 owner 補收據。[Draft #944](https://github.com/Polalalabear/amidst/pull/944) · [#967](https://github.com/Polalalabear/amidst/issues/967) | 從 [六項驗收](Q1Q5_RESEARCH_ACCEPTANCE_20261205.md#六項驗收)與[既有盤點](REPOSITORY_AUDIT_20261205.md#先看會影響驗收的缺口)認領缺口。新版 Q1–Q5、D79 正式窗、LIVE A/B、同條件模型對照及未見場景各依原工作線驗收。用固定輸入、提交、分母與具名收據更新相應研究頁，尚缺的證據照列。 |
+| 研究與全專案盤點｜#944 維護者統整，各功能 owner 補收據。[Draft #944](https://github.com/Polalalabear/amidst/pull/944) · [#967](https://github.com/Polalalabear/amidst/issues/967) | 從 [六項驗收](../evaluation/Q1Q5_RESEARCH_ACCEPTANCE_20261205.md#六項驗收)與[既有盤點](REPOSITORY_AUDIT_20261205.md#先看會影響驗收的缺口)認領缺口。新版 Q1–Q5、D79 正式窗、LIVE A/B、同條件模型對照及未見場景各依原工作線驗收。用固定輸入、提交、分母與具名收據更新相應研究頁，尚缺的證據照列。 |
 
 ## 改動後同步文件
 

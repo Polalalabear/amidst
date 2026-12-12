@@ -1,6 +1,6 @@
 # Amidst Q1–Q5 架構、部署與實驗覆蓋
 
-2026-12-05 以 [#93](https://github.com/Polalalabear/amidst/issues/93)、GitHub main `ecf6caf1`（#908）及 #959 核對。8785 版本依[權威 pin 紀錄](../operations/DEMO_8785_PIN.md)與本機 pin 檔核驗。盤點時以 `lsof` 讀取監聽狀態，8785、8791 皆未見監聽。分支、pin、服務、來源資產、API 帳本均以既有紀錄核對。模型與逐題證據見[研究驗收總入口](Q1Q5_RESEARCH_ACCEPTANCE_20261205.md)。
+2026-12-05 以 [#93](https://github.com/Polalalabear/amidst/issues/93)、GitHub main `ecf6caf1`（#908）及 #959 核對。8785 版本依[權威 pin 紀錄](../operations/DEMO_8785_PIN.md)與本機 pin 檔核驗。盤點時以 `lsof` 讀取監聽狀態，8785、8791 皆未見監聽。分支、pin、服務、來源資產、API 帳本均以既有紀錄核對。模型與逐題證據見[研究驗收總入口](../evaluation/Q1Q5_RESEARCH_ACCEPTANCE_20261205.md)。
 
 ## 版本與適用範圍
 

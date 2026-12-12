@@ -1,6 +1,6 @@
 """Agent decision WP2: wire WP1's decide() into cross_camera_demo.associate().
 
-Design: docs/live-mode/AGENT_DECISION_V1.md §2.5. associate() takes an optional injected
+Design: docs/design/AGENT_DECISION_V1.md §2.5. associate() takes an optional injected
 ``decider`` (default None = rule-only, byte-identical output). AgentDecider is that object:
 it turns the local-track state at a decision point into a WP1 request (opaque ids, only
 observations at or before the decision time), calls decide(), and maps the record back.

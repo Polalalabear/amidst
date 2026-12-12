@@ -43,7 +43,7 @@ GROUPS = (
         "tests/q1q5/test_q1_search.py", "tests/q1q5/test_q3_parse.py",
     ), ("docs/evaluation/Q1Q3_SEARCH_EFFICIENCY_20261205.md",)),
     ("研究證據與交付", (
-        "docs/evaluation/*", "docs/engineering/Q1Q5_RESEARCH_ACCEPTANCE_20261205.md", CLAUDE_ENTRY,
+        "docs/evaluation/*", "docs/evaluation/Q1Q5_RESEARCH_ACCEPTANCE_20261205.md", CLAUDE_ENTRY,
         "src/amidst/evaluation/tracker_*", "scripts/evaluation/tracker_*",
         "tests/evaluation/test_tracker_*", "notebooks/*", "report/*",
     ), (CLAUDE_ENTRY, "docs/evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md")),
