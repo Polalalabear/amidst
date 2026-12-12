@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="854" viewBox="0 0 1400 854" role="img" aria-labelledby="title desc">
+<title id="title">縮小取樣後，哪些人物框容易消失？</title><desc id="desc">三種縮圖條件與原影像比較，人物框大小按原圖計算。</desc>
+<rect width="1400" height="854" fill="white"/>
+<g font-family="Arial, PingFang TC, Microsoft JhengHei, sans-serif">
+<text x="35.0" y="45.0" text-anchor="start" font-size="33" fill="#19384d" font-weight="700">縮小取樣後，哪些人物框容易消失？</text>
+<path d="M43.0,85.0 L82.0,85.0" stroke="#135e92" stroke-width="5"/>
+<text x="93.0" y="92.0" text-anchor="start" font-size="23" fill="#135e92" font-weight="600">YOLO26s，同一張 L4，FP32</text>
+<text x="46.0" y="146.0" text-anchor="start" font-size="24" fill="#19384d" font-weight="700">偵測召回率（%）</text>
+<path d="M97.0,164.0 L643.0,164.0" stroke="#dce5e9" stroke-width="1"/>
+<text x="83.0" y="170.0" text-anchor="end" font-size="18" fill="#496278" font-weight="400">80</text>
+<path d="M97.0,217.0 L643.0,217.0" stroke="#dce5e9" stroke-width="1"/>
+<text x="83.0" y="223.0" text-anchor="end" font-size="18" fill="#496278" font-weight="400">70</text>
+<path d="M97.0,270.0 L643.0,270.0" stroke="#dce5e9" stroke-width="1"/>
+<text x="83.0" y="276.0" text-anchor="end" font-size="18" fill="#496278" font-weight="400">60</text>
+<path d="M97.0,323.0 L643.0,323.0" stroke="#dce5e9" stroke-width="1"/>
+<text x="83.0" y="329.0" text-anchor="end" font-size="18" fill="#496278" font-weight="400">50</text>
+<path d="M97.0,376.0 L643.0,376.0" stroke="#dce5e9" stroke-width="1"/>
+<text x="83.0" y="382.0" text-anchor="end" font-size="18" fill="#496278" font-weight="400">40</text>
+<text x="97.0" y="406.0" text-anchor="middle" font-size="19" fill="#496278" font-weight="400">80×45</text>
+<text x="279.0" y="406.0" text-anchor="middle" font-size="19" fill="#496278" font-weight="400">160×90</text>
+<text x="461.0" y="406.0" text-anchor="middle" font-size="19" fill="#496278" font-weight="400">240×135</text>
+<text x="643.0" y="406.0" text-anchor="middle" font-size="19" fill="#496278" font-weight="400">320×180</text>
+<path d="M97.0,343.5 L279.0,223.2" stroke="#135e92" stroke-width="3.5"/>
+<path d="M279.0,223.2 L461.0,209.2" stroke="#135e92" stroke-width="3.5"/>
+<path d="M461.0,209.2 L643.0,210.9" stroke="#135e92" stroke-width="3.5"/>
+<circle cx="97.0" cy="343.5" r="5.5" fill="#135e92" stroke="white" stroke-width="1.5"><title>46.12</title></circle>
+<circle cx="279.0" cy="223.2" r="5.5" fill="#135e92" stroke="white" stroke-width="1.5"><title>68.82</title></circle>
+<circle cx="461.0" cy="209.2" r="5.5" fill="#135e92" stroke="white" stroke-width="1.5"><title>71.46</title></circle>
+<circle cx="643.0" cy="210.9" r="5.5" fill="#135e92" stroke="white" stroke-width="1.5"><title>71.14</title></circle>
+<text x="741.0" y="146.0" text-anchor="start" font-size="24" fill="#19384d" font-weight="700">小於 32 像素的人物召回率（%）</text>
+<path d="M792.0,164.0 L1338.0,164.0" stroke="#dce5e9" stroke-width="1"/>
+<text x="778.0" y="170.0" text-anchor="end" font-size="18" fill="#496278" font-weight="400">80</text>
+<path d="M792.0,217.0 L1338.0,217.0" stroke="#dce5e9" stroke-width="1"/>
+<text x="778.0" y="223.0" text-anchor="end" font-size="18" fill="#496278" font-weight="400">65</text>
+<path d="M792.0,270.0 L1338.0,270.0" stroke="#dce5e9" stroke-width="1"/>
+<text x="778.0" y="276.0" text-anchor="end" font-size="18" fill="#496278" font-weight="400">50</text>
+<path d="M792.0,323.0 L1338.0,323.0" stroke="#dce5e9" stroke-width="1"/>
+<text x="778.0" y="329.0" text-anchor="end" font-size="18" fill="#496278" font-weight="400">35</text>
+<path d="M792.0,376.0 L1338.0,376.0" stroke="#dce5e9" stroke-width="1"/>
+<text x="778.0" y="382.0" text-anchor="end" font-size="18" fill="#496278" font-weight="400">20</text>
+<text x="792.0" y="406.0" text-anchor="middle" font-size="19" fill="#496278" font-weight="400">80×45</text>
+<text x="974.0" y="406.0" text-anchor="middle" font-size="19" fill="#496278" font-weight="400">160×90</text>
+<text x="1156.0" y="406.0" text-anchor="middle" font-size="19" fill="#496278" font-weight="400">240×135</text>
+<text x="1338.0" y="406.0" text-anchor="middle" font-size="19" fill="#496278" font-weight="400">320×180</text>
+<path d="M792.0,336.8 L974.0,214.1" stroke="#135e92" stroke-width="3.5"/>
+<path d="M974.0,214.1 L1156.0,173.5" stroke="#135e92" stroke-width="3.5"/>
+<path d="M1156.0,173.5 L1338.0,169.5" stroke="#135e92" stroke-width="3.5"/>
+<circle cx="792.0" cy="336.8" r="5.5" fill="#135e92" stroke="white" stroke-width="1.5"><title>31.09</title></circle>
+<circle cx="974.0" cy="214.1" r="5.5" fill="#135e92" stroke="white" stroke-width="1.5"><title>65.83</title></circle>
+<circle cx="1156.0" cy="173.5" r="5.5" fill="#135e92" stroke="white" stroke-width="1.5"><title>77.31</title></circle>
+<circle cx="1338.0" cy="169.5" r="5.5" fill="#135e92" stroke="white" stroke-width="1.5"><title>78.43</title></circle>
+<text x="46.0" y="481.0" text-anchor="start" font-size="24" fill="#19384d" font-weight="700">精確率（%）</text>
+<path d="M97.0,499.0 L643.0,499.0" stroke="#dce5e9" stroke-width="1"/>
+<text x="83.0" y="505.0" text-anchor="end" font-size="18" fill="#496278" font-weight="400">82</text>
+<path d="M97.0,552.0 L643.0,552.0" stroke="#dce5e9" stroke-width="1"/>
+<text x="83.0" y="558.0" text-anchor="end" font-size="18" fill="#496278" font-weight="400">79</text>
+<path d="M97.0,605.0 L643.0,605.0" stroke="#dce5e9" stroke-width="1"/>
+<text x="83.0" y="611.0" text-anchor="end" font-size="18" fill="#496278" font-weight="400">76</text>
+<path d="M97.0,658.0 L643.0,658.0" stroke="#dce5e9" stroke-width="1"/>
+<text x="83.0" y="664.0" text-anchor="end" font-size="18" fill="#496278" font-weight="400">73</text>
+<path d="M97.0,711.0 L643.0,711.0" stroke="#dce5e9" stroke-width="1"/>
+<text x="83.0" y="717.0" text-anchor="end" font-size="18" fill="#496278" font-weight="400">70</text>
+<text x="97.0" y="741.0" text-anchor="middle" font-size="19" fill="#496278" font-weight="400">80×45</text>
+<text x="279.0" y="741.0" text-anchor="middle" font-size="19" fill="#496278" font-weight="400">160×90</text>
+<text x="461.0" y="741.0" text-anchor="middle" font-size="19" fill="#496278" font-weight="400">240×135</text>
+<text x="643.0" y="741.0" text-anchor="middle" font-size="19" fill="#496278" font-weight="400">320×180</text>
+<path d="M97.0,547.4 L279.0,558.5" stroke="#135e92" stroke-width="3.5"/>
+<path d="M279.0,558.5 L461.0,627.1" stroke="#135e92" stroke-width="3.5"/>
+<path d="M461.0,627.1 L643.0,518.3" stroke="#135e92" stroke-width="3.5"/>
+<circle cx="97.0" cy="547.4" r="5.5" fill="#135e92" stroke="white" stroke-width="1.5"><title>79.26</title></circle>
+<circle cx="279.0" cy="558.5" r="5.5" fill="#135e92" stroke="white" stroke-width="1.5"><title>78.63</title></circle>
+<circle cx="461.0" cy="627.1" r="5.5" fill="#135e92" stroke="white" stroke-width="1.5"><title>74.75</title></circle>
+<circle cx="643.0" cy="518.3" r="5.5" fill="#135e92" stroke="white" stroke-width="1.5"><title>80.91</title></circle>
+<text x="741.0" y="481.0" text-anchor="start" font-size="24" fill="#19384d" font-weight="700">至少一鏡命中目標的比例（%）</text>
+<path d="M792.0,499.0 L1338.0,499.0" stroke="#dce5e9" stroke-width="1"/>
+<text x="778.0" y="505.0" text-anchor="end" font-size="18" fill="#496278" font-weight="400">95</text>
+<path d="M792.0,552.0 L1338.0,552.0" stroke="#dce5e9" stroke-width="1"/>
+<text x="778.0" y="558.0" text-anchor="end" font-size="18" fill="#496278" font-weight="400">90</text>
+<path d="M792.0,605.0 L1338.0,605.0" stroke="#dce5e9" stroke-width="1"/>
+<text x="778.0" y="611.0" text-anchor="end" font-size="18" fill="#496278" font-weight="400">85</text>
+<path d="M792.0,658.0 L1338.0,658.0" stroke="#dce5e9" stroke-width="1"/>
+<text x="778.0" y="664.0" text-anchor="end" font-size="18" fill="#496278" font-weight="400">80</text>
+<path d="M792.0,711.0 L1338.0,711.0" stroke="#dce5e9" stroke-width="1"/>
+<text x="778.0" y="717.0" text-anchor="end" font-size="18" fill="#496278" font-weight="400">75</text>
+<text x="792.0" y="741.0" text-anchor="middle" font-size="19" fill="#496278" font-weight="400">80×45</text>
+<text x="974.0" y="741.0" text-anchor="middle" font-size="19" fill="#496278" font-weight="400">160×90</text>
+<text x="1156.0" y="741.0" text-anchor="middle" font-size="19" fill="#496278" font-weight="400">240×135</text>
+<text x="1338.0" y="741.0" text-anchor="middle" font-size="19" fill="#496278" font-weight="400">320×180</text>
+<path d="M792.0,662.6 L974.0,533.6" stroke="#135e92" stroke-width="3.5"/>
+<path d="M974.0,533.6 L1156.0,561.2" stroke="#135e92" stroke-width="3.5"/>
+<path d="M1156.0,561.2 L1338.0,565.8" stroke="#135e92" stroke-width="3.5"/>
+<circle cx="792.0" cy="662.6" r="5.5" fill="#135e92" stroke="white" stroke-width="1.5"><title>79.57</title></circle>
+<circle cx="974.0" cy="533.6" r="5.5" fill="#135e92" stroke="white" stroke-width="1.5"><title>91.74</title></circle>
+<circle cx="1156.0" cy="561.2" r="5.5" fill="#135e92" stroke="white" stroke-width="1.5"><title>89.13</title></circle>
+<circle cx="1338.0" cy="565.8" r="5.5" fill="#135e92" stroke="white" stroke-width="1.5"><title>88.70</title></circle>
+<text x="42.0" y="830.0" text-anchor="start" font-size="21" fill="#455f70" font-weight="400">固定視野與人物標註，縮小後再放回 320×180。每種條件使用同一批 2,368 張影像，目標可見時點共 230 個。</text>
+</g></svg>

@@ -1,5 +1,7 @@
 # 實驗結果與評分來源
 
+[原追蹤器與融合策略](../docs/research/tracking/compute.md) · [影像品質及 CUDA](../docs/research/tracking/cuda-resolution.md) · [從研究到校園試點](../docs/deployment/field-gaps.md)
+
 [實驗總表](results.csv)收錄查找、人物追蹤、換鏡與外觀比對的 70 項紀錄。每項列出樣本、分母、結果、來源位置與缺件。研究設計、診斷分析及已完成的實驗分列。
 
 | 查閱目的 | 直接入口 |

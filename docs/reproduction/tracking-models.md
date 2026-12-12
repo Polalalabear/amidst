@@ -2,6 +2,12 @@
 
 比較分三個階段。先產生不含標註的模型回答，再以相同的追蹤器產生顯示紀錄。最後才開啟評分標註。實驗使用既有的 28 段合成影片、固定偵測框、OSNet-AIN 分數與鏡頭圖。公開程式不含影片、模型權重、原始回答與逐格標註。
 
+## 執行環境與測試順序
+
+使用 Colab 時依 **A100 → L4 → T4** 依序申請。先以 `colab sessions` 檢查現有工作，再以 `colab start --gpu A100 -s "$S"` 建立本輪專用工作階段。若服務回覆無容量，先確認沒有建立實例，再依序更換為 L4、T4。用 `colab status -s "$S"` 與執行環境的 `nvidia-smi` 核對。模型載入、資料指紋或程式出錯時，保留該次紀錄並排除原因。
+
+同一比較組固定實際裝置、軟體、精度、批次和暖機程序。中途換卡時在新卡重跑同組全部條件。使用臨時執行環境，只傳入合成影像、相對幾何及推論所需素材，評分與標註留在本機。核對輸出筆數與雜湊後，以 `colab stop -s "$S"` 結束本次工作。初始模型橫向比較使用 T4，後續同機對照使用 L4。
+
 ## 1　輸入與推論
 
 在專案根目錄以 Python 3.12 和 Pillow 從本機配對集產生數字檔名的 JPEG 壓縮檔。輸出目錄需為新的私有目錄。以下以 POSIX shell 表示。
@@ -68,3 +74,52 @@ python scripts/evaluation/tracker_pair_score.py "$B" "$B/summary.json"
 評分器重驗模型、回答與顯示路徑的雜湊，檢查所有新模型使用同一 GPU 型號與軟體版本，再計算排序與追蹤結果。輸出含各段正確及錯鎖格數、IoU 三門檻、服務時間、採納時間、換鏡與重取。共同換鏡只保留各配置都切對鏡頭且人物正確的事件。`common_switch` 比較所有輸入組，`matched_model_switch` 單獨比較實測耗時、門檻 0.20、現用鏡頭優先的模型組。七個指定時限的比較另見[回溯與停等](../research/tracking/policy-deadlines.md)。
 
 [研究問題與結果](../research/tracking/evidence-role.md) · [其他顯示策略](../research/tracking/tracker-policy.md) · [文字查找](../research/tracking/text-retrieval.md) · [人物偵測](../research/tracking/detectors.md)
+
+## 4　同一模型的服務速度控制
+
+固定既有 Qwen2.5-VL 7B 回答。兩種策略各重播八次，把逐題耗時除以指定倍率。1 倍組的逐格輸出須與第 2 節的同名組一致。分開存放新舊實驗，保留兩個策略共同換鏡的交集。
+
+```sh
+mkdir -p "$B/speed"
+for arm in fusion balanced
+do
+  for factor in 1 1.25 1.5 2 3 4 8 16
+  do
+    python scripts/evaluation/tracker_pair_replay.py "$B/speed" historic "$arm" --speedup "$factor"
+  done
+done
+python scripts/evaluation/tracker_pair_score.py "$B/speed" "$B/speed-summary.json"
+```
+
+## 5　CUDA 和畫質對照
+
+以[偵測器實驗](../research/tracking/detectors.md)的前處理程式建立相同的兩個影格封包，私有對照表留在本機。執行端工作目錄只需兩個封包、校驗過的 YOLO26s 權重、`detector_runner.py` 和 `detector_cuda.py`。環境為 NVIDIA L4、PyTorch 2.14.1+cu130、Ultralytics 8.4.0、Pillow 13.0.0。從該目錄執行 `python detector_cuda.py`，保留終端列出的 SHA-256，取回 `cuda.jsonl`。以下指令在本機執行，`VIEWS` 為原本保管對照表和兩個封包的目錄。
+
+```sh
+python scripts/evaluation/detector_cuda_score.py "$VIEWS" "$B/cuda.jsonl" "$DIGEST" "$B/cuda-summary.json"
+```
+
+評分器在讀取人物標註前核對來源碼、權重、封包、批序和每段耗時。296 批各跑三條路徑，再對六個擾動各跑 296 批，共 21,312 張次，暖機另計。報表列出各路徑延遲、吞吐、偵測召回率、精確率、相異影像結果與跨視角目標覆蓋。
+
+## 6　同一張 L4 比較 2B 和 4B
+
+建立獨立的結果目錄，取用第 1 節同一組影像與相對幾何。以 FP16、單對輸入及五次暖機依序執行兩組。兩組都採相同的肯定與否定詞元分數差。以下兩行在執行端使用同一工作目錄。
+
+```sh
+python tracker_pair_gpu.py space 15852e8c16360a2fea060d615a32b45270f8a8fc pairs.zip space.jsonl
+python tracker_pair_gpu.py space4 851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a pairs.zip space4.jsonl
+```
+
+把兩組 JSON 和 JSONL 放入本機的 `$B/size`，獨立於 T4 的結果。按以下順序產生六組顯示，再開啟評分。
+
+```sh
+for key in space space4
+do
+  python scripts/evaluation/tracker_pair_replay.py "$B/size" "$key" balanced
+  python scripts/evaluation/tracker_pair_replay.py "$B/size" "$key" balanced --one-tick
+  python scripts/evaluation/tracker_pair_replay.py "$B/size" "$key" balanced --purged
+done
+python scripts/evaluation/tracker_pair_score.py "$B/size" "$B/size-summary.json"
+```
+
+按情境家族配對重抽時，先依家族名稱排序，將 28 段各組的正確格、錯鎖格、可見格與總格數加總至 16 個家族。以 Python `random.Random(1213)` 的 `choices` 每輪等機率有放回抽取 16 個家族，兩款模型共用抽樣結果。每輪計算合併分母後的 4B 與 2B 比率差。將 10,000 個差值排序後，取第 250 和第 9,750 個值。

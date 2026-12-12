@@ -1,5 +1,9 @@
 # 追蹤研究與方法比較
 
+[原追蹤器與目前方法](compute.md) · [CUDA、解析度與成像品質](cuda-resolution.md) · [實景與合成影像差距](../../deployment/field-gaps.md)
+
+在同一批 28 段合成影片中，融合本機外觀與 Qwen2.5-VL 7B 複判、優先沿用現用鏡頭後，召回率從 Baseline 的 75.34% 增至 81.69%，鎖定錯誤率從 17.53% 降至 7.31%，誤報率從 36.44% 降至 13.00%。相符換鏡從 11/32 增至 12/32。
+
 [研究配置與選擇依據](configuration.md) · [2026 模型選擇](model-selection.md) · [Laya 初篩](laya-cascade.md) · [近年方法與文獻](methods.md) · [資料與重現](../../reproduction/full-guide.md) · [現場情境模擬](../../deployment/field-simulation.md)
 
 **模型的角色會改變追蹤結果。** 在 16 段困難情境中，讓模型直接選人縮短了失聯時間，卻增加選錯人或鏡頭的時間。在另一組 28 段回放中，讓模型提供外觀證據，再結合空間資訊決定是否顯示，三個模型組的誤報率都低於規則基準（Baseline）。

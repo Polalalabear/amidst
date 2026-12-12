@@ -304,10 +304,8 @@ def serial_rate(durations):
     }
 
 
-def summarize(evidence, out):
-    private = out / "private-map.json"
-    predictions = out / "detections.jsonl"
-    doc = json.loads(private.read_bytes())
+def verified_map(evidence, out):
+    doc = json.loads((out / "private-map.json").read_bytes())
     ordered = [row for batch in sample(evidence) for row in batch]
     if len(ordered) != len(doc["index"]) or doc["stride_ticks"] != STRIDE:
         raise ValueError("Sample inventory changed")
@@ -324,6 +322,13 @@ def summarize(evidence, out):
                 offset += 1
     if offset != len(ordered):
         raise ValueError("Incomplete view mapping")
+    return doc
+
+
+def summarize(evidence, out):
+    private = out / "private-map.json"
+    predictions = out / "detections.jsonl"
+    doc = verified_map(evidence, out)
     lines = [json.loads(line) for line in predictions.read_bytes().splitlines()]
     models = aligned_predictions(doc, lines)
     truth = references(evidence, doc["index"])

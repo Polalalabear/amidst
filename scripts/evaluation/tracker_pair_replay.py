@@ -51,6 +51,7 @@ REVISIONS = {
     "rank": "4bd860ac4f15ad1897a214615cccc700f8f71818",
     "vl35": "15852e8c16360a2fea060d615a32b45270f8a8fc",
     "space": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+    "space4": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
 }
 # The initial four runs precede the optional relative-geometry prompt.
 IMAGE_ONLY_SHA = "b16fe3cc43ad15d1352b89a411a0c9928943111be7c8aaa2b66249db4231c4b1"
@@ -59,9 +60,11 @@ IMAGE_ONLY_SHA = "b16fe3cc43ad15d1352b89a411a0c9928943111be7c8aaa2b66249db4231c4
 def verify_source(key, meta):
     current = v.sha(Path(__file__).with_name("tracker_pair_gpu.py").read_bytes())
     approved = {current}
-    if key != "space":
+    if key != "space4":
+        approved.add("c717e3e5adde3aa520f434d99a7e94443242eea4d80c2b4340742176c7e6b7ac")
+    if key not in ("space", "space4"):
         approved.add(IMAGE_ONLY_SHA)
-    else:
+    elif key == "space":
         approved.add("5424a0a8164668d33b601458bbf76c57a7dcaf3ed6e4462a281e783af5f8de67")
     if (
         meta["code"] not in approved
@@ -69,7 +72,7 @@ def verify_source(key, meta):
         or meta["dtype"] != "fp16"
         or meta["warmup"] != 5
         or not re.fullmatch("[0-9a-f]{64}", meta["sha256"])
-        or meta.get("context") != (CONTEXT_SHA if key == "space" else None)
+        or meta.get("context") != (CONTEXT_SHA if key in ("space", "space4") else None)
     ):
         raise ValueError("unexpected version or prompt")
 
@@ -140,9 +143,19 @@ def prepare(key, folder, purged=False):
     return inp, reid, hops, e, answers, v.pair_lrs(e, answers, folds), meta
 
 
-def run(folder, key, policy, tau, purged=False, one_tick=False):
+def latency_multiplier(speedup, policy, one_tick):
+    """Vary service time only. The raw model receipt always retains measured time."""
+    if not math.isfinite(speedup) or speedup < 1:
+        raise ValueError("speedup must be finite and at least 1")
+    if speedup != 1 and (one_tick or policy not in ("fusion", "balanced")):
+        raise ValueError("scale measured service only for the original and balanced policies")
+    return 1 / speedup
+
+
+def run(folder, key, policy, tau, purged=False, one_tick=False, speedup=1.0):
+    scale = latency_multiplier(speedup, policy, one_tick)
     inp, reid, hops, e, answers, lrs, meta = prepare(key, folder, purged)
-    cache = v.AnswerCache(e, answers, lrs, key, "measured", 1.0, "lr")
+    cache = v.AnswerCache(e, answers, lrs, key, "measured", scale, "lr")
     if one_tick:
         if policy != "balanced":
             raise ValueError("one-tick comparison uses balanced policy")
@@ -185,6 +198,8 @@ def run(folder, key, policy, tau, purged=False, one_tick=False):
     name = f"{key}-{policy}-{tau:.2f}" + ("-purged" if purged else "")
     if one_tick:
         name += "-one-tick"
+    if speedup != 1:
+        name += f"-speedup-{float(speedup)}"
     receipt = dict(
         model=key,
         policy=policy,
@@ -193,6 +208,7 @@ def run(folder, key, policy, tau, purged=False, one_tick=False):
         gt_read=False,
         purged=purged,
         one_tick=one_tick,
+        speedup=speedup,
         display_sha256=v.sha(raw),
         service_s=distribution(times),
         acceptance_s=distribution(adoption),
@@ -225,6 +241,12 @@ if __name__ == "__main__":
         ],
     )
     ap.add_argument("--one-tick", action="store_true")
+    ap.add_argument(
+        "--speedup",
+        type=float,
+        default=1.0,
+        help="Divide each measured service time by this factor for controlled replay.",
+    )
     ap.add_argument("--purged", action="store_true")
     ap.add_argument("--tau", type=float, default=0.20)
     run(**vars(ap.parse_args()))

@@ -100,3 +100,43 @@ def test_sealed_trace(tmp_path):
     path.write_bytes(gzip.compress(b"{}"))
     with pytest.raises(ValueError):
         sealed(path)
+
+
+@pytest.mark.parametrize("policy", ["balanced", "fusion"])
+def test_latency_scaling(policy):
+    assert replay.latency_multiplier(1, policy, False) == 1
+    assert replay.latency_multiplier(1.25, policy, False) == 0.8
+    assert replay.latency_multiplier(4, policy, False) == 0.25
+
+
+@pytest.mark.parametrize("speedup", [0, 0.5, float("nan"), float("inf")])
+def test_invalid_speedup(speedup):
+    with pytest.raises(ValueError):
+        replay.latency_multiplier(speedup, "balanced", False)
+
+
+def test_cannot_combine_time_controls():
+    with pytest.raises(ValueError):
+        replay.latency_multiplier(2, "balanced", True)
+    for policy in ("local", "direct0", "fusion0", "top2"):
+        with pytest.raises(ValueError):
+            replay.latency_multiplier(2, policy, False)
+
+
+def test_larger_model_requires_same_geometry_and_compatible_runner():
+    m = dict(
+        code=replay.v.sha(Path(gpu.__file__).read_bytes()),
+        revision=replay.REVISIONS["space4"],
+        dtype="fp16",
+        warmup=5,
+        sha256="a" * 64,
+        context=gpu.CONTEXT_SHA,
+    )
+    replay.verify_source("space4", m)
+    for change in (
+        dict(context=None),
+        dict(revision=replay.REVISIONS["space"]),
+        dict(code=replay.IMAGE_ONLY_SHA),
+    ):
+        with pytest.raises(ValueError):
+            replay.verify_source("space4", m | change)

@@ -19,6 +19,7 @@ MODELS = {
     "rank": "Qwen/Qwen3-VL-Reranker-2B",
     "vl35": "Qwen/Qwen3.5-2B",
     "space": "Qwen/Qwen3.5-2B",
+    "space4": "Qwen/Qwen3.5-4B",
 }
 PAIR_SHA = "a483ceb4bf4129c29f42c49453178825ba3eefe0dbc4a6c405822a4d5016c3b1"
 ORDER = (
@@ -127,7 +128,7 @@ def run(key, revision, archive, output, limit):
     torch.manual_seed(0)
     torch.cuda.reset_peak_memory_stats()
     geometry = None
-    if key == "space":
+    if key in ("space", "space4"):
         raw = (archive.parent / "geometry.json").read_bytes()
         if hashlib.sha256(raw).hexdigest() != CONTEXT_SHA:
             raise ValueError("invalid projection inputs")
