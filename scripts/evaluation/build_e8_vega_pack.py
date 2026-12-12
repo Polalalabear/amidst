@@ -11,7 +11,7 @@ Layout written to --out:
   cameras.catalog.json               camera catalog (ground projection in the latency run)
 
 What is NOT in the pack: Ground Truth (``gt-boxes``, a-logs), HSV colour labels and qualification flags, rule rankings, cross-
-camera merges and every B1 output except the tick-0 start box (the frozen ``ACQUIRE`` box, decision doc §1). Every JSON passes
+camera merges and every Baseline output except the tick-0 start box (the frozen ``ACQUIRE`` box, decision doc §1). Every JSON passes
 ``e8_vega.assert_clean_input``; ``verify_vega_pack`` re-scans the written pack and the build is deleted on any failure.
 """
 from __future__ import annotations
@@ -54,7 +54,7 @@ def write_manifest(out: Path) -> str:
 
 
 def start_box(b1_rows: list[dict]) -> dict | None:
-    """The tick-0 start box: B1's frozen tick-0 display after its ``ACQUIRE`` (decision doc §1). None = NO_SEED."""
+    """The tick-0 start box: Baseline's frozen tick-0 display after its ``ACQUIRE`` (decision doc §1). None = NO_SEED."""
     r0 = next((r for r in b1_rows if r['tick'] == 0), None)
     if r0 is None or not any(e.get('type') == 'ACQUIRE' for e in r0.get('events') or []):
         return None
@@ -92,7 +92,7 @@ def _json(path: Path, doc: Any, where: str) -> None:
 
 
 def verify_vega_pack(out: Path) -> dict:
-    """Re-scan the written pack: no GT/B1/answer-table file names, every JSON/JSONL clean, MANIFEST complete."""
+    """Re-scan the written pack: no GT/Baseline/answer-table file names, every JSON/JSONL clean, MANIFEST complete."""
     out = Path(out)
     n_json = 0
     for p in out.rglob('*'):
@@ -119,7 +119,7 @@ def verify_vega_pack(out: Path) -> dict:
 def build_vega_pack(out: Path, sources: dict[str, dict], catalog: Path, rtdetr: Path | None, *, graph: Path = GRAPH,
                     source_commit: str = 'UNKNOWN', case_loader: Callable | None = None, projector=None,
                     now: dt.datetime | None = None) -> dict:
-    """``sources[case_id] = {'root': detection root, 'b1': frozen B1 b-log path, 'dataset_group', 'family'}``."""
+    """``sources[case_id] = {'root': detection root, 'b1': frozen Baseline b-log path, 'dataset_group', 'family'}``."""
     out = Path(out)
     if out.exists():
         raise FileExistsError(f'PACK_EXISTS: {out}')
@@ -180,7 +180,7 @@ def build_vega_pack(out: Path, sources: dict[str, dict], catalog: Path, rtdetr: 
                 'camera_catalog_sha256': sha256_file(Path(catalog)), 'camera_graph_sha256': sha256_file(Path(graph)),
                 'rtdetr_included': rtdetr is not None, 'source_git_commit': source_commit, 'identity': 'UNCONFIRMED',
                 'created_utc': (now or dt.datetime.now(dt.timezone.utc)).strftime('%Y-%m-%dT%H:%M:%SZ'),
-                'notes': 'frozen RT-DETR person boxes without HSV fields; no GT, no B1 output except the tick-0 start box'}
+                'notes': 'frozen RT-DETR person boxes without HSV fields; no GT, no Baseline output except the tick-0 start box'}
         _json(out / 'PACK_INFO.json', info, 'PACK_INFO.json')
         manifest_sha = write_manifest(out)
         gate = verify_vega_pack(out)
@@ -212,8 +212,8 @@ def sources_from_args(e3: list[tuple[str, str]], e6: tuple[str, str, str] | None
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--e3', nargs=2, action='append', default=[], metavar=('CORPUS_JSON', 'B1_RUNS_DIR'))
-    ap.add_argument('--e6', nargs=3, metavar=('FROZEN_JSON', 'DET_ROOT', 'B1_DIR'))
+    ap.add_argument('--e3', nargs=2, action='append', default=[], metavar=('CORPUS_JSON', 'BASELINE_RUNS_DIR'))
+    ap.add_argument('--e6', nargs=3, metavar=('FROZEN_JSON', 'DET_ROOT', 'BASELINE_DIR'))
     ap.add_argument('--cases', nargs='+', default=list(CASES))
     ap.add_argument('--cameras', type=Path, required=True)
     ap.add_argument('--rtdetr', type=Path, help='models/rtdetr folder (source + weights); omit only for a SMOKE pack')

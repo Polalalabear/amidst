@@ -99,7 +99,7 @@ def _box_key(box) -> tuple:
 def perturb_ticks(ticks_by_case: dict, mode: str, seed: int = SEED) -> tuple[dict, dict]:
     """Deterministically perturb detection streams (inference-side only; zero GT).
     Returns ``(b1_ticks, n3l_ticks)`` sharing the exact same dropped ``(cam, det_idx)`` mask:
-    - ``b1_ticks`` drops those entries from ``dets[cam]`` (consumed by B1 ``H.run_case``).
+    - ``b1_ticks`` drops those entries from ``dets[cam]`` (consumed by Baseline ``H.run_case``).
     - ``n3l_ticks`` drops matching ``(cam, D{idx+1})`` from ``cands`` while keeping ``dets`` index table aligned.
     """
     if mode in ('clean', 'cloud_delay_2x', 'local_reid_noise'):
@@ -138,7 +138,7 @@ def perturb_ticks(ticks_by_case: dict, mode: str, seed: int = SEED) -> tuple[dic
 
 
 def replay_b1(S, scoring_inp: dict, graph: dict, perturbed_ticks: dict) -> dict:
-    """Replay B1 on perturbed tick stream using the frozen stage-0 B1 replayer."""
+    """Replay Baseline on perturbed tick stream using the frozen stage-0 Baseline replayer."""
     mod_inp = dict(scoring_inp, ticks=perturbed_ticks)
     rows, _ = T.replay_arm(S, mod_inp, graph, None, None)
     return rows
@@ -280,9 +280,9 @@ def render_doc(summary: dict, summary_sha: str) -> str:
         '',
         '## 結論（五句）',
         '',
-        f"1. **凍結基線精確重現**：無擾動下 B1（{b1c['follow_rate']*100:.2f}%／錯人＋盲區誤鎖 {b1c['wrong_plus_blind_fl_s']:.1f} s）與 N3-L `tau=0.5`（{t05['follow_rate']*100:.2f}%／{t05['wrong_plus_blind_fl_s']:.1f} s）與凍結報告完全一致。",
+        f"1. **凍結基線精確重現**：無擾動下 Baseline（{b1c['follow_rate']*100:.2f}%／錯人＋盲區誤鎖 {b1c['wrong_plus_blind_fl_s']:.1f} s）與 N3-L `tau=0.5`（{t05['follow_rate']*100:.2f}%／{t05['wrong_plus_blind_fl_s']:.1f} s）與凍結報告完全一致。",
         f"2. **同批合成資料的留一家族（LOFO）評估**。每折用其餘 15 個家族的分數選 `tau`，再對留出的家族計分。16 折彙整跟對 **{lofo_agg['follow_rate']*100:.2f}%**、錯人＋盲區誤鎖 **{lofo_agg['wrong_plus_blind_fl_s']:.1f} s**。同批固定 `tau=0.2` 為 **{t02['follow_rate']*100:.2f}%**／**{t02['wrong_plus_blind_fl_s']:.1f} s**。",
-        '3. **掉框與定位抖動**。在本批 10%／20% 掉框和 ±0.5 m 定位抖動下，N3-L 兩個門檻的錯人＋盲區誤鎖均低於對應的 B1。受控掉框對 B1 和 N3-L 使用相同遮罩。',
+        '3. **掉框與定位抖動**。在本批 10%／20% 掉框和 ±0.5 m 定位抖動下，N3-L 兩個門檻的錯人＋盲區誤鎖均低於對應的 Baseline。受控掉框對 Baseline 和 N3-L 使用相同遮罩。',
         '4. **雲端延遲加倍與本機 Re-ID 加噪**。延遲加倍時兩個門檻的跟對率均下降。固定種子的 Re-ID 加噪結果中，兩個門檻的跟對點估計都高於無擾動組。',
         '5. **證據範圍**。六個條件（含無擾動）皆沿用同批 28 段。LOFO 只留出門檻選取所用的家族，獨立新場景和真實攝影機仍待驗證。',
         '',
@@ -293,11 +293,12 @@ def render_doc(summary: dict, summary_sha: str) -> str:
     ]
     for mode in PERTURBATIONS:
         for arm in ('B1', 'N3-L_tau0.5', 'N3-L_tau0.2'):
+            label = 'Baseline' if arm == 'B1' else arm
             m = p[mode][arm]
             base = p['clean'][arm]
             dfr = (m['follow_rate'] - base['follow_rate']) * 100
             lines.append(
-                f"| `{mode}` | {arm} | {m['follow_rate']*100:.2f}% | {dfr:+.2f} pp | "
+                f"| `{mode}` | {label} | {m['follow_rate']*100:.2f}% | {dfr:+.2f} pp | "
                 f"{m['wrong_person_s']:.1f} | {m['blind_fl_s']:.1f} | {m['wrong_plus_blind_fl_s']:.1f} | {m['lost_s']:.1f} |"
             )
 
@@ -307,7 +308,7 @@ def render_doc(summary: dict, summary_sha: str) -> str:
         '',
         '| 方法 | 跟對率 | 錯人 s | 盲區誤鎖 s | 錯人＋盲區誤鎖 s | 失聯 s | 離線門檻 |',
         '| --- | ---: | ---: | ---: | ---: | ---: | --- |',
-        f"| B1 規則基準 | {b1c['follow_rate']*100:.2f}% | {b1c['wrong_person_s']:.1f} | {b1c['blind_fl_s']:.1f} | {b1c['wrong_plus_blind_fl_s']:.1f} | {b1c['lost_s']:.1f} | 基準 |",
+        f"| Baseline | {b1c['follow_rate']*100:.2f}% | {b1c['wrong_person_s']:.1f} | {b1c['blind_fl_s']:.1f} | {b1c['wrong_plus_blind_fl_s']:.1f} | {b1c['lost_s']:.1f} | 基準 |",
         f"| N3-L 固定 `tau=0.5`（預登） | {t05['follow_rate']*100:.2f}% | {t05['wrong_person_s']:.1f} | {t05['blind_fl_s']:.1f} | {t05['wrong_plus_blind_fl_s']:.1f} | {t05['lost_s']:.1f} | 固定參照 |",
         f"| N3-L 樣本內 `tau=0.2`（參照） | {t02['follow_rate']*100:.2f}% | {t02['wrong_person_s']:.1f} | {t02['blind_fl_s']:.1f} | {t02['wrong_plus_blind_fl_s']:.1f} | {t02['lost_s']:.1f} | 固定參照 |",
         f"| **N3-L LOFO 留出家族** | **{lofo_agg['follow_rate']*100:.2f}%** | **{lofo_agg['wrong_person_s']:.1f}** | **{lofo_agg['blind_fl_s']:.1f}** | **{lofo_agg['wrong_plus_blind_fl_s']:.1f}** | **{lofo_agg['lost_s']:.1f}** | **{'4 項點估計通過' if lofo_agg['passes_c1_c5_vs_b1'] else '部分通過'}** |",
@@ -336,7 +337,7 @@ def main() -> None:
     scoring_inp = T.load_inputs(pack, json.loads(MAC_INDEX.read_text('utf-8')), [E6_GT, E3_GT])
     regime = T.regimes(scoring_inp)
 
-    # Gate: clean B1 & N3-L reproduction
+    # Gate: clean Baseline & N3-L reproduction
     print('Running clean baseline & 5 controlled perturbations...')
     pert_results = {}
     clean_b1_scored = None
@@ -362,7 +363,7 @@ def main() -> None:
             'N3-L_tau0.5': summarize_scored(s05),
             'N3-L_tau0.2': summarize_scored(s02),
         }
-        print(f"  [{mode}] B1={pert_results[mode]['B1']['follow_rate']*100:.2f}% "
+        print(f"  [{mode}] Baseline={pert_results[mode]['B1']['follow_rate']*100:.2f}% "
               f"N3L(0.5)={pert_results[mode]['N3-L_tau0.5']['follow_rate']*100:.2f}% "
               f"N3L(0.2)={pert_results[mode]['N3-L_tau0.2']['follow_rate']*100:.2f}%")
 

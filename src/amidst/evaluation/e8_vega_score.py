@@ -1,13 +1,13 @@
 """E8 Vega visual patrol, Mac-side scoring (#811). SCORING SIDE: the only E8 Vega code that reads Ground Truth.
 
-Inputs are the Colab run (Vega b-log rows and records), the frozen B1 b-logs and the GT a-logs. The pinned ``e3_scoring`` module
+Inputs are the Colab run (Vega b-log rows and records), the frozen Baseline b-logs and the GT a-logs. The pinned ``e3_scoring`` module
 (``e3_f4_score.load_scorer``) classifies every tick; this module only selects ticks, pools cases and applies the decision
 document's expansion gate. Groups:
 
 - ``VEGA_1HZ``  Vega 1 Hz quality replay (zero-latency sampling), ticks 5, 10, ... (one sample = 1 s)
-- ``B1_1HZ``    frozen B1 at the same ticks (the paired reference of the expansion gate)
+- ``B1_1HZ``    frozen Baseline at the same ticks (the paired reference of the expansion gate)
 - ``VEGA_PERIOD`` Vega at the measured candidate period, held display, every 5 Hz tick
-- ``B1_5HZ``    frozen B1 at 5 Hz (Demo reference)
+- ``B1_5HZ``    frozen Baseline at 5 Hz (Demo reference)
 """
 from __future__ import annotations
 
@@ -104,7 +104,7 @@ def pool(metrics: list[dict]) -> dict:
 
 
 def expansion_decision(vega: dict, b1: dict, latency: dict | None) -> dict:
-    """Decision doc: vs the same-time B1, fewer wrong-camera seconds, follow rate not lower, lost seconds not higher, and warm
+    """Decision doc: vs the same-time Baseline, fewer wrong-camera seconds, follow rate not lower, lost seconds not higher, and warm
     end-to-end p95 <= 1 s; all four -> run the 28 cases."""
     p95 = ((latency or {}).get('segments') or {}).get('end_to_end_s', {}).get('p95')
     checks = {
@@ -145,7 +145,7 @@ def stop_rule(summaries: list[dict], thresholds: dict | None = None) -> dict:
 
 def timeline(S, a_by_tick: dict, target: str, vega_rows: list[dict], b1_rows: list[dict], points: list[dict], size: tuple,
              *, stride: int = STRIDE) -> list[dict]:
-    """Per decision tick: GT-visible cameras, Vega's answer and class, B1's camera and class (E3-C2 timeline)."""
+    """Per decision tick: GT-visible cameras, Vega's answer and class, Baseline's camera and class (E3-C2 timeline)."""
     a_list = [a for a in a_by_tick.values()]
     vt = {t.t_us: t for t in S.ticks_from_live(a_list, vega_rows, target, tick_us=TICK_US_5HZ, size=size)}
     bt = {t.t_us: t for t in S.ticks_from_live(a_list, b1_rows, target, tick_us=TICK_US_5HZ, size=size)}

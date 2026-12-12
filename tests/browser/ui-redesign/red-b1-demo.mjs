@@ -116,7 +116,7 @@ try {
     reseeded.track.manual_seed.at_us === seed.at_us && reseeded.track.manual_seed.applied);
   const chosenCamera = chosen.track.single_view.find(s => s.kind === 'ON_CAMERA')?.camera_id;
   const laterCamera = chosen.track.single_view.find(s => s.kind === 'ON_CAMERA' && s.camera_id !== chosenCamera);
-  check('G3 · 紅衣選取後由規則切鏡', laterCamera && !chosen.track.agent, {
+  check('G3 · 紅衣選取後由 Baseline 切鏡', laterCamera && !chosen.track.agent, {
     first: chosenCamera, later: laterCamera?.camera_id, at_us: laterCamera?.range_us[0],
   });
   await seek(page, laterCamera.range_us[0]);
@@ -138,7 +138,7 @@ try {
   const rows = page.locator('#ui-review-panel details');
   await rows.first().locator('summary').click();
   const rowText = await rows.first().innerText();
-  check('G6 · 回應審核顯示這次請求的 B1 設定', /使用規則（B1）/.test(await page.locator('#ui-review-panel .ui-review-head').innerText()));
+  check('G6 · 回應審核顯示這次請求的 Baseline 設定', /使用 Baseline/.test(await page.locator('#ui-review-panel .ui-review-head').innerText()));
   check('G6 · 決策引用來源觀測且可跳時間', /OPERATOR_SELECTION/.test(rowText) && /USER/.test(rowText) && /obs:/.test(rowText), rowText);
   const technical = await page.locator('.ui-estimate-summary').innerText();
   check('G9 · 理由碼可在審核讀取', /ESTIMATE_IN_FUTURE|FOOT_TRUNCATED_AT_FRAME_BOTTOM|NO_PROJECTABLE_SELECTED_OBSERVATION/.test(technical), technical);
@@ -192,7 +192,7 @@ try {
   await legacy.page.getByRole('button', {name: '3D 場景'}).click();
   await legacy.page.locator('#ui-floorplan[data-mode="3d"] canvas').waitFor({state: 'visible'});
   await legacy.page.waitForFunction(() => document.querySelector('#ui-floorplan .ui-scene3d-note')?.hidden === true);
-  check('G11 · 正式規則候選的 3D Canvas 和資產', sceneHits.some(x => x.pathname === '/scene3d/scene.glb' && x.status === 200) &&
+  check('G11 · 正式 Baseline 候選的 3D Canvas 和資產', sceneHits.some(x => x.pathname === '/scene3d/scene.glb' && x.status === 200) &&
     sceneHits.some(x => x.pathname === '/scene3d/cameras.three.json' && x.status === 200) &&
     sceneHits.every(x => x.status === 200), sceneHits);
   await capture(legacy.page, 'g11-candidate-3d');

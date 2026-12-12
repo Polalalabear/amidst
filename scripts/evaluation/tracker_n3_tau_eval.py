@@ -1,10 +1,10 @@
 """#880 / #845: score the N3 / N1 display-threshold sweep. SCORING SIDE.
 
 Preregistration: issue #880 (D472). Main output: a descriptive trade-off curve (follow rate vs wrong + false-lock seconds) for N3 and N1 at
-tau_show in {0.2, ..., 0.9}, with B1 as a point and 16-family cluster-bootstrap intervals; C1-C5 per tau are description only. The only
-"chosen threshold" is leave-one-family-out (§5): for each family, tau is chosen on the other 15 (wrong + false lock <= B1 there, then the
+tau_show in {0.2, ..., 0.9}, with Baseline as a point and 16-family cluster-bootstrap intervals; C1-C5 per tau are description only. The only
+"chosen threshold" is leave-one-family-out (§5): for each family, tau is chosen on the other 15 (wrong + false lock <= Baseline there, then the
 highest follow rate, ties to the larger tau; none -> the fewest wrong + false lock, ties to the larger tau), and the held-out family uses
-it; the 28 held-out cases are scored with C1-C5 against B1 and D1 / D2 against N1. Same stage-0 gates as N1 / N3. Exploratory.
+it; the 28 held-out cases are scored with C1-C5 against Baseline and D1 / D2 against N1. Same stage-0 gates as N1 / N3. Exploratory.
 
   PYTHONPATH=src python scripts/evaluation/tracker_n3_tau_eval.py --pack ... --mac-index ... --gt-dir ... --gt-dir ... --allow-rebuilt-gt \
     --f4-report ... --arms-dir <tracker_n3_tau.py --out> --out <dir> [--figure <svg>]
@@ -38,7 +38,7 @@ CODE_FILES = ('scripts/evaluation/tracker_n3_tau_eval.py', 'scripts/evaluation/t
 
 # ------------------------------------------------------------------------------------------------ curve points (§4)
 def point_with_ci(S, inp: dict, arm_cases: dict, b1_cases: dict) -> dict:
-    """Follow rate and (wrong + false lock) seconds, their differences to B1, each with the 16-family bootstrap interval."""
+    """Follow rate and (wrong + false lock) seconds, their differences to Baseline, each with the 16-family bootstrap interval."""
     clusters = {}
     for cid, meta in inp['cases'].items():
         a, b = arm_cases[cid], b1_cases[cid]
@@ -164,16 +164,18 @@ def figure(points: dict, b1_point: dict, path: Path) -> None:
                         fmt='none', ecolor=color, alpha=0.35, lw=1)
             ax.annotate(f'{tau:.1f}', (x['point'], 100 * y['point']), textcoords='offset points', xytext=(4, 4), fontsize=7, color=color)
         ax.plot(xs, ys, '-o', color=color, ms=4, lw=1.5, label=f'{model} (τ_show 0.2–0.9)')
-    ax.plot([b1_point['wrong_plus_false_lock_s']], [100 * b1_point['follow_rate']], 'D', color='#d1495b', ms=7, label='B1')
-    ax.axhline(100 * b1_point['follow_rate'] - 2.0, color='#d1495b', ls=':', lw=1, label='C3 threshold (B1 − 2 pt)')
-    ax.axvline(b1_point['wrong_plus_false_lock_s'], color='#d1495b', ls='--', lw=1, label='C5 threshold (B1)')
+    ax.plot([b1_point['wrong_plus_false_lock_s']], [100 * b1_point['follow_rate']], 'D', color='#d1495b', ms=7, label='Baseline')
+    ax.axhline(100 * b1_point['follow_rate'] - 2.0, color='#d1495b', ls=':', lw=1, label='C3 threshold (Baseline − 2 pt)')
+    ax.axvline(b1_point['wrong_plus_false_lock_s'], color='#d1495b', ls='--', lw=1, label='C5 threshold (Baseline)')
     ax.set_xlabel('wrong person + blind-zone false lock (s)')
     ax.set_ylabel('follow rate (%)')
     ax.set_title('N3 display-threshold sweep (28 segments; bars: 16-family bootstrap 95%)', fontsize=10)
     ax.grid(alpha=0.25)
     ax.legend(fontsize=8, loc='lower right')
     fig.tight_layout()
-    fig.savefig(path, format='svg', metadata={'Date': None})
+    with plt.rc_context({'svg.hashsalt': 'amidst-tau-sweep'}):
+        fig.savefig(path, format='svg', metadata={'Date': None})
+    path.write_text('\n'.join(line.rstrip() for line in path.read_text().splitlines()) + '\n')
     plt.close(fig)
 
 

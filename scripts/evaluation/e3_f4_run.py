@@ -4,11 +4,11 @@ No case file, GT, annotation, expected event or scoring catalog is read here (pr
 ``e3_f4_score.py``. Every arm replays the same LIVE tracker path as ``scripts/evaluation/e3_cases/baseline.py`` (State._infer_tracking,
 all-camera schedule, gate 4 m, score .15 / CAM_ENTRY .05, HSV .2, advisor off, relock disabled):
 
-  B1  rule; search order = undirected graph-hop distance from the active camera (CameraScheduler topology).
-  B2  B1 display; search order = F2 spatial ranking (ground distance from the last estimate to each camera's ground footprint
+  Baseline  rule; search order = undirected graph-hop distance from the active camera (CameraScheduler topology).
+  B2  Baseline display; search order = F2 spatial ranking (ground distance from the last estimate to each camera's ground footprint
       from calibration, scene_context v1 + static geometry 'live' gate; ties by graph hops then id). schedule=all, so only the
-      order differs from B1, never the display.
-  A1  B1 + agent_service decider (service_decider.ServiceLiveDecider), request WITHOUT scene_context.
+      order differs from Baseline, never the display.
+  A1  Baseline + agent_service decider (service_decider.ServiceLiveDecider), request WITHOUT scene_context.
   A2  same decider with scene_context (D340 mode).
   A3  A2 with simulated asynchrony (preregistration §7): an answer takes effect at the first tick after t_call + its measured latency;
       the selected person must still be continued by the people tracker (else EXPIRED, nothing shown from it).
@@ -34,7 +34,10 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'src'))
 
+# Keep the v1 log keys and filenames stable so a resumed run finds the same artifacts.
 ARMS = ('B1', 'B2', 'A1', 'A2', 'A3')
+ARM_LABELS = {'B1': 'Baseline', **{arm: arm for arm in ARMS[1:]}}
+ARM_KEYS = {label: key for key, label in ARM_LABELS.items()}
 TICK_US = 200_000
 SIZE = (320, 180)
 CONFIG = {'schedule': 'all', 'gate_m': 4.0, 'gate_growth': 0.0, 'max_gate': 8.0, 'min_score': .15, 'CAM_ENTRY_min_score': .05,
@@ -316,11 +319,13 @@ def main():
     ap.add_argument('--cameras', type=Path, required=True, help='LIVE camera catalog (cameras.catalog.json)')
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--cases', nargs='+', required=True)
-    ap.add_argument('--arms', nargs='+', default=list(ARMS), choices=ARMS)
+    ap.add_argument('--arms', nargs='+', default=list(ARM_KEYS), choices=tuple(ARM_KEYS),
+                    type=lambda name: ARM_LABELS.get(name, name))
     ap.add_argument('--k', type=int, default=3)
     ap.add_argument('--budget-usd', type=float, default=0.0, help='ApiGuard total cap for this invocation (A arms need > 0)')
     ap.add_argument('--usage-dir', type=Path, default=None, help='ApiGuard ledger for this invocation (default <out>/usage); give each concurrent invocation its own, because the cap applies to the whole ledger')
     a = ap.parse_args()
+    a.arms = list(dict.fromkeys(ARM_KEYS[label] for label in a.arms))
     a.out.mkdir(parents=True, exist_ok=True)
     graph_raw = (ROOT / 'configs/q1q5/graphs/r004/camera_graph_v3.json').read_bytes(); graph = json.loads(graph_raw)
     transport = guard = None
@@ -348,7 +353,7 @@ def main():
                        'wall_s': round(time.time() - t0, 2)}
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_text(json.dumps(doc, allow_nan=False))
-                print('RUN', case_id, arm, k, len(rows), 'calls', len(calls), 'wall_s', doc['wall_s'], flush=True)
+                print('RUN', case_id, ARM_LABELS[arm], k, len(rows), 'calls', len(calls), 'wall_s', doc['wall_s'], flush=True)
 
 
 if __name__ == '__main__':

@@ -8,7 +8,7 @@ from math import dist, hypot, isfinite
 from amidst.q1q5.candidates import point_in_exit_zone
 from amidst.q1q5.core_query import execute_core_track, validate_track_request, CoreRequestError, _blind_for_track, _GT_READ
 from amidst.q1q5.cross_camera_demo import Observation, Track, Parameters, response
-from amidst.q1q5.service_agent_q5 import colors_of
+from amidst.q1q5.agents.evidence import colors_of
 from amidst.q1q5.store import canonical_hash
 
 

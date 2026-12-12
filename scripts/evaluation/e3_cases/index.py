@@ -124,7 +124,7 @@ def main():
     ap.add_argument("--device", default="mps", choices=["cpu", "mps"])
     args = ap.parse_args()
     detector = LiveDetector(args.models, device=args.device, threads=4, resize_mode="letterbox")
-    # Existing D131 upper-HSV evidence format; LIVE B1's area-ratio judge is
+    # Existing D131 upper-HSV evidence format; LIVE Baseline's area-ratio judge is
     # separately replayed with its existing .2 threshold, never relabelled as this method.
     hsv = HSVConfig("upper-hsv-v1", .5, 8, .2, .2, .2, .6, .3, 12,
                     {"red": [[.95, .05]], "blue": [[.5, .72]]})

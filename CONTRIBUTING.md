@@ -1,6 +1,6 @@
 # 參與 Amidst 開發
 
-先讀[系統規格](docs/specs/Q1Q5_PRODUCT_SPEC.md)與[開發規則](docs/specs/DEVELOPMENT_RULES.md)，依[復現手冊](docs/REPRODUCING.md)建立獨立環境。每次修改聚焦一個問題，先追查輸入、決策條件與受影響的輸出。
+先讀[系統規格](docs/specs/Q1Q5_PRODUCT_SPEC.md)與[開發規則](docs/specs/DEVELOPMENT_RULES.md)，依[復現手冊](docs/reproduction/full-guide.md)建立獨立環境。每次修改聚焦一個問題，先追查輸入、決策條件與受影響的輸出。
 
 ## 資料與評分
 

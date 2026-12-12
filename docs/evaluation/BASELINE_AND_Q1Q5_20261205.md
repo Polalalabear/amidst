@@ -4,11 +4,11 @@
 
 **目前能部分回答。** 在同一批 28 段合成影片中，整合方案把鎖定錯誤率從 **17.53% 降到 9.63%**。目標可見時，召回率提高，但失聯也略增。這回答了追蹤可靠性的一部分。調查者能否更快找到完整證據，仍需直接測量。
 
-## 1. 以百分比讀懂 B1 與 Integrated v2
+## 1. 以百分比讀懂 Baseline 與 Integrated v2
 
-比較規則式 B1 與無額外平滑的 `V2_online_tau0.2`。每列按時間加總後計算。差異為整合版減 B1，單位為百分點。
+比較規則式 Baseline 與無額外平滑的 `V2_online_tau0.2`。每列按時間加總後計算。差異為整合版減 Baseline，單位為百分點。
 
-| 何時評分 | 指標 | B1 | 整合版 | 差異 |
+| 何時評分 | 指標 | Baseline | 整合版 | 差異 |
 |---|---|---:|---:|---:|
 | 目標可見 | 召回率 ↑ | 75.34% | 79.03% | +3.69 |
 | 目標可見 | 跟錯人 ↓ | 11.94% | 7.36% | −4.58 |
@@ -30,7 +30,7 @@
 | 數位孿生有何貢獻？ | [#929](https://github.com/Polalalabear/amidst/pull/929) 固定 N3-L 門檻 0.2，加入鏡頭連通性與移動速度軟先驗，召回率 76.86% → 79.69%，鎖定錯誤率約 11.24% → 8.46%。 | 空間先驗的效果不能直接證明盲區路線正確或實體可通行。此組兩項點估計也優於整合版。 |
 | 智慧監控能否減少人工負擔？ | 本批影片誤鎖較少，系統可供查找、追蹤及回看來源。 | 用相同調查任務比較人工與系統輔助，記錄首個正確片段耗時、需查看的片段數及漏查率。 |
 
-#957 已以同批 28 段固定追蹤器、本機 Re-ID、候選詢問及歷史 N5 OpenAI 實答到達時刻，交叉開關 Agent 與 DT，另列歷史 B1／N1。τ＝0.2 的召回率與鎖定錯誤率交互作用分別為 +1.56、−0.09 個百分點，家族配對 95% CI 為 [−3.39, +7.81]、[−4.67, +3.71]。τ＝0.5 的兩項區間也都跨零。結論限於這份固定排程；低延遲 OpenAI 尚缺相同固定排程的四組對照，新場景也待驗。 [#957 固定結果](https://github.com/Polalalabear/amidst/blob/35fbc9169f83d3057f5eb3f720287d9cc6fa9373/docs/operations/TRACKER_AGENT_DT_FACTORIAL_20261205.md) · [#951 低延遲重播](https://github.com/Polalalabear/amidst/pull/951)
+#957 已以同批 28 段固定追蹤器、本機 Re-ID、候選詢問及歷史 N5 OpenAI 實答到達時刻，交叉開關 Agent 與 DT，另列歷史 Baseline／N1。τ＝0.2 的召回率與鎖定錯誤率交互作用分別為 +1.56、−0.09 個百分點，家族配對 95% CI 為 [−3.39, +7.81]、[−4.67, +3.71]。τ＝0.5 的兩項區間也都跨零。結論限於這份固定排程；低延遲 OpenAI 尚缺相同固定排程的四組對照，新場景也待驗。 [#957 固定結果](https://github.com/Polalalabear/amidst/blob/35fbc9169f83d3057f5eb3f720287d9cc6fa9373/docs/operations/TRACKER_AGENT_DT_FACTORIAL_20261205.md) · [#951 低延遲重播](https://github.com/Polalalabear/amidst/pull/951)
 
 ## 3. 回到[原始 Q1–Q5](../../README.md)
 
@@ -46,9 +46,9 @@
 
 ## 4. 證據範圍與口試結論
 
-[固定版本數據](https://github.com/Polalalabear/amidst/blob/3b7359095175902b8d43007ef0404dd0abb443f8/report/tracker/data/integrated-v2/summary.json)與[評分程式](https://github.com/Polalalabear/amidst/blob/3b7359095175902b8d43007ef0404dd0abb443f8/scripts/evaluation/tracker_integrated_v2.py)來自 [#940](https://github.com/Polalalabear/amidst/pull/940)。16 家族、5,450 可見時間點，E3 使用重建 GT，GT 僅供評分。重播沿用 N5 回答快取，以 [#937](https://github.com/Polalalabear/amidst/pull/937) 實測延遲縮放到達時間，未完整重現新模型的拒答與錯誤。整合版雲端費用估計 USD 0.74，B1 為零。本次文件整理未付費，未變更 8785。
+[固定版本數據](https://github.com/Polalalabear/amidst/blob/3b7359095175902b8d43007ef0404dd0abb443f8/report/tracker/data/integrated-v2/summary.json)與[評分程式](https://github.com/Polalalabear/amidst/blob/3b7359095175902b8d43007ef0404dd0abb443f8/scripts/evaluation/tracker_integrated_v2.py)來自 [#940](https://github.com/Polalalabear/amidst/pull/940)。16 家族、5,450 可見時間點，E3 使用重建 GT，GT 僅供評分。重播沿用 N5 回答快取，以 [#937](https://github.com/Polalalabear/amidst/pull/937) 實測延遲縮放到達時間，未完整重現新模型的拒答與錯誤。整合版雲端費用估計 USD 0.74，Baseline 為零。本次文件整理未付費，未變更 8785。
 
-門檻 0.2 為探索設定，通過該表 C1–C5 點估計判準。預登門檻 0.5 的整合版召回率為 71.05%，鎖定錯誤率 7.27%，僅部分通過。來源提供的群集重抽樣 95% 區間均跨零，召回率差為 −8.11 至 +8.40 個百分點，鎖定錯誤時間差見附錄。不能宣稱已證明普遍優於 B1。
+門檻 0.2 為探索設定，通過該表 C1–C5 點估計判準。預登門檻 0.5 的整合版召回率為 71.05%，鎖定錯誤率 7.27%，僅部分通過。來源提供的群集重抽樣 95% 區間均跨零，召回率差為 −8.11 至 +8.40 個百分點，鎖定錯誤時間差見附錄。不能宣稱已證明普遍優於 Baseline。
 
 > 在這批合成影片的離線重播中，整合版較少追錯人，尤其在目標離開所有鏡頭後，誤報率約減半。可見時失聯率略升。下一步要確認這項改善能否延伸到新場景，並實際縮短人工查找時間。
 
@@ -58,7 +58,7 @@
 
 | 組別 | 可見跟錯（秒） | 誤報（秒） | 合計（秒） |
 |---|---:|---:|---:|
-| B1 | 130.2 | 117.2 | 247.4 |
+| Baseline | 130.2 | 117.2 | 247.4 |
 | 整合版 | 80.2 | 55.8 | 136.0 |
 
 差為 −111.4 秒，來源 95% 區間為 −268.8 至 +10.2 秒。消融表同樣除以全片秒數，#917 使用 155.6 與 98.8 秒，#929 使用 158.6 與 119.4 秒。

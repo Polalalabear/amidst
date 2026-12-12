@@ -540,8 +540,8 @@ def render_report(summary, digest):
         '新版在上胸 18%–32% 間套用同一項像素規則，保留原最低框高、亮度、飽和度、像素數與面積比例門檻。'
         '面積比例以新版 ROI 為分母，色度不足仍記缺測，凍結分數中的色相、背包、re-ID 與參考框照原值使用。',
         '',
-        '同一批 B1 被動重播觸發包含 LOST 287、AMBIGUOUS 268、SWITCH 77。'
-        '單點 AUC 沿用 N6 設定，彙總有 B1 參考框段落在觸發 tick 的各鏡頭偵測框，以 GT 在評分端標記 T、A、B。'
+        '同一批 Baseline 被動重播觸發包含 LOST 287、AMBIGUOUS 268、SWITCH 77。'
+        '單點 AUC 沿用 N6 設定，彙總有 Baseline 參考框段落在觸發 tick 的各鏡頭偵測框，以 GT 在評分端標記 T、A、B。'
         'AUC 同分記半分，方括號為 16 家族 bootstrap 95% 區間。',
         '',
         '| 組別 | T/A AUC | T/B AUC | Top-1 |',
@@ -570,7 +570,8 @@ def render_report(summary, digest):
         '| --- | ---: | ---: | ---: | ---: | ---: | ---: |',
     ])
     for name, entry in badge['closed_loop'].items():
-        lines.append(metric_row(name, entry['metrics']))
+        label = 'Baseline' + name[2:] if name.startswith('B1+') else name
+        lines.append(metric_row(label, entry['metrics']))
     lines.extend([
         '',
         '## 追蹤消融',
@@ -581,7 +582,7 @@ def render_report(summary, digest):
         '連通與速度權重相乘後保留 0.05 下限，再乘進目標列的關聯權重。'
         '使用凍結參數和快取時，即使最小非零權重也高於既有數值剪枝門檻。',
         '',
-        '錨點來自凍結 B1 ACQUIRE 附近的融合觀測，之後只以關聯後驗至少 0.5 的最高權重觀測更新，'
+        '錨點來自凍結 Baseline ACQUIRE 附近的融合觀測，之後只以關聯後驗至少 0.5 的最高權重觀測更新，'
         '失聯時延續最後錨點並增加經過時間。N3-L 回放信念時一併還原錨點，仍沿用 N5 快取的到達時間和凍結 N6 re-ID。'
         '靜態圖與定位點只作推論加權，實體可通行性仍為 `UNKNOWN`。'
         '評分前先重現 N1 和 N3-L 原始輸出，各 28 段逐 tick 列 SHA-256 與凍結收據一致，並通過跟對率及五項秒數核對。',
@@ -611,7 +612,7 @@ def render_report(summary, digest):
         '## 重現與證據',
         '',
         '執行費用 0 USD，沿用既有的 LOCAL N5 回答與 N6 re-ID 分數。'
-        'E3 的 16 段重建 GT 已通過原 F4 逐段 B1 評分核對，E6 的 12 段沿用原 GT，整組 `gt_pinned_to_e8_r1: false`。'
+        'E3 的 16 段重建 GT 已通過原 F4 逐段 Baseline 評分核對，E6 的 12 段沿用原 GT，整組 `gt_pinned_to_e8_r1: false`。'
         'ROI、加權常數與顯示門檻的結果均來自同一批 28 段，未量測未見過的場景。',
         '',
         '```bash',
@@ -655,7 +656,7 @@ def write_reports(summary):
     lines = [
         '# #922｜產物與輸入清單',
         '',
-        '重播使用凍結偵測、B1 記錄、影格、快取外觀分數、N5 既有回答及提交的鏡頭圖。GT 只供評分。',
+        '重播使用凍結偵測、Baseline 記錄、影格、快取外觀分數、N5 既有回答及提交的鏡頭圖。GT 只供評分。',
         '',
         '| 產物 | 位元組 | SHA-256 |',
         '| --- | ---: | --- |',

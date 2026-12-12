@@ -5,7 +5,7 @@
 
 ## 文件（repo）
 
-- `docs/evaluation/TRACKER_P2_CONTINUATION_20261201.md`（SHA-256 `9bcd9c89540b416e73e9c605e23ecdd31c81f2dd75b25e4ecbb5de5783327b49`）
+- `docs/evaluation/TRACKER_P2_CONTINUATION_20261201.md`（SHA-256 `382ce43285bdbcd3f1d431c85ca793bf177d0f97e11029bb13696e77706ee736`）
 
 ## 結果檔
 

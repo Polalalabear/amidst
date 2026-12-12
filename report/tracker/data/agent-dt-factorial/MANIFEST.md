@@ -9,14 +9,14 @@
 | 路徑 | Bytes | SHA-256 |
 | --- | ---: | --- |
 | `report/tracker/data/agent-dt-factorial/summary.json` | 86,880 | `e20a9166d895dfb4007dcf4a20ea7ce5dac6766e2e30fa6336571e7e33c63171` |
-| `report/figures/fig_tracker_agent_dt_factorial.png` | 200,180 | `7f86cd0edab84d663d36affd530a19852295d5a68024409bd4c9fd8e2f748f18` |
-| `report/figures/fig_tracker_agent_dt_factorial.svg` | 116,523 | `86acc516f009d5fc0147fb1ee886dbc25f88eda8d3b5c0792bb3b89df5d1dcaf` |
+| `report/figures/fig_tracker_agent_dt_factorial.png` | 200,618 | `ec8464fa34e2392c9f211f1b37a868c8a035dde898b1bdbdcf754e0476e7e5cb` |
+| `report/figures/fig_tracker_agent_dt_factorial.svg` | 116,989 | `460c9cfe21158e69dfd5372b94408c6d39499b5ba15ba4dd4f61d7b4b85f03a7` |
 
 ## LOCAL 輸入
 
 | 路徑 | 檔案數 | Bytes | SHA-256 | 可否重建 |
 | --- | ---: | ---: | --- | --- |
-| `local/evidence/e8-pack-20261128/pack/MANIFEST.sha256` | 1 | 316,026 | `e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be` | E8 打包流程可按已凍結輸入重建；本次僅讀偵測、B1 與評分索引所需成員。 |
+| `local/evidence/e8-pack-20261128/pack/MANIFEST.sha256` | 1 | 316,026 | `e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be` | E8 打包流程可按已凍結輸入重建；本次僅讀偵測、Baseline 與評分索引所需成員。 |
 | `local/evidence/e8-pack-20261128/mac_index.json` | 1 | 42,470 | `403718ac45cb4f3b804cae79aa6cbd0eb195c1ad5e69a679b0f05d4178548e7a` | 由 E8 打包索引重建。 |
 | `local/evidence/f4-658-20261122/report.json` | 1 | 275,769 | `90edd70194db3fc9127286a5a8aadb8774588ad42feba11b1bc731049b31825c` | 由 F4 原評分流程重建。 |
 | `local/evidence/tracker-n5-cloud-20261201/r1/pairs.json` | 1 | 771,535 | `f8efd93e5d8c3a9582696343d656f42e90aa9766e8773fbeeb23b6907d6db048` | 由 N5 原輸入與抽樣流程重建。 |

@@ -39,7 +39,7 @@ EXTRA_CODE = ('scripts/evaluation/tracker_lost_decomp.py', 'scripts/evaluation/t
 # fixed order: the first reason that holds is the one counted. The question reasons follow ``tracker_n3.N3Tracker._ask``: candidates
 # are the observations whose own pre-question assignment probability p_T(j) >= min_p, the top ``top_k`` of them are asked.
 LOST_REASONS = (
-    'PRE_ACQUIRE',          # the tracker has no target yet (before the first B1 ACQUIRE, or the case never acquires)
+    'PRE_ACQUIRE',          # the tracker has no target yet (before the first Baseline ACQUIRE, or the case never acquires)
     'NOT_DETECTED',         # no detection lies on the target in any camera
     'NOT_OBSERVED',         # detected, but no observation holds it (colour not red/blue, or no ground point)
     'NO_REFERENCE',         # the case has no reference image: no question is ever asked

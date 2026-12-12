@@ -7,21 +7,21 @@ Q2,八鏡頭查找,3 組,候選 99.8/320.0 鏡頭秒，縮減 68.81%，均為 PA
 Q3,八鏡頭查找,9 組配對,8/9 送出相符請求,docs/evaluation/Q1Q3_SEARCH_EFFICIENCY_20261205.md,26,docs/evaluation/Q1Q3_SEARCH_EFFICIENCY_20261205.md,可核對現有表，重評條件待補,需兩段八鏡頭索引及固定版本。首筆正確、漏查率與操作計時待人工資料
 Q3,區域起播回歸,X10,不指定地點 0.2 秒，指定 R101 為 11.8 秒。回傳量差 7 筆、2.4 鏡頭秒,docs/evaluation/Q1Q3_SPOTLIGHT_REGRESSION_20261205.md,9-14,docs/evaluation/Q1Q3_SPOTLIGHT_REGRESSION_20261205.md,可核對現有表，重評條件待補,需固定錄製來源與不同版本，人工省時未測
 Q4／E1／W1,逐格辨識,兩事件分層抽樣 422 格，K=3 多數決,規則 F1 約 0.52，看圖 0.957，精確率 0.953、召回率 0.960。H5 有條件成立,docs/evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md,12,docs/evaluation/W1_FRAME_EVAL_20261120.md,可核對現有表，重評條件待補,需原影格、逐答與同版標註，模型重新作答無法還原當時答案
-Q5,相符換鏡與重取得,64 錨點，32 次換鏡與 53 次重取得機會,B1 到正確鏡頭 21/32、相符 11/32，重取得 24/53。OpenAI 校準＋DT τ=.2 依序 26/32、8/32、32/53，窗內多切 6→25,docs/operations/TRACKER_Q5_SEED_AND_OPENAI_20261205.md,25-37,report/tracker/data/q5-events/seed_and_openai.json,可核對現有表，重評條件待補,3 秒探索窗，實機時間與正式案例驗收另計
+Q5,相符換鏡與重取得,64 錨點，32 次換鏡與 53 次重取得機會,Baseline 到正確鏡頭 21/32、相符 11/32，重取得 24/53。OpenAI 校準＋DT τ=.2 依序 26/32、8/32、32/53，窗內多切 6→25,docs/operations/TRACKER_Q5_SEED_AND_OPENAI_20261205.md,25-37,report/tracker/data/q5-events/seed_and_openai.json,可核對現有表，重評條件待補,3 秒探索窗，實機時間與正式案例驗收另計
 Q5,顯示確認,3 個基準，9 個確認組,0/9 同時滿足五項判準。兩格加空檔快切組相符 9/32、重取得 32/53,docs/operations/TRACKER_Q5_DISPLAY_CONFIRMATION_20261205.md,3-28,report/tracker/data/q5-events/display_confirmation.json,可核對現有表，重評條件待補,需固定來源、同版程式及評分輸入，未逐檔驗完整性
 Q5,重試取得種子,原缺種子的兩段，28 段整體評分,兩段首框皆正確。N1 τ=.5 召回率 42.20%→43.30%，重取得 16→17/53,docs/operations/TRACKER_Q5_SEED_AND_OPENAI_20261205.md,11-21,report/tracker/data/q5-events/seed_and_openai.json,可核對現有表，重評條件待補,需固定來源、同版程式及評分輸入，未逐檔驗完整性
 E2a／W2,主動選擇,A4-1、B4-1,統一評分後離線召回率 A4 90.4%→96.0%、B4 88.9%→98.1%。模擬即時無增益,docs/evaluation/agent-versus-rules/README.md,91-97,docs/evaluation/agent-versus-rules/README.md,可核對現有表，重評條件待補,主線僅留整併紀錄。原快取、逐答與影格須另取
 E2b／W3,LIVE 難題集,原規劃,原案關閉並由後續實驗接續，未找到獨立結果,docs/operations/Q1Q5_PROGRESS.md,705-706,docs/operations/Q1Q5_PROGRESS.md,無獨立結果,E3 的實驗條件另列
-E3,規則與直接選人,16 段 68 點，A3 只取 9 段,B1→A2 失聯 85.0→32.8 秒，選錯人或鏡頭 114.0→243.8 秒。H1、H2、H4 不成立，H3 描述性,docs/evaluation/AGENT_VS_RULE_HYPOTHESES_20261120.md,16,report/data/group_results.csv,資料包可離線重建,原案例、偵測索引與同版標註已缺。後續重建標註採不同來源
+E3,規則與直接選人,16 段 68 點，A3 只取 9 段,Baseline→A2 失聯 85.0→32.8 秒，選錯人或鏡頭 114.0→243.8 秒。H1、H2、H4 不成立，H3 描述性,docs/evaluation/AGENT_VS_RULE_HYPOTHESES_20261120.md,16,report/data/group_results.csv,資料包可離線重建,原案例、偵測索引與同版標註已缺。後續重建標註採不同來源
 E4,條件式覆寫,探索提案,暫停後關閉，未找到執行結果,docs/operations/Q1Q5_PROGRESS.md,722,docs/operations/Q1Q5_PROGRESS.md,無結果,無獨立結果表
 E5,開放決策,16 段 68 點,AO 召回率 65.1%，模擬即時 AO-L 24.81%。H8a、b、d 不成立，c 無法判斷,docs/evaluation/AGENT_VS_RULE_HYPOTHESES_20261120.md,17,report/data/group_results.csv,資料包可離線重建,76 份清單與列項已核驗。原 E3 同版輸入及零延遲重評輸出缺件
-E6,去錨定,正式 12 段 48 點，另有 16 段事後組,B1 召回率 73.7%，選定組 61.9%。P1 無法判斷，P2 不成立,docs/evaluation/AGENT_VS_RULE_HYPOTHESES_20261120.md,18,report/data/e6_components.csv,資料包可離線重建,正式輸入、組別、判定清單雜湊相符。早期 cx-e6-717 清單缺件
-E7,本機文字決策,16 段,文字版 49.3%、typed 54.1%，B1 75.9% 召回率,docs/evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md,23,report/data/group_results.csv,資料包可離線重建,逐格比較原檔核對相符，離線基準檔缺
+E6,去錨定,正式 12 段 48 點，另有 16 段事後組,Baseline 召回率 73.7%，選定組 61.9%。P1 無法判斷，P2 不成立,docs/evaluation/AGENT_VS_RULE_HYPOTHESES_20261120.md,18,report/data/e6_components.csv,資料包可離線重建,正式輸入、組別、判定清單雜湊相符。早期 cx-e6-717 清單缺件
+E7,本機文字決策,16 段,文字版 49.3%、typed 54.1%，Baseline 75.9% 召回率,docs/evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md,23,report/data/group_results.csv,資料包可離線重建,逐格比較原檔核對相符，離線基準檔缺
 E8,單點與閉迴路,116 點，28 段,8 個無種子點計錯，Laya typed L1 主組 55/116。L1 閉迴路 H2 未檢定，L2 另列探索結果,docs/evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md,24,report/data/e8_single_point.csv,資料包可離線重建,r1 原始輸出清單與獨立計分檔缺，E8 輸入清單在
 E8 GPT,模型單點正式組,"規劃 1,740 筆",僅估算，實際呼叫與支出皆 0,docs/operations/E8_REPRO_20261128.md,18-21,docs/operations/E8_REPRO_20261128.md,無正式組結果,需另行決定付費採集
 E8 Vega,視覺輪巡,3 段、129 次,多人候選棄答 119/119，觸發停止規則。1 Hz 召回率 20.0%,report/data/hypotheses.csv,17-20,report/data/e8_vega_results.json,資料包可離線重建,r1、r2 回件及 r2 評分雜湊相符，逐次重播未驗
 E8b,單次選人,3 段，多候選 119 次,OpenAI 102/119、Qwen 46/119。單點評分,docs/evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md,25,report/data/e8_vega_results.json,資料包可離線重建,兩組原答 ZIP 和原計分檔均缺，保留彙總與帳本
-N4,理想證據參照,"28段，5,450可見格。特定子集見結果",召回率 88.44%，可見時選錯人或鏡頭 38.2 秒，較 B1 降 70.7%,docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md,254-270,report/tracker/data/stage0/oracle.json,可核對現有表，重評條件待補,逐格重建需原偵測、標註與設定。涉及模型決策另需相同回答和時間紀錄
+N4,理想證據參照,"28段，5,450可見格。特定子集見結果",召回率 88.44%，可見時選錯人或鏡頭 38.2 秒，較 Baseline 降 70.7%,docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md,254-270,report/tracker/data/stage0/oracle.json,可核對現有表，重評條件待補,逐格重建需原偵測、標註與設定。涉及模型決策另需相同回答和時間紀錄
 N1,基礎追蹤,"28段，5,450可見格。特定子集見結果",召回率 42.20%，失聯 530.4 秒，C3 未通過,docs/evaluation/TRACKER_N1_20261130.md,315,report/tracker/data/n1/entry_b.json,可核對現有表，重評條件待補,逐格重建需原偵測、標註與設定。涉及模型決策另需相同回答和時間紀錄
 N2,換鏡證據累積,特定設計見結果,提案。Q5 事件與確認試驗另列,docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md,78,docs/evaluation/TRACKER_FIRST_REDESIGN_20261130.md,僅有設計,未找到同名獨立正式結果
 N3,模型證據,"28段，5,450可見格。特定子集見結果",主組召回率 51.54%，失聯 452 秒,docs/evaluation/TRACKER_N3_20261201.md,282,report/tracker/data/n3/entry_b.json,可核對現有表，重評條件待補,逐格重建需原偵測、標註與設定。涉及模型決策另需相同回答和時間紀錄
@@ -30,7 +30,7 @@ N3-τ,門檻比較,"28段，5,450可見格。特定子集見結果",τ=.9→.2 �
 N5,雲端成對比較,特定設計見結果,"左右交換一致 1,373/1,792，部分成立",docs/evaluation/TRACKER_N5_CLOUD_20261201.md,188-243,report/tracker/data/n5/rescore_review878/eval.json,可核對現有表，重評條件待補,逐格重建需原偵測、標註與設定。涉及模型決策另需相同回答和時間紀錄
 N6,閉迴路,"28段，5,450可見格。特定子集見結果",N6a 屬性及 N6b 外觀各自無效，組合部分成立,docs/evaluation/TRACKER_N6_N5_20261130.md,277-283,report/tracker/data/n6/closed_loop.json,可核對現有表，重評條件待補,逐格重建需原偵測、標註與設定。涉及模型決策另需相同回答和時間紀錄
 N5 模擬,信心校準,特定設計見結果,ECE .107 高於 .10，未通過,docs/evaluation/TRACKER_N6_N5_20261130.md,277-283,report/tracker/data/n6/n5.json,可核對現有表，重評條件待補,逐格重建需原偵測、標註與設定。涉及模型決策另需相同回答和時間紀錄
-N6-S3,歧義觸發,"28段，5,450可見格。特定子集見結果",OSNet 召回率 75.28%，合併 77.84%，B1 75.34%，差值區間涵蓋零,docs/evaluation/TRACKER_N6_S3_MATRIX_20261205.md,5-7,report/tracker/data/n6-s3-matrix/matrix.json,可核對現有表，重評條件待補,逐格重建需原偵測、標註與設定。涉及模型決策另需相同回答和時間紀錄
+N6-S3,歧義觸發,"28段，5,450可見格。特定子集見結果",OSNet 召回率 75.28%，合併 77.84%，Baseline 75.34%，差值區間涵蓋零,docs/evaluation/TRACKER_N6_S3_MATRIX_20261205.md,5-7,report/tracker/data/n6-s3-matrix/matrix.json,可核對現有表，重評條件待補,逐格重建需原偵測、標註與設定。涉及模型決策另需相同回答和時間紀錄
 失聯分解,跨鏡頭可見性,"28段，5,450可見格。特定子集見結果",至少兩鏡頭可見 72.2%，至少兩鏡頭偵測 69.9%,docs/evaluation/TRACKER_LOST_DECOMP_MULTICAM_20261201.md,20-21,report/tracker/data/lost-decomposition/summary.json,可核對現有表，重評條件待補,逐格重建需原偵測、標註與設定。涉及模型決策另需相同回答和時間紀錄
 P2,延續判斷,"28段，5,450可見格。特定子集見結果",oracle-full 召回率 75.72%→77.16%，SAME_DIRECTION,docs/evaluation/TRACKER_P2_CONTINUATION_20261201.md,297-306,report/tracker/data/p2/entry_b.json,可核對現有表，重評條件待補,逐格重建需原偵測、標註與設定。涉及模型決策另需相同回答和時間紀錄
 A–E,消融,"28段，5,450可見格。特定子集見結果",加入外觀比對 42.20%→66.28%，再加模型 68.11%,docs/evaluation/TRACKER_ABLATION_AE_20261205.md,4-5,report/tracker/data/ablation-ae/summary.json,可核對現有表，重評條件待補,逐格重建需原偵測、標註與設定。涉及模型決策另需相同回答和時間紀錄
@@ -40,7 +40,7 @@ DT,軟先驗,"28段，5,450可見格。特定子集見結果",召回率 N1 42.20
 軌跡,保留詢問及傳播,"28段，5,450可見格。特定子集見結果",τ=.5 失聯 289.4→207.8 秒，召回率 74.39%,docs/evaluation/TRACKER_TRACKLET_PROTOTYPE_20261205.md,12-15,report/tracker/data/tracklet-prototype/summary.json,可核對現有表，重評條件待補,逐格重建需原偵測、標註與設定。涉及模型決策另需相同回答和時間紀錄
 LOFO,留一家族,"28段，5,450可見格。特定子集見結果",16 折召回率 77.80%，錯誤 177.4 秒,docs/evaluation/TRACKER_ROBUSTNESS_LOFO_20261205.md,7-8,report/tracker/data/robustness-lofo/summary.json,可核對現有表，重評條件待補,逐格重建需原偵測、標註與設定。涉及模型決策另需相同回答和時間紀錄
 低延遲,視覺語言模型,特定設計見結果,160 對，延遲中位數 7.11→2.05 秒，作答率 85.62%→58.13%,docs/evaluation/TRACKER_PROPB_LOWLAT_VLM_20261205.md,7-8,report/tracker/data/propb-lowlat-vlm/summary.json,可核對現有表，重評條件待補,逐格重建需原偵測、標註與設定。涉及模型決策另需相同回答和時間紀錄
-覆蓋,排除首次鎖定前,"28段，5,450可見格。特定子集見結果","排除 246/5,450，B1 召回率 4,106/5,204＝78.90%，分母改變",docs/operations/TRACKER_COVERAGE_CEILING_20261205.md,14-19,report/tracker/data/coverage-ceiling/summary.json,可核對現有表，重評條件待補,逐格重建需原偵測、標註與設定。涉及模型決策另需相同回答和時間紀錄
+覆蓋,排除首次鎖定前,"28段，5,450可見格。特定子集見結果","排除 246/5,450，Baseline 召回率 4,106/5,204＝78.90%，分母改變",docs/operations/TRACKER_COVERAGE_CEILING_20261205.md,14-19,report/tracker/data/coverage-ceiling/summary.json,可核對現有表，重評條件待補,逐格重建需原偵測、標註與設定。涉及模型決策另需相同回答和時間紀錄
 決策診斷,失敗子集,"28段，5,450可見格。特定子集見結果",917 格中失聯 480、錯鏡 308、錯人 129,docs/operations/TRACKER_DECISION_DIAGNOSIS_989.md,5-14,report/tracker/data/decision-diagnosis-989/summary.json,可核對現有表，重評條件待補,逐格重建需原偵測、標註與設定。涉及模型決策另需相同回答和時間紀錄
 顯示,保守補顯,"28段，5,450可見格。特定子集見結果",22 格中 11 正確、3 錯鏡、8 誤報，增加 0.20 百分點，未達 0.50,docs/operations/TRACKER_CONSERVATIVE_DISPLAY_969_RESULTS.md,9-18,report/tracker/data/conservative-display-969/summary.json,可核對現有表，重評條件待補,逐格重建需原偵測、標註與設定。涉及模型決策另需相同回答和時間紀錄
 交互作用,模型與 DT,"28段，5,450可見格。特定子集見結果","固定排程中 867/1,375 對在段內到達，τ=.2 五項交互作用區間皆含零",docs/operations/TRACKER_AGENT_DT_FACTORIAL_20261205.md,30-73,report/tracker/data/agent-dt-factorial/summary.json,可核對現有表，重評條件待補,逐格重建需原偵測、標註與設定。涉及模型決策另需相同回答和時間紀錄
@@ -68,4 +68,4 @@ Q3,早期候選題,8 題,此版本正式 0 列，無準確率,docs/evaluation/Q3
 Q5,早期正式腳本評分,決策窗 v1,此版本記為 NOT_RUN，三秒事件窗另列,docs/evaluation/Q5_SWITCH_EVAL_V1.md,3-10,docs/evaluation/Q5_DECISION_WINDOW_D79.md,無正式結果,需相符腳本與控制器輸出
 M1,發問排程,設計草案,排程升級尚未找到獨立正式結果，軌跡試驗另列,docs/agents/TRACKER_REDESIGN_AND_LIVE_AUDIT_20261205.md,4-14,docs/agents/TRACKER_REDESIGN_AND_LIVE_AUDIT_20261205.md,規劃,需確認版本、參數及正式結果
 混合回放,Proposal B,160 對替換，其他延遲縮放,τ=.2 召回率 76.72%，鎖定錯誤率 10.29%,docs/evaluation/Q1Q5_MODEL_AND_ACCEPTANCE_EVIDENCE_20261205.md,41,report/data/cross_model_tracking.csv,已隨附 20 份彙整輸入,混合時序與實測時序分開
-B1,規則參照,28 段，16 家族,"召回率 4,106/5,450，鎖定錯誤率 1,237/7,058，誤報率 586/1,608",report/data/cross_model_tracking.csv,2,report/data/cross_model_tracking.csv,可核對現有表，重評條件待補,逐格重建需凍結包及同版標註
+Baseline,規則參照,28 段，16 家族,"召回率 4,106/5,450，鎖定錯誤率 1,237/7,058，誤報率 586/1,608",report/data/cross_model_tracking.csv,2,report/data/cross_model_tracking.csv,可核對現有表，重評條件待補,逐格重建需凍結包及同版標註

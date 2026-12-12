@@ -58,7 +58,7 @@ test('normal-mode decision log: steps appear as time passes and disappear when t
 test('log text: SWITCH with MATCH_STRONG at 4.25 s, B shown at 5.15 s; no rationale or raw JSON',()=>{
   const rows=stepRows(decisions,q2,us(6)),sw=rows.find(r=>r.id==='d6'),shown=rows.find(r=>r.id==='d7');
   assert.match(sw.text,/SWITCH/);assert.match(sw.text,/MATCH_STRONG/);assert.equal(sw.source_time_us,us(4.25));assert.match(shown.text,/B/);
-  assert.equal(sw.badge,'ⓡ 規則');
+  assert.equal(sw.badge,'ⓡ Baseline');
   const leaky=stepRows([dec(0,0,null,'PLAYING',{submitted:{rationale:'secret reasoning'}})],q2,0);
   assert.doesNotMatch(JSON.stringify(leaky),/secret reasoning|submitted|tool_calls/);
 });

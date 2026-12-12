@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import Patch  # noqa: E402
 
 ARMS = (
-    ("B1", "B1"),
+    ("B1", "Baseline"),
     ("N3-L", "N3-L   τ = 0.5"),
     ("929/N3-L-tau0.2", "N3-L   τ = 0.2"),
     ("929/N3-L+DT_softprior-tau0.2", "N3-L + DT   τ = 0.2"),
@@ -128,7 +128,7 @@ def plot(report, prefix):
     fig.text(
         0.055,
         0.06,
-        "B1 bound retains its recorded position-only successes. N3 bounds retain the frozen seed "
+        "Baseline bound retains its recorded position-only successes. N3 bounds retain the frozen seed "
         "and camera-selection policy.",
         fontsize=9,
         color="#465D72",
@@ -136,7 +136,7 @@ def plot(report, prefix):
     fig.text(
         0.055,
         0.035,
-        "Colored error layers have a matching raw box (B1) or observation member (N3). "
+        "Colored error layers have a matching raw box (Baseline) or observation member (N3). "
         "Blind intervals are excluded.",
         fontsize=9,
         color="#465D72",

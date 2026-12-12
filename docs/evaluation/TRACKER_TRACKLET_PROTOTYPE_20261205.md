@@ -22,7 +22,7 @@
 - 單元測試：`tests/evaluation/test_tracker_tracklet_prototype.py`（#932 現行修訂版 SHA-256 `a8e7005746512a4bbd86f4e786252d0b38625eff62566d98a22ed405bbeb6072`，涵蓋 tracklet 連續性與斷裂條件、查詢去重計數與衰減公式、超過 25 ticks 長 tracklet 之歷史一次政策與可選過期回歸、重播／`_accept` 重跑對診斷呼叫計數之影響、低分框禁止 birth、中性設定基準護欄 bit-identical 驗證、推論端 GT 隔離靜態稽核、以及全組決定性；Codex 已執行 focused pytest `9 passed` 且 `git diff --check` 通過）。
 - 門檻驗證結果（歷史凍結 v1.0 執行紀錄詳見 `report/tracker/data/tracklet-prototype/summary.json`，精確來源為歷史 PR head commit `0a0e63d236c3d5e3d9e3da12b6faa0f7dde4d3cf`）：
   - `G0a`：E8 pack 2,872 檔 SHA-256 驗證通過（`e55638ad…`）。
-  - `G0c`：B1 凍結總計精確一致（`follow_rate=0.7534`, `wrong_person_s=130.2`, `false_lock_s=117.2`, `lost_s=138.4`）。
+  - `G0c`：Baseline 凍結總計精確一致（`follow_rate=0.7534`, `wrong_person_s=130.2`, `false_lock_s=117.2`, `lost_s=138.4`）。
   - **凍結 N3-L（`tau=0.5`）重現**：`follow_rate=0.6811`（3,712 / 5,450 ticks）、`wrong_person_s=58.2 s`（291 ticks）、`blind_fl_s=40.6 s`（203 ticks）、`wrong_plus_blind_fl_s=98.8 s`、`lost_s=289.4 s`（1,447 ticks）、`query_count=1375`（另 `TOO_SMALL=51`），全數精確一致。
   - **決定性檢查**：`tracklet_dedup_tau0.5` 與 `bytetrack_0.35_tau0.5` 重跑輸出位元組完全一致（`true`）。
   - **中性設定基準護欄（#932 審查修訂新增）**：現行 `tracker_tracklet_prototype.py` 與單元測試已新增 `check_neutral_baseline_guards`（驗證 `mode='none'`、`mode='dedup'` 搭配 `max_age_ticks=0, dedup_expiry_ticks=0`、以及 `ByteTrackN3LTracker` 在 `mode='bytetrack'`／`mode='drop'` 搭配 `low_thresh=0.0` 時與凍結 N3-L 位元組完全一致），以防止複製邏輯漂移被誤判為實驗效應。該護欄與 #932 回歸測試已通過 Codex focused pytest（`9 passed`，`git diff --check` 通過）；本次修訂未執行 28 段完整研究重跑，故凍結 `summary.json` 維持歷史 v1.0 原貌（不包含 #932 新版程式輸出）。

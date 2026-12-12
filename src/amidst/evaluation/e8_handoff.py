@@ -1,7 +1,7 @@
-"""E8 Part 2: closed loop, B1 tracks and the model decides only at hand-off triggers (#780; design E8_DESIGN_V1.md §3). INFERENCE SIDE.
+"""E8 Part 2: closed loop, Baseline tracks and the model decides only at hand-off triggers (#780; design E8_DESIGN_V1.md §3). INFERENCE SIDE.
 
 The replay loop is ``e3_f4_run.replay`` itself (same CONFIG, same b-log rows); the E8 decider is injected through its
-``make_decider`` hook for one call (``run_case``), so B1's tracking path is not re-implemented. The decider sits on
+``make_decider`` hook for one call (``run_case``), so Baseline's tracking path is not re-implemented. The decider sits on
 ``live_mode.server.State._infer_tracking``'s ``decider.step`` hook, like ``ServiceLiveDecider``.
 
 Triggers (§3.2, first that holds, ACQUIRE first, global minimum gap 1.0 s, nothing while a MEASURED answer is in flight):
@@ -33,7 +33,7 @@ BOX_RADIUS_M = 1.5   # = e3_f4_run.CONFIG['box_radius_m'] (display rule)
 
 
 def b1_display(tracking: dict, out: dict) -> dict | None:
-    """What B1 shows at this tick (the e3_f4_run.replay box rule) -> (camera, D id)."""
+    """What Baseline shows at this tick (the e3_f4_run.replay box rule) -> (camera, D id)."""
     active, est = tracking.get('active_cam'), tracking.get('est_xy')
     if tracking.get('state') != 'TRACKING' or tracking.get('lost_ticks') or not active or est is None:
         return None
@@ -204,7 +204,7 @@ def _inject(F, decider):
 
 
 def run_case(rows: list[dict], cameras: list[str], catalog, graph: dict, scene: dict, decider: E8HandoffDecider | None = None) -> dict[str, Any]:
-    """B1 alone (decider None; reproduction gate V2) or B1 + an E8 decider. Returns e3_f4_run.replay rows + the decider log."""
+    """Baseline alone (decider None; reproduction gate V2) or Baseline + an E8 decider. Returns e3_f4_run.replay rows + the decider log."""
     import e3_f4_run as F   # scripts/evaluation on sys.path
     case = case_from_ticks(rows, cameras)
     if decider is None:
@@ -212,13 +212,13 @@ def run_case(rows: list[dict], cameras: list[str], catalog, graph: dict, scene: 
         return {'rows': out_rows, 'log': []}
     with _inject(F, decider):
         out_rows, _, dec = F.replay(case, 'A_E8', catalog, graph, scene)
-    for r in out_rows:   # the model gives no camera ranking: keep B1's (H4 input), not the empty A-arm hint
+    for r in out_rows:   # the model gives no camera ranking: keep Baseline's (H4 input), not the empty A-arm hint
         r['ranking'] = F.rank_b1(graph, r['tracking']['active_cam'], cameras)
     return {'rows': out_rows, 'log': decider.log, 'decider': dec}
 
 
 def b1_reproduced(rows: list[dict], frozen_rows: list[dict]) -> dict:
-    """V2: every rows[].tracking equal to the frozen B1 b-log."""
+    """V2: every rows[].tracking equal to the frozen Baseline b-log."""
     a = [r['tracking'] for r in rows]
     b = [r['tracking'] for r in frozen_rows]
     first = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), None)

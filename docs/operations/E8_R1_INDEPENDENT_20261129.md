@@ -10,7 +10,7 @@
 
 | 組別 | 多數決 D422 → 重算 | Δ | 平均 D422 → 重算 | Δ |
 | --- | ---: | ---: | ---: | ---: |
-| `B1@L0c` | 46.6% → 45.7% | -0.9 | 46.6% → 45.7% | -0.9 |
+| `Baseline@L0c` | 46.6% → 45.7% | -0.9 | 46.6% → 45.7% | -0.9 |
 | `FIRST_RED@L1` | 39.7% → 37.9% | -1.7 | 44.0% → 42.2% | -1.7 |
 | `FIRST@L0c` | 31.0% → 29.3% | -1.7 | 37.9% → 36.2% | -1.7 |
 | `NEAREST_RED@L2` | 48.3% → 47.4% | -0.9 | 48.3% → 47.4% | -0.9 |
@@ -46,19 +46,19 @@
 
 | 組別 | 錯鏡 | 同鏡錯人 | 總錯人 | 失聯 | 盲區誤鎖 |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| `B1` | 84.4 | 45.8 | 130.2 | 138.4 | 117.2 |
-| `B1+FIRST_RED` | 241.6 | 79.0 | 320.6 | 75.4 | 193.4 |
-| `B1+NEAREST_RED` | 115.0 | 84.6 | 199.6 | 76.8 | 192.2 |
-| `B1+laya_text@L2` | 305.8 | 76.8 | 382.6 | 83.6 | 194.0 |
-| `B1+laya_typed@L2` | 312.4 | 118.6 | 431.0 | 71.4 | 199.0 |
-| `B1+laya_typed@L2+MEASURED` | 294.0 | 126.2 | 420.2 | 79.6 | 191.8 |
-| `B1+qwen3b@L2` | 77.6 | 34.0 | 111.6 | 365.8 | 86.4 |
-| `B1+qwen7b@L3` | 259.2 | 107.2 | 366.4 | 71.6 | 196.6 |
+| `Baseline` | 84.4 | 45.8 | 130.2 | 138.4 | 117.2 |
+| `Baseline+FIRST_RED` | 241.6 | 79.0 | 320.6 | 75.4 | 193.4 |
+| `Baseline+NEAREST_RED` | 115.0 | 84.6 | 199.6 | 76.8 | 192.2 |
+| `Baseline+laya_text@L2` | 305.8 | 76.8 | 382.6 | 83.6 | 194.0 |
+| `Baseline+laya_typed@L2` | 312.4 | 118.6 | 431.0 | 71.4 | 199.0 |
+| `Baseline+laya_typed@L2+MEASURED` | 294.0 | 126.2 | 420.2 | 79.6 | 191.8 |
+| `Baseline+qwen3b@L2` | 77.6 | 34.0 | 111.6 | 365.8 | 86.4 |
+| `Baseline+qwen7b@L3` | 259.2 | 107.2 | 366.4 | 71.6 | 196.6 |
 
 ## 來源與重跑
 
 - r1 匯出 MANIFEST `fc0045b54d7cde96884588328119edd73cab1c0b9815d39191696c0a9bc239cb`，75 個清單成員全部核對（含 Colab checkpoints）；ZIP 2,432,793 bytes，`e50bc66469078ffe5b669eba626aba58ebdb393bd8df357d452e85f541ace0ed`。保留原匯出，重新做 GPU 推論未必逐位相同。
-- `local/evidence/e8-pack-20261128/` 中的 `pack/requests/e8_part1.jsonl` 為 2,436 請求，SHA-256 `356197a5f0938e0169c7edfe63cc43653f86ea0f7ba2377be62bf2b37a795f45`。`pack/scoring_only/answer_table.json` `8d96f6434b0aee251df559357e440cf0079fdd08040a35eedbec598737e70004`。另驗 `mac_index.json`、cases 與 28 份凍結 B1 檔。28 份 GT 逐檔比對 corpus／manifest，案號排序清單 SHA-256 `bea9a8fe84d8b3ce30c08f1e339ce9e29f53e78b4f068b431a229d2eefb06f8f`。GT 僅供本機評分。
+- `local/evidence/e8-pack-20261128/` 中的 `pack/requests/e8_part1.jsonl` 為 2,436 請求，SHA-256 `356197a5f0938e0169c7edfe63cc43653f86ea0f7ba2377be62bf2b37a795f45`。`pack/scoring_only/answer_table.json` `8d96f6434b0aee251df559357e440cf0079fdd08040a35eedbec598737e70004`。另驗 `mac_index.json`、cases 與 28 份凍結 Baseline 檔。28 份 GT 逐檔比對 corpus／manifest，案號排序清單 SHA-256 `bea9a8fe84d8b3ce30c08f1e339ce9e29f53e78b4f068b431a229d2eefb06f8f`。GT 僅供本機評分。
 - D422 參考 JSON `local/evidence/e8-run-20261128-r1-codex/score/E8_RESULTS_20261128.json`，191,187 bytes，SHA-256 `5111298bd48c33cc67f88810fc86fb4b84176c549f602eab523a359e9716f55e`。獨立程式完成分數後才讀此檔比較。閉迴路從既有結果列用凍結 `e3_scoring.py` 判類（`acacce396f27e0d7c8bf03d527b22272f2622376ed4a43ae6db0842353f87d08`）。未啟動推論或 #785 評分器，USD 0。
 - 結果 LOCAL `local/evidence/d422-e8-r1-independent-20261129/` 兩個相同的 JSON，各 19,478 bytes，SHA-256 `8e4e711edac64c1b0db25ab347f2297768aad7219806f7bab3bcd5cd218fb8ab`。兩次獨立重算逐 bytes 相同。
 

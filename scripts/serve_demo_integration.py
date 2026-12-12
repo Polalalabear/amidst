@@ -287,8 +287,8 @@ class Demo(P1):
     def track_decider(self, key, run):
         """One ServiceTrackDecider per run (its answer cache makes replays free). None + reason when the Agent cannot run."""
         from amidst.q1q5.openai_gateway import agent_status
-        from amidst.q1q5.service_agent_q5 import ServiceAgentFactory
-        from amidst.q1q5.service_agent_track import ServiceTrackDecider
+        from amidst.q1q5.agents.camera_handoff import ServiceAgentFactory
+        from amidst.q1q5.agents.person_tracking import ServiceTrackDecider
         factory = run.agent_factory
         if not isinstance(factory, ServiceAgentFactory):
             return None, 'AGENT_NOT_CONFIGURED'
@@ -304,7 +304,7 @@ class Demo(P1):
     def agent_service(self, graphs, agent_scenes):
         """F3 (#657): per-run agent_service inputs. scene_context from the pinned r004 graphs + the run's catalog + D346 walls; frames from
         the server's pinned RGB table. A run without a catalog gets no scene_context (requests say SCENE_CONTEXT_INCOMPLETE)."""
-        from amidst.q1q5.service_agent_q5 import pinned_frame_reader, r004_scene_context
+        from amidst.q1q5.agents.camera_handoff import pinned_frame_reader, r004_scene_context
 
         def service(run):
             key = (run.catalog['scene_id'], run.catalog['run_id'])

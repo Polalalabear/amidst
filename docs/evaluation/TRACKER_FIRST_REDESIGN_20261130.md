@@ -1,7 +1,7 @@
 # 從零設計：追蹤器為主、Agent 為證據（2026-11-30）
 
 - Issue [#845](https://github.com/Polalalabear/amidst/issues/845)。§1–§6 是設計與假設；§7 是第 0 階段（D451）的預先登記，§8 是結果。沒有推論、沒有渲染、沒有付費。
-- 狀態：**第 0 階段已算完（§8）；[PR #846](https://github.com/Polalalabear/amidst/pull/846) 已合併 `b98434e6`，協調者（Opus）裁定 APPROVE**。本文不改變 D416／E8 的決定：Demo 仍以規則 B1 為預設。
+- 狀態：**第 0 階段已算完（§8）；[PR #846](https://github.com/Polalalabear/amidst/pull/846) 已合併 `b98434e6`，協調者（Opus）裁定 APPROVE**。本文不改變 D416／E8 的決定：Demo 仍以規則 Baseline 為預設。
 - 設計方向已由核心文件 [`TRACKING_ARCHITECTURE.md`](../specs/TRACKING_ARCHITECTURE.md) 承接（[PR #851](https://github.com/Polalalabear/amidst/pull/851) `02433ea1`）；§8 結果對設計的影響見該文件 §12。§1–§6 是當時的設計記錄，§7、§8 是預先登記與結果的原始紀錄。
 - 身分一律 `UNCONFIRMED`；圖上連通只是宣告，實體可通行是 `UNKNOWN`；GT 只在評分端。
 
@@ -10,10 +10,10 @@
 | 對象 | 主要問題 | 證據 |
 |---|---|---|
 | laya（本機） | **選錯**，延遲不是原因 | E7 用實測延遲與固定 40 ms 重播數字相同；E8 r1 實測延遲 p50 41 ms、p95 44 ms，錯人秒 420.2 vs 零延遲 431.0 s。多出的錯人秒 76–86% 是**整台鏡頭選錯**（E7 §1；E8 r1 75.8%）。 |
-| API Agent（GPT，E7 AOL） | **延遲** | 約 4.8 s 後才到；186 次呼叫 98 次 `EXPIRED` 沒有套用；失聯 510.6 s，跟對率 0.248。錯人秒接近 B1 是因為大部分時間沒有顯示。 |
+| API Agent（GPT，E7 AOL） | **延遲** | 約 4.8 s 後才到；186 次呼叫 98 次 `EXPIRED` 沒有套用；失聯 510.6 s，跟對率 0.248。錯人秒接近 Baseline 是因為大部分時間沒有顯示。 |
 | Qwen 3B | **過度棄答** | 634 次介入中 520 次 `NOT_VISIBLE`；錯人少 18.6 s，失聯多 227.4 s。 |
 | Qwen 7B | **選錯**；延遲影響 `UNKNOWN` | 錯人 366.4 s，其中錯鏡 259.2 s；推論 p50 約 1.06 s，實測延遲閉迴路沒跑。 |
-| 規則 B1 | 基準 | 跟對率 75.34%，錯人 130.2 s（E8 r1，28 段）。 |
+| 規則 Baseline | 基準 | 跟對率 75.34%，錯人 130.2 s（E8 r1，28 段）。 |
 
 來源：[E7_LAYA_ANALYSIS_20261128.md](E7_LAYA_ANALYSIS_20261128.md)、[E8_COLAB_R1_ANALYSIS_20261128.md](../operations/E8_COLAB_R1_ANALYSIS_20261128.md)、[AGENT_VS_RULE_HYPOTHESES_20261120.md](AGENT_VS_RULE_HYPOTHESES_20261120.md)。
 
@@ -74,7 +74,7 @@
 
 | 編號 | 假設 | 用現有資產怎麼驗 | 成本 |
 |---|---|---|---|
-| N1 | 多假設地面追蹤器（不接 Agent）不比 B1 差，錯鏡秒更少。 | 同 28 段閉迴路，同評分器 `e3_scoring.py`。 | 實作為主，0 付費 |
+| N1 | 多假設地面追蹤器（不接 Agent）不比 Baseline 差，錯鏡秒更少。 | 同 28 段閉迴路，同評分器 `e3_scoring.py`。 | 實作為主，0 付費 |
 | N2 | 換鏡要證據累積到門檻，錯鏡秒明顯下降，正確接手延遲只增加少量（例如 < 1 s）。 | 與 E8 C 組同一問題，直接比較。 | 0 付費 |
 | N3 | Agent 答案當證據並回溯使用時，延遲 5 s 的 Agent 仍有正增益，沒有 `EXPIRED`。 | GPT 記錄答案用實測延遲重播。 | 重用記錄答案 |
 | N4 | Agent 的增益上限：給追蹤器 oracle 答案，錯人秒最多降多少。 | 用 GT 合成 oracle 答案，只在評分端。上限很小就不必再投入模型。 | **最便宜，0 推論、0 付費** |
@@ -100,18 +100,18 @@
 
 ## 7. 第 0 階段預先登記（D451）
 
-本節在計算任何分類或 oracle 數字之前 commit。第 0 階段做 (a) B1 錯誤來源拆解與 (b) N4 的 oracle 增益上限：0 推論、0 付費、不渲染。全部是**探索性**分析（同一批 28 段，沒有多重比較校正，不改任何既有判定）。寫本節前讀過程式、圖設定與輸入檔格式，沒有算過任何分類或 oracle 結果。
+本節在計算任何分類或 oracle 數字之前 commit。第 0 階段做 (a) Baseline 錯誤來源拆解與 (b) N4 的 oracle 增益上限：0 推論、0 付費、不渲染。全部是**探索性**分析（同一批 28 段，沒有多重比較校正，不改任何既有判定）。寫本節前讀過程式、圖設定與輸入檔格式，沒有算過任何分類或 oracle 結果。
 
 ### 7.1 資料與閘門
 
 | 項目 | 來源 |
 | --- | --- |
 | 案例 | E8 r1 的 28 段（E3 16＋E6 12），116 決策點 |
-| B1 逐 tick 記錄 | `local/evidence/e8-pack-20261128/pack/part2/b1_frozen/<case>.json`（凍結 B1 b-log） |
+| Baseline 逐 tick 記錄 | `local/evidence/e8-pack-20261128/pack/part2/b1_frozen/<case>.json`（凍結 Baseline b-log） |
 | 偵測與候選（oracle 重播用） | 同 pack 的 `part2/ticks/<case>.jsonl`、`part2/cameras.catalog.json`、`part2/scene/*.json` |
 | 決策點與分層 | `local/evidence/e8-pack-20261128/mac_index.json`（SHA-256 `403718ac45cb4f3b804cae79aa6cbd0eb195c1ad5e69a679b0f05d4178548e7a`） |
 | pack MANIFEST | SHA-256 `e55638ad11b84d0e38d05939539a43a13884405e567efa678b922b3793b983be` |
-| B1 搜尋圖 | `configs/q1q5/graphs/r004/camera_graph_v3.json`（`9896be11…`，與凍結 b-log 的 `graph_sha256` 相同） |
+| Baseline 搜尋圖 | `configs/q1q5/graphs/r004/camera_graph_v3.json`（`9896be11…`，與凍結 b-log 的 `graph_sha256` 相同） |
 | 分類用的圖 | `camera_graph_v3_1.json`（`e250413a…`） |
 | 評分器 | `src/amidst/evaluation/e3_scoring.py`（`acacce39…`），primary 準則 |
 | GT | `<root>/gt-boxes/<case>.a-log.json`，只由 `scripts/evaluation/tracker_stage0.py` 讀取；`src/` 不新增任何讀 GT 的路徑 |
@@ -121,8 +121,8 @@
 **閘門**（任一不過就停，不出結果）：
 
 - G0a：pack 檔案雜湊與 `MANIFEST.sha256` 一致。
-- G0b：用 pack 輸入重播純 B1（`e8_handoff.run_case`，decider 為空），28 段每列 `tracking` 與凍結 b-log 相同。
-- G0c：用本次 GT 評分的 B1 加總等於 E8 r1 表：跟對率 0.7534、錯人 130.2 s、錯鏡 84.4 s、失聯 138.4 s、盲區誤鎖 117.2 s、決策點 62/116。
+- G0b：用 pack 輸入重播純 Baseline（`e8_handoff.run_case`，decider 為空），28 段每列 `tracking` 與凍結 b-log 相同。
+- G0c：用本次 GT 評分的 Baseline 加總等於 E8 r1 表：跟對率 0.7534、錯人 130.2 s、錯鏡 84.4 s、失聯 138.4 s、盲區誤鎖 117.2 s、決策點 62/116。
 
 ### 7.2 共同定義
 
@@ -132,14 +132,14 @@
 
 ### 7.3 (a) 錯鏡（`WRONG_CAMERA`）
 
-單位是**段**：同一案例內連續、類別為 `WRONG_CAMERA` 且顯示同一台鏡頭 Cw 的 tick；段內每個 tick 用段的類別。**錨點** = 段開始前最後一個 `CORRECT` tick（鏡頭 C0、位置 p0、時間 t0）；**進入點** = 段第一個 tick（Cw、p1、t1）。位置用 B1 自己的 `est_xy`。依序取第一個符合：
+單位是**段**：同一案例內連續、類別為 `WRONG_CAMERA` 且顯示同一台鏡頭 Cw 的 tick；段內每個 tick 用段的類別。**錨點** = 段開始前最後一個 `CORRECT` tick（鏡頭 C0、位置 p0、時間 t0）；**進入點** = 段第一個 tick（Cw、p1、t1）。位置用 Baseline 自己的 `est_xy`。依序取第一個符合：
 
 | 類別 | 判定 |
 | --- | --- |
 | `NO_ANCHOR` | 段之前沒有 `CORRECT` tick |
 | `GRAPH_UNREACHABLE`（連通圖上不可達） | C0 ≠ Cw 且圖上沒有無向路徑。圖 = `camera_graph_v3_1` 的 transitions（視為無向）＋ scene context 中含 `CAM_ENTRY` 且 `overlap_iou ≥ 0.05` 的重疊邊（`CAM_ENTRY` 依 D74 不在圖內） |
 | `TOO_FAST`（可達但速度不可能） | `max(0, ‖p1 − p0‖ − 1.5 m) / (t1 − t0) > 2.5 m/s` |
-| `POSSIBLE`（可達且可能，真正的歧義） | 其餘，含 C0 = Cw（目標離開而 B1 留在原鏡頭） |
+| `POSSIBLE`（可達且可能，真正的歧義） | 其餘，含 C0 = Cw（目標離開而 Baseline 留在原鏡頭） |
 
 - 通行時間先驗：圖檔沒有任何通行時間（`nominal_path_length_m` 全是 null），所以用**直線距離下限**除以最高速度。2.5 m/s 是模擬器的跑速（`frontend/live-mode/src/sim.mjs:3` `RUN`）；1.5 m 是系統既有的同一人／投影容差（`BOX_RADIUS_M`、`MERGE_M`）。直線距離不超過實際步行距離，所以 `TOO_FAST` 偏保守。
 - 事先聲明：讀圖後可知上述圖包含全部 8 台鏡頭且連通，`GRAPH_UNREACHABLE` 在結構上應為 0；類別仍保留以對應任務定義。
@@ -150,9 +150,9 @@
 
 同鏡頭錯人逐 tick 依框下的人分為互斥四類：`SAME_COLOR_A`（T↔A）、`SAME_COLOR_B`（T↔B）、`OTHER_C`、`NONE`。同色混淆 = A＋B。
 
-盲區誤鎖（目標在所有鏡頭都不可見而 B1 仍顯示）逐 tick 記兩個軸，組合互斥：
+盲區誤鎖（目標在所有鏡頭都不可見而 Baseline 仍顯示）逐 tick 記兩個軸，組合互斥：
 
-- **鎖到誰**（依序）：框下的人（A／B／C）；否則 B1 `est_xy` 距目標真實位置 ≤ 1.5 m → `TARGET_NEAR`（目標部分遮擋、低於 GT 可見門檻）；否則 `NONE`。
+- **鎖到誰**（依序）：框下的人（A／B／C）；否則 Baseline `est_xy` 距目標真實位置 ≤ 1.5 m → `TARGET_NEAR`（目標部分遮擋、低於 GT 可見門檻）；否則 `NONE`。
 - **怎麼開始**（以連續 `FALSE_LOCK` 段的前一個 tick 判定）：`CARRIED`（前一 tick 為 `CORRECT`）、`AFTER_GAP`（前一 tick 沒有顯示）、`FROM_WRONG`（前一 tick 是其他錯誤或顯示類別）、`AT_START`（案例第一個 tick）。
 
 ### 7.5 (b) N4 oracle
@@ -160,7 +160,7 @@
 - **接口**：`E8HandoffDecider`（`src/amidst/evaluation/e8_handoff.py`），`ZERO_LATENCY`，請求等級 L2；閉迴路用 `e8_handoff.run_case` 重播凍結偵測。套用方式與現行 Agent 完全相同（`_apply`：`SELECT` 把追蹤器重設到選項地面點；`NOT_VISIBLE` 設為 LOST 並 1 s 不顯示；`KEEP` 不動）。
 - **觸發時點** = 程式中實際詢問 Agent 的條件（`e8_handoff.py:75-90`）：取得目標之後，兩次詢問至少隔 5 tick；`LOST`（`lost_ticks ≥ 2`，持續失聯每 5 tick）、`SWITCH`（本 tick 有 `SWITCH`／`REACQUIRE` 事件）、`AMBIGUOUS`（TRACKING、`lost_ticks = 0`、T−1 估計 4 m 內 ≥ 2 個紅色候選且其中兩個相距 ≥ 1.5 m，至多每 10 tick）。
 - **正確候選**：選項的代表框（實際會顯示的框）在目標可見的鏡頭上對目標 `judge_box` primary 命中；多個取 IoU 最大，同值取選項順序在前者。
-- **回答規則**（依序）：① 目標在所有鏡頭不可見 → `NOT_VISIBLE`；② B1 當下顯示依評分器為 `CORRECT` → `KEEP`；③ 允許集合內有正確候選 → `SELECT`；④ B1 當下有顯示但不正確 → `NOT_VISIBLE`（沒有可指的正確候選，不讓錯的框繼續）；⑤ 其他 → `KEEP`。
+- **回答規則**（依序）：① 目標在所有鏡頭不可見 → `NOT_VISIBLE`；② Baseline 當下顯示依評分器為 `CORRECT` → `KEEP`；③ 允許集合內有正確候選 → `SELECT`；④ Baseline 當下有顯示但不正確 → `NOT_VISIBLE`（沒有可指的正確候選，不讓錯的框繼續）；⑤ 其他 → `KEEP`。
 - **完美 oracle**：允許集合 = 全部選項。**受限 oracle（前兩名）**：允許集合 = 含紅色的選項中距 T−1 估計最近的兩個（距離缺值時依偵測分數由高到低排在後面）；規則其餘相同。
 - 敏感度：兩種 oracle 各再跑一次只用 `AMBIGUOUS` 觸發。
 - 指標：跟對率（可見 tick 加權）、錯人秒（含錯鏡）、錯鏡秒、失聯秒、盲區誤鎖秒、決策點正確 / 116（`full_track_dp_correct`，分層沿用 E8 評分）、詢問與各答案次數、目標可見但沒有正確候選的詢問次數；逐段與逐家族加總；錯人秒下降比例另附 16 家族 cluster bootstrap 95% 區間（seed 660、2000 次，描述用）。
@@ -168,7 +168,7 @@
 
 ### 7.6 繼續／停止門檻（定稿）
 
-令 r = 1 −（完美 oracle 錯人秒 ÷ B1 錯人秒），主觸發組。
+令 r = 1 −（完美 oracle 錯人秒 ÷ Baseline 錯人秒），主觸發組。
 
 | 判準 | 條件 | 判定 |
 | --- | --- | --- |
@@ -186,7 +186,7 @@
 
 - **事實**：D448 清理刪掉的 E3 16 份 GT 找不回來。原檔含錄製當下的牆鐘 `t_capture` 與 source a-log 雜湊，無法逐位元重建，所以 §7.1 的 E8 釘選清單（`bea9a8fe…`）不可能對上。
 - **決定**：協調者（Opus）2026-11-30 裁定用重建 GT 跑 28 段。日後找回原檔就用釘選檔重跑比對，不阻擋本次。
-- **時間順序**：本附註 commit 之前沒有算任何分類或 oracle 結果。為了判斷能不能重建，先用 scratchpad 裡的重建檔算過 B1 的閘門值（G0c 加總與 F4 逐段，都是已公布的數字）。
+- **時間順序**：本附註 commit 之前沒有算任何分類或 oracle 結果。為了判斷能不能重建，先用 scratchpad 裡的重建檔算過 Baseline 的閘門值（G0c 加總與 F4 逐段，都是已公布的數字）。
 - **方法**：[`scripts/evaluation/e3_gt_rebuild.mjs`](../../scripts/evaluation/e3_gt_rebuild.mjs) 用 repo 的 E3 路線與 `e3_cases/generate.mjs` 在 Node 重放同一套人群模擬，再用 `groundTruthVisible`（三個身體點、靜態牆、不含人遮人）與 `projectBox` 產生可見鏡頭與框。不渲染、不推論、不付費。E6 對照（原檔雜湊、tick 數、在場與可見鏡頭、數值差 ≤ 1e-9）或 E3 目錄值任一不過就不寫檔；整段重播雜湊與來源檔雜湊只記在 `VERIFY.json`，不擋寫檔（審查後更正）。重建檔放 `local/evidence/e3-gt-rebuilt-20261130/`（附 `MANIFEST.json`、`VERIFY.json`、`SHA256SUMS`；雜湊記在 §8），檔內 `provenance.kind = REBUILT_NOT_PINNED_ORIGINAL`。
 
 | 核對 | 結果 |
@@ -194,22 +194,22 @@
 | E6 對照（原檔仍在，且雜湊等於 repo 凍結 pin） | 11/12 段在場、可見鏡頭、座標與框逐值相同，整段重播雜湊也逐位元相同；E6-S06 有 154 個數值只差浮點尾數（最大 5.7e-14），在場與可見鏡頭 0 差異 |
 | E3 凍結目錄（`configs/evaluation/e3_live_cases_v1.json`、`e3_reappearances_v1.json`） | 16 段 1,091 項（時長、決策點與診斷點的目標可見鏡頭、盲區起訖）全部相符 |
 | E3 整段重播雜湊（只有重現案例目錄有；含所有角色的在場、座標、可見鏡頭，**不含框**） | E3-B3、E3-B5 逐位元相同；B4、C3–C6 不同（沒有原檔可定位差異） |
-| G0c | B1 = 0.7534／130.2 s／84.4 s／138.4 s／117.2 s／62（116 點），與 E8 r1 表相同 |
-| 凍結 F4 報告 | E3 16/16 段的 B1 錯人秒、跟對 tick、可見 tick、失聯秒、盲區誤鎖秒相同 |
+| G0c | Baseline = 0.7534／130.2 s／84.4 s／138.4 s／117.2 s／62（116 點），與 E8 r1 表相同 |
+| 凍結 F4 報告 | E3 16/16 段的 Baseline 錯人秒、跟對 tick、可見 tick、失聯秒、盲區誤鎖秒相同 |
 | 來源差異 | E3 前 9 段目錄釘的場景幾何檔雜湊和現行不同；差別只有 commit `a8470a66` 新增的 `must_not_enter_exceptions` 欄位，模擬與可見性用到的 `floors`、`clearance_segments`、`cameras` 沒變。其餘來源檔相符 |
 
-- **新增閘門 G0d**：用重建檔時，E3 16 段 B1 逐段必須與 `local/evidence/f4-658-20261122/report.json`（SHA-256 `90edd70194db3fc9127286a5a8aadb8774588ad42feba11b1bc731049b31825c`）上列五個值相同，否則停。原檔（E6 12 份）仍須等於 repo 凍結 pin；重建檔須列在其資料夾的 `SHA256SUMS`。
+- **新增閘門 G0d**：用重建檔時，E3 16 段 Baseline 逐段必須與 `local/evidence/f4-658-20261122/report.json`（SHA-256 `90edd70194db3fc9127286a5a8aadb8774588ad42feba11b1bc731049b31825c`）上列五個值相同，否則停。原檔（E6 12 份）仍須等於 repo 凍結 pin；重建檔須列在其資料夾的 `SHA256SUMS`。
 - **標示**：結果 JSON 記 `gt_source: rebuilt`、`gt_pinned_to_e8_r1: false`，並逐段列來源。
 - **新增限制**：分類裡「框下的人」用到非目標角色 A／B／C 的位置與框。E3 只有 B3、B5 兩段的位置與可見鏡頭有涵蓋所有角色的逐位元核對；其他 14 段，以及全部 16 段的非目標框，靠同一個決定性產生器與投影程式、E6 對照和目標相關的凍結值間接支持（審查後更正）。
 - §7.2–§7.6 的定義與門檻不變。
 
 ## 8. 第 0 階段結果（2026-11-30，探索性）
 
-數字全部來自 [`report/tracker/data/stage0/`](../../report/tracker/data/stage0/) 的 JSON：`breakdown.json`（§8.1）、`oracle.json`（§8.2）、`wrong_camera_segments.json`（逐段錯鏡）。GT 來源 `rebuilt`（§7.7），`gt_pinned_to_e8_r1: false`。閘門全過：G0a pack 2,872 檔、G0b B1 重播 28/28 逐列相同、G0c B1 加總等於 E8 r1 表、G0d E3 16/16 段等於凍結 F4 報告。同輸入跑兩次，三個 JSON 逐位相同。
+數字全部來自 [`report/tracker/data/stage0/`](../../report/tracker/data/stage0/) 的 JSON：`breakdown.json`（§8.1）、`oracle.json`（§8.2）、`wrong_camera_segments.json`（逐段錯鏡）。GT 來源 `rebuilt`（§7.7），`gt_pinned_to_e8_r1: false`。閘門全過：G0a pack 2,872 檔、G0b Baseline 重播 28/28 逐列相同、G0c Baseline 加總等於 E8 r1 表、G0d E3 16/16 段等於凍結 F4 報告。同輸入跑兩次，三個 JSON 逐位相同。
 
-Codex 審查後加嚴（定義與門檻不變，指標數字與加嚴前相同）：審查者用反例證明，只改非目標框或換一份分類圖，G0a–G0d 仍會全過、判定卻會翻轉。現在兩張圖的雜湊必須等於 §7.1；非 E8 釘選的 GT 只接受審查過的這一組（28 份清單雜湊 `d29f30614cbf9c65d424715fce03ede8d892c3517b0df65bffc505104d1bfb69`，E3 全為重建、E6 全為原檔）；每個 B1 與偵測 tick 必須有且只有一列含目標的 GT；門檻用精確分子分母比較。讀圖、pack 檔案、Mac index、F4 報告與評分器時，驗雜湊和解析用同一份 bytes（G0a 先掃整包，實際使用的檔案再讀一次並重驗）；相機校準解析一次，各組重播共用記憶體裡這份；程式檔雜湊在計算前記錄，寫檔前再核對沒有變動。
+Codex 審查後加嚴（定義與門檻不變，指標數字與加嚴前相同）：審查者用反例證明，只改非目標框或換一份分類圖，G0a–G0d 仍會全過、判定卻會翻轉。現在兩張圖的雜湊必須等於 §7.1；非 E8 釘選的 GT 只接受審查過的這一組（28 份清單雜湊 `d29f30614cbf9c65d424715fce03ede8d892c3517b0df65bffc505104d1bfb69`，E3 全為重建、E6 全為原檔）；每個 Baseline 與偵測 tick 必須有且只有一列含目標的 GT；門檻用精確分子分母比較。讀圖、pack 檔案、Mac index、F4 報告與評分器時，驗雜湊和解析用同一份 bytes（G0a 先掃整包，實際使用的檔案再讀一次並重驗）；相機校準解析一次，各組重播共用記憶體裡這份；程式檔雜湊在計算前記錄，寫檔前再核對沒有變動。
 
-### 8.1 (a) B1 錯在哪
+### 8.1 (a) Baseline 錯在哪
 
 **錯鏡 84.4 s**（57 段；`breakdown.wrong_camera`）
 
@@ -230,7 +230,7 @@ Codex 審查後加嚴（定義與門檻不變，指標數字與加嚴前相同�
 | S3 容差 0 m／3.0 m | 9.5%／2.6% | 否 |
 | S4 以第一段代表整段錯誤 | 25.6% | 否 |
 
-主判定看「從最後一次跟對到進入錯鏡，時間夠不夠走過去」；錨點一舊，幾乎一定夠。S1 看 B1 自己的軌跡，一半的錯鏡秒在途中至少跳過一步超過速度上限（B1 的門控每 0.2 s 允許 4 m）。那些跳躍是換錯人還是地面投影誤差，本次沒有查（`UNKNOWN`）。
+主判定看「從最後一次跟對到進入錯鏡，時間夠不夠走過去」；錨點一舊，幾乎一定夠。S1 看 Baseline 自己的軌跡，一半的錯鏡秒在途中至少跳過一步超過速度上限（Baseline 的門控每 0.2 s 允許 4 m）。那些跳躍是換錯人還是地面投影誤差，本次沒有查（`UNKNOWN`）。
 
 **同鏡頭錯人 45.8 s**（`breakdown.wrong_person`）：A 33.4 s（72.9%）、B 11.4 s（24.9%）、C 0.4 s（0.9%）、沒有人 0.6 s（1.3%）。**同色混淆 97.8%**。
 
@@ -250,7 +250,7 @@ Codex 審查後加嚴（定義與門檻不變，指標數字與加嚴前相同�
 
 | 組別 | 跟對率 | 錯人秒 | 錯鏡秒 | 失聯秒 | 盲區誤鎖秒 | 決策點 / 116 | 錯人秒下降 r（95% 區間） |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| B1 | 75.34% | 130.2 | 84.4 | 138.4 | 117.2 | 62 | — |
+| Baseline | 75.34% | 130.2 | 84.4 | 138.4 | 117.2 | 62 | — |
 | **完美 oracle**（門檻用） | 88.44% | 38.2 | 27.2 | 87.8 | 63.0 | 87 | **70.7%**（62.6–88.0%） |
 | 受限前兩名 | 86.55% | 49.4 | 39.2 | 97.2 | 68.8 | 87 | 62.1%（53.7–88.0%） |
 | 完美，只在 `AMBIGUOUS` 問 | 86.97% | 47.4 | 37.0 | 94.6 | 85.6 | 75 | 63.6%（55.3–78.5%） |
@@ -283,8 +283,8 @@ Codex 審查後加嚴（定義與門檻不變，指標數字與加嚴前相同�
 
 - 探索性：同一批 28 段、16 個場景家族，沒有多重比較校正；門檻與定義在同批資料上使用，不能當泛化證據。
 - E3 的 GT 是重建檔（§7.7），雜湊不是 E8 釘選值；非目標角色的位置只有部分段落有逐位元核對，框沒有。分類 A／B 用到這些值。
-- **N6 的比例不能單獨解讀**：B1 只用判為紅色的候選做關聯（`tracker.py:128-131`）；顯示框是估計位置 1.5 m 內最近的任何偵測框（`e3_f4_run.py:290-295`）。本批同鏡頭錯人 229 tick 中有 224 tick 落在 A／B，另有 C 0.4 s、`NONE` 0.6 s；紅色篩選在其中造成多少，本次沒有隔離。這個數字說明錯在哪些人身上，不能說明更強的外觀特徵分得開 T、A、B（那是 N6 本身要驗的）。
-- `TARGET_NEAR` 只代表 B1 估計在目標真實位置 1.5 m 內、而目標在 GT 上全不可見；可能是遮擋，也可能是目標在所有鏡頭視野外。§7.4 寫的「部分遮擋」超出這個判定能證明的範圍。
+- **N6 的比例不能單獨解讀**：Baseline 只用判為紅色的候選做關聯（`tracker.py:128-131`）；顯示框是估計位置 1.5 m 內最近的任何偵測框（`e3_f4_run.py:290-295`）。本批同鏡頭錯人 229 tick 中有 224 tick 落在 A／B，另有 C 0.4 s、`NONE` 0.6 s；紅色篩選在其中造成多少，本次沒有隔離。這個數字說明錯在哪些人身上，不能說明更強的外觀特徵分得開 T、A、B（那是 N6 本身要驗的）。
+- `TARGET_NEAR` 只代表 Baseline 估計在目標真實位置 1.5 m 內、而目標在 GT 上全不可見；可能是遮擋，也可能是目標在所有鏡頭視野外。§7.4 寫的「部分遮擋」超出這個判定能證明的範圍。
 - 受限組的「前兩名」用 L2 請求裡的距離（T−1 位置捨到 0.001 m、距離捨到 0.01 m），同值取選項順序。審查者改用未捨入距離重播，有些選項改變、兩個受限組的總指標相同（該次重播沒有存檔）。
 - `SELECT` 以代表框判正確，套用時只把追蹤器重設到它的地面點，顯示框再取 1.5 m 內最近者；同鏡兩框投到同一點時可能顯示另一框（審查者比對本批沒有發生）。
 - S4 對最後一個 `CORRECT` 之後的尾段也沿用同一錨點的第一段分類（審查者查核：18 段，類別都沒有因此改變）。

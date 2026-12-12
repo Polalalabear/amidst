@@ -253,19 +253,19 @@ export function mountUi(ctx) {
     const regionField = el('div', undefined, 'ui-field'); regionField.hidden = !regionEnabled; regionField.append(el('span', kind === 'search' ? '地點' : '地點（選填）', 'ui-label'), regionsBox);
     const featField = el('div', undefined, 'ui-field'); featField.append(el('span', kind === 'track' ? '特徵（必填）' : '特徵', 'ui-label'), classBox, colorBox);
     const filterInput = el('input', undefined, 'ui-input ui-feat-search', {type: 'search', placeholder: '搜尋特徵，例如「人」「person」「bag」', 'aria-label': '搜尋特徵', autocomplete: 'off'}); filterInput.id = `ui-${id}-feat-search`;
-    // 追蹤方式: native v2 control (規則 / Agent) over the store's switchMode; wording comes from agentSwitchView.
+    // 追蹤方式: native v2 control (Baseline / Agent) over the store's switchMode; wording comes from agentSwitchView.
     let modeField = null, modeSync = null;
     if (kind === 'track') {
-      // Single switch: off = 規則, on = Agent (disabled while the Agent is unavailable / not applicable).
+      // Single switch: off = Baseline, on = Agent (disabled while the Agent is unavailable / not applicable).
       const modeToggle = el('button', undefined, 'ui-toggle', {type: 'button', role: 'switch', 'aria-checked': 'false', 'aria-label': '使用 Agent 決定換鏡'}); modeToggle.id = 'ui-track-mode';
-      const modeLabel = el('span', '規則', 'ui-small'); modeLabel.id = 'ui-track-mode-label';
+      const modeLabel = el('span', 'Baseline', 'ui-small'); modeLabel.id = 'ui-track-mode-label';
       const segBox = el('span', undefined, 'ui-modeswitch'); segBox.append(modeToggle, modeLabel);
       const modeNote = el('p', '', 'ui-note'); modeNote.id = 'ui-track-mode-note';
       modeToggle.addEventListener('click', () => { if (!modeToggle.disabled) store.dispatch({type: 'SET_SWITCH_MODE', value: modeToggle.getAttribute('aria-checked') === 'true' ? 'RULE_ONLY' : 'AGENT_SEQUENTIAL'}); });
       modeSync = s => {
         const v = agentSwitchView(s.activeRun, s.switchMode), on = v.effective === 'AGENT_SEQUENTIAL';
         modeToggle.setAttribute('aria-checked', String(on)); modeToggle.disabled = !v.agentEnabled; modeToggle.title = v.agentEnabled ? '' : v.note;
-        modeLabel.textContent = on ? 'Agent' : '規則';
+        modeLabel.textContent = on ? 'Agent' : 'Baseline';
         modeNote.textContent = v.note; modeNote.dataset.tone = v.tone;
       };
       modeField = field('追蹤方式', segBox); modeField.append(modeNote);
@@ -896,7 +896,7 @@ export function mountUi(ctx) {
     if (merged.merged > 0 && presentOn()) { const n = el('p', `已合併 ${merged.merged} 次短暫追蹤中斷（同鏡頭在 ${JOURNAL_MERGE_GAP_US / 1e6} 秒內恢復追蹤）`, 'ui-note ui-journal-merge'); n.id = 'ui-journal-merge'; box.append(n); }
     const agentLine = agentSummaryText(resp.agent); if (agentLine) { const n = el('p', agentLine, 'ui-note ui-journal-agent'); n.id = 'ui-journal-agent'; box.append(n); }
     for (const e of (resp.association_audit ?? []).filter(r => r.reason === 'AGENT_ASSOCIATION_HYPOTHESIS' || r.reason === 'OPERATOR_SELECTION')) {
-      const n = el('p', `${wallClockText(cm, e.timestamp_us) ?? `${(e.timestamp_us / 1e6).toFixed(2)} s`} ${e.reason === 'OPERATOR_SELECTION' ? '手動選取' : 'Agent 決定'}改追 ${cameraName(e.to_camera_id)}${e.rule_override ? '（規則原本不接受）' : ''}`, 'ui-mono ui-small ui-journal-decision');
+      const n = el('p', `${wallClockText(cm, e.timestamp_us) ?? `${(e.timestamp_us / 1e6).toFixed(2)} s`} ${e.reason === 'OPERATOR_SELECTION' ? '手動選取' : 'Agent 決定'}改追 ${cameraName(e.to_camera_id)}${e.rule_override ? '（Baseline 原判定不接受）' : ''}`, 'ui-mono ui-small ui-journal-decision');
       n.dataset.reason = e.reason; box.append(n);
     }
     if (!rows.length) box.append(el('p', presentOn() ? '這段時間內沒有觀測紀錄' : '時間窗內無觀測紀錄', 'ui-muted ui-small'));

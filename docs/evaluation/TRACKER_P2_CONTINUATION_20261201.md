@@ -76,7 +76,7 @@ N1 參數、N3 參數（`N3_PARAMS`：α = 1、1 Hz、p ≥ 0.02 取前 3、`min
 
 | 組 | 內容 | 角色 |
 | --- | --- | --- |
-| B1、N1 | 凍結 B1；N1 主組（決定性重產） | 參照 |
+| Baseline、N1 | 凍結 Baseline；N1 主組（決定性重產） | 參照 |
 | **N3-oracle** | N3 oracle：1 Hz、前 3、答案依 N5 快取的**可得性與實測延遲**遮罩（見 §10 裁定 1） | 基準 A（有遮罩有延遲） |
 | **N3-oracle-full** | N3 oracle-full：不遮罩、延遲 0 | 基準 B（上限基準） |
 | **P2-oracle** | 基準 A ＋ P2 主方案 | **主比較 2** |
@@ -92,9 +92,9 @@ N1 參數、N3 參數（`N3_PARAMS`：α = 1、1 Hz、p ≥ 0.02 取前 3、`min
 
 評分定義與 N3 §4 相同（`e3_scoring.classify`；錯人秒含錯鏡；同色混淆秒；盲區誤鎖秒 `false_lock_s`；跟對率以可見 tick 加權）。基準 B 的已知值：跟對率 75.72%、錯人 21.4 s、同色混淆 4.6 s、盲區誤鎖 17.2 s、錯人＋盲區誤鎖 38.6 s、失聯 243.2 s、決策點 80/116。基準 A：53.85%、72.0 s、21.4 s、55.4 s、127.4 s、431.0 s、55/116。
 
-### 4.1 每個 P2 組對 B1（C1–C5，照 N3 預登）
+### 4.1 每個 P2 組對 Baseline（C1–C5，照 N3 預登）
 
-C1 錯人秒 ≤ 0.80 × B1（≤ 104.2 s）、C2 同色混淆 < 44.8 s、C3 跟對率 ≥ 73.34%、C4 盲區誤鎖 ≤ 117.2 s、C5 錯人＋盲區誤鎖 ≤ 247.4 s；判定「有效／部分／無效」同 N3 §4.1。機械套用，兩線都報。
+C1 錯人秒 ≤ 0.80 × Baseline（≤ 104.2 s）、C2 同色混淆 < 44.8 s、C3 跟對率 ≥ 73.34%、C4 盲區誤鎖 ≤ 117.2 s、C5 錯人＋盲區誤鎖 ≤ 247.4 s；判定「有效／部分／無效」同 N3 §4.1。機械套用，兩線都報。
 
 ### 4.2 P2 對基準的主判定（逐線；以「P2 組 − 對應基準」計）
 
@@ -177,7 +177,7 @@ P2-oracle 線（基準 A）用同一套 HARMFUL／SAME_DIRECTION／NO_GAIN 判�
 
 ### 6.2 LOCAL 閘門（`--entry`，看任何成效數字之前）
 
-- **G0a–G0d**（評分端，同 N1／N3）：pack 雜湊、B1 重播逐段相同、B1 加總等於 E8 r1、E3 16 段等於凍結 F4 報告。
+- **G0a–G0d**（評分端，同 N1／N3）：pack 雜湊、Baseline 重播逐段相同、Baseline 加總等於 E8 r1、E3 16 段等於凍結 F4 報告。
 - **G2 基準重產**：N3-oracle、N3-oracle-full 在 P2 程式（k=0）下重產，與 `docs/evaluation/tracker_n3_20261201/entry_b.json`（SHA-256 `c472a723edd548a6d0337bfaa59fee518f57f45c28f734bb9961014e66edac08`）的 `oracle_reference` 逐段 tick 計數相同；跟對率必為 75.72% 與 53.85%，失聯 243.2 s 與 431.0 s。
 - **G3 凍結檔案雜湊**：`tracker_n1.py`、`tracker_n3.py`、`tracker_n3_eval.py`、`tracker_n1_eval.py`、`tracker_n6_appearance.py`、`tracker_stage0.py`、`tracker_n6_eval.py` 的 SHA-256 等於 §9 記錄值。
 - **G4 格式與因果**：A2–A7（`check_format`）、A10（N3 `check_causal`）、新增 **A14 延續因果**：每次延續乘上的來源答案都在該 tick 已被接受（`t_a ≤ tick` 於輸出列所在的重播）；0 失敗。
@@ -296,9 +296,9 @@ P2-oracle 線（基準 A）用同一套 HARMFUL／SAME_DIRECTION／NO_GAIN 判�
 
 **判定（預登 §4.2）：主比較 P2-oracle-full 對 N3-oracle-full＝SAME_DIRECTION（同方向，不是有效，也不是有害）。** P2-oracle 對 N3-oracle 也是 SAME_DIRECTION。
 
-| 組 | 跟對率 | 錯人 s | 同色混淆 s | 盲區誤鎖 s | 錯人＋盲區誤鎖 s | 失聯 s | `BETWEEN_QUESTIONS` s | 決策點 | 對 B1（C1–C5） |
+| 組 | 跟對率 | 錯人 s | 同色混淆 s | 盲區誤鎖 s | 錯人＋盲區誤鎖 s | 失聯 s | `BETWEEN_QUESTIONS` s | 決策點 | 對 Baseline（C1–C5） |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| B1 | 75.34% | 130.2 | 44.8 | 117.2 | 247.4 | 138.4 | — | 62 | — |
+| Baseline | 75.34% | 130.2 | 44.8 | 117.2 | 247.4 | 138.4 | — | 62 | — |
 | N1 | 42.20% | 99.6 | 26.4 | 39.0 | 138.6 | 530.4 | — | 48 | 部分（過 C1 C2 C4 C5） |
 | N3-oracle（基準 A） | 53.85% | 72.0 | 21.4 | 55.4 | 127.4 | 431.0 | 289.6 | 55 | 部分（過 C1 C2 C4 C5） |
 | **P2-oracle** | **56.90%** | 56.0 | 14.4 | 41.2 | 97.2 | 413.8 | 274.8 | 60 | 部分（過 C1 C2 C4 C5） |

@@ -295,7 +295,7 @@ def family_two_sided(items: list[tuple[str, float]]) -> dict:
 
 
 def s3_test(segments: list[dict], test: str = 'SELECTED', ref: str = 'B1') -> dict:
-    """S3: wrong-person seconds lower than B1 (two-sided family sign-flip on B1 - test; positive favours the test group)."""
+    """S3: wrong-person seconds lower than Baseline (two-sided family sign-flip on Baseline - test; positive favours the test group)."""
     by = {(r['group'], r['case_id']): r for r in segments}
     items = [(r['family_id'], V._mean(by[(ref, r['case_id'])]['wrong_person_s']) - V._mean(r['wrong_person_s']))
              for r in segments if r['group'] == test and (ref, r['case_id']) in by]

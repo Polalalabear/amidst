@@ -59,7 +59,7 @@ def render(report, stem):
              size=12, color='#405570')
     refs = report['historical_references']
     ref_line = '    •    '.join(
-        f"{label}: {data['metrics_pct']['follow_pct']:.1f}% follow, "
+        f"{'Baseline' if label == 'B1' else label}: {data['metrics_pct']['follow_pct']:.1f}% follow, "
         f"{data['metrics_pct']['all_wrong_lock_pct']:.1f}% wrong lock" for label, data in refs.items())
     fig.text(0.045, 0.087, f'Historical references   {ref_line}', size=10, color=INK)
     fig.text(0.045, 0.049, '28 synthetic segments  •  16 families  •  95% family bootstrap intervals  •  No new API calls',

@@ -40,7 +40,7 @@ test('right-side summaries describe selected and rejected candidates while prese
   assert.equal(ambiguous.fields.find(field => field.key === 'reason').value, 'AMBIGUOUS_HANDOFF');
   assert.equal(ambiguous.fields.find(field => field.key === 'from_camera_id').value, 'CAM_W2');
   assert.equal(ambiguous.fields.find(field => field.key === 'to_camera_id').value, 'CAM_W1');
-  assert.match(row('DEMO_ASSOCIATION_HYPOTHESIS').title, /^規則採用候選關聯/);
+  assert.match(row('DEMO_ASSOCIATION_HYPOTHESIS').title, /^Baseline 採用候選關聯/);
   assert.match(row('CURRENT_CAMERA_STILL_OBSERVED').title, /^原鏡頭仍有追蹤觀測/);
   assert.match(row('OPERATOR_SELECTION').title, /^操作員選定候選/);
   assert.match(row('WAITING_FOR_LOCAL_TRACK').title, /^等待原鏡頭恢復追蹤/);

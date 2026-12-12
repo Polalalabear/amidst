@@ -52,7 +52,7 @@ def c(correct, wrong, fl, visible=100):
 
 def test_choose_tau_rule():
     b1 = {'A': c(80, 10, 10), 'B': c(80, 10, 10)}
-    per = {0.2: {'A': c(79, 15, 10), 'B': c(79, 15, 10)},       # best follow rate but errors above B1
+    per = {0.2: {'A': c(79, 15, 10), 'B': c(79, 15, 10)},       # best follow rate but errors above Baseline
            0.3: {'A': c(70, 8, 8), 'B': c(70, 8, 8)},           # admissible, best admissible
            0.4: {'A': c(70, 6, 6), 'B': c(70, 6, 6)},           # admissible, same follow rate -> the larger tau wins
            0.5: {'A': c(60, 5, 5), 'B': c(60, 5, 5)}}
@@ -71,7 +71,7 @@ def test_lofo_chooses_on_the_other_families_only():
            0.6: {'a1': c(50, 1, 1), 'b1': c(60, 5, 5), 'c1': c(60, 5, 5)}}
     chosen = TE.lofo(inp, per, b1)
     assert chosen['F1'] == 0.3                                    # F1's own (bad) counts are not used for F1
-    assert chosen['F2'] == 0.6 and chosen['F3'] == 0.6            # with F1 in training, 0.3 exceeds B1's errors
+    assert chosen['F2'] == 0.6 and chosen['F3'] == 0.6            # with F1 in training, 0.3 exceeds Baseline's errors
 
 
 # ------------------------------------------------------------------------------------------------ gate counterexamples (D481)

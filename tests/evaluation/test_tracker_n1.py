@@ -314,7 +314,7 @@ def test_format_check_passes_clean_output_and_catches_damage():
     fr = [dict(f, tick=k) for k, f in enumerate(fr)]
     _, out = run(fr)
     rows, beliefs = [r for r, _ in out], [b for _, b in out]
-    b1 = json.loads(json.dumps(rows))                           # the same shape stands in for the frozen B1 rows
+    b1 = json.loads(json.dumps(rows))                           # the same shape stands in for the frozen Baseline rows
     assert N.check_format(rows, b1, fr, CAMS, beliefs, P) == []
     broken = json.loads(json.dumps(rows))
     broken[5]['tracking']['box'] = [1.0, 2.0, 3.0, 4.0]
@@ -382,7 +382,7 @@ def test_entry_b_verdict_follows_the_preregistered_thresholds():
     b1 = {'visible': 1000, 'correct': 750, 'wrong': 650, 'same_color': 220, 'false_lock': 580}
     good = dict(b1, wrong=520, same_color=100, correct=750, false_lock=580)
     assert EV.verdict(good, b1)['verdict'] == 'EFFECTIVE'
-    edge = dict(good, wrong=520)                                   # exactly 0.8 x B1 passes C1
+    edge = dict(good, wrong=520)                                   # exactly 0.8 x Baseline passes C1
     assert EV.verdict(edge, b1)['C1_wrong_person_le_0.8_b1']
     assert not EV.verdict(dict(good, wrong=521), b1)['C1_wrong_person_le_0.8_b1']
     assert not EV.verdict(dict(good, correct=729), b1)['C3_follow_rate_ge_b1_minus_2pt']    # -2.1 points

@@ -59,7 +59,7 @@ def test_main_exits_nonzero_and_flags_top_of_outputs(tmp_path, monkeypatch, caps
         assert SR.main(['--run', str(tmp_path), '--pack', str(tmp_path), '--mac-index', str(tmp_path / 'i.json'), '--out', str(out)]) == code
         md = next(out.glob('E8_RESULTS_*.md')).read_text()
         doc = json.loads(next(out.glob('E8_RESULTS_*.json')).read_text())
-        assert '## Part 2 sensitivity' in md and 'B1+qwen7b@L2' in md and '## Limitations' in md and 'selection bias' in md
+        assert '## Part 2 sensitivity' in md and 'Baseline+qwen7b@L2' in md and 'B1+' not in md and '## Limitations' in md and 'selection bias' in md
         if code:
             assert md.splitlines()[2].startswith('> **SELECTED_GROUP_MISSING**') and 'qwen7b @ L3 (ZERO_LATENCY)' in md
             assert doc['conclusion'] == 'SELECTED_GROUP_MISSING' and doc['selected_group_missing'][0]['level'] == 'L3'

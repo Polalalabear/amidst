@@ -32,7 +32,7 @@
 
 | 組別 | 到達延遲 p50 / p95 (s) | 段內到達答案數 | 召回率 | 錯人 s | 同色錯人 s | 誤報 s | 錯人＋誤報 s | 失聯 s | C1–C5 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| B1 規則基準 | — | — | 75.34% | 130.2 | 44.8 | 117.2 | 247.4 | 138.4 | 基準 |
+| Baseline 規則基準 | — | — | 75.34% | 130.2 | 44.8 | 117.2 | 247.4 | 138.4 | 基準 |
 | N3-L 原版（`tau=0.5`） | 7.2 / 16.6 | 867 | 68.11% | 58.2 | 21.0 | 40.6 | 98.8 | 289.4 | PARTIAL |
 | N3-L PropB（`tau=0.5`） | **2.2 / 4.6** | **994** | 66.86% | 53.2 | 18.8 | 40.8 | **94.0** | 308.0 | PARTIAL |
 | N3-L 原版（`tau=0.2`） | 7.2 / 16.6 | 867 | 76.86% | 92.0 | 33.2 | 66.6 | 158.6 | 160.2 | EFFECTIVE |
@@ -53,8 +53,8 @@
 | Colab L4 VLM | `qwen2.5vl:7b-q4_K_M` | Colab NVIDIA L4 | 36 題看圖裁決 | 100.0% | 1.44 | Acc 58.3% (21/36) | \$0.00 |
 | Colab L4 VLM | `qwen3-vl:8b-instruct-q4_K_M` | Colab NVIDIA L4 | 36 題看圖裁決 | 100.0% | 1.70 | Acc 55.6% (20/36) | \$0.00 |
 | Colab L4 VLM | `llama3.2-vision:11b-q4_K_M` | Colab NVIDIA L4 | 36 題看圖裁決 | 0.0% | — | 36/36 ERROR（無法穩定載入 GPU） | \$0.00 |
-| Colab L4 VLM | `Vega-U` (E8-VEGA r2) | Colab NVIDIA L4 | 3 段視覺巡檢 (129 呼叫) | 3.9% | 0.34 | Follow 20.0% vs B1 65.8%；≥2 候選 100% ABSTAIN | \$0.00 |
-| Colab L4 VLM | `Laya` (E7 text/typed) | Colab NVIDIA L4 | E3 16 段無狀態快照 (無圖) | 100.0% | 0.04 | Follow 49.3% / 54.1% vs B1 75.9%；72%/65% 首選項偏誤 | \$0.00 |
+| Colab L4 VLM | `Vega-U` (E8-VEGA r2) | Colab NVIDIA L4 | 3 段視覺巡檢 (129 呼叫) | 3.9% | 0.34 | Follow 20.0% vs Baseline 65.8%；≥2 候選 100% ABSTAIN | \$0.00 |
+| Colab L4 VLM | `Laya` (E7 text/typed) | Colab NVIDIA L4 | E3 16 段無狀態快照 (無圖) | 100.0% | 0.04 | Follow 49.3% / 54.1% vs Baseline 75.9%；72%/65% 首選項偏誤 | \$0.00 |
 | Mac M3 Re-ID | `OSNet-AIN` ONNX (PR #916) | Apple M3 CPU | 28 段本機裁切 Re-ID | 100.0% | **0.091** (3 候選 0.239) | AUC T/A 0.625, T/B 0.743；作 N3-L 即時暫時證據有效 | \$0.00 |
 
 ---

@@ -385,7 +385,7 @@ def rows_from_posteriors(
     tau_show: float,
     p: dict = N.PARAMS,
 ) -> list[dict]:
-    """Generate B1-format output rows from per-tick target posteriors using N1's exact display rules."""
+    """Generate Baseline-format output rows from per-tick target posteriors using N1's exact display rules."""
     active: str | None = None
     lost = 0
     shown_once = False
@@ -761,7 +761,7 @@ def main(argv: list[str] | None = None) -> int:
             f"!= {FROZEN_N3L_FOLLOW_RATE} / {FROZEN_N3L_ERR_S}"
         )
 
-    # Bootstrap comparisons vs Online N3-L (same tau) and vs B1
+    # Bootstrap comparisons vs Online N3-L (same tau) and vs Baseline
     for arm in sorted(rows_by_arm):
         tau_str = arm.split('|tau=')[1]
         base_online = f'N3-L-online|tau={tau_str}'

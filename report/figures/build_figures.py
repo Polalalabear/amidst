@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -140,6 +141,11 @@ def _save_fig(fig: plt.Figure, out_dir: Path, stem: str, *, raster: bool) -> lis
     return paths
 
 
+def _display_group(label: str) -> str:
+    """Map the legacy rule identifier in frozen figure inputs to its public name."""
+    return re.sub(r"^B1(?=$|[ +_|])", "Baseline", label)
+
+
 def _entry_by_id(entries: list[dict[str, Any]], party_id: str) -> dict[str, Any] | None:
     for item in entries:
         if item.get("party_id") == party_id:
@@ -148,10 +154,10 @@ def _entry_by_id(entries: list[dict[str, Any]], party_id: str) -> dict[str, Any]
 
 
 def build_fig1_e3_e5_summary(data: dict[str, Any], out_dir: Path, *, raster: bool = False) -> list[Path]:
-    """Fig 1: E3/E5 frozen comparison (B1 Rule vs API AO offline K=3 vs API AO-L simlive K=1)."""
+    """Fig 1: E3/E5 frozen comparison (Baseline Rule vs API AO offline K=3 vs API AO-L simlive K=1)."""
     entries = data["five_way_comparison"]["entries"]
     selected_ids = ["b1_rule", "api_ao", "api_aol"]
-    labels = ["B1 Rule\n(E3/E5)", "API AO\n(Offline K=3)", "API AO-L\n(SimLive K=1)"]
+    labels = ["Baseline Rule\n(E3/E5)", "API AO\n(Offline K=3)", "API AO-L\n(SimLive K=1)"]
     colors = [PALETTE["rule"], PALETTE["api_ao"], PALETTE["api_aol"]]
 
     wrong_s: list[float] = []
@@ -233,7 +239,7 @@ def build_fig1_e3_e5_summary(data: dict[str, Any], out_dir: Path, *, raster: boo
 def build_fig2_five_way_comparison(data: dict[str, Any], out_dir: Path, *, raster: bool = False) -> list[Path]:
     """Fig 2: Five-way comparison across reference, rule, API, and local models (PLACEHOLDER slots clearly hatched)."""
     entries = data["five_way_comparison"]["entries"]
-    labels = [e.get("label", e.get("party_id", "?")) for e in entries]
+    labels = [_display_group(e.get("label", e.get("party_id", "?"))) for e in entries]
     y_pos = np.arange(len(entries))
 
     fig, ax = plt.subplots(figsize=(11.5, 5.6))
@@ -437,7 +443,7 @@ def build_fig8_e6_formal_results(data: dict[str, Any], out_dir: Path, *, raster:
     arms = primary + exploratory
     n_primary = len(primary)
 
-    labels = [a.get("label", a["arm_id"]).replace("_", "\n") for a in arms]
+    labels = [_display_group(a.get("label", a["arm_id"])).replace("_", "\n") for a in arms]
     dp_pct = [float(a["full_track_dp_acc"]) * 100.0 for a in arms]
     follow_pct = [float(a["follow_rate"]) * 100.0 for a in arms]
     wp_s = [float(a["wrong_person_s"]) for a in arms]
@@ -521,9 +527,9 @@ def build_fig8_e6_formal_results(data: dict[str, Any], out_dir: Path, *, raster:
     fig.text(
         0.5,
         0.065,
-        "P1 (DEANCHOR - AO_ORIG): INCONCLUSIVE（無法判斷，不等於無差異） | "
-        "P2 (DEANCHOR_HIST_SUM - B1): NOT_SUPPORTED（改良後仍未證實優於現有規則；差值 = Agent 組 - B1，+WP/+BlindFL 與 -Follow/-DP 為較差，B1 較好）\n"
-        "單次配對／S3／S4 未執行或未計算（X12/X13, #765） | "
+        "P1 (DEANCHOR - AO_ORIG)  INCONCLUSIVE（無法判斷） | "
+        "P2 (DEANCHOR_HIST_SUM - Baseline)  NOT_SUPPORTED（改良後仍未證實優於現有規則。錯人與誤報增加、召回率與決策點正確率下降）\n"
+        "單次配對／S3／S4 未執行或未計算（X12/X13） | "
         "TRUE_DEPARTURE: 樣本中無此分層，不報數字（X2） | "
         f"Identity: {data['identity_status']}",
         ha="center",
@@ -537,7 +543,7 @@ def build_fig8_e6_formal_results(data: dict[str, Any], out_dir: Path, *, raster:
 # ---------------------------------------------------------------------------------------------- E8 (#780, optional)
 E8_LEVELS = ("L0", "L0c", "L1", "L2", "L3", "L4", "L3F")
 E8_MODELS = {"laya_text": "#7c3aed", "laya_typed": "#a855f7", "qwen3b": "#ea580c", "qwen7b": "#dc2626"}
-E8_BASELINES = {"FIRST|L0c": "FIRST", "RANDOM|L0c": "RANDOM", "B1|L0c": "B1 (KEEP)", "FIRST_RED|L1": "FIRST_RED",
+E8_BASELINES = {"FIRST|L0c": "FIRST", "RANDOM|L0c": "RANDOM", "Baseline|L0c": "Baseline (KEEP)", "FIRST_RED|L1": "FIRST_RED",
                 "NEAREST_RED|L2": "NEAREST_RED"}
 
 
@@ -548,7 +554,7 @@ def _e8_footer(fig: plt.Figure, e8: dict[str, Any]) -> None:
 
 def build_fig4_e8_information_ladder(e8: dict[str, Any], out_dir: Path, *, raster: bool = False) -> list[Path]:
     """Fig 4: Part-1 majority accuracy by information level per model, with the rule baselines as reference lines."""
-    acc = e8.get("accuracy") or {}
+    acc = {_display_group(k): v for k, v in (e8.get("accuracy") or {}).items()}
     fig, ax = plt.subplots(figsize=(10.5, 5.0))
     fig.subplots_adjust(bottom=0.2, right=0.78)
     x = np.arange(len(E8_LEVELS))
@@ -623,7 +629,7 @@ def build_fig6_e8_part2_errors(e8: dict[str, Any], out_dir: Path, *, raster: boo
         fr = p2[g].get("follow_rate")
         ax.text(i, bottom[i] + max(bottom.max(), 1.0) * 0.02, f"follow {fr:.1%}" if fr is not None else "-", ha="center", fontsize=8)
     ax.set_xticks(x)
-    ax.set_xticklabels(groups, rotation=25, ha="right", fontsize=8.5)
+    ax.set_xticklabels([_display_group(g) for g in groups], rotation=25, ha="right", fontsize=8.5)
     ax.set_ylabel("Seconds (summed over cases)")
     ax.set_ylim(0, max(bottom.max(), 1.0) * 1.18)
     ax.grid(axis="y", color=PALETTE["grid"], linestyle="--", linewidth=0.8)
@@ -635,7 +641,7 @@ def build_fig6_e8_part2_errors(e8: dict[str, Any], out_dir: Path, *, raster: boo
 
 
 def build_fig7_e8_early_switch(e8: dict[str, Any], out_dir: Path, *, raster: bool = False) -> list[Path]:
-    """Fig 7: seconds each Part-2 group reaches the correct target earlier than B1 (positive = earlier)."""
+    """Fig 7: seconds each Part-2 group reaches the correct target earlier than Baseline (positive = earlier)."""
     es = e8.get("early_switch_s") or {}
     groups = [g for g in es if (es[g] or {}).get("values")]
     fig, ax = plt.subplots(figsize=(max(7.0, 1.3 * len(groups) + 3), 4.8))
@@ -647,14 +653,14 @@ def build_fig7_e8_early_switch(e8: dict[str, Any], out_dir: Path, *, raster: boo
             vals = es[g]["values"]
             ax.scatter(i + rng.uniform(-0.12, 0.12, len(vals)), vals, s=12, color=PALETTE["api_aol"], alpha=0.7, zorder=3)
         ax.set_xticks(range(1, len(groups) + 1))
-        ax.set_xticklabels(groups, rotation=25, ha="right", fontsize=8.5)
+        ax.set_xticklabels([_display_group(g) for g in groups], rotation=25, ha="right", fontsize=8.5)
     else:
         ax.text(0.5, 0.5, "No switch-timing data", ha="center", va="center", transform=ax.transAxes)
     ax.axhline(0, color=PALETTE["muted"], linewidth=0.9)
-    ax.set_ylabel("Seconds earlier than B1 (positive = earlier)")
+    ax.set_ylabel("Seconds earlier than Baseline (positive = earlier)")
     ax.grid(axis="y", color=PALETTE["grid"], linestyle="--", linewidth=0.8)
     ax.set_axisbelow(True)
-    ax.set_title("E8 Part 2: Camera-Switch Timing vs B1")
+    ax.set_title("E8 Part 2: Camera-Switch Timing vs Baseline")
     _e8_footer(fig, e8)
     return _save_fig(fig, out_dir, "fig7_e8_early_switch", raster=raster)
 

@@ -14,9 +14,9 @@ export function liveLlmView(resp) {
   }
   const effective = resp.advisor || sw.effective || 'off', requested = sw.requested || effective;
   if (requested !== 'off' && effective === 'off') {
-    return { ...base, checked: true, disabled: false, mode: requested, tone: 'fallback', text: 'LLM 決策：開啟（不可用，使用規則）', detail: sw.reason_text || '原因未知' };
+    return { ...base, checked: true, disabled: false, mode: requested, tone: 'fallback', text: 'LLM 決策：開啟（不可用，使用 Baseline）', detail: sw.reason_text || '原因未知' };
   }
-  if (effective === 'off') return { ...base, checked: false, disabled: false, tone: 'rule', text: 'LLM 決策：關閉', detail: '使用規則追蹤' };
+  if (effective === 'off') return { ...base, checked: false, disabled: false, tone: 'rule', text: 'LLM 決策：關閉', detail: '使用 Baseline 追蹤' };
   const fake = sw.provider === 'fake';
   return { ...base, checked: true, disabled: false, mode: effective, tone: 'llm', text: `LLM 決策：開啟（${MODE_LABEL[effective] || effective}）`,
     detail: fake ? '假模型（測試，不連網、不花錢）' : `模型 ${sw.model || '未知'}；後台仍受花費護欄限制` };

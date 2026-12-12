@@ -11,7 +11,7 @@
 
 ## 1. 背景與既有耦合點
 
-在現行凍結的 LIVE B1（8791）實作中，目標顏色過濾與核心追蹤流程在以下四處緊耦合（本 PR **均未修改**）：
+在現行凍結的 LIVE Baseline（8791）實作中，目標顏色過濾與核心追蹤流程在以下四處緊耦合（本 PR **均未修改**）：
 
 1. **`src/amidst/live_mode/candidates.py`**：`COLORS = ("red", "blue")`；`group_candidates()` 僅納入 `color in COLORS` 的偵測。
 2. **`src/amidst/live_mode/tracker.py`**：
@@ -21,7 +21,7 @@
 3. **`src/amidst/live_mode/color.py`**：`judge()` 輸出 `{"color": "red" | "blue" | "none", "red_ratio": float, "blue_ratio": float}`。
 4. **`src/amidst/live_mode/server.py`**：`_clear_target()` 預設將 `self.selection.color or "red"` 傳給 `scheduler` 與 `Tracker`；`_infer_tracking()` 第 309 行與 `_diagnose_detections()` 第 342 行另做顏色判斷。
 
-直接改動上述檔案會破壞 LIVE B1 / 8791 基準線與防禦前檔案鎖定；因此本次以獨立模組 + 非侵入式轉接器先行建立解耦邊界。
+直接改動上述檔案會破壞 LIVE Baseline / 8791 基準線與防禦前檔案鎖定；因此本次以獨立模組 + 非侵入式轉接器先行建立解耦邊界。
 
 ---
 
@@ -39,7 +39,7 @@
   - 多色白名單：`{"red", "blue"}`、`"red, blue"`
   - 不限顏色：`TargetColorSpec.any()`、`"any"`、`*`、`"all"`、`{"any_color": True}`
   - 選用顏色比例門檻：`min_color_ratio=0.25`
-  - 選用嚴格白名單校驗：`allowed_colors=COLORS`（需與 B1 行為一致時開啟）
+  - 選用嚴格白名單校驗：`allowed_colors=COLORS`（需與 Baseline 行為一致時開啟）
 - **安全失敗**：空字串、空集合、混合 `"any"` 與特定色、非法型別、非有限或越界 `min_color_ratio` 一律拋出 `ValueError`。
 
 ### 2.2 `filter_detections_by_spec` 與 `ColorDecoupledTrackerAdapter`
@@ -79,7 +79,7 @@
 3. **階段 3（`tracker.py` 原生接入，選用）**：
    - 待 Re-ID 或多色線穩定後，可讓 `Tracker` 與 `RelockPolicy` 直接接受 `TargetColorSpec`（或於下游讀取 `source_color`）並移除顏色橋接步驟，解除多色／不限色模式下 relock 候選顏色一律呈現為 `tracker.target_color` 的限制；既有單元測試仍可直接驗證等價性。
 4. **回退方式**：
-   - 只要保持 `spec=None`（由 `tracker.target_color` 推導單色規格，對應既有紅／藍選擇）或移除 adapter 包裝，即可即時回到既有 LIVE B1 行為，無需資料遷移（註：顯式設定 `spec=TargetColorSpec.default_red()` 僅對應 `target_color="red"`，不適用於 `target_color="blue"`）。
+   - 只要保持 `spec=None`（由 `tracker.target_color` 推導單色規格，對應既有紅／藍選擇）或移除 adapter 包裝，即可即時回到既有 LIVE Baseline 行為，無需資料遷移（註：顯式設定 `spec=TargetColorSpec.default_red()` 僅對應 `target_color="red"`，不適用於 `target_color="blue"`）。
 
 ---
 

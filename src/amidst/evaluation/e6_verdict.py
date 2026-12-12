@@ -5,7 +5,7 @@ its per-segment numbers as input and judges them with the E6 rules:
 
 * independent unit = scenario family (same-family segments are summed / denominator-weighted into one unit), M families;
 * N_dp >= 40 and M >= 8, otherwise EXPLORATORY (never lowered);
-* two hypotheses: P1 = DEANCHOR vs AO_ORIG, P2 = SELECTED_AGENT vs B1; each is an intersection-union test of four one-sided components
+* two hypotheses: P1 = DEANCHOR vs AO_ORIG, P2 = SELECTED_AGENT vs Baseline; each is an intersection-union test of four one-sided components
   (C1 wrong-person s lower, C2 follow-rate non-inferior by 0.05, C3 fixed-decision-point accuracy higher, C4 blind false-lock sum <= +5.0 s);
 * component p = family-level paired sign-flip test (all 2^M flips for M <= 12, else random.Random(20261124) with 10000 flips),
   p_h = max over components; companions: skew, paired t, exact sign test, SKEW_SENSITIVITY_FLAG;
@@ -356,7 +356,7 @@ def _group_report(units, families):
 
 
 def verdict_e6(segments, decision_points, *, selected_agent='DEANCHOR', n_boot=N_BOOT, seed=SEED, tau_blind_s=TAU_BLIND_S):
-    """Judge P1 (DEANCHOR vs AO_ORIG) and P2 (selected_agent vs B1). Returns a plain dict; see module docstring."""
+    """Judge P1 (DEANCHOR vs AO_ORIG) and P2 (selected_agent vs Baseline). Returns a plain dict; see module docstring."""
     groups_needed = {GROUP_TEST_P1, GROUP_REFERENCE_P1, selected_agent, GROUP_REFERENCE_P2}
     units = _group_family_units(segments, decision_points)
     missing = groups_needed - set(units)
@@ -438,6 +438,9 @@ def verdict_e6(segments, decision_points, *, selected_agent='DEANCHOR', n_boot=N
 def render_markdown(v):
     """Plain Markdown summary of a ``verdict_e6`` result (numbers only; no interpretation beyond the preregistered verdict words)."""
     f = lambda x, n=3: 'n/a' if x is None else f'{x:.{n}f}'
+    def label(group):
+        return 'Baseline' if group == GROUP_REFERENCE_P2 else group
+
     lines = ['# E6 verdict', '', f"- status: **{v['status']}** (M = {v['M']} families, N_dp = {v['N_dp']}; thresholds: N_dp >= {MIN_DP}, M >= {MIN_FAMILIES})",
              f"- selected agent group: {v['selected_agent']}; identity: {v['identity']}",
              f"- SKEW_SENSITIVITY_FLAG: {v['SKEW_SENSITIVITY_FLAG']} {v['skew_flag_components']}"]
@@ -446,7 +449,7 @@ def render_markdown(v):
     lines += ['', '## Hypotheses (Holm 0.0125 / 0.025, one-sided)', '',
               '| h | test vs reference | verdict | formal-if | p_h (IUT max) | p_negative | Holm rank |', '|---|---|---|---|---|---|---|']
     for h, x in v['hypotheses'].items():
-        lines.append(f"| {h} | {x['test_group']} vs {x['reference_group']} | {x['verdict']} | {x['verdict_if_formal']} | {f(x['p_h'], 5)} | "
+        lines.append(f"| {h} | {label(x['test_group'])} vs {label(x['reference_group'])} | {x['verdict']} | {x['verdict_if_formal']} | {f(x['p_h'], 5)} | "
                      f"{f(x['p_negative'], 5)} | {x['holm_rank']} |")
     for h, x in v['hypotheses'].items():
         lines += ['', f'### {h} components', '', '| comp | observed | p_flip | p_t | p_sign | skew | 97.5% CI | 95.0% CI |', '|---|---|---|---|---|---|---|---|']
@@ -456,15 +459,15 @@ def render_markdown(v):
                          f"[{f(y['ci_97_5'][0])}, {f(y['ci_97_5'][1])}] | [{f(y['ci_95_0'][0])}, {f(y['ci_95_0'][1])}] |")
     lines += ['', '## Groups (family-aggregated)', '', '| group | wrong-person s | blind false-lock s | lost s | follow rate | full-track dp acc | dp n |', '|---|---|---|---|---|---|---|']
     for g, x in sorted(v['groups'].items()):
-        lines.append(f"| {g} | {f(x['wrong_person_s'], 1)} | {f(x['blind_false_lock_s'], 1)} | {f(x['lost_s'], 1)} | {f(x['follow_rate'])} | "
+        lines.append(f"| {label(g)} | {f(x['wrong_person_s'], 1)} | {f(x['blind_false_lock_s'], 1)} | {f(x['lost_s'], 1)} | {f(x['follow_rate'])} | "
                      f"{f(x['full_track_dp_acc'])} | {x['dp_n']} |")
     lines += ['', '## Decision-point strata (full-track accuracy)', '', '| group | VISIBLE | FULL_BLIND + TRUE_DEPARTURE |', '|---|---|---|']
     for g, x in sorted(v['strata_full_track_dp_acc'].items()):
         a, b = x['VISIBLE'], x['FULL_BLIND+TRUE_DEPARTURE']
-        lines.append(f"| {g} | {f(a['full_track_dp_acc'])} (n={a['n']}) | {f(b['full_track_dp_acc'])} (n={b['n']}) |")
+        lines.append(f"| {label(g)} | {f(a['full_track_dp_acc'])} (n={a['n']}) | {f(b['full_track_dp_acc'])} (n={b['n']}) |")
     lines += ['', '## Single-point paired answer (separate diagnostic, not part of C3)', '']
     for g, x in sorted(v['single_dp_acc'].items()):
-        lines.append(f"- {g}: n = {x['n']}, accuracy = {f(x['single_dp_acc'])}")
+        lines.append(f"- {label(g)}: n = {x['n']}, accuracy = {f(x['single_dp_acc'])}")
     if v.get('ablations') or v.get('ablations_skipped'):
         lines += ['', '## Ablations (D403; EXPLORATORY, uncorrected, not in Holm)', '']
         for g, x in sorted((v.get('ablations') or {}).items()):

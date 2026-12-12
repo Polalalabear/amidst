@@ -22,7 +22,7 @@ try {
   await page.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort());
   page.on('pageerror', error => errors.push(String(error)));
   const boot = await (await page.request.get(`${origin}/api/q_bootstrap`)).json();
-  record('existing B1 remains the product default', boot.default_switch_mode === 'RULE_ONLY');
+  record('existing Baseline remains the product default', boot.default_switch_mode === 'RULE_ONLY');
   record('A4-1-8CAM and B4-1-8CAM remain accessible', ['A4-1-8CAM', 'B4-1-8CAM'].every(
     label => boot.runs.some(run => run.title.startsWith(`${label} ·`))));
   record('measured OpenAI artifacts are present', boot.research_replay.openai === 'READY');
@@ -47,10 +47,10 @@ try {
     (await page.locator('#receipt').textContent()).includes(boot.research_replay.rgb_index_sha256));
   for (const [tick, camera] of [[72, 'CAM_R101_IN'], [115, 'CAM_W2']]) {
     const button = page.locator(`#events button[data-arm="b1"][data-event-tick="${tick}"]`);
-    record(`B1 frame ${tick} journals same-camera box loss`, (await button.textContent()).includes(`${camera} · 無追蹤框`));
+    record(`Baseline frame ${tick} journals same-camera box loss`, (await button.textContent()).includes(`${camera} · 無追蹤框`));
     await button.click();
     await page.locator(`#baseline[data-tick="${tick}"] img`).waitFor({state: 'visible'});
-    record(`B1 frame ${tick} plays source RGB without drawing a box`,
+    record(`Baseline frame ${tick} plays source RGB without drawing a box`,
       !(await page.locator('#baseline .box').isVisible()) && (await page.locator('#baseline .camera').textContent()) === camera);
   }
   await page.locator('#tick').evaluate(input => {
@@ -63,7 +63,7 @@ try {
   record('frozen capture paints at the declared resolution', await page.locator('#baseline img').evaluate(img => img.naturalHeight === 180));
   record('visible source frame digest accompanies its overlay', (await page.locator('#receipt').textContent()).includes('來源畫面 SHA-256'));
   await page.screenshot({path: resolve(out, 'comparison.png'), animations: 'disabled'});
-  await page.getByRole('link', {name: '返回工作台 B1'}).click();
+  await page.getByRole('link', {name: '返回工作台 Baseline'}).click();
   await page.locator('#ui-nl-open').waitFor({state: 'visible'});
   record('return keeps B4-1-8CAM in the established workbench', new URL(page.url()).searchParams.get('run') === run);
   record('no browser page errors', errors.length === 0);

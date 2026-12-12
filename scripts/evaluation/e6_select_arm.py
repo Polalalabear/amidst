@@ -176,7 +176,7 @@ def score_sources(sources, scorer_path: Path, cases=DIAG_CASES):
                         raise ValueError('METRICS_UNAVAILABLE')
                     entry = {'wrong_person_s': r['wrong_person_s'], 'false_lock_s': r['false_lock_s'], 'follow_rate': r['follow_rate'],
                              'lost_s': r['lost_s'], 'visible_s': r['visible_s']}
-                except Exception as exc:  # reference arms (B1/AO/R-N) may not be scorable here; a pool arm that fails is ineligible
+                except Exception as exc:  # reference arms (Baseline/AO/R-N) may not be scorable here; a pool arm that fails is ineligible
                     entry = {'unscorable': type(exc).__name__ + ':' + str(exc)[:80]}
                 entry.update(calls=calls['calls'], format_rejected=calls['format_rejected'],
                              provider_errors=calls['provider_errors'], budget_denied=calls['budget_denied'], gt_violations=viol)

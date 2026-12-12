@@ -69,3 +69,11 @@ def test_iou_conservative_counts_positional_display_as_miss():
     assert S.metrics(ticks, 'iou', F4.TICK_US)['available'] is False
     r = F4.iou_conservative(S, ticks)
     assert r['nobox_display_ticks'] == 1 and r['visible_ticks'] == 2 and r['follow_rate'] == 0.5 and r['wrong_person_s'] == 0.0
+
+
+@pytest.mark.parametrize("frozen, label", [
+    ("B1", "Baseline"), ("B1+model@L2", "Baseline+model@L2"), ("B1|L0c", "Baseline|L0c"),
+    ("B1_1HZ", "Baseline_1HZ"), ("E3-B1", "E3-B1"), ("B10", "B10"), ("A1", "A1"),
+])
+def test_arm_labels_preserve_case_ids_and_frequency(frozen, label):
+    assert F4.arm_label(frozen) == label

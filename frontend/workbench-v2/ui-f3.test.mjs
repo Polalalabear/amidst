@@ -40,7 +40,7 @@ test('F3: manual candidates are the other local tracks at the playhead', () => {
 
 test('F3: agent summary line', () => {
   assert.equal(agentSummaryText(null), null);
-  assert.equal(agentSummaryText({switch_mode: 'AGENT_SEQUENTIAL', available: true, decisions: 3, adopted: 2, fallbacks: 1}), 'Agent 模式：決策 3 次、採用 2 次、退回規則 1 次');
+  assert.equal(agentSummaryText({switch_mode: 'AGENT_SEQUENTIAL', available: true, decisions: 3, adopted: 2, fallbacks: 1}), 'Agent 模式：決策 3 次、採用 2 次、退回 Baseline 1 次');
   assert.match(agentSummaryText({switch_mode: 'AGENT_SEQUENTIAL', available: false, unavailable_reason: 'MAIN_SCREEN_AGENT_D124_RUNS_ONLY'}), /尚未接 Agent/);
 });
 

@@ -27,7 +27,7 @@
 | `local/evidence/tracker-n6-20261130/scores.json` | 1 檔／6,702,398 B | `2d3bf1a61f91364ee21c3425024b3266d3655783e40e8e2b0124535cc977920d` | N6 凍結分數 |
 | `local/evidence/e3-gt-rebuilt-20261130/gt-boxes/` | 16 GT 檔／4,547,351 B | `e608060e8e3f944337ab86b9990c839a5d09ec62e25eb113a978043f15e83385`（父層 SHA256SUMS） | #882 採用的 E3 重建 GT |
 | `local/evidence/e6-formal-20261127/gt-boxes/` | 12 GT 檔／742,022 B | `e929713224851394bca1adaea0008eb0076169f9b8265528a79131c3eda44efc`（父層 MANIFEST） | E6 凍結原 GT，沿用既有收據 |
-| `local/evidence/f4-658-20261122/report.json` | 1 檔／275,769 B | `90edd70194db3fc9127286a5a8aadb8774588ad42feba11b1bc731049b31825c` | F4 凍結 B1 評分對照 |
+| `local/evidence/f4-658-20261122/report.json` | 1 檔／275,769 B | `90edd70194db3fc9127286a5a8aadb8774588ad42feba11b1bc731049b31825c` | F4 凍結 Baseline 評分對照 |
 
 實際使用的 28 檔 GT 逐段雜湊清單 SHA-256 為 `d29f30614cbf9c65d424715fce03ede8d892c3517b0df65bffc505104d1bfb69`，由評分端固定。相關原始來源與重建方法見主線的 [N5](../../../../docs/evaluation/TRACKER_N5_CLOUD_20261201.md) 及 [N3-L 證據](../../../../docs/evaluation/TRACKER_N3_REID_20261201.md)。
 

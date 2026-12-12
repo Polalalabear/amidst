@@ -1,0 +1,217 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1244" width="1440" height="1244" role="img" aria-labelledby="title desc">
+<title id="title">Qwen2.5-VL 7B 在八個顯示門檻下的追蹤結果</title>
+<desc id="desc">28 段合成影片中，門檻 0.18 的召回率為 78.66%，鎖定錯誤率為 9.82%。八組設定均未同時達到召回率至少 80% 和鎖定錯誤率低於 10%。</desc>
+<rect width="1440" height="1244" fill="white"/>
+<g font-family="Arial, PingFang TC, Microsoft JhengHei, Noto Sans CJK TC, sans-serif">
+<text x="42.00" y="58.00" text-anchor="start" fill="#122b46" font-size="39" font-weight="700">Qwen2.5-VL 7B 的顯示門檻與追蹤表現</text>
+<text x="44.00" y="102.00" text-anchor="start" fill="#415974" font-size="22" font-weight="400">28 段合成影片  ·  5 Hz 即時回放  ·  30 秒回溯  ·  固定校準、外觀比對與數位孿生設定</text>
+<text x="1395.00" y="55.00" text-anchor="end" fill="#006d69" font-size="23" font-weight="700">同樣本探索</text>
+<path d="M45.00 132.00L1395.00 132.00" stroke="#122b46" stroke-width="2"/>
+<text x="45.00" y="175.00" text-anchor="start" fill="#122b46" font-size="25" font-weight="700">召回率（%）</text>
+<text x="45.00" y="207.00" text-anchor="start" fill="#415974" font-size="18" font-weight="400">正確追蹤格數 ÷ 5,450 個可見格  ·  虛線為 80% 目標</text>
+<path d="M100.00 395.00L664.00 395.00" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="88.00" y="401.00" text-anchor="end" fill="#415974" font-size="17" font-weight="400">75</text>
+<path d="M100.00 363.80L664.00 363.80" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="88.00" y="369.80" text-anchor="end" fill="#415974" font-size="17" font-weight="400">76</text>
+<path d="M100.00 332.60L664.00 332.60" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="88.00" y="338.60" text-anchor="end" fill="#415974" font-size="17" font-weight="400">77</text>
+<path d="M100.00 301.40L664.00 301.40" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="88.00" y="307.40" text-anchor="end" fill="#415974" font-size="17" font-weight="400">78</text>
+<path d="M100.00 270.20L664.00 270.20" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="88.00" y="276.20" text-anchor="end" fill="#415974" font-size="17" font-weight="400">79</text>
+<path d="M100.00 239.00L664.00 239.00" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="88.00" y="245.00" text-anchor="end" fill="#415974" font-size="17" font-weight="400">80</text>
+<path d="M100.00 239.00L664.00 239.00" stroke="#7b4858" stroke-width="2.2" stroke-dasharray="9 6"/>
+<text x="100.00" y="424.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.10</text>
+<text x="156.40" y="424.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.12</text>
+<text x="241.00" y="424.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.15</text>
+<text x="325.60" y="424.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.18</text>
+<path d="M382.00 239.00L382.00 395.00" stroke="#8197ad" stroke-width="1.5" stroke-dasharray="3 4"/>
+<text x="382.00" y="424.00" text-anchor="middle" fill="#122b46" font-size="17" font-weight="700">0.20</text>
+<text x="438.40" y="424.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.22</text>
+<text x="523.00" y="424.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.25</text>
+<text x="664.00" y="424.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.30</text>
+<polyline points="100.00,264.76 156.40,269.34 241.00,271.63 325.60,280.79 382.00,285.94 438.40,289.95 523.00,319.15 664.00,362.08" fill="none" stroke="#006d69" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="100.00" cy="264.76" r="5" fill="#006d69" stroke="white" stroke-width="1.8"/>
+<circle cx="156.40" cy="269.34" r="5" fill="#006d69" stroke="white" stroke-width="1.8"/>
+<circle cx="241.00" cy="271.63" r="5" fill="#006d69" stroke="white" stroke-width="1.8"/>
+<circle cx="325.60" cy="280.79" r="5" fill="#006d69" stroke="white" stroke-width="1.8"/>
+<circle cx="382.00" cy="285.94" r="6.5" fill="#006d69" stroke="white" stroke-width="1.8"/>
+<circle cx="438.40" cy="289.95" r="5" fill="#006d69" stroke="white" stroke-width="1.8"/>
+<circle cx="523.00" cy="319.15" r="5" fill="#006d69" stroke="white" stroke-width="1.8"/>
+<circle cx="664.00" cy="362.08" r="5" fill="#006d69" stroke="white" stroke-width="1.8"/>
+<rect x="356.0" y="254.9" width="52" height="20" fill="white"/>
+<text x="382.00" y="270.94" text-anchor="middle" fill="#006d69" font-size="18" font-weight="700">78.50</text>
+<text x="740.00" y="175.00" text-anchor="start" fill="#122b46" font-size="25" font-weight="700">鎖定錯誤率（%）</text>
+<text x="740.00" y="207.00" text-anchor="start" fill="#415974" font-size="18" font-weight="400">鎖定錯誤格數 ÷ 全部 7,058 格  ·  虛線為 10% 界線</text>
+<path d="M795.00 395.00L1359.00 395.00" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="783.00" y="401.00" text-anchor="end" fill="#415974" font-size="17" font-weight="400">8</text>
+<path d="M795.00 343.00L1359.00 343.00" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="783.00" y="349.00" text-anchor="end" fill="#415974" font-size="17" font-weight="400">9</text>
+<path d="M795.00 291.00L1359.00 291.00" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="783.00" y="297.00" text-anchor="end" fill="#415974" font-size="17" font-weight="400">10</text>
+<path d="M795.00 239.00L1359.00 239.00" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="783.00" y="245.00" text-anchor="end" fill="#415974" font-size="17" font-weight="400">11</text>
+<path d="M795.00 291.00L1359.00 291.00" stroke="#7b4858" stroke-width="2.2" stroke-dasharray="9 6"/>
+<text x="795.00" y="424.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.10</text>
+<text x="851.40" y="424.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.12</text>
+<text x="936.00" y="424.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.15</text>
+<text x="1020.60" y="424.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.18</text>
+<path d="M1077.00 239.00L1077.00 395.00" stroke="#8197ad" stroke-width="1.5" stroke-dasharray="3 4"/>
+<text x="1077.00" y="424.00" text-anchor="middle" fill="#122b46" font-size="17" font-weight="700">0.20</text>
+<text x="1133.40" y="424.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.22</text>
+<text x="1218.00" y="424.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.25</text>
+<text x="1359.00" y="424.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.30</text>
+<polyline points="795.00,245.91 851.40,259.91 936.00,278.33 1020.60,300.43 1077.00,316.64 1133.40,326.95 1218.00,338.74 1359.00,370.42" fill="none" stroke="#ab4133" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="795.00" cy="245.91" r="5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<circle cx="851.40" cy="259.91" r="5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<circle cx="936.00" cy="278.33" r="5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<circle cx="1020.60" cy="300.43" r="5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<circle cx="1077.00" cy="316.64" r="6.5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<circle cx="1133.40" cy="326.95" r="5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<circle cx="1218.00" cy="338.74" r="5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<circle cx="1359.00" cy="370.42" r="5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<rect x="1051.0" y="327.6" width="52" height="20" fill="white"/>
+<text x="1077.00" y="343.64" text-anchor="middle" fill="#ab4133" font-size="18" font-weight="700">9.51</text>
+<text x="45.00" y="477.00" text-anchor="start" fill="#122b46" font-size="25" font-weight="700">誤報率（%）</text>
+<text x="45.00" y="509.00" text-anchor="start" fill="#415974" font-size="18" font-weight="400">目標不可見時的誤報格數 ÷ 1,608 個不可見格</text>
+<path d="M100.00 697.00L664.00 697.00" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="88.00" y="703.00" text-anchor="end" fill="#415974" font-size="17" font-weight="400">12</text>
+<path d="M100.00 658.00L664.00 658.00" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="88.00" y="664.00" text-anchor="end" fill="#415974" font-size="17" font-weight="400">14</text>
+<path d="M100.00 619.00L664.00 619.00" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="88.00" y="625.00" text-anchor="end" fill="#415974" font-size="17" font-weight="400">16</text>
+<path d="M100.00 580.00L664.00 580.00" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="88.00" y="586.00" text-anchor="end" fill="#415974" font-size="17" font-weight="400">18</text>
+<path d="M100.00 541.00L664.00 541.00" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="88.00" y="547.00" text-anchor="end" fill="#415974" font-size="17" font-weight="400">20</text>
+<text x="100.00" y="726.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.10</text>
+<text x="156.40" y="726.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.12</text>
+<text x="241.00" y="726.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.15</text>
+<text x="325.60" y="726.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.18</text>
+<path d="M382.00 541.00L382.00 697.00" stroke="#8197ad" stroke-width="1.5" stroke-dasharray="3 4"/>
+<text x="382.00" y="726.00" text-anchor="middle" fill="#122b46" font-size="17" font-weight="700">0.20</text>
+<text x="438.40" y="726.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.22</text>
+<text x="523.00" y="726.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.25</text>
+<text x="664.00" y="726.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.30</text>
+<polyline points="100.00,542.94 156.40,562.34 241.00,579.32 325.60,592.66 382.00,609.64 438.40,620.55 523.00,630.25 664.00,659.36" fill="none" stroke="#ab4133" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="100.00" cy="542.94" r="5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<circle cx="156.40" cy="562.34" r="5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<circle cx="241.00" cy="579.32" r="5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<circle cx="325.60" cy="592.66" r="5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<circle cx="382.00" cy="609.64" r="6.5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<circle cx="438.40" cy="620.55" r="5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<circle cx="523.00" cy="630.25" r="5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<circle cx="664.00" cy="659.36" r="5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<rect x="356.0" y="578.6" width="52" height="20" fill="white"/>
+<text x="382.00" y="594.64" text-anchor="middle" fill="#ab4133" font-size="18" font-weight="700">16.48</text>
+<text x="740.00" y="477.00" text-anchor="start" fill="#122b46" font-size="25" font-weight="700">人物框 IoU ≥ 0.50 的命中率（%）</text>
+<text x="740.00" y="509.00" text-anchor="start" fill="#415974" font-size="18" font-weight="400">與目標框交並比達門檻的格數 ÷ 5,450 個可見格</text>
+<path d="M795.00 697.00L1359.00 697.00" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="783.00" y="703.00" text-anchor="end" fill="#415974" font-size="17" font-weight="400">60</text>
+<path d="M795.00 658.00L1359.00 658.00" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="783.00" y="664.00" text-anchor="end" fill="#415974" font-size="17" font-weight="400">61</text>
+<path d="M795.00 619.00L1359.00 619.00" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="783.00" y="625.00" text-anchor="end" fill="#415974" font-size="17" font-weight="400">62</text>
+<path d="M795.00 580.00L1359.00 580.00" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="783.00" y="586.00" text-anchor="end" fill="#415974" font-size="17" font-weight="400">63</text>
+<path d="M795.00 541.00L1359.00 541.00" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="783.00" y="547.00" text-anchor="end" fill="#415974" font-size="17" font-weight="400">64</text>
+<text x="795.00" y="726.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.10</text>
+<text x="851.40" y="726.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.12</text>
+<text x="936.00" y="726.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.15</text>
+<text x="1020.60" y="726.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.18</text>
+<path d="M1077.00 541.00L1077.00 697.00" stroke="#8197ad" stroke-width="1.5" stroke-dasharray="3 4"/>
+<text x="1077.00" y="726.00" text-anchor="middle" fill="#122b46" font-size="17" font-weight="700">0.20</text>
+<text x="1133.40" y="726.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.22</text>
+<text x="1218.00" y="726.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.25</text>
+<text x="1359.00" y="726.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.30</text>
+<polyline points="795.00,570.34 851.40,574.63 936.00,576.78 1020.60,586.08 1077.00,589.66 1133.40,591.09 1218.00,608.27 1359.00,649.77" fill="none" stroke="#006d69" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="795.00" cy="570.34" r="5" fill="#006d69" stroke="white" stroke-width="1.8"/>
+<circle cx="851.40" cy="574.63" r="5" fill="#006d69" stroke="white" stroke-width="1.8"/>
+<circle cx="936.00" cy="576.78" r="5" fill="#006d69" stroke="white" stroke-width="1.8"/>
+<circle cx="1020.60" cy="586.08" r="5" fill="#006d69" stroke="white" stroke-width="1.8"/>
+<circle cx="1077.00" cy="589.66" r="6.5" fill="#006d69" stroke="white" stroke-width="1.8"/>
+<circle cx="1133.40" cy="591.09" r="5" fill="#006d69" stroke="white" stroke-width="1.8"/>
+<circle cx="1218.00" cy="608.27" r="5" fill="#006d69" stroke="white" stroke-width="1.8"/>
+<circle cx="1359.00" cy="649.77" r="5" fill="#006d69" stroke="white" stroke-width="1.8"/>
+<rect x="1051.0" y="558.7" width="52" height="20" fill="white"/>
+<text x="1077.00" y="574.66" text-anchor="middle" fill="#006d69" font-size="18" font-weight="700">62.75</text>
+<text x="45.00" y="779.00" text-anchor="start" fill="#122b46" font-size="25" font-weight="700">正確換鏡次數</text>
+<text x="45.00" y="811.00" text-anchor="start" fill="#415974" font-size="18" font-weight="400">32 次指定換鏡中，切換當格也選對目標的次數</text>
+<path d="M100.00 999.00L664.00 999.00" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="88.00" y="1005.00" text-anchor="end" fill="#415974" font-size="17" font-weight="400">8</text>
+<path d="M100.00 967.80L664.00 967.80" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="88.00" y="973.80" text-anchor="end" fill="#415974" font-size="17" font-weight="400">9</text>
+<path d="M100.00 936.60L664.00 936.60" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="88.00" y="942.60" text-anchor="end" fill="#415974" font-size="17" font-weight="400">10</text>
+<path d="M100.00 905.40L664.00 905.40" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="88.00" y="911.40" text-anchor="end" fill="#415974" font-size="17" font-weight="400">11</text>
+<path d="M100.00 874.20L664.00 874.20" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="88.00" y="880.20" text-anchor="end" fill="#415974" font-size="17" font-weight="400">12</text>
+<path d="M100.00 843.00L664.00 843.00" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="88.00" y="849.00" text-anchor="end" fill="#415974" font-size="17" font-weight="400">13</text>
+<text x="100.00" y="1028.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.10</text>
+<text x="156.40" y="1028.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.12</text>
+<text x="241.00" y="1028.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.15</text>
+<text x="325.60" y="1028.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.18</text>
+<path d="M382.00 843.00L382.00 999.00" stroke="#8197ad" stroke-width="1.5" stroke-dasharray="3 4"/>
+<text x="382.00" y="1028.00" text-anchor="middle" fill="#122b46" font-size="17" font-weight="700">0.20</text>
+<text x="438.40" y="1028.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.22</text>
+<text x="523.00" y="1028.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.25</text>
+<text x="664.00" y="1028.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.30</text>
+<polyline points="100.00,967.80 156.40,967.80 241.00,936.60 325.60,936.60 382.00,936.60 438.40,936.60 523.00,905.40 664.00,843.00" fill="none" stroke="#1c5693" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="100.00" cy="967.80" r="5" fill="#1c5693" stroke="white" stroke-width="1.8"/>
+<circle cx="156.40" cy="967.80" r="5" fill="#1c5693" stroke="white" stroke-width="1.8"/>
+<circle cx="241.00" cy="936.60" r="5" fill="#1c5693" stroke="white" stroke-width="1.8"/>
+<circle cx="325.60" cy="936.60" r="5" fill="#1c5693" stroke="white" stroke-width="1.8"/>
+<circle cx="382.00" cy="936.60" r="6.5" fill="#1c5693" stroke="white" stroke-width="1.8"/>
+<circle cx="438.40" cy="936.60" r="5" fill="#1c5693" stroke="white" stroke-width="1.8"/>
+<circle cx="523.00" cy="905.40" r="5" fill="#1c5693" stroke="white" stroke-width="1.8"/>
+<circle cx="664.00" cy="843.00" r="5" fill="#1c5693" stroke="white" stroke-width="1.8"/>
+<rect x="356.0" y="905.6" width="52" height="20" fill="white"/>
+<text x="382.00" y="921.60" text-anchor="middle" fill="#1c5693" font-size="18" font-weight="700">10</text>
+<text x="740.00" y="779.00" text-anchor="start" fill="#122b46" font-size="25" font-weight="700">正確換鏡延遲（秒）</text>
+<text x="740.00" y="811.00" text-anchor="start" fill="#415974" font-size="18" font-weight="400">從交接事件至正確換鏡，依各組成功事件計算</text>
+<path d="M795.00 999.00L1359.00 999.00" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="783.00" y="1005.00" text-anchor="end" fill="#415974" font-size="17" font-weight="400">0</text>
+<path d="M795.00 947.00L1359.00 947.00" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="783.00" y="953.00" text-anchor="end" fill="#415974" font-size="17" font-weight="400">1</text>
+<path d="M795.00 895.00L1359.00 895.00" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="783.00" y="901.00" text-anchor="end" fill="#415974" font-size="17" font-weight="400">2</text>
+<path d="M795.00 843.00L1359.00 843.00" stroke="#d5dfe7" stroke-width="1.4"/>
+<text x="783.00" y="849.00" text-anchor="end" fill="#415974" font-size="17" font-weight="400">3</text>
+<text x="795.00" y="1028.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.10</text>
+<text x="851.40" y="1028.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.12</text>
+<text x="936.00" y="1028.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.15</text>
+<text x="1020.60" y="1028.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.18</text>
+<path d="M1077.00 843.00L1077.00 999.00" stroke="#8197ad" stroke-width="1.5" stroke-dasharray="3 4"/>
+<text x="1077.00" y="1028.00" text-anchor="middle" fill="#122b46" font-size="17" font-weight="700">0.20</text>
+<text x="1133.40" y="1028.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.22</text>
+<text x="1218.00" y="1028.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.25</text>
+<text x="1359.00" y="1028.00" text-anchor="middle" fill="#415974" font-size="17" font-weight="400">0.30</text>
+<polyline points="795.00,999.00 851.40,999.00 936.00,993.80 1020.60,993.80 1077.00,993.80 1133.40,993.80 1218.00,999.00 1359.00,999.00" fill="none" stroke="#1c5693" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="795.00" cy="999.00" r="5" fill="#1c5693" stroke="white" stroke-width="1.8"/>
+<circle cx="851.40" cy="999.00" r="5" fill="#1c5693" stroke="white" stroke-width="1.8"/>
+<circle cx="936.00" cy="993.80" r="5" fill="#1c5693" stroke="white" stroke-width="1.8"/>
+<circle cx="1020.60" cy="993.80" r="5" fill="#1c5693" stroke="white" stroke-width="1.8"/>
+<circle cx="1077.00" cy="993.80" r="6.5" fill="#1c5693" stroke="white" stroke-width="1.8"/>
+<circle cx="1133.40" cy="993.80" r="5" fill="#1c5693" stroke="white" stroke-width="1.8"/>
+<circle cx="1218.00" cy="999.00" r="5" fill="#1c5693" stroke="white" stroke-width="1.8"/>
+<circle cx="1359.00" cy="999.00" r="5" fill="#1c5693" stroke="white" stroke-width="1.8"/>
+<text x="1371.00" y="1004.00" text-anchor="start" fill="#1c5693" font-size="17" font-weight="700">p50</text>
+<polyline points="795.00,863.80 851.40,863.80 936.00,863.80 1020.60,863.80 1077.00,863.80 1133.40,863.80 1218.00,863.80 1359.00,863.80" fill="none" stroke="#ab4133" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="795.00" cy="863.80" r="5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<circle cx="851.40" cy="863.80" r="5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<circle cx="936.00" cy="863.80" r="5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<circle cx="1020.60" cy="863.80" r="5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<circle cx="1077.00" cy="863.80" r="6.5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<circle cx="1133.40" cy="863.80" r="5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<circle cx="1218.00" cy="863.80" r="5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<circle cx="1359.00" cy="863.80" r="5" fill="#ab4133" stroke="white" stroke-width="1.8"/>
+<text x="1371.00" y="868.80" text-anchor="start" fill="#ab4133" font-size="17" font-weight="700">p95</text>
+<path d="M45.00 1062.00L1395.00 1062.00" stroke="#122b46" stroke-width="1.7"/>
+<text x="45.00" y="1101.00" text-anchor="start" fill="#122b46" font-size="20" font-weight="600">各圖橫軸皆為顯示門檻 τ，垂直虛線標示原設定 0.20。八組共同完成的 9 次換鏡，延遲 p50／p95 均為 0.0／2.6 秒。</text>
+<text x="45.00" y="1142.00" text-anchor="start" fill="#415974" font-size="19" font-weight="400">每組共 1,293 筆可提問配對，963 次命中題庫。模型服務時間 p50／p95 為 2.56／2.67 秒，933 次採納的來源時間差為 2.6／2.8 秒。</text>
+<text x="45.00" y="1182.00" text-anchor="start" fill="#122b46" font-size="21" font-weight="600">門檻由 0.20 降至 0.18 時，正確追蹤增加 9 格，鎖定錯誤增加 22 格（4.4 秒）。八個門檻均未同時達成兩項目標。</text>
+</g></svg>

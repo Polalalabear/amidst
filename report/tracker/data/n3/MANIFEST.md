@@ -5,7 +5,7 @@
 
 ## 文件（repo；預登與結果的完整紀錄，留在原處）
 
-- `docs/evaluation/TRACKER_N3_20261201.md`（SHA-256 `48d19ffacb1fb48482a7e4f0010d4bdb4a715a0ab93c4a5c88469c0181161bed`）
+- `docs/evaluation/TRACKER_N3_20261201.md`（SHA-256 `c0519ef9d021d37c08d551e12ae4dafeadb07ceb1a509bc5c80437015bf69435`）
 
 ## 結果檔
 

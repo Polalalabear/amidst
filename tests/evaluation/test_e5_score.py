@@ -118,7 +118,7 @@ def score(arms_docs, ncases=8):
 def test_ao_beats_b1_and_ranking_drives_h8c_empty_ranking_is_a_miss():
     def docs(cid):
         ao = [doc('AO', cid, BODY, ['CAM_W2'], k=k, calls=[call(applied=True)] * 3) for k in (1, 2, 3)]
-        return [doc('B1', cid, WRONG, []), *ao]               # B1: wrong person, no ranking; AO: right person, ranked
+        return [doc('B1', cid, WRONG, []), *ao]               # Baseline: wrong person, no ranking; AO: right person, ranked
     rep, per = score(docs)
     assert rep['per_arm']['AO']['follow_rate'] == 1.0 and rep['per_arm']['B1']['follow_rate'] == 0.0
     h8c = rep['comparisons']['AO-B1|topk']
@@ -148,7 +148,7 @@ def test_ao_and_aol_are_judged_apart_and_aol_is_labelled_k1():
                 doc('AO', cid, BODY, ['CAM_W2'], k=3), doc('AOL', cid, WRONG, ['CAM_W2'], k=1, calls=[call('EXPIRED')])]
     rep, per = score(docs)
     v = rep['verdicts']
-    assert v['H8a']['verdict'] == 'SUPPORTED' and v['H8d']['verdict'] == 'INCONCLUSIVE'      # AOL is as wrong as B1 here: no difference
+    assert v['H8a']['verdict'] == 'SUPPORTED' and v['H8d']['verdict'] == 'INCONCLUSIVE'      # AOL is as wrong as Baseline here: no difference
     assert 'K=1' in v['H8d']['note'] and 'H8b' in v and 'H8c' in v
     assert [len(per[(f'S0', a)]) for a in ('AO', 'AOL', 'B1')] == [3, 1, 1]
     assert rep['per_arm']['AOL']['e5_calls']['expired'] == 8 and rep['per_arm']['AO']['e5_calls']['expired'] == 0
@@ -165,5 +165,6 @@ def test_stop_flags_and_cap_events_reach_the_report():
     ao = rep['per_arm']['AO']['e5_calls']
     assert ao['calls'] == 22 and ao['call_cap_reached'] == 2 and ao['provider_errors'] == 4 and ao['budget_denied'] == 2
     md = E5.render_md(rep)
+    assert '| Baseline |' in md and '| B1 |' not in md and 'B1' in rep['per_arm']
     assert '| AO |' in md and 'CALL_CAP_REACHED' in md and '| H8a |' in md and 'UNKNOWN' in md
     json.dumps(rep, default=list)

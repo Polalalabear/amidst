@@ -54,7 +54,7 @@ class CameraScheduler:
         cover_single_uncovered_camera=False,
         **legacy,
     ):
-        # Preserve the existing replay entry point without editing frozen B1 callers.
+        # Preserve the existing replay entry point without editing frozen Baseline callers.
         if legacy:
             if set(legacy) != {"recent_red_s"}:
                 raise TypeError("UNKNOWN_SCHEDULE_ARGUMENT")

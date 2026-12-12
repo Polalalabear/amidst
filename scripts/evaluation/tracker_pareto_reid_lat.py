@@ -133,7 +133,7 @@ def verify_frozen_rows(result, report):
 
 
 def benchmark_frames(inp, scores, evidence):
-    """Three GT-free query-sized crops from the first frozen Vega case, plus its B1 reference."""
+    """Three GT-free query-sized crops from the first frozen Vega case, plus its Baseline reference."""
     case_id = 'E3-C1'
     key, _ = FR.frames_source(case_id)
     name, digest = N6.FRAME_MANIFESTS[key]
@@ -320,7 +320,7 @@ def benchmark(inp, args):
                 'numpy': np.__version__, 'pillow': pillow_version},
             'weights': {'path': args.weights.as_posix(), 'sha256': N6.WEIGHTS_SHA, 'bytes': len(weights)},
             'inputs': receipt, 'warmup_per_batch': args.warmup, 'runs_per_batch': args.runs,
-            'timing': 'perf_counter_ns; decoded RGB resident; session and B1 reference embedding warm',
+            'timing': 'perf_counter_ns; decoded RGB resident; session and Baseline reference embedding warm',
             'stages': results}
 
 
@@ -546,7 +546,7 @@ def figure(points, out):
                           if n == model or n.startswith(f'{model}-tau')]
                 xs = [p[xkey]['point'] for _, p in series]
                 ys = [p[ykey]['point'] for _, p in series]
-                ax.plot(xs, ys, label=model, color=color, marker=marker, ls=line,
+                ax.plot(xs, ys, label='Baseline' if model == 'B1' else model, color=color, marker=marker, ls=line,
                         lw=1.7, ms=5, zorder=4 if model == 'N3-L' else 3)
                 if model in ('B1', 'N3-L'):
                     bounds = np.asarray([p[ykey]['ci95_family_bootstrap'] for _, p in series]).T
@@ -765,19 +765,19 @@ def write_report(path, out, bench, summary, sweep):
     lost_delta = p50['delta_vs_0ms']['lost_s']['point']
     match_b1 = sweep['same_coverage']['B1']['comparisons']['N3-L'].get('metrics')
     if match_b1 is not None:
-        matched = (f'N3-L 在 B1 的 {pt(b1, "visible_tracking_coverage"):.2%} 覆蓋率插值得到 '
+        matched = (f'N3-L 在 Baseline 的 {pt(b1, "visible_tracking_coverage"):.2%} 覆蓋率插值得到 '
                    f'{match_b1["conditional_display_precision"]:.2%} 顯示正確率與 '
                    f'{match_b1["blind_false_lock_rate"]:.2%} 盲區誤鎖率，'
-                   f'B1 對應為 {pt(b1, "conditional_display_precision"):.2%} 與 '
+                   f'Baseline 對應為 {pt(b1, "conditional_display_precision"):.2%} 與 '
                    f'{pt(b1, "blind_false_lock_rate"):.2%}。')
     else:
-        matched = f'B1 的 {pt(b1, "visible_tracking_coverage"):.2%} 覆蓋率超出 N3-L 掃描的觀測範圍。'
+        matched = f'Baseline 的 {pt(b1, "visible_tracking_coverage"):.2%} 覆蓋率超出 N3-L 掃描的觀測範圍。'
     med1, med3 = (bench['stages'][str(i)]['end_to_end'] for i in BATCHES)
     hw = bench['hardware']
     conclusions = [
         f'τ＝0.5 在 28 段逐段重現凍結 SHA-256 與逐段評分，跟對率為 '
         f'{baseline["frozen_scorer_totals"]["follow_rate"]:.2%}（{baseline["ticks"]["correct"]}／{baseline["ticks"]["visible"]} tick）。',
-        f'掃描中 {best_name} 的跟對率最高，為 {pt(best, "follow_rate"):.2%}，{c3} B1 C3 的 {threshold:.2%} 門檻，'
+        f'掃描中 {best_name} 的跟對率最高，為 {pt(best, "follow_rate"):.2%}，{c3} Baseline C3 的 {threshold:.2%} 門檻，'
         f'錯人／錯鏡加盲區誤鎖為 {pt(best, "wrong_plus_false_lock_s"):.1f} 秒。',
         matched,
         f'Mac 實測 OSNet-AIN 單候選完整管線 p50／p95 為 {med1["p50_ms"]:.3f}／{med1["p95_ms"]:.3f} ms，'
@@ -790,9 +790,9 @@ def write_report(path, out, bench, summary, sweep):
              '## 執行前固定的分析規格', '',
              '實驗 B 固定掃描 τ＝0.1 至 0.7，步長 0.1，沿用 N3-L 的 N5 快取、N6 留一家族校準分數、'
              '1 Hz 查詢節奏及 5 Hz 追蹤時鐘。驗證 τ＝0.5 每段輸出列的凍結 SHA-256，並檢查掃描中的'
-             ' belief 與查詢記錄逐位元一致。B1 取凍結規則輸出，N1 與 N3 使用既有 0.2 至 0.9 掃描列，'
+             ' belief 與查詢記錄逐位元一致。Baseline 取凍結規則輸出，N1 與 N3 使用既有 0.2 至 0.9 掃描列，'
              '逐檔驗證凍結 SHA-256，所有輸出用同一組 GT 複評。', '',
-             '實驗 C 用 CPU 單執行緒量測已有 RGB 的三個固定裁切與預先算好的 B1 參考 embedding，'
+             '實驗 C 用 CPU 單執行緒量測已有 RGB 的三個固定裁切與預先算好的 Baseline 參考 embedding，'
              '分別以一個候選與三個候選做暖機和重複量測。用完整管線 p50 作主重播，p95 作延遲敏感度，'
              '兩個候選採三候選的實測值。以完成後第一個 5 Hz tick 接收證據，'
              '延遲 tick 數為 ceil(ms／200)，維持原證據 tick 並回溯更新 belief。'
@@ -806,11 +806,11 @@ def write_report(path, out, bench, summary, sweep):
              '可見追蹤覆蓋率＝可評分的可見 tick 中有顯示的比例。顯示正確率＝正確 tick 除以所有'
              '可評分的顯示 tick，包含盲區顯示。盲區誤鎖率＝FALSE_LOCK 除以盲區 tick。'
              'GT_UNKNOWN 排除於這三個比例，本次各組為 0。跟對率＝正確 tick 除以可評分的可見 tick。'
-             '圖的垂直線是 B1 和 N3-L 的 95% 家族 bootstrap 區間，每次重抽 16 家族，'
+             '圖的垂直線是 Baseline 和 N3-L 的 95% 家族 bootstrap 區間，每次重抽 16 家族，'
              '共 2,000 次，seed 660。完整區間、配對差與 C1–C5 分項保存在 JSON。', '',
              '| 組別 | 跟對率（95% CI） | 覆蓋率 | 顯示正確率 | 盲區誤鎖率 | '
              '錯人／錯鏡 s | 盲區誤鎖 s | 合計 s | 通過的 C |', '| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |']
-    table = {'B1': b1, 'N1-tau0.5': points['N1-tau0.5'], 'N3-tau0.5': points['N3-tau0.5'], **n3l}
+    table = {'Baseline': b1, 'N1-tau0.5': points['N1-tau0.5'], 'N3-tau0.5': points['N3-tau0.5'], **n3l}
     for name, row in table.items():
         lo, hi = row['metrics']['follow_rate']['ci95_family_bootstrap']
         gates = row['verdict_vs_b1'] or {}
@@ -819,20 +819,21 @@ def write_report(path, out, bench, summary, sweep):
                      f'{pt(row, "visible_tracking_coverage"):.2%} | {pt(row, "conditional_display_precision"):.2%} | '
                      f'{pt(row, "blind_false_lock_rate"):.2%} | {pt(row, "wrong_s"):.1f} | '
                      f'{pt(row, "false_lock_s"):.1f} | {pt(row, "wrong_plus_false_lock_s"):.1f} | {passed} |')
-    lines.extend(['', 'C1 比較錯人／錯鏡與 B1 的 80%，C2 要求同色混淆少於 B1，C3 容許跟對率最多低 2 百分點，'
-                  'C4 限制盲區誤鎖，C5 限制錯人／錯鏡加盲區誤鎖。C4 與 C5 都以 B1 為上限，'
+    lines.extend(['', 'C1 比較錯人／錯鏡與 Baseline 的 80%，C2 要求同色混淆少於 Baseline，C3 容許跟對率最多低 2 百分點，'
+                  'C4 限制盲區誤鎖，C5 限制錯人／錯鏡加盲區誤鎖。C4 與 C5 都以 Baseline 為上限，'
                   '通過欄為點估計的機械判定。', '',
-                  '同覆蓋率以 B1 及七個 N3-L 觀測點作錨，包括可用的 N1、N3 鄰點線性插值。'
+                  '同覆蓋率以 Baseline 及七個 N3-L 觀測點作錨，包括可用的 N1、N3 鄰點線性插值。'
                   '插值表示比較座標，中間門檻的實際表現仍待量測。表中每格依序為顯示正確率、盲區誤鎖率及合計錯誤秒。'
                   '「—」表示該組的實測覆蓋率範圍未包含該錨。', '',
-                  '| 覆蓋率錨 | 覆蓋率 | B1 | N1 | N3 | N3-L |', '| --- | ---: | --- | --- | --- | --- |'])
+                  '| 覆蓋率錨 | 覆蓋率 | Baseline | N1 | N3 | N3-L |', '| --- | ---: | --- | --- | --- | --- |'])
     for name, match in sweep['same_coverage'].items():
         cells = []
         for compare in match['comparisons'].values():
             p = compare.get('metrics')
             cells.append('—' if p is None else f'{p["conditional_display_precision"]:.2%}／'
                          f'{p["blind_false_lock_rate"]:.2%}／{p["wrong_plus_false_lock_s"]:.1f} s')
-        lines.append(f'| {name} | {match["coverage"]:.2%} | ' + ' | '.join(cells) + ' |')
+        label = "Baseline" if name == "B1" else name
+        lines.append(f'| {label} | {match["coverage"]:.2%} | ' + ' | '.join(cells) + ' |')
     lines.extend(['', '圖與全組觀測 Pareto 前緣見資料包，前緣分別以跟對率或可見追蹤覆蓋率為最大化目標，'
                   '合計錯誤秒為最小化目標。', '',
                   '## 實驗 C', '',

@@ -7,7 +7,7 @@ export const Q_STATES=Object.freeze({
   RETURNED_TO_ORIGIN:Object.freeze({label:'回到原鏡頭',symbol:'↩',color:'--ink'}),
   ENDED:Object.freeze({label:'結束',symbol:'■',color:'--ink'}),
 });
-export const Q_DECIDERS=Object.freeze({AGENT:'AG',RULE_ONLY:'ⓡ 規則',RULE_FALLBACK:'ⓡ 規則兜底',USER:'使用者'});
+export const Q_DECIDERS=Object.freeze({AGENT:'AG',RULE_ONLY:'ⓡ Baseline',RULE_FALLBACK:'ⓡ Baseline 接手',USER:'使用者'});
 export const Q_LEGEND=Object.freeze([
   Object.freeze({code:'OBS',label:'觀測',color:'--obs',line:'solid'}),
   Object.freeze({code:'INF',label:'推論',color:'--int',line:'dashed'}),

@@ -73,3 +73,23 @@ def test_a3_not_visible_only_changes_the_search_hint():
     d, outs = drive([[[10, 10, 50, 90]]] * 4, answer={'answer': 'NOT_VISIBLE', 'reason_codes': ['GONE'], 'reason': 'x',
                                                        'next_camera_hint': 'C', 'camera_id': None})
     assert d.chain_log == [] and outs[3]['advisor']['next_camera_hint'] == 'C' and outs[3]['active_cam'] == 'B'
+
+
+@pytest.mark.parametrize("arms", [["Baseline"], ["B1"], ["Baseline", "B1"]])
+def test_baseline_cli_keeps_frozen_wire_name_and_resumes_once(arms, tmp_path, monkeypatch, capsys):
+    """Selection of either spelling resolves to one compatible log and no API call."""
+    import sys
+
+    run_dir = tmp_path / 'E3-B1'
+    run_dir.mkdir()
+    frozen = run_dir / 'B1.k1.json'
+    frozen.write_text('{"arm":"B1"}')
+    monkeypatch.setattr(run, 'load_case', lambda *_: {'cameras': []})
+    monkeypatch.setattr(run, 'live_scene_context', lambda *_: {})
+    monkeypatch.setattr(run, 'guarded_transport', lambda *_: pytest.fail('API transport requested'))
+    monkeypatch.setattr(run, 'replay', lambda *_: pytest.fail('existing run replayed'))
+    monkeypatch.setattr(sys, 'argv', ['e3_f4_run', '--root', str(tmp_path), '--cameras', 'unused',
+                                     '--out', str(tmp_path), '--cases', 'E3-B1', '--arms', *arms])
+    run.main()
+    assert capsys.readouterr().out.count('SKIP_EXISTS') == 1
+    assert frozen.read_text() == '{"arm":"B1"}'

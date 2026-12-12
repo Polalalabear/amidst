@@ -46,7 +46,7 @@
   <line x1="244" y1="288" x2="288" y2="288" stroke="#475569" stroke-width="2.2" marker-end="url(#arr)"/>
 
   <rect x="292" y="236" width="210" height="104" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
-  <text x="397" y="266" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="17" font-weight="700" fill="#0f766e">規則基準 B1（預設）</text>
+  <text x="397" y="266" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="17" font-weight="700" fill="#0f766e">Baseline（預設規則）</text>
   <text x="397" y="292" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#334155">4 m 地面連續性</text>
   <text x="397" y="314" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#334155">0.4 s 切最高框換鏡</text>
   <text x="397" y="332" text-anchor="middle" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="12" fill="#0f766e">確定性退路（Fallback）</text>
@@ -108,7 +108,7 @@
   <rect x="1040" y="452" width="506" height="86" rx="10" fill="#ffffff" stroke="#4338ca" stroke-width="2"/>
   <text x="1062" y="482" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="17" font-weight="700" fill="#312e81">3. 雲端 VLM 非同步似然比＋晚到回溯（N3-L）</text>
   <text x="1062" y="508" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="14" fill="#334155">兩兩比對校準似然比回溯更新信念（不改寫已輸出之即時紀錄）</text>
-  <text x="1062" y="528" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="13" fill="#1d4ed8">同覆蓋率下顯示正確率 82.2% vs B1 76.8%，誤報大幅下降</text>
+  <text x="1062" y="528" font-family="'PingFang TC','Noto Sans TC','Heiti TC',sans-serif" font-size="13" fill="#1d4ed8">同覆蓋率下顯示正確率 82.2%，Baseline 為 76.8%</text>
 
   <!-- Arrow from Agent Evolution to Research Prototype -->
   <line x1="946" y1="494" x2="1036" y2="494" stroke="#1d4ed8" stroke-width="2.8" marker-end="url(#arr-blue)"/>

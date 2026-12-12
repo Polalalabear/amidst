@@ -81,7 +81,7 @@ source/index/records/RGB descriptor/calibration/config/code/protocol SHA-256。
 | 假設 | 比較 | C1 ΔWP（s） | C2 ΔFollow | C3 ΔDP | C4 ΔBlindFL（s） | $p_h$（IUT max） | $p^{neg}$ | 判定 |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
 | P1 | DEANCHOR − AO_ORIG | −3.600 | −0.013 | −0.021 | −0.400 | 0.75 | 1.0 | **INCONCLUSIVE**（無法判斷） |
-| P2 | DEANCHOR_HIST_SUM − B1 | 4.067 | −0.131 | −0.333 | 22.867 | 0.9990234375 | 0.009765625 | **NOT_SUPPORTED**（不成立；負向 Holm 通過） |
+| P2 | DEANCHOR_HIST_SUM − Baseline | 4.067 | −0.131 | −0.333 | 22.867 | 0.9990234375 | 0.009765625 | **NOT_SUPPORTED**（不成立；負向 Holm 通過） |
 
 各元件的符號翻轉 $p$ 與校正區間（`verdict/VERDICT_E6.md`）：
 
@@ -93,7 +93,7 @@ source/index/records/RGB descriptor/calibration/config/code/protocol SHA-256。
 | C4 | 0.00024 | [−1.333, 0.400] | 0.99780 | [11.800, 35.134] |
 
 - `verdict_if_formal` 與判定相同（P1 INCONCLUSIVE、P2 NOT_SUPPORTED）。
-- P1 為無法判斷：不得寫成「去錨定與原版無差異」。P2：B1 在跟對率、決策點正確率、盲區誤鎖秒都明顯較好；**改良後仍未證實優於現有規則**。
+- P1 為無法判斷：不得寫成「去錨定與原版無差異」。P2：Baseline 在跟對率、決策點正確率、盲區誤鎖秒都明顯較好；**改良後仍未證實優於現有規則**。
 - bootstrap 區間是百分位近似；符號翻轉的精確性需要對稱虛無假設（預登 §4.3，verdict notes）。
 
 **敏感度分析（D406，偏離 X10）**：S12 AO_ORIG k2 改用原 DNS 失敗檔，其餘輸入相同。
@@ -112,7 +112,7 @@ source/index/records/RGB descriptor/calibration/config/code/protocol SHA-256。
 
 | 編號 | 比較 | 結果 | 備註 |
 | --- | --- | --- | --- |
-| S1 | DEANCHOR_HIST vs DEANCHOR | **正式 12 段未執行** | DEANCHOR_HIST 沒有被選中，未進正式組。只有**診斷 K=1、非正式組**的數字（E3-A1／B1／C1 三段合計，`BATCH3_FREEZE.json` `metrics`）：錯人秒 DEANCHOR 20.0、DEANCHOR_HIST 15.2；盲區誤鎖秒 10.0、10.0；跟對率 0.7977、0.782。這是選組用的診斷值，不能當成 S1 的正式結果 |
+| S1 | DEANCHOR_HIST vs DEANCHOR | **正式 12 段未執行** | DEANCHOR_HIST 沒有被選中，未進正式組。只有**診斷 K=1、非正式組**的數字（E3-A1／Baseline／C1 三段合計，`BATCH3_FREEZE.json` `metrics`）：錯人秒 DEANCHOR 20.0、DEANCHOR_HIST 15.2；盲區誤鎖秒 10.0、10.0；跟對率 0.7977、0.782。這是選組用的診斷值，不能當成 S1 的正式結果 |
 | S2 | DEANCHOR_HIST_SUM vs DEANCHOR_HIST | **正式 12 段未執行** | 同上。**診斷 K=1、非正式組**：錯人秒 DEANCHOR_HIST_SUM 11.6、DEANCHOR_HIST 15.2；盲區誤鎖秒 9.6、10.0；跟對率 0.8238、0.782 |
 | S3 | Agent 各組 vs R-N | **未計算（X13）** | R-N 的 24 個輸出已產出，但沒有接進 verdict |
 | S4 | DEANCHOR vs AO_ORIG 機制 | **未計算（X13）**；只有失聯秒可描述 | `same_wrong_persistence_rate` 與重新出現點 top-1／top-3 不依賴 R-N，但 `verdict_e6`／`e6_verdict_run.py` 沒有實作。失聯秒來自 R3 的群組指標：AO_ORIG 73.1、DEANCHOR 78.7（描述性，非 S4 正式量） |
@@ -139,7 +139,7 @@ source/index/records/RGB descriptor/calibration/config/code/protocol SHA-256。
 
 | 組別 | 跟對率 | 錯人秒 | 失聯秒 | 盲區誤鎖秒 | `full_track_dp_acc`（n） | `single_dp_acc` |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| B1 | 0.737 | 16.2 | 53.4 | 7.8 | 0.7083（48） | 未執行（X12） |
+| Baseline | 0.737 | 16.2 | 53.4 | 7.8 | 0.7083（48） | 未執行（X12） |
 | R-N | UNKNOWN：未評分（X13） | 同左 | 同左 | 同左 | 同左 | 未執行（X12） |
 | AO_ORIG | 0.629 | 25.1 | 73.1 | 33.2 | 0.375（48） | 未執行（X12） |
 | DEANCHOR | 0.621 | 21.5 | 78.7 | 32.8 | 0.3542（48） | 未執行（X12） |
@@ -152,7 +152,7 @@ source/index/records/RGB descriptor/calibration/config/code/protocol SHA-256。
 
   | 組別 | VISIBLE（n=43） | FULL_BLIND（n=5） |
   | --- | ---: | ---: |
-  | B1 | 0.698 | 0.800 |
+  | Baseline | 0.698 | 0.800 |
   | AO_ORIG | 0.349 | 0.600 |
   | DEANCHOR | 0.326 | 0.600 |
   | DEANCHOR_HIST_SUM | 0.349 | 0.600 |
@@ -211,7 +211,7 @@ X1–X11 在任何組別分數產生前定案；X12、X13 是執行後發現的�
 | X5 | **選組平手解讀**：三組時每層保留與最佳者差 ≤ 容許值的全部組別；平均跟對率＝3 段各自跟對率的算術平均 | §2.2 | D400 | 釐清非改規則；兩組時與原文等價。在任何診斷輸出前定案 |
 | X6 | **批 3 改機械閘門＋使用者事前同意**：`e6_select_arm.py verify-freeze`（重算選組逐欄比對、prompt／參數 SHA、`code_commit_sha`＝HEAD、資料分離、上限、累計）取代人工審查 | §0「批 3 審查通過並經使用者同意」 | D402 | 使用者原話「先設計好一次跑完，可以接受含費用的」；Opus 事後閘門核對通過（R2） |
 | X7 | **正式上限 USD 32 → 45** | §7.1、§7.2 第 5 點 | D404 | 只改 `FORMAL_CAP_USD`／`MAX_FORMAL_USD`（#748 `a9418fdf`）；累計上限 90、選組、評分不變。因 `code_commit_sha` 檢查，在新 commit 重新凍結（見 R8.1） |
-| X8 | **S04／S07 B1 無 ACQUIRE → 所有組無種子**：R-N 輸出 `seed: null`、`seed_status: NO_B1_ACQUIRE`；Agent 組共用同一種子規則，兩段都不啟動、不呼叫 API | §2.1（R-N 同種子 tick） | D405 | #750 `a25a2124`；不換替代種子、不重錄。兩段**所有組配對差依構造為 0**，仍留在分母（不剔除），會把效果量往 0 拉，列為已知限制 |
+| X8 | **S04／S07 Baseline 無 ACQUIRE → 所有組無種子**：R-N 輸出 `seed: null`、`seed_status: NO_B1_ACQUIRE`；Agent 組共用同一種子規則，兩段都不啟動、不呼叫 API | §2.1（R-N 同種子 tick） | D405 | #750 `a25a2124`；不換替代種子、不重錄。兩段**所有組配對差依構造為 0**，仍留在分母（不剔除），會把效果量往 0 拉，列為已知限制 |
 | X9 | **新空帳本** `local/evidence/e6-run-ledger-20261127/`，不用舊 `local/evidence/api-usage`（est 合計 22.40、最後一列 2026-11-20，已含在 D375 基準 38.17 內，續用會重複計） | §7.1 累計基準 | 協調者接受（記於 EXP_RUN §4） | 累計＝38.17＋各步驟帳本（R7）；平台對帳見 R7（D413） |
 | X10 | **S12 AO_ORIG k2 DNS 失敗只重跑 k2／k3**：24 次呼叫中 18 次 `URLError [Errno 8]`（請求未離開本機）、1 次 timeout、5 次 OK；k3 未跑 | §7.2 第 4 點（provider 錯誤記缺漏、不重跑） | D406 | 用戶端網路故障不算 provider 錯誤；原檔改名保留在 `local/evidence/e6-formal-run-20261127/ao_orig-aside-infra/E6-S12/`。主分析用重跑的 k2／k3，敏感度分析用原 k2 另算一次 verdict，兩者並列（R1.1）：**P1、P2 判定都沒變**。兩次分析沒有事前雜湊，證據是事後 MANIFEST 驗證、輸入逐檔比對和 mtime |
 | X11 | **D403 消融為探索性**：NO_IMAGE → NO_SPATIAL，只對 SELECTED_AGENT、12 段、K=3；SIMLIVE_K1 不做 | §1.2 S6、§7.1 條件項 | D403 | 不進 P1／P2 Holm，只報與 SELECTED_AGENT 的配對差與未校正 $p$（R1.2）；兩項都在預算內執行 |

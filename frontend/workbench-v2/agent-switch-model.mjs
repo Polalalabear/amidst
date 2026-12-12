@@ -11,8 +11,8 @@ export function agentSwitchView(run, mode = 'RULE_ONLY') {
   const reason = why ? (AGENT_REASON[why] ?? why) : null;
   const effective = available && mode === 'AGENT_SEQUENTIAL' ? 'AGENT_SEQUENTIAL' : 'RULE_ONLY';
   let note;
-  if (available) note = effective === 'AGENT_SEQUENTIAL' ? '換鏡由 Agent 決定（需 gateway 回應）' : '換鏡由規則決定（預設）';
+  if (available) note = effective === 'AGENT_SEQUENTIAL' ? '換鏡由 Agent 決定（需 gateway 回應）' : '換鏡由 Baseline 決定（預設）';
   else if (!run) note = '尚未載入來源';
-  else note = `Agent ${notApplicable ? '不適用' : '不可用'}${reason ? `：${reason}` : ''}；目前使用規則`;
+  else note = `Agent ${notApplicable ? '不適用' : '不可用'}${reason ? `：${reason}` : ''}；目前使用 Baseline`;
   return {effective, agentEnabled: available, agentLabel: available ? 'Agent' : `Agent（${notApplicable ? '不適用' : '不可用'}）`, note, tone: available ? 'ok' : 'muted'};
 }

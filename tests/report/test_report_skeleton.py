@@ -151,6 +151,11 @@ def test_build_figures_draws_e8_figures_when_section_present(tmp_path: Path, sam
         assert (out_dir / f"{stem}.svg").is_file()
     manifest = json.loads((out_dir / "manifest.json").read_text(encoding="utf-8"))
     names = {item["filename"] for item in manifest["figures"]}
+    # Inputs above use archived identifiers. Charts always show the current arm name.
+    for stem in ("fig4_e8_information_ladder", "fig6_e8_part2_errors", "fig7_e8_early_switch"):
+        svg = (out_dir / f"{stem}.svg").read_text(encoding="utf-8")
+        assert "Baseline" in svg
+        assert not re.search(r"\bB1\b", svg)
     assert "fig6_e8_part2_errors.svg" in names
     assert names == {path.name for path in out_dir.glob("*.svg")}
 
@@ -344,7 +349,7 @@ def test_report_wording_cost_direction_and_exclusions() -> None:
         )
 
         # P2 direction & D406 deviation X10
-        assert "差值＝Agent 組 − B1" in text, f"{name} missing P2 direction wording"
+        assert "差值＝Agent 組 − Baseline" in text, f"{name} missing P2 direction wording"
         assert "偏離 X10" in text, f"{name} missing D406 偏離 X10 wording"
 
 
@@ -379,7 +384,7 @@ def test_paper_datapack_is_current_and_includes_vega() -> None:
     with open(DATA_DIR / "group_results.csv", encoding="utf-8") as fh:
         rows = {r["group"]: r for r in _csv.DictReader(fh) if r["experiment"] == "E8_VEGA"}
     assert float(rows["VEGA"]["follow_rate"]) == vega[run]["groups"]["VEGA"]["follow_rate"]
-    assert float(rows["B1"]["wrong_camera_s"]) == vega[run]["groups"]["B1_same_time"]["wrong_camera_s"]
+    assert float(rows["Baseline"]["wrong_camera_s"]) == vega[run]["groups"]["B1_same_time"]["wrong_camera_s"]
     assert rows["VEGA"]["source_line"] == f"/{run}/groups/VEGA"
 
     values = json.loads((DATA_DIR / "datapack.json").read_text(encoding="utf-8"))["values"]

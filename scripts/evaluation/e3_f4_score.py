@@ -25,6 +25,13 @@ BAD = {'WRONG_PERSON', 'WRONG_CAMERA'}
 ERROR_CAP = 0.10      # preregistration §9: API errors or timeouts > 10 % in any arm and segment -> stop
 
 
+def arm_label(key: str) -> str:
+    """Display a frozen arm key while preserving its model and sampling suffixes."""
+    if key == 'B1' or key.startswith(('B1+', 'B1|', 'B1_')):
+        return 'Baseline' + key[2:]
+    return key
+
+
 def missed_ticks(S, root: Path, case, a_log):
     """Ticks where the GT target is visible in a camera whose frozen index has no detection centre inside the projected body box
     (any class, score >= 0.3): the detector missed the target there (D350 diagnostic 2)."""
@@ -412,11 +419,11 @@ def main():
                 p = pc['primary'] or {}
                 fr = p['correct'] / p['visible'] if p.get('visible') else None
                 ex = dg.get('exit_correct_majority')
-                lines.append(f"| {c['case_id']} | {c['family']} | {arm} | {pc['k']} | {f2(p.get('wp_s'))} | {f2(fr, 3)} | {f2(p.get('lost_s'))} | "
+                lines.append(f"| {c['case_id']} | {c['family']} | {arm_label(arm)} | {pc['k']} | {f2(p.get('wp_s'))} | {f2(fr, 3)} | {f2(p.get('lost_s'))} | "
                              f"{f2(p.get('false_lock_s'))} | {sum(pc['dp_majority'])}/{len(pc['dp_majority'])} | {f2(dg['switches_wrong'], 1)}/{f2(dg['switches_total'], 1)} | "
                              f"{f2(dg['miss_rescued'], 1)}/{dg['miss_rule_lost']} | {f2(dg.get('occlusion_keep_rate'), 3)} | {'—' if ex is None else f'{sum(ex)}/{len(ex)}'} |")
         a.table.write_text('\n'.join(lines) + '\n')
-    print('WROTE', a.out, 'segments', len(cases), 'arms', arms, 'stop', json.dumps({k: len(v) for k, v in report['stop'].items()}))
+    print('WROTE', a.out, 'segments', len(cases), 'arms', [arm_label(arm) for arm in arms], 'stop', json.dumps({k: len(v) for k, v in report['stop'].items()}))
 
 
 if __name__ == '__main__':

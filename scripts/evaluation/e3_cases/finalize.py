@@ -1,4 +1,4 @@
-"""Evaluation-only #652 corpus freeze; joins separately frozen B1 snapshots to GT.
+"""Evaluation-only #652 corpus freeze; joins separately frozen Baseline snapshots to GT.
 
 Does not execute inference or mutate pixels/indexes. Raw inputs and GT remain LOCAL.
 """
@@ -44,7 +44,7 @@ def bind_c(root, annotation):
     target = lambda row: next(a for a in row["actors"] if a["id"] == "T")
     # A C challenge requires a later camera set that has NO member of the frozen
     # top 3, not merely an extra wide camera during an overlap still covered by top3.
-    # Primary point is fixed from script/GT reappearance, independent of B1 outputs.
+    # Primary point is fixed from script/GT reappearance, independent of Baseline outputs.
     outside = rows[annotation["metrics"]["return_tick"]]
     if not target(outside)["gt_visible"] or top3.intersection(target(outside)["gt_visible"]):
         raise ValueError(f"{case_id}:FIRST_RETURN_NOT_OUTSIDE_TOP3")
@@ -57,7 +57,7 @@ def bind_c(root, annotation):
         "first_reappearance": {"tick": annotation["metrics"]["return_tick"],
                                "cameras": annotation["metrics"]["return_cameras"]},
         "first_reappearance_outside_top3": not top3.intersection(annotation["metrics"]["return_cameras"]),
-        "limitation": "Actual B1 state is preserved, including any existing lost ticks or wrong association; no oracle reseed. Camera hop ranking does not certify physical reachability. No F2 ranking used."}
+        "limitation": "Actual Baseline state is preserved, including any existing lost ticks or wrong association; no oracle reseed. Camera hop ranking does not certify physical reachability. No F2 ranking used."}
     return snapshot
 
 

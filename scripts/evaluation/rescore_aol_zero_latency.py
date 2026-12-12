@@ -563,7 +563,7 @@ def render_markdown(result: dict) -> str:
     if "B1" in ref:
         b1 = ref["B1"]
         lines.append(
-            f"| B1 (frozen rule) | {b1['follow_rate']:.4f} | {b1['wrong_person_s']:.2f} | {b1['lost_s']:.2f} | "
+            f"| Baseline (frozen rule) | {b1['follow_rate']:.4f} | {b1['wrong_person_s']:.2f} | {b1['lost_s']:.2f} | "
             f"{b1['false_lock_s']:.2f} | {b1['dp_correct']}/{b1['dp_total']} |"
         )
     if "AO" in ref:

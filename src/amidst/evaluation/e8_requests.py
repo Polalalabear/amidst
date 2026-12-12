@@ -4,10 +4,10 @@ One structured request ``e8_level_request_v1`` per (decision point, level, candi
 render from the same rows, so every model sees the same information per level; only the format differs.
 
 Levels are cumulative: L0 (E7 bytes) | L0c (E8 compact format, L0 information) | L1 (+ target colour, option colours)
-| L2 (+ last B1 position, distances) | L3 (+ camera relations from the scene context) | L4 (+ reference crop and frames, VLM only)
+| L2 (+ last Baseline position, distances) | L3 (+ camera relations from the scene context) | L4 (+ reference crop and frames, VLM only)
 | L3F (L3 with the full scene context instead of the summary, Qwen-7B only, exploratory).
 
-The builder masks each request to its level: a request never carries a field of a higher level. ``keep_display`` is the B1 display
+The builder masks each request to its level: a request never carries a field of a higher level. ``keep_display`` is the Baseline display
 at T (used only to resolve a KEEP answer; never rendered). Nothing here reads Ground Truth, labels or scoring modules; candidate lists
 come precomputed from the Mac pack builder (``build_e7_colab_pack.candidates_for_tick`` + ground projection).
 Identity stays UNCONFIRMED.
@@ -151,7 +151,7 @@ def relation(cam: str, rel: dict) -> str:
 
 # ------------------------------------------------------------------------------------------------ request building
 def snapshot_of(row: dict | None) -> dict | None:
-    """B1 state at T-1 from a frozen b-log row (design §2.2): state, active camera, estimate, lost ticks, seconds since seen."""
+    """Baseline state at T-1 from a frozen b-log row (design §2.2): state, active camera, estimate, lost ticks, seconds since seen."""
     if row is None:
         return None
     tr = row['tracking']
@@ -419,7 +419,7 @@ def make_record(req: dict, group: str, ans: dict | None, err: str | None, **extr
 
 # ------------------------------------------------------------------------------------------------ baseline policies (design §2.8)
 def baseline_answer(policy: str, req: dict) -> dict:
-    """FIRST (L0c+), FIRST_RED (L1+), RANDOM, NEAREST_RED (L2+, no gate), B1 (=KEEP). Computed on the request's own option order."""
+    """FIRST (L0c+), FIRST_RED (L1+), RANDOM, NEAREST_RED (L2+, no gate), Baseline (=KEEP). Computed on the request's own option order."""
     opts = req['options']
     if policy == 'B1':
         return {'answer': 'KEEP', 'option': None}

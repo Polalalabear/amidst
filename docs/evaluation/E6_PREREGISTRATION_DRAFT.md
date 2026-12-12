@@ -35,7 +35,7 @@
 | 編號 | 比較組別 | 研究問題 |
 | --- | --- | --- |
 | **P1** | `DEANCHOR` vs `AO_ORIG` | 去錨定設計（將歷史分開 `SELF_ANSWER_UNVERIFIED` 與 `SYSTEM_OBSERVED`，且每次比對原始參考截圖）相較於原 E5 `AO_ORIG`，在正式 12 段上能否顯著降低錯人秒、不劣化跟對率、提高固定決策點正確率、且盲區誤鎖秒差不超過容許值？ |
-| **P2** | `SELECTED_AGENT` vs `B1` | 於 3 段診斷資料上依 §2.2 預先選定並凍結的單一 Agent 組，在正式 12 段上能否優於現有規則系統 `B1`（核心目的）？ |
+| **P2** | `SELECTED_AGENT` vs `Baseline` | 於 3 段診斷資料上依 §2.2 預先選定並凍結的單一 Agent 組，在正式 12 段上能否優於現有規則系統 `Baseline`（核心目的）？ |
 
 - 若 **P2** 判「不成立」或「無法判斷」，報告**必須**照實寫明：「改良後仍未證實優於現有規則」。
 - P1 與 P2 皆以正式 12 段（$M$ 個獨立劇本家族、$N_{\text{dp}} \ge 40$ 個固定決策點）判定，絕不使用舊 16 段或 3 段診斷資料作為判定樣本。
@@ -46,7 +46,7 @@
 | --- | --- | --- |
 | **S1（歷史效果）** | `DEANCHOR_HIST` vs `DEANCHOR` | 檢視加入腳本維護之結構化歷史（區分 `SELF_ANSWER_UNVERIFIED` 與 `SYSTEM_OBSERVED`）的邊際效果 |
 | **S2（摘要效果）** | `DEANCHOR_HIST_SUM` vs `DEANCHOR_HIST` | 檢視加入帶來源引用短摘要的邊際效果 |
-| **S3（共同底座機制）** | Agent 各組 vs `R-N` | 在共同中性追蹤器底座上比較決策品質；**結論只能寫「在中性追蹤器底座上」，勝過 R-N 不得宣稱優於現有規則 B1** |
+| **S3（共同底座機制）** | Agent 各組 vs `R-N` | 在共同中性追蹤器底座上比較決策品質；**結論只能寫「在中性追蹤器底座上」，勝過 R-N 不得宣稱優於現有規則 Baseline** |
 | **S4（去錨定機制）** | `DEANCHOR` vs `AO_ORIG` | 觀察「跟錯狀態下維持同一錯人比例」（`same_wrong_persistence_rate`）、失聯／不顯示秒、重新出現點 top-1／top-3 |
 | **S5（較嚴盲區準則）** | P1、P2 各自比較 | 沿用 E5 H8b（`E5_PREREGISTRATION_20261123.md`:94–98）之較嚴次要判定：盲區誤鎖秒差校正區間整個 $< 0$ |
 | **S6（條件消融與延遲）** | 僅針對凍結後之 `SELECTED_AGENT` | **預算允許才做**：(a) 無影像 `NO_IMAGE`、(b) 無空間資訊 `NO_SPATIAL`、(c) 模擬即時 `SIMLIVE_K1`（K=1，與延遲 0 離線版並列；真 LIVE 不做）。**嚴禁看完正式結果再挑組消融** |
@@ -59,7 +59,7 @@
 
 | 組別代碼 | 說明 | 參數／資源設定 | 參與階段 |
 | --- | --- | --- | --- |
-| **B1**（必留） | 現有規則基線（LIVE 路徑：RT-DETR＋HSV＋規則閘門，預設參數；確定性程式，零模型費用） | 固定與 E3 相同參數，**不得於看到新資料後改參數** | 診斷（已有紀錄）＋正式 12 段（必跑） |
+| **Baseline**（必留） | 現有規則基線（LIVE 路徑：RT-DETR＋HSV＋規則閘門，預設參數；確定性程式，零模型費用） | 固定與 E3 相同參數，**不得於看到新資料後改參數** | 診斷（已有紀錄）＋正式 12 段（必跑） |
 | **R-N**（次要） | 規則決策＋中性追蹤器（E6_PLAN「R-N 規格」：同種子 tick、POLL 2.0 s、LOST_EARLY 1.0 s、NeutralTracker IoU 0.3／滑行 2 tick／遮擋 10 tick、無合格候選主版 `UNCERTAIN`、敏感度版 `NOT_VISIBLE`） | 確定性程式，零模型費用；不得於看到新資料後改參數 | 診斷＋正式 12 段（機制對照） |
 | **AO_ORIG** | 目前 E5 A-open（`gpt-6.1-terra`、poll 2.0 s、min_interval 1.0 s、呼叫上限 $\lceil T / 2.0 \times 1.5 \rceil$、中性追蹤器、`E5_EXTRA` 提示） | 與 E5 相同（`E5_PREREGISTRATION_20261123.md`:56–64） | 診斷（已有紀錄）＋正式 12 段（P1 對照組，K=3） |
 | **DEANCHOR** | 去錨定 A-open：提示與輸入結構明確標示前次答案為 `SELF_ANSWER_UNVERIFIED`，不把前次追蹤框當成真值；每次提問必附原始種子參考截圖並要求獨立比對 | 同 AO_ORIG 資源上限；**一次只改去錨定因素** | 診斷（K=1）＋正式 12 段（P1 受測組，K=3） |
@@ -77,7 +77,7 @@
    - **第 2 順位**：3 段合計**盲區誤鎖秒**最低者勝。若差距 $\le 1.0\text{ s}$，視為平手，進入第 3 順位。
    - **第 3 順位**：3 段平均**跟對率**最高者勝。若差距 $\le 0.01$，視為平手，進入第 4 順位。
    - **第 4 順位（平手取較簡單的組）**：依複雜度由簡至繁優先順序 **`DEANCHOR` > `DEANCHOR_HIST` > `DEANCHOR_HIST_SUM`** 選定。
-4. **凍結**：選出單一組作為 `SELECTED_AGENT`，將其程式碼 commit SHA、prompt 檔案 SHA-256、參數 JSON 與 dry-run 估費寫入批 3 凍結紀錄；批 3 審查通過後，方得啟動正式 12 段實驗。若 `SELECTED_AGENT` 恰好為 `DEANCHOR`，則正式 12 段僅須跑 `AO_ORIG` 與 `DEANCHOR`（加零付費 `B1`、`R-N`），可節省正式預算；若 `SELECTED_AGENT` 為 `DEANCHOR_HIST` 或 `DEANCHOR_HIST_SUM`，正式 12 段須跑 `AO_ORIG`、`DEANCHOR`（支撐 P1）與 `SELECTED_AGENT`（支撐 P2），三組合計費用須控制在正式上限 USD 32 內（以 dry-run 為準）。
+4. **凍結**：選出單一組作為 `SELECTED_AGENT`，將其程式碼 commit SHA、prompt 檔案 SHA-256、參數 JSON 與 dry-run 估費寫入批 3 凍結紀錄；批 3 審查通過後，方得啟動正式 12 段實驗。若 `SELECTED_AGENT` 恰好為 `DEANCHOR`，則正式 12 段僅須跑 `AO_ORIG` 與 `DEANCHOR`（加零付費 `Baseline`、`R-N`），可節省正式預算；若 `SELECTED_AGENT` 為 `DEANCHOR_HIST` 或 `DEANCHOR_HIST_SUM`，正式 12 段須跑 `AO_ORIG`、`DEANCHOR`（支撐 P1）與 `SELECTED_AGENT`（支撐 P2），三組合計費用須控制在正式上限 USD 32 內（以 dry-run 為準）。
 
 ---
 
@@ -90,7 +90,7 @@
 - **跟對率**（`follow_rate`）：`CORRECT_ticks / GT_visible_ticks`。
 - **盲區誤鎖秒**（`blind_false_lock_s`）：目標於全 8 台鏡頭皆不可見（GT blind）時，系統仍顯示鎖定他人的總秒數。
 - **失聯／不顯示秒**（`lost_s`）：GT 可見時系統未顯示目標之總秒數，**必另報**，避免靠大幅提高不顯示時間壓低錯人秒。
-- **固定決策點正確率（完整追蹤，`full_track_dp_acc`，為 §4.2 元件 C3 之唯一主終點）**：對每個凍結固定決策點 $t_{\text{dp}}$（評估窗 $[t_{\text{dp}}, t_{\text{dp}} + 3.0\text{ s}]$），依錄製後由 Chrome GT 凍結之 `gt_regime` 採用下表判分（Agent 組 K=3 逐點取多數決，B1／R-N 為 K=1 確定性輸出）。API 錯誤、逾時或格式退回一律計為錯誤，不排除於分母之外。
+- **固定決策點正確率（完整追蹤，`full_track_dp_acc`，為 §4.2 元件 C3 之唯一主終點）**：對每個凍結固定決策點 $t_{\text{dp}}$（評估窗 $[t_{\text{dp}}, t_{\text{dp}} + 3.0\text{ s}]$），依錄製後由 Chrome GT 凍結之 `gt_regime` 採用下表判分（Agent 組 K=3 逐點取多數決，Baseline／R-N 為 K=1 確定性輸出）。API 錯誤、逾時或格式退回一律計為錯誤，不排除於分母之外。
 
 ### 3.2 固定決策點單次配對（`single_dp_acc`，獨立次要診斷，不併入 C3）
 
@@ -137,7 +137,7 @@
 | C4 | 盲區誤鎖秒差 $\Delta\text{BlindFL}_j$ | $\theta_{\Delta\text{BlindFL}} \le +5.0/M\text{ s}$ | $\tau_{\text{blind}} = +5.0\text{ s}$ | 12 段合計（等價每家族平均 $\le +5.0/M\text{ s}$） |
 
 - **盲區誤鎖容許值 $\tau_{\text{blind}} = +5.0\text{ s}$（12 段合計）之預先理由**：
-  1. 防止 Agent 僅靠在盲區放寬鎖定（或只靠少顯示目標）來換取可見期錯人秒下降。在 E5 中 AO 盲區誤鎖秒比 B1 多出 $+65.5\text{ s}$ [39.7, 91.3]（`E5_REPORT_20261123.md`:14），本容許值將惡化上限收緊至 E5 惡化量的 $7.6\%$ 以下。
+  1. 防止 Agent 僅靠在盲區放寬鎖定（或只靠少顯示目標）來換取可見期錯人秒下降。在 E5 中 AO 盲區誤鎖秒比 Baseline 多出 $+65.5\text{ s}$ [39.7, 91.3]（`E5_REPORT_20261123.md`:14），本容許值將惡化上限收緊至 E5 惡化量的 $7.6\%$ 以下。
   2. 中性追蹤器具有 2 tick（$0.4\text{ s}$）滑行機制（`E5_PREREGISTRATION_20261123.md`:50），跨 12 段（每段 1–2 次盲區進出）僅滑行尾差即可能貢獻約 $0.4\text{ s} \times 12 = 4.8\text{ s}$。設定 $+5.0\text{ s}$（每段平均約 $+0.42\text{ s}$，佔總預期盲區 ~90 s 的 ~5.5%）可容納中性追蹤器固有滑行尾差，同時嚴格擋下實質盲區誤鎖惡化。
   3. 沿用 E5 H8b 的「盲區誤鎖秒差校正區間整個 $< 0$」保留為較嚴次要判定（S5）。
 
@@ -197,7 +197,7 @@
 
 1. **三組資料邊界**：
    - **舊 16 段（`old_e3_cases`）**：`E3-A1..D2`（9 段，來源 `configs/evaluation/e3_live_cases_v1.json`）＋`E3-B3..C6`（7 段，來源 `configs/evaluation/e3_reappearances_v1.json`），全數屬於兩個舊開頭家族：`E3_OLD_FAMILY_A4`（起點 `[-10, -0.4]`，7 段）與 `E3_OLD_FAMILY_B4`（起點 `[4, 1]`，9 段）。**不得作為 E6 正式判定資料。**
-   - **3 段診斷資料（`diagnostic_cases`）**：預設由舊 16 段中挑選 **`E3-A1`、`E3-B1`、`E3-C1`**（涵蓋相似干擾、長盲區、多出口三類，且 B1 與 AO 已有執行紀錄可節省診斷費用）。**嚴禁出現在正式 12 段內，且不得與正式 12 段共用任何家族。**
+   - **3 段診斷資料（`diagnostic_cases`）**：預設由舊 16 段中挑選 **`E3-A1`、`E3-B1`、`E3-C1`**（涵蓋相似干擾、長盲區、多出口三類，且 Baseline 與 AO 已有執行紀錄可節省診斷費用）。**嚴禁出現在正式 12 段內，且不得與正式 12 段共用任何家族。**
    - **正式 12 段（`formal_cases`）**：`E6-S01` 至 `E6-S12`，分屬 12 個全新家族 `E6-F01` 至 `E6-F12`，12 個起點座標與鏡頭開頭皆互不相同，且**零重用**舊 16 段的 `E3_OLD_FAMILY_A4`、`E3_OLD_FAMILY_B4` 或舊起點座標 `[-10, -0.4]`、`[4, 1]`。
 2. **SHA 清單與自動檢查**：
    - 機器可讀清單：`configs/evaluation/e6_scenarios_spec_v1.json`（已填入舊 16 段與 3 段診斷之完整 `case_sha256`、`gt_sha256`；正式 12 段錄製凍結後由批 2 填入 SHA）。
@@ -238,7 +238,7 @@
 ### 7.1 預算上限（不含 gate 補跑；D375／D377）
 
 - **累計基準**：USD `38.17`（使用者讀的 API platform 總額，D375，對帳檔 `local/evidence/api-usage/RECONCILIATION_20261124.json`，SHA-256 `a1bb6e9dabb1bce1eebef8934a294dec4c196a12c2722b93752aa86fb43c4635`）＋之後新帳本列；專案總上限 **USD 90.00**。
-- **診斷階段上限**：**USD 10.00**（3 段診斷 × 候選改良組，以 `ApiGuard` dry-run 為準；`B1` 與 `AO_ORIG` 沿用舊紀錄零付費）。
+- **診斷階段上限**：**USD 10.00**（3 段診斷 × 候選改良組，以 `ApiGuard` dry-run 為準；`Baseline` 與 `AO_ORIG` 沿用舊紀錄零付費）。
 - **正式階段上限**：**USD 32.00**（12 段 × 約 30 s = 366 s，約舊 16 段 1044.6 s 的 35%；以 E5 平均 USD 0.01035／次推估，單組 K=3 約 550–650 次呼叫、約 USD 6–8，三組上限預估約 USD 18–24，留有餘裕以 dry-run 為準）。
 - **條件項（S6 消融與模擬即時 K=1）**：僅在正式 12 段結束後、重讀累計且剩餘額度（不含 gate 補跑預留）足以涵蓋 dry-run 估價時執行；不足則標「預算不足、未執行」，不縮減 K 或段數。
 
@@ -271,7 +271,7 @@
 
 | 引用內容 | 來源（檔案:行號） | 性質 |
 | --- | --- | --- |
-| E3 H1 錯人秒差 A2 − B1 = +129.8 s [36.2, 218.5]，不成立 | `docs/operations/F4_E3_REPORT_658.md`:9 | 正式已判定 |
+| E3 H1 錯人秒差 A2 − Baseline = +129.8 s [36.2, 218.5]，不成立 | `docs/operations/F4_E3_REPORT_658.md`:9 | 正式已判定 |
 | E3 H2／H4 不成立；H3 只做描述；H5 本次未判定 | `docs/operations/F4_E3_REPORT_658.md`:11–14 | 正式已判定 |
 | E5 評分器 `e3_scoring.py` SHA-256 `acacce39…` 不改；IoU 保守準則另報 | `docs/evaluation/E5_PREREGISTRATION_20261123.md`:77–79 | 正式預登 |
 | E5 中性追蹤器（IoU $\ge 0.3$、滑行 2 tick = 0.4 s、OCCLUDED 10 tick = 2.0 s） | `docs/evaluation/E5_PREREGISTRATION_20261123.md`:50–52 | 正式預登 |

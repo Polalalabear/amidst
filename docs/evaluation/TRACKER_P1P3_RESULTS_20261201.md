@@ -16,7 +16,7 @@
 | --- | --- |
 | 程式測試 `tests/evaluation/test_tracker_p1p3.py` | 全過（含反例測試） |
 | A12（`tracker_p1p3.py --entry A12`，null／mock／帶延遲 mock／N5 快取 lr=1） | passed；28/28 段 G1、G1b、G1c、G1d 無差異，P1 確實有作用（28 段與 N1 不同） |
-| G0a 包雜湊 2872 檔；G0b B1 重播 28 段；G0c B1 加總（跟對率 75.34%）；G0d F4 16 段相同 | 全過 |
+| G0a 包雜湊 2872 檔；G0b Baseline 重播 28 段；G0c Baseline 加總（跟對率 75.34%）；G0d F4 16 段相同 | 全過 |
 | G3 凍結檔雜湊 | 8 個檔檢查，全過 |
 | G1／G2 基準重產（N3-oracle、N3-oracle-full 兩旗標皆關） | 與已發布 N3 結果逐段相同；跟對率 53.85%、75.72%，失聯 431.0 s、243.2 s |
 | G4：A2–A7、A10、A14、A15 | 各組 0 失敗 |
@@ -77,9 +77,9 @@ H1、H2（錯人、盲區誤鎖各自的區間下界）都沒有成立（區間�
 - 效果：Δcorrect ＋1 tick、Δfollow ＋0.02 pt（區間 [0, 0.07] pt）。預登已預告 R_P3 ＝ 0.495 pt（`CEILING_BELOW_FLOOR`），本結果與之一致：P3 單獨不能下 EFFECTIVE，判 SAME_DIRECTION（不是 NO_GAIN，因點估計 > 0）。
 - 敏感度（描述）：權重 1.0 的 P3-w1 ＋9 tick（＋0.17 pt，區間 [−0.03, ＋0.69] pt）仍遠低於 0.5 pt 的下限。
 
-### 3.3 對 B1 與 N1（C1–C5、D1、D2）
+### 3.3 對 Baseline 與 N1（C1–C5、D1、D2）
 
-- P1／P13 full 與 P3 full：C1–C5 全過（EFFECTIVE，與基準 B 相同）；遮罩線 P1／P13／P3：PARTIAL（C3 跟對率未達 B1 − 2 pt，與基準 A 同）。
+- P1／P13 full 與 P3 full：C1–C5 全過（EFFECTIVE，與基準 B 相同）；遮罩線 P1／P13／P3：PARTIAL（C3 跟對率未達 Baseline − 2 pt，與基準 A 同）。
 - 對 N1：P13 full 的 D1、D2 成立（follow 差 ＋36.3 pt，區間 [27.8, 43.4]），但這是基準 B（oracle）本身的貢獻，不是 P1／P3 的功勞。
 
 ### 3.4 答案覆蓋（遮罩線，§4.5）

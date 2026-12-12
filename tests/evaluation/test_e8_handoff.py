@@ -1,4 +1,4 @@
-"""E8 closed-loop decider (#780): synthetic tracker state only; the real-data B1 reproduction (V2) runs in SMOKE."""
+"""E8 closed-loop decider (#780): synthetic tracker state only; the real-data Baseline reproduction (V2) runs in SMOKE."""
 import sys
 from pathlib import Path
 from types import SimpleNamespace

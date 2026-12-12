@@ -1,5 +1,5 @@
 comparison,model,policy,tau,source,json_pointer,visible_ticks,blind_ticks,all_ticks,correct_ticks,visible_wrong_ticks,visible_lost_ticks,visible_other_ticks,blind_false_lock_ticks,all_wrong_lock_ticks,follow_pct,visible_wrong_pct,visible_wrong_s,visible_lost_pct,visible_lost_s,blind_false_lock_pct,blind_false_lock_s,all_wrong_lock_pct,all_wrong_lock_s,verdict
-frozen_reference,B1,rule,,n3l,/b1/ticks,5450,1608,7058,4106,651,692,1,586,1237,75.33945,11.944954,130.2,12.697248,138.4,36.442786,117.2,17.526211,247.4,
+frozen_reference,Baseline,rule,,n3l,/b1/ticks,5450,1608,7058,4106,651,692,1,586,1237,75.33945,11.944954,130.2,12.697248,138.4,36.442786,117.2,17.526211,247.4,
 frozen_reference,N3-L,historical_n5,0.5,n3l,/main/N3-L/ticks,5450,1608,7058,3712,291,1447,0,203,494,68.110092,5.33945,58.2,26.550459,289.4,12.624378,40.6,6.99915,98.8,PARTIAL
 full_ek_measured,OpenAI gpt-6.1-terra,raw,0.2,openai,/openai/arms/raw-tau0.2,5450,1608,7058,4010,551,889,0,389,940,73.577982,10.110092,110.2,16.311927,177.8,24.191542,77.8,13.31822,188.0,PARTIAL
 full_ek_measured,OpenAI gpt-6.1-terra,calibrated,0.2,openai,/openai/arms/calibrated-tau0.2,5450,1608,7058,4145,499,806,0,399,898,76.055046,9.155963,99.8,14.788991,161.2,24.813433,79.8,12.723151,179.6,EFFECTIVE

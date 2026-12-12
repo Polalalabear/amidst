@@ -237,7 +237,7 @@ def build_unified_analysis(
         }
     )
 
-    # 2. Frozen E5 arms: B1, AO, AOL
+    # 2. Frozen E5 arms: Baseline, AO, AOL
     def _from_e5_arm(arm_key: str, party_id: str, label: str, category: str, accel: str, notes: str) -> dict:
         m = _empty_metrics()
         if e5_doc is None or arm_key not in (e5_doc.get("per_arm") or {}):
@@ -281,7 +281,7 @@ def build_unified_analysis(
             "notes": notes,
         }
 
-    entries.append(_from_e5_arm("B1", "b1_rule", "B1 Rule Baseline", "rule", "none", "Frozen E3/E5 rule baseline."))
+    entries.append(_from_e5_arm("B1", "b1_rule", "Baseline", "rule", "none", "Frozen E3/E5 rule baseline."))
     entries.append(_from_e5_arm("AO", "api_ao", "API AO (Offline, K=3)", "api", "api_remote", "Frozen E5 offline A-open arm."))
     entries.append(_from_e5_arm("AOL", "api_aol", "API AO-L (SimLive, K=1)", "api", "api_remote", "Frozen E5 simulated-live arm."))
 
@@ -564,7 +564,7 @@ def render_markdown(doc: dict) -> str:
         f"- Delta follow rate: `{_fmt(lb['delta_correct_rate'], 4)}`",
         f"- API AO-L expired calls: `{_fmt(lb['api_aol_expired_calls'], 0)} / {_fmt(lb['api_aol_total_calls'], 0)}` "
         f"(rate `{_fmt(lb['api_aol_expired_rate'], 4)}`)",
-        f"- Offline AO wrong-target (s): `{_fmt(lb['api_ao_offline_wrong_target_s'], 2)}` vs B1 `{_fmt(lb['b1_wrong_target_s'], 2)}`",
+        f"- Offline AO wrong-target (s): `{_fmt(lb['api_ao_offline_wrong_target_s'], 2)}` vs Baseline `{_fmt(lb['b1_wrong_target_s'], 2)}`",
         "",
         "## E6 Preregistered Verdict",
         "",

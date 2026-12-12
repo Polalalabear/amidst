@@ -3,9 +3,9 @@
 ## 事後切段診斷
 原檔：docs/evaluation/DESIGN_QA_20261124.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
 
-1. 相對 B1，A2 多出 129.8 s 錯人，其中 124.1 s 在第一個盲區前。
+1. 相對 Baseline，A2 多出 129.8 s 錯人，其中 124.1 s 在第一個盲區前。
 2. 扣掉 7 段共用開頭的前 22 s 後，錯人秒差為 A2 +10.4 s［−37.4, 45.9］、AO +54.3 s［3.7, 99.1］。切法在看完結果後選定。
-3. 重現後接回率為 B1 0.61、A2 0.91、AO 0.81。本節為尚未獨立複核的事後診斷，另有按己方定義的 [#717 獨立重算](#e6-舊-16-段的答案診斷)。 [原診斷](https://github.com/Polalalabear/amidst/issues/684#issuecomment-7133303522)
+3. 重現後接回率為 Baseline 0.61、A2 0.91、AO 0.81。本節為尚未獨立複核的事後診斷，另有按己方定義的 [#717 獨立重算](#e6-舊-16-段的答案診斷)。 [原診斷](https://github.com/Polalalabear/amidst/issues/684#issuecomment-7133303522)
 
 ## F1 統一評分器重算
 原檔：docs/evaluation/E3_SCORER_RECOMPUTE_20261122.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
@@ -21,7 +21,7 @@
 
 1. AO 離線 K=3、AO-L 模擬即時 K=1，均為 16 段／68 個主決策點。
 2. AO-L 召回率 0.248、失聯 510.6 s、錯人 110.2 s。
-3. AO-L 對 B1 的召回率差 −0.5106；決策點 McNemar 不一致格 0／22，p 約 4.77×10⁻⁷。
+3. AO-L 對 Baseline 的召回率差 −0.5106；決策點 McNemar 不一致格 0／22，p 約 4.77×10⁻⁷。
 4. 正文用 [E5 正式報告](../../operations/E5_REPORT_20261123.md)。LOCAL S1 `local/evidence/e5-20261123/report.json`（65,229 bytes），SHA-256 `f000830e7023e5e8beb3338d230386967e3e700b3e54c93dd38ff012812c1bee`；S4 `local/evidence/e5-aol-20261124/report.json`（81,901 bytes），SHA-256 `edf988df08ac48c421086fa1c37394b285a4c34335e2aa23c0091a0e5439f3ad`。逐段查 `per_case`，組合計查 `per_arm`，比較查 `comparisons`。
 
 ## E6 舊 16 段的答案診斷
@@ -32,7 +32,7 @@
 
 | 組 | 錯人秒 s | 誤報 s | 可見時 LOST s | 召回率 |
 |---|---:|---:|---:|---:|
-| B1 | 114.0000 | 109.4000 | 85.0000 | 0.758721 |
+| Baseline | 114.0000 | 109.4000 | 85.0000 | 0.758721 |
 | A2 | 243.8000 | 167.6000 | 32.8000 | 0.664971 |
 | AO | 243.0667 | 174.8667 | 44.6667 | 0.651486 |
 | R-N 主要 UNCERTAIN | 133.2000 | 94.0000 | 186.0000 | 0.613372 |
@@ -59,8 +59,8 @@
 
 1. 5 組與 73 個段×組列的 478 欄在顯示精度下均相同。
 2. 依附整合的 H1／H2／H4 不成立；A3 是 9 段的探索性比較。
-3. A1−B1 錯人 +145.133333 s［58.733333, 233.733333］；決策點 McNemar 8／16，p=0.151589632。
-4. A2−B1 採純 IoU 準則仍多錯人 122.2 s；H4 有 102/111 點 A2 無排名。
+3. A1−Baseline 錯人 +145.133333 s［58.733333, 233.733333］；決策點 McNemar 8／16，p=0.151589632。
+4. A2−Baseline 採純 IoU 準則仍多錯人 122.2 s；H4 有 102/111 點 A2 無排名。
 5. 重算使用 #678 `b4e6a07f` 的 F4 第二版（SHA-256 `080d6c6e7319e0f5c6f9249ab3b454fe2e95fe1925cacb89b4214de762ef6dff`）及兩批凍結語料。LOCAL `local/evidence/cx-f4-recompute-20261123/MANIFEST.json` SHA-256 `e7ea7357aac3858b4904ffcf64c1750f74b78721eb8f90237c655c7fad5d57ac`。D448 後原語料與原 GT 缺失。 [評分入口](../../../scripts/verification/f4_independent_recompute.py) [兩批語料 manifest](../../operations/e3-corpus/README.md)
 
 ## 規則候選覆核的預錄與 LIVE 診斷

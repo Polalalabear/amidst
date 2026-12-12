@@ -23,7 +23,7 @@ test('live server unreachable: shown as unavailable with the reason, disabled, n
 
 test('requested on but no usable provider: on, unavailable, rules, with the reason', () => {
   const v = liveLlmView({reachable: true, advisor: 'off', llm_switch: {requested: 'review', effective: 'off', reason_text: '後台沒有核准付費呼叫', models: []}});
-  assert.equal(v.text, 'LLM 決策：開啟（不可用，使用規則）'); assert.equal(v.tone, 'fallback'); assert.match(v.detail, /沒有核准/);
+  assert.equal(v.text, 'LLM 決策：開啟（不可用，使用 Baseline）'); assert.equal(v.tone, 'fallback'); assert.match(v.detail, /沒有核准/);
 });
 
 test('fetch failures and bad status become unavailable (never on)', async () => {

@@ -7,7 +7,7 @@ has passed:
                      (G1: byte-equal to ``tracker_n3.run_all``; G2: tick counts equal to the published ``entry_b.json``), every other
                      arm run twice (G5) with the format / causality gates (A2-A7, A10, A14, A15). Writes the per-arm rows and logs and
                      ``gates.json``. Scores only the two baselines (their published numbers are the gate).
-  ``--stage score``  refuses to run unless ``gates.json`` passed under the same code hashes; then scores every arm: C1-C5 against B1,
+  ``--stage score``  refuses to run unless ``gates.json`` passed under the same code hashes; then scores every arm: C1-C5 against Baseline,
                      the paired differences to the baseline with 16-family bootstrap intervals, H1-H5, E1-E5, the verdicts, the flip
                      tables and the diagnostics.
 
@@ -151,7 +151,7 @@ def ledger_gate(before: int | None, after: int | None) -> list[str]:
 
 
 def b1_totals_gate(got: dict, want: dict) -> list[str]:
-    """G0c: the reproduced B1 totals against the frozen E8 r1 values."""
+    """G0c: the reproduced Baseline totals against the frozen E8 r1 values."""
     return [] if got == want else [f'G0C_B1_TOTALS_DIFFER {got} != {want}']
 
 

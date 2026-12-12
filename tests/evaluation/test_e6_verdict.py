@@ -334,6 +334,7 @@ def test_ablation_comparison_is_exploratory_and_leaves_the_verdict_alone():
     ns = out['ablations'][SEL + '+NO_SPATIAL']['paired_difference_ablation_minus_selected']
     assert ns['wrong_person_s']['observed'] == 0 and ns['wrong_person_s']['p_two_sided_uncorrected'] == 1.0
     md = V.render_markdown(dict(out, ablations_skipped=[{'root': 'r', 'status': 'BUDGET_SKIPPED', 'reason': 'x'}]))
+    assert 'vs Baseline |' in md and '| Baseline |' in md and '| B1 |' not in md
     assert 'Ablations (D403; EXPLORATORY' in md and 'BUDGET_SKIPPED' in md and 'NO_IMAGE' in md
 
 

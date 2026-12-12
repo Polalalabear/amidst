@@ -4,7 +4,7 @@
 
 Part 1: GT regime per decision point (TRUE_DEPARTURE / FULL_BLIND / VISIBLE from the a-log; E6 cross-checked with the frozen
 gt_regime), OWN_BOX answers judged with e3_scoring.judge_box, then e8_score.summary (H1, S1, S2, selection, position bias).
-Part 2: every closed-loop b-log (and the frozen B1) through e3_f4_score.run_scores (pinned scorer acacce39...), E6-style segment
+Part 2: every closed-loop b-log (and the frozen Baseline) through e3_f4_score.run_scores (pinned scorer acacce39...), E6-style segment
 and decision-point rows (e6_verdict_run.window_ticks + full_track_dp_correct), H2 / S3 / S4, early switch.
 Writes E8_RESULTS_<date>.json / .md and unified_e8_section.json; ``--unified`` also runs generate_unified_analysis + build_figures.
 """
@@ -42,7 +42,7 @@ EXIT_SELECTED_GROUP_MISSING = 3
 
 def part2_hypotheses(group: str, segments: list[dict], points: list[dict], classes: dict, dps: list[dict], regime_of: dict,
                      family_of_case: dict) -> dict:
-    """H2 / S3 / S4 for one Part-2 group against B1 (rows relabelled SELECTED, as e8_score expects)."""
+    """H2 / S3 / S4 for one Part-2 group against Baseline (rows relabelled SELECTED, as e8_score expects)."""
     rows = [dict(r, group='SELECTED') for r in segments if r['group'] == group] + [r for r in segments if r['group'] == 'B1']
     pts = [dict(p, group='SELECTED') for p in points if p['group'] == group] + [p for p in points if p['group'] == 'B1']
     items = [(family_of_case[d['case_id']], S8.early_switch_s(classes[group][d['case_id']], classes['B1'][d['case_id']], d['tick']))
@@ -276,7 +276,7 @@ LIMITATIONS = [
     'A merged option shows the detector score of its representative member (the tallest box, design §2.4), which can be lower '
     'than another member\'s score in a different camera; it is not a low-confidence signal about the person (N1).',
     'Part 2 on Colab runs tracker.Projector.ground with a fixed left-to-right summation instead of numpy\'s BLAS order (D421, design '
-    '§6.3.2): the B1 b-logs were frozen on arm64 and x86 BLAS rounding moved est_xy by up to 3.6e-15 m with no discrete change; the '
+    '§6.3.2): the Baseline b-logs were frozen on arm64 and x86 BLAS rounding moved est_xy by up to 3.6e-15 m with no discrete change; the '
     'gate stays exact and every Part 2 group, rule and model, uses the same arithmetic.',
 ]
 
@@ -297,10 +297,10 @@ def render_md(r: dict) -> str:
         out += ['## Part 1 groups without records (4 h rule, OOM skip, or a round not run)', '',
                 ', '.join(f"{k[0]} {k[1]} ({'/'.join(v)})" for k, v in sorted(miss.items())), '']
     out += [f"- conclusion: **{r['conclusion']}** (design §5.5)", f"- regimes: {r['regime_counts']}",
-           f"- selected (Part 2 primary): {p2['selected_group']}", '', '## Part 1 accuracy (majority over 3 orders)', '',
+           f"- selected (Part 2 primary): {F4.arm_label(p2['selected_group']) if p2['selected_group'] else '—'}", '', '## Part 1 accuracy (majority over 3 orders)', '',
            '| group / level | majority | mean | n | needs_mac |', '| --- | ---: | ---: | ---: | ---: |']
     for k, v in p1['accuracy'].items():
-        out.append(f"| {k} | {v['majority_acc']} | {v['mean_acc']} | {v['n']} | {v['needs_mac']} |")
+        out.append(f"| {F4.arm_label(k)} | {v['majority_acc']} | {v['mean_acc']} | {v['n']} | {v['needs_mac']} |")
     out += ['', '## Hypotheses', '', '| id | status | diff | p | p_holm | M | n_dp |', '| --- | --- | ---: | ---: | ---: | ---: | ---: |']
     for k, v in {**p1['primary'], **p1['secondary']}.items():
         if isinstance(v, dict):
@@ -309,12 +309,12 @@ def render_md(r: dict) -> str:
             '| group | follow | wrong person s | of which wrong camera s | lost s | false lock s | dp correct / n | asks |',
             '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |']
     for g, v in p2['per_group'].items():
-        out.append(f"| {g} | {v.get('follow_rate')} | {v.get('wrong_person_s')} | {v.get('wrong_camera_s')} | {v.get('lost_s')} | "
+        out.append(f"| {F4.arm_label(g)} | {v.get('follow_rate')} | {v.get('wrong_person_s')} | {v.get('wrong_camera_s')} | {v.get('lost_s')} | "
                    f"{v.get('false_lock_s')} | {int(v.get('dp_correct', 0))} / {v.get('dp_n')} | {int(v.get('asks', 0))} |")
-    out += ['', '## Part 2 sensitivity: every model group vs B1 (uncorrected; not in the conclusion)', '',
+    out += ['', '## Part 2 sensitivity: every model group vs Baseline (uncorrected; not in the conclusion)', '',
             '| group | selected | follow | wrong person s | H2 p | S3 p | S4 median s |', '| --- | --- | ---: | ---: | ---: | ---: | ---: |']
     for g, v in (p2.get('sensitivity_model_groups') or {}).items():
-        out.append(f"| {g} | {'yes' if v['is_selected'] else ''} | {v['metrics'].get('follow_rate')} | {v['metrics'].get('wrong_person_s')} | "
+        out.append(f"| {F4.arm_label(g)} | {'yes' if v['is_selected'] else ''} | {v['metrics'].get('follow_rate')} | {v['metrics'].get('wrong_person_s')} | "
                    f"{(v['H2'] or {}).get('p')} | {(v['S3'] or {}).get('p')} | {(v['S4'] or {}).get('median')} |")
     out += ['', '## Limitations', ''] + [f'- {x}' for x in r.get('limitations', [])]
     out += ['', 'Identity stays UNCONFIRMED.', '']

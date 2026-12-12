@@ -1,5 +1,5 @@
 """#845 / D456, step 1 of 2: per-detection appearance scores. INFERENCE SIDE: camera frames, the E8 pack (frozen detections, candidates,
-frozen B1 rows) and the re-ID weights. It opens no Ground Truth file and imports no scoring module; step 2
+frozen Baseline rows) and the re-ID weights. It opens no Ground Truth file and imports no scoring module; step 2
 (``tracker_n6_eval.py``) reads what this writes. Definitions: ``docs/evaluation/TRACKER_N6_N5_20261130.md`` §4-§6.
 
 The re-ID model is an evaluation arm only (contract §1 excludes OSNet / ReID); identity stays UNCONFIRMED. Output has no timestamps

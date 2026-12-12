@@ -3,7 +3,7 @@
 Provides a typed ``TargetColorSpec`` value object, deterministic parser,
 non-mutating detection filter, and ``ColorDecoupledTrackerAdapter`` that wraps
 frozen ``live_mode.tracker.Tracker`` (or a compatible step interface) without
-modifying SHA-locked LIVE B1 files (``tracker.py``, ``color.py``, ``server.py``).
+modifying SHA-locked LIVE Baseline files (``tracker.py``, ``color.py``, ``server.py``).
 
 Backward compatibility scope:
     When ``ColorDecoupledTrackerAdapter(tracker)`` is constructed with
@@ -96,7 +96,7 @@ class TargetColorSpec:
 
     @classmethod
     def default_red(cls) -> TargetColorSpec:
-        """Exact LIVE B1 default: single color ``"red"``, no ratio gate."""
+        """Exact LIVE Baseline default: single color ``"red"``, no ratio gate."""
         return cls(colors=frozenset({DEFAULT_TARGET_COLOR}), any_color=False, min_color_ratio=None)
 
     @classmethod

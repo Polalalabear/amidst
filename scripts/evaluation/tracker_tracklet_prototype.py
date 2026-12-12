@@ -3,7 +3,7 @@
 0 USD, no paid API calls, no network, no rendering, no model inference.
 Strict GT isolation:
 - INFERENCE SIDE (`OnlineTrackletBuilder`, `TrackletN3LTracker`, `ByteTrackN3LTracker`, `run_inference_arm`):
-  reads only the frozen E8 pack (`cands`, `dets`, `b1` first-ACQUIRE + reference), the B1 camera graph,
+  reads only the frozen E8 pack (`cands`, `dets`, `b1` first-ACQUIRE + reference), the Baseline camera graph,
   the frozen N5 answer cache (`pairs.json`, `answers.jsonl`, `apply.json`, whitelisted fields), and the
   frozen N6 inference-side re-ID scores (`scores.json`, `gt_read: false`). Never reads GT.
 - SCORING SIDE (`score_arms`, `versus_n3l`, `audit_det_scores`):

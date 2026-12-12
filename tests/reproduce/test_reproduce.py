@@ -3,6 +3,7 @@
 import hashlib
 import importlib.util
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 MODULE = Path(__file__).resolve().parents[2] / "scripts/reproduce/reproduce.py"
@@ -21,6 +22,16 @@ class ManifestTests(unittest.TestCase):
     def test_spaces_unicode(self):
         files, pin = sample_files("範例 測試/a")
         self.assertEqual(r.verify(files.__getitem__, pin), {"範例 測試/a": b"fictional"})
+
+    def test_release_pins(self):
+        files, pin = sample_files("item")
+        with self.assertRaises(ValueError):
+            r.verify(files.__getitem__)
+        for constant in ("INDEX", "LEGACY_INDEX"):
+            with patch.object(r, constant, pin):
+                self.assertEqual(r.verify(files.__getitem__), {"item": b"fictional"})
+                with self.assertRaises(ValueError):
+                    r.verify(files.__getitem__, "0" * 64)
 
     def test_tamper(self):
         files, pin = sample_files("a")

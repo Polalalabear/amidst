@@ -120,7 +120,7 @@ def test_root_layout_reads_non_e3_case_ids_and_cases_filter(tmp_path, cameras):
         build_recording(root, cid, cameras, b1)
     run_module(rn, ["--root", str(root), "--b1-runs", str(b1), "--cameras", str(cameras), "--out", str(tmp_path / "all")])
     assert sorted(p.name for p in (tmp_path / "all").iterdir()) == ["E6-S01", "E6-S02", "E6-S03"]
-    run_module(rn, ["--root", str(root), "--b1-runs", str(b1), "--cases", "E6-S02", "--cameras", str(cameras), "--out", str(tmp_path / "one")])
+    run_module(rn, ["--root", str(root), "--baseline-runs", str(b1), "--cases", "E6-S02", "--cameras", str(cameras), "--out", str(tmp_path / "one")])
     assert [p.name for p in (tmp_path / "one").iterdir()] == ["E6-S02"]
     doc = json.loads((tmp_path / "one/E6-S02/RN_U.json").read_text())
     assert doc["case_id"] == "E6-S02" and doc["paid_calls"] == 0 and doc["identity"] == "UNCONFIRMED"
@@ -148,12 +148,12 @@ def test_argument_rules_and_pins(tmp_path, cameras):
         rn.main(["--root", str(tmp_path / "empty"), "--b1-runs", str(b1), "--cameras", str(cameras), "--out", str(tmp_path / "nc")])
 
 
-# ---------------------------------------------------------------- D405: B1 never acquired -> R-N never starts (same as an Agent group with seed_tick=None)
+# ---------------------------------------------------------------- D405: Baseline never acquired -> R-N never starts (same as an Agent group with seed_tick=None)
 def test_no_b1_acquire_gives_complete_unstarted_records_without_exception(tmp_path, cameras):
     rn = load(ROOT / "scripts/evaluation/e6_rule_neutral.py", "rn_noseed")
     root, b1 = tmp_path / "formal", tmp_path / "b1"
     build_recording(root, "E6-S01", cameras, b1)                       # normal case
-    build_recording(root, "E6-S04", cameras, b1, acquire=False)        # B1 stayed in NEEDS_PICK, no ACQUIRE
+    build_recording(root, "E6-S04", cameras, b1, acquire=False)        # Baseline stayed in NEEDS_PICK, no ACQUIRE
     run_module(rn, ["--root", str(root), "--b1-runs", str(b1), "--cameras", str(cameras), "--out", str(tmp_path / "out")])
     for arm in ("RN_U", "RN_N"):
         d = json.loads((tmp_path / "out/E6-S04" / f"{arm}.json").read_text())

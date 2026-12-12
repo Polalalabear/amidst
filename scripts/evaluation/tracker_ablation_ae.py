@@ -225,7 +225,7 @@ def scoring_inputs(args):
 
 
 def run(args):
-    # Inference receives only the pinned detection pack, frozen B1, Re-ID scores and cached replies.
+    # Inference receives only the pinned detection pack, frozen Baseline, Re-ID scores and cached replies.
     pack = N.Pack(args.pack)
     inp = N.load(pack)
     cache = N3.CacheSource(args.n5_run)
@@ -258,7 +258,7 @@ def run(args):
             check_frozen_rows(T, arm, raw, frozen[arm]['inputs']['arms_report_sha256'])
         scored[arm], classes[arm] = score_arm(S, T, scoring, rows_of(raw), regimes, b1['ticks'])
         check_frozen_metrics(arm, scored[arm], frozen[arm]['main'][FROZEN[arm][1]])
-    print('Frozen metrics reproduced for B1, A0, A2 and A3 on 28 segments.', flush=True)
+    print('Frozen metrics reproduced for Baseline, A0, A2 and A3 on 28 segments.', flush=True)
     a3 = refs['A3']
     counts = L.temp_counts(a3)
     if counts != frozen['A3']['temp']['N3-L']:
@@ -406,17 +406,17 @@ def render_report(entry, hashes):
         'A1 以空快取來源執行原 N3-L，沿用發問條件、代表框、凍結 OSNet-AIN 本機分數、LR 截斷與即時更新。'
         'A1 與 A3 的後續信念不同，因此符合相同條件所產生的發問可以不同。A2 與 A3 使用凍結 N5 回答與歷史延遲。',
         '',
-        '推論使用凍結偵測、B1 起始線索與既有觀測證據。GT 只供評分、覆蓋檢查與凍結門禁。'
+        '推論使用凍結偵測、Baseline 起始線索與既有觀測證據。GT 只供評分、覆蓋檢查與凍結門禁。'
         '以每 tick 0.2 秒計，跟對率為跟對 tick 除以可見 tick。沿用既有 C1–C5 口徑，'
         '錯人秒合併 `WRONG_PERSON` 與 `WRONG_CAMERA`，同色秒沿用同鏡頭 A/B 人物分類。'
         '配對差值以整個家族重抽，保留家族內所有段落。使用 e3_scoring 的種子 660 與 2,000 次重抽，'
         '報告 95% 百分位區間，無多重比較校正。E3 重建 GT 清單與 E8 r1 原 GT 雜湊不同，'
-        '重建部分的 B1 分數在 16 段逐段通過 F4 門禁。身分一律為 `UNCONFIRMED`。',
+        '重建部分的 Baseline 分數在 16 段逐段通過 F4 門禁。身分一律為 `UNCONFIRMED`。',
         '', '## A 組結果', '',
         '| 組別 | 跟對／可見 tick | 跟對率 | 錯人 s | 同色 s | 盲區誤鎖 s | 失聯 s | C1／C2／C3／C4／C5 | 判定 |',
         '| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- |',
     ]
-    for arm, label in [('B1', 'B1'), ('A0', 'A0 N1'), ('A1', 'A1 本機'), ('A2', 'A2 N3'), ('A3', 'A3 N3-L')]:
+    for arm, label in [('B1', 'Baseline'), ('A0', 'A0 N1'), ('A1', 'A1 本機'), ('A2', 'A2 N3'), ('A3', 'A3 N3-L')]:
         d = arms[arm]
         verdict = d.get('verdict', {})
         flags = '／'.join('✓' if v else '✗' for k, v in verdict.items() if k[:2] in ('C1', 'C2', 'C3', 'C4', 'C5'))
@@ -435,7 +435,7 @@ def render_report(entry, hashes):
     lines.extend([
         '', '## E 組逐 tick 轉換', '',
         '以同段同 tick 對齊，列出每個比較的六個指定轉換。完整矩陣含未轉換、其他狀態和逐段計數，見 `entry_b.json`。',
-        '', '| 起點 → 終點 | A0 → A1 | A1 → A3 | A2 → A3 | B1 → A3 |',
+        '', '| 起點 → 終點 | A0 → A1 | A1 → A3 | A2 → A3 | Baseline → A3 |',
         '| --- | ---: | ---: | ---: | ---: |',
     ])
     for key in HIGHLIGHTS:
