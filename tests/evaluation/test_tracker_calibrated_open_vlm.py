@@ -272,3 +272,32 @@ def test_build_full_colab_pack_main_fails_on_wrong_pair_counts(tmp_path, monkeyp
     with pytest.raises(ValueError, match="Unexpected N5 pair counts"):
         PACK_BUILDER.main()
     assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.parametrize("policy", ["all", "reid", "reid2", "adaptive"])
+def test_routed_cache_keeps_original_timing_and_provisional_scores(policy):
+    from functools import partial
+
+    from tracker_screening import ScreenedTracker
+
+    ticks = [crossing(k) for k in range(45)]
+    baseline = [row for row, _ in run_n1(ticks)]
+    inp = dict(cases={"case": {"cameras": CAMS}}, ticks={"case": ticks},
+               b1={"case": baseline}, graph=GRAPH)
+    answers = [{"pair_id": "a", "case_id": "case", "tick": 5, "members": ["CAM_A:D1"]}]
+    source = V.AnswerCache(answers, {"a": V.Answer("SAME", .70, .21)},
+                           {"a": {"lr": .2}}, "qwen25vl", "measured", 1.0, "lr")
+    args = (inp, source, V.N3L.FixedReid(2), "lr", .2, V.camera_hops(GRAPH))
+    factory = partial(ScreenedTracker, screening=policy)
+    result = V.replay_arm(*args, dt_factory=factory)["case"]
+    if policy == "all":
+        assert result["rows"] == V.replay_arm(*args)["case"]["rows"]
+    assert result["log"]["accepted"] == [{"at": 7, "t_e": 5, "members": ["CAM_A:D1"], "t_a": 7}]
+    qs = [q for q in result["log"]["queries"] if q["status"] != "TOO_SMALL"]
+    withheld = [q for q in qs if not q["selected"]]
+    if policy == "reid":
+        assert withheld
+        assert all(q["temp_status"] == "APPLIED" for q in withheld)
+    else:
+        assert not withheld
+    assert any(q["selected"] and q["status"] == "NOT_CACHED" for q in qs)
