@@ -2,6 +2,8 @@
 
 先讀[系統規格](docs/specs/Q1Q5_PRODUCT_SPEC.md)與[開發規則](docs/specs/DEVELOPMENT_RULES.md)，依[復現手冊](docs/reproduction/full-guide.md)建立獨立環境。每次修改聚焦一個問題，先追查輸入、決策條件與受影響的輸出。
 
+撰寫文件或審稿時，依[研究與技術文件寫作規範](docs/specs/WRITING_GUIDE.md)核對術語、分母與計時範圍，並完成[交稿檢查](docs/specs/WRITING_GUIDE.md#八交稿檢查)。
+
 ## 資料與評分
 
 - **隔離標準答案。** Ground Truth、渲染軌跡、可見性與深度圖限評分端使用。推論、候選排序、重建和模型請求都要排除這些欄位。新增資料入口時，加入拒收評分欄位的測試。
