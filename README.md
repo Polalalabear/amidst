@@ -1,28 +1,50 @@
 # Amidst｜多鏡頭人物搜尋與跨鏡追蹤
 
-Amidst 將自然語言查詢、人物搜尋與跨鏡追蹤整合到同一個工作台。使用者從候選片段選取人物，即可跟隨鏡頭切換，沿時間軸回看每次判斷所依據的畫面。
+[專案架構](#專案架構) · [系統架構](#系統架構) · [操作流程](#操作流程) · [研究結果](#研究結果) · [Agent 快速開始](#agent-快速開始) · [文件索引](#文件索引)
 
-[Agent 快速開始](#agent-快速開始) · [操作範例](docs/operations/workbench.md) · [系統架構](docs/architecture/README.md) · [專案導覽](docs/index/README.md) · [文件總覽](docs/README.md)
+## 專案介紹
 
-```mermaid
-flowchart LR
-    A["數位孿生與多視角錄影"] --> B["人物偵測與時間索引"]
-    B --> C["查詢與候選片段"]
-    C --> D["選取人物"]
-    D --> E["追蹤與跨鏡交接"]
-    E --> F["工作台與時間軸"]
-    F -->|回查| B
-```
+Amidst 協助使用者從多路錄影中找出符合時間、地點與衣著條件的人物，縮小需要查看的片段範圍。選取候選人物後，工作台會接續顯示不同鏡頭的畫面，並在俯視圖和時間軸標示人物位置、換鏡與失聯時段。
 
-預錄工作台預設使用 **Baseline** 規則追蹤。研究環境進一步比較本機外觀特徵、數位孿生空間資訊與模型回答，用來研究遮擋、錯鎖、換鏡和延遲。
+研究使用數位孿生場景產生多視角影片，比較不同追蹤方法在遮擋、相似衣著與跨鏡移動時的表現。系統依查詢條件篩選候選人物，並保留每次追蹤判斷的來源畫面，供使用者回查。
+
+## 專案架構
+
+[![Amidst 專案架構圖，依畫面與操作、搜尋與追蹤、啟動與重現、實驗與測試、文件與成果列出主要目錄](docs/architecture/project-map.svg)](docs/index/README.md)
+
+**圖 1　Amidst 主要目錄與功能分工。** 查詢與換鏡邏輯位於[追蹤核心](src/amidst/q1q5/)，使用者介面位於[工作台](frontend/workbench-v2/)。
+
+[完整目錄導覽與程式對照](docs/index/README.md) · [Agent 模組分工](docs/index/README.md#選配-agent)
+
+## 系統架構
+
+研究團隊使用 Blender 製作場景與角色，再以 Three.js 和 WebGL 產生多視角畫面。系統將人物偵測框、衣著特徵、鏡頭位置與時間碼整理成索引，讓搜尋和追蹤共用同一批觀測資料。
+
+[![系統架構圖。多視角影像建立人物索引，系統依查詢條件檢索片段、跨鏡追蹤，並於工作台呈現。評分標註只供離線評估使用。](docs/architecture/system-overview.svg)](docs/architecture/README.md)
+
+**圖 2　系統架構與資料流。** 工作台透過 HTTP 取得人物框、鏡頭與來源時間碼。評分器在追蹤軌跡固定後，才讀取標註並計算各項指標。
+
+[系統架構與資料流](docs/architecture/README.md) · [搜尋與追蹤規格](docs/specs/Q1Q5_PRODUCT_SPEC.md)
+
+## 操作流程
+
+在預錄工作台選擇八鏡頭範例 `B4-1-8CAM`，於 Spotlight 輸入「找紅衣的人 14:10:00 到 14:10:10」。
+
+1. **確認條件。** 系統將查詢時間對應到影片的第 0 至 10 秒，列出符合條件的鏡頭與片段。
+2. **選取人物。** 點選候選畫面中的紅衣人物框，開始跨鏡追蹤。若指定地點，系統會從該區域開始搜尋，人物離開後仍可跨區追蹤。
+3. **回查換鏡。** 沿時間軸查看追蹤結果。這段範例在第 0.4 秒於 `CAM_W2` 顯示目標，第 2.4 秒切換至 `CAM_W1`。點選時間點即可回看來源畫面。
+
+[工作台操作範例](docs/operations/workbench.md) · [查詢與換鏡流程圖](docs/architecture/README.md#查詢與換鏡流程)
 
 ## 研究結果
 
-在 28 段合成影片中，追蹤器依人物外觀與移動方向選擇鏡頭。換鏡前最多等兩格確認，正確交接由直接切換的 **24/32 提升至 28/32**。再多等一格，成功次數維持 28 次。
+在 28 段合成影片的 32 次換鏡中，Baseline 成功 11 次。追蹤器結合人物外觀與移動方向後，立即換鏡成功 24 次，最多等待兩格確認則成功 **28 次**。再多等一格，成功次數維持不變。
 
-換鏡延遲從交接起點算到切至指定鏡頭且追對人。在四組都成功的 24 次交接中，直接切換的延遲中位數為 **0.2 秒**，最多等兩格時增至 **0.6 秒**。
+在四種等待設定都成功的 24 次換鏡中，立即換鏡的延遲中位數為 **0.2 秒**，最多等待兩格時為 **0.6 秒**。兩種設定每 10 分鐘的追蹤錯誤時間分別為 48.03 秒與 54.58 秒。
 
-[![四種追蹤配置的召回率、正確交接與每十分鐘等效錯鎖加失聯時間，以及等待零至三格的換鏡延遲。直接切換的等效錯誤時間最短，為 48.03 秒，最多等兩格為 54.58 秒。](docs/research/tracking/figures/tracking-results.svg)](docs/research/tracking/motion.md)
+[![跨鏡追蹤比較。立即換鏡的召回率為 89.85%，最多等待兩格時為 88.40%。兩者分別成功換鏡 24 次和 28 次。](docs/research/tracking/figures/tracking-results.svg)](docs/research/tracking/motion.md)
+
+**圖 3　跨鏡追蹤方法與換鏡等待時間的比較。**（a–c）比較四種方法的召回率、換鏡成功次數與錯誤時間。切換至指定鏡頭並正確定位目標人物，才算換鏡成功。錯誤時間為鎖定錯誤與失聯的總時長，按每 10 分鐘換算。（d–e）以外觀與動向追蹤，將等待上限設為 0 至 3 格，每格 0.2 秒。延遲從標註的交接起點算到成功換鏡，只計入四組皆成功的 24 次。p50 與 p95 分別為中位數與第 95 百分位數。
 
 [比較數據、評分方式與場景差異](docs/research/tracking/motion.md) · [追蹤配置建議](docs/research/tracking/configuration.md)
 
@@ -69,17 +91,17 @@ env -u OPENAI_API_KEY AMIDST_RECORDED_AGENT=openai ./launchers/start_445_demo.co
 
 </details>
 
-## 從這裡開始
+## 文件索引
 
-| 目的 | 入口 |
+| 主題 | 延伸閱讀 |
 | --- | --- |
-| 了解系統 | [架構與資料流](docs/architecture/README.md) · [功能與原始碼對照](docs/index/README.md) |
-| 操作工作台 | [查詢到換鏡](docs/operations/workbench.md) · [預錄環境](docs/reproduction/full-guide.md#預錄展示) |
-| 選擇追蹤方法 | [外觀與動向確認](docs/research/tracking/motion.md) · [推薦配置](docs/research/tracking/configuration.md) · [原追蹤器與系統瓶頸](docs/research/tracking/compute.md) · [外觀辨識](docs/research/tracking/evidence-role.md) · [研究比較與指標](docs/research/tracking/README.md) · [2026 模型選擇](docs/research/tracking/model-selection.md) · [方法與文獻](docs/research/tracking/methods.md) |
-| 評估現場部署 | [合成與實景差距](docs/deployment/field-gaps.md) · [CUDA 與解析度實測](docs/research/tracking/cuda-resolution.md) |
-| 重現研究 | [Linux 與 Windows 離線工具](docs/reproduction/README.md) · [完整指南](docs/reproduction/full-guide.md) · [研究索引](report/README.md) |
-| 模擬使用情境 | [錯誤時間、誤差與系統回報](docs/deployment/field-simulation.md) |
-| 規劃實地試點 | [100 路校園案例](docs/deployment/campus-sizing.md) · [場景建置](docs/deployment/digital-twin.md) · [硬體容量](docs/deployment/hardware.md) · [片段索引](docs/deployment/segments.md) |
+| 安裝與操作 | [環境設定](docs/reproduction/full-guide.md#環境) · [預錄工作台](docs/reproduction/full-guide.md#預錄展示) · [資料準備](docs/reproduction/full-guide.md#私有資料) |
+| 追蹤研究 | [方法與指標](docs/research/tracking/README.md) · [模型選擇](docs/research/tracking/model-selection.md) · [系統瓶頸](docs/research/tracking/compute.md) |
+| 實驗重現 | [Linux 與 Windows 離線工具](docs/reproduction/README.md) · [重現指南](docs/reproduction/full-guide.md) · [研究報告與數據](report/README.md) |
+| 數位孿生與部署 | [場景建置](docs/deployment/digital-twin.md) · [合成與實景差異](docs/deployment/field-gaps.md) · [硬體容量](docs/deployment/hardware.md) |
+| 校園案例 | [100 路攝影機配置](docs/deployment/campus-sizing.md) · [異常與回復](docs/deployment/field-simulation.md) · [片段索引](docs/deployment/segments.md) |
+
+[文件總覽](docs/README.md) · [研究方法與文獻](docs/research/tracking/methods.md) · [CUDA 與解析度實測](docs/research/tracking/cuda-resolution.md)
 
 ## 資料與開發
 

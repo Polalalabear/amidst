@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="486" viewBox="0 0 1100 486" role="img" aria-labelledby="title desc">
+<title id="title">Amidst 專案目錄與功能分工</title>
+<desc id="desc">主要目錄依功能分類。畫面與操作包含 frontend/live-mode/ 和 frontend/workbench-v2/。搜尋與追蹤包含 src/amidst/q1q5/ 和 configs/q1q5/。啟動與重現包含 launchers/ 和 scripts/reproduce/。實驗與測試包含 scripts/evaluation/ 和 tests/。文件與成果包含 docs/ 和 report/。</desc>
+<rect width="1100" height="486" fill="#ffffff"/>
+<g font-family="Times New Roman, Songti TC, Noto Serif CJK TC, PMingLiU, serif" fill="#17212a">
+<path d="M26.00 18.00 L1074.00 18.00" fill="none" stroke="#17212a" stroke-width="2"/>
+<path d="M26.00 468.00 L1074.00 468.00" fill="none" stroke="#17212a" stroke-width="2"/>
+<path d="M144 243 H168 M168 65 V421" fill="none" stroke="#49545e" stroke-width="1.7"/>
+<rect x="26.00" y="217.00" width="118" height="52" stroke="#17212a" fill="white" stroke-width="1.8"/>
+<text x="85.00" y="250.00" text-anchor="middle" font-size="20" font-weight="600" fill="#17212a" font-family="Menlo, Consolas, monospace">amidst/</text>
+<path d="M168 65 h26" fill="none" stroke="#49545e" stroke-width="1.7"/>
+<rect x="194.00" y="42.00" width="144" height="46" stroke="#144f77" fill="#f4f8fb" stroke-width="1.5"/>
+<text x="266.00" y="72.00" text-anchor="middle" font-size="21" font-weight="700" fill="#144f77">畫面與操作</text>
+<path d="M338.00 65.00 L366.00 65.00" fill="none" stroke="#49545e" stroke-width="1.5"/>
+<path d="M371 37 h-5 v56 h5" fill="none" stroke="#49545e" stroke-width="1.4"/>
+<text x="393.00" y="59.00" text-anchor="start" font-size="19" font-weight="600" fill="#17212a" font-family="Menlo, Consolas, monospace">frontend/live-mode/</text>
+<text x="393.00" y="87.00" text-anchor="start" font-size="19" font-weight="500" fill="#49545e">多視角場景與影像擷取</text>
+<text x="751.00" y="59.00" text-anchor="start" font-size="19" font-weight="600" fill="#17212a" font-family="Menlo, Consolas, monospace">frontend/workbench-v2/</text>
+<text x="751.00" y="87.00" text-anchor="start" font-size="19" font-weight="500" fill="#49545e">人物查找、追蹤與回放</text>
+<path d="M388.00 109.00 L1074.00 109.00" fill="none" stroke="#cdd5da" stroke-width="1.1"/>
+<path d="M168 154 h26" fill="none" stroke="#49545e" stroke-width="1.7"/>
+<rect x="194.00" y="131.00" width="144" height="46" stroke="#144f77" fill="#f4f8fb" stroke-width="1.5"/>
+<text x="266.00" y="161.00" text-anchor="middle" font-size="21" font-weight="700" fill="#144f77">搜尋與追蹤</text>
+<path d="M338.00 154.00 L366.00 154.00" fill="none" stroke="#49545e" stroke-width="1.5"/>
+<path d="M371 126 h-5 v56 h5" fill="none" stroke="#49545e" stroke-width="1.4"/>
+<text x="393.00" y="148.00" text-anchor="start" font-size="19" font-weight="600" fill="#17212a" font-family="Menlo, Consolas, monospace">src/amidst/q1q5/</text>
+<text x="393.00" y="176.00" text-anchor="start" font-size="19" font-weight="500" fill="#49545e">片段檢索、人物追蹤與換鏡</text>
+<text x="751.00" y="148.00" text-anchor="start" font-size="19" font-weight="600" fill="#17212a" font-family="Menlo, Consolas, monospace">configs/q1q5/</text>
+<text x="751.00" y="176.00" text-anchor="start" font-size="19" font-weight="500" fill="#49545e">鏡頭關係與決策參數</text>
+<path d="M388.00 198.00 L1074.00 198.00" fill="none" stroke="#cdd5da" stroke-width="1.1"/>
+<path d="M168 243 h26" fill="none" stroke="#49545e" stroke-width="1.7"/>
+<rect x="194.00" y="220.00" width="144" height="46" stroke="#144f77" fill="#f4f8fb" stroke-width="1.5"/>
+<text x="266.00" y="250.00" text-anchor="middle" font-size="21" font-weight="700" fill="#144f77">啟動與重現</text>
+<path d="M338.00 243.00 L366.00 243.00" fill="none" stroke="#49545e" stroke-width="1.5"/>
+<path d="M371 215 h-5 v56 h5" fill="none" stroke="#49545e" stroke-width="1.4"/>
+<text x="393.00" y="237.00" text-anchor="start" font-size="19" font-weight="600" fill="#17212a" font-family="Menlo, Consolas, monospace">launchers/</text>
+<text x="393.00" y="265.00" text-anchor="start" font-size="19" font-weight="500" fill="#49545e">工作台與 Agent 啟動程式</text>
+<text x="751.00" y="237.00" text-anchor="start" font-size="19" font-weight="600" fill="#17212a" font-family="Menlo, Consolas, monospace">scripts/reproduce/</text>
+<text x="751.00" y="265.00" text-anchor="start" font-size="19" font-weight="500" fill="#49545e">輸入驗證與實驗重現</text>
+<path d="M388.00 287.00 L1074.00 287.00" fill="none" stroke="#cdd5da" stroke-width="1.1"/>
+<path d="M168 332 h26" fill="none" stroke="#49545e" stroke-width="1.7"/>
+<rect x="194.00" y="309.00" width="144" height="46" stroke="#144f77" fill="#f4f8fb" stroke-width="1.5"/>
+<text x="266.00" y="339.00" text-anchor="middle" font-size="21" font-weight="700" fill="#144f77">實驗與測試</text>
+<path d="M338.00 332.00 L366.00 332.00" fill="none" stroke="#49545e" stroke-width="1.5"/>
+<path d="M371 304 h-5 v56 h5" fill="none" stroke="#49545e" stroke-width="1.4"/>
+<text x="393.00" y="326.00" text-anchor="start" font-size="19" font-weight="600" fill="#17212a" font-family="Menlo, Consolas, monospace">scripts/evaluation/</text>
+<text x="393.00" y="354.00" text-anchor="start" font-size="19" font-weight="500" fill="#49545e">追蹤方法比較與指標計算</text>
+<text x="751.00" y="326.00" text-anchor="start" font-size="19" font-weight="600" fill="#17212a" font-family="Menlo, Consolas, monospace">tests/</text>
+<text x="751.00" y="354.00" text-anchor="start" font-size="19" font-weight="500" fill="#49545e">功能測試與整合驗證</text>
+<path d="M388.00 376.00 L1074.00 376.00" fill="none" stroke="#cdd5da" stroke-width="1.1"/>
+<path d="M168 421 h26" fill="none" stroke="#49545e" stroke-width="1.7"/>
+<rect x="194.00" y="398.00" width="144" height="46" stroke="#144f77" fill="#f4f8fb" stroke-width="1.5"/>
+<text x="266.00" y="428.00" text-anchor="middle" font-size="21" font-weight="700" fill="#144f77">文件與成果</text>
+<path d="M338.00 421.00 L366.00 421.00" fill="none" stroke="#49545e" stroke-width="1.5"/>
+<path d="M371 393 h-5 v56 h5" fill="none" stroke="#49545e" stroke-width="1.4"/>
+<text x="393.00" y="415.00" text-anchor="start" font-size="19" font-weight="600" fill="#17212a" font-family="Menlo, Consolas, monospace">docs/</text>
+<text x="393.00" y="443.00" text-anchor="start" font-size="19" font-weight="500" fill="#49545e">系統規格與部署指南</text>
+<text x="751.00" y="415.00" text-anchor="start" font-size="19" font-weight="600" fill="#17212a" font-family="Menlo, Consolas, monospace">report/</text>
+<text x="751.00" y="443.00" text-anchor="start" font-size="19" font-weight="500" fill="#49545e">研究報告、圖表與彙整數據</text>
+</g></svg>
