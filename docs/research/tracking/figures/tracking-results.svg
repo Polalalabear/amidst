@@ -1,96 +1,195 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 594" width="1060" height="594" role="img" aria-labelledby="t d">
-<title id="t">跨鏡追蹤的交接成功次數、錯誤時間與換鏡延遲</title>
-<desc id="d">28 段合成影片共 32 次交接。Baseline、Qwen 融合、外觀與動向直接切換及最多等兩格，依序正確交接 11、12、24、28 次。直接切換的每十分鐘等效錯鎖加失聯時間最短，為 48.03 秒。等兩格增加至 54.58 秒，四組共同成功事件的換鏡延遲中位數由 0.2 秒增至 0.6 秒。</desc>
-<rect x="1" y="1" width="1058" height="592" rx="16" fill="#fff" stroke="#d7e1e7" stroke-width="2"/>
-<g font-family="PingFang TC, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" fill="#142e43">
-<text x="32" y="46" font-size="30" font-weight="750" text-anchor="start" fill="#142e43">跨鏡追蹤的取捨</text>
-<text x="1026" y="44" font-size="18" font-weight="500" text-anchor="end" fill="#455e70">28 段合成影片　·　8 個視角　·　7,058 個評分時點</text>
-<text x="33" y="94" font-size="20" font-weight="700" text-anchor="start" fill="#455e70">追蹤配置</text>
-<text x="283" y="94" font-size="20" font-weight="700" text-anchor="start" fill="#455e70">召回率</text>
-<text x="408" y="94" font-size="20" font-weight="700" text-anchor="start" fill="#006f64">正確交接（共 32 次）</text>
-<text x="703" y="94" font-size="20" font-weight="700" text-anchor="start" fill="#b44d1a">每十分鐘等效錯鎖加失聯（秒）</text>
-<path d="M32 110 L1028 110" stroke="#d9e3e9" stroke-width="1.4"/>
-<text x="33" y="146" font-size="19" font-weight="500" text-anchor="start" fill="#142e43">Baseline</text>
-<text x="351" y="146" font-size="20" font-weight="650" text-anchor="end" fill="#142e43">75.34%</text>
-<rect x="408" y="132" width="194.00" height="14" rx="4" fill="#e2eaf0"/>
-<rect x="408" y="132" width="66.69" height="14" rx="4" fill="#006f64"/>
-<text x="651" y="146" font-size="21" font-weight="700" text-anchor="end" fill="#006f64">11</text>
-<rect x="703" y="132" width="212.00" height="14" rx="4" fill="#e2eaf0"/>
-<rect x="703" y="132" width="193.13" height="14" rx="4" fill="#b44d1a"/>
-<text x="1014" y="146" font-size="21" font-weight="700" text-anchor="end" fill="#b44d1a">163.98</text>
-<text x="33" y="194" font-size="19" font-weight="500" text-anchor="start" fill="#142e43">Qwen2.5-VL 7B 融合</text>
-<text x="351" y="194" font-size="20" font-weight="650" text-anchor="end" fill="#142e43">81.69%</text>
-<rect x="408" y="180" width="194.00" height="14" rx="4" fill="#e2eaf0"/>
-<rect x="408" y="180" width="72.75" height="14" rx="4" fill="#006f64"/>
-<text x="651" y="194" font-size="21" font-weight="700" text-anchor="end" fill="#006f64">12</text>
-<rect x="703" y="180" width="212.00" height="14" rx="4" fill="#e2eaf0"/>
-<rect x="703" y="180" width="120.85" height="14" rx="4" fill="#b44d1a"/>
-<text x="1014" y="194" font-size="21" font-weight="700" text-anchor="end" fill="#b44d1a">102.61</text>
-<text x="33" y="242" font-size="19" font-weight="500" text-anchor="start" fill="#142e43">外觀與動向 · 直接切換</text>
-<text x="351" y="242" font-size="20" font-weight="650" text-anchor="end" fill="#142e43">89.85%</text>
-<rect x="408" y="228" width="194.00" height="14" rx="4" fill="#e2eaf0"/>
-<rect x="408" y="228" width="145.50" height="14" rx="4" fill="#006f64"/>
-<text x="651" y="242" font-size="21" font-weight="700" text-anchor="end" fill="#006f64">24</text>
-<rect x="703" y="228" width="212.00" height="14" rx="4" fill="#e2eaf0"/>
-<rect x="703" y="228" width="56.57" height="14" rx="4" fill="#b44d1a"/>
-<text x="1014" y="242" font-size="21" font-weight="700" text-anchor="end" fill="#b44d1a">48.03</text>
-<rect x="18" y="260" width="1024.00" height="46" rx="8" fill="#eaf6f3"/>
-<text x="33" y="290" font-size="19" font-weight="700" text-anchor="start" fill="#142e43">外觀與動向 · 最多等兩格</text>
-<text x="351" y="290" font-size="20" font-weight="650" text-anchor="end" fill="#142e43">88.40%</text>
-<rect x="408" y="276" width="194.00" height="14" rx="4" fill="#e2eaf0"/>
-<rect x="408" y="276" width="169.75" height="14" rx="4" fill="#006f64"/>
-<text x="651" y="290" font-size="21" font-weight="700" text-anchor="end" fill="#006f64">28</text>
-<rect x="703" y="276" width="212.00" height="14" rx="4" fill="#e2eaf0"/>
-<rect x="703" y="276" width="64.28" height="14" rx="4" fill="#b44d1a"/>
-<text x="1014" y="290" font-size="21" font-weight="700" text-anchor="end" fill="#b44d1a">54.58</text>
-<text x="32" y="352" font-size="24" font-weight="700" text-anchor="start" fill="#142e43">換鏡前最多等幾格？</text>
-<text x="1026" y="351" font-size="18" font-weight="500" text-anchor="end" fill="#455e70">每格 0.2 秒　·　延遲取四組共同成功的 24 次交接</text>
-<path d="M530 380 L530 560" stroke="#d9e3e9" stroke-width="1.4"/>
-<text x="33" y="398" font-size="19" font-weight="700" text-anchor="start" fill="#006f64">正確交接（次）</text>
-<text x="567" y="398" font-size="19" font-weight="700" text-anchor="start" fill="#142e43">換鏡延遲（秒）</text>
-<rect x="285" y="413" width="72.00" height="156" rx="8" fill="#eaf6f3"/>
-<path d="M63 525 L461 525" stroke="#d9e3e9" stroke-width="1.4"/>
-<path d="M63 481 L461 481" stroke="#d9e3e9" stroke-width="1.4"/>
-<path d="M63 437 L461 437" stroke="#d9e3e9" stroke-width="1.4"/>
-<text x="85" y="561" font-size="18" font-weight="500" text-anchor="middle" fill="#455e70">0 格</text>
-<text x="203" y="561" font-size="18" font-weight="500" text-anchor="middle" fill="#455e70">1 格</text>
-<text x="321" y="561" font-size="18" font-weight="700" text-anchor="middle" fill="#006f64">2 格</text>
-<text x="439" y="561" font-size="18" font-weight="500" text-anchor="middle" fill="#455e70">3 格</text>
-<polyline points="85,525 203,481 321,437 439,437" fill="none" stroke="#006f64" stroke-width="3.5" stroke-linejoin="round"/>
-<circle cx="85" cy="525" r="5.5" fill="#006f64" stroke="white" stroke-width="1.5"/>
-<text x="85" y="513" font-size="18" font-weight="700" text-anchor="middle" fill="#006f64">24</text>
-<circle cx="203" cy="481" r="5.5" fill="#006f64" stroke="white" stroke-width="1.5"/>
-<text x="203" y="469" font-size="18" font-weight="700" text-anchor="middle" fill="#006f64">26</text>
-<circle cx="321" cy="437" r="5.5" fill="#006f64" stroke="white" stroke-width="1.5"/>
-<text x="321" y="425" font-size="18" font-weight="700" text-anchor="middle" fill="#006f64">28</text>
-<circle cx="439" cy="437" r="5.5" fill="#006f64" stroke="white" stroke-width="1.5"/>
-<text x="439" y="425" font-size="18" font-weight="700" text-anchor="middle" fill="#006f64">28</text>
-<rect x="812" y="413" width="72.00" height="156" rx="8" fill="#eaf6f3"/>
-<path d="M590 520.0 L988 520.0" stroke="#d9e3e9" stroke-width="1.4"/>
-<path d="M590 475.0 L988 475.0" stroke="#d9e3e9" stroke-width="1.4"/>
-<path d="M590 430.0 L988 430.0" stroke="#d9e3e9" stroke-width="1.4"/>
-<text x="612" y="561" font-size="18" font-weight="500" text-anchor="middle" fill="#455e70">0 格</text>
-<text x="730" y="561" font-size="18" font-weight="500" text-anchor="middle" fill="#455e70">1 格</text>
-<text x="848" y="561" font-size="18" font-weight="700" text-anchor="middle" fill="#006f64">2 格</text>
-<text x="966" y="561" font-size="18" font-weight="500" text-anchor="middle" fill="#455e70">3 格</text>
-<polyline points="612,520.0 730,502.0 848,484.0 966,484.0" fill="none" stroke="#2956a4" stroke-width="3.5" stroke-linejoin="round"/>
-<circle cx="612" cy="520.0" r="5.5" fill="#2956a4" stroke="white" stroke-width="1.5"/>
-<text x="612" y="508.0" font-size="18" font-weight="700" text-anchor="middle" fill="#2956a4">0.2</text>
-<circle cx="730" cy="502.0" r="5.5" fill="#2956a4" stroke="white" stroke-width="1.5"/>
-<text x="730" y="490.0" font-size="18" font-weight="700" text-anchor="middle" fill="#2956a4">0.4</text>
-<circle cx="848" cy="484.0" r="5.5" fill="#2956a4" stroke="white" stroke-width="1.5"/>
-<text x="848" y="472.0" font-size="18" font-weight="700" text-anchor="middle" fill="#2956a4">0.6</text>
-<circle cx="966" cy="484.0" r="5.5" fill="#2956a4" stroke="white" stroke-width="1.5"/>
-<text x="966" y="472.0" font-size="18" font-weight="700" text-anchor="middle" fill="#2956a4">0.6</text>
-<text x="986" y="490.0" font-size="18" font-weight="700" text-anchor="start" fill="#2956a4">p50</text>
-<polyline points="612,466.0 730,448.0 848,430.0 966,430.0" fill="none" stroke="#b44d1a" stroke-width="3.5" stroke-linejoin="round"/>
-<circle cx="612" cy="466.0" r="5.5" fill="#b44d1a" stroke="white" stroke-width="1.5"/>
-<text x="612" y="454.0" font-size="18" font-weight="700" text-anchor="middle" fill="#b44d1a">0.8</text>
-<circle cx="730" cy="448.0" r="5.5" fill="#b44d1a" stroke="white" stroke-width="1.5"/>
-<text x="730" y="436.0" font-size="18" font-weight="700" text-anchor="middle" fill="#b44d1a">1.0</text>
-<circle cx="848" cy="430.0" r="5.5" fill="#b44d1a" stroke="white" stroke-width="1.5"/>
-<text x="848" y="418.0" font-size="18" font-weight="700" text-anchor="middle" fill="#b44d1a">1.2</text>
-<circle cx="966" cy="430.0" r="5.5" fill="#b44d1a" stroke="white" stroke-width="1.5"/>
-<text x="966" y="418.0" font-size="18" font-weight="700" text-anchor="middle" fill="#b44d1a">1.2</text>
-<text x="986" y="436.0" font-size="18" font-weight="700" text-anchor="start" fill="#b44d1a">p95</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="655" viewBox="0 0 1100 655" role="img" aria-labelledby="title desc">
+<title id="title">跨鏡追蹤方法與換鏡確認時間的比較</title>
+<desc id="desc">比較 28 段合成影片。四種方法的召回率依序為 75.34%、81.69%、89.85%、88.40%，成功換鏡次數為 11、12、24、28 次。依外觀與動向追蹤時，確認上限由零增加到兩格，成功次數增加四次，換鏡延遲中位數由 0.2 秒增至 0.6 秒。</desc>
+<rect width="1100" height="655" fill="#ffffff"/>
+<g font-family="Times New Roman, Songti TC, Noto Serif CJK TC, PMingLiU, serif" fill="#17212a">
+<text x="25.00" y="39.00" text-anchor="start" font-size="22" font-weight="700" fill="#17212a">追蹤方法</text>
+<text x="25.00" y="90.00" text-anchor="start" font-size="20" font-weight="500" fill="#17212a">Baseline</text>
+<text x="25.00" y="140.00" text-anchor="start" font-size="20" font-weight="500" fill="#17212a">追蹤器＋Qwen2.5-VL 7B</text>
+<text x="25.00" y="190.00" text-anchor="start" font-size="20" font-weight="500" fill="#17212a">外觀與動向（立即換鏡）</text>
+<text x="25.00" y="240.00" text-anchor="start" font-size="20" font-weight="500" fill="#17212a">外觀與動向（最多 2 格）</text>
+<g id="a">
+<text x="383.50" y="39.00" text-anchor="middle" font-size="21" font-weight="700" fill="#17212a">(a)  召回率（%）</text>
+<path d="M278.00 59.00 L278.00 261.00" fill="none" stroke="#cdd5da" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M278.00 261.00 L278.00 267.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="278.00" y="289.00" text-anchor="middle" font-size="20" font-weight="400" fill="#17212a">0</text>
+<path d="M327.25 59.00 L327.25 261.00" fill="none" stroke="#cdd5da" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M327.25 261.00 L327.25 267.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="327.25" y="289.00" text-anchor="middle" font-size="20" font-weight="400" fill="#17212a">25</text>
+<path d="M376.50 59.00 L376.50 261.00" fill="none" stroke="#cdd5da" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M376.50 261.00 L376.50 267.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="376.50" y="289.00" text-anchor="middle" font-size="20" font-weight="400" fill="#17212a">50</text>
+<path d="M425.75 59.00 L425.75 261.00" fill="none" stroke="#cdd5da" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M425.75 261.00 L425.75 267.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="425.75" y="289.00" text-anchor="middle" font-size="20" font-weight="400" fill="#17212a">75</text>
+<path d="M475.00 59.00 L475.00 261.00" fill="none" stroke="#cdd5da" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M475.00 261.00 L475.00 267.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="475.00" y="289.00" text-anchor="middle" font-size="20" font-weight="400" fill="#17212a">100</text>
+<path d="M278.00 59.00 L278.00 261.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<path d="M278.00 261.00 L475.00 261.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<path d="M279.00 83.00 L426.42 83.00" fill="none" stroke="#144f77" stroke-width="2.6"/>
+<circle cx="426.42" cy="83.00" r="5.9" fill="#144f77" stroke="#fff" stroke-width="1.1"/>
+<text x="438.42" y="90.00" text-anchor="start" font-size="20" font-weight="500" fill="#17212a" stroke="white" stroke-width="3" paint-order="stroke fill">75.34</text>
+<path d="M279.00 133.00 L438.93 133.00" fill="none" stroke="#144f77" stroke-width="2.6"/>
+<circle cx="438.93" cy="133.00" r="5.9" fill="#144f77" stroke="#fff" stroke-width="1.1"/>
+<text x="450.93" y="140.00" text-anchor="start" font-size="20" font-weight="500" fill="#17212a" stroke="white" stroke-width="3" paint-order="stroke fill">81.69</text>
+<path d="M279.00 183.00 L455.00 183.00" fill="none" stroke="#144f77" stroke-width="2.6"/>
+<circle cx="455.00" cy="183.00" r="5.9" fill="#144f77" stroke="#fff" stroke-width="1.1"/>
+<text x="467.00" y="190.00" text-anchor="start" font-size="20" font-weight="500" fill="#17212a" stroke="white" stroke-width="3" paint-order="stroke fill">89.85</text>
+<path d="M279.00 233.00 L452.15 233.00" fill="none" stroke="#144f77" stroke-width="2.6"/>
+<circle cx="452.15" cy="233.00" r="5.9" fill="#144f77" stroke="#fff" stroke-width="1.1"/>
+<text x="464.15" y="240.00" text-anchor="start" font-size="20" font-weight="500" fill="#17212a" stroke="white" stroke-width="3" paint-order="stroke fill">88.40</text>
+</g>
+<g id="b">
+<text x="667.50" y="39.00" text-anchor="middle" font-size="21" font-weight="700" fill="#17212a">(b)  成功換鏡次數</text>
+<path d="M560.00 59.00 L560.00 261.00" fill="none" stroke="#cdd5da" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M560.00 261.00 L560.00 267.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="560.00" y="289.00" text-anchor="middle" font-size="20" font-weight="400" fill="#17212a">0</text>
+<path d="M610.25 59.00 L610.25 261.00" fill="none" stroke="#cdd5da" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M610.25 261.00 L610.25 267.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="610.25" y="289.00" text-anchor="middle" font-size="20" font-weight="400" fill="#17212a">8</text>
+<path d="M660.50 59.00 L660.50 261.00" fill="none" stroke="#cdd5da" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M660.50 261.00 L660.50 267.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="660.50" y="289.00" text-anchor="middle" font-size="20" font-weight="400" fill="#17212a">16</text>
+<path d="M710.75 59.00 L710.75 261.00" fill="none" stroke="#cdd5da" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M710.75 261.00 L710.75 267.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="710.75" y="289.00" text-anchor="middle" font-size="20" font-weight="400" fill="#17212a">24</text>
+<path d="M761.00 59.00 L761.00 261.00" fill="none" stroke="#cdd5da" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M761.00 261.00 L761.00 267.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="761.00" y="289.00" text-anchor="middle" font-size="20" font-weight="400" fill="#17212a">32</text>
+<path d="M560.00 59.00 L560.00 261.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<path d="M560.00 261.00 L761.00 261.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<path d="M561.00 83.00 L629.09 83.00" fill="none" stroke="#144f77" stroke-width="2.6"/>
+<circle cx="629.09" cy="83.00" r="5.9" fill="#144f77" stroke="#fff" stroke-width="1.1"/>
+<text x="641.09" y="90.00" text-anchor="start" font-size="20" font-weight="500" fill="#17212a" stroke="white" stroke-width="3" paint-order="stroke fill">11</text>
+<path d="M561.00 133.00 L635.38 133.00" fill="none" stroke="#144f77" stroke-width="2.6"/>
+<circle cx="635.38" cy="133.00" r="5.9" fill="#144f77" stroke="#fff" stroke-width="1.1"/>
+<text x="647.38" y="140.00" text-anchor="start" font-size="20" font-weight="500" fill="#17212a" stroke="white" stroke-width="3" paint-order="stroke fill">12</text>
+<path d="M561.00 183.00 L710.75 183.00" fill="none" stroke="#144f77" stroke-width="2.6"/>
+<circle cx="710.75" cy="183.00" r="5.9" fill="#144f77" stroke="#fff" stroke-width="1.1"/>
+<text x="722.75" y="190.00" text-anchor="start" font-size="20" font-weight="500" fill="#17212a" stroke="white" stroke-width="3" paint-order="stroke fill">24</text>
+<path d="M561.00 233.00 L735.88 233.00" fill="none" stroke="#144f77" stroke-width="2.6"/>
+<circle cx="735.88" cy="233.00" r="5.9" fill="#144f77" stroke="#fff" stroke-width="1.1"/>
+<text x="747.88" y="240.00" text-anchor="start" font-size="20" font-weight="500" fill="#17212a" stroke="white" stroke-width="3" paint-order="stroke fill">28</text>
+</g>
+<g id="c">
+<text x="935.50" y="39.00" text-anchor="middle" font-size="21" font-weight="700" fill="#17212a">(c)  錯誤時間（秒／10 分鐘）</text>
+<path d="M828.00 59.00 L828.00 261.00" fill="none" stroke="#cdd5da" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M828.00 261.00 L828.00 267.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="828.00" y="289.00" text-anchor="middle" font-size="20" font-weight="400" fill="#17212a">0</text>
+<path d="M895.00 59.00 L895.00 261.00" fill="none" stroke="#cdd5da" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M895.00 261.00 L895.00 267.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="895.00" y="289.00" text-anchor="middle" font-size="20" font-weight="400" fill="#17212a">60</text>
+<path d="M962.00 59.00 L962.00 261.00" fill="none" stroke="#cdd5da" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M962.00 261.00 L962.00 267.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="962.00" y="289.00" text-anchor="middle" font-size="20" font-weight="400" fill="#17212a">120</text>
+<path d="M1029.00 59.00 L1029.00 261.00" fill="none" stroke="#cdd5da" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M1029.00 261.00 L1029.00 267.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="1029.00" y="289.00" text-anchor="middle" font-size="20" font-weight="400" fill="#17212a">180</text>
+<path d="M828.00 59.00 L828.00 261.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<path d="M828.00 261.00 L1029.00 261.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<path d="M829.00 83.00 L1011.11 83.00" fill="none" stroke="#144f77" stroke-width="2.6"/>
+<circle cx="1011.11" cy="83.00" r="5.9" fill="#144f77" stroke="#fff" stroke-width="1.1"/>
+<text x="1023.11" y="90.00" text-anchor="start" font-size="20" font-weight="500" fill="#17212a" stroke="white" stroke-width="3" paint-order="stroke fill">163.98</text>
+<path d="M829.00 133.00 L942.58 133.00" fill="none" stroke="#144f77" stroke-width="2.6"/>
+<circle cx="942.58" cy="133.00" r="5.9" fill="#144f77" stroke="#fff" stroke-width="1.1"/>
+<text x="954.58" y="140.00" text-anchor="start" font-size="20" font-weight="500" fill="#17212a" stroke="white" stroke-width="3" paint-order="stroke fill">102.61</text>
+<path d="M829.00 183.00 L881.63 183.00" fill="none" stroke="#144f77" stroke-width="2.6"/>
+<circle cx="881.63" cy="183.00" r="5.9" fill="#144f77" stroke="#fff" stroke-width="1.1"/>
+<text x="893.63" y="190.00" text-anchor="start" font-size="20" font-weight="500" fill="#17212a" stroke="white" stroke-width="3" paint-order="stroke fill">48.03</text>
+<path d="M829.00 233.00 L888.95 233.00" fill="none" stroke="#144f77" stroke-width="2.6"/>
+<circle cx="888.95" cy="233.00" r="5.9" fill="#144f77" stroke="#fff" stroke-width="1.1"/>
+<text x="900.95" y="240.00" text-anchor="start" font-size="20" font-weight="500" fill="#17212a" stroke="white" stroke-width="3" paint-order="stroke fill">54.58</text>
+</g>
+<path d="M23.00 314.00 L1077.00 314.00" fill="none" stroke="#cdd5da" stroke-width="1.3"/>
+<g id="d">
+<text x="289.00" y="356.00" text-anchor="middle" font-size="23" font-weight="700" fill="#17212a">(d)  成功換鏡次數</text>
+<path d="M76.00 570.00 L82.00 570.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="69.00" y="577.00" text-anchor="end" font-size="20" font-weight="400" fill="#17212a">22</text>
+<path d="M82.00 524.75 L496.00 524.75" fill="none" stroke="#cdd5da" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M76.00 524.75 L82.00 524.75" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="69.00" y="531.75" text-anchor="end" font-size="20" font-weight="400" fill="#17212a">24</text>
+<path d="M82.00 479.50 L496.00 479.50" fill="none" stroke="#cdd5da" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M76.00 479.50 L82.00 479.50" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="69.00" y="486.50" text-anchor="end" font-size="20" font-weight="400" fill="#17212a">26</text>
+<path d="M82.00 434.25 L496.00 434.25" fill="none" stroke="#cdd5da" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M76.00 434.25 L82.00 434.25" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="69.00" y="441.25" text-anchor="end" font-size="20" font-weight="400" fill="#17212a">28</text>
+<path d="M82.00 389.00 L496.00 389.00" fill="none" stroke="#cdd5da" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M76.00 389.00 L82.00 389.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="69.00" y="396.00" text-anchor="end" font-size="20" font-weight="400" fill="#17212a">30</text>
+<path d="M82.00 389.00 L82.00 570.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<path d="M82.00 570.00 L496.00 570.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<path d="M111.00 570.00 L111.00 576.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="111.00" y="600.00" text-anchor="middle" font-size="21" font-weight="400" fill="#17212a">0</text>
+<path d="M229.67 570.00 L229.67 576.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="229.67" y="600.00" text-anchor="middle" font-size="21" font-weight="400" fill="#17212a">1</text>
+<path d="M348.33 570.00 L348.33 576.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="348.33" y="600.00" text-anchor="middle" font-size="21" font-weight="400" fill="#17212a">2</text>
+<path d="M467.00 570.00 L467.00 576.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="467.00" y="600.00" text-anchor="middle" font-size="21" font-weight="400" fill="#17212a">3</text>
+<text x="289.00" y="635.00" text-anchor="middle" font-size="21" font-weight="400" fill="#17212a">換鏡前的等待上限（格）</text>
+<path d="M111.00 524.75 L229.67 479.50 L348.33 434.25 L467.00 434.25" fill="none" stroke="#144f77" stroke-width="2.7"/>
+<circle cx="111.00" cy="524.75" r="5.9" fill="#144f77" stroke="#fff" stroke-width="1.1"/>
+<text x="111.00" y="511.75" text-anchor="middle" font-size="20" font-weight="500" fill="#17212a">24</text>
+<circle cx="229.67" cy="479.50" r="5.9" fill="#144f77" stroke="#fff" stroke-width="1.1"/>
+<text x="229.67" y="466.50" text-anchor="middle" font-size="20" font-weight="500" fill="#17212a">26</text>
+<circle cx="348.33" cy="434.25" r="5.9" fill="#144f77" stroke="#fff" stroke-width="1.1"/>
+<text x="348.33" y="421.25" text-anchor="middle" font-size="20" font-weight="500" fill="#17212a">28</text>
+<circle cx="467.00" cy="434.25" r="5.9" fill="#144f77" stroke="#fff" stroke-width="1.1"/>
+<text x="467.00" y="421.25" text-anchor="middle" font-size="20" font-weight="500" fill="#17212a">28</text>
+</g>
+<g id="e">
+<text x="825.00" y="356.00" text-anchor="middle" font-size="23" font-weight="700" fill="#17212a">(e)  換鏡延遲（秒）</text>
+<path d="M624.00 570.00 L630.00 570.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="617.00" y="577.00" text-anchor="end" font-size="20" font-weight="400" fill="#17212a">0.0</text>
+<path d="M630.00 533.80 L1020.00 533.80" fill="none" stroke="#cdd5da" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M624.00 533.80 L630.00 533.80" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="617.00" y="540.80" text-anchor="end" font-size="20" font-weight="400" fill="#17212a">0.3</text>
+<path d="M630.00 497.60 L1020.00 497.60" fill="none" stroke="#cdd5da" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M624.00 497.60 L630.00 497.60" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="617.00" y="504.60" text-anchor="end" font-size="20" font-weight="400" fill="#17212a">0.6</text>
+<path d="M630.00 461.40 L1020.00 461.40" fill="none" stroke="#cdd5da" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M624.00 461.40 L630.00 461.40" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="617.00" y="468.40" text-anchor="end" font-size="20" font-weight="400" fill="#17212a">0.9</text>
+<path d="M630.00 425.20 L1020.00 425.20" fill="none" stroke="#cdd5da" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M624.00 425.20 L630.00 425.20" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="617.00" y="432.20" text-anchor="end" font-size="20" font-weight="400" fill="#17212a">1.2</text>
+<path d="M630.00 389.00 L1020.00 389.00" fill="none" stroke="#cdd5da" stroke-width="1" stroke-dasharray="3 4"/>
+<path d="M624.00 389.00 L630.00 389.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="617.00" y="396.00" text-anchor="end" font-size="20" font-weight="400" fill="#17212a">1.5</text>
+<path d="M630.00 389.00 L630.00 570.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<path d="M630.00 570.00 L1020.00 570.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<path d="M659.00 570.00 L659.00 576.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="659.00" y="600.00" text-anchor="middle" font-size="21" font-weight="400" fill="#17212a">0</text>
+<path d="M769.67 570.00 L769.67 576.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="769.67" y="600.00" text-anchor="middle" font-size="21" font-weight="400" fill="#17212a">1</text>
+<path d="M880.33 570.00 L880.33 576.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="880.33" y="600.00" text-anchor="middle" font-size="21" font-weight="400" fill="#17212a">2</text>
+<path d="M991.00 570.00 L991.00 576.00" fill="none" stroke="#17212a" stroke-width="1.5"/>
+<text x="991.00" y="600.00" text-anchor="middle" font-size="21" font-weight="400" fill="#17212a">3</text>
+<text x="825.00" y="635.00" text-anchor="middle" font-size="21" font-weight="400" fill="#17212a">換鏡前的等待上限（格）</text>
+<path d="M659.00 545.87 L769.67 521.73 L880.33 497.60 L991.00 497.60" fill="none" stroke="#144f77" stroke-width="2.7"/>
+<circle cx="659.00" cy="545.87" r="5.9" fill="#144f77" stroke="#fff" stroke-width="1.1"/>
+<text x="659.00" y="532.87" text-anchor="middle" font-size="20" font-weight="500" fill="#17212a">0.2</text>
+<circle cx="769.67" cy="521.73" r="5.9" fill="#144f77" stroke="#fff" stroke-width="1.1"/>
+<text x="769.67" y="508.73" text-anchor="middle" font-size="20" font-weight="500" fill="#17212a">0.4</text>
+<circle cx="880.33" cy="497.60" r="5.9" fill="#144f77" stroke="#fff" stroke-width="1.1"/>
+<text x="880.33" y="484.60" text-anchor="middle" font-size="20" font-weight="500" fill="#17212a">0.6</text>
+<circle cx="991.00" cy="497.60" r="5.9" fill="#144f77" stroke="#fff" stroke-width="1.1"/>
+<text x="991.00" y="484.60" text-anchor="middle" font-size="20" font-weight="500" fill="#17212a">0.6</text>
+<path d="M1001.00 497.60 L1023.00 497.60" fill="none" stroke="#144f77" stroke-width="2"/>
+<text x="1029.00" y="504.60" text-anchor="start" font-size="21" font-weight="700" fill="#144f77">p50</text>
+<path d="M659.00 473.47 L769.67 449.33 L880.33 425.20 L991.00 425.20" fill="none" stroke="#99401a" stroke-width="2.7" stroke-dasharray="9 6"/>
+<rect x="653.60" y="468.07" width="10.8" height="10.8" stroke="#99401a" fill="white" stroke-width="2.7"/>
+<text x="659.00" y="460.47" text-anchor="middle" font-size="20" font-weight="500" fill="#17212a">0.8</text>
+<rect x="764.27" y="443.93" width="10.8" height="10.8" stroke="#99401a" fill="white" stroke-width="2.7"/>
+<text x="769.67" y="436.33" text-anchor="middle" font-size="20" font-weight="500" fill="#17212a">1.0</text>
+<rect x="874.93" y="419.80" width="10.8" height="10.8" stroke="#99401a" fill="white" stroke-width="2.7"/>
+<text x="880.33" y="412.20" text-anchor="middle" font-size="20" font-weight="500" fill="#17212a">1.2</text>
+<rect x="985.60" y="419.80" width="10.8" height="10.8" stroke="#99401a" fill="white" stroke-width="2.7"/>
+<text x="991.00" y="412.20" text-anchor="middle" font-size="20" font-weight="500" fill="#17212a">1.2</text>
+<path d="M1001.00 425.20 L1023.00 425.20" fill="none" stroke="#99401a" stroke-width="2" stroke-dasharray="9 6"/>
+<text x="1029.00" y="432.20" text-anchor="start" font-size="21" font-weight="700" fill="#99401a">p95</text>
+</g>
 </g></svg>
