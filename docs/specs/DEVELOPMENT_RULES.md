@@ -8,8 +8,6 @@
 
 ### 文件分工
 
-撰寫或審查研究報告、簡報、海報、專案首頁與技術文件時，依[研究與技術文件寫作規範](WRITING_GUIDE.md)統一用字、證據分類、指標定義與圖表，交稿前逐項核對檢查表。
-
 | 文件 | 存放內容 | 不放入 |
 | --- | --- | --- |
 | `PRD.md` | 研究需求、成功條件、Phase 邊界 | 開發紀錄、一般 TODO |
@@ -73,8 +71,6 @@ git diff --check
 - 來源物理篩選只用hash綁定且purpose／authority核准的支撐面、人體政策與精確碰撞元件。部分碰撞scope可拒絕已知名義路徑矛盾，不能證明無碰撞。門洞、走廊連接與未分類mesh的未知部分保持UNKNOWN；名稱、annotation box或display crop不升權。長缺口示意線不能當實際動線硬判穿牆，partial支撐缺連接不能當完整不可達證明。每解保留PASS／REJECT／UNKNOWN理由與範圍，物理工程重排不改寫正式幾何／身分／行為核准。
 
 ## English
-
-Use the [research and technical writing guide](WRITING_GUIDE.md) for terminology, evidence, metrics, figures and the pre-publication checklist.
 
 These are existing engineering and documentation rules, not new requirements. [PRD](PRD.md) owns research scope, [SYSTEM_DESIGN](SYSTEM_DESIGN.md) owns architecture, and [ISSUES_AND_DECISIONS](ISSUES_AND_DECISIONS.md) contains only core problems and adopted solutions. Ask before resolving major conflicts through design changes.
 
