@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 594" width="1060" height="594" role="img" aria-labelledby="t d">
+<title id="t">跨鏡追蹤的交接成功次數、錯誤時間與換鏡延遲</title>
+<desc id="d">28 段合成影片共 32 次交接。Baseline、Qwen 融合、外觀與動向直接切換及最多等兩格，依序正確交接 11、12、24、28 次。直接切換的每十分鐘等效錯鎖加失聯時間最短，為 48.03 秒。等兩格增加至 54.58 秒，四組共同成功事件的換鏡延遲中位數由 0.2 秒增至 0.6 秒。</desc>
+<rect x="1" y="1" width="1058" height="592" rx="16" fill="#fff" stroke="#d7e1e7" stroke-width="2"/>
+<g font-family="PingFang TC, Noto Sans CJK TC, Microsoft JhengHei, sans-serif" fill="#142e43">
+<text x="32" y="46" font-size="30" font-weight="750" text-anchor="start" fill="#142e43">跨鏡追蹤的取捨</text>
+<text x="1026" y="44" font-size="18" font-weight="500" text-anchor="end" fill="#455e70">28 段合成影片　·　8 個視角　·　7,058 個評分時點</text>
+<text x="33" y="94" font-size="20" font-weight="700" text-anchor="start" fill="#455e70">追蹤配置</text>
+<text x="283" y="94" font-size="20" font-weight="700" text-anchor="start" fill="#455e70">召回率</text>
+<text x="408" y="94" font-size="20" font-weight="700" text-anchor="start" fill="#006f64">正確交接（共 32 次）</text>
+<text x="703" y="94" font-size="20" font-weight="700" text-anchor="start" fill="#b44d1a">每十分鐘等效錯鎖加失聯（秒）</text>
+<path d="M32 110 L1028 110" stroke="#d9e3e9" stroke-width="1.4"/>
+<text x="33" y="146" font-size="19" font-weight="500" text-anchor="start" fill="#142e43">Baseline</text>
+<text x="351" y="146" font-size="20" font-weight="650" text-anchor="end" fill="#142e43">75.34%</text>
+<rect x="408" y="132" width="194.00" height="14" rx="4" fill="#e2eaf0"/>
+<rect x="408" y="132" width="66.69" height="14" rx="4" fill="#006f64"/>
+<text x="651" y="146" font-size="21" font-weight="700" text-anchor="end" fill="#006f64">11</text>
+<rect x="703" y="132" width="212.00" height="14" rx="4" fill="#e2eaf0"/>
+<rect x="703" y="132" width="193.13" height="14" rx="4" fill="#b44d1a"/>
+<text x="1014" y="146" font-size="21" font-weight="700" text-anchor="end" fill="#b44d1a">163.98</text>
+<text x="33" y="194" font-size="19" font-weight="500" text-anchor="start" fill="#142e43">Qwen2.5-VL 7B 融合</text>
+<text x="351" y="194" font-size="20" font-weight="650" text-anchor="end" fill="#142e43">81.69%</text>
+<rect x="408" y="180" width="194.00" height="14" rx="4" fill="#e2eaf0"/>
+<rect x="408" y="180" width="72.75" height="14" rx="4" fill="#006f64"/>
+<text x="651" y="194" font-size="21" font-weight="700" text-anchor="end" fill="#006f64">12</text>
+<rect x="703" y="180" width="212.00" height="14" rx="4" fill="#e2eaf0"/>
+<rect x="703" y="180" width="120.85" height="14" rx="4" fill="#b44d1a"/>
+<text x="1014" y="194" font-size="21" font-weight="700" text-anchor="end" fill="#b44d1a">102.61</text>
+<text x="33" y="242" font-size="19" font-weight="500" text-anchor="start" fill="#142e43">外觀與動向 · 直接切換</text>
+<text x="351" y="242" font-size="20" font-weight="650" text-anchor="end" fill="#142e43">89.85%</text>
+<rect x="408" y="228" width="194.00" height="14" rx="4" fill="#e2eaf0"/>
+<rect x="408" y="228" width="145.50" height="14" rx="4" fill="#006f64"/>
+<text x="651" y="242" font-size="21" font-weight="700" text-anchor="end" fill="#006f64">24</text>
+<rect x="703" y="228" width="212.00" height="14" rx="4" fill="#e2eaf0"/>
+<rect x="703" y="228" width="56.57" height="14" rx="4" fill="#b44d1a"/>
+<text x="1014" y="242" font-size="21" font-weight="700" text-anchor="end" fill="#b44d1a">48.03</text>
+<rect x="18" y="260" width="1024.00" height="46" rx="8" fill="#eaf6f3"/>
+<text x="33" y="290" font-size="19" font-weight="700" text-anchor="start" fill="#142e43">外觀與動向 · 最多等兩格</text>
+<text x="351" y="290" font-size="20" font-weight="650" text-anchor="end" fill="#142e43">88.40%</text>
+<rect x="408" y="276" width="194.00" height="14" rx="4" fill="#e2eaf0"/>
+<rect x="408" y="276" width="169.75" height="14" rx="4" fill="#006f64"/>
+<text x="651" y="290" font-size="21" font-weight="700" text-anchor="end" fill="#006f64">28</text>
+<rect x="703" y="276" width="212.00" height="14" rx="4" fill="#e2eaf0"/>
+<rect x="703" y="276" width="64.28" height="14" rx="4" fill="#b44d1a"/>
+<text x="1014" y="290" font-size="21" font-weight="700" text-anchor="end" fill="#b44d1a">54.58</text>
+<text x="32" y="352" font-size="24" font-weight="700" text-anchor="start" fill="#142e43">換鏡前最多等幾格？</text>
+<text x="1026" y="351" font-size="18" font-weight="500" text-anchor="end" fill="#455e70">每格 0.2 秒　·　延遲取四組共同成功的 24 次交接</text>
+<path d="M530 380 L530 560" stroke="#d9e3e9" stroke-width="1.4"/>
+<text x="33" y="398" font-size="19" font-weight="700" text-anchor="start" fill="#006f64">正確交接（次）</text>
+<text x="567" y="398" font-size="19" font-weight="700" text-anchor="start" fill="#142e43">換鏡延遲（秒）</text>
+<rect x="285" y="413" width="72.00" height="156" rx="8" fill="#eaf6f3"/>
+<path d="M63 525 L461 525" stroke="#d9e3e9" stroke-width="1.4"/>
+<path d="M63 481 L461 481" stroke="#d9e3e9" stroke-width="1.4"/>
+<path d="M63 437 L461 437" stroke="#d9e3e9" stroke-width="1.4"/>
+<text x="85" y="561" font-size="18" font-weight="500" text-anchor="middle" fill="#455e70">0 格</text>
+<text x="203" y="561" font-size="18" font-weight="500" text-anchor="middle" fill="#455e70">1 格</text>
+<text x="321" y="561" font-size="18" font-weight="700" text-anchor="middle" fill="#006f64">2 格</text>
+<text x="439" y="561" font-size="18" font-weight="500" text-anchor="middle" fill="#455e70">3 格</text>
+<polyline points="85,525 203,481 321,437 439,437" fill="none" stroke="#006f64" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="85" cy="525" r="5.5" fill="#006f64" stroke="white" stroke-width="1.5"/>
+<text x="85" y="513" font-size="18" font-weight="700" text-anchor="middle" fill="#006f64">24</text>
+<circle cx="203" cy="481" r="5.5" fill="#006f64" stroke="white" stroke-width="1.5"/>
+<text x="203" y="469" font-size="18" font-weight="700" text-anchor="middle" fill="#006f64">26</text>
+<circle cx="321" cy="437" r="5.5" fill="#006f64" stroke="white" stroke-width="1.5"/>
+<text x="321" y="425" font-size="18" font-weight="700" text-anchor="middle" fill="#006f64">28</text>
+<circle cx="439" cy="437" r="5.5" fill="#006f64" stroke="white" stroke-width="1.5"/>
+<text x="439" y="425" font-size="18" font-weight="700" text-anchor="middle" fill="#006f64">28</text>
+<rect x="812" y="413" width="72.00" height="156" rx="8" fill="#eaf6f3"/>
+<path d="M590 520.0 L988 520.0" stroke="#d9e3e9" stroke-width="1.4"/>
+<path d="M590 475.0 L988 475.0" stroke="#d9e3e9" stroke-width="1.4"/>
+<path d="M590 430.0 L988 430.0" stroke="#d9e3e9" stroke-width="1.4"/>
+<text x="612" y="561" font-size="18" font-weight="500" text-anchor="middle" fill="#455e70">0 格</text>
+<text x="730" y="561" font-size="18" font-weight="500" text-anchor="middle" fill="#455e70">1 格</text>
+<text x="848" y="561" font-size="18" font-weight="700" text-anchor="middle" fill="#006f64">2 格</text>
+<text x="966" y="561" font-size="18" font-weight="500" text-anchor="middle" fill="#455e70">3 格</text>
+<polyline points="612,520.0 730,502.0 848,484.0 966,484.0" fill="none" stroke="#2956a4" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="612" cy="520.0" r="5.5" fill="#2956a4" stroke="white" stroke-width="1.5"/>
+<text x="612" y="508.0" font-size="18" font-weight="700" text-anchor="middle" fill="#2956a4">0.2</text>
+<circle cx="730" cy="502.0" r="5.5" fill="#2956a4" stroke="white" stroke-width="1.5"/>
+<text x="730" y="490.0" font-size="18" font-weight="700" text-anchor="middle" fill="#2956a4">0.4</text>
+<circle cx="848" cy="484.0" r="5.5" fill="#2956a4" stroke="white" stroke-width="1.5"/>
+<text x="848" y="472.0" font-size="18" font-weight="700" text-anchor="middle" fill="#2956a4">0.6</text>
+<circle cx="966" cy="484.0" r="5.5" fill="#2956a4" stroke="white" stroke-width="1.5"/>
+<text x="966" y="472.0" font-size="18" font-weight="700" text-anchor="middle" fill="#2956a4">0.6</text>
+<text x="986" y="490.0" font-size="18" font-weight="700" text-anchor="start" fill="#2956a4">p50</text>
+<polyline points="612,466.0 730,448.0 848,430.0 966,430.0" fill="none" stroke="#b44d1a" stroke-width="3.5" stroke-linejoin="round"/>
+<circle cx="612" cy="466.0" r="5.5" fill="#b44d1a" stroke="white" stroke-width="1.5"/>
+<text x="612" y="454.0" font-size="18" font-weight="700" text-anchor="middle" fill="#b44d1a">0.8</text>
+<circle cx="730" cy="448.0" r="5.5" fill="#b44d1a" stroke="white" stroke-width="1.5"/>
+<text x="730" y="436.0" font-size="18" font-weight="700" text-anchor="middle" fill="#b44d1a">1.0</text>
+<circle cx="848" cy="430.0" r="5.5" fill="#b44d1a" stroke="white" stroke-width="1.5"/>
+<text x="848" y="418.0" font-size="18" font-weight="700" text-anchor="middle" fill="#b44d1a">1.2</text>
+<circle cx="966" cy="430.0" r="5.5" fill="#b44d1a" stroke="white" stroke-width="1.5"/>
+<text x="966" y="418.0" font-size="18" font-weight="700" text-anchor="middle" fill="#b44d1a">1.2</text>
+<text x="986" y="436.0" font-size="18" font-weight="700" text-anchor="start" fill="#b44d1a">p95</text>
+</g></svg>
