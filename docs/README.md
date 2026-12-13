@@ -9,4 +9,5 @@
 | 情境模擬 | [異常與回復](deployment/field-simulation.md) · [100 路教學樓](deployment/campus-sizing.md) |
 | 研究資料 | [研究結果索引](../report/README.md) · [數字來源](../report/data/number_sources.csv) |
 | 舊版查閱 | [歷史網址對照表](index/HISTORICAL_LINKS.md) · [v1.0 發行頁](https://github.com/Polalalabear/amidst/releases/tag/v1.0) |
+| 寫作與審稿 | [研究與技術文件寫作規範](specs/WRITING_GUIDE.md) · [交稿檢查](specs/WRITING_GUIDE.md#八交稿檢查) |
 | 維護 | [參與開發](../CONTRIBUTING.md) · [開發規則](specs/DEVELOPMENT_RULES.md) |
