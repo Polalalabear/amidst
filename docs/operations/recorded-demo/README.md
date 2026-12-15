@@ -2,6 +2,8 @@
 
 正式 8785 預設走 Baseline，依 [現行 pin 與啟動入口](../DEMO_8785_PIN.md#1-目前-pin) 核對。[#955](https://github.com/Polalalabear/amidst/issues/955) 的固定候選使用 54808，研究重播操作及隔離收據見 [候選 runbook](../RECORDED_DEMO_UPGRADE_20261205.md)。
 
+開發主線與展示版本不同時，請依[獨立展示環境與 D522 復原步驟](restore-d522.md)選擇已核准的工作目錄。可先用 [`--check` 離線檢查](../../../launchers/start_pinned_demo.command)核對依賴和八鏡頭來源。
+
 A4 研究工具列與 B4 時間軸的部署來源由兩份固定 PR 合成，來源、重建方式和同版隔離驗收見[工具列與時間軸組合](../RECORDED_DEMO_UPGRADE_20261205.md#時間軸修正的獨立組合)。
 
 ## 紅衣展示與驗收
@@ -27,7 +29,7 @@ A4 研究工具列與 B4 時間軸的部署來源由兩份固定 PR 合成，來
 ## 展示自有依賴
 原檔：docs/operations/DEMO_OWNED_DEPENDENCIES_20261108.md（刪除前最後 commit 見 docs/index/CLEANUP_LEDGER.md）
 
-1. 自有根目錄為 `local/data/demo-owned-v1`，可由 `AMIDST_DEMO_HOME` 指定。
+1. 套件預設在 `local/data/demo-owned-v1`，直接執行整合服務時可由 `AMIDST_DEMO_HOME` 指定。目錄含執行狀態，整體雜湊不適用，請核對[依賴清單](../../../configs/demo_dependencies_manifest_v1.json)。
 2. 用 checkout 的 `.venv` 與鎖定依賴；已驗 macOS arm64／Python 3.12.12。以 `uv sync --frozen --no-install-project --link-mode copy --no-python-downloads` 復原環境。
 3. 由 [展示設定](../../../configs/demo_integration_local.json) 核對本機來源與 manifest。 [依賴檢查](../../../scripts/check_demo_dependencies.py)
 4. 正式啟動先確認 [展示 pin](../DEMO_8785_PIN.md)；磁碟守門為至少 8 GiB。
