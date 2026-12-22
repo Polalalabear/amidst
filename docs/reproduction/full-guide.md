@@ -125,6 +125,8 @@ PYTHONPATH=src .venv/bin/python -B scripts/evaluation/tracker_calibrated_open_vl
 
 ## 預錄展示
 
+若要從既有備份還原 D522，或從開發主線使用另一個已核准的工作目錄，請走[獨立展示環境復原流程](../operations/recorded-demo/restore-d522.md)。以下步驟適用於在選定版本內直接建立展示環境。
+
 **macOS arm64 專用。** 在沒有既存 `.venv` 的獨立目錄操作，一般開發使用獨立 Python 環境，無須啟動展示服務。依[展示版本紀錄](../operations/DEMO_8785_PIN.md)選定程式與資料組合。預錄展示使用當次核定的程式與資料版本。另需 uv、可執行的 `python3`、Node.js 26.0.0 及 npm。原環境使用 npm 11.12.1。
 
 依[展示設定](../../configs/demo_integration_local.json)取得專用資料包，根目錄須使用實際路徑並保留包內符號連結，預設位於 `local/data/demo-owned-v1`。安裝內容依機器而異，整個目錄的單一雜湊不適用。請按[依賴清單](../../configs/demo_dependencies_manifest_v1.json)核對每個項目。資料包包含 Python 3.12.12、預錄資料、索引與相關工具。八鏡頭範例另需已授權的 `bundle/safe` 目錄。
