@@ -9,7 +9,7 @@
 | commit | `db0daddc0e99482c8d85e30554bc7a1e74ad02df` |
 | 核准 | Polalalabear，2026-12-06，[D522](https://github.com/Polalalabear/amidst/issues/93#issuecomment-7452835233)。正式啟用與冒煙見 [#998](https://github.com/Polalalabear/amidst/issues/998#issuecomment-7452892399) |
 | 組合來源 | #963 `fa1ba71b` 與 #919 `9fe92c8d` 的固定組合。請在正式 checkout 之外備有兩份 PR 及共同基準的完整歷史和物件，按[固定 JSON](https://github.com/Polalalabear/amidst/blob/0510e13109e27b3accdb4e9f7cd0391a28e5a0b7/docs/engineering/data/demo_composition.json)及[原冊流程](https://github.com/Polalalabear/amidst/blob/0510e13109e27b3accdb4e9f7cd0391a28e5a0b7/docs/engineering/REPOSITORY_AUDIT_20261205.md#工具列與時間軸組合驗收)核對 tree、重建精確組合，再將該 commit 交正式快轉。 |
-| 正式啟動 | `launchers/start_445_demo.command --port 8785`，預設 Baseline（`RULE_ONLY`） |
+| 正式啟動 | 從主目錄執行 [`launchers/start_pinned_demo.command`](recorded-demo/restore-d522.md#已經有展示環境)，預設 Baseline（`RULE_ONLY`）。主目錄的 `main` 與 pin 不同，直接執行 `launchers/start_445_demo.command` 會回報 `DEMO_PIN_MISMATCH` |
 | gate（LOCAL） | `local/evidence/gate-963-db0daddc-20261206/RESULT.txt`，1 檔／2,811 bytes，SHA-256 `f2594bccdd43b4a3815cbc24bf16dc6d95134f130635bb14002f6faa3516f33b`。同版標準驗收 24/24、附加 18/18，見[隔離驗收](https://github.com/Polalalabear/amidst/issues/960#issuecomment-7452037396)。 |
 | gate 資料夾 | 374 檔／122,927,075 bytes，`SHA256SUMS` SHA-256 `3404b33fecd92f27bad4361d274ace344cb76486659c2ef31390009cf238559f`，封存校驗 373/373。 |
 | 正式啟動與 G1（LOCAL） | pin check 通過。工作台與 bootstrap 各 HTTP 200，六個 run、8CAM `READY`，預設 `RULE_ONLY`。 `local/evidence/deploy-db0daddc-20261206/smoke/smoke-summary.json`，1 檔／10,261 bytes，SHA-256 `34de982397156b835816f8eef4405ffaf75789d9d9156c3d36f08d5b58ab85ab`。G1 的 B4-1-8CAM 紅衣查詢在來源 0–10 秒命中 3 筆，2.4 秒在同一來源時鐘由 `CAM_W2` 切到 `CAM_W1`。 |
