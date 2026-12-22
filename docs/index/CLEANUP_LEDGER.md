@@ -32,6 +32,7 @@ D91 時期（2026-10-27）的封存是**原地加檔頭、不搬**，清單在 [
 
 | 日期 | 決策 | PR／commit | 動作 | 內容與證據 |
 | --- | --- | --- | --- | --- |
+| 2026-12-22 | 使用者核定（專案收尾） | [#1051](https://github.com/Polalalabear/amidst/pull/1051) `6b5f70cd`；本列 PR `claude/feat-closeout` | 本機清理＋啟動器核對＋可攜封包 | 刪除 129 項、3.63 GiB，見 §3.12。8785、8791 與 Agent gateway 實測可啟動。原始資料、GT、實驗輸出、正式交付與 Git 完整備份保留。 |
 | 2026-12-12 | 使用者核定 A、B | 本機 `2d5bbbd3` | 清理本機副本與移出舊交付 | 190 份逐檔核對封存內容，精簡後 3,051 份。35 個本機路徑已清理。保留原始研究資料、實驗來源與 Git 完整備份。遠端維持原狀。 |
 | 2026-12-06 | [#995](https://github.com/Polalalabear/amidst/issues/995) | [#954](https://github.com/Polalalabear/amidst/pull/954)、[#944](https://github.com/Polalalabear/amidst/pull/944) | 盤點＋回件入口校正 | Qwen 成功、失敗兩件各自保留，WP5 舊 ZIP 備份。§3.9 記實際路徑、SHA-256 和新候選，預覽後使用者已清掉 8 個副本與 3 個工作目錄。D521 由 [#994 §9](https://github.com/Polalalabear/amidst/blob/005f44bcfda714291a5e0f1f100d295f08a71fdd/docs/index/CLEANUP_LEDGER.md#9-2026-12-06-d521-刪除977) 記錄，11 個 LOCAL 已核對不在原位，兩個 Git 路徑以 #994 的變更為準。 |
 | 2026-12-05 | [#973](https://github.com/Polalalabear/amidst/issues/973) | [#954](https://github.com/Polalalabear/amidst/pull/954) | 唯讀盤點＋導覽更新 | §3.8 記核定 checkout、四個工作副本與 LOCAL 分區的用途、依賴、可重建快取和待交接項；§4 記後續核對條件。文件首頁按系列連到既有導覽、CSV／JSON。此次未刪除、搬移或換 pin。 |
@@ -287,6 +288,20 @@ node --test frontend/workbench-v2/track-map.test.mjs frontend/workbench-v2/topdo
 - 專案由 `ce585372` 移出 180 份主線檔與 10 份本機檔。移出後的樹與精簡預覽完全一致。封存 ZIP 的 SHA-256 為 `cdbabd9863e4340e67de476bdfcab323ee7f9e6d5d940dc1b5e117494c9ad57b`。完整 Git 備份與還原工具位於 `local/archive/2026-12-12/保存驗證/`。
 - 35 處包含 19 處測試暫存、9 份可還原副本、6 份乾淨的工作副本與 1 份舊環境，共 29,314 個非目錄項目。核心環境使用獨立的 Python 3.12.12。影像、校正、權重、標註、人工回傳及凍結輸入保留。
 - 26 份原始實驗來源中，15 份在原位、1 份有同內容副本、10 份於清理前已缺。核對碼與補件條件見 `local/archive/2026-12-12/一次驗收/核定清單/缺少原件.csv`。
+
+### 3.12 2026-12-22 專案收尾
+
+逐項清單在 `local/manifests/收尾-20261222/targets.json`，逐檔清單在同目錄 `files.tsv.gz`。刪除前核對過 Git 狀態、使用中程序與校驗清單引用。
+
+| 已刪除（相對於 `local/`） | 保留與重建方式 |
+| --- | --- |
+| `evidence/demo-research-candidate-20261205/clone`、`evidence/colab-995/q2-ci` 內 `local/` 以外的內容 | 提交 `f8381a10`、`b18bdc7b` 在 GitHub。兩處的 `local/evidence` 驗收收據留在原路徑。取代 §3.8 與 §3.10 的「保留」判定 |
+| `evidence/q1q3-search-efficiency-955/scratch` | 提交 `98074f1b` 在 GitHub，上層收據保留 |
+| `evidence/s07-gap-1010/clone` | 兩個只在本機的提交 `abbcdfbd`、`c0637ae0` 與同層三份 patch 的 patch-id 相同，可由 patch 重建 |
+| `evidence/condition-search/engine`、`weights/verified/model.safetensors`、`cache/*.npy` | 套件版本見 `manifests/空間整理-20261213/保留環境-條件搜尋.txt`。權重為公開的 SigLIP 2 Base，SHA-256 `612923381c76ec5a9bed335d1c48827e3f2e506ac31b044b63b2031fadee6a0b`。向量可由原影像重算，索引與雜湊保留，重算分數可能有微小差異 |
+| `evidence/`、`archive/` 內的 pytest 暫存、位元碼快取與 6 個空資料夾 | 可重新產生 |
+
+可攜展示封包為 `local/目前交付/Amidst-8785-20261222.tar`，5,112,361,472 bytes，SHA-256 `c911f0d5b4f9fc9de724640e3adbe7a04aabb15676cfa7edab9e663c1e7cb98d`。內含 `main` `6b5f70cd`、核准展示版 `db0daddc` 與所需資料，可由現有 `local/` 重新組裝。已在同一台 Mac 的另一個路徑完成離線檢查與啟動，未在其他機器測試。
 
 ## 4. 待辦（不屬於 §3 大整理、已經知道要做的）
 
